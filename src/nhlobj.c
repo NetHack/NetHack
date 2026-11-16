@@ -27,6 +27,9 @@ staticfn int l_obj_timer_peek(lua_State *);
 staticfn int l_obj_timer_stop(lua_State *);
 staticfn int l_obj_timer_start(lua_State *);
 staticfn int l_obj_bury(lua_State *);
+staticfn int l_obj_name(lua_State *, char *(*)(struct obj *));
+staticfn int l_obj_xname(lua_State *);
+staticfn int l_obj_doname(lua_State *);
 staticfn struct _lua_obj *l_obj_push(lua_State *, struct obj *);
 
 #define lobj_is_ok(lo) ((lo) && (lo)->obj && (lo)->obj->where != OBJ_LUAFREE)
@@ -626,6 +629,37 @@ l_obj_bury(lua_State *L)
     return 1;
 }
 
+/* format an object the way the game does, for tests; with a true
+   second argument, as if the hero knew everything about it */
+staticfn int
+l_obj_name(lua_State *L, char *(*func)(struct obj *))
+{
+    struct _lua_obj *lo = l_obj_check(L, 1);
+    boolean save_override = iflags.override_ID;
+
+    if (!lobj_is_ok(lo))
+        nhl_error(L, "Obj is null");
+    if (lua_gettop(L) >= 2 && lua_toboolean(L, 2))
+        iflags.override_ID = TRUE;
+    lua_pushstring(L, (*func)(lo->obj));
+    iflags.override_ID = save_override;
+    return 1;
+}
+
+/* local str = o:xname(); local str = o:xname(true); */
+staticfn int
+l_obj_xname(lua_State *L)
+{
+    return l_obj_name(L, xname);
+}
+
+/* local str = o:doname(); local str = o:doname(true); */
+staticfn int
+l_obj_doname(lua_State *L)
+{
+    return l_obj_name(L, doname);
+}
+
 static const struct luaL_Reg l_obj_methods[] = {
     { "new", l_obj_new_readobjnam },
     { "isnull", l_obj_isnull },
@@ -642,6 +676,8 @@ static const struct luaL_Reg l_obj_methods[] = {
     { "stop_timer", l_obj_timer_stop },
     { "start_timer", l_obj_timer_start },
     { "bury", l_obj_bury },
+    { "xname", l_obj_xname },
+    { "doname", l_obj_doname },
     { NULL, NULL }
 };
 
