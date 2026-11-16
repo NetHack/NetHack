@@ -73,6 +73,8 @@ staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
+staticfn int nhl_i18n_english(lua_State *);
+staticfn int nhl_i18n_owned(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1220,6 +1222,37 @@ nhl_i18n_female(lua_State *L)
     return 0;
 }
 
+/* Test hook for test/test_grammar.lua: i18n_english("phrase") is the English
+   name of the noun of a remembered phrase, or nil */
+staticfn int
+nhl_i18n_english(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    if (i18n_english(luaL_checkstring(L, 1), buf, sizeof buf))
+        lua_pushstring(L, buf);
+    else
+        lua_pushnil(L);
+    return 1;
+}
+
+/* Test hook for test/test_articles.lua: i18n_owned("Izchak's ", false,
+   "pugnale glows") puts the owner shk_your() would name in front of a
+   phrase; returns the result and 1, 0 or -1 as i18n_owned() does */
+staticfn int
+nhl_i18n_owned(lua_State *L)
+{
+    char buf[BUFSZ];
+    int r;
+
+    buf[0] = '\0';
+    r = i18n_owned(luaL_checkstring(L, 1), lua_toboolean(L, 2) ? TRUE : FALSE,
+                   luaL_checkstring(L, 3), buf, sizeof buf);
+    lua_pushstring(L, buf);
+    lua_pushinteger(L, r);
+    return 2;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2191,6 +2224,8 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format_fit", nhl_i18n_format_fit },
     { "i18n_note", nhl_i18n_note },
     { "i18n_female", nhl_i18n_female },
+    { "i18n_english", nhl_i18n_english },
+    { "i18n_owned", nhl_i18n_owned },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

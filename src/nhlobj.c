@@ -30,6 +30,7 @@ staticfn int l_obj_bury(lua_State *);
 staticfn int l_obj_name(lua_State *, char *(*)(struct obj *));
 staticfn int l_obj_xname(lua_State *);
 staticfn int l_obj_doname(lua_State *);
+staticfn int l_obj_namefn(lua_State *);
 staticfn struct _lua_obj *l_obj_push(lua_State *, struct obj *);
 
 #define lobj_is_ok(lo) ((lo) && (lo)->obj && (lo)->obj->where != OBJ_LUAFREE)
@@ -660,6 +661,56 @@ l_obj_doname(lua_State *L)
     return l_obj_name(L, doname);
 }
 
+/* the other functions that name an object, for tests of the grammar layer:
+   local str = o:namefn("yname"); o:namefn("yobjnam", "glow");
+   o:namefn("simpleonames", nil, true) (true: as if fully identified) */
+staticfn int
+l_obj_namefn(lua_State *L)
+{
+    static const struct {
+        const char *name;
+        char *(*f1)(struct obj *);
+        char *(*f2)(struct obj *, const char *);
+    } fns[] = {
+        { "cxname", cxname, 0 },
+        { "yname", yname, 0 },
+        { "Yname2", Yname2, 0 },
+        { "ysimple_name", ysimple_name, 0 },
+        { "Ysimple_name2", Ysimple_name2, 0 },
+        { "simpleonames", simpleonames, 0 },
+        { "ansimpleoname", ansimpleoname, 0 },
+        { "thesimpleoname", thesimpleoname, 0 },
+        { "killer_xname", killer_xname, 0 },
+        { "paydoname", paydoname, 0 },
+        { "Doname2", Doname2, 0 },
+        { "aobjnam", 0, aobjnam },
+        { "yobjnam", 0, yobjnam },
+        { "Yobjnam2", 0, Yobjnam2 },
+        { "Tobjnam", 0, Tobjnam },
+        { 0, 0, 0 }
+    };
+    struct _lua_obj *lo = l_obj_check(L, 1);
+    const char *name = luaL_checkstring(L, 2);
+    const char *verb = lua_isnil(L, 3) ? (const char *) 0
+                                       : luaL_checkstring(L, 3);
+    boolean save_override = iflags.override_ID;
+    int i;
+
+    if (!lobj_is_ok(lo))
+        nhl_error(L, "Obj is null");
+    for (i = 0; fns[i].name; ++i)
+        if (!strcmp(fns[i].name, name))
+            break;
+    if (!fns[i].name)
+        nhl_error(L, "Unknown name function");
+    if (lua_gettop(L) >= 4 && lua_toboolean(L, 4))
+        iflags.override_ID = TRUE;
+    lua_pushstring(L, fns[i].f1 ? (*fns[i].f1)(lo->obj)
+                                : (*fns[i].f2)(lo->obj, verb));
+    iflags.override_ID = save_override;
+    return 1;
+}
+
 static const struct luaL_Reg l_obj_methods[] = {
     { "new", l_obj_new_readobjnam },
     { "isnull", l_obj_isnull },
@@ -678,6 +729,7 @@ static const struct luaL_Reg l_obj_methods[] = {
     { "bury", l_obj_bury },
     { "xname", l_obj_xname },
     { "doname", l_obj_doname },
+    { "namefn", l_obj_namefn },
     { NULL, NULL }
 };
 

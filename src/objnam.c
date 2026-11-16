@@ -2312,8 +2312,16 @@ aobjnam(struct obj *otmp, const char *verb)
     char *bp = cxname(otmp);
 
     if (otmp->quan != 1L) {
-        Sprintf(prefix, "%ld ", otmp->quan);
-        bp = strprepend(bp, prefix);
+        char *cbuf = i18n_names() ? nextobuf() : (char *) 0;
+
+        if (cbuf && i18n_count(bp, otmp->quan, cbuf, BUFSZ)) {
+            bp = cbuf;
+        } else {
+            if (cbuf)
+                releaseobuf(cbuf);
+            Sprintf(prefix, "%ld ", otmp->quan);
+            bp = strprepend(bp, prefix);
+        }
     }
     if (verb) {
         const char *vt = otense(otmp, verb);
@@ -2339,8 +2347,25 @@ yobjnam(struct obj *obj, const char *verb)
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj->oartifact >= ART_ORB_OF_DETECTION) {
-        char *outbuf = shk_your(nextobuf(), obj);
-        int space_left = BUFSZ - 1 - Strlen(outbuf);
+        char *outbuf = nextobuf();
+        int space_left;
+
+        if (i18n_names()) {
+            /* the owner in the language, else all of it in English */
+            int r = i18n_possessive(obj, s, outbuf, BUFSZ);
+
+            if (r > 0)
+                return outbuf;
+            if (r < 0) {
+                releaseobuf(outbuf);
+                i18n_names_suspend(1);
+                s = yobjnam(obj, verb);
+                i18n_names_suspend(-1);
+                return s;
+            }
+        }
+        (void) shk_your(outbuf, obj);
+        space_left = BUFSZ - 1 - Strlen(outbuf);
 
         s = strncat(outbuf, s, space_left);
     }
@@ -2436,8 +2461,25 @@ yname(struct obj *obj)
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj->oartifact >= ART_ORB_OF_DETECTION) {
-        char *outbuf = shk_your(nextobuf(), obj);
-        int space_left = BUFSZ - 1 - Strlen(outbuf);
+        char *outbuf = nextobuf();
+        int space_left;
+
+        if (i18n_names()) {
+            /* the owner in the language, else all of it in English */
+            int r = i18n_possessive(obj, s, outbuf, BUFSZ);
+
+            if (r > 0)
+                return outbuf;
+            if (r < 0) {
+                releaseobuf(outbuf);
+                i18n_names_suspend(1);
+                s = yname(obj);
+                i18n_names_suspend(-1);
+                return s;
+            }
+        }
+        (void) shk_your(outbuf, obj);
+        space_left = BUFSZ - 1 - Strlen(outbuf);
 
         s = strncat(outbuf, s, space_left);
     }
@@ -2463,8 +2505,26 @@ char *
 ysimple_name(struct obj *obj)
 {
     char *outbuf = nextobuf();
-    char *s = shk_your(outbuf, obj); /* assert( s == outbuf ); */
-    int space_left = BUFSZ - 1 - Strlen(s);
+    char *s, *name;
+    int space_left;
+
+    if (i18n_names()) {
+        /* the owner in the language, else all of it in English */
+        int r = i18n_possessive(obj, name = minimal_xname(obj), outbuf,
+                                BUFSZ);
+
+        if (r > 0)
+            return outbuf;
+        if (r < 0) {
+            releaseobuf(outbuf);
+            i18n_names_suspend(1);
+            s = ysimple_name(obj);
+            i18n_names_suspend(-1);
+            return s;
+        }
+    }
+    s = shk_your(outbuf, obj); /* assert( s == outbuf ); */
+    space_left = BUFSZ - 1 - Strlen(s);
 
     return strncat(s, minimal_xname(obj), space_left);
 }
@@ -2920,6 +2980,8 @@ makeplural(const char *oldstr)
         Strcpy(str, "s");
         return str;
     }
+    if (i18n_names() && i18n_number(oldstr, TRUE, str, BUFSZ))
+        return str;
     /* makeplural() is sometimes used on monsters rather than objects
        and sometimes pronouns are used for monsters, so check those;
        unfortunately, "her" (which matches genders[1].him and [1].his)
@@ -3120,6 +3182,8 @@ makesingular(const char *oldstr)
         str[0] = '\0';
         return str;
     }
+    if (i18n_names() && i18n_number(oldstr, FALSE, str, BUFSZ))
+        return str;
     /* makeplural() of pronouns isn't reversible but at least we can
        force a singular value */
     *str = '\0';

@@ -275,3 +275,9 @@ msgstr "ze10 %{u:o|%a}"
 msgctxt "menu"
 msgid "ze11 Done"
 msgstr "ze11 Fatt%{u:o|a}"
+
+# an object with an owner: the owner, then the object ("Izchak's dagger",
+# "your kitten's dagger"); used by i18n_possessive()
+msgctxt "objnam"
+msgid "%s's %s"
+msgstr "%{the}2$s %{:di}1$s"
