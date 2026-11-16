@@ -2678,108 +2678,40 @@ reverse(tty_menu_item *curr)
 
 static color_attr tty_menu_promptstyle = { NO_COLOR, ATR_NONE };
 
-#define TTY_MAXCOLS 12 /* tab separated columns we align; the rest is text */
-
 /* Menu lines may have fields separated by tabs.  Replace the tabs by spaces
-   so that the fields of all such lines line up, with two columns between
-   one column and the next.  The last field of a line is not padded.  Lines
-   without a tab are not touched.  A line which can't be picked has no "x - "
-   in front of it; if some line can be picked and the line is not indented
-   already, indent it to where the text of the selectable lines starts.  */
+   so that the fields of all such lines line up; the arithmetic is in
+   hacklib.c, shared with the other ports which have character cells. */
 static void
 tty_tab_columns(struct WinDesc *cw)
 {
     tty_menu_item *curr;
-    int width[TTY_MAXCOLS], start[TTY_MAXCOLS + 1], fit, gap, ncols = 0;
-    int i, n, pos, maxend = 0;
-    boolean any_pick = FALSE, any_tab = FALSE;
-    char *p, *q, *buf;
-    size_t len;
+    struct tabcols tc;
+    char **strs, *buf;
+    boolean *pick;
+    int i, n = 0;
 
-    for (curr = cw->mlist; curr; curr = curr->next) {
-        if (curr->identifier.a_void)
-            any_pick = TRUE;
-        if (strchr(curr->str, '\t'))
-            any_tab = TRUE;
-    }
-    if (!any_tab)
+    for (curr = cw->mlist; curr; curr = curr->next)
+        n++;
+    if (!n)
         return;
-
-    (void) memset(width, 0, sizeof width);
-    /* first pass: width of each column, last field of a line excluded */
-    for (curr = cw->mlist; curr; curr = curr->next) {
-        if (!strchr(curr->str, '\t'))
-            continue;
-        pos = (!curr->identifier.a_void && any_pick && curr->str[0] != ' ')
-              ? 4 : 0;
-        for (n = 0, p = curr->str; (q = strchr(p, '\t')) != 0
-                                   && n < TTY_MAXCOLS - 1; n++, p = q + 1) {
-            fit = utf8_nwidth(p, (size_t) (q - p)) + (n == 0 ? pos : 0);
-            if (fit > width[n])
-                width[n] = fit;
-            if (n + 1 > ncols)
-                ncols = n + 1;
-        }
+    strs = (char **) alloc((unsigned) n * sizeof *strs);
+    pick = (boolean *) alloc((unsigned) n * sizeof *pick);
+    for (i = 0, curr = cw->mlist; curr; curr = curr->next, i++) {
+        strs[i] = curr->str;
+        pick[i] = (curr->identifier.a_void != 0);
     }
-    /* the widest line must fit in the window, or give up one of the two
-       columns between columns before the end of lines gets cut */
-    for (gap = 2; gap >= 1; --gap) {
-        maxend = 0;
-        for (curr = cw->mlist; curr; curr = curr->next) {
+    if (tab_columns_plan(strs, pick, n, (int) ttyDisplay->cols - 2, &tc)) {
+        for (i = 0, curr = cw->mlist; curr; curr = curr->next, i++) {
             if (!strchr(curr->str, '\t'))
                 continue;
-            for (n = 0, p = curr->str, pos = 0; ; n++, p = q + 1) {
-                q = strchr(p, '\t');
-                if (!q || n >= TTY_MAXCOLS - 1)
-                    break;
-                pos += width[n] + gap;
-            }
-            fit = pos + utf8_width(p);
-            if (fit > maxend)
-                maxend = fit;
+            buf = (char *) alloc((unsigned) TAB_LINE_SIZE(curr->str, &tc));
+            tab_columns_line(curr->str, pick[i], &tc, buf);
+            free((genericptr_t) curr->str);
+            curr->str = buf;
         }
-        if (maxend <= (int) ttyDisplay->cols - 2)
-            break;
     }
-    if (gap < 1)
-        gap = 1;
-    start[0] = 0;
-    for (i = 0; i < ncols; i++)
-        start[i + 1] = start[i] + width[i] + gap;
-
-    /* second pass: rewrite the lines */
-    for (curr = cw->mlist; curr; curr = curr->next) {
-        if (!strchr(curr->str, '\t'))
-            continue;
-        len = strlen(curr->str) + (size_t) start[ncols] + 8;
-        buf = (char *) alloc((unsigned) len);
-        buf[0] = '\0';
-        pos = 0;
-        if (!curr->identifier.a_void && any_pick && curr->str[0] != ' ') {
-            Strcpy(buf, "    ");
-            pos = 4;
-        }
-        for (n = 0, p = curr->str; ; n++, p = q + 1) {
-            q = strchr(p, '\t');
-            if (!q) {
-                Strcat(buf, p);
-                break;
-            }
-            *q = '\0';
-            Strcat(buf, p);
-            pos += utf8_width(p);
-            if (n < TTY_MAXCOLS - 1) {
-                /* pad to the start of the next column */
-                for (; pos < start[n + 1]; pos++)
-                    Strcat(buf, " ");
-            } else {
-                Strcat(buf, " "); /* more fields than columns: just a gap */
-                pos++;
-            }
-        }
-        free((genericptr_t) curr->str);
-        curr->str = buf;
-    }
+    free((genericptr_t) strs);
+    free((genericptr_t) pick);
 }
 
 /*

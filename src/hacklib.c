@@ -439,6 +439,127 @@ onlyspace(const char *s)
     return TRUE;
 }
 
+/*
+ * Menu lines may have fields separated by tabs (iflags.menu_tab_sep), which
+ * a port with character cells has to turn into spaces itself.  These two
+ * functions do the arithmetic, in display columns, and leave the lines and
+ * their memory to the caller: tab_columns_plan() looks at all the lines of
+ * a menu and finds where each column starts, tab_columns_line() writes one
+ * line with its tabs replaced by the padding that gets to the next column.
+ * There are two columns between one column and the next, or one if that is
+ * what it takes to get the longest line into 'maxwidth'.  The last field of
+ * a line is not padded, and lines without a tab are not touched.  A line
+ * which can't be picked has no selector in front of it; if some line can be
+ * picked and such a line is not indented already, it is indented to where
+ * the text of the selectable lines starts (TAB_INDENT columns).
+ */
+
+/* lines[0..nlines-1] are the menu lines, pickable[] says which have a
+   selector; fills in 'tc' and returns TRUE if there is anything to align */
+boolean
+tab_columns_plan(
+    char *const *lines,
+    const boolean *pickable,
+    int nlines,
+    int maxwidth,
+    struct tabcols *tc)
+{
+    int width[TAB_MAXCOLS], fit, gap, i, n, pos, maxend = 0;
+    boolean any_tab = FALSE;
+    const char *p, *q;
+
+    tc->ncols = 0;
+    tc->any_pick = FALSE;
+    for (i = 0; i < nlines; i++) {
+        if (pickable[i])
+            tc->any_pick = TRUE;
+        if (strchr(lines[i], '\t'))
+            any_tab = TRUE;
+    }
+    if (!any_tab)
+        return FALSE;
+
+    (void) memset(width, 0, sizeof width);
+    /* first pass: width of each column, last field of a line excluded */
+    for (i = 0; i < nlines; i++) {
+        if (!strchr(lines[i], '\t'))
+            continue;
+        pos = (!pickable[i] && tc->any_pick && lines[i][0] != ' ')
+              ? TAB_INDENT : 0;
+        for (n = 0, p = lines[i]; (q = strchr(p, '\t')) != 0
+                                  && n < TAB_MAXCOLS - 1; n++, p = q + 1) {
+            fit = utf8_nwidth(p, (size_t) (q - p)) + (n == 0 ? pos : 0);
+            if (fit > width[n])
+                width[n] = fit;
+            if (n + 1 > tc->ncols)
+                tc->ncols = n + 1;
+        }
+    }
+    /* the widest line must fit, or give up one of the two columns
+       between columns before the end of lines gets cut */
+    for (gap = 2; gap >= 1; --gap) {
+        maxend = 0;
+        for (i = 0; i < nlines; i++) {
+            if (!strchr(lines[i], '\t'))
+                continue;
+            for (n = 0, p = lines[i], pos = 0; ; n++, p = q + 1) {
+                q = strchr(p, '\t');
+                if (!q || n >= TAB_MAXCOLS - 1)
+                    break;
+                pos += width[n] + gap;
+            }
+            fit = pos + utf8_width(p);
+            if (fit > maxend)
+                maxend = fit;
+        }
+        if (maxend <= maxwidth)
+            break;
+    }
+    if (gap < 1)
+        gap = 1;
+    tc->start[0] = 0;
+    for (i = 0; i < tc->ncols; i++)
+        tc->start[i + 1] = tc->start[i] + width[i] + gap;
+    return TRUE;
+}
+
+/* write 'line' into 'buf', tabs replaced by spaces; 'buf' needs room for
+   TAB_LINE_SIZE(line, tc) bytes; 'pickable' is as given to the plan */
+void
+tab_columns_line(
+    const char *line,
+    boolean pickable,
+    const struct tabcols *tc,
+    char *buf)
+{
+    char *b = buf;
+    int n, pos = 0;
+    const char *p, *q;
+
+    if (!pickable && tc->any_pick && line[0] != ' ') {
+        for (; pos < TAB_INDENT; pos++)
+            *b++ = ' ';
+    }
+    for (n = 0, p = line; ; n++, p = q + 1) {
+        q = strchr(p, '\t');
+        if (!q) {
+            Strcpy(b, p);
+            return;
+        }
+        (void) memcpy(b, p, (size_t) (q - p));
+        b += q - p;
+        pos += utf8_nwidth(p, (size_t) (q - p));
+        if (n < TAB_MAXCOLS - 1) {
+            /* pad to the start of the next column */
+            for (; pos < tc->start[n + 1]; pos++)
+                *b++ = ' ';
+        } else {
+            *b++ = ' '; /* more fields than columns: just a gap */
+            pos++;
+        }
+    }
+}
+
 /* expand tabs into proper number of spaces (in place) */
 char *
 tabexpand(

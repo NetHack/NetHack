@@ -34,6 +34,21 @@ extern char *ing_suffix(const char *) NONNULL NONNULLARG1;
 extern char *xcrypt(const char *, char *) NONNULL NONNULLPTRS;
 extern boolean onlyspace(const char *) NONNULLARG1;
 extern char *tabexpand(char *) NONNULL NONNULLARG1;
+#define TAB_MAXCOLS 12 /* tab separated columns which are aligned */
+#define TAB_INDENT 4   /* columns taken by a menu selector, "a - " */
+/* where the columns start, as found by tab_columns_plan() */
+struct tabcols {
+    int start[TAB_MAXCOLS + 1];
+    int ncols;
+    boolean any_pick;
+};
+/* bytes needed for a line after tab_columns_line() */
+#define TAB_LINE_SIZE(line, tc) \
+    (strlen(line) + (size_t) (tc)->start[(tc)->ncols] + TAB_INDENT + 4)
+extern boolean tab_columns_plan(char *const *, const boolean *, int, int,
+                                struct tabcols *);
+extern void tab_columns_line(const char *, boolean, const struct tabcols *,
+                             char *);
 extern char *visctrl(char) NONNULL;
 extern char *stripchars(char *, const char *,
                                             const char *) NONNULL NONNULLPTRS;
