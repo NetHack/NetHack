@@ -51,7 +51,7 @@ check("bad code, capital first", nh.language("Zz"), "");
 local lang, nbad = nh.language("zz");
 check("language(zz)", lang, "zz");
 check("language() after load", nh.language(), "zz");
-check("entries dropped at load", nbad, 24);
+check("entries dropped at load", nbad, 21);
 
 -- hits and misses
 check("hit", nh.gettext("plain"), "PLAIN");
@@ -182,12 +182,50 @@ check("rejected: length modifier differs", nh.i18n_format("r12 %d", 3),
 check("rejected: index 0", nh.i18n_format("r13 %s", "x"), "r13 x");
 check("rejected: skips an index", nh.i18n_format("r14 %d %d", 1, 2),
       "r14 1 2");
--- and an English format we cannot read is not translatable at all
-check("unreadable English", nh.gettext("u1 %f"), "u1 %f");
-check("unreadable English, %zu", nh.gettext("u2 %zu"), "u2 %zu");
-check("unreadable English, positional", nh.gettext("u3 %1$s"), "u3 %1$s");
--- rejected entries are no use to gettext either
+-- an English format we cannot read is not a format to the game, so its
+-- entry is plain text: gettext returns it, the formatter would not
+check("unreadable English", nh.gettext("u1 %f"), "U1 %f");
+check("unreadable English, %zu", nh.gettext("u2 %zu"), "U2 %zu");
+check("unreadable English, positional", nh.gettext("u3 %1$s"), "U3 %1$s");
+-- but a format with conversions and a msgstr that does not fit is dropped,
+-- for gettext as for the formatter
 check("rejected entry, gettext", nh.gettext("r1 %s"), "r1 %s");
+check("rejected entry, gettext, extra", nh.gettext("r3 %s"), "r3 %s");
+check("rejected entry, gettext, mixed", nh.gettext("r5 %s %s"), "r5 %s %s");
+check("rejected entry, gettext, %n", nh.gettext("r4 %s"), "r4 %s");
+check("rejected entry, gettext, int", nh.gettext("pc5 %d"), "pc5 %d");
+-- a msgid with no conversion takes any msgstr as plain text
+check("rejected for the formatter only", nh.gettext("r9 literal"),
+      "R9 %d");
+
+-- plain text with a percent sign
+check("literal percent", nh.gettext("100% wool"), "100% lana");
+check("literal percent, ctx", nh.gettext("100% wool", "menu"),
+      "100% lana (menu)");
+check("literal percent, ctx miss", nh.gettext("100% wool", "other"),
+      "100% wool");
+check("%% in a plain string", nh.gettext("50%% off"), "50%% di sconto");
+check("%% through the formatter", nh.i18n_format("50%% off"),
+      "50% di sconto");
+check("percent in msgstr only, gettext", nh.gettext("pc1"), "PC1 100% sure");
+check("conversion in msgstr only, gettext", nh.gettext("pc2"), "PC2 %s");
+check("%% msgid, conversion msgstr, gettext", nh.gettext("pc3 100%%"),
+      "PC3 %s");
+check("format entry, gettext", nh.gettext("pc4 %s"), "PC4 %s!");
+check("format entry, formatter", nh.i18n_format("pc4 %s", "x"), "PC4 x!");
+-- the formatter must not use a msgstr that is not a valid translation
+-- of its msgid, whatever gettext may return for it (no arguments are
+-- passed here, so reading one would be a crash or garbage)
+check("formatter, no '%' in msgid, '%' in msgstr", nh.i18n_format("pc1"),
+      "pc1");
+check("formatter, conversion in msgstr only", nh.i18n_format("pc2"), "pc2");
+check("formatter, %% msgid, conversion msgstr", nh.i18n_format("pc3 100%%"),
+      "pc3 100%");
+do
+   local s, need = nh.i18n_format_n(3, "pc2");
+   check("formatter, truncated, English", s, "pc");
+   check("formatter, truncated, English length", need, 3);
+end
 
 -- reloading the same language gives the same result; "" unloads
 check("reload", nh.language("zz"), "zz");

@@ -36,6 +36,25 @@
  * Supported conversions: d i u x X o c s p, with the length modifiers l and
  * ll on the integer ones, flags - + space # 0, width and precision as
  * numbers or '*', and %%.  Nothing else.
+ *
+ * What is stored, and what each caller may use.  Menus, prompts and the like
+ * are not formats: they call i18n_gettext() and display what comes back, so
+ * their msgids may hold a literal '%' ("100% wool").  Every entry is kept,
+ * and has a flag, 'fmt', that says whether its msgstr is a valid format
+ * translation of its msgid (i18n_fmt_ok(): conversions of the same types,
+ * reordered or dropped, nothing added).  The rule is:
+ *   - the msgid is a format with conversions (it parses, is sequential, and
+ *     has at least one conversion): its msgstr must pass i18n_fmt_ok(), else
+ *     the entry is dropped and counted, so a broken format translation can
+ *     not be returned by anything;
+ *   - any other msgid (no '%', only "%%", or a '%' that is not one of our
+ *     conversions, which we cannot tell from a literal percent sign): the
+ *     entry is kept with any msgstr, and 'fmt' says whether the msgstr
+ *     happens to be a valid translation of the msgid as a format.
+ * i18n_gettext() and i18n_pgettext() return the msgstr of any entry, as plain
+ * text for the caller to display.  i18n_vsnprintf() renders an entry only if
+ * 'fmt' is set, so the only msgstr ever interpreted as a format is one that
+ * was checked against its msgid; otherwise it formats the English string.
  */
 
 #define I18N_MAXFORMS 6      /* msgstr[0] .. msgstr[5] */
@@ -89,6 +108,8 @@ struct i18n_entry {
     char *str[I18N_MAXFORMS];   /* msgstr forms; NULL if absent or empty */
     int nforms;                 /* number of msgstr forms in the file */
     boolean plural;             /* entry had msgid_plural */
+    boolean fmt;                /* str[0] is a valid format translation of
+                                 * the msgid; only then may it be rendered */
 };
 
 /* growable string, used while reading */
@@ -107,6 +128,7 @@ struct i18n_pe {
     struct i18n_sbuf *cur;      /* where "..." continuation lines go */
     int nforms, seen;           /* msgstr forms read; bitmask of indexes */
     boolean has_ctx, has_plural, bad;
+    boolean fmt;                /* the msgstr passed i18n_fmt_ok() */
 };
 
 staticfn unsigned long i18n_hash(const char *);
@@ -130,6 +152,7 @@ staticfn boolean i18n_scan(const char *, struct i18n_conv *, int *,
                            boolean *);
 staticfn int i18n_slots(const struct i18n_conv *, int, enum i18n_atype *);
 staticfn boolean i18n_fmt_ok(const char *, const char *);
+staticfn boolean i18n_is_format(const char *);
 staticfn void i18n_fetch(struct i18n_arg *, const enum i18n_atype *, int,
                          va_list);
 staticfn void i18n_lit(char *, size_t, size_t *, const char *, size_t);
@@ -323,6 +346,7 @@ i18n_store(const char *key, struct i18n_pe *pe)
     }
     e->nforms = pe->nforms;
     e->plural = pe->has_plural;
+    e->fmt = pe->fmt;
     for (i = 0; i < pe->nforms; ++i)
         if (pe->str[i].len)
             e->str[i] = dupstr(pe->str[i].p);
@@ -552,6 +576,22 @@ i18n_fmt_ok(const char *eng, const char *tr)
     return TRUE;
 }
 
+/* is 'msgid' a format with conversions, as far as our formatter can tell?
+   if not (no '%', only "%%", or something that is not one of ours, such as
+   a literal percent sign), it is plain text */
+staticfn boolean
+i18n_is_format(const char *msgid)
+{
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    int n;
+    boolean positional;
+
+    return (strchr(msgid, '%') != 0
+            && i18n_scan(msgid, cvs, &n, &positional) && !positional
+            && n > 0 && i18n_slots(cvs, n, slots) >= 0);
+}
+
 /* read the arguments of an English format from the va_list; the types
    come from i18n_slots() */
 staticfn void
@@ -745,7 +785,7 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
     int ncv, nslots;
     boolean positional;
 
-    if (!i18n_lang[0] || (e = i18n_find(fmt)) == 0 || e->plural
+    if (!i18n_lang[0] || (e = i18n_find(fmt)) == 0 || !e->fmt || e->plural
         || !e->str[0])
         return vsnprintf(buf, siz, fmt, ap);
     /* the catalog was checked when it was read, so these cannot fail */
@@ -861,7 +901,7 @@ i18n_pe_reset(struct i18n_pe *pe)
         i18n_sb_reset(&pe->str[i]);
     pe->cur = (struct i18n_sbuf *) 0;
     pe->nforms = pe->seen = 0;
-    pe->has_ctx = pe->has_plural = pe->bad = FALSE;
+    pe->has_ctx = pe->has_plural = pe->bad = pe->fmt = FALSE;
 }
 
 /* the current line, or entry, is malformed */
@@ -893,9 +933,14 @@ i18n_pe_flush(struct i18n_pe *pe)
     if (pe->state != PE_STR || pe->nforms == 0)
         pe->bad = TRUE; /* msgid without msgstr, or msgctxt alone */
     if (!pe->bad && !pe->has_plural && pe->str[0].len
-        && (pe->id.len || pe->has_ctx)
-        && !i18n_fmt_ok(pe->id.p ? pe->id.p : "", pe->str[0].p))
-        pe->bad = TRUE; /* translation does not fit the English format */
+        && (pe->id.len || pe->has_ctx)) {
+        pe->fmt = i18n_fmt_ok(pe->id.p ? pe->id.p : "", pe->str[0].p);
+        /* a format with conversions must be translated by a format that
+           fits it; plain text may be translated by anything, but is then
+           for gettext only */
+        if (!pe->fmt && i18n_is_format(pe->id.p ? pe->id.p : ""))
+            pe->bad = TRUE;
+    }
     if (pe->bad) {
         ++i18n_nskipped;
     } else if (!pe->id.len && !pe->has_ctx) {

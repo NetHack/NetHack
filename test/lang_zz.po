@@ -208,7 +208,8 @@ msgstr "R13 %0$s"
 msgid "r14 %d %d"
 msgstr "R14 %1$d %3$d"
 
-# BAD: English formats we cannot read
+# English formats we cannot read are not formats to the game: the entry is
+# kept as plain text for gettext and never reaches the formatter
 msgid "u1 %f"
 msgstr "U1 %f"
 
@@ -217,6 +218,42 @@ msgstr "U2 %zu"
 
 msgid "u3 %1$s"
 msgstr "U3 %1$s"
+
+# ---- plain text that has a percent sign in it ----
+
+# not a format at all ("% w" is no conversion): any msgstr will do
+msgid "100% wool"
+msgstr "100% lana"
+
+# a format with no conversions, only "%%": usable by both
+msgid "50%% off"
+msgstr "50%% di sconto"
+
+# with a context
+msgctxt "menu"
+msgid "100% wool"
+msgstr "100% lana (menu)"
+
+# no '%' in the msgid but one in the msgstr: gettext may return it, the
+# formatter never uses it
+msgid "pc1"
+msgstr "PC1 100% sure"
+
+msgid "pc2"
+msgstr "PC2 %s"
+
+# "%%" only in the msgid, a conversion in the msgstr: same
+msgid "pc3 100%%"
+msgstr "PC3 %s"
+
+# a format with a conversion: gettext hands back the msgstr as it is
+msgid "pc4 %s"
+msgstr "PC4 %s!"
+
+# BAD: a format with a conversion and an incompatible msgstr is dropped,
+# gettext included, whatever the msgstr looks like
+msgid "pc5 %d"
+msgstr "PC5 %s"
 
 # BAD: msgid with no msgstr at end of file
 msgid "dangling"
