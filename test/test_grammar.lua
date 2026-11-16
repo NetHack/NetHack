@@ -22,7 +22,7 @@ check("format, no language", nh.i18n_format("The %s %s feebly.", "x", "y"),
 
 local lang, nbad = nh.language("zi");
 check("language(zi)", lang, "zi");
-check("entries dropped at load", nbad, 10);
+check("entries dropped at load", nbad, 14);
 
 local M, F = 0, 1;  -- indexes into the genders, "m f"
 -- a phrase of the language: text, gender, number, bytes of its own article
@@ -118,6 +118,53 @@ check("bad selector in a later form", nh.ngettext("zq2 %s", "zq2s %s", 1),
       "zq2 %s");
 check("bad kind in a later form", nh.ngettext("zq3 %s", "zq3s %s", 1),
       "zq3 %s");
+
+-- the hero selector in plain messages; the test game is a female hero
+check("hero, plain, female", nh.gettext("ze1 You are tired."),
+      "ze1 Sei stanca.");
+check("hero, four forms, female", nh.gettext("ze2 Welcome, hero"),
+      "ze2 Benvenuta, eroe.");
+check("hero, two selectors, % stays", nh.gettext("ze3 100% wool"),
+      "ze3 100% sicura, lei");
+check("hero, other directives stay", nh.gettext("ze4 plain"),
+      "ze4 %{1:o|a|i|e} %{the}s a");
+check("hero, ctx", nh.gettext("ze11 Done", "menu"), "ze11 Fatta");
+check("hero, plain text", nh.gettext("ze6 plain"), "ze6 testo");
+check("hero, bad entries are dropped, open", nh.gettext("ze7 open"),
+      "ze7 open");
+check("hero, bad entries are dropped, one form", nh.gettext("ze8 one form"),
+      "ze8 one form");
+check("hero, bad entries are dropped, three forms",
+      nh.gettext("ze9 three forms"), "ze9 three forms");
+check("hero, bad entries are dropped, nested", nh.gettext("ze10 nested"),
+      "ze10 nested");
+-- a plain message goes through the formatter too, and must agree
+check("hero, plain, through the formatter", nh.i18n_format("ze1 You are tired."),
+      "ze1 Sei stanca.");
+check("hero, format entry", nh.i18n_format("ze5 %s", "x"), "ze5 x stanca");
+do
+   local s, need = nh.i18n_format_fit(8, "ze1 You are tired.");
+   check("hero, fit, English when too long", s, "ze1 You");
+   check("hero, fit, length", need, 18);
+end
+-- the same for a male hero (test hook; the game is restored after)
+nh.i18n_female(false);
+check("hero, plain, male", nh.gettext("ze1 You are tired."),
+      "ze1 Sei stanco.");
+check("hero, four forms, male", nh.gettext("ze2 Welcome, hero"),
+      "ze2 Benvenuto, eroe.");
+check("hero, two selectors, male", nh.gettext("ze3 100% wool"),
+      "ze3 100% sicuro, lui");
+check("hero, ctx, male", nh.gettext("ze11 Done", "menu"), "ze11 Fatto");
+check("hero, through the formatter, male",
+      nh.i18n_format("ze1 You are tired."), "ze1 Sei stanco.");
+check("hero, format entry, male", nh.i18n_format("ze5 %s", "x"),
+      "ze5 x stanco");
+check("hero, selector in a format, male", nh.i18n_format("zg7 %s", "x"),
+      "x stanco");
+nh.i18n_female(true);
+check("hero, female again", nh.gettext("ze1 You are tired."),
+      "ze1 Sei stanca.");
 
 -- no language: back to English, byte for byte
 nh.language("");

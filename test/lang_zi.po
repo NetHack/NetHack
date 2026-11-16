@@ -141,3 +141,46 @@ msgid "zq3 %s"
 msgid_plural "zq3s %s"
 msgstr[0] "ZQ3 %{the}1$s"
 msgstr[1] "ZQ3S %{zap}1$s"
+
+# The hero selector in the msgstr of a message with no conversion: the
+# loader expands it into one text per hero gender, found by gettext.
+msgid "ze1 You are tired."
+msgstr "ze1 Sei stanc%{u:o|a}."
+
+# four forms: the masculine and feminine singular are the ones that count
+msgid "ze2 Welcome, hero"
+msgstr "ze2 Benvenut%{u:o|a|i|e}, eroe."
+
+# two selectors, and a literal percent sign that stays as it is
+msgid "ze3 100% wool"
+msgstr "ze3 100% sicur%{u:o|a}, %{u:lui|lei}"
+
+# any other directive, and a hero selector in a format entry, as before
+msgid "ze4 plain"
+msgstr "ze4 %{1:o|a|i|e} %{the}s %{u:o|a}"
+
+msgid "ze5 %s"
+msgstr "ze5 %s stanc%{u:o|a}"
+
+# a plain message with no conversion in the msgid and a plain msgstr
+msgid "ze6 plain"
+msgstr "ze6 testo"
+
+# BAD: unterminated, one form, three forms (not genders or classes)
+msgid "ze7 open"
+msgstr "ze7 %{u:o|a"
+
+msgid "ze8 one form"
+msgstr "ze8 %{u:o}"
+
+msgid "ze9 three forms"
+msgstr "ze9 %{u:o|a|i}"
+
+# BAD: a nested directive; the selector may not hold a percent sign
+msgid "ze10 nested"
+msgstr "ze10 %{u:o|%a}"
+
+# a hero selector in a menu text (a context) is found the same way
+msgctxt "menu"
+msgid "ze11 Done"
+msgstr "ze11 Fatt%{u:o|a}"

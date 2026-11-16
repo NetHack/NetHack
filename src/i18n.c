@@ -76,6 +76,13 @@
  * contractions, word classes) are entries with msgctxt "grammar" in the
  * catalog.  Without them, or for a phrase nobody registered, a selector
  * picks its first form and an operator leaves the argument as it is.
+ *
+ * The hero selector alone is also allowed in the msgstr of an entry whose
+ * msgid has no conversion, which never goes through the formatter (a
+ * message with no arguments, a menu line).  The catalog loader expands it
+ * once, into the text for a male and for a female hero ('fem'), and lookup
+ * picks one by flags.female.  Every other '%' in such a msgstr stays as it
+ * is, and a %{u: that is not well formed makes the entry unusable.
  */
 
 #define I18N_MAXFORMS 6      /* msgstr[0] .. msgstr[5] */
@@ -137,6 +144,8 @@ struct i18n_entry {
                                  * the msgid; only then may it be rendered */
     boolean conv;               /* msgid is a format with conversions, so
                                  * its msgstr may hold grammar directives */
+    char *fem;                  /* str[0] for a female hero, if str[0] had
+                                 * hero selectors; Null otherwise */
 };
 
 /* growable string, used while reading */
@@ -209,6 +218,10 @@ staticfn int i18n_form(int, int, int);
 staticfn int i18n_hero(void);
 staticfn void i18n_sel(char *, size_t, size_t *, const char *, int,
                        const struct i18n_arg *, int);
+staticfn boolean i18n_hero_ok(const char *);
+staticfn boolean i18n_hero_text(const char *, char **, char **);
+staticfn boolean i18n_hero_expand(struct i18n_entry *);
+staticfn const char *i18n_text(const struct i18n_entry *);
 staticfn void i18n_check_grammar(void);
 
 static char i18n_lang[I18N_CODELEN];    /* "" when no language is set */
@@ -269,7 +282,7 @@ i18n_gettext(const char *msgid)
     if (!i18n_lang[0])
         return msgid;
     e = i18n_find(msgid);
-    return (e && e->str[0]) ? e->str[0] : msgid;
+    return (e && e->str[0]) ? i18n_text(e) : msgid;
 }
 
 /* for display text that window ports copy into fixed buffers: use the
@@ -296,7 +309,7 @@ i18n_pgettext(const char *ctx, const char *msgid)
         return msgid;
     Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
     e = i18n_find(key);
-    return (e && e->str[0]) ? e->str[0] : msgid;
+    return (e && e->str[0]) ? i18n_text(e) : msgid;
 }
 
 const char *
@@ -400,6 +413,8 @@ i18n_store(const char *key, struct i18n_pe *pe)
         for (i = 0; i < I18N_MAXFORMS; ++i)
             if (e->str[i])
                 free((genericptr_t) e->str[i]), e->str[i] = (char *) 0;
+        if (e->fem)
+            free((genericptr_t) e->fem), e->fem = (char *) 0;
     } else {
         if (!i18n_tab || i18n_nent >= i18n_ntab * 2U)
             i18n_grow();
@@ -434,6 +449,8 @@ i18n_unload(void)
             for (k = 0; k < I18N_MAXFORMS; ++k)
                 if (e->str[k])
                     free((genericptr_t) e->str[k]);
+            if (e->fem)
+                free((genericptr_t) e->fem);
             free((genericptr_t) e->key);
             free((genericptr_t) e);
         }
@@ -972,7 +989,7 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return vsnprintf(buf, siz, fmt, ap);
     i18n_fetch(args, slots, nslots, ap);
-    return i18n_render(buf, siz, e->str[0], args, nslots);
+    return i18n_render(buf, siz, i18n_text(e), args, nslots);
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
@@ -1351,6 +1368,107 @@ i18n_sel(
     i18n_lit(buf, siz, total, form, strcspn(form, "|}"));
 }
 
+/* the text of entry 'e' (it has str[0]) for the hero's gender */
+staticfn const char *
+i18n_text(const struct i18n_entry *e)
+{
+    return (e->fem && flags.female) ? e->fem : e->str[0];
+}
+
+/* are all the hero selectors in plain text 's' well formed: %{u:a|b...}
+   with a closing brace, nothing but forms inside, and two or more forms?
+   Anything else with a '%' is just text and not looked at */
+staticfn boolean
+i18n_hero_ok(const char *s)
+{
+    const char *p = s, *dir;
+    int len;
+
+    while ((p = strstr(p, "%{u:")) != 0) {
+        ++p;
+        if (!i18n_dir(&p, &dir, &len) || !memchr(dir, '|', (size_t) len))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+/* expand the hero selectors of plain text 's' into the text for a male
+   hero and for a female one, newly allocated; FALSE if a selector has a
+   number of forms that is neither the number of genders nor of agreement
+   classes, or the catalog has no grammar to say what they mean */
+staticfn boolean
+i18n_hero_text(const char *s, char **male, char **female)
+{
+    const char *p = s, *dir, *form, *end;
+    char *m = (char *) alloc((unsigned) strlen(s) + 1U),
+         *f = (char *) alloc((unsigned) strlen(s) + 1U), *mp = m, *fp = f;
+    int len, nforms, k, gmale, gfem, ngend, nclass;
+    size_t flen;
+
+    ngend = i18n_nwords(i18n_gram("genders"));
+    nclass = i18n_nwords(i18n_gram("agreement"));
+    gmale = i18n_windex(i18n_gram("genders"), "m", 1);
+    gfem = i18n_windex(i18n_gram("genders"), "f", 1);
+    while (*p) {
+        if (strncmp(p, "%{u:", 4)) {
+            *mp++ = *fp++ = *p++;
+            continue;
+        }
+        ++p;
+        if (!i18n_dir(&p, &dir, &len))
+            goto fail; /* cannot happen, checked when read */
+        for (nforms = 1, k = 0; k < len; ++k)
+            if (dir[k] == '|')
+                ++nforms;
+        if (!i18n_hasgram || (nforms != nclass && nforms != ngend))
+            goto fail;
+        end = dir + len;
+        for (k = 0; k < 2; ++k) {
+            /* the form for gender gmale (k == 0) or gfem, singular */
+            int want = i18n_form(nforms, k ? gfem : gmale, 0);
+
+            for (form = dir + 2; want > 0; ++form)
+                if (*form == '|')
+                    --want;
+            flen = strcspn(form, "|}");
+            if (form + flen > end)
+                flen = (size_t) (end - form);
+            if (k == 0)
+                (void) memcpy((genericptr_t) mp, (genericptr_t) form, flen),
+                    mp += flen;
+            else
+                (void) memcpy((genericptr_t) fp, (genericptr_t) form, flen),
+                    fp += flen;
+        }
+    }
+    *mp = *fp = '\0';
+    *male = m;
+    *female = f;
+    return TRUE;
+ fail:
+    free((genericptr_t) m);
+    free((genericptr_t) f);
+    return FALSE;
+}
+
+/* give plain entry 'e' the text for each hero gender in place of its
+   selectors; FALSE, leaving it as it was, if that cannot be done */
+staticfn boolean
+i18n_hero_expand(struct i18n_entry *e)
+{
+    const char *msgid = strchr(e->key, I18N_CTXSEP);
+    char *m, *f;
+
+    if (!i18n_hero_text(e->str[0], &m, &f))
+        return FALSE;
+    msgid = msgid ? msgid + 1 : e->key;
+    free((genericptr_t) e->str[0]);
+    e->str[0] = m;
+    e->fem = f;
+    e->fmt = (i18n_fmt_ok(msgid, m) && i18n_fmt_ok(msgid, f));
+    return TRUE;
+}
+
 /* after loading: drop translations whose selectors have a number of forms
    that is neither the number of agreement classes nor of genders, or
    whose operators ask for an article kind the grammar does not have; only
@@ -1371,8 +1489,15 @@ i18n_check_grammar(void)
     nclass = i18n_nwords(i18n_gram("agreement"));
     for (i = 0; i < i18n_ntab; ++i)
         for (e = i18n_tab[i]; e; e = e->next) {
-            if (!e->conv)
+            if (!e->conv) {
+                if (!e->plural && e->str[0] && strstr(e->str[0], "%{u:")
+                    && !i18n_hero_expand(e)) {
+                    free((genericptr_t) e->str[0]);
+                    e->str[0] = (char *) 0;
+                    ++i18n_nskipped;
+                }
                 continue;
+            }
             bad = FALSE;
             for (f = 0; f < e->nforms && !bad; ++f) {
                 if (!e->str[f])
@@ -1602,6 +1727,8 @@ i18n_pe_flush(struct i18n_pe *pe)
            for gettext only */
         pe->conv = i18n_is_format(pe->id.p ? pe->id.p : "");
         if (!pe->fmt && pe->conv)
+            pe->bad = TRUE;
+        else if (!pe->conv && !i18n_hero_ok(pe->str[0].p))
             pe->bad = TRUE;
     } else if (!pe->bad && pe->has_plural && (pe->id.len || pe->has_ctx)) {
         if (!i18n_plural_ok(pe))

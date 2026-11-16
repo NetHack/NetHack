@@ -72,6 +72,7 @@ staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
+staticfn int nhl_i18n_female(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1209,6 +1210,16 @@ nhl_i18n_note(lua_State *L)
     return 0;
 }
 
+/* Test hook for test/test_grammar.lua: i18n_female(bool) sets the gender of
+   the hero, which selects among the forms of a hero selector; the test
+   must put it back */
+staticfn int
+nhl_i18n_female(lua_State *L)
+{
+    flags.female = lua_toboolean(L, 1) ? TRUE : FALSE;
+    return 0;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2179,6 +2190,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },
     { "i18n_note", nhl_i18n_note },
+    { "i18n_female", nhl_i18n_female },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },
