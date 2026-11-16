@@ -492,36 +492,87 @@ curses_str_cols(const char *s, int nbytes)
     return cols;
 }
 
+/* the largest number of bytes of 's' which fit in 'maxcols' columns, cut
+   between characters; if the first one does not fit, none of it is taken */
+int
+curses_cut_cols(const char *s, int maxcols)
+{
+    int len, w, cols = 0, used = 0;
+
+    while (*s) {
+        len = curses_char_len(s, &w);
+        if (cols + w > maxcols)
+            break;
+        cols += w;
+        used += len;
+        s += len;
+    }
+    return used;
+}
+
+/*
+ * Where does the first line of 's' end, for a window 'width' columns wide?
+ * The line is cut at the last space which starts in the first width + 1
+ * columns, and the space is dropped.  A string with no such space is cut
+ * after 'width' columns and the next character is dropped (a quirk which
+ * the byte counting version had too, kept so that ASCII lines come out
+ * as before).  *linelen is the length of the line in bytes and *restoff
+ * the offset in 's' at which the rest begins.  Returns FALSE if the
+ * string ends within the line, so that there is no rest.
+ */
+static boolean
+curses_line_break(const char *s, int width, int *linelen, int *restoff)
+{
+    int off = 0, col = 0, len, w, space = 0, cut;
+
+    while (col <= width) {
+        if (!s[off]) {
+            *linelen = *restoff = off;
+            return FALSE;
+        }
+        len = curses_char_len(s + off, &w);
+        if (s[off] == ' ')
+            space = off;
+        off += len;
+        col += w;
+    }
+    if (space > 0) {
+        *linelen = space;
+        *restoff = space + 1;
+        return TRUE;
+    }
+    /* no space to break at */
+    cut = curses_cut_cols(s, width);
+    *linelen = cut;
+    if (!s[cut]) {
+        *restoff = cut;
+        return FALSE;
+    }
+    *restoff = cut + curses_char_len(s + cut, (int *) 0);
+    return TRUE;
+}
+
+
 /* Determine the number of lines needed for a string for a dialog window
    of the given width */
 
 int
 curses_num_lines(const char *str, int width)
 {
-    int last_space, count;
-    int curline = 1;
     char substr[BUFSZ];
-    char tmpstr[BUFSZ];
+    const char *rest = substr;
+    int linelen, restoff;
+    int curline = 1;
 
-    strncpy(substr, str, BUFSZ-1);
-    substr[BUFSZ-1] = '\0';
+    /* long strings were always cut here, to what a buffer could hold */
+    strncpy(substr, str, BUFSZ - 1);
+    substr[BUFSZ - 1] = '\0';
+    substr[utf8_cut_bytes(substr, BUFSZ - 1)] = '\0';
 
-    while (strlen(substr) > (size_t) width) {
-        last_space = 0;
-
-        for (count = 0; count <= width; count++) {
-            if (substr[count] == ' ')
-                last_space = count;
-
-        }
-        if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
-        }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
-        }
-        tmpstr[count - (last_space + 1)] = '\0';
-        strcpy(substr, tmpstr);
+    while (curses_str_cols(rest, -1) > width) {
+        if (!curses_line_break(rest, width, &linelen, &restoff))
+            break;
+        rest += restoff;
         curline++;
     }
 
@@ -530,79 +581,33 @@ curses_num_lines(const char *str, int width)
 
 
 /* Break string into smaller lines to fit into a dialog window of the
-given width */
+given width; the result is allocated and the caller frees it */
 
 char *
 curses_break_str(const char *str, int width, int line_num)
 {
-    int last_space, count;
     char *retstr;
-    int curline = 0;
-    int strsize = (int) strlen(str) + 1;
-#if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L) && !defined(_MSC_VER)
-    char substr[strsize];
-    char curstr[strsize];
-    char tmpstr[strsize];
-
-    strcpy(substr, str);
-#else
-#ifndef BUFSZ
-#define BUFSZ 256
-#endif
-    char substr[BUFSZ * 2];
-    char curstr[BUFSZ * 2];
-    char tmpstr[BUFSZ * 2];
-
-    if (strsize > (BUFSZ * 2) - 1) {
-        paniclog("curses", "curses_break_str() string too long.");
-        strncpy(substr, str, (BUFSZ * 2) - 2);
-        substr[(BUFSZ * 2) - 1] = '\0';
-    } else
-        strcpy(substr, str);
-#endif
+    const char *rest = str, *line = str;
+    int curline = 0, linelen = 0, restoff;
 
     while (curline < line_num) {
-        if (strlen(substr) == 0) {
+        if (!*rest)
             break;
-        }
         curline++;
-        last_space = 0;
-        for (count = 0; count <= width; count++) {
-            if (substr[count] == ' ') {
-                last_space = count;
-            } else if (substr[count] == '\0') {
-                last_space = count;
-                break;
-            }
-        }
-        if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
-        }
-        for (count = 0; count < last_space; count++) {
-            curstr[count] = substr[count];
-        }
-        curstr[count] = '\0';
-        if (substr[count] == '\0') {
+        line = rest;
+        if (!curses_line_break(rest, width, &linelen, &restoff))
             break;
-        }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
-        }
-        tmpstr[count - (last_space + 1)] = '\0';
-        strcpy(substr, tmpstr);
+        rest += restoff;
     }
 
     if (curline < line_num) {
-#if 0
-        return NULL;
-#else
         /* callers aren't prepared to handle NULL return */
-        Strcpy(curstr, "");
-#endif
+        linelen = 0;
     }
 
-    retstr = curses_copy_of(curstr);
-
+    retstr = (char *) alloc((unsigned) linelen + 1);
+    (void) memcpy(retstr, line, (size_t) linelen);
+    retstr[linelen] = '\0';
     return retstr;
 }
 
@@ -612,65 +617,22 @@ curses_break_str(const char *str, int width, int line_num)
 char *
 curses_str_remainder(const char *str, int width, int line_num)
 {
-    int last_space, count;
-    char *retstr;
-    int curline = 0;
-    int strsize = strlen(str) + 1;
-#if (__STDC_VERSION__ >= 199901L) && !defined(_MSC_VER)
-    char substr[strsize];
-    char tmpstr[strsize];
-
-    strcpy(substr, str);
-#else
-#ifndef BUFSZ
-#define BUFSZ 256
-#endif
-    char substr[BUFSZ * 2];
-    char tmpstr[BUFSZ * 2];
-
-    if (strsize > (BUFSZ * 2) - 1) {
-        paniclog("curses", "curses_str_remainder() string too long.");
-        strncpy(substr, str, (BUFSZ * 2) - 2);
-        substr[(BUFSZ * 2) - 1] = '\0';
-    } else
-        strcpy(substr, str);
-#endif
+    const char *rest = str;
+    int curline = 0, linelen, restoff;
 
     while (curline < line_num) {
-        if (strlen(substr) == 0) {
+        if (!*rest)
             break;
-        }
         curline++;
-        last_space = 0;
-        for (count = 0; count <= width; count++) {
-            if (substr[count] == ' ') {
-                last_space = count;
-            } else if (substr[count] == '\0') {
-                last_space = count;
-                break;
-            }
-        }
-        if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
-        }
-        assert(IndexOk(last_space, substr));
-        if (substr[last_space] == '\0') {
+        if (!curses_line_break(rest, width, &linelen, &restoff))
             break;
-        }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
-        }
-        tmpstr[count - (last_space + 1)] = '\0';
-        strcpy(substr, tmpstr);
+        rest += restoff;
     }
 
-    if (curline < line_num) {
+    if (curline < line_num)
         return NULL;
-    }
 
-    retstr = curses_copy_of(substr);
-
-    return retstr;
+    return curses_copy_of(rest);
 }
 
 

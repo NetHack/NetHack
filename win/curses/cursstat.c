@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursstat.h"
+#include "cursmisc.h"
 
 /* Status window functions for curses interface */
 
@@ -37,6 +38,7 @@ static void curs_HPbar(char *, int);
 static void curs_stat_conds(int, int, int *, int *, char *, boolean *);
 static void curs_vert_status_vals(int);
 #ifdef STATUS_HILITES
+static void fit_cols(char *, size_t, const char *, int);
 static int condcolor(long, unsigned long *);
 static int condattr(long, unsigned long *);
 static int nhattr2curses(int);
@@ -179,11 +181,14 @@ curses_status_update(
                 /* fieldfmt[] is " %s"; avoid lone space when empty */
                 *status_vals[fldidx] = '\0';
             } else {
-                Sprintf(status_vals[fldidx],
-                        (fldidx == BL_TITLE && iflags.wc2_hitpointbar)
-                        ? "%-30.30s" : status_fieldfmt[fldidx]
-                                     ? status_fieldfmt[fldidx] : "%s",
-                        text);
+                if (fldidx == BL_TITLE && iflags.wc2_hitpointbar)
+                    /* "%-30.30s" by columns */
+                    fit_cols(status_vals[fldidx], STATVAL_WIDTH, text, 30);
+                else
+                    Sprintf(status_vals[fldidx],
+                            status_fieldfmt[fldidx]
+                            ? status_fieldfmt[fldidx] : "%s",
+                            text);
                 /* strip trailing spaces; core ought to do this for us */
                 if (fldidx == BL_HUNGER || fldidx == BL_LEVELDESC)
                     (void) trimspaces(status_vals[fldidx]);
@@ -355,7 +360,7 @@ draw_horizontal(boolean border)
        for direct output if no highlighting is requested ('asis') but
        primarily used to measure the length */
     curs_stat_conds(0, 0, &x, &y, cbuf, &asis);
-    clen = (int) strlen(cbuf);
+    clen = curses_str_cols(cbuf, -1);
 
     cap_and_hunger = 0;
     if (*status_vals[BL_HUNGER])
@@ -366,7 +371,7 @@ draw_horizontal(boolean border)
     /* don't bother conditionalizing this; always 0 for !SCORE_ON_BOTL */
     sho_score = (status_activefields[BL_SCORE] != 0);
     sho_vers = (status_activefields[BL_VERS] != 0);
-    versstart = sho_vers ? (width - (int) strlen(status_vals[BL_VERS])
+    versstart = sho_vers ? (width - curses_str_cols(status_vals[BL_VERS], -1)
                             + (border ? 1 : 0))
                          : 0;
 
@@ -418,7 +423,7 @@ draw_horizontal(boolean border)
             case BL_TITLE:
                 if (iflags.wc2_hitpointbar) {
                     w += 2; /* count '[' and ']' */
-                    t = (int) strlen(text);
+                    t = curses_str_cols(text, -1);
                     if (t != 30) /* HPbar() will use modified copy of title */
                         w -= (t - 30); /* '+= strlen()' below will add 't';
                                         * functional result being 'w += 30' */
@@ -458,7 +463,7 @@ draw_horizontal(boolean border)
             default:
                 break;
             }
-            w += (int) strlen(text);
+            w += curses_str_cols(text, -1);
             /* if preceding field has any trailing spaces, don't add extra;
                (should only apply to prev==title; status_update() handles
                others that used to have trailing spaces by stripping such) */
@@ -502,7 +507,7 @@ draw_horizontal(boolean border)
                 }
             }
             /* right justify score unless window is very wide */
-            t = COLNO + (int) strlen(status_vals[BL_SCORE]);
+            t = COLNO + curses_str_cols(status_vals[BL_SCORE], -1);
             if (t > width)
                 t = width;
             if (w < t)
@@ -557,11 +562,12 @@ draw_horizontal(boolean border)
                    could only do that after all extra spaces are gone */
                 if (!xtra) {
                      getyx(win, ey, ex);
-                     t = (int) strlen(text);
+                     t = curses_str_cols(text, -1);
                      if (ex + t > width - (border ? 0 : 1)) {
                          text = strcpy(ebuf, text);
                          t = (width - (border ? 0 : 1)) - (ex - 1);
-                         ebuf[max(t, 2)] = '\0'; /* might still wrap... */
+                         /* might still wrap... */
+                         ebuf[curses_cut_cols(ebuf, max(t, 2))] = '\0';
                      }
                      nhUse(ey); /* getyx needed 3 args */
                 }
@@ -639,7 +645,8 @@ draw_horizontal(boolean border)
                     if (number_of_lines == 3) {
                         int vlen = (sho_vers
                                     && fieldorder[j][i + 1] == BL_VERS)
-                                   ? ((int) strlen(status_vals[BL_VERS])
+                                   ? (curses_str_cols(status_vals[BL_VERS],
+                                                      -1)
                                       + spacing[BL_VERS])
                                    : 0;
 
@@ -998,6 +1005,25 @@ draw_vertical(boolean border)
     return;
 }
 
+/* 'out' (room for 'outsz' bytes) gets 'text' cut to at most 'cols' columns,
+   between characters, and padded with spaces to exactly 'cols'; what
+   "%-30.30s" does for ASCII */
+static void
+fit_cols(char *out, size_t outsz, const char *text, int cols)
+{
+    size_t n = (size_t) curses_cut_cols(text, cols);
+    int pad;
+
+    if (n > outsz - 1)
+        n = utf8_cut_bytes(text, outsz - 1);
+    (void) memcpy(out, text, n);
+    out[n] = '\0';
+    pad = cols - curses_str_cols(out, -1);
+    while (pad-- > 0 && n < outsz - 1)
+        out[n++] = ' ';
+    out[n] = '\0';
+}
+
 /* hitpointbar using hp percent calculation */
 static void
 curs_HPbar(
@@ -1014,10 +1040,15 @@ curs_HPbar(
 
     if (bar_len < 1 || bar_len > 30)
         bar_len = 30;
-    if (bar_len > (k = (int) strlen(text))) /* 26 for vertical status */
+    /* 26 for vertical status; bar_len is in columns, and the text may use
+       more bytes than that */
+    if (bar_len > (k = curses_str_cols(text, -1)))
         bar_len = k;
-    (void) strncpy(bar, text, bar_len);
-    bar[bar_len] = '\0';
+    k = curses_cut_cols(text, bar_len);
+    if (k > (int) sizeof bar - 1)
+        k = (int) utf8_cut_bytes(text, sizeof bar - 1);
+    (void) memcpy(bar, text, (size_t) k);
+    bar[k] = '\0';
     if (hpbar_crit_hp)
         repad_with_dashes(bar);
 
@@ -1027,7 +1058,8 @@ curs_HPbar(
     if (bar_pos >= bar_len && hpbar_percent < 100)
         bar_pos = bar_len - 1;
     if (twoparts) {
-        bar2 = &bar[bar_pos];
+        /* the end of the highlighted part, by columns, in bytes */
+        bar2 = &bar[curses_cut_cols(bar, bar_pos)];
         savedch = *bar2;
         *bar2 = '\0';
     }
@@ -1083,7 +1115,7 @@ curs_stat_conds(
     char *condbuf,     /* optional output; collect string of conds */
     boolean *nohilite) /* optional output; indicates whether -*/
 {                      /*+ condbuf[] could be used as-is      */
-    char condnam[20];
+    char condnam[64]; /* room for 12 columns of 4 byte characters */
     int i, ci;
     long bitmsk;
 
@@ -1112,7 +1144,7 @@ curs_stat_conds(
         }
     } else if (curses_condition_bits) {
         unsigned long cond_bits;
-        const char *vert_fmt = 0;
+        int vert_cols = 0; /* width of each name when stacked, else 0 */
         int height = 0, width, cx, cy, cy0, cndlen;
 #ifdef STATUS_HILITES
         int attrmask = 0, color = NO_COLOR;
@@ -1124,7 +1156,7 @@ curs_stat_conds(
         border = curses_window_has_border(STATUS_WIN);
         cy0 = height - (border ? 2 : 1);
         if (vert_cond)
-            vert_fmt = (per_line == 2) ? "%-12.12s" : "%-8.8s";
+            vert_cols = (per_line == 2) ? 12 : 8;
 
         cond_bits = curses_condition_bits;
         /* show active conditions directly; for vertical, 2 or 3 per line */
@@ -1132,11 +1164,16 @@ curs_stat_conds(
             ci = cond_idx[i];
             bitmsk = conditions[ci].mask;
             if (cond_bits & bitmsk) {
-                if (!vert_fmt)
-                    Strcpy(condnam, conditions[ci].text[0]);
-                else
-                    Sprintf(condnam, vert_fmt, conditions[ci].text[0]);
-                cndlen = 1 + (int) strlen(condnam); /* count leading space */
+                if (!vert_cols) {
+                    (void) strncpy(condnam, conditions[ci].text[0],
+                                   sizeof condnam - 1);
+                    condnam[sizeof condnam - 1] = '\0';
+                } else { /* "%-12.12s" or "%-8.8s", by columns */
+                    fit_cols(condnam, sizeof condnam,
+                             conditions[ci].text[0], vert_cols);
+                }
+                /* count leading space */
+                cndlen = 1 + curses_str_cols(condnam, -1);
                 if (!do_vert) {
                     getyx(win, cy, cx);
                     if (cy > cy0) /* wrap to next line shouldn't happen */
@@ -1146,7 +1183,8 @@ curs_stat_conds(
                         if (cx + 1 > width - (border ? 2 : 1))
                             break; /* no room at all; skip it and the rest */
                         /* room for part; truncate it to avoid wrapping */
-                        condnam[width - (border ? 2 : 1) - cx] = '\0';
+                        cndlen = width - (border ? 2 : 1) - cx;
+                        condnam[curses_cut_cols(condnam, cndlen)] = '\0';
                     }
                 }
                 cond_bits &= ~bitmsk; /* nonzero if another cond after this */
@@ -1315,7 +1353,10 @@ curs_vert_status_vals(int win_width)
                    present, get rid of it, then add one we're sure about */
                 if (*text == ' ')
                     ++text;
-                Sprintf(status_vals_long[fldidx], " %-12.12s", text);
+                char fbuf[STATVAL_WIDTH];
+
+                fit_cols(fbuf, sizeof fbuf, text, 12); /* "%-12.12s" */
+                Sprintf(status_vals_long[fldidx], " %s", fbuf);
             } else {
                 /* unlabeled: title, hp-max, en-max, exp-points, hunger+cap */
                 Sprintf(status_vals_long[fldidx], "%s%s", leadingspace, text);
@@ -1326,18 +1367,21 @@ curs_vert_status_vals(int win_width)
             /* check whether 'label : value' is too wide; if so, we'll
                shorten the label's allowed width and try again */
             if (use_name) {
-                fld_width = (int) strlen(status_vals_long[fldidx]);
+                fld_width = curses_str_cols(status_vals_long[fldidx], -1);
                 /* each extension field is preceded by its base field in
                    order to append, so base's _vals_long[] has been set */
                 switch ((enum statusfields) fldidx) {
                 case BL_HPMAX:
-                    fld_width += (int) strlen(status_vals_long[BL_HP]);
+                    fld_width
+                        += curses_str_cols(status_vals_long[BL_HP], -1);
                     break;
                 case BL_ENEMAX:
-                    fld_width += (int) strlen(status_vals_long[BL_ENE]);
+                    fld_width
+                        += curses_str_cols(status_vals_long[BL_ENE], -1);
                     break;
                 case BL_EXP:
-                    fld_width += (int) strlen(status_vals_long[BL_XP]);
+                    fld_width
+                        += curses_str_cols(status_vals_long[BL_XP], -1);
                     break;
                 default:
                     break;

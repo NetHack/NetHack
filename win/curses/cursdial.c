@@ -186,7 +186,7 @@ curses_line_input_dialog(
     if (buffer > (int) sizeof input)
         buffer = (int) sizeof input;
     /* +1: space between prompt and answer; buffer already accounts for \0 */
-    prompt_width = (int) strlen(prompt) + 1 + buffer;
+    prompt_width = curses_str_cols(prompt, -1) + 1 + buffer;
     maxwidth = term_cols - 2;
 
     if (iflags.window_inited) {
@@ -204,7 +204,7 @@ curses_line_input_dialog(
         height = prompt_height;
         prompt_width = maxwidth;
         tmpstr = curses_break_str(prompt, maxwidth, prompt_height);
-        remaining_buf = buffer - ((int) strlen(tmpstr) - 1);
+        remaining_buf = buffer - (curses_str_cols(tmpstr, -1) - 1);
         if (remaining_buf > 0) {
             height += (remaining_buf / prompt_width);
             if ((remaining_buf % prompt_width) > 0) {
@@ -225,7 +225,7 @@ curses_line_input_dialog(
         tmpstr = curses_break_str(prompt, maxwidth, count + 1);
         mvwaddstr(askwin, count, 0, tmpstr);
         if (count == prompt_height - 1) { /* Last line */
-            if ((int) strlen(tmpstr) < maxwidth)
+            if (curses_str_cols(tmpstr, -1) < maxwidth)
                 waddch(askwin, ' ');
             else
                 wmove(askwin, count + 1, 0);
@@ -340,7 +340,7 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     }
 
     /* +1: room for a trailing space where the cursor will rest */
-    prompt_width = (int) strlen(askstr) + 1;
+    prompt_width = curses_str_cols(askstr, -1) + 1;
 
     if ((prompt_width + 2) > maxwidth) {
         prompt_height = curses_num_lines(askstr, maxwidth);
@@ -1110,7 +1110,7 @@ menu_win_size(nhmenu *menu)
 {
     int maxwidth, maxheight, curentrywidth, lastline;
     int maxentrywidth = 0;
-    int maxheaderwidth = menu->prompt ? (int) strlen(menu->prompt) : 0;
+    int maxheaderwidth = menu->prompt ? curses_str_cols(menu->prompt, -1) : 0;
     nhmenu_item *menu_item_ptr, *last_item_ptr = NULL;
     boolean only_if_no_headers = (iflags.menuobjsyms & 4) != 0;
 
@@ -1147,7 +1147,7 @@ menu_win_size(nhmenu *menu)
     assert(menu->entries != NULL); /* at least one iteration will occur */
     for (menu_item_ptr = menu->entries; menu_item_ptr != NULL;
          menu_item_ptr = menu_item_ptr->next_item) {
-        curentrywidth = (int) strlen(menu_item_ptr->str);
+        curentrywidth = curses_str_cols(menu_item_ptr->str, -1);
         if (menu_item_ptr->identifier.a_void == NULL) {
             if (curentrywidth > maxheaderwidth) {
                 maxheaderwidth = curentrywidth;

@@ -85,7 +85,7 @@ curses_message_win_puts(const char *message, boolean recursed)
     WINDOW *win = curses_get_nhwin(MESSAGE_WIN);
     boolean bold, border = curses_window_has_border(MESSAGE_WIN),
                   adjustbold = FALSE;
-    int message_length = (int) strlen(message);
+    int message_length = curses_str_cols(message, -1);
 #ifdef USE_CURSES_PUTMIXED
     boolean have_mixed_leadin = FALSE;
     cchar_t mixed_leadin_cchar[2];
@@ -220,7 +220,8 @@ curses_message_win_puts(const char *message, boolean recursed)
             nhUse(have_mixed_leadin);
         }
 #endif
-        mvwprintw(win, my, mx, "%s", tmpstr), mx += (int) strlen(tmpstr);
+        mvwprintw(win, my, mx, "%s", tmpstr),
+            mx += curses_str_cols(tmpstr, -1);
         /* one space to separate first part of message from rest [is this
            actually useful?] */
         if (mx < width)

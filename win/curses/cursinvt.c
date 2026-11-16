@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursinvt.h"
+#include "cursmisc.h"
 
 static void curs_invt_updated(WINDOW *);
 static unsigned pi_article_skip(const char *);
@@ -316,7 +317,7 @@ curs_add_invt(
     newelement.letter = accelerator;
     aptr[pi.inuseindx++] = newelement;
 
-    len = strlen(str);
+    len = curses_str_cols(str, -1); /* columns */
     if (accelerator) {
         /* +4: " )c " inventory letter will be inserted before invtxt;
            invtxt's "a "/"an "/"the " prefix, if any, will be skipped */
@@ -337,7 +338,7 @@ curs_show_invt(WINDOW *win)
     int attr, color;
     unsigned lineno, stroffset, widest, left_col, right_col,
         first_shown = 0, last_shown = 0, item_count = 0, xtra_line = 0;
-    int x, y, width, height, available_width,
+    int x, y, width, height, available_width, skipcols, skipbytes,
         border = curses_window_has_border(INV_WIN) ? 1 : 0,
         /* we actually care about the topmost of message, map, or status
            but either they all have borders or none do so just check map */
@@ -414,13 +415,25 @@ curs_show_invt(WINDOW *win)
              * but if that's to be done, the core ought to do it.
              */
             stroffset = pi_article_skip(str); /* to skip "a "/"an "/"the " */
-            /* if/when scrolled right, invtxt for item lines gets shifted */
-            stroffset += pi.coloffset;
+            /* if/when scrolled right, invtxt for item lines gets shifted;
+               coloffset is in columns, so skip that many columns of text,
+               and a character which straddles the edge with them */
+            skipcols = (int) pi.coloffset;
+            if (skipcols > 0) {
+                skipbytes = curses_cut_cols(str + stroffset, skipcols);
+                if (curses_str_cols(str + stroffset, skipbytes) < skipcols)
+                    skipbytes += curses_char_len(str + stroffset + skipbytes,
+                                                 (int *) 0);
+                stroffset += skipbytes;
+            }
         }
 
         if (stroffset < strlen(str)) {
             curses_menu_color_attr(win, color, attr, ON);
-            wprintw(win, "%.*s", available_width, str + stroffset);
+            /* as much of it as fits, in columns, never half a character */
+            wprintw(win, "%.*s",
+                    curses_cut_cols(str + stroffset, available_width),
+                    str + stroffset);
             curses_menu_color_attr(win, color, attr, OFF);
         }
 
