@@ -11,6 +11,7 @@
 #define CURSES_NUM_BACKGROUND_COLORS 8
 
 int curses_getch(void);
+int curses_utf8_tail(int, char *);
 int curses_read_char(void);
 int curses_read_poskey(void);
 boolean curses_has_256color(void);

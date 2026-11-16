@@ -31,8 +31,142 @@ static int curses_read_char_internal(boolean);
 
 #define SS3 M(C('O')) /* 8-bit escape sequence initiator for VT number pad */
 
+/*
+ * Text is UTF-8, and curses hands it over one byte at a time.  When a
+ * byte which starts a multi-byte character is read, the bytes which
+ * follow are read at once and kept here, so that the caller can fetch
+ * the whole character (curses_utf8_tail()) and so that nothing is
+ * mistaken for a key on the way: a continuation byte is 0x80..0xBF and
+ * 0x8F, which ends the UTF-8 for 'I with diaeresis', is also what SS3
+ * would be if M() set the high bit instead of subtracting 128.
+ * keyq_cont marks the entries which are such bytes.
+ */
+#define KEYQ_SIZE 8
+static int keyq[KEYQ_SIZE];
+static boolean keyq_cont[KEYQ_SIZE];
+static int keyq_count = 0;
+/* the value curses_getch() returned last is a continuation byte */
+static boolean key_is_cont = FALSE;
+
+static int utf8_tail_len(int);
+static void keyq_append(int, boolean);
+static void keyq_unget(int);
+static void queue_utf8_tail(int);
+static int curses_getch_raw(void);
+
+/* number of continuation bytes which follow 'lead' in a UTF-8 character,
+   0 if 'lead' is not the first byte of a multi-byte character */
+static int
+utf8_tail_len(int lead)
+{
+    if (lead >= 0xC2 && lead <= 0xDF)
+        return 1;
+    if (lead >= 0xE0 && lead <= 0xEF)
+        return 2;
+    if (lead >= 0xF0 && lead <= 0xF4)
+        return 3;
+    return 0;
+}
+
+static void
+keyq_append(int key, boolean cont)
+{
+    if (keyq_count < KEYQ_SIZE) {
+        keyq[keyq_count] = key;
+        keyq_cont[keyq_count] = cont;
+        ++keyq_count;
+    }
+}
+
+/* put 'key' back so that it is the next one read */
+static void
+keyq_unget(int key)
+{
+    int i;
+
+    if (keyq_count >= KEYQ_SIZE)
+        return;
+    for (i = keyq_count; i > 0; --i) {
+        keyq[i] = keyq[i - 1];
+        keyq_cont[i] = keyq_cont[i - 1];
+    }
+    keyq[0] = key;
+    keyq_cont[0] = FALSE;
+    ++keyq_count;
+}
+
+/* 'lead' has just been read; if it starts a UTF-8 character, read the
+   bytes which should follow it (a terminal sends them together, so a
+   short wait is enough and a lone high byte, such as a Meta key sent as
+   8 bits, does not hold anything up) and queue them.  Something else
+   which turns up instead ends the character and is queued as it is. */
+static void
+queue_utf8_tail(int lead)
+{
+#ifndef PDCURSES /* where getch() does not return bytes */
+    int i, ch, need = utf8_tail_len(lead);
+
+    for (i = 0; i < need; ++i) {
+        timeout(10);
+        ch = getch();
+        timeout(-1);
+        if (ch == ERR)
+            break;
+        if (ch > 255 || !utf8_is_cont(ch)) {
+            keyq_append(ch, FALSE);
+            break;
+        }
+        keyq_append(ch, TRUE);
+    }
+#else
+    nhUse(lead);
+#endif
+}
+
+/* After curses_read_char() or curses_getch() returned 'lead', put the
+   rest of its UTF-8 character after it in 'buf' (room for 5 bytes) and
+   return its length in bytes; 1 if 'lead' is anything but the first byte
+   of a character which arrived whole.  The bytes are taken from those
+   already read, so this never waits. */
+int
+curses_utf8_tail(int lead, char *buf)
+{
+    int n = 0, need = (lead >= 0 && lead < 256) ? utf8_tail_len(lead) : 0;
+
+    buf[n++] = (char) lead;
+    while (n <= need && keyq_count > 0 && keyq_cont[0])
+        buf[n++] = (char) curses_getch();
+    buf[n] = '\0';
+    return n;
+}
+
+/* read a key; it is one byte of input, or a KEY_xxx value, or ERR */
 int
 curses_getch(void)
+{
+    int ch;
+
+    if (keyq_count > 0) {
+        int i;
+
+        ch = keyq[0];
+        key_is_cont = keyq_cont[0];
+        for (i = 1; i < keyq_count; ++i) {
+            keyq[i - 1] = keyq[i];
+            keyq_cont[i - 1] = keyq_cont[i];
+        }
+        --keyq_count;
+        return ch;
+    }
+    key_is_cont = FALSE;
+    ch = curses_getch_raw();
+    if (!iflags.debug_fuzzer && ch > 0 && ch < 256)
+        queue_utf8_tail(ch);
+    return ch;
+}
+
+static int
+curses_getch_raw(void)
 {
     int ch;
     boolean timeoutset = FALSE;
@@ -783,7 +917,7 @@ curses_get_count(int first_digit)
                               * number rather than waiting until 2nd digit */
                              GC_ECHOFIRST);
 
-    ungetch(current_char);
+    keyq_unget(current_char);
     if (current_char == '\033') {     /* Cancelled with escape */
         current_count = -1;
     }
@@ -840,6 +974,10 @@ curses_convert_keys(int key)
     boolean reject = (program_state.input_state == otherInp),
             as_is = FALSE, numpad_esc = FALSE;
     int ret = key;
+
+    /* a continuation byte of a UTF-8 character is not a key of its own */
+    if (key_is_cont && key >= 0x80 && key <= 0xBF)
+        return key;
 
     if (modifiers_available)
         update_modifiers();
@@ -1114,6 +1252,10 @@ parse_escape_sequence(int key, boolean *keypadnum)
             ret -= ('l' - ',');     /* keypad comma, period, or minus */
         else
             ret = C('M');           /* keypad <enter> */
+    } else if (ret != ERR && ret >= 0x80 && ret <= 255) {
+        /* ESC <non-ASCII>: not a Meta key (M() of a byte above 127 is not
+           that byte), just the character, which may be several bytes */
+        queue_utf8_tail(ret);
     } else if (ret != ERR && ret <= 255) {
         /* ESC <something>; effectively 'altmeta' behind player's back */
         ret = M(ret);               /* Meta key support for most terminals */
