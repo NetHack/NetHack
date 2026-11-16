@@ -58,6 +58,24 @@
  * text for the caller to display.  i18n_vsnprintf() renders an entry only if
  * 'fmt' is set, so the only msgstr ever interpreted as a format is one that
  * was checked against its msgid; otherwise it formats the English string.
+ *
+ * Grammar.  A translation (never an English format) may also contain
+ *      %{1:o|a|i|e}    a selector: the form for the gender and number of
+ *                      English argument 1 (a string), in the order of the
+ *                      catalog's "agreement" classes, or one per gender;
+ *                      'u' instead of a number means the hero
+ *      %{OP}s          an operator on a string conversion (%{OP}2$s too):
+ *                      OP is [^][kind|-][:prep]; kind (the, a, or any
+ *                      other the catalog defines, like your) puts that
+ *                      article on the noun phrase, - takes it off, nothing
+ *                      keeps the phrase's own; :prep puts a preposition in
+ *                      front, contracted with the article; ^ capitalizes
+ * Gender and number come from noun phrases the name producers registered
+ * with i18n_note() and that are recognized here by their text, so they
+ * survive being copied; the rules (genders, agreement classes, articles,
+ * contractions, word classes) are entries with msgctxt "grammar" in the
+ * catalog.  Without them, or for a phrase nobody registered, a selector
+ * picks its first form and an operator leaves the argument as it is.
  */
 
 #define I18N_MAXFORMS 6      /* msgstr[0] .. msgstr[5] */
@@ -65,6 +83,8 @@
 #define I18N_LINELEN 2560    /* longest PO line read; longer ones are bad */
 #define I18N_CTXSEP '\004'   /* separates context from msgid in a key */
 #define I18N_MAXARGS 16      /* arguments (including '*') in one format */
+#define I18N_DIRLEN 120      /* longest %{...} directive */
+#define I18N_NREG 32         /* noun phrases remembered */
 
 /* flags of a conversion */
 #define CF_MINUS 1
@@ -87,6 +107,8 @@ struct i18n_conv {
     char conv;                  /* d i u x X o c s p, or % for "%%" */
     int len;                    /* 0, 1 for l, 2 for ll */
     enum i18n_atype type;
+    const char *op;             /* %{OP}s: the OP text, else Null */
+    int oplen;
 };
 
 /* an argument fetched from the va_list */
@@ -113,6 +135,8 @@ struct i18n_entry {
     boolean plural;             /* entry had msgid_plural */
     boolean fmt;                /* str[0] is a valid format translation of
                                  * the msgid; only then may it be rendered */
+    boolean conv;               /* msgid is a format with conversions, so
+                                 * its msgstr may hold grammar directives */
 };
 
 /* growable string, used while reading */
@@ -132,6 +156,7 @@ struct i18n_pe {
     int nforms, seen;           /* msgstr forms read; bitmask of indexes */
     boolean has_ctx, has_plural, bad;
     boolean fmt;                /* the msgstr passed i18n_fmt_ok() */
+    boolean conv;               /* the msgid is a format with conversions */
 };
 
 staticfn unsigned long i18n_hash(const char *);
@@ -152,8 +177,12 @@ staticfn void i18n_parse_line(struct i18n_pe *, char *);
 staticfn boolean i18n_load(const char *);
 staticfn boolean i18n_valid_code(const char *);
 staticfn boolean i18n_conv(const char **, struct i18n_conv *);
+staticfn boolean i18n_dir(const char **, const char **, int *);
+staticfn boolean i18n_op_ok(const char *, int);
+staticfn boolean i18n_sel_ok(const char *, int, const enum i18n_atype *,
+                             int);
 staticfn boolean i18n_scan(const char *, struct i18n_conv *, int *,
-                           boolean *);
+                           boolean *, boolean, const enum i18n_atype *, int);
 staticfn int i18n_slots(const struct i18n_conv *, int, enum i18n_atype *);
 staticfn boolean i18n_fmt_ok(const char *, const char *);
 staticfn boolean i18n_is_format(const char *);
@@ -164,11 +193,34 @@ staticfn void i18n_emit(char *, size_t, size_t *, const struct i18n_conv *,
                         int, int, const struct i18n_arg *);
 staticfn int i18n_render(char *, size_t, const char *,
                          const struct i18n_arg *, int);
+staticfn const char *i18n_gram(const char *);
+staticfn boolean i18n_word(const char *, int, char *, size_t);
+staticfn int i18n_windex(const char *, const char *, size_t);
+staticfn int i18n_nwords(const char *);
+staticfn boolean i18n_value(const char *, const char *, char *, size_t);
+staticfn boolean i18n_phon(const char *, char *, size_t);
+staticfn void i18n_pick_article(char *, size_t, const char *,
+                                const struct i18n_noun *, const char *);
+staticfn void i18n_join(char *, size_t, const char *, const char *);
+staticfn void i18n_contract(char *, size_t, const char *, const char *);
+staticfn void i18n_cap(char *);
+staticfn void i18n_op(char *, size_t, const char *, int, const char *);
+staticfn int i18n_form(int, int, int);
+staticfn int i18n_hero(void);
+staticfn void i18n_sel(char *, size_t, size_t *, const char *, int,
+                       const struct i18n_arg *, int);
+staticfn void i18n_check_grammar(void);
 
 static char i18n_lang[I18N_CODELEN];    /* "" when no language is set */
 static struct i18n_entry **i18n_tab;    /* hash buckets, a power of two */
 static unsigned i18n_ntab, i18n_nent;
 static int i18n_nskipped;               /* entries dropped by last load */
+static boolean i18n_hasgram;            /* catalog has a grammar section */
+static struct i18n_reg {
+    char text[BUFSZ];
+    struct i18n_noun m;
+} i18n_regs[I18N_NREG];                 /* noun phrases, a ring */
+static int i18n_regnext;
 
 void
 i18n_init(void)
@@ -192,6 +244,7 @@ i18n_set_language(const char *code)
         return TRUE;
     if (!i18n_valid_code(code) || !i18n_load(code))
         return FALSE;
+    i18n_check_grammar();
     Strcpy(i18n_lang, code);
     return TRUE;
 }
@@ -361,6 +414,7 @@ i18n_store(const char *key, struct i18n_pe *pe)
     e->nforms = pe->nforms;
     e->plural = pe->has_plural;
     e->fmt = pe->fmt;
+    e->conv = pe->conv;
     for (i = 0; i < pe->nforms; ++i)
         if (pe->str[i].len)
             e->str[i] = dupstr(pe->str[i].p);
@@ -389,6 +443,9 @@ i18n_unload(void)
     i18n_ntab = i18n_nent = 0;
     i18n_nskipped = 0;
     i18n_lang[0] = '\0';
+    i18n_hasgram = FALSE;
+    for (k = 0; k < I18N_NREG; ++k)
+        i18n_regs[k].text[0] = '\0';
 }
 
 /* ---- the safe formatter ---- */
@@ -500,25 +557,114 @@ i18n_conv(const char **pp, struct i18n_conv *cv)
     return TRUE;
 }
 
+/* at *pp (just past a '%') is "{...}": set *dir and *len to the text
+   between the braces and advance *pp past them; FALSE if malformed */
+staticfn boolean
+i18n_dir(const char **pp, const char **dir, int *len)
+{
+    const char *p = *pp + 1, *q;
+
+    for (q = p; *q && *q != '}'; ++q)
+        if (*q == '{' || *q == '%' || q - p >= I18N_DIRLEN)
+            return FALSE;
+    if (*q != '}')
+        return FALSE;
+    *dir = p;
+    *len = (int) (q - p);
+    *pp = q + 1;
+    return TRUE;
+}
+
+/* is OP, the inside of %{OP}s, [^][kind|-][:prep] with kind and prep
+   words?  Whether the grammar has an article of that kind is checked
+   after loading */
+staticfn boolean
+i18n_op_ok(const char *op, int len)
+{
+    const char *end = op + len, *colon, *wend, *p;
+
+    if (op < end && *op == '^')
+        ++op;
+    colon = (const char *) memchr(op, ':', (size_t) (end - op));
+    wend = colon ? colon : end;
+    if (!(wend - op == 1 && *op == '-'))
+        for (p = op; p < wend; ++p)
+            if (!(*p >= 'a' && *p <= 'z'))
+                return FALSE;
+    if (colon) {
+        if (colon + 1 >= end)
+            return FALSE; /* empty preposition */
+        for (p = colon + 1; p < end; ++p)
+            if (*p == ' ' || *p == ':' || *p == '|' || *p == '^')
+                return FALSE;
+    }
+    return TRUE;
+}
+
+/* is SEL, the inside of a selector %{key:form|form...}, usable with an
+   English format whose argument types are slots[0..ns-1]?  The number of
+   forms is checked against the grammar after loading */
+staticfn boolean
+i18n_sel_ok(const char *sel, int len, const enum i18n_atype *slots, int ns)
+{
+    const char *end = sel + len, *p;
+    int k = 0;
+
+    if (sel < end && *sel == 'u') {
+        p = sel + 1;
+    } else {
+        for (p = sel; p < end && *p >= '0' && *p <= '9' && k < 100; ++p)
+            k = k * 10 + (*p - '0');
+        if (p == sel || k < 1 || k > ns || slots[k - 1] != AT_STR)
+            return FALSE;
+    }
+    if (p >= end || *p != ':')
+        return FALSE;
+    return (memchr(p, '|', (size_t) (end - p)) != 0);
+}
+
 /* parse every conversion in 'fmt' (not counting "%%"); FALSE if any is
    unsupported, there are too many, or sequential and positional ones are
-   mixed; *positional says which kind they are */
+   mixed; *positional says which kind they are; with 'ext' (a translation)
+   grammar directives are accepted too, selectors checked against the
+   English argument types slots[0..ns-1] and otherwise skipped */
 staticfn boolean
 i18n_scan(
     const char *fmt,
     struct i18n_conv *cvs,
     int *ncv,
-    boolean *positional)
+    boolean *positional,
+    boolean ext,
+    const enum i18n_atype *slots,
+    int ns)
 {
-    const char *p = fmt;
+    const char *p = fmt, *dir;
     struct i18n_conv cv;
+    int dirlen;
 
     *ncv = 0;
     *positional = FALSE;
     while ((p = strchr(p, '%')) != 0) {
         ++p;
+        dir = (const char *) 0, dirlen = 0;
+        if (ext && *p == '{') {
+            if (!i18n_dir(&p, &dir, &dirlen))
+                return FALSE;
+            if (memchr(dir, '|', (size_t) dirlen)) {
+                if (!i18n_sel_ok(dir, dirlen, slots, ns))
+                    return FALSE;
+                continue; /* a selector consumes no argument */
+            }
+            if (!i18n_op_ok(dir, dirlen))
+                return FALSE;
+        }
         if (!i18n_conv(&p, &cv))
             return FALSE;
+        if (dir && (cv.conv != 's' || cv.flags || cv.width >= 0
+                    || cv.prec >= 0 || cv.wstar || cv.pstar))
+            return FALSE; /* an operator applies to a plain %s */
+        cv.op = dir;
+        cv.oplen = dirlen;
         if (cv.conv == '%')
             continue;
         if (*ncv >= I18N_MAXARGS)
@@ -564,10 +710,11 @@ i18n_fmt_ok(const char *eng, const char *tr)
 
     if (!strchr(eng, '%'))
         return (strchr(tr, '%') == 0);
-    if (!i18n_scan(eng, ec, &ne, &epos) || epos
+    if (!i18n_scan(eng, ec, &ne, &epos, FALSE,
+                   (const enum i18n_atype *) 0, 0) || epos
         || (ns = i18n_slots(ec, ne, slots)) < 0)
         return FALSE;
-    if (!i18n_scan(tr, tc, &nt, &tpos))
+    if (!i18n_scan(tr, tc, &nt, &tpos, TRUE, slots, ns))
         return FALSE;
     for (i = 0; i < nt; ++i)
         if (tc[i].wstar || tc[i].pstar)
@@ -602,7 +749,8 @@ i18n_is_format(const char *msgid)
     boolean positional;
 
     return (strchr(msgid, '%') != 0
-            && i18n_scan(msgid, cvs, &n, &positional) && !positional
+            && i18n_scan(msgid, cvs, &n, &positional, FALSE,
+                         (const enum i18n_atype *) 0, 0) && !positional
             && n > 0 && i18n_slots(cvs, n, slots) >= 0);
 }
 
@@ -742,10 +890,11 @@ i18n_render(
     const struct i18n_arg *args,
     int nargs)
 {
-    const char *p = tr;
+    const char *p = tr, *op;
     struct i18n_conv cv;
     size_t total = 0, run;
-    int next = 0, idx, width, prec;
+    int next = 0, idx, width, prec, oplen;
+    char opbuf[BUFSZ * 2];
 
     while (*p) {
         if (*p != '%') {
@@ -755,6 +904,15 @@ i18n_render(
             continue;
         }
         ++p;
+        op = (const char *) 0, oplen = 0;
+        if (*p == '{') {
+            if (!i18n_dir(&p, &op, &oplen))
+                break; /* cannot happen: the catalog was checked at load */
+            if (memchr(op, '|', (size_t) oplen)) {
+                i18n_sel(buf, siz, &total, op, oplen, args, nargs);
+                continue;
+            }
+        }
         if (!i18n_conv(&p, &cv))
             break; /* cannot happen: the catalog was checked at load */
         if (cv.conv == '%') {
@@ -781,7 +939,13 @@ i18n_render(
         idx = cv.pos ? cv.pos - 1 : next++;
         if (idx >= nargs || args[idx].type != cv.type)
             continue; /* cannot happen either */
-        i18n_emit(buf, siz, &total, &cv, width, prec, &args[idx]);
+        if (op) {
+            i18n_op(opbuf, sizeof opbuf, op, oplen,
+                    args[idx].v.s ? args[idx].v.s : "(null)");
+            i18n_lit(buf, siz, &total, opbuf, strlen(opbuf));
+        } else {
+            i18n_emit(buf, siz, &total, &cv, width, prec, &args[idx]);
+        }
     }
     if (siz)
         buf[(total < siz) ? total : siz - 1] = '\0';
@@ -803,7 +967,8 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
         || !e->str[0])
         return vsnprintf(buf, siz, fmt, ap);
     /* the catalog was checked when it was read, so these cannot fail */
-    if (!i18n_scan(fmt, cvs, &ncv, &positional) || positional
+    if (!i18n_scan(fmt, cvs, &ncv, &positional, FALSE,
+                   (const enum i18n_atype *) 0, 0) || positional
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return vsnprintf(buf, siz, fmt, ap);
     i18n_fetch(args, slots, nslots, ap);
@@ -852,6 +1017,440 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
     ret = i18n_vsnprintf(buf, siz, fmt, ap);
     va_end(ap);
     return ret;
+}
+
+/* ---- grammar ---- */
+
+/* the catalog's grammar entry 'name' (msgctxt "grammar"), or Null */
+staticfn const char *
+i18n_gram(const char *name)
+{
+    char key[64];
+    struct i18n_entry *e;
+
+    if (strlen(name) + 9 >= sizeof key)
+        return (const char *) 0;
+    Sprintf(key, "grammar%c%s", I18N_CTXSEP, name);
+    e = i18n_find(key);
+    return (e && !e->plural && e->str[0]) ? e->str[0] : (const char *) 0;
+}
+
+/* word n (0-based) of space-separated 'list' into out */
+staticfn boolean
+i18n_word(const char *list, int n, char *out, size_t siz)
+{
+    size_t len;
+
+    *out = '\0';
+    while (list && *list) {
+        list += strspn(list, " ");
+        len = strcspn(list, " ");
+        if (!len)
+            break;
+        if (n-- == 0) {
+            if (len >= siz)
+                return FALSE;
+            (void) memcpy((genericptr_t) out, (genericptr_t) list, len);
+            out[len] = '\0';
+            return TRUE;
+        }
+        list += len;
+    }
+    return FALSE;
+}
+
+/* index of word w (len bytes) in space-separated 'list', or -1 */
+staticfn int
+i18n_windex(const char *list, const char *w, size_t wlen)
+{
+    size_t len;
+    int n = 0;
+
+    while (list && *list) {
+        list += strspn(list, " ");
+        len = strcspn(list, " ");
+        if (!len)
+            break;
+        if (len == wlen && !strncmp(list, w, len))
+            return n;
+        list += len, ++n;
+    }
+    return -1;
+}
+
+staticfn int
+i18n_nwords(const char *list)
+{
+    size_t len;
+    int n = 0;
+
+    while (list && *list) {
+        list += strspn(list, " ");
+        len = strcspn(list, " ");
+        if (!len)
+            break;
+        list += len, ++n;
+    }
+    return n;
+}
+
+/* value of "key=value" in space-separated 'list'; '_' in a value stands
+   for a space (ms=il_tuo) */
+staticfn boolean
+i18n_value(const char *list, const char *key, char *out, size_t siz)
+{
+    size_t klen = strlen(key), len, k;
+
+    *out = '\0';
+    while (list && *list) {
+        list += strspn(list, " ");
+        len = strcspn(list, " ");
+        if (!len)
+            break;
+        if (len > klen && list[klen] == '=' && !strncmp(list, key, klen)) {
+            len -= klen + 1;
+            if (len >= siz)
+                return FALSE;
+            (void) memcpy((genericptr_t) out,
+                          (genericptr_t) (list + klen + 1), len);
+            out[len] = '\0';
+            for (k = 0; k < len; ++k)
+                if (out[k] == '_')
+                    out[k] = ' ';
+            return TRUE;
+        }
+        list += len;
+    }
+    return FALSE;
+}
+
+/* the class of the start of 'word' from the "phonology" entry, a list of
+   name=prefix,prefix,... tried in order; ASCII letters match either case */
+staticfn boolean
+i18n_phon(const char *word, char *out, size_t siz)
+{
+    const char *list = i18n_gram("phonology"), *eq, *pre, *end;
+    size_t len, plen, k;
+
+    *out = '\0';
+    while (list && *list) {
+        list += strspn(list, " ");
+        len = strcspn(list, " ");
+        if (!len)
+            break;
+        end = list + len;
+        eq = (const char *) memchr(list, '=', len);
+        for (pre = eq ? eq + 1 : end; pre < end; pre += plen + 1) {
+            plen = strcspn(pre, ", ");
+            if (pre + plen > end)
+                plen = (size_t) (end - pre);
+            for (k = 0; k < plen && word[k]
+                        && lowc(word[k]) == lowc(pre[k]); ++k)
+                continue;
+            if (plen && k == plen && (size_t) (eq - list) < siz) {
+                (void) memcpy((genericptr_t) out, (genericptr_t) list,
+                              (size_t) (eq - list));
+                out[eq - list] = '\0';
+                return TRUE;
+            }
+        }
+        list = end;
+    }
+    return FALSE;
+}
+
+/* the article of kind 'kind' ("the", "a", or another the catalog has,
+   "your") the language puts on a noun phrase starting with 'word': entry
+   "article <kind>", keys like fs or fs.vowel */
+staticfn void
+i18n_pick_article(
+    char *out,
+    size_t siz,
+    const char *kind,
+    const struct i18n_noun *m,
+    const char *word)
+{
+    const char *tab;
+    char g[16], key[64], ph[24];
+
+    *out = '\0';
+    if (strlen(kind) > 32)
+        return;
+    Sprintf(key, "article %s", kind);
+    tab = i18n_gram(key);
+    if (!tab || !i18n_word(i18n_gram("genders"),
+                           (m->gender >= 0) ? m->gender : 0, g, sizeof g))
+        return;
+    if (i18n_phon(word, ph, sizeof ph)) {
+        Snprintf(key, sizeof key, "%s%c.%s", g, m->number ? 'p' : 's', ph);
+        if (i18n_value(tab, key, out, siz))
+            return;
+    }
+    Snprintf(key, sizeof key, "%s%c", g, m->number ? 'p' : 's');
+    (void) i18n_value(tab, key, out, siz);
+}
+
+/* article + phrase; no space after an elided article like l' */
+staticfn void
+i18n_join(char *out, size_t siz, const char *art, const char *rest)
+{
+    size_t al = strlen(art);
+
+    Snprintf(out, siz, "%s%s%s", art,
+             (al && art[al - 1] != '\'') ? " " : "", rest);
+}
+
+/* preposition + article, contracted if the "contractions" entry says so
+   (di+la=della); 'art' may be "" */
+staticfn void
+i18n_contract(char *out, size_t siz, const char *prep, const char *art)
+{
+    char key[64];
+
+    if (*art) {
+        Snprintf(key, sizeof key, "%s+%s", prep, art);
+        if (!i18n_value(i18n_gram("contractions"), key, out, siz))
+            Snprintf(out, siz, "%s %s", prep, art);
+    } else {
+        Snprintf(out, siz, "%s", prep);
+    }
+}
+
+/* capitalize the first letter, if it is a plain ASCII one */
+staticfn void
+i18n_cap(char *s)
+{
+    if (*s >= 'a' && *s <= 'z')
+        *s = highc(*s);
+}
+
+/* apply operator 'op' (see the top of the file) to string argument 'arg',
+   described by what was registered for its text */
+staticfn void
+i18n_op(
+    char *out,
+    size_t siz,
+    const char *op,
+    int oplen,
+    const char *arg)
+{
+    const char *end = op + oplen, *colon;
+    char bare[BUFSZ], art[64], prep[64], lead[128], kind[40];
+    struct i18n_noun m;
+    size_t mlen = 0;
+    boolean cap = FALSE, known;
+    int alen;
+
+    if (op < end && *op == '^')
+        cap = TRUE, ++op;
+    colon = (const char *) memchr(op, ':', (size_t) (end - op));
+    alen = (int) ((colon ? colon : end) - op);
+    prep[0] = '\0';
+    if (colon && (size_t) (end - colon - 1) < sizeof prep) {
+        (void) memcpy((genericptr_t) prep, (genericptr_t) (colon + 1),
+                      (size_t) (end - colon - 1));
+        prep[end - colon - 1] = '\0';
+    }
+    known = i18n_recall(arg, &m, &mlen);
+    if (!known) {
+        /* nobody registered this text: leave it as it is */
+        if (*prep)
+            Snprintf(out, siz, "%s %s", prep, arg);
+        else
+            Snprintf(out, siz, "%s", arg);
+    } else {
+        if ((size_t) m.artlen > mlen)
+            m.artlen = 0;
+        Snprintf(bare, sizeof bare, "%.*s", (int) (mlen - m.artlen),
+                 arg + m.artlen);
+        if (alen == 0) { /* keep the phrase's own article */
+            Snprintf(art, sizeof art, "%.*s", m.artlen, arg);
+            if (*art && art[strlen(art) - 1] == ' ')
+                art[strlen(art) - 1] = '\0';
+        } else if (*op == '-') {
+            art[0] = '\0';
+        } else {
+            Snprintf(kind, sizeof kind, "%.*s", alen, op);
+            i18n_pick_article(art, sizeof art, kind, &m, bare);
+        }
+        if (*prep)
+            i18n_contract(lead, sizeof lead, prep, art);
+        else
+            Snprintf(lead, sizeof lead, "%s", art);
+        i18n_join(out, siz, lead, bare);
+    }
+    if (cap)
+        i18n_cap(out);
+}
+
+/* the index of the form that a selector with 'nforms' forms takes for a
+   noun of gender 'gender' (an index into the catalog's genders, -1 if
+   unknown) and number 0 or 1: one form per gender if that is what there
+   are, else one per agreement class (gender and number) */
+staticfn int
+i18n_form(int nforms, int gender, int number)
+{
+    const char *glist = i18n_gram("genders");
+    char cls[24];
+    int want = 0, nclass = i18n_nwords(i18n_gram("agreement"));
+
+    if (gender >= 0) {
+        if (nforms == i18n_nwords(glist) && nforms != nclass) {
+            want = gender;
+        } else if (i18n_word(glist, gender, cls, sizeof cls - 1)) {
+            Strcat(cls, number ? "p" : "s");
+            want = i18n_windex(i18n_gram("agreement"), cls, strlen(cls));
+        }
+    }
+    return (want < 0 || want >= nforms) ? 0 : want;
+}
+
+/* the hero's gender as an index into the catalog's genders, -1 if the
+   catalog does not have m and f */
+staticfn int
+i18n_hero(void)
+{
+    return i18n_windex(i18n_gram("genders"), flags.female ? "f" : "m", 1);
+}
+
+/* append the form selector 'sel' chooses (see the top of the file) */
+staticfn void
+i18n_sel(
+    char *buf,
+    size_t siz,
+    size_t *total,
+    const char *sel,
+    int len,
+    const struct i18n_arg *args,
+    int nargs)
+{
+    const char *end = sel + len, *p, *form;
+    struct i18n_noun m;
+    size_t mlen;
+    int k = 0, want, nforms;
+
+    m.gender = -1, m.number = 0, m.artlen = 0;
+    if (*sel == 'u') {
+        p = sel + 1;
+        m.gender = i18n_hero();
+    } else {
+        for (p = sel; p < end && *p >= '0' && *p <= '9'; ++p)
+            k = k * 10 + (*p - '0');
+        if (k >= 1 && k <= nargs && args[k - 1].type == AT_STR
+            && args[k - 1].v.s)
+            (void) i18n_recall(args[k - 1].v.s, &m, &mlen);
+    }
+    ++p; /* past ':' */
+    for (nforms = 1, form = p; form < end; ++form)
+        if (*form == '|')
+            ++nforms;
+    for (want = i18n_form(nforms, m.gender, m.number), form = p; want > 0;
+         ++form)
+        if (*form == '|')
+            --want;
+    i18n_lit(buf, siz, total, form, strcspn(form, "|}"));
+}
+
+/* after loading: drop translations whose selectors have a number of forms
+   that is neither the number of agreement classes nor of genders, or
+   whose operators ask for an article kind the grammar does not have; only
+   formats with conversions have directives, in any plain text %{ is just
+   text */
+staticfn void
+i18n_check_grammar(void)
+{
+    struct i18n_entry *e;
+    const char *p, *q;
+    unsigned i;
+    int f, nforms, nclass, ngend, k;
+    boolean bad;
+    char kind[48];
+
+    i18n_hasgram = (i18n_gram("genders") != 0);
+    ngend = i18n_nwords(i18n_gram("genders"));
+    nclass = i18n_nwords(i18n_gram("agreement"));
+    for (i = 0; i < i18n_ntab; ++i)
+        for (e = i18n_tab[i]; e; e = e->next) {
+            if (!e->conv)
+                continue;
+            bad = FALSE;
+            for (f = 0; f < e->nforms && !bad; ++f) {
+                if (!e->str[f])
+                    continue;
+                for (p = e->str[f]; (p = strstr(p, "%{")) != 0; p = q) {
+                    q = strchr(p, '}');
+                    if (!q)
+                        break; /* cannot happen, checked when read */
+                    if (!memchr(p, '|', (size_t) (q - p))) {
+                        /* an operator: its article kind must exist */
+                        p += 2 + (p[2] == '^');
+                        k = (int) strcspn(p, ":}");
+                        if (k > 32 || (k == 1 && *p == '-'))
+                            continue;
+                        Sprintf(kind, "article %.*s", k, p);
+                        if (k && !i18n_gram(kind))
+                            bad = TRUE;
+                        continue;
+                    }
+                    for (nforms = 1; p < q; ++p)
+                        if (*p == '|')
+                            ++nforms;
+                    if (!i18n_hasgram
+                        || (nforms != nclass && nforms != ngend))
+                        bad = TRUE;
+                }
+            }
+            if (bad) {
+                for (f = 0; f < I18N_MAXFORMS; ++f)
+                    if (e->str[f])
+                        free((genericptr_t) e->str[f]), e->str[f] = 0;
+                ++i18n_nskipped;
+            }
+        }
+}
+
+/* remember noun phrase 's' and what is known about it */
+void
+i18n_note(const char *s, const struct i18n_noun *m)
+{
+    struct i18n_reg *r;
+
+    if (!i18n_lang[0] || !s || !*s)
+        return;
+    r = &i18n_regs[i18n_regnext];
+    i18n_regnext = (i18n_regnext + 1) % I18N_NREG;
+    Snprintf(r->text, sizeof r->text, "%s", s);
+    r->m = *m;
+}
+
+/* is 's', or its beginning up to a word boundary, a remembered phrase?
+   the longest and then most recent match wins; the first letter is
+   compared without case because callers capitalize it in place */
+boolean
+i18n_recall(const char *s, struct i18n_noun *m, size_t *len)
+{
+    int i, k, best = -1;
+    size_t n, bestn = 0;
+    const char *t;
+
+    if (!i18n_lang[0] || !s || !*s)
+        return FALSE;
+    for (i = 0; i < I18N_NREG; ++i) {
+        k = (i18n_regnext - 1 - i + 2 * I18N_NREG) % I18N_NREG;
+        t = i18n_regs[k].text;
+        if (!*t || lowc(*t) != lowc(*s))
+            continue;
+        n = strlen(t);
+        if (n <= bestn || strncmp(t + 1, s + 1, n - 1)
+            || (s[n] && s[n] != ' ' && s[n] != '\'' && s[n] != ','))
+            continue;
+        best = k, bestn = n;
+    }
+    if (best < 0)
+        return FALSE;
+    *m = i18n_regs[best].m;
+    *len = bestn;
+    return TRUE;
 }
 
 /* ---- reading a catalog ---- */
@@ -944,7 +1543,7 @@ i18n_pe_reset(struct i18n_pe *pe)
         i18n_sb_reset(&pe->str[i]);
     pe->cur = (struct i18n_sbuf *) 0;
     pe->nforms = pe->seen = 0;
-    pe->has_ctx = pe->has_plural = pe->bad = pe->fmt = FALSE;
+    pe->has_ctx = pe->has_plural = pe->bad = pe->fmt = pe->conv = FALSE;
 }
 
 /* the current line, or entry, is malformed */
@@ -981,7 +1580,8 @@ i18n_plural_ok(struct i18n_pe *pe)
         if (pe->str[i].len && (!i18n_fmt_ok(sing, pe->str[i].p)
                                || !i18n_fmt_ok(plur, pe->str[i].p)))
             pe->fmt = FALSE;
-    return (pe->fmt || !(i18n_is_format(sing) || i18n_is_format(plur)));
+    pe->conv = (i18n_is_format(sing) || i18n_is_format(plur));
+    return (pe->fmt || !pe->conv);
 }
 
 /* the entry is complete: store it, or count it if it is unusable */
@@ -1000,7 +1600,8 @@ i18n_pe_flush(struct i18n_pe *pe)
         /* a format with conversions must be translated by a format that
            fits it; plain text may be translated by anything, but is then
            for gettext only */
-        if (!pe->fmt && i18n_is_format(pe->id.p ? pe->id.p : ""))
+        pe->conv = i18n_is_format(pe->id.p ? pe->id.p : "");
+        if (!pe->fmt && pe->conv)
             pe->bad = TRUE;
     } else if (!pe->bad && pe->has_plural && (pe->id.len || pe->has_ctx)) {
         if (!i18n_plural_ok(pe))

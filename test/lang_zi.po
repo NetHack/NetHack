@@ -1,0 +1,143 @@
+# Test catalog for test/test_grammar.lua: Italian grammar rules and
+# messages that use them, so the test does not change when dat/lang_it.po
+# does.  Copied into the playground by tools/nhtest.py, never installed.
+# Entries marked BAD are refused on purpose.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle"
+
+# messages
+
+msgid "The %s %s feebly."
+msgstr "%{^the}1$s vibr%{1:a|a|ano|ano} debolmente."
+
+msgid "Your %s is trapped!"
+msgstr "%{^your}1$s %{1:è|è|sono|sono} intrappolat%{1:o|a|i|e}!"
+
+msgid "zg1 %s"
+msgstr "%{the:di}1$s"
+
+msgid "zg2 %s"
+msgstr "%{:di}1$s"
+
+msgid "zg3 %s"
+msgstr "%{-}1$s"
+
+msgid "zg4 %s"
+msgstr "%{a:con}1$s"
+
+msgid "zg5 %s"
+msgstr "%{this}1$s"
+
+msgid "zg6 %s and %s"
+msgstr "%{the:a}2$s, %{the:su}1$s"
+
+msgid "zg7 %s"
+msgstr "%s stanc%{u:o|a}"
+
+msgid "zg8 %s"
+msgstr "%{1:m|f} %{1:o|a|i|e}"
+
+# BAD: neither 4 classes nor 2 genders
+msgid "zb1 %s"
+msgstr "three forms %{1:o|a|i}"
+
+# BAD: no article kind zap
+msgid "zb2 %s"
+msgstr "%{zap}s"
+
+# BAD: selector on an integer argument
+msgid "zb3 %d"
+msgstr "%{1:o|a|i|e}%d"
+
+# BAD: operator on an integer conversion
+msgid "zb4 %d"
+msgstr "%{the}d"
+
+# BAD: no argument 2
+msgid "zb5 %s"
+msgstr "%{2:o|a|i|e}%s"
+
+# BAD: unterminated directive
+msgid "zb6 %s"
+msgstr "%{the%s"
+
+# BAD: kinds are lower case, ^ capitalizes
+msgid "zb7 %s"
+msgstr "%{The}s"
+
+# BAD: no width on an operator
+msgid "zb8 %s"
+msgstr "%{the}5s"
+
+# the same directives in plain text are just text, and in plural entries
+# every form is checked
+msgid "zp1 plain"
+msgstr "zp1 %{the}s and %{1:o|a|i|e}"
+
+msgid "zq1 %s"
+msgid_plural "zq1s %s"
+msgstr[0] "ZQ1 %{1:o|a|i|e}"
+msgstr[1] "ZQ1S %{the}1$s"
+
+# BAD: three forms in a selector, in the second form
+msgid "zq2 %s"
+msgid_plural "zq2s %s"
+msgstr[0] "ZQ2 %{1:o|a|i|e}"
+msgstr[1] "ZQ2S %{1:o|a|i}"
+
+# BAD: an article kind the grammar does not have, in the second form
+msgid "zq3 %s"
+msgid_plural "zq3s %s"
+msgstr[0] "ZQ3 %{the}1$s"
+msgstr[1] "ZQ3S %{zap}1$s"

@@ -37,4 +37,15 @@ extern int i18n_snprintf(char *, size_t, const char *, ...);
 extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
 extern int i18n_snprintf_fit(char *, size_t, const char *, ...);
 
+/* grammar: what is known about a noun phrase the game produced */
+struct i18n_noun {
+    int gender;      /* index into the catalog's "genders", -1 unknown */
+    int number;      /* 0 singular, 1 plural */
+    int artlen;      /* bytes of the phrase's own article, space included */
+};
+
+/* remember, and recall by content, the noun phrases the game produced */
+extern void i18n_note(const char *, const struct i18n_noun *);
+extern boolean i18n_recall(const char *, struct i18n_noun *, size_t *);
+
 #endif /* I18N_H */

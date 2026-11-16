@@ -1,0 +1,126 @@
+-- Test the grammar directives of translations: selectors %{1:o|a|i|e} and
+-- operators %{the}s, the grammar entries they read, and the registry of
+-- noun phrases they recognize arguments by.  test/lang_zi.po has Italian
+-- rules and the messages; tools/nhtest.py copies it in.  Noun phrases are
+-- registered by hand with nh.i18n_note(), as the code that produces names
+-- does with real ones.
+
+local orig_lang = nh.language();
+
+local function check(what, got, want)
+   if got ~= want then
+      error(what .. ": got \"" .. tostring(got) .. "\", wanted \""
+            .. tostring(want) .. "\"", 2);
+   end
+end
+
+nh.language("");
+-- no language: the registry remembers nothing and directives do nothing
+nh.i18n_note("spada lunga", 1, 0, 0);
+check("format, no language", nh.i18n_format("The %s %s feebly.", "x", "y"),
+      "The x y feebly.");
+
+local lang, nbad = nh.language("zi");
+check("language(zi)", lang, "zi");
+check("entries dropped at load", nbad, 10);
+
+local M, F = 0, 1;  -- indexes into the genders, "m f"
+-- a phrase of the language: text, gender, number, bytes of its own article
+local function noun(text, gender, number, artlen)
+   nh.i18n_note(text, gender, number, artlen or 0);
+   return text;
+end
+local sword = noun("spada lunga", F, 0);
+local shield = noun("scudo piccolo", M, 0);
+local armor = noun("armatura di cuoio", F, 0);
+local cloves = noun("spicchi d'aglio", M, 1);
+local rations = noun("razioni di cibo", F, 1);
+local gloves = noun("paio di guanti di cuoio", M, 0);
+
+-- operators and selectors on phrases the game produced; the strings reach
+-- the formatter as Lua copies, so they are recognized by their text
+check("^the, f", nh.i18n_format("The %s %s feebly.", sword, "quivers"),
+      "La spada lunga vibra debolmente.");
+check("^the, impure", nh.i18n_format("The %s %s feebly.", shield, "quivers"),
+      "Lo scudo piccolo vibra debolmente.");
+check("^the, elided", nh.i18n_format("The %s %s feebly.", armor, "quivers"),
+      "L'armatura di cuoio vibra debolmente.");
+check("^the, plural impure",
+      nh.i18n_format("The %s %s feebly.", cloves, "quiver"),
+      "Gli spicchi d'aglio vibrano debolmente.");
+check("^the, plural f",
+      nh.i18n_format("The %s %s feebly.", rations, "quiver"),
+      "Le razioni di cibo vibrano debolmente.");
+check("^your", nh.i18n_format("Your %s is trapped!", gloves),
+      "Il tuo paio di guanti di cuoio \u{e8} intrappolato!");
+check("^your, f", nh.i18n_format("Your %s is trapped!", sword),
+      "La tua spada lunga \u{e8} intrappolata!");
+check("the:di", nh.i18n_format("zg1 %s", shield), "dello scudo piccolo");
+check("the:di, elided", nh.i18n_format("zg1 %s", armor),
+      "dell'armatura di cuoio");
+check("the:di, plural", nh.i18n_format("zg1 %s", cloves),
+      "degli spicchi d'aglio");
+-- the phrase's own article, 4 bytes ("uno "), contracted or removed
+local adoc = noun("uno scudo piccolo non maledetto +0", M, 0, 4);
+check(":di, own article", nh.i18n_format("zg2 %s", adoc),
+      "di uno scudo piccolo non maledetto +0");
+check("-, article removed", nh.i18n_format("zg3 %s", adoc),
+      "scudo piccolo non maledetto +0");
+check("a:con", nh.i18n_format("zg4 %s", armor), "con un'armatura di cuoio");
+check("this", nh.i18n_format("zg5 %s", rations), "queste razioni di cibo");
+check("two nouns, reordered", nh.i18n_format("zg6 %s and %s", sword, armor),
+      "all'armatura di cuoio, sulla spada lunga");
+-- a phrase is found by its beginning too, up to a word boundary, so what
+-- is glued after it (a verb, 's) does not hide it, and is dropped; the
+-- first letter may have been capitalized in place
+check("recognized by prefix, glued word",
+      nh.i18n_format("The %s %s feebly.", sword .. " quivers", "x"),
+      "La spada lunga vibra debolmente.");
+check("recognized with a capital first letter",
+      nh.i18n_format("zg1 %s", "Scudo piccolo"), "dello Scudo piccolo");
+-- a selector by gender only
+check("gender selector", nh.i18n_format("zg8 %s", gloves), "m o");
+check("gender selector, plural", nh.i18n_format("zg8 %s", rations), "f e");
+-- the hero: tools/nhtest.py plays a female Valkyrie
+check("hero selector", nh.i18n_format("zg7 %s", "x"), "x stanca");
+-- what nobody registered is left alone, and agrees as masculine singular
+check("unknown noun", nh.i18n_format("The %s %s feebly.", "gizmo", "x"),
+      "Gizmo vibra debolmente.");
+check("unknown noun, contraction", nh.i18n_format("zg1 %s", "gizmo"),
+      "di gizmo");
+-- the registry is a ring: after 32 newer phrases the oldest is forgotten
+for i = 1, 32 do
+   noun("cosa" .. i, M, 0);
+end
+check("forgotten noun", nh.i18n_format("zg1 %s", sword), "di spada lunga");
+check("remembered noun", nh.i18n_format("zg1 %s", "cosa32"), "del cosa32");
+
+-- refused entries fall back to English
+check("bad forms", nh.i18n_format("zb1 %s", sword), "zb1 spada lunga");
+check("bad kind", nh.i18n_format("zb2 %s", sword), "zb2 spada lunga");
+check("bad selector arg", nh.i18n_format("zb3 %d", 7), "zb3 7");
+check("bad operator arg", nh.i18n_format("zb4 %d", 7), "zb4 7");
+check("bad argument number", nh.i18n_format("zb5 %s", sword),
+      "zb5 spada lunga");
+check("unterminated", nh.i18n_format("zb6 %s", sword), "zb6 spada lunga");
+check("upper case kind", nh.i18n_format("zb7 %s", sword), "zb7 spada lunga");
+check("width on an operator", nh.i18n_format("zb8 %s", sword),
+      "zb8 spada lunga");
+
+-- in plain text, directives are text; in plural entries every form counts
+check("plain text with directives", nh.gettext("zp1 plain"),
+      "zp1 %{the}s and %{1:o|a|i|e}");
+check("plural with directives, 1", nh.ngettext("zq1 %s", "zq1s %s", 1),
+      "ZQ1 %{1:o|a|i|e}");
+check("plural with directives, 2", nh.ngettext("zq1 %s", "zq1s %s", 2),
+      "ZQ1S %{the}1$s");
+check("bad selector in a later form", nh.ngettext("zq2 %s", "zq2s %s", 1),
+      "zq2 %s");
+check("bad kind in a later form", nh.ngettext("zq3 %s", "zq3s %s", 1),
+      "zq3 %s");
+
+-- no language: back to English, byte for byte
+nh.language("");
+check("format, no language, after", nh.i18n_format("zg1 %s", "x"), "zg1 x");
+
+nh.language(orig_lang);

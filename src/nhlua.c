@@ -71,6 +71,7 @@ staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
+staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1192,6 +1193,22 @@ nhl_i18n_format_fit(lua_State *L)
                                   TRUE);
 }
 
+/* Test hook for test/test_grammar.lua: register a noun phrase as the code
+   that produces names does, i18n_note(text, gender, number, artlen), where
+   gender is an index into the catalog's genders, number 0 or 1, and
+   artlen the bytes of the phrase's own article, space included */
+staticfn int
+nhl_i18n_note(lua_State *L)
+{
+    struct i18n_noun m;
+
+    m.gender = (int) luaL_checkinteger(L, 2);
+    m.number = (int) luaL_checkinteger(L, 3);
+    m.artlen = (int) luaL_checkinteger(L, 4);
+    i18n_note(luaL_checkstring(L, 1), &m);
+    return 0;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2161,6 +2178,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },
+    { "i18n_note", nhl_i18n_note },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },
