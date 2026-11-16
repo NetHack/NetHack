@@ -20,6 +20,532 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# ---- Grammar: read by the game (src/i18n.c), not shown to the player ----
+#
+# genders: the tags a noun's translation starts with, {m} or {f}; m and f
+# are also the hero's and the monsters' sexes.
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle"
+
+# ---- Object names: msgid is xname() of a single, plain object ----
+# The first form starts with the gender tag; a plural form may carry its
+# own when the gender changes (il paio, le paia).
+
+msgctxt "object"
+msgid "spear"
+msgid_plural "spears"
+msgstr[0] "{f}lancia"
+msgstr[1] "lance"
+
+msgctxt "object"
+msgid "dagger"
+msgid_plural "daggers"
+msgstr[0] "{m}pugnale"
+msgstr[1] "pugnali"
+
+msgctxt "object"
+msgid "long sword"
+msgid_plural "long swords"
+msgstr[0] "{f}spada lunga"
+msgstr[1] "spade lunghe"
+
+msgctxt "object"
+msgid "short sword"
+msgid_plural "short swords"
+msgstr[0] "{f}spada corta"
+msgstr[1] "spade corte"
+
+msgctxt "object"
+msgid "lance"
+msgid_plural "lances"
+msgstr[0] "{f}lancia da giostra"
+msgstr[1] "lance da giostra"
+
+msgctxt "object"
+msgid "mace"
+msgid_plural "maces"
+msgstr[0] "{f}mazza"
+msgstr[1] "mazze"
+
+msgctxt "object"
+msgid "scalpel"
+msgid_plural "scalpels"
+msgstr[0] "{m}bisturi"
+msgstr[1] "bisturi"
+
+msgctxt "object"
+msgid "katana"
+msgid_plural "katanas"
+msgstr[0] "{f}katana"
+msgstr[1] "katana"
+
+msgctxt "object"
+msgid "wakizashi"
+msgid_plural "wakizashis"
+msgstr[0] "{f}wakizashi"
+msgstr[1] "wakizashi"
+
+msgctxt "object"
+msgid "yumi"
+msgid_plural "yumis"
+msgstr[0] "{m}yumi"
+msgstr[1] "yumi"
+
+msgctxt "object"
+msgid "ya"
+msgid_plural "ya"
+msgstr[0] "{f}freccia ya"
+msgstr[1] "frecce ya"
+
+msgctxt "object"
+msgid "small shield"
+msgid_plural "small shields"
+msgstr[0] "{m}scudo piccolo"
+msgstr[1] "scudi piccoli"
+
+msgctxt "object"
+msgid "leather armor"
+msgid_plural "leather armors"
+msgstr[0] "{f}armatura di cuoio"
+msgstr[1] "armature di cuoio"
+
+msgctxt "object"
+msgid "ring mail"
+msgid_plural "ring mails"
+msgstr[0] "{f}cotta ad anelli"
+msgstr[1] "cotte ad anelli"
+
+msgctxt "object"
+msgid "splint mail"
+msgid_plural "splint mails"
+msgstr[0] "{f}armatura a stecche"
+msgstr[1] "armature a stecche"
+
+msgctxt "object"
+msgid "helmet"
+msgid_plural "helmets"
+msgstr[0] "{m}elmo"
+msgstr[1] "elmi"
+
+msgctxt "object"
+msgid "robe"
+msgid_plural "robes"
+msgstr[0] "{f}tonaca"
+msgstr[1] "tonache"
+
+msgctxt "object"
+msgid "pair of leather gloves"
+msgid_plural "pairs of leather gloves"
+msgstr[0] "{m}paio di guanti di cuoio"
+msgstr[1] "{f}paia di guanti di cuoio"
+
+msgctxt "object"
+msgid "food ration"
+msgid_plural "food rations"
+msgstr[0] "{f}razione di cibo"
+msgstr[1] "razioni di cibo"
+
+msgctxt "object"
+msgid "apple"
+msgid_plural "apples"
+msgstr[0] "{f}mela"
+msgstr[1] "mele"
+
+msgctxt "object"
+msgid "orange"
+msgid_plural "oranges"
+msgstr[0] "{f}arancia"
+msgstr[1] "arance"
+
+msgctxt "object"
+msgid "carrot"
+msgid_plural "carrots"
+msgstr[0] "{f}carota"
+msgstr[1] "carote"
+
+msgctxt "object"
+msgid "fortune cookie"
+msgid_plural "fortune cookies"
+msgstr[0] "{m}biscotto della fortuna"
+msgstr[1] "biscotti della fortuna"
+
+msgctxt "object"
+msgid "clove of garlic"
+msgid_plural "cloves of garlic"
+msgstr[0] "{m}spicchio d'aglio"
+msgstr[1] "spicchi d'aglio"
+
+msgctxt "object"
+msgid "sprig of wolfsbane"
+msgid_plural "sprigs of wolfsbane"
+msgstr[0] "{m}rametto di aconito"
+msgstr[1] "rametti di aconito"
+
+msgctxt "object"
+msgid "potion of healing"
+msgid_plural "potions of healing"
+msgstr[0] "{f}pozione di guarigione"
+msgstr[1] "pozioni di guarigione"
+
+msgctxt "object"
+msgid "potion of extra healing"
+msgid_plural "potions of extra healing"
+msgstr[0] "{f}pozione di guarigione superiore"
+msgstr[1] "pozioni di guarigione superiore"
+
+msgctxt "object"
+msgid "potion of holy water"
+msgid_plural "potions of holy water"
+msgstr[0] "{f}pozione di acqua santa"
+msgstr[1] "pozioni di acqua santa"
+
+msgctxt "object"
+msgid "potion of sickness"
+msgid_plural "potions of sickness"
+msgstr[0] "{f}pozione di malattia"
+msgstr[1] "pozioni di malattia"
+
+msgctxt "object"
+msgid "scroll of light"
+msgid_plural "scrolls of light"
+msgstr[0] "{f}pergamena di luce"
+msgstr[1] "pergamene di luce"
+
+msgctxt "object"
+msgid "spellbook of healing"
+msgid_plural "spellbooks of healing"
+msgstr[0] "{m}libro di incantesimi di guarigione"
+msgstr[1] "libri di incantesimi di guarigione"
+
+msgctxt "object"
+msgid "spellbook of extra healing"
+msgid_plural "spellbooks of extra healing"
+msgstr[0] "{m}libro di incantesimi di guarigione superiore"
+msgstr[1] "libri di incantesimi di guarigione superiore"
+
+msgctxt "object"
+msgid "spellbook of stone to flesh"
+msgid_plural "spellbooks of stone to flesh"
+msgstr[0] "{m}libro di incantesimi di pietra in carne"
+msgstr[1] "libri di incantesimi di pietra in carne"
+
+msgctxt "object"
+msgid "spellbook of detect monsters"
+msgid_plural "spellbooks of detect monsters"
+msgstr[0] "{m}libro di incantesimi di individuazione dei mostri"
+msgstr[1] "libri di incantesimi di individuazione dei mostri"
+
+msgctxt "object"
+msgid "spellbook of protection"
+msgid_plural "spellbooks of protection"
+msgstr[0] "{m}libro di incantesimi di protezione"
+msgstr[1] "libri di incantesimi di protezione"
+
+msgctxt "object"
+msgid "spellbook of confuse monster"
+msgid_plural "spellbooks of confuse monster"
+msgstr[0] "{m}libro di incantesimi di confusione dei mostri"
+msgstr[1] "libri di incantesimi di confusione dei mostri"
+
+msgctxt "object"
+msgid "wand of wishing"
+msgid_plural "wands of wishing"
+msgstr[0] "{f}bacchetta dei desideri"
+msgstr[1] "bacchette dei desideri"
+
+msgctxt "object"
+msgid "wand of sleep"
+msgid_plural "wands of sleep"
+msgstr[0] "{f}bacchetta del sonno"
+msgstr[1] "bacchette del sonno"
+
+msgctxt "object"
+msgid "stethoscope"
+msgid_plural "stethoscopes"
+msgstr[0] "{m}stetoscopio"
+msgstr[1] "stetoscopi"
+
+msgctxt "object"
+msgid "lock pick"
+msgid_plural "lock picks"
+msgstr[0] "{m}grimaldello"
+msgstr[1] "grimaldelli"
+
+msgctxt "object"
+msgid "sack"
+msgid_plural "sacks"
+msgstr[0] "{m}sacco"
+msgstr[1] "sacchi"
+
+msgctxt "object"
+msgid "bugle"
+msgid_plural "bugles"
+msgstr[0] "{f}tromba"
+msgstr[1] "trombe"
+
+msgctxt "object"
+msgid "gold piece"
+msgid_plural "gold pieces"
+msgstr[0] "{f}moneta d'oro"
+msgstr[1] "monete d'oro"
+
+# ---- Words doname() and xname() add to a name: %s is the noun phrase ----
+
+msgctxt "objnam"
+msgid "uncursed %s"
+msgstr "%s non maledett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "blessed %s"
+msgstr "%s benedett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "cursed %s"
+msgstr "%s maledett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "%+d %s"
+msgstr "%2$s %1$+d"
+
+msgctxt "objnam"
+msgid "%s (%d:%d)"
+msgstr "%s (%d:%d)"
+
+msgctxt "objnam"
+msgid "%ld %s"
+msgstr "%ld %s"
+
+msgctxt "objnam"
+msgid "some %s"
+msgstr "alcun%{1:o|a|i|e} %s"
+
+msgctxt "objnam"
+msgid "%s named %s"
+msgstr "%s chiamat%{1:o|a|i|e} %s"
+
+msgctxt "objnam"
+msgid "poisoned %s"
+msgstr "%s avvelenat%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "greased %s"
+msgstr "%s unt%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "diluted %s"
+msgstr "%s diluit%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "partly eaten %s"
+msgstr "%s mangiucchiat%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "empty %s"
+msgstr "%s vuot%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "locked %s"
+msgstr "%s chius%{1:o|a|i|e} a chiave"
+
+msgctxt "objnam"
+msgid "unlocked %s"
+msgstr "%s non chius%{1:o|a|i|e} a chiave"
+
+msgctxt "objnam"
+msgid "broken %s"
+msgstr "%s dalla serratura rotta"
+
+msgctxt "objnam"
+msgid "trapped %s"
+msgstr "%s con trappola"
+
+msgctxt "objnam"
+msgid "rusty %s"
+msgstr "%s arrugginit%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "very rusty %s"
+msgstr "%s molto arrugginit%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "thoroughly rusty %s"
+msgstr "%s completamente arrugginit%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "corroded %s"
+msgstr "%s corros%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "very corroded %s"
+msgstr "%s molto corros%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "thoroughly corroded %s"
+msgstr "%s completamente corros%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "burnt %s"
+msgstr "%s bruciacchiat%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "rustproof %s"
+msgstr "%s inossidabil%{1:e|e|i|i}"
+
+msgctxt "objnam"
+msgid "fireproof %s"
+msgstr "%s ignifug%{1:o|a|hi|he}"
+
+msgctxt "objnam"
+msgid "%s (being worn)"
+msgstr "%s (indossat%{1:o|a|i|e})"
+
+msgctxt "objnam"
+msgid "%s (being donned)"
+msgstr "%s (mentre l%{1:o|a|i|e} indossi)"
+
+msgctxt "objnam"
+msgid "%s (being doffed)"
+msgstr "%s (mentre l%{1:o|a|i|e} togli)"
+
+msgctxt "objnam"
+msgid "%s (weapon in right hand)"
+msgstr "%s (arma nella mano destra)"
+
+msgctxt "objnam"
+msgid "%s (weapon in left hand)"
+msgstr "%s (arma nella mano sinistra)"
+
+msgctxt "objnam"
+msgid "%s (weapon in hands)"
+msgstr "%s (arma a due mani)"
+
+msgctxt "objnam"
+msgid "%s (wielded)"
+msgstr "%s (impugnat%{1:o|a|i|e})"
+
+msgctxt "objnam"
+msgid "%s (alternate weapon; not wielded)"
+msgstr "%s (arma secondaria; non impugnat%{1:o|a|i|e})"
+
+msgctxt "objnam"
+msgid "%s (alternate weapons; not wielded)"
+msgstr "%s (armi secondarie; non impugnat%{1:o|a|i|e})"
+
+msgctxt "objnam"
+msgid "%s (in quiver)"
+msgstr "%s (nella faretra)"
+
+msgctxt "objnam"
+msgid "%s (in quiver pouch)"
+msgstr "%s (nel tascapane)"
+
+msgctxt "objnam"
+msgid "%s (at the ready)"
+msgstr "%s (pront%{1:o|a|i|e} al lancio)"
+
+msgctxt "objnam"
+msgid "%s (lit)"
+msgstr "%s (acces%{1:o|a|i|e})"
+
+msgctxt "objnam"
+msgid "%s (on left hand)"
+msgstr "%s (alla mano sinistra)"
+
+msgctxt "objnam"
+msgid "%s (on right hand)"
+msgstr "%s (alla mano destra)"
+
+# ---- Messages with a noun argument (M3 slice) ----
+
+#: src/invent.c:4333
+msgid "You see here %s."
+msgstr "Qui vedi %s."
+
+#: src/invent.c:4331
+msgid "You feel here %s."
+msgstr "Qui senti al tatto %s."
+
+#: src/do.c:767 src/do.c:775 src/pickup.c:2428
+msgid "You drop %s."
+msgstr "Lasci cadere %s."
+
+#: src/do_wear.c:71
+msgid "You were wearing %s."
+msgstr "Non indossi più %s."
+
+#: src/eat.c:2221
+msgid "This %s is delicious!"
+msgstr "%{^this}1$s è delizios%{1:o|a|i|e}!"
+
+#: src/eat.c:2214
+msgid "This %s is terrible!"
+msgstr "%{^this}1$s è terribile!"
+
+#: src/eat.c:2219
+msgid "This %s is bland."
+msgstr "%{^this}1$s è insipid%{1:o|a|i|e}."
+
+#: src/eat.c:2214
+msgid "This %s is grody!"
+msgstr "%{^this}1$s fa schifo!"
+
+#: src/eat.c:2221
+msgid "This %s is gnarly!"
+msgstr "%{^this}1$s è pazzesc%{1:o|a|hi|he}!"
+
+#. %1$s = xname(obj), %2$s = otense(obj, "quiver"), not needed
+#: src/apply.c:3656
+msgid "The %s %s feebly."
+msgstr "%{^the}1$s vibr%{1:a|a|ano|ano} debolmente."
+
+#. %1$s = xname(obj), %2$s = otense(obj, "quiver"), not needed
+#: src/apply.c:3675
+msgid "The %s %s briefly."
+msgstr "%{^the}1$s vibr%{1:a|a|ano|ano} per un istante."
+
 #: src/allmain.c:55
 msgid "You are lucky!  Full moon tonight."
 msgstr "Che fortuna!  Stanotte c'è la luna piena."
