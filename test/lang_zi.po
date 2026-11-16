@@ -1,6 +1,6 @@
-# Test catalog for test/test_grammar.lua: Italian grammar rules and
-# messages that use them, so the test does not change when dat/lang_it.po
-# does.  Copied into the playground by tools/nhtest.py, never installed.
+# Test catalog for test/test_grammar.lua: Italian grammar rules, a handful
+# of Italian names and the messages that use them, so the test does not
+# change when dat/lang_it.po does.  Copied into the playground by tools/nhtest.py, never installed.
 # Entries marked BAD are refused on purpose.
 
 msgid ""
@@ -55,6 +55,97 @@ msgstr ""
 "da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
 "in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
 "su+la=sulla su+i=sui su+gli=sugli su+le=sulle"
+
+# nouns
+
+msgctxt "object"
+msgid "long sword"
+msgid_plural "long swords"
+msgstr[0] "{f}spada lunga"
+msgstr[1] "spade lunghe"
+
+msgctxt "object"
+msgid "small shield"
+msgid_plural "small shields"
+msgstr[0] "{m}scudo piccolo"
+msgstr[1] "scudi piccoli"
+
+msgctxt "object"
+msgid "leather armor"
+msgid_plural "leather armors"
+msgstr[0] "{f}armatura di cuoio"
+msgstr[1] "armature di cuoio"
+
+msgctxt "object"
+msgid "food ration"
+msgid_plural "food rations"
+msgstr[0] "{f}razione di cibo"
+msgstr[1] "razioni di cibo"
+
+msgctxt "object"
+msgid "pair of leather gloves"
+msgid_plural "pairs of leather gloves"
+msgstr[0] "{m}paio di guanti di cuoio"
+msgstr[1] "{f}paia di guanti di cuoio"
+
+msgctxt "object"
+msgid "clove of garlic"
+msgid_plural "cloves of garlic"
+msgstr[0] "{m}spicchio d'aglio"
+msgstr[1] "spicchi d'aglio"
+
+msgctxt "object"
+msgid "sprig of wolfsbane"
+msgid_plural "sprigs of wolfsbane"
+msgstr[0] "{m}rametto di aconito"
+msgstr[1] "rametti di aconito"
+
+msgctxt "object"
+msgid "dagger"
+msgid_plural "daggers"
+msgstr[0] "{m}pugnale"
+msgstr[1] "pugnali"
+
+# BAD at use: {x} is not a declared gender, so the noun is untranslated
+msgctxt "object"
+msgid "elven dagger"
+msgid_plural "elven daggers"
+msgstr[0] "{x}pugnale elfico"
+msgstr[1] "pugnali elfici"
+
+# templates; "greased %s" is missing on purpose
+
+msgctxt "objnam"
+msgid "uncursed %s"
+msgstr "%s non maledett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "blessed %s"
+msgstr "%s benedett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "cursed %s"
+msgstr "%s maledett%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "%+d %s"
+msgstr "%2$s %1$+d"
+
+msgctxt "objnam"
+msgid "%ld %s"
+msgstr "%ld %s"
+
+msgctxt "objnam"
+msgid "very rusty %s"
+msgstr "%s molto arrugginit%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "%s named %s"
+msgstr "%s chiamat%{1:o|a|i|e} %s"
+
+msgctxt "objnam"
+msgid "%s (being worn)"
+msgstr "%s (indossat%{1:o|a|i|e})"
 
 # messages
 

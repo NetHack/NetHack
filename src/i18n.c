@@ -201,7 +201,8 @@ staticfn void i18n_lit(char *, size_t, size_t *, const char *, size_t);
 staticfn void i18n_emit(char *, size_t, size_t *, const struct i18n_conv *,
                         int, int, const struct i18n_arg *);
 staticfn int i18n_render(char *, size_t, const char *,
-                         const struct i18n_arg *, int);
+                         const struct i18n_arg *, int,
+                         const struct i18n_noun *const *);
 staticfn const char *i18n_gram(const char *);
 staticfn boolean i18n_word(const char *, int, char *, size_t);
 staticfn int i18n_windex(const char *, const char *, size_t);
@@ -213,22 +214,26 @@ staticfn void i18n_pick_article(char *, size_t, const char *,
 staticfn void i18n_join(char *, size_t, const char *, const char *);
 staticfn void i18n_contract(char *, size_t, const char *, const char *);
 staticfn void i18n_cap(char *);
-staticfn void i18n_op(char *, size_t, const char *, int, const char *);
+staticfn void i18n_op(char *, size_t, const char *, int, const char *,
+                      const struct i18n_noun *);
 staticfn int i18n_form(int, int, int);
 staticfn int i18n_hero(void);
 staticfn void i18n_sel(char *, size_t, size_t *, const char *, int,
-                       const struct i18n_arg *, int);
+                       const struct i18n_arg *, int,
+                       const struct i18n_noun *const *);
 staticfn boolean i18n_hero_ok(const char *);
 staticfn boolean i18n_hero_text(const char *, char **, char **);
 staticfn boolean i18n_hero_expand(struct i18n_entry *);
 staticfn const char *i18n_text(const struct i18n_entry *);
 staticfn void i18n_check_grammar(void);
+staticfn const char *i18n_tag(const char *, int *);
 
 static char i18n_lang[I18N_CODELEN];    /* "" when no language is set */
 static struct i18n_entry **i18n_tab;    /* hash buckets, a power of two */
 static unsigned i18n_ntab, i18n_nent;
 static int i18n_nskipped;               /* entries dropped by last load */
 static boolean i18n_hasgram;            /* catalog has a grammar section */
+static int i18n_suspended;              /* English fallback in progress */
 static struct i18n_reg {
     char text[BUFSZ];
     struct i18n_noun m;
@@ -461,6 +466,7 @@ i18n_unload(void)
     i18n_nskipped = 0;
     i18n_lang[0] = '\0';
     i18n_hasgram = FALSE;
+    i18n_suspended = 0;
     for (k = 0; k < I18N_NREG; ++k)
         i18n_regs[k].text[0] = '\0';
 }
@@ -898,14 +904,17 @@ i18n_emit(
 }
 
 /* render translation 'tr', which i18n_fmt_ok() accepted, from the English
-   arguments; returns the length the result would have, like vsnprintf */
+   arguments; metas[i], if given and not Null, describes the noun phrase
+   in string argument i; returns the length the result would have, like
+   vsnprintf */
 staticfn int
 i18n_render(
     char *buf,
     size_t siz,
     const char *tr,
     const struct i18n_arg *args,
-    int nargs)
+    int nargs,
+    const struct i18n_noun *const *metas)
 {
     const char *p = tr, *op;
     struct i18n_conv cv;
@@ -926,7 +935,7 @@ i18n_render(
             if (!i18n_dir(&p, &op, &oplen))
                 break; /* cannot happen: the catalog was checked at load */
             if (memchr(op, '|', (size_t) oplen)) {
-                i18n_sel(buf, siz, &total, op, oplen, args, nargs);
+                i18n_sel(buf, siz, &total, op, oplen, args, nargs, metas);
                 continue;
             }
         }
@@ -958,7 +967,8 @@ i18n_render(
             continue; /* cannot happen either */
         if (op) {
             i18n_op(opbuf, sizeof opbuf, op, oplen,
-                    args[idx].v.s ? args[idx].v.s : "(null)");
+                    args[idx].v.s ? args[idx].v.s : "(null)",
+                    metas ? metas[idx] : (const struct i18n_noun *) 0);
             i18n_lit(buf, siz, &total, opbuf, strlen(opbuf));
         } else {
             i18n_emit(buf, siz, &total, &cv, width, prec, &args[idx]);
@@ -989,7 +999,8 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return vsnprintf(buf, siz, fmt, ap);
     i18n_fetch(args, slots, nslots, ap);
-    return i18n_render(buf, siz, i18n_text(e), args, nslots);
+    return i18n_render(buf, siz, i18n_text(e), args, nslots,
+                       (const struct i18n_noun *const *) 0);
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
@@ -1242,14 +1253,15 @@ i18n_cap(char *s)
 }
 
 /* apply operator 'op' (see the top of the file) to string argument 'arg',
-   described by what was registered for its text */
+   described by 'xm' or else by what was registered for its text */
 staticfn void
 i18n_op(
     char *out,
     size_t siz,
     const char *op,
     int oplen,
-    const char *arg)
+    const char *arg,
+    const struct i18n_noun *xm)
 {
     const char *end = op + oplen, *colon;
     char bare[BUFSZ], art[64], prep[64], lead[128], kind[40];
@@ -1268,7 +1280,10 @@ i18n_op(
                       (size_t) (end - colon - 1));
         prep[end - colon - 1] = '\0';
     }
-    known = i18n_recall(arg, &m, &mlen);
+    if (xm)
+        m = *xm, mlen = strlen(arg), known = TRUE;
+    else
+        known = i18n_recall(arg, &m, &mlen);
     if (!known) {
         /* nobody registered this text: leave it as it is */
         if (*prep)
@@ -1339,7 +1354,8 @@ i18n_sel(
     const char *sel,
     int len,
     const struct i18n_arg *args,
-    int nargs)
+    int nargs,
+    const struct i18n_noun *const *metas)
 {
     const char *end = sel + len, *p, *form;
     struct i18n_noun m;
@@ -1353,9 +1369,12 @@ i18n_sel(
     } else {
         for (p = sel; p < end && *p >= '0' && *p <= '9'; ++p)
             k = k * 10 + (*p - '0');
-        if (k >= 1 && k <= nargs && args[k - 1].type == AT_STR
-            && args[k - 1].v.s)
-            (void) i18n_recall(args[k - 1].v.s, &m, &mlen);
+        if (k >= 1 && k <= nargs && args[k - 1].type == AT_STR) {
+            if (metas && metas[k - 1])
+                m = *metas[k - 1];
+            else if (args[k - 1].v.s)
+                (void) i18n_recall(args[k - 1].v.s, &m, &mlen);
+        }
     }
     ++p; /* past ':' */
     for (nforms = 1, form = p; form < end; ++form)
@@ -1534,6 +1553,20 @@ i18n_check_grammar(void)
         }
 }
 
+boolean
+i18n_names(void)
+{
+    return (i18n_lang[0] && i18n_hasgram && !i18n_suspended);
+}
+
+void
+i18n_names_suspend(int how)
+{
+    i18n_suspended += how;
+    if (i18n_suspended < 0)
+        i18n_suspended = 0;
+}
+
 /* remember noun phrase 's' and what is known about it */
 void
 i18n_note(const char *s, const struct i18n_noun *m)
@@ -1576,6 +1609,137 @@ i18n_recall(const char *s, struct i18n_noun *m, size_t *len)
     *m = i18n_regs[best].m;
     *len = bestn;
     return TRUE;
+}
+
+/* if 's' starts with a gender tag like {f}, set *g and skip it */
+staticfn const char *
+i18n_tag(const char *s, int *g)
+{
+    const char *close;
+
+    if (*s != '{' || (close = strchr(s, '}')) == 0)
+        return s;
+    *g = i18n_windex(i18n_gram("genders"), s + 1, (size_t) (close - s - 1));
+    return close + 1;
+}
+
+/* a noun translated in context 'ctx' (msgctxt "object" and so on): the
+   entry's first form starts with its gender tag, {f}spada lunga, and a
+   plural form may have its own (paio is masculine, paia feminine);
+   returns the form for count n and sets *gender, or Null if none */
+const char *
+i18n_noun(const char *ctx, const char *key, long n, int *gender)
+{
+    char k[BUFSZ];
+    struct i18n_entry *e;
+    const char *s;
+    int idx, g = -1;
+
+    if (!i18n_hasgram || strlen(ctx) + 1 + strlen(key) >= sizeof k)
+        return (const char *) 0;
+    Sprintf(k, "%s%c%s", ctx, I18N_CTXSEP, key);
+    if ((e = i18n_find(k)) == 0 || !e->str[0] || *e->str[0] != '{')
+        return (const char *) 0;
+    s = i18n_tag(e->str[0], &g);
+    /* Germanic rule for now, like i18n_ngettext() */
+    idx = (n == 1L) ? 0 : 1;
+    if (idx >= e->nforms || !e->str[idx])
+        return (const char *) 0;
+    if (idx)
+        s = i18n_tag(e->str[idx], &g);
+    if (g < 0)
+        return (const char *) 0; /* not a gender the catalog declares */
+    *gender = g;
+    return s;
+}
+
+/* put the article the language wants on noun phrase 'np' (described by
+   m; its own article, if any, is replaced) into out and remember it */
+boolean
+i18n_article(
+    char *out,
+    size_t siz,
+    const char *np,
+    const struct i18n_noun *m,
+    boolean definite)
+{
+    char art[64];
+    struct i18n_noun r;
+    const char *bare;
+
+    if (!i18n_hasgram)
+        return FALSE;
+    bare = np + (((size_t) m->artlen <= strlen(np)) ? m->artlen : 0);
+    i18n_pick_article(art, sizeof art, definite ? "the" : "a", m, bare);
+    i18n_join(out, siz, art, bare);
+    r = *m;
+    r.artlen = (int) (strlen(out) - strlen(bare));
+    if (r.artlen < 0)
+        r.artlen = 0;
+    i18n_note(out, &r);
+    return TRUE;
+}
+
+/* the() and an() for a phrase registered by a name producer; FALSE for
+   anything else, which then gets the English treatment */
+boolean
+i18n_the(char *out, size_t siz, const char *str, boolean definite)
+{
+    struct i18n_noun m;
+    size_t len;
+    char np[BUFSZ], res[BUFSZ];
+
+    if (!i18n_hasgram || !i18n_recall(str, &m, &len))
+        return FALSE;
+    Snprintf(np, sizeof np, "%.*s", (int) len, str);
+    if (!i18n_article(res, sizeof res, np, &m, definite))
+        return FALSE;
+    Snprintf(out, siz, "%s%s", res, str + len);
+    return TRUE;
+}
+
+/* format catalog entry ctx/msgid (a noun phrase template) with explicit
+   metadata for its first string argument */
+int
+i18n_xformat(
+    char *buf,
+    size_t siz,
+    const char *ctx,
+    const char *msgid,
+    const struct i18n_noun *noun,
+    ...)
+{
+    struct i18n_entry *e;
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    struct i18n_arg args[I18N_MAXARGS];
+    const struct i18n_noun *metas[I18N_MAXARGS];
+    char key[BUFSZ];
+    int ncv, nslots, i;
+    boolean positional;
+    va_list ap;
+
+    if (siz)
+        *buf = '\0';
+    if (!i18n_lang[0] || strlen(ctx) + 1 + strlen(msgid) >= sizeof key)
+        return -1;
+    Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
+    if ((e = i18n_find(key)) == 0 || e->plural || !e->str[0]
+        || !i18n_scan(msgid, cvs, &ncv, &positional, FALSE,
+                      (const enum i18n_atype *) 0, 0) || positional
+        || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
+        return -1;
+    va_start(ap, noun);
+    i18n_fetch(args, slots, nslots, ap);
+    va_end(ap);
+    for (i = 0; i < nslots; ++i)
+        metas[i] = (const struct i18n_noun *) 0;
+    for (i = 0; i < nslots; ++i)
+        if (slots[i] == AT_STR) {
+            metas[i] = noun;
+            break;
+        }
+    return i18n_render(buf, siz, e->str[0], args, nslots, metas);
 }
 
 /* ---- reading a catalog ---- */

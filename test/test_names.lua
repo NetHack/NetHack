@@ -25,8 +25,9 @@
 -- that starts out knowing more types shows fewer appearances.
 --
 -- Recorded on the game as it was before any language code touched
--- xname()/doname(), and checked again with no language and with a
--- catalog that has no grammar section.
+-- xname()/doname(), and checked again with no language, with a catalog
+-- that has no grammar section, and, for the names it does not translate,
+-- with one that has.
 
 local orig_lang = nh.language();
 
@@ -41,28 +42,41 @@ local golden_special, golden_types; -- recorded below
 
 local buc_word = { b = "blessed", u = "uncursed", c = "cursed" };
 
-local function english()
-   for _, g in ipairs(golden_special) do
-      local o = obj.new(g[1]);
-      check("doname " .. g[1], o:doname(), g[2]);
-      check("xname " .. g[1], o:xname(), g[3]);
-      check("identified doname " .. g[1], o:doname(true), g[4]);
-      check("identified xname " .. g[1], o:xname(true), g[5]);
+local function check_special(g)
+   local o = obj.new(g[1]);
+   check("doname " .. g[1], o:doname(), g[2]);
+   check("xname " .. g[1], o:xname(), g[3]);
+   check("identified doname " .. g[1], o:doname(true), g[4]);
+   check("identified xname " .. g[1], o:xname(true), g[5]);
+end
+
+-- { what, quantity, blessed/uncursed/cursed, doname, xname, identified
+--   doname, identified xname }; what is the end of the wish, "empty
+--   unlocked" and the +0 are put in front so no state is random
+local function check_type(g)
+   local wish = (g[2] > 1 and (g[2] .. " ") or "") .. "empty unlocked "
+                .. buc_word[g[3]] .. " +0 " .. g[1];
+   local o = obj.new(wish);
+   check("quantity of " .. wish, o:totable().quan, g[2]);
+   if g[4] then
+      check("doname " .. wish, o:doname(), g[4]);
+      check("xname " .. wish, o:xname(), g[5]);
    end
-   -- { what, quantity, blessed/uncursed/cursed, doname, xname, identified
-   --   doname, identified xname }; what is the end of the wish, "empty
-   --   unlocked" and the +0 are put in front so no state is random
-   for _, g in ipairs(golden_types) do
-      local wish = (g[2] > 1 and (g[2] .. " ") or "") .. "empty unlocked "
-                   .. buc_word[g[3]] .. " +0 " .. g[1];
-      local o = obj.new(wish);
-      check("quantity of " .. wish, o:totable().quan, g[2]);
-      if g[4] then
-         check("doname " .. wish, o:doname(), g[4]);
-         check("xname " .. wish, o:xname(), g[5]);
+   check("identified doname " .. wish, o:doname(true), g[6]);
+   check("identified xname " .. wish, o:xname(true), g[7]);
+end
+
+-- skip(identified xname), if given, says a row is not to be checked
+local function english(skip)
+   for _, g in ipairs(golden_special) do
+      if not (skip and skip(g[5])) then
+         check_special(g);
       end
-      check("identified doname " .. wish, o:doname(true), g[6]);
-      check("identified xname " .. wish, o:xname(true), g[7]);
+   end
+   for _, g in ipairs(golden_types) do
+      if not (skip and skip(g[7])) then
+         check_type(g);
+      end
    end
 end
 
@@ -1934,6 +1948,23 @@ english();
 local lang = nh.language("zz");
 check("language(zz)", lang, "zz");
 english();
+-- a catalog with a grammar section and a few names: everything it has no
+-- noun for is still wholly English, with no half translated phrase
+-- (test/lang_zi.po, see test_grammar.lua for what it does translate)
+lang = nh.language("zi");
+check("language(zi)", lang, "zi");
+-- (parts of the names it has, which also cover their plurals)
+local translated = { "long sword", "small shield", "leather armor",
+                     "food ration", "leather gloves", "clove", "sprig",
+                     "dagger" };
+english(function(xname_id)
+   for _, t in ipairs(translated) do
+      if xname_id:find(t, 1, true) then
+         return true;
+      end
+   end
+   return false;
+end);
 nh.language("");
 english();
 

@@ -1,9 +1,10 @@
--- Test the grammar directives of translations: selectors %{1:o|a|i|e} and
--- operators %{the}s, the grammar entries they read, and the registry of
--- noun phrases they recognize arguments by.  test/lang_zi.po has Italian
--- rules and the messages; tools/nhtest.py copies it in.  Noun phrases are
--- registered by hand with nh.i18n_note(), as the code that produces names
--- does with real ones.
+-- Test the grammar layer: object names in a language, and the grammar
+-- directives of translations: selectors %{1:o|a|i|e} and operators
+-- %{the}s, the grammar entries they read, and the registry of noun phrases
+-- they recognize arguments by.  test/lang_zi.po has Italian rules, a few
+-- names and the messages; tools/nhtest.py copies it in.  Part of the
+-- noun phrases below are registered by hand with nh.i18n_note(), the rest
+-- are the real output of xname() and doname().
 
 local orig_lang = nh.language();
 
@@ -23,6 +24,47 @@ check("format, no language", nh.i18n_format("The %s %s feebly.", "x", "y"),
 local lang, nbad = nh.language("zi");
 check("language(zi)", lang, "zi");
 check("entries dropped at load", nbad, 14);
+
+-- object names; identified, so nothing depends on random appearances
+local function names(wish, want_doname, want_xname)
+   local o = obj.new(wish);
+   check("zi doname " .. wish, o:doname(true), want_doname);
+   if want_xname then
+      check("zi xname " .. wish, o:xname(true), want_xname);
+   end
+   return o;
+end
+
+names("blessed +2 long sword", "una spada lunga benedetta +2", "spada lunga");
+names("uncursed +0 small shield", "uno scudo piccolo non maledetto +0");
+names("uncursed +1 leather armor", "un'armatura di cuoio non maledetta +1");
+names("3 uncursed food rations", "3 razioni di cibo non maledette",
+      "razioni di cibo");
+names("uncursed +0 leather gloves",
+      "un paio di guanti di cuoio non maledetto +0");
+names("cursed -1 dagger", "un pugnale maledetto -1");
+names("12 uncursed +0 daggers", "12 pugnali +0", "pugnali");
+names("uncursed very rusty +0 long sword",
+      "una spada lunga molto arrugginita +0");
+names("uncursed clove of garlic", "uno spicchio d'aglio non maledetto");
+names("2 uncursed sprigs of wolfsbane", "2 rametti di aconito non maledetti");
+names("uncursed +0 dagger named Pungolo", "un pugnale +0 chiamato Pungolo",
+      "pugnale chiamato Pungolo");
+-- a phrase is wholly translated or wholly English: no noun, no template,
+-- or a noun with a gender the catalog does not declare
+names("uncursed stethoscope", "an uncursed stethoscope", "stethoscope");
+names("uncursed greased +0 long sword", "a greased +0 long sword");
+names("uncursed +0 elven dagger", "a +0 elven dagger", "elven dagger");
+
+-- an() on a remembered phrase uses the language's article
+check("an, m", nh.an(obj.new("small shield"):xname(true)),
+      "uno scudo piccolo");
+check("an, f elided", nh.an(obj.new("leather armor"):xname(true)),
+      "un'armatura di cuoio");
+check("an, plural", nh.an(obj.new("3 food rations"):xname(true)),
+      "razioni di cibo");
+-- and the English article on anything else
+check("an, unknown", nh.an("gizmo"), "a gizmo");
 
 local M, F = 0, 1;  -- indexes into the genders, "m f"
 -- a phrase of the language: text, gender, number, bytes of its own article

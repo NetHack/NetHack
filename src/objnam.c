@@ -594,6 +594,21 @@ xname_flags(
     boolean pluralize = (obj->quan != 1L) && !(cxn_flags & CXN_SINGULAR);
     boolean known, dknown, bknown;
 
+    if (i18n_names()) {
+        /* the name in the language; if it has no translation, English */
+        char *xnp = nextobuf();
+
+        if (i18n_xname(obj, cxn_flags, xnp + PREFIX, BUFSZ - PREFIX)) {
+            gx.xnamep = xnp;
+            return xnp + PREFIX;
+        }
+        releaseobuf(xnp);
+        i18n_names_suspend(1);
+        buf = xname_flags(obj, cxn_flags);
+        i18n_names_suspend(-1);
+        return buf;
+    }
+
     gx.xnamep = nextobuf();
     /* set up primary work buffer; the first 'PREFIX' bytes are set
        aside for use by doname() */
@@ -1241,6 +1256,23 @@ doname_base(
     char *bp;
     char *bp_eos, *bp_end;
     size_t bpspaceleft;
+
+    if (i18n_names()) {
+        /* the name in the language; if it has no translation, English;
+           like xname(), leave room in front for callers' strprepend() */
+        char *dnp = nextobuf();
+
+        if (i18n_doname(obj, with_price, vague_quan, dnp + PREFIX,
+                        BUFSZ - PREFIX)) {
+            gx.xnamep = dnp;
+            return dnp + PREFIX;
+        }
+        releaseobuf(dnp);
+        i18n_names_suspend(1);
+        bp = doname_base(obj, doname_flags);
+        i18n_names_suspend(-1);
+        return bp;
+    }
 
     /* 'bp' will be within an obuf[] rather than at the start of one,
        usually (but not always) pointing at &obuf[PREFIX];
@@ -2179,6 +2211,8 @@ an(const char *str)
         impossible("Alphabet soup: 'an(%s)'.", str ? "\"\"" : "<null>");
         return strcpy(buf, "an []");
     }
+    if (i18n_names() && i18n_the(buf, BUFSZ, str, FALSE))
+        return buf;
     (void) just_an(buf, str);
     return strncat(buf, str, BUFSZ - 1 - Strlen(buf));
 }
@@ -2207,6 +2241,8 @@ the(const char *str)
         impossible("Alphabet soup: 'the(%s)'.", str ? "\"\"" : "<null>");
         return strcpy(buf, "the []");
     }
+    if (i18n_names() && i18n_the(buf, BUFSZ, str, TRUE))
+        return buf;
     if (!strncmpi(str, "the ", 4)) {
         buf[0] = lowc(*str);
         Strcpy(&buf[1], str + 1);

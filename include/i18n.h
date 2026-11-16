@@ -44,8 +44,26 @@ struct i18n_noun {
     int artlen;      /* bytes of the phrase's own article, space included */
 };
 
+/* names in the language: true when a language with a grammar section is
+   set and no English fallback is in progress */
+extern boolean i18n_names(void);
+extern void i18n_names_suspend(int);    /* +1 before, -1 after */
 /* remember, and recall by content, the noun phrases the game produced */
 extern void i18n_note(const char *, const struct i18n_noun *);
 extern boolean i18n_recall(const char *, struct i18n_noun *, size_t *);
+/* a translated noun: form for count n, gender index; Null if none */
+extern const char *i18n_noun(const char *, const char *, long, int *);
+/* the()/an(): put the language's article on a remembered phrase */
+extern boolean i18n_the(char *, size_t, const char *, boolean);
+extern boolean i18n_article(char *, size_t, const char *,
+                            const struct i18n_noun *, boolean);
+/* format catalog entry ctx/msgid; the first %s argument is the noun
+   phrase described by the struct; -1 (and "") if there is no entry */
+extern int i18n_xformat(char *, size_t, const char *, const char *,
+                        const struct i18n_noun *, ...);
+
+/* i18n_obj.c: object names in the language; FALSE means use English */
+extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
+extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
 
 #endif /* I18N_H */
