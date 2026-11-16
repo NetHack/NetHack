@@ -279,6 +279,9 @@ curses_init_nhwindows(
     getmaxyx(base_term, term_rows, term_cols);
     counting = FALSE;
     curses_init_options();
+    /* menu lines may use tabs between columns; curses_finalize_nhmenu()
+       aligns them */
+    iflags.menu_tab_sep = TRUE;
     if (term_rows < 15 || term_cols < 40) {
         panic("Terminal is too small; must have at least %s%s%s.",
               (term_rows < 15) ? "15 rows" : "",

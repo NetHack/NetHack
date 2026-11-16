@@ -806,6 +806,47 @@ curs_menu_set_bottom_heavy(winid wid)
     return;
 }
 
+/* Menu lines may have fields separated by tabs (iflags.menu_tab_sep, which
+   curses_init_nhwindows() sets).  Replace the tabs by spaces so that the
+   fields of all such lines line up; hacklib.c does the arithmetic, shared
+   with tty. */
+static void
+curs_tab_columns(nhmenu *menu)
+{
+    nhmenu_item *item;
+    struct tabcols tc;
+    char **strs, *buf;
+    boolean *pick;
+    int i, n = 0;
+
+    for (item = menu->entries; item != NULL; item = item->next_item)
+        n++;
+    if (!n)
+        return;
+    strs = (char **) alloc((unsigned) n * sizeof *strs);
+    pick = (boolean *) alloc((unsigned) n * sizeof *pick);
+    for (i = 0, item = menu->entries; item != NULL;
+         item = item->next_item, i++) {
+        strs[i] = (char *) item->str;
+        pick[i] = (item->identifier.a_void != NULL);
+    }
+    /* room for the text of a selectable line is the window less its
+       borders (-2) and the selector, "a) " and a space (-4) */
+    if (tab_columns_plan(strs, pick, n, term_cols - 2 - 4, &tc)) {
+        for (i = 0, item = menu->entries; item != NULL;
+             item = item->next_item, i++) {
+            if (!strchr(item->str, '\t'))
+                continue;
+            buf = (char *) alloc((unsigned) TAB_LINE_SIZE(item->str, &tc));
+            tab_columns_line(item->str, pick[i], &tc, buf);
+            free((genericptr_t) item->str);
+            item->str = buf;
+        }
+    }
+    free((genericptr_t) strs);
+    free((genericptr_t) pick);
+}
+
 /* No more entries are to be added to menu, so details of the menu can be
  finalized in memory */
 
@@ -827,6 +868,7 @@ curses_finalize_nhmenu(winid wid, const char *prompt)
 
     current_menu->num_entries = count;
     current_menu->prompt = curses_copy_of(prompt);
+    curs_tab_columns(current_menu);
 }
 
 

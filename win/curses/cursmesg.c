@@ -86,6 +86,7 @@ curses_message_win_puts(const char *message, boolean recursed)
     boolean bold, border = curses_window_has_border(MESSAGE_WIN),
                   adjustbold = FALSE;
     int message_length = curses_str_cols(message, -1);
+    char tabbuf[BUFSZ];
 #ifdef USE_CURSES_PUTMIXED
     boolean have_mixed_leadin = FALSE;
     cchar_t mixed_leadin_cchar[2];
@@ -106,6 +107,14 @@ curses_message_win_puts(const char *message, boolean recursed)
 
     if (curs_mesg_suppress_seq == gh.hero_seq) {
         return; /* user has typed ESC to avoid seeing remaining messages. */
+    }
+
+    /* a tab would move the cursor without the message window knowing */
+    if (strchr(message, '\t')) {
+        (void) strncpy(tabbuf, message, sizeof tabbuf - 1);
+        tabbuf[sizeof tabbuf - 1] = '\0';
+        message = tabexpand(tabbuf);
+        message_length = curses_str_cols(message, -1);
     }
 
     curses_set_wid_colors(MESSAGE_WIN, NULL);
