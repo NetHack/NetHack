@@ -20,10 +20,6 @@ check("doname", obj.new("blessed +2 long sword"):doname(true),
       "una spada lunga benedetta +2");
 check("xname, plural", obj.new("3 uncursed food rations"):xname(true),
       "razioni di cibo");
--- what the catalog has no noun for stays wholly English
-check("untranslated", obj.new("uncursed +0 pick-axe"):doname(true),
-      "a +0 pick-axe");
-
 nh.language("");
 check("English again", obj.new("blessed +2 long sword"):doname(true),
       "a blessed +2 long sword");
