@@ -861,6 +861,9 @@ checkfile(
      */
     if (pm != (struct permonst *) 0 && !user_typed_name)
         dbase_str = strcpy(newstr, pm->pmnames[NEUTRAL]);
+    else if (i18n_names() && i18n_english(inp, newstr, sizeof newstr))
+        dbase_str = newstr; /* an object name in the language: look up the
+                               English name of its noun, the file's */
     else
         dbase_str = strcpy(newstr, inp);
     (void) lcase(dbase_str);

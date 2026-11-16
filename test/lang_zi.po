@@ -54,7 +54,8 @@ msgstr ""
 "a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
 "da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
 "in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
-"su+la=sulla su+i=sui su+gli=sugli su+le=sulle"
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
 
 # nouns
 
@@ -105,6 +106,18 @@ msgid "dagger"
 msgid_plural "daggers"
 msgstr[0] "{m}pugnale"
 msgstr[1] "pugnali"
+
+msgctxt "object"
+msgid "chest"
+msgid_plural "chests"
+msgstr[0] "{f}cassa"
+msgstr[1] "casse"
+
+msgctxt "object"
+msgid "Bell of Opening"
+msgid_plural "Bells of Opening"
+msgstr[0] "{f}Campana dell'Apertura"
+msgstr[1] "Campane dell'Apertura"
 
 # BAD at use: {x} is not a declared gender, so the noun is untranslated
 msgctxt "object"
@@ -281,3 +294,20 @@ msgstr "ze11 Fatt%{u:o|a}"
 msgctxt "objnam"
 msgid "%s's %s"
 msgstr "%{the}2$s %{:di}1$s"
+
+# what paydoname() puts around a container with contents
+msgctxt "objnam"
+msgid "your %s"
+msgstr "%{your}1$s"
+
+msgctxt "objnam"
+msgid "an unpaid %s"
+msgstr "%s non pagat%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "the contents of %s"
+msgstr "il contenuto %{:di}1$s"
+
+msgctxt "objnam"
+msgid "%s and its contents"
+msgstr "%s e il suo contenuto"

@@ -691,7 +691,7 @@ l_obj_namefn(lua_State *L)
     };
     struct _lua_obj *lo = l_obj_check(L, 1);
     const char *name = luaL_checkstring(L, 2);
-    const char *verb = lua_isnil(L, 3) ? (const char *) 0
+    const char *verb = lua_isnoneornil(L, 3) ? (const char *) 0
                                        : luaL_checkstring(L, 3);
     boolean save_override = iflags.override_ID;
     int i;

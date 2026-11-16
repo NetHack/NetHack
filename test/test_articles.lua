@@ -115,8 +115,26 @@ check("english of the plural", nh.i18n_english(daggers:doname(true)),
       "dagger");
 check("english of nothing", nh.i18n_english("gizmo"), nil);
 
+-- callers that compared English text: killer names stay English, the
+-- decorations paydoname() adds are templates, a unique item gets "the"
+check("killer_xname is English", sword:namefn("killer_xname"),
+      "a long sword");
+local chest = obj.new("chest");
+chest:addcontent(obj.new("dagger"));
+check("paydoname, your", chest:namefn("paydoname"),
+      "il contenuto della tua cassa");
+local bell = obj.new("Bell of Opening");
+check("ansimpleoname, unique", bell:namefn("ansimpleoname", nil, true),
+      "la Campana dell'Apertura");
+check("ansimpleoname, not unique", obj.new("chest"):namefn("ansimpleoname",
+      nil, true), "una cassa");
+
 -- no language: back to English, byte for byte
 nh.language("");
+check("English paydoname", chest:namefn("paydoname"),
+      "the contents of your chest");
+check("English ansimpleoname, unique",
+      bell:namefn("ansimpleoname", nil, true), "the Bell of Opening");
 check("English again, yname", sword:namefn("yname", nil, true),
       "your long sword");
 check("English again, yobjnam", daggers:namefn("yobjnam", "glow", true),

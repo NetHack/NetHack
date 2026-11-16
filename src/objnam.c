@@ -2010,6 +2010,10 @@ killer_xname(struct obj *obj)
     if (obj->oartifact)
         return bare_artifactname(obj);
 
+    /* the killer's name goes into the record and the tombstone, which are
+       English; so is this (and its article), whatever the language */
+    i18n_names_suspend(1);
+
     /* remember original settings for core of the object;
        oextra structs other than oname don't matter here--since they
        aren't modified they don't need to be saved and restored */
@@ -2061,6 +2065,7 @@ killer_xname(struct obj *obj)
     *obj = save_obj; /* restore object's core settings */
     if (!obj->oartifact && save_oname)
         ONAME(obj) = save_oname;
+    i18n_names_suspend(-1);
 
     return buf;
 }
@@ -2425,20 +2430,38 @@ paydoname(struct obj *obj)
     iflags.wizweight = save_wizweight;
 
     if (Has_contents(obj)) {
+        /* in the language, the decorations are templates (all of them
+           or none, so that a name is never half translated) */
+        char *lp = (i18n_names() && p != 0) ? nextobuf() : (char *) 0;
+
+        if (lp && !(i18n_known("objnam", "your %s")
+                    && i18n_known("objnam", "an unpaid %s")
+                    && i18n_known("objnam", "%s and its contents")
+                    && i18n_known("objnam", "the contents of %s")))
+            releaseobuf(lp), lp = (char *) 0;
         /* buy_container() sets no_charge for a container that has just
            been purchased so that when paydoname() is called by
            shk_names_obj(), we'll provide "a/an <container>" instead of
            "your <container>" */
         if (!obj->no_charge) {
-            if (!strncmp(p, "a ", 2))
-                p += 2;
-            else if (!strncmp(p, "an ", 3))
-                p += 3;
-            p = strprepend(p, obj->unpaid ? "an unpaid " : "your ");
+            if (lp && i18n_template(obj->unpaid ? "an unpaid %s" : "your %s",
+                                    p, lp + PREFIX, BUFSZ - PREFIX)) {
+                p = lp + PREFIX;
+            } else {
+                if (!strncmp(p, "a ", 2))
+                    p += 2;
+                else if (!strncmp(p, "an ", 3))
+                    p += 3;
+                p = strprepend(p, obj->unpaid ? "an unpaid " : "your ");
+            }
         }
 
         if (!obj->cknown) {
-            if (obj->unpaid) {
+            if (lp && i18n_template(obj->unpaid ? "%s and its contents"
+                                                : "the contents of %s",
+                                    p, lp + PREFIX, BUFSZ - PREFIX)) {
+                p = lp + PREFIX;
+            } else if (obj->unpaid) {
                 if ((int) strlen(p) + sizeof and_contents - 1
                     < BUFSZ - PREFIX)
                     Strcat(p, and_contents);
@@ -2579,6 +2602,7 @@ ansimpleoname(struct obj *obj)
 {
     char *obufp, *simpleoname = simpleonames(obj);
     int otyp = obj->otyp;
+    char engbuf[BUFSZ];
 
     /* prefix with "the" if a unique item, or a fake one imitating same,
        has been formatted with its actual name (we let minimal_xname() handle
@@ -2586,7 +2610,11 @@ ansimpleoname(struct obj *obj)
     if (otyp == FAKE_AMULET_OF_YENDOR)
         otyp = AMULET_OF_YENDOR;
     if (objects[otyp].oc_unique && OBJ_NAME(objects[otyp])
-        && !strcmp(simpleoname, OBJ_NAME(objects[otyp]))) {
+        && (!strcmp(simpleoname, OBJ_NAME(objects[otyp]))
+            /* in the language, compare the English name of its noun */
+            || (i18n_names() && i18n_english(simpleoname, engbuf,
+                                             sizeof engbuf)
+                && !strcmp(engbuf, OBJ_NAME(objects[otyp]))))) {
         /* the() will allocate another obuf[]; we want to avoid using two */
         obufp = the(simpleoname);
         Strcpy(simpleoname, obufp);

@@ -484,6 +484,32 @@ i18n_count(const char *name, long quan, char *out, size_t siz)
     return TRUE;
 }
 
+/* template msgid of context "objnam" (one %s, a phrase) applied to the
+   remembered phrase 'name' with whatever is glued after it kept; the
+   result is remembered.  FALSE if 'name' is not a phrase or there is no
+   such template.  For code like paydoname() that decorates a name. */
+boolean
+i18n_template(const char *msgid, const char *name, char *out, size_t siz)
+{
+    struct i18n_noun m;
+    char np[BUFSZ], tmp[BUFSZ], eng[BUFSZ], rest[BUFSZ];
+    size_t len;
+
+    if (!i18n_recall(name, &m, &len))
+        return FALSE;
+    Snprintf(np, sizeof np, "%.*s", (int) len, name);
+    Snprintf(rest, sizeof rest, "%s", name + len); /* out may be name */
+    if (!i18n_english(name, eng, sizeof eng))
+        eng[0] = '\0';
+    i18n_note_ex(np, &m, eng, (const char *) 0);
+    if (i18n_xformat(tmp, sizeof tmp, "objnam", msgid, &m, np) < 0)
+        return FALSE;
+    m.artlen = i18n_artlen(tmp, &m);
+    i18n_note_ex(tmp, &m, eng, (const char *) 0);
+    Snprintf(out, siz, "%s%s", tmp, rest);
+    return TRUE;
+}
+
 /* yname(), yobjnam() and ysimple_name() in the language: the phrase 'name'
    (what cxname() and friends returned, possibly with a verb glued after
    it) with the owner in front, 'pre' being what shk_your() said in
@@ -504,12 +530,13 @@ i18n_owned(
     size_t siz)
 {
     struct i18n_noun m, om;
-    char np[BUFSZ], owner[BUFSZ], tmp[BUFSZ], eng[BUFSZ];
+    char np[BUFSZ], owner[BUFSZ], tmp[BUFSZ], eng[BUFSZ], rest[BUFSZ];
     size_t len, olen, n;
 
     if (!i18n_recall(name, &m, &len))
         return 0;
     Snprintf(np, sizeof np, "%.*s", (int) len, name);
+    Snprintf(rest, sizeof rest, "%s", name + len); /* out may be name */
     if (!i18n_english(name, eng, sizeof eng))
         eng[0] = '\0';
     if (!*pre) { /* "Medusa's corpse" has no owner word */
@@ -540,7 +567,7 @@ i18n_owned(
         m.artlen = i18n_artlen(tmp, &m);
         i18n_note_ex(tmp, &m, eng, (const char *) 0);
     }
-    Snprintf(out, siz, "%s%s", tmp, name + strlen(np));
+    Snprintf(out, siz, "%s%s", tmp, rest);
     return 1;
 }
 

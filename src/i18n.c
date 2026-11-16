@@ -1237,14 +1237,18 @@ i18n_join(char *out, size_t siz, const char *art, const char *rest)
 }
 
 /* preposition + article, contracted if the "contractions" entry says so
-   (di+la=della); 'art' may be "" */
+   (di+la=della, di+la_tua=della_tua); 'art' may be "" */
 staticfn void
 i18n_contract(char *out, size_t siz, const char *prep, const char *art)
 {
-    char key[64];
+    char key[64], *sp;
 
     if (*art) {
         Snprintf(key, sizeof key, "%s+%s", prep, art);
+        /* an article of two words (la tua) is written la_tua in the key */
+        for (sp = key; *sp; ++sp)
+            if (*sp == ' ')
+                *sp = '_';
         if (!i18n_value(i18n_gram("contractions"), key, out, siz))
             Snprintf(out, siz, "%s %s", prep, art);
     } else {
@@ -1841,6 +1845,41 @@ i18n_artlen(const char *np, const struct i18n_noun *m)
     if (best && np[best] == ' ')
         ++best;
     return (int) best;
+}
+
+/* the same, starting from the text of a remembered phrase: the phrase
+   with the article of kind 'kind' instead of its own, glued words kept;
+   FALSE if it is not a remembered phrase or the kind is not in the
+   catalog */
+boolean
+i18n_rekind(char *out, size_t siz, const char *phrase, const char *kind)
+{
+    struct i18n_noun m;
+    size_t len;
+    char np[BUFSZ], res[BUFSZ], rest[BUFSZ];
+
+    if (!i18n_hasgram || !i18n_recall(phrase, &m, &len))
+        return FALSE;
+    Snprintf(np, sizeof np, "%.*s", (int) len, phrase);
+    Snprintf(rest, sizeof rest, "%s", phrase + len); /* out may be phrase */
+    if (!i18n_kind(res, sizeof res, np, &m, kind))
+        return FALSE;
+    Snprintf(out, siz, "%s%s", res, rest);
+    return TRUE;
+}
+
+/* does the catalog have an entry with this context and msgid? */
+boolean
+i18n_known(const char *ctx, const char *msgid)
+{
+    char key[BUFSZ];
+    struct i18n_entry *e;
+
+    if (!i18n_lang[0] || strlen(ctx) + 1 + strlen(msgid) >= sizeof key)
+        return FALSE;
+    Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
+    e = i18n_find(key);
+    return (e && !e->plural && e->str[0]) ? TRUE : FALSE;
 }
 
 /* the() and an() for a phrase registered by a name producer; FALSE for

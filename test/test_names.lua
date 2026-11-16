@@ -1956,7 +1956,7 @@ check("language(zi)", lang, "zi");
 -- (parts of the names it has, which also cover their plurals)
 local translated = { "long sword", "small shield", "leather armor",
                      "food ration", "leather gloves", "clove", "sprig",
-                     "dagger" };
+                     "dagger", "chest", "Bell of Opening" };
 english(function(xname_id)
    for _, t in ipairs(translated) do
       if xname_id:find(t, 1, true) then

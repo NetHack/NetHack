@@ -70,6 +70,10 @@ extern boolean i18n_article(char *, size_t, const char *,
    catalog has none */
 extern boolean i18n_kind(char *, size_t, const char *,
                          const struct i18n_noun *, const char *);
+/* a remembered phrase with another kind of article instead of its own */
+extern boolean i18n_rekind(char *, size_t, const char *, const char *);
+/* is there a catalog entry with this context and msgid? */
+extern boolean i18n_known(const char *, const char *);
 /* bytes of the article a phrase starts with, 0 if none */
 extern int i18n_artlen(const char *, const struct i18n_noun *);
 /* format catalog entry ctx/msgid; the first %s argument is the noun
@@ -80,6 +84,7 @@ extern int i18n_xformat(char *, size_t, const char *, const char *,
 /* i18n_obj.c: object names in the language; FALSE means use English */
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
 extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
+extern boolean i18n_template(const char *, const char *, char *, size_t);
 extern boolean i18n_count(const char *, long, char *, size_t);
 extern int i18n_owned(const char *, boolean, const char *, char *, size_t);
 extern int i18n_possessive(struct obj *, const char *, char *, size_t);

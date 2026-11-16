@@ -295,16 +295,24 @@ worn_item_removal(
     struct monst *mon,
     struct obj *obj)
 {
-    char objbuf[BUFSZ], article[20], *p;
+    char objbuf[BUFSZ], article[20], lbuf[BUFSZ], *p;
     const char *verb;
     int strip_art;
 
     Strcpy(objbuf, doname(obj));
     /* massage the object description */
-    strip_art = !strncmp(objbuf, "the ", 4) ? 4
-                : !strncmp(objbuf, "an ", 3) ? 3
-                  : !strncmp(objbuf, "a ", 2) ? 2
-                    : 0;
+    if (i18n_names()
+        && i18n_rekind(lbuf, sizeof lbuf, objbuf,
+                       (obj == uchain) ? "the" : "your")) {
+        /* the language's "your" or "the" is in place of its article */
+        Strcpy(objbuf, lbuf);
+        strip_art = 0;
+    } else {
+        strip_art = !strncmp(objbuf, "the ", 4) ? 4
+                    : !strncmp(objbuf, "an ", 3) ? 3
+                      : !strncmp(objbuf, "a ", 2) ? 2
+                        : 0;
+    }
     if (strip_art) { /* convert "a/an/the <object>" to "your object" */
         copynchars(article, objbuf, strip_art);
         /* when removing attached iron ball, caller passes 'uchain';
