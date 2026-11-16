@@ -162,6 +162,10 @@ msgstr "F8 [%*s]"
 msgid "f8b %.*s"
 msgstr "F8B %.*s."
 
+# longer than the English, for the bounded formatter
+msgid "fit1 %s"
+msgstr "FIT1 translation much longer %s"
+
 # a prompt for the getlin test
 msgid "zz prompt?"
 msgstr "ZZ PROMPT?"

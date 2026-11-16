@@ -14,6 +14,11 @@ end
 
 -- no language: every function is the identity
 nh.language("");
+do
+   local s, need = nh.i18n_format_fit(4, "fit1 %s", "xy");
+   check("fit, no language", s, "fit");
+   check("fit, no language, length", need, 7);
+end
 check("language() with none set", nh.language(), "");
 check("gettext without language", nh.gettext("plain"), "plain");
 check("gettext with ctx, no language", nh.gettext("Open", "menu"), "Open");
@@ -157,6 +162,32 @@ do
    local long = string.rep("x", 400);
    s, need = nh.i18n_format("f4 %s", long);
    check("long argument", s, "F4 [" .. long .. "]");
+end
+
+-- bounded formatter for fixed buffers: a translation that does not fit is
+-- replaced by the English format, never cut off in the middle
+do
+   local s, need = nh.i18n_format_fit(64, "fit1 %s", "xy");
+   check("fit, translation fits", s, "FIT1 translation much longer xy");
+   check("fit, translation fits, length", need, 31);
+   s, need = nh.i18n_format_fit(12, "fit1 %s", "xy");
+   check("fit, English instead", s, "fit1 xy");
+   check("fit, English instead, length", need, 7);
+   s, need = nh.i18n_format_fit(31, "fit1 %s", "xy");
+   check("fit, one short", s, "fit1 xy");
+   s, need = nh.i18n_format_fit(32, "fit1 %s", "xy");
+   check("fit, exact", s, "FIT1 translation much longer xy");
+   -- the English does not fit either: plain truncation, like snprintf
+   s, need = nh.i18n_format_fit(4, "fit1 %s", "xy");
+   check("fit, neither fits", s, "fit");
+   check("fit, neither fits, length", need, 7);
+   s, need = nh.i18n_format_fit(0, "fit1 %s", "xy");
+   check("fit, size 0", need, 7);
+   -- no translation, or one that fits, is what i18n_format gives
+   s, need = nh.i18n_format_fit(64, "unknown %s %d", "x", 7);
+   check("fit, miss", s, "unknown x 7");
+   s, need = nh.i18n_format_fit(64, "f1 %s and %s.", "a", "b");
+   check("fit, ordinary hit", s, "F1 a e b.");
 end
 
 -- formatter: translations that cannot be used leave English in place

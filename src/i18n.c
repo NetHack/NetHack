@@ -808,6 +808,35 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
+/* i18n_vsnprintf() for text that goes into a buffer sized for the English:
+   a translation that does not fit is dropped for the English, so the player
+   sees a complete sentence in one language, not half of one */
+int
+i18n_vsnprintf_fit(char *buf, size_t siz, const char *fmt, va_list ap)
+{
+    va_list ap2;
+    int n;
+
+    va_copy(ap2, ap);
+    n = i18n_vsnprintf(buf, siz, fmt, ap);
+    if (i18n_lang[0] && n >= 0 && (size_t) n >= siz)
+        n = vsnprintf(buf, siz, fmt, ap2);
+    va_end(ap2);
+    return n;
+}
+
+int
+i18n_snprintf_fit(char *buf, size_t siz, const char *fmt, ...)
+{
+    va_list ap;
+    int ret;
+
+    va_start(ap, fmt);
+    ret = i18n_vsnprintf_fit(buf, siz, fmt, ap);
+    va_end(ap);
+    return ret;
+}
+
 /* snprintf() through i18n_vsnprintf(); the tests use this one */
 int
 i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)

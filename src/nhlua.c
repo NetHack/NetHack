@@ -67,9 +67,10 @@ staticfn int nhl_utf8_prev(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn int nhl_language(lua_State *);
-staticfn int nhl_i18n_format_common(lua_State *, int, size_t);
+staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
+staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1085,12 +1086,15 @@ nhl_language(lua_State *L)
    The first of these returns the text; the second takes a buffer size
    first and also returns the length the text would have had. */
 staticfn int
-nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz)
+nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
+                       boolean fit)
 {
     char buf[BUFSZ * 10];
     const char *fmt = luaL_checkstring(L, fmtidx), *sv[3] = { 0, 0, 0 };
     int iv[3] = { 0, 0, 0 };
     int i, mask = 0, ret = 0, n = lua_gettop(L) - fmtidx;
+    int (*snp)(char *, size_t, const char *, ...)
+        = fit ? i18n_snprintf_fit : i18n_snprintf;
 
     if (n > 3)
         nhl_error(L, "Wrong args");
@@ -1107,53 +1111,53 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz)
     buf[0] = '\0';
     switch (n) {
     case 0:
-        ret = i18n_snprintf(buf, siz, fmt);
+        ret = snp(buf, siz, fmt);
         break;
     case 1:
-        ret = (mask & 1) ? i18n_snprintf(buf, siz, fmt, sv[0])
-                         : i18n_snprintf(buf, siz, fmt, iv[0]);
+        ret = (mask & 1) ? snp(buf, siz, fmt, sv[0])
+                         : snp(buf, siz, fmt, iv[0]);
         break;
     case 2:
         switch (mask) {
         case 0:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], iv[1]);
+            ret = snp(buf, siz, fmt, iv[0], iv[1]);
             break;
         case 1:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], iv[1]);
+            ret = snp(buf, siz, fmt, sv[0], iv[1]);
             break;
         case 2:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], sv[1]);
+            ret = snp(buf, siz, fmt, iv[0], sv[1]);
             break;
         default:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], sv[1]);
+            ret = snp(buf, siz, fmt, sv[0], sv[1]);
             break;
         }
         break;
     default:
         switch (mask) {
         case 0:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], iv[1], iv[2]);
+            ret = snp(buf, siz, fmt, iv[0], iv[1], iv[2]);
             break;
         case 1:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], iv[1], iv[2]);
+            ret = snp(buf, siz, fmt, sv[0], iv[1], iv[2]);
             break;
         case 2:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], sv[1], iv[2]);
+            ret = snp(buf, siz, fmt, iv[0], sv[1], iv[2]);
             break;
         case 3:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], sv[1], iv[2]);
+            ret = snp(buf, siz, fmt, sv[0], sv[1], iv[2]);
             break;
         case 4:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], iv[1], sv[2]);
+            ret = snp(buf, siz, fmt, iv[0], iv[1], sv[2]);
             break;
         case 5:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], iv[1], sv[2]);
+            ret = snp(buf, siz, fmt, sv[0], iv[1], sv[2]);
             break;
         case 6:
-            ret = i18n_snprintf(buf, siz, fmt, iv[0], sv[1], sv[2]);
+            ret = snp(buf, siz, fmt, iv[0], sv[1], sv[2]);
             break;
         default:
-            ret = i18n_snprintf(buf, siz, fmt, sv[0], sv[1], sv[2]);
+            ret = snp(buf, siz, fmt, sv[0], sv[1], sv[2]);
             break;
         }
         break;
@@ -1167,7 +1171,7 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz)
 staticfn int
 nhl_i18n_format(lua_State *L)
 {
-    (void) nhl_i18n_format_common(L, 1, (size_t) BUFSZ * 10);
+    (void) nhl_i18n_format_common(L, 1, (size_t) BUFSZ * 10, FALSE);
     lua_pop(L, 1); /* leave just the text */
     return 1;
 }
@@ -1176,7 +1180,16 @@ nhl_i18n_format(lua_State *L)
 staticfn int
 nhl_i18n_format_n(lua_State *L)
 {
-    return nhl_i18n_format_common(L, 2, (size_t) luaL_checkinteger(L, 1));
+    return nhl_i18n_format_common(L, 2, (size_t) luaL_checkinteger(L, 1),
+                                  FALSE);
+}
+
+/* i18n_format_fit(8, "fmt %s %d", "str", 5): i18n_snprintf_fit() */
+staticfn int
+nhl_i18n_format_fit(lua_State *L)
+{
+    return nhl_i18n_format_common(L, 2, (size_t) luaL_checkinteger(L, 1),
+                                  TRUE);
 }
 
 /* rn2(10) */
@@ -2147,6 +2160,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "language", nhl_language },
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
+    { "i18n_format_fit", nhl_i18n_format_fit },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

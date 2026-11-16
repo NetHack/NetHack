@@ -338,7 +338,8 @@ itemactions(struct obj *otmp)
             mtmp = find_mid(otmp->leashmon, FM_FMON);
             if (!mtmp) /* assume this won't happen */
                 panic("Can't find leash's monster");
-            Sprintf(buf, "Detach this leash from %s", some_mon_nam(mtmp));
+            i18n_snprintf_fit(buf, sizeof buf, "Detach this leash from %s",
+                              some_mon_nam(mtmp));
         }
         ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
     } else if (otmp->otyp == SADDLE)

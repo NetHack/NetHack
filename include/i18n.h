@@ -30,5 +30,11 @@ extern const char *i18n_ngettext(const char *, const char *, long);
    otherwise, or if the translation does not fit, the format itself */
 extern int i18n_vsnprintf(char *, size_t, const char *, va_list);
 extern int i18n_snprintf(char *, size_t, const char *, ...);
+/* the same for display text built into a fixed buffer: if the translation
+   does not fit it is replaced, whole, by the English format, which the call
+   site sized the buffer for; if even that does not fit it is cut off as
+   snprintf() would.  Never calls impossible() or panic(). */
+extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
+extern int i18n_snprintf_fit(char *, size_t, const char *, ...);
 
 #endif /* I18N_H */
