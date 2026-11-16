@@ -51,6 +51,9 @@
  *     conversions, which we cannot tell from a literal percent sign): the
  *     entry is kept with any msgstr, and 'fmt' says whether the msgstr
  *     happens to be a valid translation of the msgid as a format.
+ * An entry with msgid_plural follows the same rule for each msgstr[n], which
+ * must be a valid translation of both msgid and msgid_plural, since
+ * i18n_ngettext() may hand either form's text to a formatter.
  * i18n_gettext() and i18n_pgettext() return the msgstr of any entry, as plain
  * text for the caller to display.  i18n_vsnprintf() renders an entry only if
  * 'fmt' is set, so the only msgstr ever interpreted as a format is one that
@@ -143,6 +146,7 @@ staticfn const char *i18n_kw(const char *, const char *);
 staticfn void i18n_pe_reset(struct i18n_pe *);
 staticfn void i18n_pe_bad(struct i18n_pe *);
 staticfn void i18n_pe_text(struct i18n_pe *, const char *);
+staticfn boolean i18n_plural_ok(struct i18n_pe *);
 staticfn void i18n_pe_flush(struct i18n_pe *);
 staticfn void i18n_parse_line(struct i18n_pe *, char *);
 staticfn boolean i18n_load(const char *);
@@ -961,6 +965,25 @@ i18n_pe_text(struct i18n_pe *pe, const char *q)
         i18n_pe_bad(pe);
 }
 
+/* a plural entry whose msgid or msgid_plural is a format with conversions:
+   every translated form must be a valid translation of both, as for a
+   singular entry, since either may end up as the format; plain text is
+   kept as it is.  Sets pe->fmt when all forms fit. */
+staticfn boolean
+i18n_plural_ok(struct i18n_pe *pe)
+{
+    const char *sing = pe->id.p ? pe->id.p : "",
+               *plur = pe->plural.p ? pe->plural.p : "";
+    int i;
+
+    pe->fmt = TRUE;
+    for (i = 0; i < pe->nforms; ++i)
+        if (pe->str[i].len && (!i18n_fmt_ok(sing, pe->str[i].p)
+                               || !i18n_fmt_ok(plur, pe->str[i].p)))
+            pe->fmt = FALSE;
+    return (pe->fmt || !(i18n_is_format(sing) || i18n_is_format(plur)));
+}
+
 /* the entry is complete: store it, or count it if it is unusable */
 staticfn void
 i18n_pe_flush(struct i18n_pe *pe)
@@ -978,6 +1001,9 @@ i18n_pe_flush(struct i18n_pe *pe)
            fits it; plain text may be translated by anything, but is then
            for gettext only */
         if (!pe->fmt && i18n_is_format(pe->id.p ? pe->id.p : ""))
+            pe->bad = TRUE;
+    } else if (!pe->bad && pe->has_plural && (pe->id.len || pe->has_ctx)) {
+        if (!i18n_plural_ok(pe))
             pe->bad = TRUE;
     }
     if (pe->bad) {

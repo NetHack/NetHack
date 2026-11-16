@@ -56,7 +56,7 @@ check("bad code, capital first", nh.language("Zz"), "");
 local lang, nbad = nh.language("zz");
 check("language(zz)", lang, "zz");
 check("language() after load", nh.language(), "zz");
-check("entries dropped at load", nbad, 21);
+check("entries dropped at load", nbad, 25);
 
 -- hits and misses
 check("hit", nh.gettext("plain"), "PLAIN");
@@ -91,6 +91,30 @@ check("empty form falls back, 3", nh.ngettext("one cow", "many cows", 3),
 check("plural miss, 1", nh.ngettext("one ant", "many ants", 1), "one ant");
 check("plural miss, 2", nh.ngettext("one ant", "many ants", 2), "many ants");
 check("gettext on a plural entry", nh.gettext("one thing"), "ZZ-ONE");
+
+-- a plural entry that is a format: each form must fit msgid and msgid_plural
+check("format plural, 1", nh.ngettext("%d zebra", "%d zebras", 1),
+      "%d ZEBRA");
+check("format plural, 2", nh.ngettext("%d zebra", "%d zebras", 2),
+      "%d ZEBRAS");
+check("format plural, argument dropped, 1",
+      nh.ngettext("%d yak", "%d yaks", 1), "A YAK");
+check("format plural, argument dropped, 2",
+      nh.ngettext("%d yak", "%d yaks", 2), "%d YAKS");
+check("format plural, string for int", nh.ngettext("%d gnu", "%d gnus", 2),
+      "%d gnus");
+check("format plural, fits msgid_plural only",
+      nh.ngettext("%d ibex", "%d ibexes of %s", 2), "%d ibexes of %s");
+check("format plural, fits msgid only", nh.ngettext("%s emu", "%d emus", 1),
+      "%s emu");
+check("format plural, unknown conversion",
+      nh.ngettext("%d kiwi", "%d kiwis", 1), "%d kiwi");
+check("plain plural keeps every form, 1",
+      nh.ngettext("100% wool ball", "100% wool balls", 1), "100% PALLA");
+check("plain plural keeps every form, 2",
+      nh.ngettext("100% wool ball", "100% wool balls", 2), "100% PALLE %s");
+check("a dropped plural entry is not there for gettext",
+      nh.gettext("%d gnu"), "%d gnu");
 
 -- escapes and adjacent strings
 check("escapes", nh.gettext("tab\there\n"), "TAB\tTHERE\n\"q\" \\ done");

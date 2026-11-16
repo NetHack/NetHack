@@ -46,6 +46,48 @@ msgid_plural "many cows"
 msgstr[0] "ZZ-COW"
 msgstr[1] ""
 
+# plurals that are formats: every form must fit msgid and msgid_plural
+msgid "%d zebra"
+msgid_plural "%d zebras"
+msgstr[0] "%d ZEBRA"
+msgstr[1] "%d ZEBRAS"
+
+# an argument may be dropped, in any form
+msgid "%d yak"
+msgid_plural "%d yaks"
+msgstr[0] "A YAK"
+msgstr[1] "%d YAKS"
+
+# BAD: the second form reads an int as a string
+msgid "%d gnu"
+msgid_plural "%d gnus"
+msgstr[0] "%d GNU"
+msgstr[1] "%s GNUS"
+
+# BAD: a form that fits msgid_plural (an int and a string) but not msgid
+msgid "%d ibex"
+msgid_plural "%d ibexes of %s"
+msgstr[0] "%d IBEX"
+msgstr[1] "%d IBEXES OF %s"
+
+# BAD: the first form fits msgid but not msgid_plural
+msgid "%s emu"
+msgid_plural "%d emus"
+msgstr[0] "%s EMU"
+msgstr[1] "EMUS"
+
+# BAD: a form with a conversion the formatter does not know
+msgid "%d kiwi"
+msgid_plural "%d kiwis"
+msgstr[0] "%d KIWI"
+msgstr[1] "%f KIWIS"
+
+# plain text, not formats: any form is kept
+msgid "100% wool ball"
+msgid_plural "100% wool balls"
+msgstr[0] "100% PALLA"
+msgstr[1] "100% PALLE %s"
+
 # escapes
 msgid "tab\there\n"
 msgstr "TAB\tTHERE\n\"q\" \\ done"
