@@ -2210,14 +2210,17 @@ fprefx(struct obj *otmp)
 #endif
         } else {
  give_feedback:
-            pline("This %s is %s", singular(otmp, xname),
-                  otmp->cursed
-                     ? (Hallucination ? "grody!" : "terrible!")
-                     : (otmp->otyp == CRAM_RATION
-                        || otmp->otyp == K_RATION
-                        || otmp->otyp == C_RATION)
-                        ? "bland."
-                        : Hallucination ? "gnarly!" : "delicious!");
+            if (otmp->cursed)
+                pline(Hallucination ? "This %s is grody!"
+                                    : "This %s is terrible!",
+                      singular(otmp, xname));
+            else if (otmp->otyp == CRAM_RATION || otmp->otyp == K_RATION
+                     || otmp->otyp == C_RATION)
+                pline("This %s is bland.", singular(otmp, xname));
+            else
+                pline(Hallucination ? "This %s is gnarly!"
+                                    : "This %s is delicious!",
+                      singular(otmp, xname));
         }
         break; /* default */
     } /* switch */
