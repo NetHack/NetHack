@@ -5543,6 +5543,8 @@ yn_function(
 
     iflags.last_msg = PLNMSG_UNKNOWN; /* most recent pline is clobbered */
 
+    /* the response letters in 'resp' and the default are never translated */
+    query = i18n_gettext_fit(query, QBUFSZ);
     /* maximum acceptable length is QBUFSZ-1 */
     if (strlen(query) >= QBUFSZ) {
         /* caller shouldn't have passed anything this long */
@@ -5665,7 +5667,7 @@ paranoid_ynq(
                                                : "[yes|n] (n)");
         int k, trylimit = 6; /* 1 normal, 5 more with "Yes or No:" prefix */
 
-        copynchars(pbuf, prompt, BUFSZ - 1);
+        copynchars(pbuf, i18n_gettext(prompt), BUFSZ - 1);
         /* in addition to being paranoid about this particular
            query, we might be even more paranoid about all paranoia
            responses (ie, ParanoidConfirm is set) in which case we

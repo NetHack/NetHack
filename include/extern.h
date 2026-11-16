@@ -3881,6 +3881,8 @@ extern void add_menu_heading(winid, const char *) NONNULLARG2;
 extern void add_menu_str(winid, const char *) NONNULLARG2;
 extern int select_menu(winid, int, menu_item **) NONNULLARG3;
 extern void getlin(const char *, char *) NONNULLARG2;
+extern void putstr(winid, int, const char *) NONNULLARG3;
+extern void end_menu(winid, const char *);
 
 /* ### windsys.c ### */
 

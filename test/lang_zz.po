@@ -162,6 +162,10 @@ msgstr "F8 [%*s]"
 msgid "f8b %.*s"
 msgstr "F8B %.*s."
 
+# a prompt for the getlin test
+msgid "zz prompt?"
+msgstr "ZZ PROMPT?"
+
 # BAD: each of these must fall back to English
 msgid "r1 %s"
 msgstr "R1 %d"

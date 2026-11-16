@@ -21,6 +21,9 @@ extern int i18n_skipped(void);    /* entries dropped by the last load */
 /* lookup; each returns its (first) msgid argument on a miss */
 extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
+/* i18n_gettext() for text that goes into a buffer of a known size: a
+   translation that would not fit in 'siz' bytes (with its NUL) is ignored */
+extern const char *i18n_gettext_fit(const char *, size_t);
 extern const char *i18n_ngettext(const char *, const char *, long);
 
 /* vsnprintf() that formats the translation of the format if it has one;

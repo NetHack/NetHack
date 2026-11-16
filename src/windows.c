@@ -1813,6 +1813,8 @@ add_menu(
     /* this is the only function that cared about this flag; remove it now */
     itemflags &= ~MENU_ITEMFLAGS_SKIPMENUCOLORS;
 
+    /* menu colors above match the English text; only the display changes */
+    str = i18n_gettext_fit(str, BUFSZ);
     (*windowprocs.win_add_menu)(window, glyphinfo, identifier,
                                 ch, gch, attr, color, str, itemflags);
 }
@@ -1841,6 +1843,26 @@ add_menu_str(winid tmpwin, const char *buf)
 
     add_menu(tmpwin, &nul_glyphinfo, &any, '\0', '\0', ATR_NONE, NO_COLOR,
              buf, MENU_ITEMFLAGS_NONE);
+}
+
+/* finish a menu; 'prompt' (title text) may be Null */
+void
+end_menu(winid window, const char *prompt)
+{
+    if (prompt)
+        prompt = i18n_gettext_fit(prompt, BUFSZ);
+    (*windowprocs.win_end_menu)(window, prompt);
+}
+
+/* add a line of text to a window; common code point for translating it */
+void
+putstr(winid window, int attr, const char *str)
+{
+    /* status lines are built from numbers and would not be found; messages
+       from pline() reach the window port without passing through here */
+    if (window != WIN_STATUS)
+        str = i18n_gettext_fit(str, BUFSZ);
+    (*windowprocs.win_putstr)(window, attr, str);
 }
 
 staticfn boolean
@@ -1878,6 +1900,7 @@ getlin(const char *query, char *bufp)
     boolean got_cmdq = FALSE;
     struct _cmd_queue *cmdq = NULL;
 
+    query = i18n_gettext_fit(query, QBUFSZ);
     while ((cmdq = cmdq_pop()) != 0) {
         if (cmdq->typ == CMDQ_KEY) {
             got_cmdq = TRUE;

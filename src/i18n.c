@@ -215,6 +215,16 @@ i18n_gettext(const char *msgid)
     return (e && e->str[0]) ? e->str[0] : msgid;
 }
 
+/* for display text that window ports copy into fixed buffers: use the
+   translation only if it fits in 'siz' bytes, else keep the English */
+const char *
+i18n_gettext_fit(const char *msgid, size_t siz)
+{
+    const char *tr = i18n_gettext(msgid);
+
+    return (tr == msgid || strlen(tr) < siz) ? tr : msgid;
+}
+
 const char *
 i18n_pgettext(const char *ctx, const char *msgid)
 {

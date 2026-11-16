@@ -241,5 +241,15 @@ nh.language("zz");
 check("en unloads", nh.language("en"), "");
 check("gettext after en", nh.gettext("plain"), "plain");
 
+-- a prompt through getlin() with a language set: the answer is untouched
+-- (nh.pushkey takes the queued-input path, which echoes the prompt with
+-- pline)
+nh.language("zz");
+nh.pushkey("AbC");
+check("getlin with a language", nh.getlin("zz prompt?"), "AbC");
+nh.pushkey("AbC");
+check("getlin, prompt not in the catalog", nh.getlin("not there?"), "AbC");
+nh.language("");
+
 -- leave the game the way we found it
 nh.language(orig_lang);

@@ -5495,6 +5495,11 @@ msgstr "incisioni nelle vicinanze"
 msgid "all seen or remembered engravings"
 msgstr "tutte le incisioni viste o ricordate"
 
+#. menu
+#: src/pager.c:1803
+msgid "What do you want to look at:"
+msgstr "Cosa vuoi guardare:"
+
 #. prompt
 #: src/pager.c:1844
 msgid "Specify what? (type the word)"
@@ -5541,6 +5546,11 @@ msgstr "Seleziona automaticamente ogni oggetto indossato o impugnato"
 #: src/pickup.c:1327
 msgid "Auto-select every relevant item"
 msgstr "Seleziona automaticamente ogni oggetto pertinente"
+
+#. menu
+#: src/pickup.c:1334
+msgid "    (ignored unless some other choices are also picked)"
+msgstr "    (ignorato a meno che tu non scelga anche altro)"
 
 #. menu
 #: src/pickup.c:1349

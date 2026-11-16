@@ -75,7 +75,9 @@ putmesg(const char *line)
     if ((gp.pline_flags & SUPPRESS_HISTORY) != 0
         && (windowprocs.wincap2 & WC2_SUPPRESS_HIST) != 0)
         attr |= ATR_NOHISTORY;
-    putstr(WIN_MESSAGE, attr, line);
+    /* not putstr(): the message was translated above; the common putstr()
+       would look it up again */
+    (*windowprocs.win_putstr)(WIN_MESSAGE, attr, line);
     SoundSpeak(line);
 }
 
