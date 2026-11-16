@@ -103,6 +103,66 @@ static nhmenu *nhmenus = NULL;  /* NetHack menu array */
    have some '#' overflow entries and isn't used to select items */
 
 
+#ifndef PDCURSES
+/* Read a line of text into 'buf' (room for 'max' bytes and a NUL), echoing
+   it in 'win' from row 'y0', column 'x0' on; what wgetnstr() does, but it
+   takes a UTF-8 character as one, so that it is echoed whole and a
+   backspace removes it whole (with its combining marks).  Return ends the
+   line.  ESC is an ordinary character here, as it is for wgetnstr().  A
+   character which does not fit is left out, never cut in two. */
+static void
+popup_getstr(WINDOW *win, char *buf, int max, int y0, int x0)
+{
+    int ch, len = 0, n, i;
+    char mb[5];
+
+    buf[0] = '\0';
+    for (;;) {
+        wrefresh(win);
+        ch = curses_getch();
+        if (ch == ERR || ch == '\n' || ch == '\r' || ch == KEY_ENTER)
+            break;
+        if ((erase_char && ch == (int) (uchar) erase_char) || ch == '\b'
+            || ch == '\177' || ch == KEY_BACKSPACE || ch == KEY_LEFT) {
+            if (len > 0) {
+                len = (int) (utf8_prev(buf, buf + len) - buf);
+                buf[len] = '\0';
+                wmove(win, y0, x0);
+                wclrtobot(win);
+                waddstr(win, buf);
+            }
+        } else if (kill_char && ch == (int) (uchar) kill_char
+                   && (ch < ' ' || ch >= '\177')) {
+            len = 0;
+            buf[0] = '\0';
+            wmove(win, y0, x0);
+            wclrtobot(win);
+        } else if (ch > 255) { /* an arrow or function key */
+            curses_nhbell();
+        } else {
+            n = curses_utf8_tail(ch, mb);
+            if (n > 1 && utf8_decode(mb, (int *) 0) == n) {
+                if (len + n <= max) {
+                    (void) memcpy(buf + len, mb, (size_t) n);
+                    len += n;
+                    buf[len] = '\0';
+                    waddstr(win, mb);
+                }
+                continue;
+            }
+            /* a single byte; so are the bytes of anything not UTF-8 */
+            for (i = 0; i < n; ++i) {
+                if (len < max) {
+                    buf[len++] = mb[i];
+                    buf[len] = '\0';
+                    waddch(win, (uchar) mb[i]);
+                }
+            }
+        }
+    }
+}
+#endif /* !PDCURSES */
+
 /* Get a line of text from the player, such as asking for a character name
    or a wish.  Note: EDIT_GETLIN not supported for popup prompting. */
 
@@ -176,7 +236,9 @@ curses_line_input_dialog(
         getyx(askwin, answery, answerx);
     }
 
+#ifdef PDCURSES
     echo();
+#endif
     curs_set(1);
     trylim = 10;
     do {
@@ -184,7 +246,11 @@ curses_line_input_dialog(
         wmove(askwin, answery, answerx);
         wclrtoeol(askwin);
 
+#ifdef PDCURSES
         wgetnstr(askwin, input, buffer - 1);
+#else
+        popup_getstr(askwin, input, buffer - 1, answery, answerx);
+#endif
         /* ESC after some input kills that input and tries again;
            ESC at the start cancels, leaving ESC in the result buffer.
            [Note: wgetnstr() treats <escape> as an ordinary character

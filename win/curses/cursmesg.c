@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursmesg.h"
+#include "cursmisc.h"
 #include "curswins.h"
 
 /* defined in sys/<foo>/<foo>tty.c or cursmain.c as last resort;
@@ -55,6 +56,7 @@ typedef struct nhpm {
     struct nhpm *next_mesg;     /* Pointer to next message */
 } nhprev_mesg;
 
+static void blank_cols(WINDOW *, int, int, int);
 static void scroll_window(winid wid);
 static void unscroll_window(winid wid);
 static void directional_scroll(winid wid, int nlines);
@@ -648,9 +650,13 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
     char **linestarts; /* pointers to start of each line */
     char *tmpstr; /* for free() */
     int maxy, maxx; /* linewrap / scroll */
-    int ch;
+    int ch, mblen, w;
+    char mb[5]; /* a typed character: up to 4 bytes of UTF-8, and a NUL */
     int border_space = 0;
     int ltmp, len; /* of answer string */
+#ifdef EDIT_GETLIN
+    int alen;
+#endif
     boolean border = curses_window_has_border(MESSAGE_WIN);
     WINDOW *win = curses_get_nhwin(MESSAGE_WIN);
 
@@ -714,14 +720,15 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
     }
     promptline = nlines - 1;
     mvwaddstr(win, my, mx, linestarts[promptline]);
-    ltmp = (int) strlen(linestarts[promptline]);
+    ltmp = curses_str_cols(linestarts[promptline], -1);
     mx = promptx = ltmp + border_space;
 #ifdef EDIT_GETLIN
-    if (len <= ltmp) {
+    alen = curses_str_cols(answer, -1); /* the preloaded answer, in columns */
+    if (alen <= ltmp) {
         /* preloaded answer fits on same line as [last line of] prompt */
-        promptx -= len;
+        promptx -= alen;
     } else {
-        int ltmp2 = len;
+        int ltmp2 = alen;
 
         /* preloaded answer spans lines so will be trickier to erase
            if that is called for; find where the end of the prompt will
@@ -732,19 +739,21 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                 break;
             }
             promptline -= 1;
-            ltmp = linestarts[promptline + 1] - linestarts[promptline];
+            ltmp = curses_str_cols(linestarts[promptline],
+                                   (int) (linestarts[promptline + 1]
+                                          - linestarts[promptline]));
         }
         promptx = ltmp + border_space;
     }
 #endif
 
     while (1) {
-        mx = (int) strlen(linestarts[nlines - 1]) + border_space;
+        mx = curses_str_cols(linestarts[nlines - 1], -1) + border_space;
         if (mx > maxx) {
             if (nlines < maxlines) {
                 tmpstr = curses_break_str(linestarts[nlines - 1],
                                           width - 1, 1);
-                mx = (int) strlen(tmpstr) + border_space;
+                mx = curses_str_cols(tmpstr, -1) + border_space;
                 mvwprintw(win, my, mx, "%*c", maxx - mx + 1, ' ');
                 if (++my > maxy) {
                     scroll_window(MESSAGE_WIN);
@@ -756,12 +765,18 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                 if (*linestarts[nlines] == ' ')
                     linestarts[nlines]++;
                 mvwaddstr(win, my, mx, linestarts[nlines]);
-                mx = (int) strlen(linestarts[nlines]) + border_space;
+                mx = curses_str_cols(linestarts[nlines], -1) + border_space;
                 nlines++;
                 free(tmpstr);
             } else {
-                p_answer[--len] = '\0';
-                mvwaddch(win, my, --mx, ' ');
+                /* no room for more lines: drop the last character */
+                char *prev = (char *) utf8_prev(p_answer, p_answer + len);
+
+                w = curses_str_cols(prev, (int) (p_answer + len - prev));
+                len = (int) (prev - p_answer);
+                p_answer[len] = '\0';
+                mx -= w;
+                blank_cols(win, my, mx, w);
             }
         }
         wmove(win, my, mx);
@@ -842,13 +857,23 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
         case '\b': /* ^H (Backspace: '\010') */
         case KEY_BACKSPACE:
             if (len < 1) {
-                len = 1;
+                /* nothing to delete; blank the column before the answer
+                   as ever */
                 mx = promptx;
+                w = 1;
+            } else {
+                /* delete a character together with its combining marks */
+                char *prev = (char *) utf8_prev(p_answer, p_answer + len);
+
+                w = curses_str_cols(prev, (int) (p_answer + len - prev));
+                len = (int) (prev - p_answer);
             }
-            p_answer[--len] = '\0';
-            mvwaddch(win, my, --mx, ' ');
+            p_answer[len] = '\0';
+            mx -= w;
+            blank_cols(win, my, mx, w);
             /* try to unwrap back to the previous line if there is one */
-            if (nlines > 1 && (int) strlen(linestarts[nlines - 2]) < width) {
+            if (nlines > 1
+                && curses_str_cols(linestarts[nlines - 2], -1) < width) {
                 mvwaddstr(win, my - 1, border_space, linestarts[nlines - 2]);
                 if (nlines-- > height) {
                     unscroll_window(MESSAGE_WIN);
@@ -860,17 +885,37 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                     /* clean up the leftovers on the next line,
                        if we didn't scroll it away */
                     mvwprintw(win, my--, border_space, "%*c",
-                              (int) strlen(linestarts[nlines]), ' ');
+                              (linestarts[nlines] <= p_answer + len)
+                                  ? curses_str_cols(linestarts[nlines], -1)
+                                  : 0,
+                              ' ');
                 }
             }
             break;
         default:
-            p_answer[len++] = ch;
-            if (len >= buffer)
-                len = buffer - 1;
-            else
-                mvwaddch(win, my, mx, ch);
-            p_answer[len] = '\0';
+            /* a typed character may be several bytes; take it whole,
+               and if there is no room for all of it, none of it */
+            mblen = curses_utf8_tail(ch, mb);
+            if (mblen > 1 && utf8_decode(mb, (int *) 0) == mblen) {
+                if (len + mblen < buffer) {
+                    (void) memcpy(p_answer + len, mb, (size_t) mblen);
+                    len += mblen;
+                    p_answer[len] = '\0';
+                    mvwaddstr(win, my, mx, mb);
+                }
+                break;
+            }
+            /* a single byte; so are the bytes of anything not UTF-8 */
+            for (w = 0; w < mblen; ++w) {
+                if (mblen > 1)
+                    ch = (int) (uchar) mb[w];
+                p_answer[len++] = (char) ch;
+                if (len >= buffer)
+                    len = buffer - 1;
+                else
+                    mvwaddch(win, my, mx, ch);
+                p_answer[len] = '\0';
+            }
         }
     }
 
@@ -880,6 +925,16 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
     curses_toggle_color_attr(win, NONE, A_BOLD, OFF);
     curs_set(orig_cursor);
     return;
+}
+
+/* blank 'w' columns of 'win' starting at row 'y', column 'x' */
+static void
+blank_cols(WINDOW *win, int y, int x, int w)
+{
+    int i;
+
+    for (i = 0; i < w; ++i)
+        mvwaddch(win, y, x + i, ' ');
 }
 
 /* Scroll lines upward in given window, or clear window if only one line. */

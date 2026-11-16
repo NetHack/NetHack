@@ -434,6 +434,64 @@ curses_copy_of(const char *s)
 }
 
 
+/*
+ * Text is UTF-8.  These measure it in terminal columns and step over it by
+ * character, the way the tty port does through the utf8_xxx() helpers of
+ * hacklib.c, with one difference: an ASCII byte is one column whatever it
+ * is (a control character counts as one, as strlen() does), so ASCII
+ * text is measured exactly as it was when everything counted bytes.  A
+ * byte which does not start a well-formed multi-byte character is one
+ * byte and one column.  A character and the combining marks which follow
+ * it are one unit.
+ */
+
+/* length in bytes of the character at 's', with its combining marks, 0 at
+   the end of the string; its width in columns goes to *cols (if not Null) */
+int
+curses_char_len(const char *s, int *cols)
+{
+    int cp, n, w, more;
+
+    if (!*s) {
+        if (cols)
+            *cols = 0;
+        return 0;
+    }
+    if ((uchar) *s < 0x80) {
+        if (cols)
+            *cols = 1;
+        return 1;
+    }
+    n = utf8_decode(s, &cp);
+    w = utf8_cpwidth(cp); /* an invalid byte is U+FFFD: width 1 */
+    /* marks which follow belong to it */
+    while ((uchar) s[n] >= 0x80) {
+        more = utf8_decode(s + n, &cp);
+        if (cp < 0x300 || utf8_cpwidth(cp) != 0)
+            break;
+        n += more;
+    }
+    if (cols)
+        *cols = w;
+    return n;
+}
+
+/* width in columns of the first 'nbytes' bytes of 's' (all of it if
+   nbytes is negative) */
+int
+curses_str_cols(const char *s, int nbytes)
+{
+    int len, w, cols = 0, used = 0;
+
+    while (*s && (nbytes < 0 || used < nbytes)) {
+        len = curses_char_len(s, &w);
+        cols += w;
+        used += len;
+        s += len;
+    }
+    return cols;
+}
+
 /* Determine the number of lines needed for a string for a dialog window
    of the given width */
 

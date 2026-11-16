@@ -12,6 +12,8 @@
 
 int curses_getch(void);
 int curses_utf8_tail(int, char *);
+int curses_char_len(const char *, int *);
+int curses_str_cols(const char *, int);
 int curses_read_char(void);
 int curses_read_poskey(void);
 boolean curses_has_256color(void);
