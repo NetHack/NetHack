@@ -65,6 +65,7 @@ staticfn int nhl_utf8_cut(lua_State *);
 staticfn int nhl_utf8_cutbytes(lua_State *);
 staticfn int nhl_utf8_prev(lua_State *);
 staticfn int nhl_utf8_pad(lua_State *);
+staticfn int nhl_rip(lua_State *);
 staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
@@ -1065,6 +1066,30 @@ nhl_copynchars(lua_State *L)
     copynchars(buf, str, (int) n);
     lua_pushstring(L, buf);
     return 1;
+}
+
+/* rip("name", "killer"): show the tombstone of a hero called "name" who
+   was killed by "killer", in a text window; for test/test_*.lua, since
+   dying in a test game is not easy */
+staticfn int
+nhl_rip(lua_State *L)
+{
+    char savedname[PL_NSIZ];
+    struct kinfo savedk = svk.killer;
+    winid win;
+
+    Strcpy(savedname, svp.plname);
+    copynchars(svp.plname, luaL_checkstring(L, 1), PL_NSIZ - 1);
+    copynchars(svk.killer.name, luaL_checkstring(L, 2),
+               (int) sizeof svk.killer.name - 1);
+    svk.killer.format = KILLED_BY;
+    win = create_nhwindow(NHW_TEXT);
+    outrip(win, DIED, getnow());
+    display_nhwindow(win, TRUE);
+    destroy_nhwindow(win);
+    svk.killer = savedk;
+    Strcpy(svp.plname, savedname);
+    return 0;
 }
 
 /* gettext("msgid") or gettext("msgid", "context") */
@@ -2395,6 +2420,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "utf8_cutbytes", nhl_utf8_cutbytes },
     { "utf8_prev", nhl_utf8_prev },
     { "utf8_pad", nhl_utf8_pad },
+    { "rip", nhl_rip },
     { "copynchars", nhl_copynchars },
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
