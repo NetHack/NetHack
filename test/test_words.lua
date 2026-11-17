@@ -385,8 +385,11 @@ local function english(what)
    member(what .. " rndcolor, hallucinating", nh.rndcolor(true), hcolors);
    check(what .. " hliquid water", nh.hliquid("water"), "water");
    check(what .. " hliquid lava", nh.hliquid("lava"), "lava");
-   member(what .. " hliquid, hallucinating", nh.hliquid("water", true),
-          hliquids);
+   -- the given liquid is one of the choices too
+   local hl = nh.hliquid("water", true);
+   if hl ~= "water" then
+      member(what .. " hliquid, hallucinating", hl, hliquids);
+   end
    member(what .. " hliquid, none given", nh.hliquid(), hliquids);
    for t, want in pairs(terrain) do
       local got = nh.terrain(t);
