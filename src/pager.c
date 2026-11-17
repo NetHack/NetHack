@@ -2454,10 +2454,10 @@ staticfn void
 whatdoes_help(void)
 {
     dlb *fp;
-    char *p, buf[BUFSZ];
+    char *p, buf[BUFSZ], fnbuf[QBUFSZ];
     winid tmpwin;
 
-    fp = dlb_fopen(KEYHELP, "r");
+    fp = dlb_fopen(i18n_datafile(KEYHELP, fnbuf, sizeof fnbuf), "r");
     if (!fp) {
         pline("Cannot open \"%s\" data file!", KEYHELP);
         display_nhwindow(WIN_MESSAGE, TRUE);

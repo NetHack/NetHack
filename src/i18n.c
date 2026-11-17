@@ -300,6 +300,30 @@ i18n_language(void)
     return i18n_lang;
 }
 
+/* the name of the file to open for data file 'name' (help, history...): in
+   a language, a translation of it, name.<lang>, is used if there is one;
+   otherwise, or with no language, 'name' itself.  A translation that is
+   missing or empty falls back, so a bad install never costs the player
+   the text.  Names with a directory part are not data files. */
+const char *
+i18n_datafile(const char *name, char *buf, size_t siz)
+{
+    dlb *fp;
+    boolean found;
+
+    if (!i18n_lang[0] || !name || !*name || strchr(name, '/')
+        || strchr(name, '\\')
+        || strlen(name) + strlen(i18n_lang) + 2 > siz)
+        return name;
+    Sprintf(buf, "%s.%s", name, i18n_lang);
+    fp = dlb_fopen(buf, RDTMODE);
+    if (!fp)
+        return name;
+    found = (dlb_fgetc(fp) != EOF);
+    (void) dlb_fclose(fp);
+    return found ? buf : name;
+}
+
 int
 i18n_skipped(void)
 {

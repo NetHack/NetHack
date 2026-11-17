@@ -70,6 +70,7 @@ staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn int nhl_language(lua_State *);
+staticfn int nhl_datafile(lua_State *);
 staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
@@ -1153,6 +1154,17 @@ nhl_language(lua_State *L)
     lua_pushinteger(L, i18n_skipped());
 
     return 2;
+}
+
+/* datafile("help") returns the file name display_file() would open for
+   that data file in the current language: "help.it", or "help" */
+staticfn int
+nhl_datafile(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    lua_pushstring(L, i18n_datafile(luaL_checkstring(L, 1), buf, sizeof buf));
+    return 1;
 }
 
 /* Test hook for test/test_i18n.lua: format through i18n_vsnprintf(); Lua
@@ -2647,6 +2659,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
+    { "datafile", nhl_datafile },
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },

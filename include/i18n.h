@@ -18,6 +18,10 @@ extern boolean i18n_set_language(const char *);
 extern const char *i18n_language(void);    /* "" when none */
 extern int i18n_skipped(void);    /* entries dropped by the last load */
 
+/* data files: with a language set, name.<lang> if that file exists and is
+   not empty, else name itself (in buf, or name, whichever is returned) */
+extern const char *i18n_datafile(const char *, char *, size_t);
+
 /* lookup; each returns its (first) msgid argument on a miss */
 extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
