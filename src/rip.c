@@ -72,14 +72,25 @@ static const char *const rip_txt[] = {
 #define DEATH_LINE 8 /* *char[] line # for death description */
 #define YEAR_LINE 12 /* *char[] line # for year */
 
+/* overwrite the middle of a line of the tombstone with 'text', which is
+   centered on STONE_LINE_CENT; the line is ASCII art, one byte per column,
+   but the text can be UTF-8 and so the line is rebuilt to the length it
+   needs rather than overwritten byte for byte */
 staticfn void
 center(int line, char *text)
 {
-    char *ip, *op;
-    ip = text;
-    op = &gr.rip[line][STONE_LINE_CENT - ((strlen(text) + 1) >> 1)];
-    while (*ip)
-        *op++ = *ip++;
+    char *old = gr.rip[line], *nl;
+    int cols = utf8_width(text);
+    size_t head, tail;
+
+    head = utf8_cut_cols(old, STONE_LINE_CENT - ((cols + 1) >> 1));
+    tail = head + utf8_cut_cols(old + head, cols);
+    nl = (char *) alloc(head + strlen(text) + strlen(old + tail) + 1);
+    (void) memcpy(nl, old, head);
+    Strcpy(nl + head, text);
+    Strcat(nl, old + tail);
+    free((genericptr_t) old);
+    gr.rip[line] = nl;
 }
 
 void
@@ -98,7 +109,8 @@ genl_outrip(winid tmpwin, int how, time_t when)
     dp[x] = (char *) 0;
 
     /* Put name on stone */
-    Sprintf(buf, "%.*s", (int) STONE_LINE_LEN, svp.plname);
+    Sprintf(buf, "%.*s", (int) utf8_cut_cols(svp.plname, STONE_LINE_LEN),
+            svp.plname);
     center(NAME_LINE, buf);
 
     /* Put $ on stone */
@@ -117,12 +129,17 @@ genl_outrip(winid tmpwin, int how, time_t when)
         char tmpchar;
         int i, i0 = (int) strlen(dpx);
 
-        if (i0 > STONE_LINE_LEN) {
-            for (i = STONE_LINE_LEN; (i > 0) && (i0 > STONE_LINE_LEN); --i)
+        if (utf8_width(dpx) > STONE_LINE_LEN) {
+            /* a space is the break if what is before it fits; the space
+               itself can be in the column after the last one */
+            int lim = (int) utf8_cut_cols(dpx, STONE_LINE_LEN + 1);
+
+            for (i = lim - 1; i > 0; --i)
                 if (dpx[i] == ' ')
-                    i0 = i;
-            if (!i)
-                i0 = STONE_LINE_LEN;
+                    break;
+            /* no space (or only at the second character, which has
+               always been treated like none): cut in the middle */
+            i0 = (i > 1) ? i : (int) utf8_cut_cols(dpx, STONE_LINE_LEN);
         }
         tmpchar = dpx[i0];
         dpx[i0] = 0;
