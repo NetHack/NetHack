@@ -203,6 +203,25 @@ i18n_monnam(
     return TRUE;
 }
 
+/* remember a shopkeeper's name, as shkname() gives it, as a name: it takes
+   no article, so a translation can put a preposition before it and drop
+   the 's that s_suffix() glues on.  The gender is the shopkeeper's sex's
+   form of the monster noun, for the words that agree with it */
+void
+i18n_shkname(struct monst *mtmp, const char *name)
+{
+    struct i18n_noun m;
+    char tmp[BUFSZ];
+    int g = -1;
+
+    if (!i18n_names())
+        return;
+    (void) i18n_mnoun("monster", "shopkeeper", (Mgender(mtmp) == FEMALE), 1L,
+                      tmp, sizeof tmp, &g);
+    m.gender = g, m.number = 0, m.artlen = 0, m.fixed = 1;
+    i18n_note(name, &m);
+}
+
 /* "himself", "herself", "itself" or "themselves" in the language, in
    place; FALSE (and unchanged) if the catalog has no word for it */
 boolean

@@ -1991,7 +1991,7 @@ nhl_shoptypes(lua_State *L)
 
     lua_newtable(L);
     for (i = 0; shtypes[i].name; ++i) {
-        lua_pushstring(L, shtypes[i].name);
+        lua_pushstring(L, shtypename(i));
         lua_rawseti(L, -2, i + 1);
     }
     return 1;

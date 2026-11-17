@@ -3058,6 +3058,7 @@ extern boolean saleable(struct monst *, struct obj *) NONNULLARG12;
 extern int get_shop_item(int);
 extern char *Shknam(struct monst *) NONNULLARG1;
 extern char *shkname(struct monst *) NONNULLARG1;
+extern const char *shtypename(int);
 extern boolean shkname_is_pname(struct monst *) NONNULLARG1;
 extern boolean is_izchak(struct monst *, boolean) NONNULLARG1;
 

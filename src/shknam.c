@@ -849,6 +849,16 @@ Shknam(struct monst *mtmp)
     return nam;
 }
 
+/* the name of shop type 'idx' of shtypes[] as it is shown: the language's
+   word, if it has one (context "shop", the English name is the key), else
+   the English name.  Code that tests what a shop is keeps comparing
+   shtypes[idx].name */
+const char *
+shtypename(int idx)
+{
+    return i18n_term("shop", shtypes[idx].name, 1L);
+}
+
 /* shopkeeper's name, without any visibility constraint; if hallucinating,
    will yield some other shopkeeper's name (not necessarily one residing
    in the current game's dungeon, or who keeps same type of shop) */
@@ -895,6 +905,7 @@ shkname(struct monst *mtmp)
         if (!letter(*shknm))
             ++shknm;
         Strcpy(nam, shknm);
+        i18n_shkname(mtmp, nam);
     }
     return nam;
 }
