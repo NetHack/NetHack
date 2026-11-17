@@ -5641,8 +5641,60 @@ armor_simple_name(struct obj *armor)
     return result;
 }
 
+/* the simple names of the kinds of garment, in the language if it has a
+   word for them (context "garment", under the English word) */
+staticfn const char *suit_simple_name_english(struct obj *);
+staticfn const char *cloak_simple_name_english(struct obj *);
+staticfn const char *helm_simple_name_english(struct obj *);
+staticfn const char *gloves_simple_name_english(struct obj *);
+staticfn const char *boots_simple_name_english(struct obj *);
+staticfn const char *shield_simple_name_english(struct obj *);
+staticfn const char *shirt_simple_name_english(struct obj *);
+
 const char *
 suit_simple_name(struct obj *suit)
+{
+    return i18n_term("garment", suit_simple_name_english(suit), 1L);
+}
+
+const char *
+cloak_simple_name(struct obj *cloak)
+{
+    return i18n_term("garment", cloak_simple_name_english(cloak), 1L);
+}
+
+const char *
+helm_simple_name(struct obj *helmet)
+{
+    return i18n_term("garment", helm_simple_name_english(helmet), 1L);
+}
+
+const char *
+gloves_simple_name(struct obj *gloves)
+{
+    return i18n_term("garment", gloves_simple_name_english(gloves), 1L);
+}
+
+const char *
+boots_simple_name(struct obj *boots)
+{
+    return i18n_term("garment", boots_simple_name_english(boots), 1L);
+}
+
+const char *
+shield_simple_name(struct obj *shield)
+{
+    return i18n_term("garment", shield_simple_name_english(shield), 1L);
+}
+
+const char *
+shirt_simple_name(struct obj *shirt)
+{
+    return i18n_term("garment", shirt_simple_name_english(shirt), 1L);
+}
+
+staticfn const char *
+suit_simple_name_english(struct obj *suit)
 {
     const char *suitnm, *esuitp;
 
@@ -5662,8 +5714,8 @@ suit_simple_name(struct obj *suit)
     return "suit";
 }
 
-const char *
-cloak_simple_name(struct obj *cloak)
+staticfn const char *
+cloak_simple_name_english(struct obj *cloak)
 {
     if (cloak) {
         switch (cloak->otyp) {
@@ -5683,8 +5735,8 @@ cloak_simple_name(struct obj *cloak)
 }
 
 /* helm vs hat for messages */
-const char *
-helm_simple_name(struct obj *helmet)
+staticfn const char *
+helm_simple_name_english(struct obj *helmet)
 {
     /*
      *  There is some wiggle room here; the result has been chosen
@@ -5702,8 +5754,8 @@ helm_simple_name(struct obj *helmet)
 }
 
 /* gloves vs gauntlets; depends upon discovery state */
-const char *
-gloves_simple_name(struct obj *gloves)
+staticfn const char *
+gloves_simple_name_english(struct obj *gloves)
 {
     static const char gauntlets[] = "gauntlets";
 
@@ -5721,8 +5773,8 @@ gloves_simple_name(struct obj *gloves)
 }
 
 /* boots vs shoes; depends upon discovery state */
-const char *
-boots_simple_name(struct obj *boots)
+staticfn const char *
+boots_simple_name_english(struct obj *boots)
 {
     static const char shoes[] = "shoes";
 
@@ -5740,8 +5792,8 @@ boots_simple_name(struct obj *boots)
 }
 
 /* simplified shield for messages */
-const char *
-shield_simple_name(struct obj *shield)
+staticfn const char *
+shield_simple_name_english(struct obj *shield)
 {
     if (shield) {
         /* xname() describes unknown (unseen) reflection as smooth */
@@ -5770,8 +5822,8 @@ shield_simple_name(struct obj *shield)
 }
 
 /* for completeness */
-const char *
-shirt_simple_name(struct obj *shirt UNUSED)
+staticfn const char *
+shirt_simple_name_english(struct obj *shirt UNUSED)
 {
     return "shirt";
 }

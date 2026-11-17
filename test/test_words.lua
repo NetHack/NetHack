@@ -332,7 +332,43 @@ local traps = {
    "vibrating square", "trapped door", "trapped chest"
 };
 
+-- the simple names of garment kinds: wished-for objects, which are not
+-- identified, so a smock is an apron and gauntlets are gloves
+local garments = {
+   { "suit", "leather armor", "suit" },
+   { "suit", "gray dragon scale mail", "dragon mail" },
+   { "suit", "gray dragon scales", "dragon scales" },
+   { "suit", "plate mail", "mail" },
+   { "suit", "leather jacket", "jacket" },
+   { "suit", "elven mithril-coat", "suit" },
+   { "cloak", "robe", "robe" },
+   { "cloak", "mummy wrapping", "wrapping" },
+   { "cloak", "alchemy smock", "apron" },
+   { "cloak", "elven cloak", "cloak" },
+   { "helm", "dwarvish iron helm", "helm" },
+   { "helm", "fedora", "hat" },
+   { "helm", "elven leather helm", "hat" },
+   { "helm", "dented pot", "helm" },
+   { "gloves", "leather gloves", "gloves" },
+   { "gloves", "gauntlets of power", "gloves" },
+   { "boots", "high boots", "boots" },
+   { "boots", "iron shoes", "shoes" },
+   { "boots", "elven boots", "boots" },
+   { "shield", "small shield", "shield" },
+   { "shield", "shield of reflection", "silver shield" },
+   { "shirt", "t-shirt", "shirt" },
+};
+
+local function garment(g)
+   local o = obj.new(g[2]);
+   o:xname(true);
+   return o:namefn(g[1] .. "_simple_name", nil, true);
+end
+
 local function english(what)
+   for _, g in ipairs(garments) do
+      check(what .. " " .. g[1] .. "_simple_name " .. g[2], garment(g), g[3]);
+   end
    for m, want in pairs(body) do
       local got = (m == "HERO") and nh.bodyparts() or nh.bodyparts(m);
       for i = 1, 19 do
@@ -654,6 +690,25 @@ for i = 1, 300 do
    local c = nh.currency(3, true);
    check("hallucinated currency, plural", c:find("s$") ~= nil or cur_ok[c], true);
 end
+
+-- garment kinds
+check("gloves", garment(garments[15]), "guanti");
+check("suit", garment(garments[1]), "armatura");
+check("dragon scales", garment(garments[3]), "scaglie di drago");
+check("shield", garment(garments[20]), "scudo");
+check("helm", garment(garments[11]), "elmo");
+check("hat, no entry", garment(garments[12]), "hat");
+check("shoes, no entry", garment(garments[18]), "shoes");
+check("apron, no entry", garment(garments[9]), "apron");
+check("format, plural as it stands",
+      nh.i18n_format("Your %s are too slippery.", garment(garments[15])),
+      "I tuoi guanti sono troppo scivolosi.");
+check("format, plural as it stands, feminine",
+      nh.i18n_format("Your %s are too slippery.", garment(garments[3])),
+      "Le tue scaglie di drago sono troppo scivolose.");
+check("format, singular",
+      nh.i18n_format("Your %s are too slippery.", garment(garments[20])),
+      "Il tuo scudo \u{e8} troppo scivoloso.");
 
 nh.language("");
 english("no language, after");

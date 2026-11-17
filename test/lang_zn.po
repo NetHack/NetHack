@@ -325,6 +325,34 @@ msgstr[1] "quatloo"
 msgid "You have %ld %s."
 msgstr "Hai %1$ld %2$s."
 
+# garment kinds (gloves_simple_name() and its kin); the plural ones have a plus
+msgctxt "garment"
+msgid "gloves"
+msgstr "{m+}guanti"
+
+msgctxt "garment"
+msgid "suit"
+msgstr "{f}armatura"
+
+msgctxt "garment"
+msgid "shield"
+msgstr "{m}scudo"
+
+msgctxt "garment"
+msgid "helm"
+msgstr "{m}elmo"
+
+msgctxt "garment"
+msgid "dragon scales"
+msgstr "{f+}scaglie di drago"
+
+msgctxt "garment"
+msgid "robe"
+msgstr "{f}veste"
+
+msgid "Your %s are too slippery."
+msgstr "%{^your}1$s %{1:è|è|sono|sono} troppo scivolos%{1:o|a|i|e}."
+
 # BAD: three forms are neither the genders nor the agreement classes
 msgctxt "color"
 msgid "black"
