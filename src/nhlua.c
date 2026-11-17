@@ -75,6 +75,8 @@ staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
 staticfn int nhl_i18n_english(lua_State *);
 staticfn int nhl_i18n_owned(lua_State *);
+staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
+staticfn int nhl_monnames(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1253,6 +1255,139 @@ nhl_i18n_owned(lua_State *L)
     return 2;
 }
 
+/* boolean field 'key' of the options table at stack index 2, if any */
+staticfn boolean
+nhl_monopt(lua_State *L, boolean has_opts, const char *key)
+{
+    boolean res;
+
+    if (!has_opts)
+        return FALSE;
+    lua_getfield(L, 2, key);
+    res = lua_toboolean(L, -1) ? TRUE : FALSE;
+    lua_pop(L, 1);
+    return res;
+}
+
+/* Test hook for test/test_monnames.lua: make a monster next to the hero,
+   as the options table describes it, and return a table of what the name
+   functions say about it.  monnames("kitten", { tame = true, name = "Tom",
+   invisible = true, seeinv = true, saddle = true, female = true, blind =
+   true, peaceful = true, shk = "Izchak", priest = true, hallu = true,
+   adj = "poor" }) */
+staticfn int
+nhl_monnames(lua_State *L)
+{
+    static const struct {
+        const char *key;
+        char *(*f)(struct monst *);
+    } fns[] = {
+        { "mon_nam", mon_nam }, { "Monnam", Monnam },
+        { "noit_mon_nam", noit_mon_nam }, { "noit_Monnam", noit_Monnam },
+        { "some_mon_nam", some_mon_nam }, { "Some_Monnam", Some_Monnam },
+        { "a_monnam", a_monnam }, { "Amonnam", Amonnam },
+        { "y_monnam", y_monnam }, { "YMonnam", YMonnam },
+        { "m_monnam", m_monnam }, { "l_monnam", l_monnam },
+        { "noit_or_your_mon_nam", noit_or_your_mon_nam },
+        { "noit_or_your_Monnam", noit_or_your_Monnam },
+        { 0, 0 }
+    };
+    static const int arts[] = { ARTICLE_NONE, ARTICLE_THE, ARTICLE_A,
+                                ARTICLE_YOUR };
+    static const char *const artkeys[] = { "noname_none", "noname_the",
+                                           "noname_a", "noname_your" };
+    const char *name = luaL_checkstring(L, 1), *adj = "poor";
+    boolean has_opts = lua_istable(L, 2);
+    struct monst *mtmp;
+    char buf[BUFSZ];
+    long save_blind = HBlinded, save_hallu = HHallucination,
+         save_seeinv = HSee_invisible;
+    int mndx, i, gender = NEUTRAL;
+
+    mndx = name_to_mon(name, &gender);
+    if (!ismnum(mndx))
+        nhl_error(L, "monnames: unknown monster");
+    mtmp = makemon(&mons[mndx], u.ux, u.uy,
+                   MM_NOMSG | MM_NOCOUNTBIRTH | NO_MINVENT | MM_NOWAIT);
+    if (!mtmp)
+        nhl_error(L, "monnames: cannot make the monster");
+    mtmp->mtame = nhl_monopt(L, has_opts, "tame") ? 10 : 0;
+    mtmp->mpeaceful = nhl_monopt(L, has_opts, "peaceful") ? 1 : 0;
+    mtmp->minvis = nhl_monopt(L, has_opts, "invisible") ? 1 : 0;
+    mtmp->female = nhl_monopt(L, has_opts, "female") ? 1 : 0;
+    if (nhl_monopt(L, has_opts, "saddle"))
+        mtmp->misc_worn_check |= W_SADDLE;
+    if (nhl_monopt(L, has_opts, "priest")) {
+        if (mtmp->isminion) { /* random renegade or not */
+            mtmp->isminion = 0;
+            free_emin(mtmp);
+        }
+        newepri(mtmp);
+        mtmp->ispriest = 1;
+        EPRI(mtmp)->shralign = A_NEUTRAL;
+    }
+    if (has_opts) {
+        lua_getfield(L, 2, "shk");
+        if (lua_isstring(L, -1)) {
+            neweshk(mtmp);
+            mtmp->isshk = 1;
+            Strcpy(ESHK(mtmp)->shknam, lua_tostring(L, -1));
+        }
+        lua_pop(L, 1);
+        lua_getfield(L, 2, "name");
+        if (lua_isstring(L, -1))
+            christen_monst(mtmp, lua_tostring(L, -1));
+        lua_pop(L, 1);
+        lua_getfield(L, 2, "adj");
+        if (lua_isstring(L, -1))
+            adj = lua_tostring(L, -1);
+        lua_pop(L, 1);
+    }
+    /* the hero is changed only while the names are made */
+    if (nhl_monopt(L, has_opts, "blind"))
+        HBlinded = 1L;
+    if (nhl_monopt(L, has_opts, "hallu"))
+        HHallucination = 1L;
+    if (nhl_monopt(L, has_opts, "seeinv"))
+        HSee_invisible |= FROMOUTSIDE;
+    if (HBlinded != save_blind) {
+        gv.vision_full_recalc = 1;
+        vision_recalc(0);
+    }
+    lua_newtable(L);
+    for (i = 0; fns[i].key; ++i) {
+        lua_pushstring(L, (*fns[i].f)(mtmp));
+        lua_setfield(L, -2, fns[i].key);
+    }
+    for (i = 0; i < 4; ++i) {
+        lua_pushstring(L, noname_monnam(mtmp, arts[i]));
+        lua_setfield(L, -2, artkeys[i]);
+    }
+    lua_pushstring(L, Adjmonnam(mtmp, adj));
+    lua_setfield(L, -2, "Adjmonnam");
+    lua_pushstring(L, mon_nam_too(mtmp, mtmp));
+    lua_setfield(L, -2, "mon_nam_too_self");
+    lua_pushstring(L, distant_monnam(mtmp, ARTICLE_THE, buf));
+    lua_setfield(L, -2, "distant_monnam");
+    lua_pushstring(L, mon_pmname(mtmp));
+    lua_setfield(L, -2, "pmname");
+    HBlinded = save_blind;
+    HHallucination = save_hallu;
+    HSee_invisible = save_seeinv;
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    if (mtmp->isshk) {
+        mtmp->isshk = 0;
+        free_eshk(mtmp);
+    }
+    if (mtmp->ispriest) {
+        mtmp->ispriest = 0;
+        free_epri(mtmp);
+    }
+    mongone(mtmp);
+    return 1;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2226,6 +2361,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_female", nhl_i18n_female },
     { "i18n_english", nhl_i18n_english },
     { "i18n_owned", nhl_i18n_owned },
+    { "monnames", nhl_monnames },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

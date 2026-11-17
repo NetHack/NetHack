@@ -1,0 +1,96 @@
+-- Pin the English names of monsters.  x_monnam() and everything built on it
+-- (mon_nam, Monnam, a_monnam, y_monnam, noit_*, some_*, noname_monnam,
+-- Adjmonnam, m_monnam, l_monnam, mon_nam_too, distant_monnam) is what every
+-- message about a monster prints, and nothing upstream checks it.  The
+-- grammar layer builds names of its own behind x_monnam() when a language
+-- is set and must leave English exactly as it is.
+--
+-- golden: for each spec below (a monster type and the state nh.monnames()
+-- gives it: tame, a given name, invisible and seen anyway, saddled, blind
+-- hero, shopkeeper, priest...) the strings of 22 name functions, in the
+-- order of 'keys'.  Recorded on the game as it was before any language
+-- code touched x_monnam(), identical in three games.  Not covered:
+-- hallucination (the names are random), and the monsters that change shape
+-- or rank at random (vampires, the aligned cleric).  The same table must
+-- come out with no language, with a catalog with no grammar section, and,
+-- for the names that catalog does not translate, with one that has.
+
+local orig_lang = nh.language();
+
+local function check(what, got, want)
+   if got ~= want then
+      error(what .. ": got \"" .. tostring(got) .. "\", wanted \""
+            .. tostring(want) .. "\"", 2);
+   end
+end
+
+local keys = {"mon_nam","Monnam","noit_mon_nam","noit_Monnam","some_mon_nam","Some_Monnam","a_monnam","Amonnam","y_monnam","YMonnam","m_monnam","l_monnam","noit_or_your_mon_nam","noit_or_your_Monnam","noname_none","noname_the","noname_a","noname_your","Adjmonnam","mon_nam_too_self","distant_monnam","pmname"};
+local specs = {
+ {"newt"}, {"newt", {blind=true}}, {"newt", {invisible=true}}, {"newt", {invisible=true, seeinv=true}},
+ {"newt", {peaceful=true}}, {"newt", {name="Nibbles"}}, {"newt", {name="Nibbles", invisible=true, seeinv=true}},
+ {"kitten", {tame=true}}, {"kitten", {tame=true, female=true}}, {"kitten", {tame=true, saddle=true}},
+ {"kitten", {tame=true, name="Tom"}}, {"kitten", {tame=true, name="Tom", saddle=true}},
+ {"kitten", {tame=true, invisible=true, seeinv=true, saddle=true}}, {"kitten", {tame=true, blind=true}},
+ {"little dog", {tame=true, name="Fido"}}, {"pony", {tame=true, saddle=true, female=true}},
+ {"jackal"}, {"jackal", {female=true}}, {"gnome lord"}, {"gnome lord", {invisible=true, seeinv=true}},
+ {"owlbear"}, {"orc shaman", {peaceful=true}}, {"hill orc", {name="Grishnakh"}},
+ {"shopkeeper", {shk="Izchak"}}, {"shopkeeper", {shk="Izchak", invisible=true, seeinv=true}},
+ {"watchman", {peaceful=true}}, {"priest", {priest=true}}, {"priestess", {priest=true, female=true}},
+ {"Medusa"}, {"Medusa", {blind=true}}, {"Wizard of Yendor"}, {"Oracle"}, {"Croesus"}, {"Vlad the Impaler"},
+};
+
+local golden = {
+   { "the newt", "The newt", "the newt", "The newt", "the newt", "The newt", "a newt", "A newt", "the newt", "The newt", "newt", "newt", "the newt", "The newt", "newt", "the newt", "a newt", "the newt", "The poor newt", "itself", "the newt", "newt" },
+   { "it", "It", "the newt", "The newt", "something", "Something", "it", "It", "it", "It", "newt", "it", "the newt", "The newt", "it", "it", "it", "it", "It", "itself", "it", "newt" },
+   { "it", "It", "the invisible newt", "The invisible newt", "something", "Something", "it", "It", "it", "It", "newt", "it", "the invisible newt", "The invisible newt", "it", "it", "it", "it", "It", "itself", "it", "newt" },
+   { "the invisible newt", "The invisible newt", "the invisible newt", "The invisible newt", "the invisible newt", "The invisible newt", "an invisible newt", "An invisible newt", "the invisible newt", "The invisible newt", "newt", "invisible newt", "the invisible newt", "The invisible newt", "invisible newt", "the invisible newt", "an invisible newt", "the invisible newt", "The poor invisible newt", "itself", "the invisible newt", "newt" },
+   { "the newt", "The newt", "the newt", "The newt", "the newt", "The newt", "a newt", "A newt", "the newt", "The newt", "newt", "newt", "the newt", "The newt", "newt", "the newt", "a newt", "the newt", "The poor newt", "itself", "the newt", "newt" },
+   { "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "Nibbles", "newt called Nibbles", "Nibbles", "Nibbles", "newt", "the newt", "a newt", "the newt", "The poor Nibbles", "itself", "the newt called Nibbles", "newt" },
+   { "the invisible Nibbles", "The invisible Nibbles", "the invisible Nibbles", "The invisible Nibbles", "the invisible Nibbles", "The invisible Nibbles", "an invisible Nibbles", "An invisible Nibbles", "the invisible Nibbles", "The invisible Nibbles", "Nibbles", "invisible newt called Nibbles", "the invisible Nibbles", "The invisible Nibbles", "invisible newt", "the invisible newt", "an invisible newt", "the invisible newt", "The poor invisible Nibbles", "itself", "the invisible newt called Nibbles", "newt" },
+   { "the kitten", "The kitten", "your kitten", "Your kitten", "the kitten", "The kitten", "a kitten", "A kitten", "your kitten", "Your kitten", "kitten", "kitten", "the kitten", "The kitten", "kitten", "the kitten", "a kitten", "your kitten", "The poor kitten", "itself", "the kitten", "kitten" },
+   { "the kitten", "The kitten", "your kitten", "Your kitten", "the kitten", "The kitten", "a kitten", "A kitten", "your kitten", "Your kitten", "kitten", "kitten", "the kitten", "The kitten", "kitten", "the kitten", "a kitten", "your kitten", "The poor kitten", "itself", "the kitten", "kitten" },
+   { "the saddled kitten", "The saddled kitten", "your saddled kitten", "Your saddled kitten", "the saddled kitten", "The saddled kitten", "a saddled kitten", "A saddled kitten", "your saddled kitten", "Your saddled kitten", "kitten", "saddled kitten", "the saddled kitten", "The saddled kitten", "saddled kitten", "the saddled kitten", "a saddled kitten", "your saddled kitten", "The poor saddled kitten", "itself", "the saddled kitten", "kitten" },
+   { "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "kitten called Tom", "Tom", "Tom", "kitten", "the kitten", "a kitten", "your kitten", "The poor Tom", "itself", "the kitten called Tom", "kitten" },
+   { "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "Tom", "kitten called Tom", "Tom", "Tom", "saddled kitten", "the saddled kitten", "a saddled kitten", "your saddled kitten", "The poor Tom", "itself", "the saddled kitten called Tom", "kitten" },
+   { "the invisible saddled kitten", "The invisible saddled kitten", "your invisible saddled kitten", "Your invisible saddled kitten", "the invisible saddled kitten", "The invisible saddled kitten", "an invisible saddled kitten", "An invisible saddled kitten", "your invisible saddled kitten", "Your invisible saddled kitten", "kitten", "invisible saddled kitten", "the invisible saddled kitten", "The invisible saddled kitten", "invisible saddled kitten", "the invisible saddled kitten", "an invisible saddled kitten", "your invisible saddled kitten", "The poor invisible saddled kitten", "itself", "the invisible saddled kitten", "kitten" },
+   { "it", "It", "your kitten", "Your kitten", "something", "Something", "it", "It", "your kitten", "Your kitten", "kitten", "it", "the kitten", "The kitten", "it", "it", "it", "your kitten", "It", "itself", "it", "kitten" },
+   { "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "Fido", "little dog called Fido", "Fido", "Fido", "little dog", "the little dog", "a little dog", "your little dog", "The poor Fido", "itself", "the little dog called Fido", "little dog" },
+   { "the saddled pony", "The saddled pony", "your saddled pony", "Your saddled pony", "the saddled pony", "The saddled pony", "a saddled pony", "A saddled pony", "your saddled pony", "Your saddled pony", "pony", "saddled pony", "the saddled pony", "The saddled pony", "saddled pony", "the saddled pony", "a saddled pony", "your saddled pony", "The poor saddled pony", "itself", "the saddled pony", "pony" },
+   { "the jackal", "The jackal", "the jackal", "The jackal", "the jackal", "The jackal", "a jackal", "A jackal", "the jackal", "The jackal", "jackal", "jackal", "the jackal", "The jackal", "jackal", "the jackal", "a jackal", "the jackal", "The poor jackal", "itself", "the jackal", "jackal" },
+   { "the jackal", "The jackal", "the jackal", "The jackal", "the jackal", "The jackal", "a jackal", "A jackal", "the jackal", "The jackal", "jackal", "jackal", "the jackal", "The jackal", "jackal", "the jackal", "a jackal", "the jackal", "The poor jackal", "itself", "the jackal", "jackal" },
+   { "the gnome lord", "The gnome lord", "the gnome lord", "The gnome lord", "the gnome lord", "The gnome lord", "a gnome lord", "A gnome lord", "the gnome lord", "The gnome lord", "gnome lord", "gnome lord", "the gnome lord", "The gnome lord", "gnome lord", "the gnome lord", "a gnome lord", "the gnome lord", "The poor gnome lord", "himself", "the gnome lord", "gnome lord" },
+   { "the invisible gnome lord", "The invisible gnome lord", "the invisible gnome lord", "The invisible gnome lord", "the invisible gnome lord", "The invisible gnome lord", "an invisible gnome lord", "An invisible gnome lord", "the invisible gnome lord", "The invisible gnome lord", "gnome lord", "invisible gnome lord", "the invisible gnome lord", "The invisible gnome lord", "invisible gnome lord", "the invisible gnome lord", "an invisible gnome lord", "the invisible gnome lord", "The poor invisible gnome lord", "himself", "the invisible gnome lord", "gnome lord" },
+   { "the owlbear", "The owlbear", "the owlbear", "The owlbear", "the owlbear", "The owlbear", "an owlbear", "An owlbear", "the owlbear", "The owlbear", "owlbear", "owlbear", "the owlbear", "The owlbear", "owlbear", "the owlbear", "an owlbear", "the owlbear", "The poor owlbear", "himself", "the owlbear", "owlbear" },
+   { "the orc shaman", "The orc shaman", "the orc shaman", "The orc shaman", "the orc shaman", "The orc shaman", "an orc shaman", "An orc shaman", "the orc shaman", "The orc shaman", "orc shaman", "orc shaman", "the orc shaman", "The orc shaman", "orc shaman", "the orc shaman", "an orc shaman", "the orc shaman", "The poor orc shaman", "himself", "the orc shaman", "orc shaman" },
+   { "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "Grishnakh", "hill orc called Grishnakh", "Grishnakh", "Grishnakh", "hill orc", "the hill orc", "a hill orc", "the hill orc", "The poor Grishnakh", "himself", "the hill orc called Grishnakh", "hill orc" },
+   { "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "Izchak", "The poor Izchak", "himself", "Izchak", "shopkeeper" },
+   { "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "Izchak the invisible shopkeeper", "The poor Izchak", "himself", "Izchak the invisible shopkeeper", "shopkeeper" },
+   { "the watchman", "The watchman", "the watchman", "The watchman", "the watchman", "The watchman", "a watchman", "A watchman", "the watchman", "The watchman", "watchman", "watchman", "the watchman", "The watchman", "watchman", "the watchman", "a watchman", "the watchman", "The poor watchman", "himself", "the watchman", "watchman" },
+   { "the priest of Odin", "The priest of Odin", "the priest of Odin", "The priest of Odin", "the priest of Odin", "The priest of Odin", "a priest of Odin", "A priest of Odin", "the priest of Odin", "The priest of Odin", "priest of Odin", "priest of Odin", "the priest of Odin", "The priest of Odin", "priest of Odin", "the priest of Odin", "a priest of Odin", "the priest of Odin", "The priest of Odin", "himself", "the priest of Odin", "priest" },
+   { "the priestess of Odin", "The priestess of Odin", "the priestess of Odin", "The priestess of Odin", "the priestess of Odin", "The priestess of Odin", "a priestess of Odin", "A priestess of Odin", "the priestess of Odin", "The priestess of Odin", "priestess of Odin", "priestess of Odin", "the priestess of Odin", "The priestess of Odin", "priestess of Odin", "the priestess of Odin", "a priestess of Odin", "the priestess of Odin", "The priestess of Odin", "herself", "the priestess of Odin", "priestess" },
+   { "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "Medusa", "The poor Medusa", "himself", "Medusa", "Medusa" },
+   { "it", "It", "Medusa", "Medusa", "someone", "Someone", "it", "It", "it", "It", "Medusa", "it", "Medusa", "Medusa", "it", "it", "it", "it", "It", "itself", "it", "Medusa" },
+   { "the Wizard of Yendor", "The Wizard of Yendor", "the Wizard of Yendor", "The Wizard of Yendor", "the Wizard of Yendor", "The Wizard of Yendor", "the Wizard of Yendor", "The Wizard of Yendor", "the Wizard of Yendor", "The Wizard of Yendor", "Wizard of Yendor", "Wizard of Yendor", "the Wizard of Yendor", "The Wizard of Yendor", "Wizard of Yendor", "the Wizard of Yendor", "the Wizard of Yendor", "the Wizard of Yendor", "The poor Wizard of Yendor", "himself", "the Wizard of Yendor", "Wizard of Yendor" },
+   { "the Oracle", "The Oracle", "the Oracle", "The Oracle", "the Oracle", "The Oracle", "the Oracle", "The Oracle", "the Oracle", "The Oracle", "Oracle", "Oracle", "the Oracle", "The Oracle", "Oracle", "the Oracle", "the Oracle", "the Oracle", "The poor Oracle", "himself", "the Oracle", "Oracle" },
+   { "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "Croesus", "The poor Croesus", "himself", "Croesus", "Croesus" },
+   { "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "Vlad the Impaler", "The poor Vlad the Impaler", "himself", "Vlad the Impaler", "Vlad the Impaler" }
+};
+
+local function english(what)
+   for i, sp in ipairs(specs) do
+      local t = nh.monnames(sp[1], sp[2]);
+      for j, k in ipairs(keys) do
+         check(what .. " " .. sp[1] .. " #" .. i .. " " .. k, t[k],
+               golden[i][j]);
+      end
+   end
+end
+
+nh.language("");
+english("no language");
+-- a catalog with no grammar section changes nothing either
+local lang = nh.language("zz");
+check("language(zz)", lang, "zz");
+english("zz");
+
+nh.language(orig_lang);
