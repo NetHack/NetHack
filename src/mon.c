@@ -3510,10 +3510,11 @@ xkilled(
     if (!nomsg) {
         boolean namedpet = has_mgivenname(mtmp) && !Hallucination;
 
-        You("%s %s!",
-            nonliving(mtmp->data) ? "destroy" : "kill",
-            !(wasinside || canspotmon(mtmp)) ? "it"
-              : !mtmp->mtame ? mon_nam(mtmp)
+        if (!(wasinside || canspotmon(mtmp)))
+            You(nonliving(mtmp->data) ? "destroy it!" : "kill it!");
+        else
+            You(nonliving(mtmp->data) ? "destroy %s!" : "kill %s!",
+                !mtmp->mtame ? mon_nam(mtmp)
                 : x_monnam(mtmp, namedpet ? ARTICLE_NONE : ARTICLE_THE,
                            "poor", namedpet ? SUPPRESS_SADDLE : 0, FALSE));
     }
