@@ -101,6 +101,7 @@ objnoun(
     m->gender = g;
     m->number = (n != 1L);
     m->artlen = 0;
+    m->fixed = 0;
     if ((a = i18n_noun("object", key, (n == 1L) ? 2L : 1L, &g2)) != 0
         && g2 == g)
         Snprintf(alt, BUFSZ, "%s", a);

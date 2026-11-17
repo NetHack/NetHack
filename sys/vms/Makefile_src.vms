@@ -701,6 +701,7 @@ $(TARGETPFX)glyphs.obj: glyphs.c $(HACK_H)
 $(TARGETPFX)hack.obj: hack.c $(HACK_H)
 $(TARGETPFX)hacklib.obj: hacklib.c $(HACK_H)
 $(TARGETPFX)i18n.obj: i18n.c $(HACK_H) $(INCL)dlb.h
+$(TARGETPFX)i18n_mon.obj: i18n_mon.c $(HACK_H)
 $(TARGETPFX)i18n_obj.obj: i18n_obj.c $(HACK_H)
 $(TARGETPFX)iactions.obj: iactions.c $(HACK_H)
 $(TARGETPFX)insight.obj: insight.c $(HACK_H)

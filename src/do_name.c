@@ -869,6 +869,24 @@ x_monnam(
     do_name = !(suppress & SUPPRESS_NAME) || type_is_pname(mdat);
     augment_it = (suppress & AUGMENT_IT) != 0;
 
+    if (i18n_names()) {
+        /* the name in the language; if it has no translation, English */
+        unsigned fl = (do_hallu ? I18N_MN_HALLU : 0)
+                      | (do_invis ? I18N_MN_INVIS : 0)
+                      | (do_it ? I18N_MN_IT : 0)
+                      | (do_saddle ? I18N_MN_SADDLE : 0)
+                      | (do_mappear ? I18N_MN_MAPPEAR : 0)
+                      | (do_name ? I18N_MN_NAME : 0)
+                      | (augment_it ? I18N_MN_AUGMENT : 0);
+
+        if (i18n_monnam(mtmp, article, adjective, called, fl, buf, BUFSZ))
+            return buf;
+        i18n_names_suspend(1);
+        bp = x_monnam(mtmp, article, adjective, suppress, called);
+        i18n_names_suspend(-1);
+        return bp;
+    }
+
     buf[0] = '\0';
 
     /* unseen monsters, etc.; usually "it" but sometimes more specific;
@@ -1229,6 +1247,8 @@ mon_nam_too(struct monst *mon, struct monst *other_mon)
             Strcpy(outbuf, "themselves");
             break;
         }
+        if (i18n_names() && !Hallucination)
+            (void) i18n_reflexive(outbuf, BUFSZ);
     }
     return outbuf;
 }

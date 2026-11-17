@@ -859,8 +859,11 @@ shkname(struct monst *mtmp)
     unsigned save_isshk = mtmp->isshk;
 
     mtmp->isshk = 0; /* don't want mon_nam() calling shkname() */
-    /* get a modifiable name buffer along with fallback result */
+    /* get a modifiable name buffer along with fallback result; the name
+       is overwritten, so keep the language's noun out of the registry */
+    i18n_names_suspend(1);
     nam = noit_mon_nam(mtmp);
+    i18n_names_suspend(-1);
     mtmp->isshk = save_isshk;
 
     if (!mtmp->isshk) {

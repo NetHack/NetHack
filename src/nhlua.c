@@ -1201,7 +1201,8 @@ nhl_i18n_format_fit(lua_State *L)
 /* Test hook for test/test_grammar.lua: register a noun phrase as the code
    that produces names does, i18n_note(text, gender, number, artlen), where
    gender is an index into the catalog's genders, number 0 or 1, and
-   artlen the bytes of the phrase's own article, space included */
+   artlen the bytes of the phrase's own article, space included, and
+   an optional true fifth argument says it takes no article */
 staticfn int
 nhl_i18n_note(lua_State *L)
 {
@@ -1210,6 +1211,7 @@ nhl_i18n_note(lua_State *L)
     m.gender = (int) luaL_checkinteger(L, 2);
     m.number = (int) luaL_checkinteger(L, 3);
     m.artlen = (int) luaL_checkinteger(L, 4);
+    m.fixed = lua_toboolean(L, 5) ? 1 : 0;
     i18n_note(luaL_checkstring(L, 1), &m);
     return 0;
 }
@@ -1274,7 +1276,8 @@ nhl_monopt(lua_State *L, boolean has_opts, const char *key)
    functions say about it.  monnames("kitten", { tame = true, name = "Tom",
    invisible = true, seeinv = true, saddle = true, female = true, blind =
    true, peaceful = true, shk = "Izchak", priest = true, hallu = true,
-   adj = "poor" }) */
+   adj = "poor", only = "m_monnam" }); with only, the table has just that
+   one function's result, so it is the newest in the registry */
 staticfn int
 nhl_monnames(lua_State *L)
 {
@@ -1296,7 +1299,8 @@ nhl_monnames(lua_State *L)
                                 ARTICLE_YOUR };
     static const char *const artkeys[] = { "noname_none", "noname_the",
                                            "noname_a", "noname_your" };
-    const char *name = luaL_checkstring(L, 1), *adj = "poor";
+    const char *name = luaL_checkstring(L, 1), *adj = "poor",
+               *only = (const char *) 0;
     boolean has_opts = lua_istable(L, 2);
     struct monst *mtmp;
     char buf[BUFSZ];
@@ -1342,6 +1346,10 @@ nhl_monnames(lua_State *L)
         if (lua_isstring(L, -1))
             adj = lua_tostring(L, -1);
         lua_pop(L, 1);
+        lua_getfield(L, 2, "only");
+        if (lua_isstring(L, -1))
+            only = lua_tostring(L, -1);
+        lua_pop(L, 1);
     }
     /* the hero is changed only while the names are made */
     if (nhl_monopt(L, has_opts, "blind"))
@@ -1356,21 +1364,25 @@ nhl_monnames(lua_State *L)
     }
     lua_newtable(L);
     for (i = 0; fns[i].key; ++i) {
+        if (only && strcmp(only, fns[i].key))
+            continue;
         lua_pushstring(L, (*fns[i].f)(mtmp));
         lua_setfield(L, -2, fns[i].key);
     }
-    for (i = 0; i < 4; ++i) {
-        lua_pushstring(L, noname_monnam(mtmp, arts[i]));
-        lua_setfield(L, -2, artkeys[i]);
+    if (!only) {
+        for (i = 0; i < 4; ++i) {
+            lua_pushstring(L, noname_monnam(mtmp, arts[i]));
+            lua_setfield(L, -2, artkeys[i]);
+        }
+        lua_pushstring(L, Adjmonnam(mtmp, adj));
+        lua_setfield(L, -2, "Adjmonnam");
+        lua_pushstring(L, mon_nam_too(mtmp, mtmp));
+        lua_setfield(L, -2, "mon_nam_too_self");
+        lua_pushstring(L, distant_monnam(mtmp, ARTICLE_THE, buf));
+        lua_setfield(L, -2, "distant_monnam");
+        lua_pushstring(L, mon_pmname(mtmp));
+        lua_setfield(L, -2, "pmname");
     }
-    lua_pushstring(L, Adjmonnam(mtmp, adj));
-    lua_setfield(L, -2, "Adjmonnam");
-    lua_pushstring(L, mon_nam_too(mtmp, mtmp));
-    lua_setfield(L, -2, "mon_nam_too_self");
-    lua_pushstring(L, distant_monnam(mtmp, ARTICLE_THE, buf));
-    lua_setfield(L, -2, "distant_monnam");
-    lua_pushstring(L, mon_pmname(mtmp));
-    lua_setfield(L, -2, "pmname");
     HBlinded = save_blind;
     HHallucination = save_hallu;
     HSee_invisible = save_seeinv;

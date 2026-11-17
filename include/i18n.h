@@ -42,6 +42,7 @@ struct i18n_noun {
     int gender;      /* index into the catalog's "genders", -1 unknown */
     int number;      /* 0 singular, 1 plural */
     int artlen;      /* bytes of the phrase's own article, space included */
+    int fixed;       /* 1: takes no article ("Fido", "qualcosa") */
 };
 
 /* names in the language: true when a language with a grammar section is
@@ -62,6 +63,11 @@ extern boolean i18n_english(const char *, char *, size_t);
 extern boolean i18n_number(const char *, boolean, char *, size_t);
 /* a translated noun: form for count n, gender index; Null if none */
 extern const char *i18n_noun(const char *, const char *, long, int *);
+/* a monster noun, in the form for a female monster or not, and a pronoun
+   for English it, someone, himself...; see src/i18n.c */
+extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,
+                          size_t, int *);
+extern boolean i18n_pronoun(const char *, char *, size_t);
 /* the()/an(): put the language's article on a remembered phrase */
 extern boolean i18n_the(char *, size_t, const char *, boolean);
 extern boolean i18n_article(char *, size_t, const char *,
@@ -88,5 +94,18 @@ extern boolean i18n_template(const char *, const char *, char *, size_t);
 extern boolean i18n_count(const char *, long, char *, size_t);
 extern int i18n_owned(const char *, boolean, const char *, char *, size_t);
 extern int i18n_possessive(struct obj *, const char *, char *, size_t);
+
+/* i18n_mon.c: monster names in the language; FALSE means use English.
+   The flags are what x_monnam() worked out */
+#define I18N_MN_HALLU 0x01
+#define I18N_MN_INVIS 0x02
+#define I18N_MN_IT 0x04
+#define I18N_MN_SADDLE 0x08
+#define I18N_MN_MAPPEAR 0x10
+#define I18N_MN_NAME 0x20
+#define I18N_MN_AUGMENT 0x40
+extern boolean i18n_monnam(struct monst *, int, const char *, boolean,
+                           unsigned, char *, size_t);
+extern boolean i18n_reflexive(char *, size_t);
 
 #endif /* I18N_H */

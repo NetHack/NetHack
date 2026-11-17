@@ -93,4 +93,90 @@ local lang = nh.language("zz");
 check("language(zz)", lang, "zz");
 english("zz");
 
+-- a catalog with a grammar section and a few monsters: what it translates
+-- is Italian, with the article of the request, and what it does not is
+-- English as a whole (test/lang_zi.po, which has no human zombie, no
+-- "angry %s" and a few broken entries)
+lang = nh.language("zi");
+check("language(zi)", lang, "zi");
+
+local function says(what, sp, opts, want)
+   local t = nh.monnames(sp, opts);
+   for k, v in pairs(want) do
+      check(what .. " " .. k, t[k], v);
+   end
+   return t;
+end
+
+local t = says("newt", "newt", nil, {
+   mon_nam = "il tritone", Monnam = "Il tritone", a_monnam = "un tritone",
+   Amonnam = "Un tritone", y_monnam = "il tritone", m_monnam = "tritone",
+   l_monnam = "tritone", Adjmonnam = "Il povero tritone",
+   noname_a = "un tritone", noname_none = "tritone",
+   noname_your = "il tritone", mon_nam_too_self = "se stesso",
+   distant_monnam = "il tritone" });
+-- the other number of a bare noun, from the catalog
+t = nh.monnames("newt", { only = "m_monnam" });
+check("plural of a monster", nh.makeplural(t.m_monnam), "tritoni");
+says("blind", "newt", { blind = true }, {
+   mon_nam = "qualcosa", Monnam = "Qualcosa", a_monnam = "qualcosa",
+   some_mon_nam = "qualcosa", noit_mon_nam = "il tritone",
+   m_monnam = "tritone" });
+says("invisible", "newt", { invisible = true, seeinv = true }, {
+   mon_nam = "il tritone invisibile", a_monnam = "un tritone invisibile",
+   Adjmonnam = "Il povero tritone invisibile" });
+says("invisible, unseen", "newt", { invisible = true }, {
+   mon_nam = "qualcosa", noit_mon_nam = "il tritone invisibile" });
+says("tame female saddled", "kitten",
+     { tame = true, female = true, saddle = true }, {
+   y_monnam = "la tua gattina sellata", YMonnam = "La tua gattina sellata",
+   mon_nam = "la gattina sellata", a_monnam = "una gattina sellata",
+   noit_mon_nam = "la tua gattina sellata", m_monnam = "gattina" });
+says("tame male", "kitten", { tame = true }, {
+   y_monnam = "il tuo gattino", mon_nam = "il gattino" });
+says("female jackal", "jackal", { peaceful = true, female = true }, {
+   mon_nam = "la sciacalla", a_monnam = "una sciacalla" });
+-- a name takes no article; what is not just the name is English
+says("named", "kitten", { tame = true, name = "Tom" }, {
+   y_monnam = "Tom", mon_nam = "Tom", a_monnam = "Tom", Monnam = "Tom",
+   m_monnam = "Tom", l_monnam = "kitten called Tom",
+   noname_a = "un gattino" });
+says("named, saddled", "kitten", { tame = true, name = "Tom", saddle = true },
+     { mon_nam = "Tom", noname_a = "un gattino sellato",
+       Adjmonnam = "The poor Tom" });
+says("shopkeeper", "shopkeeper", { shk = "Izchak" }, {
+   mon_nam = "Izchak", a_monnam = "Izchak", Monnam = "Izchak" });
+says("invisible shopkeeper", "shopkeeper",
+     { shk = "Izchak", invisible = true, seeinv = true }, {
+   mon_nam = "Izchak the invisible shopkeeper" });
+-- the names of the monsters themselves, the Wizard and the Oracle
+says("Medusa", "Medusa", nil, {
+   mon_nam = "Medusa", a_monnam = "Medusa", y_monnam = "Medusa",
+   Adjmonnam = "La povera Medusa" });
+says("Wizard", "Wizard of Yendor", nil, {
+   mon_nam = "il Mago di Yendor", a_monnam = "il Mago di Yendor",
+   noname_none = "Mago di Yendor" });
+says("Oracle", "Oracle", nil, {
+   mon_nam = "l'Oracolo", a_monnam = "l'Oracolo", noname_none = "Oracolo" });
+-- a missing noun, template or pronoun makes the whole name English
+says("no noun", "human zombie", nil, {
+   mon_nam = "the human zombie", a_monnam = "a human zombie",
+   Adjmonnam = "The poor human zombie" });
+says("no template", "newt", { invisible = true, seeinv = true, adj = "angry" },
+     { Adjmonnam = "The angry invisible newt" });
+says("priest", "priest", { priest = true }, {
+   mon_nam = "the priest of Odin", a_monnam = "a priest of Odin" });
+-- a noun with a form that has no tag, or a gender nobody declared
+says("bad plural", "owlbear", nil, { mon_nam = "l'orsogufo" });
+t = nh.monnames("owlbear", { only = "m_monnam" });
+check("bad plural, English plural", nh.makeplural(t.m_monnam), "orsogufos");
+says("bad gender", "hill orc", nil, { mon_nam = "the hill orc" });
+-- hallucination: random English names, never the language's
+t = nh.monnames("newt", { hallu = true });
+check("hallucination", (t.mon_nam:find("tritone", 1, true)), nil);
+check("hallucination, article", (t.mon_nam:find("^il ")), nil);
+
+nh.language("");
+english("no language, after");
+
 nh.language(orig_lang);

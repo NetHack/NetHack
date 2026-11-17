@@ -311,3 +311,107 @@ msgstr "il contenuto %{:di}1$s"
 msgctxt "objnam"
 msgid "%s and its contents"
 msgstr "%s e il suo contenuto"
+
+# monsters: a form for each sex where the language has them, a tag on every
+# form, the plural after; "human zombie" and "Woodland-elf" are missing on
+# purpose
+
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{m}tritone"
+msgstr[1] "{m}tritoni"
+
+msgctxt "monster"
+msgid "kitten"
+msgid_plural "kittens"
+msgstr[0] "{m}gattino|{f}gattina"
+msgstr[1] "{m}gattini|{f}gattine"
+
+msgctxt "monster"
+msgid "jackal"
+msgid_plural "jackals"
+msgstr[0] "{m}sciacallo|{f}sciacalla"
+msgstr[1] "{m}sciacalli|{f}sciacalle"
+
+msgctxt "monster"
+msgid "little dog"
+msgid_plural "little dogs"
+msgstr[0] "{m}cagnolino|{f}cagnolina"
+msgstr[1] "{m}cagnolini|{f}cagnoline"
+
+msgctxt "monster"
+msgid "gnome lord"
+msgid_plural "gnome lords"
+msgstr[0] "{m}signore gnomo|{f}signora gnoma"
+msgstr[1] "{m}signori gnomi|{f}signore gnome"
+
+msgctxt "monster"
+msgid "shopkeeper"
+msgid_plural "shopkeepers"
+msgstr[0] "{m}negoziante"
+msgstr[1] "{m}negozianti"
+
+msgctxt "monster"
+msgid "Medusa"
+msgstr "{f}Medusa"
+
+msgctxt "monster"
+msgid "Wizard of Yendor"
+msgstr "{m}Mago di Yendor"
+
+msgctxt "monster"
+msgid "Oracle"
+msgstr "{m}Oracolo"
+
+# BAD at use: the second form has no tag
+msgctxt "monster"
+msgid "owlbear"
+msgid_plural "owlbears"
+msgstr[0] "{m}orsogufo"
+msgstr[1] "orsogufi"
+
+# BAD at use: {x} is not a gender
+msgctxt "monster"
+msgid "hill orc"
+msgid_plural "hill orcs"
+msgstr[0] "{x}orco"
+msgstr[1] "{x}orchi"
+
+# what stands in for a monster that cannot be seen, and the reflexives
+msgctxt "pronoun"
+msgid "it"
+msgstr "{m}qualcosa"
+
+msgctxt "pronoun"
+msgid "someone"
+msgstr "{m}qualcuno"
+
+msgctxt "pronoun"
+msgid "something"
+msgstr "{m}qualcosa"
+
+msgctxt "pronoun"
+msgid "himself"
+msgstr "{m}se stesso"
+
+msgctxt "pronoun"
+msgid "herself"
+msgstr "{f}se stessa"
+
+msgctxt "pronoun"
+msgid "itself"
+msgstr "{m}se stesso"
+
+# what a monster name says besides the noun; "angry %s" is missing
+msgctxt "monnam"
+msgid "invisible %s"
+msgstr "%s invisibile"
+
+msgctxt "monnam"
+msgid "saddled %s"
+msgstr "%s sellat%{1:o|a|i|e}"
+
+msgctxt "monnam"
+msgid "poor %s"
+msgstr "pover%{1:o|a|i|e} %s"
