@@ -1,5 +1,62 @@
-# Test catalog for test/test_features.lua: the grammar rules of lang_zn.po
-# and Italian words for the dungeon features (
+# Test catalog for test/test_shops.lua: the grammar rules of lang_zn.po,
+# Italian words for the shop types (msgctxt "shop") and the shop messages
+# the test makes the game say, so the test does not change when
+# dat/lang_it.po does.  Copied into the playground by tools/nhtest.py,
+# never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
 
 msgctxt "shop"
 msgid "general store"
@@ -52,6 +109,19 @@ msgstr "{m}negozio di illuminazione"
 msgctxt "body"
 msgid "arm"
 msgstr "{m}braccio"
+
+msgctxt "currency"
+msgid "zorkmid"
+msgid_plural "zorkmids"
+msgstr[0] "{m}zorkmid"
+msgstr[1] "zorkmid"
+
+# the shopkeeper: the gender of a shopkeeper's name
+msgctxt "monster"
+msgid "shopkeeper"
+msgid_plural "shopkeepers"
+msgstr[0] "{m}negoziante|{f}negoziante"
+msgstr[1] "{m}negozianti|{f}negozianti"
 
 #, c-format
 msgid "\"%s, %s!  Welcome to %s %s!\""
@@ -164,3 +234,7 @@ msgstr "%s fa capire che ti tiene d'occhio."
 #, c-format
 msgid "%s talks about the problem of shoplifters."
 msgstr "%s parla del problema dei taccheggiatori."
+
+#, c-format
+msgid "\"Back again, %s?  I've got my %s on you.\""
+msgstr "\"Di nuovo qui, %1$s?  Ti tengo d'occhio.\""

@@ -12,6 +12,9 @@
 -- copies it in.
 
 local orig_lang = nh.language();
+-- the messages are read back from the game's own message log; keeping them
+-- off the screen saves a --More-- for each
+nh.debug_flags({ prevent_pline = true });
 
 local function check(what, got, want)
    if got ~= want then
@@ -143,30 +146,36 @@ local moods = {
    { "furious", "furios" },
 };
 local ao = female and "a" or "o";
+local function mood_of(text, make)
+   for i, m in ipairs(moods) do
+      if text == make(m) then
+         return i;
+      end
+   end
+   error("angry, deaf: got \"" .. text .. "\"");
+end
 local seen_en, seen_it = {}, {};
 for n = 1, 24 do
    nh.language("");
-   local en = say("enter", { angry = true, deaf = true, visitct = 1,
-                             customer = P });
+   seen_en[mood_of(say("enter", { angry = true, deaf = true, visitct = 1,
+                                  customer = P }),
+                   function(m)
+                      return name .. " seems " .. m[1]
+                             .. " over your return to " .. his
+                             .. " general store!";
+                   end)] = true;
    nh.language("zk");
-   local it = say("enter", { angry = true, deaf = true, visitct = 1,
-                             customer = P });
-   local found;
-   for i, m in ipairs(moods) do
-      if en == name .. " seems " .. m[1] .. " over your return to " .. his
-         .. " general store!" then
-         found = i;
-      end
-   end
-   if not found then
-      error("angry, deaf, English: got \"" .. en .. "\"");
-   end
-   check("angry, deaf, Italian " .. moods[found][1], it,
-         name .. " sembra " .. moods[found][2] .. ao
-         .. " per il tuo ritorno nel suo emporio!");
-   seen_en[found] = true;
+   seen_it[mood_of(say("enter", { angry = true, deaf = true, visitct = 1,
+                                  customer = P }),
+                   function(m)
+                      return name .. " sembra " .. m[2] .. ao
+                             .. " per il tuo ritorno nel suo emporio!";
+                   end)] = true;
 end
-check("all three moods seen", seen_en[1] and seen_en[2] and seen_en[3], true);
+check("all three moods seen, English",
+      seen_en[1] and seen_en[2] and seen_en[3], true);
+check("all three moods seen, Italian",
+      seen_it[1] and seen_it[2] and seen_it[3], true);
 
 -- invisible: the sentences already in the catalog
 nh.language("");
@@ -202,17 +211,20 @@ check("an() on a shopkeeper's name", nh.an(name3), name3);
 check("format with the name, no article",
       nh.i18n_format("%s says hello.", name3), name3 .. " says hello.");
 
--- formats with a shop type, as the game passes them
+-- formats with a shop type, as the game passes them (the registry holds 32
+-- phrases: ask for the words first, then for the name)
 nh.language("zk");
+local words = nh.shoptypes();
+local _, name5 = nh.shop("enter", { visitct = 1 });
 check("thank you, glad",
       nh.i18n_format("\"Thank you for shopping in %s %s!\"",
-                     nh.s_suffix(name3), nh.shoptypes()[7]),
-      "\"Grazie per aver fatto acquisti nella gioielleria di " .. name3
+                     nh.s_suffix(name5), words[7]),
+      "\"Grazie per aver fatto acquisti nella gioielleria di " .. name5
       .. "!\"");
 check("thank you, wary",
       nh.i18n_format("\"Thank you for shopping in %s %s.\"",
-                     nh.s_suffix(name3), nh.shoptypes()[1]),
-      "\"Grazie per aver fatto acquisti nell'emporio di " .. name3 .. ".\"");
+                     nh.s_suffix(name5), words[1]),
+      "\"Grazie per aver fatto acquisti nell'emporio di " .. name5 .. ".\"");
 
 -- shk_chat()
 nh.language("");
@@ -239,13 +251,13 @@ local chat = {
    name4 .. " ti d\u{e0} un colpetto sul braccio." },
  { "debit", { debit = 5 },
    name4 .. " reminds you that you owe " .. him4 .. " 5 zorkmids.",
-   name4 .. " ti ricorda che gli devi 5 zecchini." },
+   name4 .. " ti ricorda che gli devi 5 zorkmid." },
  { "debit, deaf", { debit = 1, deaf = true },
    name4 .. " indicates that you owe " .. him4 .. " 1 zorkmid.",
-   name4 .. " indica che gli devi 1 zecchino." },
+   name4 .. " indica che gli devi 1 zorkmid." },
  { "credit", { credit = 7 },
    name4 .. " encourages you to use your 7 zorkmids of credit.",
-   name4 .. " ti incoraggia a usare i tuoi 7 zecchini di credito." },
+   name4 .. " ti incoraggia a usare i tuoi 7 zorkmid di credito." },
  { "robbed", { robbed = 9 },
    name4 .. " complains about a recent robbery.",
    name4 .. " si lamenta di un recente furto." },
@@ -273,4 +285,5 @@ end
 
 nh.language("");
 english_types("no language, after");
+nh.debug_flags({ prevent_pline = false });
 nh.language(orig_lang);

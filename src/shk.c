@@ -102,7 +102,9 @@ staticfn long stolen_container(struct obj *, struct monst *, long, boolean);
 staticfn long corpsenm_price_adj(struct obj *);
 staticfn long getprice(struct obj *, boolean);
 staticfn void shk_names_obj(struct monst *, struct obj *, const char *, long,
-                          const char *);
+                            const char *);
+staticfn const char *coinword(const char *, long);
+staticfn void moreover_no_gold(boolean);
 staticfn boolean inherits(struct monst *, int, int, boolean);
 staticfn void set_repo_loc(struct monst *);
 staticfn struct obj *bp_to_obj(struct bill_x *);
@@ -827,11 +829,17 @@ u_entered_shop(char *enterstring)
         if (!Deaf && !muteshk(shkp)) {
             SetVoice(shkp, 0, 80, 0);
             verbalize("So, %s, you dare return to %s %s?!", svp.plname,
-                      s_suffix(shkname(shkp)), shtypes[rt - SHOPBASE].name);
+                      s_suffix(shkname(shkp)), shtypename(rt - SHOPBASE));
         } else {
-            pline("%s seems %s over your return to %s %s!",
-                  Shknam(shkp), ROLL_FROM(angrytexts),
-                  noit_mhis(shkp), shtypes[rt - SHOPBASE].name);
+            int mood = rn2(SIZE(angrytexts)); /* index into angrytexts[] */
+
+            pline(mood == 0 ? "%s seems quite upset over your return to "
+                              "%s %s!"
+                  : mood == 1 ? "%s seems ticked off over your return to "
+                                "%s %s!"
+                    : "%s seems furious over your return to %s %s!",
+                  Shknam(shkp), noit_mhis(shkp),
+                  shtypename(rt - SHOPBASE));
         }
     } else if (eshkp->surcharge) {
         if (!Deaf && !muteshk(shkp)) {
@@ -840,7 +848,7 @@ u_entered_shop(char *enterstring)
                       svp.plname, mbodypart(shkp, EYE));
         } else {
             pline_The("atmosphere at %s %s seems unwelcoming.",
-                      s_suffix(shkname(shkp)), shtypes[rt - SHOPBASE].name);
+                      s_suffix(shkname(shkp)), shtypename(rt - SHOPBASE));
         }
     } else if (eshkp->robbed) {
         if (!Deaf) {
@@ -854,14 +862,13 @@ u_entered_shop(char *enterstring)
     } else {
         if (!Deaf && !muteshk(shkp)) {
             set_voice(shkp, 0, 80, 0);
-            verbalize("%s, %s!  Welcome%s to %s %s!", Hello(shkp), svp.plname,
-                      eshkp->visitct++ ? " again" : "",
-                      s_suffix(shkname(shkp)), shtypes[rt - SHOPBASE].name);
+            verbalize(eshkp->visitct++ ? "%s, %s!  Welcome again to %s %s!"
+                                       : "%s, %s!  Welcome to %s %s!",
+                      Hello(shkp), svp.plname, s_suffix(shkname(shkp)),
+                      shtypename(rt - SHOPBASE));
         } else {
-            You("enter %s %s%s!",
-                s_suffix(shkname(shkp)),
-                shtypes[rt - SHOPBASE].name,
-                eshkp->visitct++ ? " again" : "");
+            You(eshkp->visitct++ ? "enter %s %s again!" : "enter %s %s!",
+                s_suffix(shkname(shkp)), shtypename(rt - SHOPBASE));
         }
     }
     /* can't do anything about blocking if teleported in */
@@ -1036,7 +1043,7 @@ shopper_financial_report(void)
             if ((amt = eshkp->credit) != 0)
                 You("have %ld %s credit at %s %s.", amt, currency(amt),
                     s_suffix(shkname(shkp)),
-                    shtypes[eshkp->shoptype - SHOPBASE].name);
+                    shtypename(eshkp->shoptype - SHOPBASE));
             else if (shkp == this_shkp)
                 You("have no credit in here.");
             if ((amt = shop_debt(eshkp)) != 0)
@@ -1516,13 +1523,20 @@ make_angry_shk(
         setpaid(shkp);
     }
 
-    pline("%s %s!", Shknam(shkp), !ANGRY(shkp) ? "gets angry" : "is furious");
+    pline(!ANGRY(shkp) ? "%s gets angry!" : "%s is furious!", Shknam(shkp));
     hot_pursuit(shkp);
 }
 
 static const char
-        no_money[] = "Moreover, you%s have no gold.",
         not_enough_money[] = "Besides, you don't have enough to interest %s.";
+
+/* the hero has no gold to give the shopkeeper */
+staticfn void
+moreover_no_gold(boolean stashed_gold)
+{
+    pline(stashed_gold ? "Moreover, you seem to have no gold."
+                       : "Moreover, you have no gold.");
+}
 
 /* if one item is used-up and the other isn't, the used-up one comes first;
    otherwise, if their costs differ, the more expensive one comes first;
@@ -1865,7 +1879,8 @@ dopay(void)
         }
         mtmp = m_at(cx, cy);
         if (!cansee(cx, cy) && (!mtmp || !canspotmon(mtmp))) {
-            You("can't %s anyone there.", !Blind ? "see" : "sense");
+            You(!Blind ? "can't see anyone there."
+                       : "can't sense anyone there.");
             return ECMD_OK;
         }
         if (!mtmp) {
@@ -1909,17 +1924,18 @@ dopay(void)
         if (!ltmp) {
             You("do not owe %s anything.", shkname(shkp));
         } else if (!umoney) {
-            You("%shave no gold.", stashed_gold ? "seem to " : "");
+            You(stashed_gold ? "seem to have no gold." : "have no gold.");
             if (stashed_gold)
                 pline("But you have some gold stashed away.");
         } else {
             if (umoney > ltmp) {
-                You("give %s the %ld gold piece%s %s asked for.",
-                    shkname(shkp), ltmp, plur(ltmp), noit_mhe(shkp));
+                You("give %s the %ld %s %s asked for.",
+                    shkname(shkp), ltmp, coinword("gold piece", ltmp),
+                    noit_mhe(shkp));
                 pay(ltmp, shkp);
             } else {
-                You("give %s all your%s gold.", shkname(shkp),
-                    stashed_gold ? " openly kept" : "");
+                You(stashed_gold ? "give %s all your openly kept gold."
+                                 : "give %s all your gold.", shkname(shkp));
                 pay(umoney, shkp);
                 if (stashed_gold)
                     pline("But you have hidden gold!");
@@ -1939,21 +1955,21 @@ dopay(void)
         if (!ltmp && NOTANGRY(shkp)) {
             You("do not owe %s anything.", shkname(shkp));
             if (!umoney)
-                pline(no_money, stashed_gold ? " seem to" : "");
+                moreover_no_gold(stashed_gold);
         } else if (ltmp) {
             pline("%s is after blood, not gold!", shkname(shkp));
             if (umoney < ltmp / 2L || (umoney < ltmp && stashed_gold)) {
                 if (!umoney)
-                    pline(no_money, stashed_gold ? " seem to" : "");
+                    moreover_no_gold(stashed_gold);
                 else
                     pline(not_enough_money, noit_mhim(shkp));
                 return ECMD_TIME;
             }
             pline("But since %s shop has been robbed recently,",
                   noit_mhis(shkp));
-            pline("you %scompensate %s for %s losses.",
-                  (umoney < ltmp) ? "partially " : "", shkname(shkp),
-                  noit_mhis(shkp));
+            pline((umoney < ltmp) ? "you partially compensate %s for %s losses."
+                                  : "you compensate %s for %s losses.",
+                  shkname(shkp), noit_mhis(shkp));
             pay(umoney < ltmp ? umoney : ltmp, shkp);
             make_happy_shk(shkp, FALSE);
         } else {
@@ -1962,7 +1978,7 @@ dopay(void)
             pline("%s is after your hide, not your gold!", Shknam(shkp));
             if (umoney < 1000L) {
                 if (!umoney)
-                    pline(no_money, stashed_gold ? " seem to" : "");
+                    moreover_no_gold(stashed_gold);
                 else
                     pline(not_enough_money, noit_mhim(shkp));
                 return ECMD_TIME;
@@ -1990,25 +2006,25 @@ dopay(void)
     if (eshkp->debit) {
         long dtmp = eshkp->debit;
         long loan = eshkp->loan;
-        char sbuf[BUFSZ];
 
         umoney = money_cnt(gi.invent);
-        Sprintf(sbuf, "You owe %s %ld %s ", shkname(shkp), dtmp,
-                currency(dtmp));
-        if (loan) {
-            if (loan == dtmp)
-                Strcat(sbuf, "you picked up in the store.");
-            else
-                Strcat(sbuf,
-                       "for gold picked up and the use of merchandise.");
-        } else {
-            Strcat(sbuf, "for the use of merchandise.");
-        }
-        pline1(sbuf);
+        if (loan)
+            pline(loan == dtmp
+                    ? "You owe %s %ld %s you picked up in the store."
+                    : "You owe %s %ld %s for gold picked up and the use of "
+                      "merchandise.", shkname(shkp), dtmp, currency(dtmp));
+        else
+            pline("You owe %s %ld %s for the use of merchandise.",
+                  shkname(shkp), dtmp, currency(dtmp));
         if (umoney + eshkp->credit < dtmp) {
-            pline("But you don't%s have enough gold%s.",
-                  stashed_gold ? " seem to" : "",
-                  eshkp->credit ? " or credit" : "");
+            if (eshkp->credit)
+                pline(stashed_gold
+                        ? "But you don't seem to have enough gold or credit."
+                        : "But you don't have enough gold or credit.");
+            else
+                pline(stashed_gold
+                        ? "But you don't seem to have enough gold."
+                        : "But you don't have enough gold.");
             return ECMD_TIME;
         } else {
             if (eshkp->credit >= dtmp) {
@@ -2049,15 +2065,16 @@ dopay(void)
     if (pay_done && !ANGRY(shkp) && paid) {
         if (!Deaf && !muteshk(shkp)) {
             SetVoice(shkp, 0, 80, 0);
-            verbalize("Thank you for shopping in %s %s%s",
+            verbalize(!eshkp->surcharge ? "Thank you for shopping in %s %s!"
+                                        : "Thank you for shopping in %s %s.",
                       s_suffix(shkname(shkp)),
-                      shtypes[eshkp->shoptype - SHOPBASE].name,
-                      !eshkp->surcharge ? "!" : ".");
+                      shtypename(eshkp->shoptype - SHOPBASE));
         } else {
-            pline("%s nods%s at you for shopping in %s %s%s",
-                  Shknam(shkp), !eshkp->surcharge ? " appreciatively" : "",
-                  noit_mhis(shkp), shtypes[eshkp->shoptype - SHOPBASE].name,
-                  !eshkp->surcharge ? "!" : ".");
+            pline(!eshkp->surcharge
+                    ? "%s nods appreciatively at you for shopping in %s %s!"
+                    : "%s nods at you for shopping in %s %s.",
+                  Shknam(shkp), noit_mhis(shkp),
+                  shtypename(eshkp->shoptype - SHOPBASE));
         }
     }
 
@@ -2103,8 +2120,12 @@ pay_billed_items(
 
     umoney = money_cnt(gi.invent);
     if (!umoney && !eshkp->credit) {
-        You("%shave no gold or credit%s.",
-            stashed_gold ? "seem to " : "", *paid_p ? " left" : "");
+        if (*paid_p)
+            You(stashed_gold ? "seem to have no gold or credit left."
+                             : "have no gold or credit left.");
+        else
+            You(stashed_gold ? "seem to have no gold or credit."
+                             : "have no gold or credit.");
         return TRUE;
     }
     bp = eshkp->bill_p;
@@ -2115,9 +2136,14 @@ pay_billed_items(
                         we can deduce that it is ibill[0] */
                      || ibill[0].usedup == UndisclosedContainer);
     if ((umoney + eshkp->credit) < cheapest_item(ibillct, ibill)) {
-        You("don't have enough gold to buy%s the item%s %s.",
-            more_than_one ? " any of" : "", plur(more_than_one ? 2 : 1),
-            (ebillct > 1) ? "you've picked" : "on your bill");
+        if (!more_than_one)
+            You("don't have enough gold to buy the item on your bill.");
+        else if (ebillct > 1)
+            You("don't have enough gold to buy any of the items you've "
+                "picked.");
+        else
+            You("don't have enough gold to buy any of the items on your "
+                "bill.");
         if (stashed_gold)
             pline("Maybe you have some gold stashed away?");
         return TRUE;
@@ -2332,10 +2358,9 @@ dopayobj(
         pay(ltmp, shkp);
         if (!unseen)
             shk_names_obj(shkp, obj,
-                          consumed
-                              ? "paid for %s at a cost of %ld gold piece%s.%s"
-                              : "bought %s for %ld gold piece%s.%s",
-                          ltmp, "");
+                          consumed ? "paid for %s at a cost of %ld %s."
+                                   : "bought %s for %ld %s.",
+                          ltmp, "gold piece");
     }
 
     /* restore obj to original state */
@@ -2445,9 +2470,8 @@ buy_container(
            obj->unpaid to reflect the before-purchase state too */
         if (unpaidcontainer)
             container->unpaid = container->no_charge = 1;
-        shk_names_obj(shkp, container,
-                      "bought %s for %ld gold piece%s.%s",
-                      totalcost, "");
+        shk_names_obj(shkp, container, "bought %s for %ld %s.",
+                      totalcost, "gold piece");
         container->unpaid = container->no_charge = 0;
     }
 
@@ -2509,16 +2533,22 @@ insufficient_funds(
        buy_container() checks for both early but uses separate calls to us */
     if (!cost && umoney + ecredit == 0L) {
         stashed_gold = hidden_gold(TRUE);
-        You("%shave no gold or credit left.",
-            (stashed_gold > 0) ? "seem to " : "");
+        You((stashed_gold > 0) ? "seem to have no gold or credit left."
+                               : "have no gold or credit left.");
         return TRUE;
     }
     if (cost && umoney + ecredit < cost) {
         stashed_gold = hidden_gold(TRUE);
-        You("don't%s have gold%s enough to pay for %s.",
-            (stashed_gold > 0L) ? " seem to" : "",
-            (ecredit > 0L) ? " or credit" : "",
-            paydoname(item));
+        if (ecredit > 0L)
+            You((stashed_gold > 0L)
+                  ? "don't seem to have gold or credit enough to pay for %s."
+                  : "don't have gold or credit enough to pay for %s.",
+                paydoname(item));
+        else
+            You((stashed_gold > 0L)
+                  ? "don't seem to have gold enough to pay for %s."
+                  : "don't have gold enough to pay for %s.",
+                paydoname(item));
         return TRUE;
     }
     return FALSE;
@@ -3464,9 +3494,9 @@ staticfn void
 shk_names_obj(
     struct monst *shkp,
     struct obj *obj,
-    const char *fmt, /* "%s %ld %s %s", doname(obj), amt, plur(amt), arg */
+    const char *fmt, /* "bought %s for %ld %s.": obj, amt, coin word */
     long amt,
-    const char *arg)
+    const char *coin) /* English name of the coin: "gold piece", "zorkmid" */
 {
     char *obj_name, fmtbuf[BUFSZ];
     boolean was_unknown = !obj->dknown;
@@ -3489,13 +3519,26 @@ shk_names_obj(
         Sprintf(fmtbuf, "%%s; you %s", fmt);
         obj_name[0] = highc(obj_name[0]);
         pline(fmtbuf, obj_name, (obj->quan > 1L) ? "them" : "it", amt,
-              plur(amt), arg);
+              coinword(coin, amt));
     } else {
-        You(fmt, obj_name, amt, plur(amt), arg);
+        You(fmt, obj_name, amt, coinword(coin, amt));
     }
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* the word for a coin that a message names in English, "gold piece" or
+   "zorkmid", for amount amt: the language's word or the English one in
+   the number the amount asks for.  Unlike currency(), not hallucinated */
+staticfn const char *
+coinword(const char *coin, long amt)
+{
+    const char *word = i18n_term("currency", coin, amt);
+
+    if (word != coin)
+        return word;
+    return (amt == 1L) ? coin : makeplural(coin);
+}
 
 /* decide whether a shopkeeper thinks an item belongs to her */
 boolean
@@ -3611,38 +3654,57 @@ addtobill(
             return;
         }
         if (!ininv) {
-            pline("%s will cost you %ld %s%s.", The(xname(obj)), ltmp,
-                  currency(ltmp), (obj->quan > 1L) ? " each" : "");
+            pline(obj->quan > 1L ? "%s will cost you %ld %s each."
+                                 : "%s will cost you %ld %s.",
+                  The(xname(obj)), ltmp, currency(ltmp));
         } else {
             long save_quan = obj->quan;
+            char honorific[BUFSZ];
+            boolean its_contents = (contentscount && obj->unpaid);
 
-            Strcpy(buf, "\"For you,");
             if (ANGRY(shkp)) {
-                Strcat(buf, " scum;");
+                (void) i18n_snprintf(buf, sizeof buf,
+                                     "\"For you, scum; only");
             } else if (!ESHK(shkp)->surcharge) {
-                Strcat(buf, " ");
-                append_honorific(buf);
-                Strcat(buf, "; only");
+                honorific[0] = '\0';
+                append_honorific(honorific);
+                (void) i18n_snprintf(buf, sizeof buf, "\"For you, %s; only",
+                                     honorific);
+            } else {
+                (void) i18n_snprintf(buf, sizeof buf, "\"For you,");
             }
             obj->quan = 1L; /* fool xname() into giving singular */
             set_voice(shkp, 0, 80, 0);
-            pline("%s %ld %s %s %s%s.\"", buf, ltmp, currency(ltmp),
-                  (save_quan > 1L) ? "per"
-                                   : (contentscount && !obj->unpaid)
-                                       ? "for the contents of this"
-                                       : "for this",
-                  xname(obj),
-                  (contentscount && obj->unpaid) ? and_its_contents : "");
+            pline(save_quan > 1L
+                    ? (its_contents ? "%s %ld %s per %s and its contents.\""
+                                    : "%s %ld %s per %s.\"")
+                    : (contentscount && !obj->unpaid)
+                        ? "%s %ld %s for the contents of this %s.\""
+                        : (its_contents
+                            ? "%s %ld %s for this %s and its contents.\""
+                            : "%s %ld %s for this %s.\""),
+                  buf, ltmp, currency(ltmp), xname(obj));
             obj->quan = save_quan;
         }
     } else if (!silent) {
         if (ltmp) {
+            boolean each = (obj->quan > 1L);
+
             set_voice(shkp, 0, 80, 0);
-            pline_The("list price of %s%s%s is %ld %s%s.",
-                      (contentscount && !obj->unpaid) ? the_contents_of : "",
-                      the(xname(obj)),
-                      (contentscount && obj->unpaid) ? and_its_contents : "",
-                      ltmp, currency(ltmp), (obj->quan > 1L) ? " each" : "");
+            if (contentscount && !obj->unpaid)
+                pline_The(each ? "list price of the contents of %s is %ld %s "
+                                 "each."
+                               : "list price of the contents of %s is %ld %s.",
+                          the(xname(obj)), ltmp, currency(ltmp));
+            else if (contentscount)
+                pline_The(each ? "list price of %s and its contents is %ld %s "
+                                 "each."
+                               : "list price of %s and its contents is %ld %s.",
+                          the(xname(obj)), ltmp, currency(ltmp));
+            else
+                pline_The(each ? "list price of %s is %ld %s each."
+                               : "list price of %s is %ld %s.",
+                          the(xname(obj)), ltmp, currency(ltmp));
         } else {
             pline("%s does not notice.", Shknam(shkp));
         }
@@ -4117,11 +4179,18 @@ sellobj(
             c = 'n';
 
         if (c == 'y') {
-            shk_names_obj(shkp, obj,
-                          ((gs.sell_how != SELL_NORMAL)
-                           ? "traded %s for %ld zorkmid%s in %scredit."
-                    : "relinquish %s and acquire %ld zorkmid%s in %scredit."),
-                          tmpcr, (eshkp->credit > 0L) ? "additional " : "");
+            if (gs.sell_how != SELL_NORMAL)
+                shk_names_obj(shkp, obj,
+                              (eshkp->credit > 0L)
+                                ? "traded %s for %ld %s in additional credit."
+                                : "traded %s for %ld %s in credit.",
+                              tmpcr, "zorkmid");
+            else
+                shk_names_obj(shkp, obj,
+                              (eshkp->credit > 0L)
+                      ? "relinquish %s and acquire %ld %s in additional credit."
+                      : "relinquish %s and acquire %ld %s in credit.",
+                              tmpcr, "zorkmid");
             eshkp->credit += tmpcr;
             if (container)
                 dropped_container(obj, shkp, TRUE);
@@ -4234,10 +4303,11 @@ sellobj(
             shk_names_obj(shkp, obj,
                           (gs.sell_how != SELL_NORMAL)
                            ? ((!ltmp && cltmp && only_partially_your_contents)
-                         ? "sold some items inside %s for %ld gold piece%s.%s"
-                         : "sold %s for %ld gold piece%s.%s")
-            : "relinquish %s and receive %ld gold piece%s in compensation.%s",
-                          offer, "");
+                              ? "sold some items inside %s for %ld %s."
+                              : "sold %s for %ld %s.")
+                           : "relinquish %s and receive %ld %s in "
+                             "compensation.",
+                          offer, "gold piece");
             break;
         default:
             impossible("invalid sell response");
@@ -5592,10 +5662,17 @@ shk_chat(struct monst *shkp)
 
     eshk = ESHK(shkp);
     if (ANGRY(shkp)) {
-        pline("%s %s how much %s dislikes %s customers.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "mentions" : "indicates",
-              noit_mhe(shkp), eshk->robbed ? "non-paying" : "rude");
+        boolean heard = (!Deaf && !muteshk(shkp));
+
+        if (eshk->robbed)
+            pline(heard ? "%s mentions how much %s dislikes non-paying "
+                          "customers."
+                        : "%s indicates how much %s dislikes non-paying "
+                          "customers.", Shknam(shkp), noit_mhe(shkp));
+        else
+            pline(heard ? "%s mentions how much %s dislikes rude customers."
+                        : "%s indicates how much %s dislikes rude customers.",
+                  Shknam(shkp), noit_mhe(shkp));
     } else if (eshk->following) {
         if (strncmp(eshk->customer, svp.plname, PL_NSIZ)) {
             if (!Deaf && !muteshk(shkp)) {
@@ -5617,34 +5694,37 @@ shk_chat(struct monst *shkp)
     } else if (eshk->billct) {
         long total = addupbill(shkp) + eshk->debit;
 
-        pline("%s %s that your bill comes to %ld %s.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "says" : "indicates",
-              total, currency(total));
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s says that your bill comes to %ld %s."
+                : "%s indicates that your bill comes to %ld %s.",
+              Shknam(shkp), total, currency(total));
     } else if (eshk->debit) {
-        pline("%s %s that you owe %s %ld %s.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "reminds you" : "indicates",
-              noit_mhim(shkp), eshk->debit, currency(eshk->debit));
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s reminds you that you owe %s %ld %s."
+                : "%s indicates that you owe %s %ld %s.",
+              Shknam(shkp), noit_mhim(shkp), eshk->debit,
+              currency(eshk->debit));
     } else if (eshk->credit) {
         pline("%s encourages you to use your %ld %s of credit.",
               Shknam(shkp), eshk->credit, currency(eshk->credit));
     } else if (eshk->robbed) {
-        pline("%s %s about a recent robbery.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "complains" : "indicates concern");
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s complains about a recent robbery."
+                : "%s indicates concern about a recent robbery.",
+              Shknam(shkp));
     } else if (eshk->surcharge) {
-        pline("%s %s that %s is watching you carefully.", Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "warns you" : "indicates",
-              noit_mhe(shkp));
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s warns you that %s is watching you carefully."
+                : "%s indicates that %s is watching you carefully.",
+              Shknam(shkp), noit_mhe(shkp));
     } else if ((shkmoney = money_cnt(shkp->minvent)) < 50L) {
-        pline("%s %s that business is bad.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "complains" : "indicates");
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s complains that business is bad."
+                : "%s indicates that business is bad.", Shknam(shkp));
     } else if (shkmoney > 4000) {
-        pline("%s %s that business is good.",
-              Shknam(shkp),
-              (!Deaf && !muteshk(shkp)) ? "says" : "indicates");
+        pline((!Deaf && !muteshk(shkp))
+                ? "%s says that business is good."
+                : "%s indicates that business is good.", Shknam(shkp));
     } else if (is_izchak(shkp, FALSE)) {
         if (!Deaf && !muteshk(shkp))
             pline(ROLL_FROM(Izchak_speaks), shkname(shkp));
@@ -5867,8 +5947,8 @@ block_door(coordxy x, coordxy y)
         && ESHK(shkp)->shd.y == y
         && !helpless(shkp)
         && (ESHK(shkp)->debit || ESHK(shkp)->billct || ESHK(shkp)->robbed)) {
-        pline("%s%s blocks your way!", Shknam(shkp),
-              Invis ? " senses your motion and" : "");
+        pline(Invis ? "%s senses your motion and blocks your way!"
+                    : "%s blocks your way!", Shknam(shkp));
         return TRUE;
     }
     return FALSE;
@@ -5904,8 +5984,8 @@ block_entry(coordxy x, coordxy y)
         && (x == sx - 1 || x == sx + 1 || y == sy - 1 || y == sy + 1)
         && (Invis || carrying(PICK_AXE) || carrying(DWARVISH_MATTOCK)
             || u.usteed)) {
-        pline("%s%s blocks your way!", Shknam(shkp),
-              Invis ? " senses your motion and" : "");
+        pline(Invis ? "%s senses your motion and blocks your way!"
+                    : "%s blocks your way!", Shknam(shkp));
         return TRUE;
     }
     return FALSE;
