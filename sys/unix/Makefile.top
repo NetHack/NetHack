@@ -98,10 +98,16 @@ SPEC_LEVS = asmodeus.lua baalz.lua bigrm-*.lua castle.lua fakewiz?.lua \
 	astral.lua air.lua earth.lua fire.lua water.lua hellfill.lua tut-?.lua
 QUEST_LEVS = ???-goal.lua ???-fil?.lua ???-loca.lua ???-strt.lua
 LANG_PO = lang_*.po
+# translated data files, <file>.<language>, like help.it: they go where the
+# file they translate goes, and the game uses them when a language is set
+# (the paths are relative to dat/, the wildcard runs from the top)
+LANG_DAT = $(patsubst dat/%,%,$(wildcard $(addprefix dat/,\
+	$(addsuffix .*,help hh keyhelp history opthelp optmenu usagehlp \
+	wizhelp))))
 
 DATNODLB = $(VARDATND) license symbols
 DATDLB = $(DATHELP) dungeon.lua tribute $(SPEC_LEVS) $(QUEST_LEVS) \
-	$(LANG_PO) $(VARDATD)
+	$(LANG_PO) $(LANG_DAT) $(VARDATD)
 DAT = $(DATNODLB) $(DATDLB)
 
 # These get set only if they weren't already set above or in a hints file
