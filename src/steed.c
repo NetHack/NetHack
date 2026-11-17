@@ -308,8 +308,8 @@ mount_steed(
     if (!force && !Role_if(PM_KNIGHT) && !(--mtmp->mtame)) {
         /* no longer tame */
         newsym(mtmp->mx, mtmp->my);
-        pline("%s resists%s!", Monnam(mtmp),
-              mtmp->mleashed ? " and its leash comes off" : "");
+        pline(mtmp->mleashed ? "%s resists and its leash comes off!"
+                             : "%s resists!", Monnam(mtmp));
         if (mtmp->mleashed)
             m_unleash(mtmp, FALSE);
         return (FALSE);

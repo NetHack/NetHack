@@ -2028,9 +2028,9 @@ mlevel_tele_trap(
                 assign_level(&tolevel, &valley_level);
             } else if (Is_botlevel(&u.uz)) {
                 if (in_sight && trap->tseen)
-                    pline_mon(mtmp, "%s avoids the %s.",
-                              Monnam(mtmp),
-                             (tt == HOLE) ? "hole" : "trap");
+                    pline_mon(mtmp, (tt == HOLE) ? "%s avoids the hole."
+                                                 : "%s avoids the trap.",
+                              Monnam(mtmp));
                 return Trap_Effect_Finished;
             } else {
                 assign_level(&tolevel, &trap->dst);

@@ -2724,9 +2724,13 @@ breakmsg(struct obj *obj, boolean in_view)
     case POT_WATER: /* really, all potions */
         if (!in_view)
             You_hear("%s shatter!", something);
+        else if (*to_pieces)
+            pline(obj->quan == 1L ? "%s shatters into a thousand pieces!"
+                                  : "%s shatter into a thousand pieces!",
+                  Doname2(obj));
         else
-            pline("%s shatter%s%s!", Doname2(obj),
-                  (obj->quan == 1L) ? "s" : "", to_pieces);
+            pline(obj->quan == 1L ? "%s shatters!" : "%s shatter!",
+                  Doname2(obj));
         break;
     case EGG:
     case MELON:

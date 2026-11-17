@@ -1625,7 +1625,7 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
                 /* give this one even if !verbose */
                 if (otmp->oclass == SCROLL_CLASS
                     && objdescr_is(otmp, "YUM YUM"))
-                    pline("Yum%c", otmp->blessed ? '!' : '.');
+                    pline(otmp->blessed ? "Yum!" : "Yum.");
             } else {
                 Soundeffect(se_slurping_sound, 30);
                 if (flags.verbose)
@@ -2965,8 +2965,8 @@ vamprises(struct monst *mtmp)
             else if (!canspotmon(mtmp))
                 You_see("%s.", trapped ? door_go_boom : door_smashed);
             else if (!Unaware)
-                pline_The("door is smashed%s",
-                          trapped ? " and it explodes!" : ".");
+                pline_The(trapped ? "door is smashed and it explodes!"
+                                  : "door is smashed.");
             set_msg_xy(0, 0); /* in case none of the messages was delivered */
 
             door->doormask = D_NODOOR;
@@ -4332,9 +4332,13 @@ void
 wake_msg(struct monst *mtmp, boolean interesting)
 {
     if (mtmp->msleeping && canseemon(mtmp)) {
-        pline_mon(mtmp, "%s wakes up%s%s",
-              Monnam(mtmp), interesting ? "!" : ".",
-              mtmp->data == &mons[PM_FLESH_GOLEM] ? " It's alive!" : "");
+        if (mtmp->data == &mons[PM_FLESH_GOLEM])
+            pline_mon(mtmp, interesting ? "%s wakes up!  It's alive!"
+                                        : "%s wakes up.  It's alive!",
+                      Monnam(mtmp));
+        else
+            pline_mon(mtmp, interesting ? "%s wakes up!" : "%s wakes up.",
+                      Monnam(mtmp));
     }
 }
 

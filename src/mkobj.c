@@ -2938,8 +2938,9 @@ hornoplenty(
                 if (IS_ALTAR(levl[u.ux][u.uy].typ))
                     doaltarobj(obj); /* does its own drop message */
                 else
-                    pline("%s %s to the %s.", Doname2(obj),
-                          otense(obj, "drop"), surface(u.ux, u.uy));
+                    pline(is_plural(obj) ? "%s drop to the %s."
+                                         : "%s drops to the %s.",
+                          Doname2(obj), surface(u.ux, u.uy));
                 dropy(obj);
             }
         }
