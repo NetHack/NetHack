@@ -48,6 +48,44 @@ check("the, contracted",
       nh.i18n_format("A coating wears off %s.",
                      sword:namefn("thesimpleoname", nil, true)),
       "Un rivestimento si stacca dalla spada lunga.");
+-- monsters: the noun with its article, the sex of the monster, a name
+-- takes none, what cannot be seen is "qualcosa", and an untranslated kind
+-- is English; the verb of the message agrees with the noun
+local function mon(sp, opts, key) return nh.monnames(sp, opts)[key]; end
+check("monster", mon("newt", nil, "mon_nam"), "il tritone");
+check("monster, a", mon("newt", nil, "a_monnam"), "un tritone");
+check("monster, female", mon("jackal", { female = true }, "mon_nam"),
+      "la sciacalla");
+check("pet", mon("kitten", { tame = true }, "y_monnam"), "il tuo gattino");
+check("pet, female", mon("little dog", { tame = true, female = true },
+                         "y_monnam"), "la tua cagnolina");
+check("pet, saddled", mon("pony", { tame = true, saddle = true },
+                          "y_monnam"), "il tuo pony sellato");
+check("pet with a name", mon("kitten", { tame = true, name = "Tom" },
+                             "y_monnam"), "Tom");
+check("unseen", mon("newt", { blind = true }, "Monnam"), "Qualcosa");
+check("shopkeeper", mon("shopkeeper", { shk = "Izchak" }, "Monnam"),
+      "Izchak");
+-- (the seed has no owlbear or soldier ant)
+check("no entry, the", mon("owlbear", nil, "mon_nam"), "the owlbear");
+check("no entry, a", mon("soldier ant", nil, "a_monnam"), "a soldier ant");
+local function msg(fmt, sp, opts, key)
+   return nh.i18n_format(fmt, mon(sp, opts, key));
+end
+check("message", msg("%s dies!", "newt", nil, "Monnam"), "Il tritone muore!");
+check("message, participle", msg("%s is destroyed!", "gnome lord", nil,
+                                 "Monnam"), "Il signore gnomo \u{e8} distrutto!");
+check("message, participle, female", msg("%s is frightened.", "jackal",
+                                         { female = true }, "Monnam"),
+      "La sciacalla \u{e8} spaventata.");
+check("message, unseen", msg("%s blinds you!", "newt", { blind = true },
+                             "Monnam"), "Qualcosa ti acceca!");
+check("message, article kept", msg("You strike %s from behind!", "dwarf",
+                                   nil, "mon_nam"),
+      "Colpisci il nano alle spalle!");
+check("message, a name", msg("%s gets angry!", "kitten",
+                             { tame = true, name = "Tom" }, "Monnam"),
+      "Tom si arrabbia!");
 nh.language("");
 check("English again", obj.new("blessed +2 long sword"):doname(true),
       "a blessed +2 long sword");
