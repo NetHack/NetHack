@@ -30332,6 +30332,696 @@ msgstr "Puoi desiderare un oggetto."
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
 
+#. status line: label of the dungeon level
+#: src/botl.c
+msgctxt "status"
+msgid "Dlvl:"
+msgstr "Liv:"
+
+#. status line: label of the hit points
+#: src/botl.c
+msgctxt "status"
+msgid "HP:"
+msgstr "PF:"
+
+#. status line: label of the energy
+#: src/botl.c
+msgctxt "status"
+msgid "Pw:"
+msgstr "En:"
+
+#. status line: label of the armor class
+#: src/botl.c
+msgctxt "status"
+msgid "AC:"
+msgstr "CA:"
+
+#. status line: label of the experience level
+#: src/botl.c
+msgctxt "status"
+msgid "Xp:"
+msgstr "Esp:"
+
+#. status line: label of the hit dice, polymorphed
+#: src/botl.c
+msgctxt "status"
+msgid "HD:"
+msgstr "DV:"
+
+#. status line: label of the strength
+#: src/botl.c
+msgctxt "status"
+msgid "St:"
+msgstr "Fo:"
+
+#. status line: label of the dexterity
+#: src/botl.c
+msgctxt "status"
+msgid "Dx:"
+msgstr "Ds:"
+
+#. status line: label of the wisdom
+#: src/botl.c
+msgctxt "status"
+msgid "Wi:"
+msgstr "Sg:"
+
+#. status line: label of the charisma
+#: src/botl.c
+msgctxt "status"
+msgid "Ch:"
+msgstr "Ca:"
+
+#. status line: label of the score
+#: src/botl.c
+msgctxt "status"
+msgid "S:"
+msgstr "P:"
+
+#. status line: label of the dungeon level, shortened when the line is too long
+#: src/botl.c
+msgctxt "status1"
+msgid "Dl:"
+msgstr "Lv:"
+
+#. status line: quest home level, as in Home 2
+#: src/botl.c
+msgctxt "status"
+msgid "Home"
+msgstr "Casa"
+
+#. status line: endgame level shown as the dungeon level
+#: src/dungeon.c
+msgctxt "status"
+msgid "Earth"
+msgstr "Terra"
+
+#. status line: endgame level shown as the dungeon level
+#: src/dungeon.c
+msgctxt "status"
+msgid "Air"
+msgstr "Aria"
+
+#. status line: endgame level shown as the dungeon level
+#: src/dungeon.c
+msgctxt "status"
+msgid "Fire"
+msgstr "Fuoco"
+
+#. status line: endgame level shown as the dungeon level
+#: src/dungeon.c
+msgctxt "status"
+msgid "Water"
+msgstr "Acqua"
+
+#. status line: endgame level shown as the dungeon level
+#: src/dungeon.c
+msgctxt "status"
+msgid "Astral Plane"
+msgstr "Piano Astrale"
+
+#. status line: alignment
+#: src/botl.c
+msgctxt "status"
+msgid "Lawful"
+msgstr "Legale"
+
+#. status line: alignment
+#: src/botl.c
+msgctxt "status"
+msgid "Neutral"
+msgstr "Neutrale"
+
+#. status line: alignment
+#: src/botl.c
+msgctxt "status"
+msgid "Chaotic"
+msgstr "Caotico"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Satiated"
+msgstr "Sazi%{u:o|a}"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Hungry"
+msgstr "Affamat%{u:o|a}"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Weak"
+msgstr "Debole"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Fainting"
+msgstr "Svenendo"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Fainted"
+msgstr "Svenut%{u:o|a}"
+
+#. status line: hunger
+#: src/eat.c
+msgctxt "status"
+msgid "Starved"
+msgstr "Mort%{u:o|a} di fame"
+
+#. status line: encumbrance, full
+#: src/botl.c
+msgctxt "status"
+msgid "Burdened"
+msgstr "Appesantit%{u:o|a}"
+
+#. status line: encumbrance, medium
+#: win/tty/wintty.c
+msgctxt "status1"
+msgid "Burden"
+msgstr "Appes."
+
+#. status line: encumbrance, short
+#: win/tty/wintty.c
+msgctxt "status2"
+msgid "Brd"
+msgstr "App"
+
+#. status line: encumbrance, full
+#: src/botl.c
+msgctxt "status"
+msgid "Stressed"
+msgstr "Sotto sforzo"
+
+#. status line: encumbrance, medium
+#: win/tty/wintty.c
+msgctxt "status1"
+msgid "Stress"
+msgstr "Sforzo"
+
+#. status line: encumbrance, short
+#: win/tty/wintty.c
+msgctxt "status2"
+msgid "Strs"
+msgstr "Sfz"
+
+#. status line: encumbrance, full
+#: src/botl.c
+msgctxt "status"
+msgid "Strained"
+msgstr "Affaticat%{u:o|a}"
+
+#. status line: encumbrance, medium
+#: win/tty/wintty.c
+msgctxt "status1"
+msgid "Strain"
+msgstr "Affat."
+
+#. status line: encumbrance, short
+#: win/tty/wintty.c
+msgctxt "status2"
+msgid "Strn"
+msgstr "Aff"
+
+#. status line: encumbrance, full
+#: src/botl.c
+msgctxt "status"
+msgid "Overtaxed"
+msgstr "Sovraccaric%{u:o|a}"
+
+#. status line: encumbrance, medium
+#: win/tty/wintty.c
+msgctxt "status1"
+msgid "Overtax"
+msgstr "Sovrac."
+
+#. status line: encumbrance, short
+#: win/tty/wintty.c
+msgctxt "status2"
+msgid "Ovtx"
+msgstr "Sov"
+
+#. status line: encumbrance, full
+#: src/botl.c
+msgctxt "status"
+msgid "Overloaded"
+msgstr "Schiacciat%{u:o|a}"
+
+#. status line: encumbrance, medium
+#: win/tty/wintty.c
+msgctxt "status1"
+msgid "Overload"
+msgstr "Schiac."
+
+#. status line: encumbrance, short
+#: win/tty/wintty.c
+msgctxt "status2"
+msgid "Ovld"
+msgstr "Sch"
+
+#. status line: condition Bare, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Bare"
+msgstr "Mani nude"
+
+#. status line: condition Bare, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Bar"
+msgstr "Nud"
+
+#. status line: condition Bare, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Bh"
+msgstr "Mn"
+
+#. status line: condition Blind, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Blind"
+msgstr "Ciec%{u:o|a}"
+
+#. status line: condition Blind, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Blnd"
+msgstr "Cie"
+
+#. status line: condition Blind, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Bl"
+msgstr "Ci"
+
+#. status line: condition Busy, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Busy"
+msgstr "Occupat%{u:o|a}"
+
+#. status line: condition Busy, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Bsy"
+msgstr "Occ"
+
+#. status line: condition Busy, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "By"
+msgstr "Oc"
+
+#. status line: condition Conf, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Conf"
+msgstr "Confus%{u:o|a}"
+
+#. status line: condition Deaf, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Deaf"
+msgstr "Sord%{u:o|a}"
+
+#. status line: condition Deaf, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Def"
+msgstr "Sor"
+
+#. status line: condition Deaf, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Df"
+msgstr "So"
+
+#. status line: condition Iron, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Iron"
+msgstr "Ferro"
+
+#. status line: condition Iron, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Irn"
+msgstr "Fer"
+
+#. status line: condition Fly, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Fly"
+msgstr "Volo"
+
+#. status line: condition Fly, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Fly"
+msgstr "Vol"
+
+#. status line: condition Fly, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Fl"
+msgstr "Vo"
+
+#. status line: condition FoodPois, full form
+#: src/botl.c
+msgctxt "status"
+msgid "FoodPois"
+msgstr "Intossic"
+
+#. status line: condition FoodPois, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Fpois"
+msgstr "Intos"
+
+#. status line: condition FoodPois, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Poi"
+msgstr "Int"
+
+#. status line: condition Glow, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Glow"
+msgstr "Luce"
+
+#. status line: condition Glow, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Glo"
+msgstr "Luc"
+
+#. status line: condition Glow, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Gl"
+msgstr "Lu"
+
+#. status line: condition Grab, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Grab"
+msgstr "Afferrat%{u:o|a}"
+
+#. status line: condition Grab, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Grb"
+msgstr "Aff"
+
+#. status line: condition Grab, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Gr"
+msgstr "Af"
+
+#. status line: condition Hallu, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Hallu"
+msgstr "Allucin"
+
+#. status line: condition Hallu, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Hal"
+msgstr "All"
+
+#. status line: condition Hallu, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Hl"
+msgstr "Al"
+
+#. status line: condition Held, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Held"
+msgstr "Trattenut%{u:o|a}"
+
+#. status line: condition Held, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Hld"
+msgstr "Trt"
+
+#. status line: condition Held, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Hd"
+msgstr "Tt"
+
+#. status line: condition Icy, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Icy"
+msgstr "Ghiaccio"
+
+#. status line: condition Icy, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Icy"
+msgstr "Ghi"
+
+#. status line: condition Icy, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Ic"
+msgstr "Gh"
+
+#. status line: condition InLava, full form
+#: src/botl.c
+msgctxt "status"
+msgid "InLava"
+msgstr "In lava"
+
+#. status line: condition Lev, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Lev"
+msgstr "Levita"
+
+#. status line: condition Parlyz, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Parlyz"
+msgstr "Paralizzat%{u:o|a}"
+
+#. status line: condition Ride, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Ride"
+msgstr "Cavalca"
+
+#. status line: condition Ride, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Rid"
+msgstr "Cav"
+
+#. status line: condition Ride, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Rd"
+msgstr "Cv"
+
+#. status line: condition Slime, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Slime"
+msgstr "Melma"
+
+#. status line: condition Slime, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Slim"
+msgstr "Mel"
+
+#. status line: condition Slime, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Slm"
+msgstr "Me"
+
+#. status line: condition Slip, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Slip"
+msgstr "Viscid%{u:o|a}"
+
+#. status line: condition Slip, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Slp"
+msgstr "Vis"
+
+#. status line: condition Slip, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Sl"
+msgstr "Vi"
+
+#. status line: condition Stone, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Stone"
+msgstr "Pietrif"
+
+#. status line: condition Stone, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Ston"
+msgstr "Pie"
+
+#. status line: condition Stone, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Sto"
+msgstr "Pi"
+
+#. status line: condition Strngl, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Strngl"
+msgstr "Strangol"
+
+#. status line: condition Strngl, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Stngl"
+msgstr "Stran"
+
+#. status line: condition Stun, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Stun"
+msgstr "Stordit%{u:o|a}"
+
+#. status line: condition Stun, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Stun"
+msgstr "Stor"
+
+#. status line: condition Submrg, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Submrg"
+msgstr "Immers%{u:o|a}"
+
+#. status line: condition Submrg, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Subm"
+msgstr "Imm"
+
+#. status line: condition Submrg, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Sm"
+msgstr "Im"
+
+#. status line: condition TermIll, full form
+#: src/botl.c
+msgctxt "status"
+msgid "TermIll"
+msgstr "Malat%{u:o|a}"
+
+#. status line: condition TermIll, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Ill"
+msgstr "Mal"
+
+#. status line: condition TermIll, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Ill"
+msgstr "Mal"
+
+#. status line: condition Teth, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Teth"
+msgstr "Legat%{u:o|a}"
+
+#. status line: condition Teth, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Tth"
+msgstr "Leg"
+
+#. status line: condition Teth, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Te"
+msgstr "Le"
+
+#. status line: condition Trap, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Trap"
+msgstr "Trappola"
+
+#. status line: condition Out, full form
+#: src/botl.c
+msgctxt "status"
+msgid "Out"
+msgstr "Svenut%{u:o|a}"
+
+#. status line: condition Out, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Out"
+msgstr "Sve"
+
+#. status line: condition WLegs, full form
+#: src/botl.c
+msgctxt "status"
+msgid "WLegs"
+msgstr "Gambe"
+
+#. status line: condition WLegs, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "Leg"
+msgstr "Gam"
+
+#. status line: condition WLegs, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "Lg"
+msgstr "Gb"
+
+#. status line: condition UHold, full form
+#: src/botl.c
+msgctxt "status"
+msgid "UHold"
+msgstr "Tieni"
+
+#. status line: condition UHold, medium form
+#: src/botl.c
+msgctxt "status1"
+msgid "UHld"
+msgstr "Tien"
+
+#. status line: condition UHold, short form
+#: src/botl.c
+msgctxt "status2"
+msgid "UHd"
+msgstr "Tie"
+
 #. owner and object, from yname() and the like: %1$s is the owner (a name, or a monster name), %2$s the object, with the English 's dropped
 #, c-format
 msgctxt "objnam"
