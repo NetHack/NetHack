@@ -13429,6 +13429,12 @@ msgid "You get a bad feeling about this."
 msgstr "Hai un brutto presentimento."
 
 #. %1$s = Monnam(mtmp)
+#: src/dog.c:837
+#, c-format
+msgid "%s is still trapped."
+msgstr "%s è ancora intrappolat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mtmp)
 #: src/dog.c:842 src/muse.c:896 src/teleport.c:2065
 #, c-format
 msgid "%s seems very disoriented for a moment."
@@ -13441,16 +13447,86 @@ msgid "%s leash goes slack."
 msgstr "Il guinzaglio %{the:di}1$s si allenta."
 
 #. %1$s = Monnam(mtmp)
+#: src/dog.c:1177
+#, c-format
+msgid "%s seems really chill."
+msgstr "%s sembra davvero rilassat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mtmp)
+#: src/dog.c:1177
+#, c-format
+msgid "%s seems more amiable."
+msgstr "%s sembra più amichevole."
+
+#. FRAGMENT?
+#. %1$s = Monnam(mtmp), %2$s = the(xname(obj))
+#. %1$s = Monnam(mon), %2$s = the(xname(obj))
+#. %1$s = Some_Monnam(mon), %2$s = the(xname(obj))
+#: src/dog.c:1214 src/dothrow.c:2185 src/dothrow.c:2200
+#, c-format
+msgid "%s catches %s."
+msgstr "%s afferra al volo %s."
+
+#. %1$s = Monnam(mtmp), %2$s = the(xname(obj))
+#: src/dog.c:1217
+#, c-format
+msgid "%s catches %s, or vice versa!"
+msgstr "%s afferra al volo %s, o viceversa!"
+
+#. %1$s = Monnam(mtmp)
+#: src/dog.c:1282
+#, c-format
+msgid "%s seems quite approachable."
+msgstr "%s sembra piuttosto avvicinabile."
+
+#. %1$s = Monnam(mtmp)
+#: src/dog.c:1282
+#, c-format
+msgid "%s seems quite friendly."
+msgstr "%s sembra piuttosto amichevole."
+
+#. %1$s = Monnam(mtmp)
 #: src/dog.c:1329
 #, c-format
 msgid "%s avoids your gaze."
 msgstr "%s evita il tuo sguardo."
+
+#. %1$s = Monnam(mtmp)
+#: src/dog.c:1347
+#, c-format
+msgid "%s is no longer tame."
+msgstr "%s non è più domestic%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mtmp)
+#: src/dog.c:1347
+#, c-format
+msgid "%s has become feral."
+msgstr "%s è diventat%{1:o|a|i|e} selvatic%{1:o|a|i|e}."
 
 #. %1$s = noit_Monnam(mtmp)
 #: src/dogmove.c:287
 #, c-format
 msgid "%s digs in."
 msgstr "%s punta i piedi."
+
+#. FRAGMENT?
+#. %1$s = noit_or_your_Monnam(mtmp), %2$s = obj_name
+#: src/dogmove.c:289
+#, c-format
+msgid "%s devours %s."
+msgstr "%s divora %s."
+
+#. %1$s = obj_name
+#: src/dogmove.c:295
+#, c-format
+msgid "It devours %s."
+msgstr "Qualcosa divora %s."
+
+#. %1$s = obj_name
+#: src/dogmove.c:295
+#, c-format
+msgid "It eats %s."
+msgstr "Qualcosa mangia %s."
 
 #. %1$s = Monnam(mtmp), %2$s = obj_name
 #. %1$s = Monnam(mtmp), %2$s = otmpname
@@ -19171,6 +19247,7 @@ msgid "You get released!"
 msgstr "Ti liberi dalla presa!"
 
 #. FRAGMENT?
+#. %1$s = noit_Monnam(mtmp), %2$s = obj_name
 #. %1$s = Monnam(mon), %2$s = an(xname(obj))
 #: src/monmove.c:405
 #, c-format
@@ -26804,6 +26881,7 @@ msgstr "Ti sistemi in sella %{:a}1$s."
 msgid "%s won't move!"
 msgstr "%s non vuole muoversi!"
 
+#. %1$s = Monnam(mtmp)
 #. %1$s = YMonnam(steed)
 #: src/steed.c:890
 #, c-format
