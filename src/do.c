@@ -213,10 +213,10 @@ flooreffects(
                         mtmp->mhp -= damage;
                         if (DEADMONSTER(mtmp)) {
                             if (canspotmon(mtmp))
-                                pline("%s is %s!", Monnam(mtmp),
-                                      (nonliving(mtmp->data)
+                                pline((nonliving(mtmp->data)
                                        || is_vampshifter(mtmp))
-                                      ? "destroyed" : "killed");
+                                      ? "%s is destroyed!"
+                                      : "%s is killed!", Monnam(mtmp));
                             mondied(mtmp);
                         }
                     } else {
@@ -576,7 +576,7 @@ dosinkring(struct obj *obj)
         nosink = teleport_sink();
         /* give message even if blind; we know we're not levitating,
            so can feel the outcome even if we can't directly see it */
-        pline_The("sink %svanishes.", nosink ? "" : "momentarily ");
+        pline_The(nosink ? "sink vanishes." : "sink momentarily vanishes.");
         ideed = FALSE;
         break;
     case RIN_POLYMORPH:
@@ -605,8 +605,8 @@ dosinkring(struct obj *obj)
             You_see("the ring slide right down the drain!");
             break;
         case RIN_SEE_INVISIBLE:
-            You_see("some %s in the sink.",
-                    Hallucination ? "oxygen molecules" : "air");
+            You_see(Hallucination ? "some oxygen molecules in the sink."
+                                  : "some air in the sink.");
             break;
         case RIN_STEALTH:
             pline_The("sink seems to blend into the floor for a moment.");
@@ -1192,8 +1192,8 @@ dodown(void)
         if (Is_airlevel(&u.uz))
             You("are floating in the %s.", surface(u.ux, u.uy));
         else if (Is_waterlevel(&u.uz))
-            You("are floating in %s.",
-                is_pool(u.ux, u.uy) ? "the water" : "a bubble of air");
+            You(is_pool(u.ux, u.uy) ? "are floating in the water."
+                                    : "are floating in a bubble of air.");
         else
             floating_above(stairs_down ? "stairs"
                            : ladder_down ? "ladder"
@@ -1232,9 +1232,8 @@ dodown(void)
                 && uwep && is_pick(uwep)) {
                 return use_pick_axe2(uwep);
             } else {
-                You_cant("go down here%s.",
-                         (trap && trap->ttyp == VIBRATING_SQUARE) ? " yet"
-                                                                  : "");
+                You_cant((trap && trap->ttyp == VIBRATING_SQUARE)
+                         ? "go down here yet." : "go down here.");
                 return ECMD_OK;
             }
         }
@@ -1323,8 +1322,9 @@ doup(void)
 
     if (near_capacity() > SLT_ENCUMBER) {
         /* No levitation check; inv_weight() already allows for it */
-        Your("load is too heavy to climb the %s.",
-             levl[u.ux][u.uy].typ == STAIRS ? "stairs" : "ladder");
+        Your(levl[u.ux][u.uy].typ == STAIRS
+             ? "load is too heavy to climb the stairs."
+             : "load is too heavy to climb the ladder.");
         return ECMD_TIME;
     }
     if (ledger_no(&u.uz) == 1) {
@@ -1793,11 +1793,12 @@ goto_level(
                 ; /* stayed on same level? (no transit effects) */
             } else if (Flying) {
                 if (flags.verbose)
-                    You("fly down %s.",
-                        ga.at_ladder ? "along the ladder" : "the stairs");
+                    You(ga.at_ladder ? "fly down along the ladder."
+                                     : "fly down the stairs.");
             } else if (near_capacity() > UNENCUMBERED
                        || Punished || Fumbling) {
-                You("fall down the %s.", ga.at_ladder ? "ladder" : "stairs");
+                You(ga.at_ladder ? "fall down the ladder."
+                                 : "fall down the stairs.");
                 if (Punished) {
                     drag_down();
                     if (!welded(uball))
@@ -1814,8 +1815,8 @@ goto_level(
                 selftouch("Falling, you");
             } else { /* ordinary descent */
                 if (flags.verbose)
-                    You("%s.", ga.at_ladder ? "climb down the ladder"
-                                         : "descend the stairs");
+                    You(ga.at_ladder ? "climb down the ladder."
+                                     : "descend the stairs.");
             }
         }
     } else { /* trap door or level_tele or In_endgame */
@@ -2021,12 +2022,12 @@ void
 hellish_smoke_mesg(void)
 {
     if (svl.level.flags.temperature)
-        pline("It is %s here.",
-              svl.level.flags.temperature > 0 ? "hot" : "cold");
+        pline(svl.level.flags.temperature > 0 ? "It is hot here."
+                                              : "It is cold here.");
 
     if (In_hell(&u.uz) && svl.level.flags.temperature > 0)
-        You("%s smoke...",
-              olfaction(gy.youmonst.data) ? "smell" : "sense");
+        You(olfaction(gy.youmonst.data) ? "smell smoke..."
+                                        : "sense smoke...");
 }
 
 /* give a message when the level temperature is different from previous */
@@ -2242,8 +2243,12 @@ revive_corpse(struct obj *corpse)
                     ttmp = t_at(mtmp->mx, mtmp->my);
                     if (ttmp)
                         ttmp->tseen = TRUE;
-                    pline("%s claws itself out of the ground!",
-                          canspotmon(mtmp) ? Amonnam(mtmp) : Something);
+                    if (canspotmon(mtmp))
+                        pline("%s claws itself out of the ground!",
+                              Amonnam(mtmp));
+                    else
+                        pline("%s claws itself out of the ground!",
+                              Something);
                     newsym(mtmp->mx, mtmp->my);
                 } else if (mdistu(mtmp) < 5*5) {
                     Soundeffect(se_scratching, 50);
@@ -2302,7 +2307,8 @@ revive_mon(anything *arg, long timeout UNUSED)
             when = rider_revival_time(body, TRUE);
         } else { /* rot this corpse away */
             if (!obj_has_timer(body, ROT_CORPSE))
-                You_feel("%sless hassled.", is_rider(mptr) ? "much " : "");
+                You_feel(is_rider(mptr) ? "much less hassled."
+                                        : "less hassled.");
             action = ROT_CORPSE;
             when = (long) d(5, 50) - (svm.moves - body->age);
             if (when < 1L)
