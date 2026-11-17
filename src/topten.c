@@ -132,6 +132,9 @@ formatkiller(
      * so make sure that that text can't confuse field splitting when
      * record, logfile, or xlogfile is re-read at some later point.
      */
+    /* if it does not fit, leave out a character which would be cut */
+    if (siz > 0 && strlen(kname) >= siz)
+        siz = (unsigned) utf8_cut_bytes(kname, siz - 1) + 1;
     while (--siz > 0) {
         c = *kname++;
         if (!c)
