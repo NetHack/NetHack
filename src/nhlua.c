@@ -80,6 +80,15 @@ staticfn int nhl_i18n_english(lua_State *);
 staticfn int nhl_i18n_owned(lua_State *);
 staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
 staticfn int nhl_monnames(lua_State *);
+staticfn long nhl_hallu_on(boolean);
+staticfn int nhl_i18n_term(lua_State *);
+staticfn int nhl_bodyparts(lua_State *);
+staticfn int nhl_hcolor(lua_State *);
+staticfn int nhl_rndcolor(lua_State *);
+staticfn int nhl_hliquid(lua_State *);
+staticfn int nhl_terrain(lua_State *);
+staticfn int nhl_trapnames(lua_State *);
+staticfn int nhl_currency(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1456,6 +1465,164 @@ nhl_monnames(lua_State *L)
     return 1;
 }
 
+/* Test hook for test/test_words.lua: i18n_term("body", "hand", 1), the
+   language's word for an English one, or the English word itself */
+staticfn int
+nhl_i18n_term(lua_State *L)
+{
+    lua_pushstring(L, i18n_term(luaL_checkstring(L, 1), luaL_checkstring(L, 2),
+                                (long) luaL_optinteger(L, 3, 1L)));
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: bodyparts("kitten") is a table of
+   what mbodypart() says for each of the 19 parts of that kind of monster;
+   with no argument, what body_part() says for the hero */
+staticfn int
+nhl_bodyparts(lua_State *L)
+{
+    struct monst fake;
+    int i, mndx, gender = NEUTRAL;
+    const char *name = lua_isnoneornil(L, 1) ? (const char *) 0
+                                             : luaL_checkstring(L, 1);
+
+    if (name) {
+        mndx = name_to_mon(name, &gender);
+        if (!ismnum(mndx))
+            nhl_error(L, "bodyparts: unknown monster");
+        fake = cg.zeromonst;
+        fake.data = &mons[mndx];
+    }
+    lua_newtable(L);
+    for (i = ARM; i <= STOMACH; ++i) {
+        lua_pushstring(L, name ? mbodypart(&fake, i) : body_part(i));
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
+/* the hero is hallucinating, as the flag says, until put back */
+staticfn long
+nhl_hallu_on(boolean on)
+{
+    long save = HHallucination;
+
+    if (on)
+        HHallucination = 1L;
+    return save;
+}
+
+/* Test hook for test/test_words.lua: hcolor("blue" or nil, hallucinating) */
+staticfn int
+nhl_hcolor(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, hcolor(lua_isnoneornil(L, 1) ? (const char *) 0
+                                                   : luaL_checkstring(L, 1)));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: rndcolor(hallucinating) */
+staticfn int
+nhl_rndcolor(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 1));
+
+    lua_pushstring(L, rndcolor());
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: hliquid("water" or nil, hallucinating) */
+staticfn int
+nhl_hliquid(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, hliquid(lua_isnoneornil(L, 1) ? (const char *) 0
+                                                    : luaL_checkstring(L, 1)));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: currency(amount, hallucinating) */
+staticfn int
+nhl_currency(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, currency((long) luaL_checkinteger(L, 1)));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: terrain("pool", hallucinating) is a
+   table {surface, ceiling, water} of what surface(), ceiling() and
+   waterbody_name() say for a spot next to the hero (not stairs) when it is
+   that terrain (restored afterwards) */
+staticfn int
+nhl_terrain(lua_State *L)
+{
+    static const struct {
+        const char *name;
+        int typ;
+    } types[] = {
+        { "room", ROOM }, { "corr", CORR }, { "pool", POOL },
+        { "moat", MOAT }, { "lava", LAVAPOOL }, { "ice", ICE },
+        { "altar", ALTAR }, { "grave", GRAVE }, { "fountain", FOUNTAIN },
+        { "wall", VWALL }, { "door", DOOR }, { "air", AIR },
+        { "cloud", CLOUD }, { "bridge", DRAWBRIDGE_DOWN }, { "stone", STONE },
+        { "waterwall", WATER }, { "lavawall", LAVAWALL }, { 0, 0 }
+    };
+    const char *name = luaL_checkstring(L, 1);
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+    schar save_typ;
+    coordxy x = u.ux, y = u.uy;
+    int i, dx;
+
+    for (i = 0; types[i].name; ++i)
+        if (!strcmp(types[i].name, name))
+            break;
+    if (!types[i].name)
+        nhl_error(L, "terrain: unknown type");
+    for (dx = -1; dx <= 1; dx += 2)
+        if (isok(u.ux + dx, u.uy) && !On_stairs(u.ux + dx, u.uy)) {
+            x = u.ux + dx;
+            break;
+        }
+    save_typ = levl[x][y].typ;
+    levl[x][y].typ = (schar) types[i].typ;
+    lua_newtable(L);
+    lua_pushstring(L, surface(x, y));
+    lua_setfield(L, -2, "surface");
+    lua_pushstring(L, ceiling(x, y));
+    lua_setfield(L, -2, "ceiling");
+    lua_pushstring(L, waterbody_name(x, y));
+    lua_setfield(L, -2, "water");
+    levl[x][y].typ = save_typ;
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: trapnames(override, hallucinating) is
+   a table of trapname() for every trap type */
+staticfn int
+nhl_trapnames(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+    int t;
+
+    lua_newtable(L);
+    for (t = NO_TRAP + 1; t < TRAPNUM; ++t) {
+        lua_pushstring(L, trapname(t, lua_toboolean(L, 1) ? TRUE : FALSE));
+        lua_rawseti(L, -2, t);
+    }
+    HHallucination = save;
+    return 1;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2433,6 +2600,14 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_english", nhl_i18n_english },
     { "i18n_owned", nhl_i18n_owned },
     { "monnames", nhl_monnames },
+    { "i18n_term", nhl_i18n_term },
+    { "bodyparts", nhl_bodyparts },
+    { "hcolor", nhl_hcolor },
+    { "rndcolor", nhl_rndcolor },
+    { "hliquid", nhl_hliquid },
+    { "terrain", nhl_terrain },
+    { "trapnames", nhl_trapnames },
+    { "currency", nhl_currency },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

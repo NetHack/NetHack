@@ -63,6 +63,10 @@ extern boolean i18n_english(const char *, char *, size_t);
 extern boolean i18n_number(const char *, boolean, char *, size_t);
 /* a translated noun: form for count n, gender index; Null if none */
 extern const char *i18n_noun(const char *, const char *, long, int *);
+/* a word that is not an object or a monster (a body part, a color, a
+   trap...) in the language, in context ctx, for count n (1: singular);
+   the English key itself if the language has no good entry for it */
+extern const char *i18n_term(const char *, const char *, long);
 /* a monster noun, in the form for a female monster or not, and a pronoun
    for English it, someone, himself...; see src/i18n.c */
 extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,

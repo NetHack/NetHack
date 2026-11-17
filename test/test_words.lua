@@ -1,0 +1,474 @@
+-- Test the words the game produces that are neither objects nor monsters:
+-- body parts (body_part(), mbodypart()), colors (hcolor(), rndcolor()),
+-- liquids (hliquid()), surfaces (surface(), ceiling(), waterbody_name()),
+-- trap names (trapname()), currency (currency()) and the names of garment
+-- kinds (gloves_simple_name() and its kin).  With a language that has a
+-- grammar section each returns the language's word, registered like a noun
+-- phrase so that directives (%{your}s, %{1:o|a|i|e}, %{=1}2$s) work on it;
+-- a word with no good entry stays English, whole.
+--
+-- golden: what each producer says with no language, recorded on the game
+-- as it was before any language code touched it, and the same with a
+-- catalog that has no grammar section.  The random words of hallucination
+-- are checked as members of the lists in the source.  test/lang_zn.po has
+-- the Italian rules and words; tools/nhtest.py copies it in.
+
+local orig_lang = nh.language();
+
+local function check(what, got, want)
+   if got ~= want then
+      error(what .. ": got \"" .. tostring(got) .. "\", wanted \""
+            .. tostring(want) .. "\"", 2);
+   end
+end
+
+local function member(what, got, set)
+   for _, w in ipairs(set) do
+      if w == got then return; end
+   end
+   error(what .. ": \"" .. tostring(got) .. "\" is not one of the words",
+         2);
+end
+
+-- the 19 body parts of the hero and of 32 kinds of monster, in the order
+-- ARM EYE FACE FINGER FINGERTIP FOOT HAND HANDED HEAD LEG LIGHT_HEADED NECK
+-- SPINE TOE HAIR BLOOD LUNG NOSE STOMACH
+local body = {
+ ["HERO"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["kitten"] = {
+   "foreleg", "eye", "face", "foreclaw", "claw tip", "rear paw",
+   "paw", "pawed", "head", "rear leg", "light headed", "neck",
+   "spine", "rear claw tip", "fur", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["jackal"] = {
+   "foreleg", "eye", "face", "foreclaw", "claw tip", "rear paw",
+   "paw", "pawed", "head", "rear leg", "light headed", "neck",
+   "spine", "rear claw tip", "fur", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["yeti"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["forest centaur"] = {
+   "arm", "eye", "face", "finger", "fingertip", "rear hoof",
+   "hand", "handed", "head", "rear leg", "light headed", "neck",
+   "backbone", "rear hoof tip", "mane", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["bat"] = {
+   "forelimb", "eye", "face", "foreclaw", "claw tip", "rear claw",
+   "foreclaw", "clawed", "head", "rear limb", "light headed", "neck",
+   "spine", "rear claw tip", "fur", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["jellyfish"] = {
+   "tentacle", "dark spot", "front", "tentacle", "pseudopod extremity", "tentacle",
+   "tentacle", "grasped", "cerebral area", "lower pseudopod", "viscous", "middle",
+   "surface", "tentacle", "ripples", "juices", "surface", "sensor",
+   "stomach",
+ },
+ ["raven"] = {
+   "wing", "eye", "face", "wing", "wing tip", "foot",
+   "wing", "winged", "head", "leg", "light headed", "neck",
+   "spine", "toe", "feathers", "blood", "lung", "bill",
+   "stomach",
+ },
+ ["cockatrice"] = {
+   "wing", "eye", "face", "wing", "wing tip", "foot",
+   "wing", "winged", "head", "leg", "light headed", "neck",
+   "spine", "toe", "scales", "blood", "lung", "bill",
+   "stomach",
+ },
+ ["white unicorn"] = {
+   "foreleg", "eye", "face", "forehoof", "hoof tip", "rear hoof",
+   "forehoof", "hooved", "head", "rear leg", "light headed", "neck",
+   "backbone", "rear hoof tip", "mane", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["vampire lord"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["gnome lord"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["yellow light"] = {
+   "ray", "beam", "beam", "ray", "ray", "beam",
+   "ray", "rayed", "beam", "beam", "beam", "beam",
+   "beam", "beam", "beam", "beam", "beam", "beam",
+   "beam",
+ },
+ ["stalker"] = {
+   "region", "eye", "front", "minor current", "minor current", "lower current",
+   "swirl", "swirled", "head", "lower current", "addled", "center",
+   "currents", "edge", "currents", "life force", "center", "leading edge",
+   "interior",
+ },
+ ["brown mold"] = {
+   "mycelium", "visual area", "front", "hypha", "hypha", "root",
+   "strand", "stranded", "cap area", "rhizome", "sporulated", "stalk",
+   "root", "rhizome tip", "spores", "juices", "gill", "gill",
+   "interior",
+ },
+ ["lichen"] = {
+   "mycelium", "visual area", "front", "hypha", "hypha", "root",
+   "strand", "stranded", "cap area", "rhizome", "sporulated", "stalk",
+   "root", "rhizome tip", "spores", "juices", "gill", "gill",
+   "interior",
+ },
+ ["giant eel"] = {
+   "fin", "eye", "premaxillary", "pelvic axillary", "pelvic fin", "anal fin",
+   "pectoral fin", "finned", "head", "peduncle", "played out", "gills",
+   "dorsal fin", "caudal fin", "scales", "blood", "gill", "nostril",
+   "stomach",
+ },
+ ["shark"] = {
+   "fin", "eye", "premaxillary", "pelvic axillary", "pelvic fin", "anal fin",
+   "pectoral fin", "finned", "head", "peduncle", "played out", "gills",
+   "dorsal fin", "caudal fin", "skin", "blood", "gill", "nostril",
+   "stomach",
+ },
+ ["long worm"] = {
+   "anterior segment", "light sensitive cell", "clitellum", "setae", "setae", "posterior segment",
+   "segment", "segmented", "anterior segment", "posterior", "over stretched", "clitellum",
+   "length", "posterior setae", "setae", "blood", "skin", "prostomium",
+   "stomach",
+ },
+ ["giant spider"] = {
+   "pedipalp", "eye", "face", "pedipalp", "tarsus", "claw",
+   "pedipalp", "palped", "cephalothorax", "leg", "spun out", "cephalothorax",
+   "abdomen", "claw", "hair", "hemolymph", "book lung", "labrum",
+   "digestive tract",
+ },
+ ["water moccasin"] = {
+   "vestigial limb", "eye", "face", "large scale", "large scale tip", "rear region",
+   "scale gap", "scale gapped", "head", "rear region", "light headed", "neck",
+   "length", "rear scale", "scales", "blood", "lung", "forked tongue",
+   "stomach",
+ },
+ ["red dragon"] = {
+   "forelimb", "eye", "face", "foreclaw", "claw tip", "rear claw",
+   "foreclaw", "clawed", "head", "rear limb", "light headed", "neck",
+   "spine", "rear claw tip", "scales", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["blue jelly"] = {
+   "pseudopod", "dark spot", "front", "pseudopod extension", "pseudopod extremity", "pseudopod root",
+   "grasp", "grasped", "cerebral area", "lower pseudopod", "viscous", "middle",
+   "surface", "pseudopod extremity", "ripples", "juices", "surface", "sensor",
+   "stomach",
+ },
+ ["gas spore"] = {
+   "appendage", "optic nerve", "body", "tentacle", "tentacle tip", "lower appendage",
+   "tentacle", "tentacled", "body", "lower tentacle", "rotational", "equator",
+   "body", "lower tentacle tip", "cilia", "life force", "retina", "olfactory nerve",
+   "interior",
+ },
+ ["fire vortex"] = {
+   "region", "eye", "front", "minor current", "minor current", "lower current",
+   "swirl", "swirled", "central core", "lower current", "addled", "center",
+   "currents", "edge", "currents", "life force", "center", "leading edge",
+   "interior",
+ },
+ ["mumak"] = {
+   "forelimb", "eye", "face", "foreclaw", "claw tip", "rear claw",
+   "foreclaw", "clawed", "head", "rear limb", "light headed", "neck",
+   "spine", "rear claw tip", "fur", "blood", "lung", "trunk",
+   "stomach",
+ },
+ ["floating eye"] = {
+   "appendage", "cornea", "body", "tentacle", "tentacle tip", "lower appendage",
+   "tentacle", "tentacled", "body", "lower tentacle", "rotational", "equator",
+   "body", "lower tentacle tip", "cilia", "life force", "retina", "olfactory nerve",
+   "interior",
+ },
+ ["kraken"] = {
+   "tentacle", "eye", "premaxillary", "tentacle", "pelvic fin", "tentacle",
+   "tentacle", "finned", "head", "peduncle", "played out", "gills",
+   "dorsal fin", "tentacle", "scales", "blood", "gill", "nostril",
+   "stomach",
+ },
+ ["owlbear"] = {
+   "foreleg", "eye", "face", "finger", "fingertip", "rear paw",
+   "paw", "pawed", "head", "rear leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["stone golem"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["human zombie"] = {
+   "arm", "eye", "face", "finger", "fingertip", "foot",
+   "hand", "handed", "head", "leg", "light headed", "neck",
+   "spine", "toe", "hair", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["pony"] = {
+   "foreleg", "eye", "face", "forehoof", "hoof tip", "rear hoof",
+   "forehoof", "hooved", "head", "rear leg", "light headed", "neck",
+   "backbone", "rear hoof tip", "mane", "blood", "lung", "nose",
+   "stomach",
+ },
+ ["rothe"] = {
+   "foreleg", "eye", "face", "forehoof", "hoof tip", "rear hoof",
+   "forehoof", "hooved", "head", "rear leg", "light headed", "neck",
+   "backbone", "rear hoof tip", "fur", "blood", "lung", "nose",
+   "stomach",
+ },
+};
+
+-- the English words hcolor() is given or finds in a table
+local colorkeys = {
+   "black", "amber", "golden", "light blue", "red", "green", "silver",
+   "blue", "purple", "white", "orange", "brown", "magenta", "cyan", "gray",
+   "transparent", "bright green", "yellow", "bright blue", "bright magenta",
+   "bright cyan", "colorless", "no color", "dark red", "ruby", "pink",
+   "emerald", "dark green", "sky blue", "brilliant blue", "purple-red",
+   "puce", "milky", "swirly", "bubbly", "smoky", "cloudy", "effervescent",
+   "fizzy", "dark", "murky", "clear"
+};
+
+-- hallucination
+local hcolors = {
+   "ultraviolet", "infrared", "bluish-orange", "reddish-green",
+   "dark white", "light black", "sky blue-pink", "pinkish-cyan",
+   "indigo-chartreuse", "salty", "sweet", "sour", "bitter", "umami",
+   "striped", "spiral", "swirly", "plaid", "checkered", "argyle", "paisley",
+   "blotchy", "guernsey-spotted", "polka-dotted", "square", "round",
+   "triangular", "cabernet", "sangria", "fuchsia", "wisteria", "lemon-lime",
+   "strawberry-banana", "peppermint", "romantic", "incandescent",
+   "octarine", "excitingly dull", "mauve", "electric", "neon",
+   "fluorescent", "phosphorescent", "translucent", "opaque", "psychedelic",
+   "iridescent", "rainbow-colored", "polychromatic", "colorless",
+   "colorless green", "dancing", "singing", "loving", "loudy", "noisy",
+   "clattery", "silent", "apocyan", "infra-pink", "opalescent", "violant",
+   "tuneless", "viridian", "aureolin", "cinnabar", "purpurin", "gamboge",
+   "madder", "bistre", "ecru", "fulvous", "tekhelet", "selective yellow"
+};
+
+local hliquids = {
+   "yoghurt", "oobleck", "clotted blood", "diluted water", "purified water",
+   "instant coffee", "tea", "herbal infusion", "liquid rainbow",
+   "creamy foam", "mulled wine", "bouillon", "nectar", "grog", "flubber",
+   "ketchup", "slow light", "oil", "vinaigrette", "liquid crystal", "honey",
+   "caramel sauce", "ink", "aqueous humour", "milk substitute",
+   "fruit juice", "glowing lava", "gastric acid", "mineral water",
+   "cough syrup", "quicksilver", "sweet vitriol", "grey goo", "pink slime",
+   "cosmic latte", "bone oil", "custard", "lard", "vinegar", "creosote"
+};
+
+local halutraps = {
+   "bottomless pit", "polymorphism trap", "devil teleporter",
+   "falling boulder trap", "anti-anti-magic field", "weeping gas trap",
+   "queasy board", "electrified web", "owlbear trap", "sand mine",
+   "vacillating triangle", "death trap", "disintegration trap", "ice trap",
+   "monochrome trap", "axeblade trap", "pool of boiling oil",
+   "pool of quicksand", "field of caltrops", "buzzsaw trap", "spiked floor",
+   "revolving wall", "uneven floor", "finger trap", "jack-in-a-box",
+   "yellow snow", "booby trap", "rat trap", "poisoned nail", "snare",
+   "whirlpool", "trip wire", "roach motel (tm)", "negative space",
+   "tensor field", "singularity", "imperial fleet", "black hole",
+   "thermal detonator", "event horizon", "entoptic phenomenon",
+   "sweet-smelling gas vent", "phone booth", "exploding runes",
+   "never-ending elevator", "slime pit", "warp zone", "illusory floor",
+   "pile of poo", "honey trap", "tourist trap", "banana peel",
+   "garden rake", "whoopie cushion", "box and stick trap", "fly trap",
+   "legal trap", "pit of snakes", "pollywog trap", "slippery slope",
+   "thirst trap", "suntrap"
+};
+
+local currencies = {
+   "Altarian Dollar", "Ankh-Morpork Dollar", "auric", "buckazoid",
+   "cirbozoid", "credit chit", "cubit", "Flainian Pobble Bead", "fretzer",
+   "imperial credit", "Hong Kong Luna Dollar", "kongbuck", "nanite",
+   "quatloo", "simoleon", "solari", "spacebuck", "sporebuck", "Triganic Pu",
+   "woolong", "zorkmid"
+};
+
+-- surface(), ceiling() and waterbody_name() of a spot beside the hero
+local terrain = {
+["room"]={ "floor", "ceiling", "water" },
+["corr"]={ "ground", "rock cavern", "water" },
+["pool"]={ "water", "rock cavern", "pool of water" },
+["moat"]={ "water", "rock cavern", "moat" },
+["lava"]={ "lava", "rock cavern", "molten lava" },
+["ice"]={ "ice", "ceiling", "ice" },
+["altar"]={ "altar", "ceiling", "water" },
+["grave"]={ "headstone", "ceiling", "water" },
+["fountain"]={ "fountain", "ceiling", "water" },
+["wall"]={ "wall", "ceiling", "water" },
+["door"]={ "doorway", "ceiling", "water" },
+["air"]={ "air", "sky", "water" },
+["cloud"]={ "cloud", "sky", "water" },
+["bridge"]={ "bridge", "ceiling", "water" },
+["stone"]={ "ground", "rock cavern", "water" },
+["waterwall"]={ "water", "rock cavern", "wall of water" },
+["lavawall"]={ "lava", "rock cavern", "wall of lava" },
+};
+
+local traps = {
+   "arrow trap", "dart trap", "falling rock trap", "squeaky board",
+   "bear trap", "land mine", "rolling boulder trap", "sleeping gas trap",
+   "rust trap", "fire trap", "pit", "spiked pit", "hole", "trap door",
+   "teleportation trap", "level teleporter", "magic portal", "web",
+   "statue trap", "magic trap", "anti-magic field", "polymorph trap",
+   "vibrating square", "trapped door", "trapped chest"
+};
+
+local function english(what)
+   for m, want in pairs(body) do
+      local got = (m == "HERO") and nh.bodyparts() or nh.bodyparts(m);
+      for i = 1, 19 do
+         check(what .. " body " .. m .. " #" .. i, got[i], want[i]);
+      end
+   end
+   for _, c in ipairs(colorkeys) do
+      check(what .. " hcolor " .. c, nh.hcolor(c), c);
+   end
+   member(what .. " hcolor, hallucinating", nh.hcolor("blue", true), hcolors);
+   member(what .. " hcolor(nil)", nh.hcolor(), hcolors);
+   check(what .. " rndcolor is a color or colorless",
+         type(nh.rndcolor()), "string");
+   member(what .. " rndcolor, hallucinating", nh.rndcolor(true), hcolors);
+   check(what .. " hliquid water", nh.hliquid("water"), "water");
+   check(what .. " hliquid lava", nh.hliquid("lava"), "lava");
+   member(what .. " hliquid, hallucinating", nh.hliquid("water", true),
+          hliquids);
+   member(what .. " hliquid, none given", nh.hliquid(), hliquids);
+   for t, want in pairs(terrain) do
+      local got = nh.terrain(t);
+      check(what .. " surface " .. t, got.surface, want[1]);
+      check(what .. " ceiling " .. t, got.ceiling, want[2]);
+      check(what .. " waterbody " .. t, got.water, want[3]);
+   end
+   for _, o in ipairs({ false, true }) do
+      local got = nh.trapnames(o);
+      for i, want in ipairs(traps) do
+         check(what .. " trapname " .. i, got[i], want);
+      end
+   end
+   local got = nh.trapnames(false, true);
+   for i = 1, #traps do
+      check(what .. " trapname, hallucinating, type", type(got[i]), "string");
+   end
+   check(what .. " currency 1", nh.currency(1), "zorkmid");
+   check(what .. " currency 2", nh.currency(2), "zorkmids");
+   check(what .. " currency 0", nh.currency(0), "zorkmids");
+   member(what .. " currency, hallucinating", nh.currency(1, true),
+          currencies);
+end
+
+nh.language("");
+english("no language");
+-- a catalog with no grammar section changes nothing either
+check("language(zz)", nh.language("zz"), "zz");
+english("zz");
+
+local lang, nbad = nh.language("zn");
+check("language(zn)", lang, "zn");
+check("entries dropped at load", nbad, 3);
+
+-- the word producer and the registry: a noun is a form of the catalog,
+-- with its gender, and the other number for makeplural()
+local function says(what, ctx, key, n, want)
+   check(what, nh.i18n_term(ctx, key, n), want);
+end
+says("noun", "body", "hand", 1, "mano");
+says("noun, plural", "body", "hand", 2, "mani");
+check("registered English", nh.i18n_english("mano"), "hand");
+nh.i18n_term("body", "hand", 1);
+check("makeplural", nh.makeplural("mano"), "mani");
+nh.i18n_term("body", "finger", 1);
+check("makeplural, gender changes", nh.makeplural("dito"), "dita");
+check("format, the plural of a masculine noun is feminine",
+      nh.i18n_format("Your %s is sore!", nh.makeplural("dito")),
+      "Le tue dita sono indolenzite!");
+check("format, singular",
+      nh.i18n_format("Your %s is sore!", nh.i18n_term("body", "hand", 1)),
+      "La tua mano \u{e8} indolenzita!");
+check("format, plural",
+      nh.i18n_format("Your %s is sore!", nh.i18n_term("body", "eye", 2)),
+      "I tuoi occhi sono indolenziti!");
+-- a word that is plural in English
+says("plural as it stands", "body", "feathers", 1, "piume");
+check("format, plural as it stands",
+      nh.i18n_format("Your %s is sore!", nh.i18n_term("body", "feathers", 1)),
+      "Le tue piume sono indolenzite!");
+check("makeplural of a plural", nh.makeplural("piume"), "piume");
+-- a mass noun has no plural: English makeplural, which cannot be helped
+says("mass noun", "body", "blood", 1, "sangue");
+-- missing entry, no plural form, undeclared gender: English
+says("no entry", "body", "kneecap", 1, "kneecap");
+says("no entry, other context", "color", "hand", 1, "hand");
+says("no plural form", "body", "leg", 1, "leg");
+says("no plural form, singular", "body", "leg", 2, "leg");
+says("undeclared gender", "body", "head", 1, "head");
+-- adjectives: the first form, and the one that agrees on request
+says("adjective", "color", "red", 1, "rosso");
+says("adjective, one form", "color", "blue", 1, "blu");
+says("adjective, forms of the wrong number", "color", "black", 1, "black");
+local red = nh.i18n_term("color", "red", 1);
+check("agreement with the first argument",
+      nh.i18n_format("Your %s feels %s.", nh.i18n_term("body", "hand", 1), red),
+      "La tua mano \u{e8} rossa.");
+check("agreement, plural",
+      nh.i18n_format("Your %s feels %s.", nh.i18n_term("body", "eye", 2), red),
+      "I tuoi occhi sono rossi.");
+check("agreement, default form",
+      nh.i18n_format("Your %s feels %s.", "x", red), "X \u{e8} rosso.");
+check("agreement, invariable",
+      nh.i18n_format("Your %s feels %s.", nh.i18n_term("body", "hand", 1),
+                     nh.i18n_term("color", "blue", 1)),
+      "La tua mano \u{e8} blu.");
+check("agreement with a class",
+      nh.i18n_format("A %s glow surrounds you.", red),
+      "Una luce rossa ti circonda.");
+check("agreement with a class, plural",
+      nh.i18n_format("The %s are %s.", nh.i18n_term("body", "eye", 2),
+                     nh.i18n_term("color", "green", 1)),
+      "Gli occhi sono verdi.");
+check("agreement with the hero (a woman)",
+      nh.i18n_format("You feel rather %s.",
+                     nh.i18n_term("body", "light headed", 1)),
+      "Ti senti piuttosto stordita.");
+nh.i18n_female(false);
+check("agreement with the hero (a man)",
+      nh.i18n_format("You feel rather %s.",
+                     nh.i18n_term("body", "light headed", 1)),
+      "Ti senti piuttosto stordito.");
+nh.i18n_female(true);
+-- English text is not an adjective: left as it is
+check("agreement on English text",
+      nh.i18n_format("A %s glow surrounds you.", "ruby"),
+      "Una luce ruby ti circonda.");
+
+-- the three refused messages are English
+check("refused: unknown argument", nh.i18n_format("Bad one %s.", "x"),
+      "Bad one x.");
+check("refused: not a string", nh.i18n_format("Bad two %s %d.", "x", 3),
+      "Bad two x 3.");
+check("refused: unknown class", nh.i18n_format("Bad three %s.", "x"),
+      "Bad three x.");
+
+nh.language("");
+english("no language, after");
+check("term, no language", nh.i18n_term("body", "hand", 1), "hand");
+
+nh.language(orig_lang);
