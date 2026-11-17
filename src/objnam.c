@@ -3734,7 +3734,9 @@ wizterrainwish(struct _readobjnam_data *d)
         struct trap *t;
         const char *tname;
 
+        i18n_names_suspend(1); /* what the player typed is English */
         tname = trapname(trap, TRUE);
+        i18n_names_suspend(-1);
         if (!str_start_is(bp, tname, TRUE))
             continue;
         /* found it; avoid stupid mistakes */
@@ -4821,7 +4823,9 @@ readobjnam_postparse1(struct _readobjnam_data *d)
             } else if (d->trapped == 1 || *zp != '\0') {
                 /* "trapped <foo>" or "<foo> trap" (actually "<foo>*") */
                 /* use canonical trap spelling, skip object matching */
+                i18n_names_suspend(1); /* wishing parses English */
                 Strcpy(d->bp, trapname(beartrap ? BEAR_TRAP : LANDMINE, TRUE));
+                i18n_names_suspend(-1);
                 return 5; /*goto wiztrap;*/
             }
             /* [no prefix or suffix; we're going to end up matching

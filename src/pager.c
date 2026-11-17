@@ -175,8 +175,11 @@ trap_description(char *outbuf, int tnum, coordxy x, coordxy y)
         Strcpy(outbuf, "trapped chest"); /* might actually be a large box */
     else if (trapped_door_at(tnum, x, y))
         Strcpy(outbuf, "trapped door"); /* not "trap door"... */
-    else
+    else {
+        i18n_names_suspend(1); /* farlook is built in English */
         Strcpy(outbuf, trapname(tnum, FALSE));
+        i18n_names_suspend(-1);
+    }
     return;
 }
 
@@ -471,7 +474,9 @@ look_at_monster(
 
         /* newsym lets you know of the trap, so mention it here */
         if (tt == BEAR_TRAP || is_pit(tt) || tt == WEB) {
+            i18n_names_suspend(1); /* the monster line is built in English */
             Sprintf(eos(buf), ", trapped in %s", an(trapname(tt, FALSE)));
+            i18n_names_suspend(-1);
             t->tseen = 1;
         }
     }
@@ -2124,7 +2129,9 @@ look_traps(boolean nearby)
                           clouds except when hero has direct line of sight */
                        && ((!Is_waterlevel(&u.uz) && !Is_airlevel(&u.uz))
                            || couldsee(x, y))) {
+                i18n_names_suspend(1); /* farlook is built in English */
                 Strcpy(lookbuf, trapname(t->ttyp, FALSE));
+                i18n_names_suspend(-1);
                 Sprintf(eos(lookbuf), ", obscured by %s", encglyph(glyph));
                 glyph = trap_to_glyph(t);
                 ++count;

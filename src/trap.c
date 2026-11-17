@@ -7122,10 +7122,20 @@ maybe_finish_sokoban(void)
     }
 }
 
+staticfn const char *trapname_english(int, boolean);
+
+/* the name of the trap type in the language, if it has a word for it: each
+   English name of the lists below is a key in context "trap" */
+const char *
+trapname(int ttyp, boolean override)
+{
+    return i18n_term("trap", trapname_english(ttyp, override), 1L);
+}
+
 /* Return the string name of the trap type passed in, unless the player is
    hallucinating, in which case return a random or hallucinatory trap name. */
-const char *
-trapname(
+staticfn const char *
+trapname_english(
     int ttyp,
     boolean override) /* if True, ignore Hallucination */
 {

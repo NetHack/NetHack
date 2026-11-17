@@ -249,8 +249,11 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
         break;
     default: /* TT_BEARTRAP, TT_PIT, or TT_WEB */
         Strcpy(outbuf, "trapped");
-        if ((t = t_at(u.ux, u.uy)) != 0) /* should never be null */
+        if ((t = t_at(u.ux, u.uy)) != 0) { /* should never be null */
+            i18n_names_suspend(1); /* the status text is built in English */
             Sprintf(eos(outbuf), " in %s", an(trapname(t->ttyp, FALSE)));
+            i18n_names_suspend(-1);
+        }
         break;
     }
     if (wizxtra) { /* give extra information for wizard mode enlightenment */

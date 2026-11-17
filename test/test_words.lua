@@ -594,6 +594,45 @@ for i = 1, 100 do
          true);
 end
 
+-- trap names
+local tn = nh.trapnames(false);
+check("trapname arrow", tn[1], "trappola a freccia");
+check("trapname, no entry", tn[3], "falling rock trap");
+check("trapname bear trap", tn[5], "tagliola");
+check("trapname pit", tn[11], "fossa");
+check("trapname trap door", tn[14], "botola");
+check("trapname web", tn[18], "ragnatela");
+check("trapname anti-magic field", tn[21], "campo antimagia");
+check("registered English trap", nh.i18n_english(tn[11]), "pit");
+check("trapname, override", nh.trapnames(true)[11], "fossa");
+check("an() on a trap name", nh.an(tn[11]), "una fossa");
+check("an() on a trap name, masculine", nh.an(tn[21]), "un campo antimagia");
+check("format, trap name", nh.i18n_format("You find %s.", nh.an(tn[5])),
+      "Trovi una tagliola.");
+check("format, a preposition",
+      nh.i18n_format("You are released from %s.", tn[11]),
+      "Sei liberata dalla fossa.");
+local trap_ok = { ["trappola di gas lacrimogeno"] = true };
+for _, w in ipairs(halutraps) do trap_ok[w] = true; end
+for _, w in ipairs(traps) do trap_ok[w] = true; end
+for _, w in ipairs({ "trappola a freccia", "tagliola", "fossa", "botola",
+                     "ragnatela", "campo antimagia" }) do
+   trap_ok[w] = true;
+end
+local seen_tr, seen_en = 0, 0;
+for i = 1, 40 do
+   for _, w in ipairs(nh.trapnames(false, true)) do
+      check("hallucinated trap name " .. w,
+            trap_ok[w] or w:find(" trap$") ~= nil, true);
+      if trap_ok[w] and w:find("^[a-z ]*$") and not w:find(" trap$") then
+         seen_tr = seen_tr + 1;
+      else
+         seen_en = seen_en + 1;
+      end
+   end
+end
+check("hallucinated trap names, some English", seen_en > 0, true);
+
 nh.language("");
 english("no language, after");
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");

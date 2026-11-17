@@ -274,6 +274,41 @@ msgstr "%{^the}1$s qui è fredd%{1:o|a|i|e}."
 msgid "You splash some %s around."
 msgstr "Spruzzi %{the}1$s intorno."
 
+# trap names, as trapname() says them
+msgctxt "trap"
+msgid "arrow trap"
+msgstr "{f}trappola a freccia"
+
+msgctxt "trap"
+msgid "bear trap"
+msgstr "{f}tagliola"
+
+msgctxt "trap"
+msgid "pit"
+msgstr "{f}fossa"
+
+msgctxt "trap"
+msgid "trap door"
+msgstr "{f}botola"
+
+msgctxt "trap"
+msgid "web"
+msgstr "{f}ragnatela"
+
+msgctxt "trap"
+msgid "anti-magic field"
+msgstr "{m}campo antimagia"
+
+msgctxt "trap"
+msgid "weeping gas trap"
+msgstr "{f}trappola di gas lacrimogeno"
+
+msgid "You find %s."
+msgstr "Trovi %s."
+
+msgid "You are released from %s."
+msgstr "Sei liberat%{u:o|a} %{the:da}1$s."
+
 # BAD: three forms are neither the genders nor the agreement classes
 msgctxt "color"
 msgid "black"
