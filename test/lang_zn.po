@@ -174,6 +174,33 @@ msgctxt "color"
 msgid "green"
 msgstr "verde|verde|verdi|verdi"
 
+# colors that only the hallucination list has: the others stay English
+msgctxt "color"
+msgid "infrared"
+msgstr "infrarosso|infrarossa|infrarossi|infrarosse"
+
+msgctxt "color"
+msgid "salty"
+msgstr "salato|salata|salati|salate"
+
+msgctxt "color"
+msgid "amber"
+msgstr "ambra"
+
+msgctxt "color"
+msgid "light blue"
+msgstr "azzurro|azzurra|azzurri|azzurre"
+
+msgctxt "color"
+msgid "colorless"
+msgstr "incolore"
+
+msgid "Your %s glows %s!"
+msgstr "%{^your}1$s emette un bagliore %2$s!"
+
+msgid "You are surrounded by %s aura."
+msgstr "Sei circondato da un'aura %{=fs}1$s."
+
 # BAD: three forms are neither the genders nor the agreement classes
 msgctxt "color"
 msgid "black"

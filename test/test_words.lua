@@ -495,6 +495,49 @@ check("kitten leg", kitten[10], "rear leg");
 check("makeplural, paw", nh.makeplural(kitten[7]), "zampe");
 check("a part of a monster that has none", nh.bodyparts("jackal")[3], "face");
 
+-- colors: hcolor() and rndcolor() give the word of the catalog, an
+-- adjective that agrees on request; what the catalog lacks stays English
+check("hcolor red", nh.hcolor("red"), "rosso");
+check("hcolor light blue", nh.hcolor("light blue"), "azzurro");
+check("hcolor, no entry", nh.hcolor("silver"), "silver");
+check("hcolor, bad entry (three forms)", nh.hcolor("black"), "black");
+check("registered English color", nh.i18n_english(nh.hcolor("red")), "red");
+check("hcolor, agreement",
+      nh.i18n_format("Your %s glows %s!", "x", nh.hcolor("light blue")),
+      "X emette un bagliore azzurro!");
+check("aura, agreement with a class",
+      nh.i18n_format("You are surrounded by %s aura.", nh.hcolor("red")),
+      "Sei circondato da un'aura rossa.");
+check("aura, English color",
+      nh.i18n_format("You are surrounded by %s aura.", nh.hcolor("silver")),
+      "Sei circondato da un'aura silver.");
+check("a color takes no article", nh.an(nh.hcolor("red")), "rosso");
+-- random colors: a real color, translated if the catalog has it
+local seen = {};
+for i = 1, 400 do
+   local c = nh.rndcolor();
+   check("rndcolor is a string", type(c), "string");
+   seen[c] = true;
+end
+check("rndcolor gives translated colors", seen["incolore"] or seen["rosso"]
+      or seen["azzurro"] or seen["ambra"] or false, true);
+check("rndcolor gives English colors too", seen["green"] or seen["blue"]
+      or seen["black"] or seen["white"] or false, true);
+-- hallucination: each word of the list on its own, translated if it has
+-- an entry
+local halu_ok = { infrarosso = true, salato = true, incolore = true };
+for _, w in ipairs(hcolors) do halu_ok[w] = true; end
+local tr, en = 0, 0;
+for i = 1, 600 do
+   local c = nh.hcolor("blue", true);
+   check("hallucinated color is a word of the list", halu_ok[c], true);
+   if c == "infrarosso" or c == "salato" then tr = tr + 1; else en = en + 1; end
+   c = nh.rndcolor(true);
+   check("hallucinated rndcolor", halu_ok[c], true);
+end
+check("hallucinated colors, some translated", tr > 0, true);
+check("hallucinated colors, some English", en > 0, true);
+
 nh.language("");
 english("no language, after");
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");

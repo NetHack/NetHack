@@ -1495,12 +1495,14 @@ static NEARDATA const char *const hcolors[] = {
     "bistre", "ecru", "fulvous", "tekhelet", "selective yellow",
 };
 
+/* a color word, in the language if it has one (the English is the key) */
 const char *
 hcolor(const char *colorpref)
 {
-    return (Hallucination || !colorpref)
-        ? hcolors[rn2_on_display_rng(SIZE(hcolors))]
-        : colorpref;
+    return i18n_term("color",
+                     (Hallucination || !colorpref)
+                         ? hcolors[rn2_on_display_rng(SIZE(hcolors))]
+                         : colorpref, 1L);
 }
 
 /* return a random real color unless hallucinating */
@@ -1510,8 +1512,9 @@ rndcolor(void)
     int k = rn2(CLR_MAX);
 
     return Hallucination ? hcolor((char *) 0)
-                         : (k == NO_COLOR) ? "colorless"
-                                           : c_obj_colors[k];
+                         : i18n_term("color",
+                                     (k == NO_COLOR) ? "colorless"
+                                                     : c_obj_colors[k], 1L);
 }
 
 static NEARDATA const char *const hliquids[] = {
