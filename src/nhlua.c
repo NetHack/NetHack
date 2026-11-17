@@ -101,6 +101,8 @@ staticfn int nhl_features(lua_State *);
 staticfn int nhl_farlook(lua_State *);
 staticfn int nhl_dfeature(lua_State *);
 staticfn int nhl_setmon(lua_State *);
+staticfn int nhl_shoptypes(lua_State *);
+staticfn int nhl_shop(lua_State *);
 staticfn boolean nhl_popbool(lua_State *);
 staticfn int nhl_currency(lua_State *);
 staticfn int nhl_rn2(lua_State *);
@@ -1978,6 +1980,113 @@ nhl_setmon(lua_State *L)
     return 1;
 }
 
+extern const struct shclass shtypes[]; /* defined in shknam.c */
+
+/* Test hook for test/test_shops.lua: shoptypes() is a table of the shop
+   type names the game shows, indexed from 1 in the order of shtypes[] */
+staticfn int
+nhl_shoptypes(lua_State *L)
+{
+    int i;
+
+    lua_newtable(L);
+    for (i = 0; shtypes[i].name; ++i) {
+        lua_pushstring(L, shtypes[i].name);
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
+/* Test hook for test/test_shops.lua: shop("enter" or "chat" [, opts]) makes
+   the shopkeeper of the shop the hero stands in do what u_entered_shop()
+   or shk_chat() do, in the state opts gives (booleans deaf, invis, angry,
+   following; numbers visitct, surcharge, robbed, credit, debit; string
+   customer), and
+   returns the messages that came out joined by newlines, the
+   shopkeeper's name as shkname() gives it, whether the shopkeeper is
+   female and the hero's name.  The hero's and shopkeeper's state is put
+   back. */
+staticfn int
+nhl_shop(lua_State *L)
+{
+    static const char *const whats[] = { "enter", "chat", 0 };
+    int what = luaL_checkoption(L, 1, (const char *) 0, whats);
+    boolean has_opts = lua_istable(L, 2);
+    char room[2], msgs[BUFSZ * 4];
+    struct monst *shkp;
+    struct eshk save;
+    long hdeaf = HDeaf, hinvis = HInvis;
+    unsigned first = gs.saved_pline_index, last, i;
+    boolean mpeaceful, female;
+    char name[BUFSZ];
+
+#define NHL_SETOPT(key) \
+    (has_opts && (lua_getfield(L, 2, key), nhl_popbool(L)))
+#define NHL_NUMOPT(key, var) \
+    do {                                                      \
+        if (has_opts) {                                       \
+            lua_getfield(L, 2, key);                          \
+            if (lua_isnumber(L, -1))                          \
+                var = (long) lua_tointeger(L, -1);            \
+            lua_pop(L, 1);                                    \
+        }                                                     \
+    } while (0)
+
+    room[0] = *in_rooms(u.ux, u.uy, SHOPBASE);
+    room[1] = '\0';
+    shkp = room[0] ? shop_keeper(room[0]) : (struct monst *) 0;
+    if (!shkp)
+        nhl_error(L, "No shop here");
+    save = *ESHK(shkp);
+    mpeaceful = shkp->mpeaceful;
+    if (NHL_SETOPT("deaf"))
+        HDeaf |= FROMOUTSIDE;
+    if (NHL_SETOPT("invis"))
+        HInvis |= FROMOUTSIDE;
+    if (NHL_SETOPT("angry"))
+        shkp->mpeaceful = 0;
+    ESHK(shkp)->following = NHL_SETOPT("following");
+    if (has_opts) {
+        lua_getfield(L, 2, "customer");
+        if (lua_isstring(L, -1))
+            (void) strncpy(ESHK(shkp)->customer, lua_tostring(L, -1),
+                           PL_NSIZ - 1);
+        lua_pop(L, 1);
+    }
+    NHL_NUMOPT("visitct", ESHK(shkp)->visitct);
+    NHL_NUMOPT("surcharge", ESHK(shkp)->surcharge);
+    NHL_NUMOPT("robbed", ESHK(shkp)->robbed);
+    NHL_NUMOPT("credit", ESHK(shkp)->credit);
+    NHL_NUMOPT("debit", ESHK(shkp)->debit);
+    Strcpy(name, shkname(shkp));
+    female = (Mgender(shkp) == FEMALE);
+    if (what == 0)
+        u_entered_shop(room);
+    else
+        shk_chat(shkp);
+    *ESHK(shkp) = save;
+    shkp->mpeaceful = mpeaceful;
+    HDeaf = hdeaf;
+    HInvis = hinvis;
+#undef NHL_NUMOPT
+#undef NHL_SETOPT
+
+    msgs[0] = '\0';
+    last = gs.saved_pline_index;
+    for (i = first; i != last; i = (i + 1) % DUMPLOG_MSG_COUNT) {
+        if (!gs.saved_plines[i])
+            continue;
+        if (*msgs)
+            Strcat(msgs, "\n");
+        Strcat(msgs, gs.saved_plines[i]);
+    }
+    lua_pushstring(L, msgs);
+    lua_pushstring(L, name);
+    lua_pushboolean(L, female);
+    lua_pushstring(L, svp.plname);
+    return 4;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -2974,6 +3083,8 @@ static const struct luaL_Reg nhl_functions[] = {
     { "farlook", nhl_farlook },
     { "dfeature", nhl_dfeature },
     { "setmon", nhl_setmon },
+    { "shoptypes", nhl_shoptypes },
+    { "shop", nhl_shop },
     { "currency", nhl_currency },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },

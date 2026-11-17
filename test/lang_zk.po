@@ -1,0 +1,166 @@
+# Test catalog for test/test_features.lua: the grammar rules of lang_zn.po
+# and Italian words for the dungeon features (
+
+msgctxt "shop"
+msgid "general store"
+msgstr "{m}emporio"
+
+msgctxt "shop"
+msgid "used armor dealership"
+msgstr "{f}rivendita di armature usate"
+
+msgctxt "shop"
+msgid "second-hand bookstore"
+msgstr "{f}libreria dell'usato"
+
+msgctxt "shop"
+msgid "liquor emporium"
+msgstr "{m}emporio di liquori"
+
+msgctxt "shop"
+msgid "antique weapons outlet"
+msgstr "{f}bottega di armi antiche"
+
+msgctxt "shop"
+msgid "delicatessen"
+msgstr "{f}gastronomia"
+
+msgctxt "shop"
+msgid "jewelers"
+msgstr "{f}gioielleria"
+
+msgctxt "shop"
+msgid "quality apparel and accessories"
+msgstr "{m}negozio di abbigliamento e accessori di qualità"
+
+msgctxt "shop"
+msgid "hardware store"
+msgstr "{f}ferramenta"
+
+msgctxt "shop"
+msgid "rare books"
+msgstr "{f}libreria antiquaria"
+
+msgctxt "shop"
+msgid "health food store"
+msgstr "{m}negozio di alimenti naturali"
+
+msgctxt "shop"
+msgid "lighting store"
+msgstr "{m}negozio di illuminazione"
+
+msgctxt "body"
+msgid "arm"
+msgstr "{m}braccio"
+
+#, c-format
+msgid "\"%s, %s!  Welcome to %s %s!\""
+msgstr "\"%1$s, %2$s!  Benvenut%{u:o|a} %{the:in}4$s di %{-}3$s!\""
+
+#, c-format
+msgid "\"%s, %s!  Welcome again to %s %s!\""
+msgstr "\"%1$s, %2$s!  Bentornat%{u:o|a} %{the:in}4$s di %{-}3$s!\""
+
+#, c-format
+msgid "You enter %s %s!"
+msgstr "Entri %{the:in}2$s di %{-}1$s!"
+
+#, c-format
+msgid "You enter %s %s again!"
+msgstr "Entri di nuovo %{the:in}2$s di %{-}1$s!"
+
+#, c-format
+msgid "\"So, %s, you dare return to %s %s?!\""
+msgstr "\"Allora, %1$s, osi tornare %{the:in}3$s di %{-}2$s?!\""
+
+#, c-format
+msgid "%s seems quite upset over your return to %s %s!"
+msgstr "%1$s sembra %{1:piuttosto contrariato|piuttosto contrariata} per il tuo ritorno %{3:nel suo|nella sua} %{-}3$s!"
+
+#, c-format
+msgid "%s seems ticked off over your return to %s %s!"
+msgstr "%1$s sembra %{1:seccato|seccata} per il tuo ritorno %{3:nel suo|nella sua} %{-}3$s!"
+
+#, c-format
+msgid "%s seems furious over your return to %s %s!"
+msgstr "%1$s sembra %{1:furioso|furiosa} per il tuo ritorno %{3:nel suo|nella sua} %{-}3$s!"
+
+#, c-format
+msgid "The atmosphere at %s %s seems unwelcoming."
+msgstr "L'atmosfera %{the:in}2$s di %{-}1$s sembra ostile."
+
+#, c-format
+msgid "\"Thank you for shopping in %s %s!\""
+msgstr "\"Grazie per aver fatto acquisti %{the:in}2$s di %{-}1$s!\""
+
+#, c-format
+msgid "\"Thank you for shopping in %s %s.\""
+msgstr "\"Grazie per aver fatto acquisti %{the:in}2$s di %{-}1$s.\""
+
+#, c-format
+msgid "%s mentions how much %s dislikes non-paying customers."
+msgstr "%s dice di non sopportare i clienti che non pagano."
+
+#, c-format
+msgid "%s indicates how much %s dislikes non-paying customers."
+msgstr "%s fa capire di non sopportare i clienti che non pagano."
+
+#, c-format
+msgid "%s mentions how much %s dislikes rude customers."
+msgstr "%s dice di non sopportare i clienti maleducati."
+
+#, c-format
+msgid "%s indicates how much %s dislikes rude customers."
+msgstr "%s fa capire di non sopportare i clienti maleducati."
+
+#, c-format
+msgid "\"%s %s!  I was looking for %s.\""
+msgstr "\"%1$s %2$s!  Cercavo %3$s.\""
+
+#, c-format
+msgid "\"%s %s!  Didn't you forget to pay?\""
+msgstr "\"%1$s %2$s!  Non hai dimenticato di pagare?\""
+
+#, c-format
+msgid "%s taps you on the %s."
+msgstr "%1$s ti dà un colpetto %{the:su}2$s."
+
+#, c-format
+msgid "%s says that your bill comes to %ld %s."
+msgstr "%1$s dice che il tuo conto è di %2$ld %3$s."
+
+#, c-format
+msgid "%s indicates that your bill comes to %ld %s."
+msgstr "%1$s indica che il tuo conto è di %2$ld %3$s."
+
+#, c-format
+msgid "%s reminds you that you owe %s %ld %s."
+msgstr "%1$s ti ricorda che gli devi %3$ld %4$s."
+
+#, c-format
+msgid "%s indicates that you owe %s %ld %s."
+msgstr "%1$s indica che gli devi %3$ld %4$s."
+
+#, c-format
+msgid "%s encourages you to use your %ld %s of credit."
+msgstr "%1$s ti incoraggia a usare i tuoi %2$ld %3$s di credito."
+
+#, c-format
+msgid "%s complains about a recent robbery."
+msgstr "%s si lamenta di un recente furto."
+
+#, c-format
+msgid "%s indicates concern about a recent robbery."
+msgstr "%s mostra preoccupazione per un recente furto."
+
+#, c-format
+msgid "%s warns you that %s is watching you carefully."
+msgstr "%s ti avverte che ti tiene d'occhio."
+
+#, c-format
+msgid "%s indicates that %s is watching you carefully."
+msgstr "%s fa capire che ti tiene d'occhio."
+
+#, c-format
+msgid "%s talks about the problem of shoplifters."
+msgstr "%s parla del problema dei taccheggiatori."
