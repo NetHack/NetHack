@@ -558,9 +558,8 @@ done_eating(boolean message)
             pline1(gn.nomovemsg);
         gn.nomovemsg = 0;
     } else if (message) {
-        You("finish %s %s.",
-            (gy.youmonst.data == &mons[PM_FIRE_ELEMENTAL]) ? "consuming"
-            : "eating",
+        You((gy.youmonst.data == &mons[PM_FIRE_ELEMENTAL])
+            ? "finish consuming %s." : "finish eating %s.",
             food_xname(piece, TRUE));
     }
 
@@ -1261,9 +1260,9 @@ cpostfx(int pm)
                 lesshungry(200 + (metallivorous(gy.youmonst.data) ? 5 : 0));
             }
 
-            You("%s.", (pm == PM_GENETIC_ENGINEER)
-                          ? "undergo a freakish metamorphosis"
-                          : "feel a change coming over you");
+            You((pm == PM_GENETIC_ENGINEER)
+                ? "undergo a freakish metamorphosis."
+                : "feel a change coming over you.");
             polyself(POLY_NOFLAGS);
         }
         break;
@@ -1817,8 +1816,8 @@ Hear_again(void)
 staticfn int
 rottenfood(struct obj *obj)
 {
-    pline("Blecch!  %s %s!",
-          is_rottable(obj) ? "Rotten" : "Awful", foodword(obj));
+    pline(is_rottable(obj) ? "Blecch!  Rotten %s!" : "Blecch!  Awful %s!",
+          foodword(obj));
     if (!rn2(4)) {
         if (Hallucination)
             You_feel("rather trippy.");
@@ -2127,8 +2126,8 @@ fprefx(struct obj *otmp)
     case FOOD_RATION: /* nutrition 800 */
         /* 200+800 remains below 1000+1, the satiation threshold */
         if (u.uhunger <= 200)
-            pline("%s!", Hallucination ? "Oh wow, like, superior, man"
-                                       : "This food really hits the spot");
+            pline(Hallucination ? "Oh wow, like, superior, man!"
+                                : "This food really hits the spot!");
 
         /* 700-1+800 remains below 1500, the choking threshold which
            triggers "you're having a hard time getting it down" feedback */
@@ -2178,8 +2177,8 @@ fprefx(struct obj *otmp)
     default:
         if (otmp->otyp == SLIME_MOLD && !otmp->cursed
             && otmp->spe == svc.context.current_fruit) {
-            pline("My, this is a %s %s!",
-                  Hallucination ? "primo" : "yummy",
+            pline(Hallucination ? "My, this is a primo %s!"
+                                : "My, this is a yummy %s!",
                   singular(otmp, xname));
         } else if (otmp->otyp == APPLE && otmp->cursed && !Sleep_resistance) {
             ; /* skip core joke; feedback deferred til fpostfx() */
@@ -2268,8 +2267,10 @@ bounded_increase(int old, int inc, int typ)
 staticfn void
 accessory_has_effect(struct obj *otmp)
 {
-    pline("Magic spreads through your body as you digest the %s.",
-          (otmp->oclass == RING_CLASS) ? "ring" : "amulet");
+    if (otmp->oclass == RING_CLASS)
+        pline("Magic spreads through your body as you digest the ring.");
+    else
+        pline("Magic spreads through your body as you digest the amulet.");
 }
 
 staticfn void
@@ -2314,8 +2315,9 @@ eataccessory(struct obj *otmp)
                 if (!oldprop && !EInvis && !BInvis && !See_invisible
                     && !Blind) {
                     newsym(u.ux, u.uy);
-                    Your("body takes on a %s transparency...",
-                         Hallucination ? "normal" : "strange");
+                    Your(Hallucination
+                         ? "body takes on a normal transparency..."
+                         : "body takes on a strange transparency...");
                     makeknown(typ);
                 }
                 break;
@@ -2381,8 +2383,8 @@ eataccessory(struct obj *otmp)
             accessory_has_effect(otmp);
             makeknown(typ);
             change_sex();
-            You("are suddenly very %s!",
-                flags.female ? "feminine" : "masculine");
+            You(flags.female ? "are suddenly very feminine!"
+                             : "are suddenly very masculine!");
             disp.botl = TRUE;
             break;
         case AMULET_OF_UNCHANGING:
@@ -2449,11 +2451,11 @@ eatspecial(void)
 #endif
         if (otmp->otyp == SCR_SCARE_MONSTER)
             /* to eat scroll, hero is currently polymorphed into a monster */
-            pline("Yuck%c", otmp->blessed ? '!' : '.');
+            pline(otmp->blessed ? "Yuck!" : "Yuck.");
         else if (otmp->oclass == SCROLL_CLASS
                  /* check description after checking for specific scrolls */
                  && objdescr_is(otmp, "YUM YUM"))
-            pline("Yum%c", otmp->blessed ? '!' : '.');
+            pline(otmp->blessed ? "Yum!" : "Yum.");
         else
             pline("Needs salt...");
     }
@@ -2954,8 +2956,8 @@ doeat(void)
            "you finish eating" message when done; use different wording
            for resuming with one bite remaining instead of trying to
            determine whether or not "you finish" is going to be given */
-        You("%s your meal.",
-            !one_bite_left ? "resume" : "consume the last bite of");
+        You(!one_bite_left ? "resume your meal."
+                           : "consume the last bite of your meal.");
         if (otmp)
             start_eating(otmp, FALSE);
         return ECMD_TIME;
@@ -3051,8 +3053,8 @@ doeat(void)
                 return ECMD_TIME;
             }
         } else {
-            You("%s %s.",
-                (svc.context.victual.reqtime == 1) ? "eat" : "begin eating",
+            You((svc.context.victual.reqtime == 1) ? "eat %s."
+                                                   : "begin eating %s.",
                 doname(otmp));
         }
     }
@@ -3482,9 +3484,9 @@ newuhs(boolean incr)
                 You(!incr ? "now have a lesser case of the munchies."
                     : "are getting the munchies.");
             } else
-                You("%s.", !incr ? "only feel hungry now"
-                           : (u.uhunger < 145) ? "feel hungry"
-                             : "are beginning to feel hungry");
+                You(!incr ? "only feel hungry now."
+                    : (u.uhunger < 145) ? "feel hungry."
+                      : "are beginning to feel hungry.");
             if (incr && go.occupation
                 && (go.occupation != eatfood && go.occupation != opentin))
                 stop_occupation();
@@ -3501,9 +3503,9 @@ newuhs(boolean incr)
                           ? gu.urole.name.m
                           : "Elf");
             else
-                You("%s weak.", !incr ? "are still"
-                                : (u.uhunger < 45) ? "feel"
-                                  : "are beginning to feel");
+                You(!incr ? "are still weak."
+                    : (u.uhunger < 45) ? "feel weak."
+                      : "are beginning to feel weak.");
             if (incr && go.occupation
                 && (go.occupation != eatfood && go.occupation != opentin))
                 stop_occupation();
