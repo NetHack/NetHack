@@ -64,6 +64,8 @@ staticfn void topten_print(const char *);
 staticfn void topten_print_bold(const char *);
 staticfn void outheader(void);
 staticfn void outentry(int, struct toptenentry *, boolean);
+staticfn int line_col(const char *, const char *);
+staticfn void pad_to_eol(char *, char *);
 staticfn void discardexcess(FILE *);
 staticfn void readentry(FILE *, struct toptenentry *);
 staticfn void writeentry(FILE *, struct toptenentry *);
@@ -939,6 +941,25 @@ outheader(void)
     topten_print(linebuf);
 }
 
+/* display column of 'p', a pointer into 'line' */
+staticfn int
+line_col(const char *line, const char *p)
+{
+    return utf8_nwidth(line, (size_t) (p - line));
+}
+
+/* end the line at 'bp', padded with blanks to the last column of the
+   screen (a line shown in standout mode is a solid bar) */
+staticfn void
+pad_to_eol(char *linebuf, char *bp)
+{
+    int cols = line_col(linebuf, bp);
+
+    for (; cols < COLNO - 1; cols++)
+        *bp++ = ' ';
+    *bp = '\0';
+}
+
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* so>0: standout line; so=0: ordinary line */
@@ -956,8 +977,8 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     else
         Strcat(linebuf, "   ");
 
-    Sprintf(eos(linebuf), " %10ld  %.10s", t1->points ? t1->points : u.urexp,
-            t1->name);
+    Sprintf(eos(linebuf), " %10ld  %.*s", t1->points ? t1->points : u.urexp,
+            (int) utf8_cut_cols(t1->name, 10), t1->name);
     Sprintf(eos(linebuf), "-%s", t1->plrole);
     if (t1->plrace[0] != '?')
         Sprintf(eos(linebuf), "-%s", t1->plrace);
@@ -1050,7 +1071,7 @@ outentry(int rank, struct toptenentry *t1, boolean so)
         (void) strsubst(bp, "; the ", ", the ");
     }
 
-    lngr = (int) strlen(linebuf);
+    lngr = utf8_width(linebuf);
     if (t1->hp <= 0)
         hpbuf[0] = '-', hpbuf[1] = '\0';
     else
@@ -1058,11 +1079,13 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     /* beginning of hp column after padding (not actually padded yet) */
     hppos = COLNO - (int) (sizeof "  Hp [max]" - sizeof "");
     while (lngr >= hppos) {
-        for (bp = eos(linebuf); !(*bp == ' ' && bp - linebuf < hppos); bp--)
+        for (bp = eos(linebuf);
+             !(*bp == ' ' && line_col(linebuf, bp) < hppos);
+             bp--)
             ;
         /* special case: word is too long, wrap in the middle */
-        if (linebuf + 15 >= bp)
-            bp = linebuf + hppos - 1;
+        if (line_col(linebuf, bp) <= 15)
+            bp = linebuf + utf8_cut_cols(linebuf, hppos - 1);
         /* special case: if about to wrap in the middle of maximum
            dungeon depth reached, wrap in front of it instead */
         if (bp > linebuf + 5 && !strncmp(bp - 5, " [max", 5))
@@ -1073,22 +1096,20 @@ outentry(int rank, struct toptenentry *t1, boolean so)
             Strcpy(linebuf3, bp + 1);
         *bp = '\0';
         if (so) {
-            while (bp < linebuf + (COLNO - 1))
-                *bp++ = ' ';
-            *bp = '\0';
+            pad_to_eol(linebuf, bp);
             topten_print_bold(linebuf);
         } else
             topten_print(linebuf);
         Snprintf(linebuf, sizeof(linebuf), "%15s %s", "", linebuf3);
-        lngr = Strlen(linebuf);
+        lngr = utf8_width(linebuf);
     }
     /* beginning of hp column not including padding */
     hppos = COLNO - 7 - (int) strlen(hpbuf);
     bp = eos(linebuf);
 
-    if (bp <= linebuf + hppos) {
+    if (utf8_width(linebuf) <= hppos) {
         /* pad any necessary blanks to the hit point entry */
-        while (bp < linebuf + hppos)
+        for (lngr = utf8_width(linebuf); lngr < hppos; lngr++)
             *bp++ = ' ';
         Strcpy(bp, hpbuf);
         Sprintf(eos(bp), " %s[%d]",
@@ -1097,10 +1118,7 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     }
 
     if (so) {
-        bp = eos(linebuf);
-        while (bp < linebuf + (COLNO - 1))
-            *bp++ = ' ';
-        *bp = '\0';
+        pad_to_eol(linebuf, eos(linebuf));
         topten_print_bold(linebuf);
     } else
         topten_print(linebuf);
