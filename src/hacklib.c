@@ -69,6 +69,7 @@ staticfn const char *utf8_prev_cp(const char *, const char *);
         int             utf8_len        (const char *)
         size_t          utf8_cut_cols   (const char *, int)
         size_t          utf8_cut_bytes  (const char *, size_t)
+        char *          utf8_padcols    (char *, size_t, const char *, int)
         const char *    utf8_prev       (const char *, const char *)
 =*/
 
@@ -1283,6 +1284,27 @@ size_t
 utf8_cut_bytes(const char *s, size_t maxbytes)
 {
     return utf8_cut(s, -1, maxbytes);
+}
+
+/* what "%-<cols>.<cols>s" does, in display columns: copy 'src' into 'dst'
+   (size 'dstsiz') cut at a character boundary to at most 'cols' columns,
+   then pad with spaces up to 'cols' columns.  If 'dst' is too small the
+   result is cut, again between characters.  Returns 'dst'. */
+char *
+utf8_padcols(char *dst, size_t dstsiz, const char *src, int cols)
+{
+    size_t n, room;
+    int w;
+
+    if (dstsiz == 0)
+        return dst;
+    n = utf8_cut(src, cols < 0 ? 0 : cols, dstsiz - 1);
+    (void) memcpy(dst, src, n);
+    w = utf8_nwidth(src, n);
+    for (room = dstsiz - 1 - n; w < cols && room > 0; ++w, --room)
+        dst[n++] = ' ';
+    dst[n] = '\0';
+    return dst;
 }
 
 /* start of the character which ends just before 'p', for p > start, where

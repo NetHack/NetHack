@@ -374,6 +374,40 @@ local function test_prev()
    check("mixed end", s, off, 0)
 end
 
+-- utf8_padcols() is "%-N.Ns" in columns: cut at a character boundary, then
+-- pad with spaces.
+local function test_pad()
+   local function pad(s, cols, want, siz)
+      check("pad(" .. cols .. ")", s, nh.utf8_pad(s, cols, siz), want)
+   end
+   -- ASCII: exactly what sprintf does
+   pad("abc", 6, "abc   ")
+   pad("abcdef", 6, "abcdef")
+   pad("abcdefgh", 6, "abcdef")
+   pad("", 3, "   ")
+   pad("abc", 0, "")
+   pad("abc", -2, "")
+   -- a two-byte character is one column
+   pad("caf\xc3\xa9", 6, "caf\xc3\xa9  ")
+   pad("caf\xc3\xa9s", 4, "caf\xc3\xa9")
+   pad("\xc3\xa0\xc3\xa8\xc3\xac", 2, "\xc3\xa0\xc3\xa8")
+   -- a wide character is two columns and is not split
+   pad("\xe6\x97\xa5", 4, "\xe6\x97\xa5  ")
+   pad("a\xe6\x97\xa5", 2, "a ")
+   pad("\xe6\x97\xa5\xe6\x9c\xac", 3, "\xe6\x97\xa5 ")
+   -- a base character and its combining marks stay together
+   pad("e\xcc\x81", 3, "e\xcc\x81  ")
+   pad("ae\xcc\x81", 1, "a")
+   -- invalid bytes are one column each
+   pad("a\x80b", 5, "a\x80b  ")
+   pad("a\xc3", 3, "a\xc3 ")
+   -- a small buffer cuts between characters too
+   pad("caf\xc3\xa9", 8, "caf\xc3\xa9", 6)
+   pad("caf\xc3\xa9", 8, "caf ", 5)
+   pad("abc", 8, "abc  ", 6)
+   pad("abc", 8, "", 1)
+end
+
 -- A queued accented string must come back from nh.getlin byte for byte.
 -- nh.pushkey queues one byte per call of cmdq_add_key, and getlin() in
 -- src/windows.c drains that queue itself, so this exercises the core path
@@ -396,4 +430,5 @@ test_width()
 test_cut()
 test_cutbytes()
 test_prev()
+test_pad()
 test_getlin_roundtrip()

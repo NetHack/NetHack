@@ -64,6 +64,7 @@ staticfn int nhl_utf8_len(lua_State *);
 staticfn int nhl_utf8_cut(lua_State *);
 staticfn int nhl_utf8_cutbytes(lua_State *);
 staticfn int nhl_utf8_prev(lua_State *);
+staticfn int nhl_utf8_pad(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn int nhl_language(lua_State *);
@@ -1033,6 +1034,21 @@ nhl_utf8_prev(lua_State *L)
 
     luaL_argcheck(L, off >= 0 && (size_t) off <= len, 2, "bad offset");
     lua_pushinteger(L, utf8_prev(str, str + off) - str);
+    return 1;
+}
+
+/* padded = utf8_pad("str", columns [, bufsize]) */
+staticfn int
+nhl_utf8_pad(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer cols = luaL_checkinteger(L, 2);
+    lua_Integer siz = luaL_optinteger(L, 3, (lua_Integer) sizeof buf);
+
+    luaL_argcheck(L, siz >= 1 && siz <= (lua_Integer) sizeof buf, 3,
+                  "bad buffer size");
+    lua_pushstring(L, utf8_padcols(buf, (size_t) siz, str, (int) cols));
     return 1;
 }
 
@@ -2363,6 +2379,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "utf8_cut", nhl_utf8_cut },
     { "utf8_cutbytes", nhl_utf8_cutbytes },
     { "utf8_prev", nhl_utf8_prev },
+    { "utf8_pad", nhl_utf8_pad },
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
