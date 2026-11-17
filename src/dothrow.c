@@ -242,7 +242,7 @@ throw_obj(struct obj *obj, int shotlimit)
        attempted to specify a count */
     if (multishot > 1 || shotlimit > 0) {
         /* "You shoot N arrows." or "You throw N daggers." */
-        You("%s %d %s.", gm.m_shot.s ? "shoot" : "throw",
+        You(gm.m_shot.s ? "shoot %d %s." : "throw %d %s.",
             multishot, /* (might be 1 if player gave shotlimit) */
             (multishot == 1) ? singular(obj, xname) : xname(obj));
     }
@@ -591,10 +591,9 @@ endmultishot(boolean verbose)
 {
     if (gm.m_shot.i < gm.m_shot.n) {
         if (verbose && !svc.context.mon_moving) {
-            You("stop %s after the %d%s %s.",
-                gm.m_shot.s ? "firing" : "throwing",
-                gm.m_shot.i, ordin(gm.m_shot.i),
-                gm.m_shot.s ? "shot" : "toss");
+            You(gm.m_shot.s ? "stop firing after the %d%s shot."
+                            : "stop throwing after the %d%s toss.",
+                gm.m_shot.i, ordin(gm.m_shot.i));
         }
         gm.m_shot.n = gm.m_shot.i; /* make current shot be the last */
     }
