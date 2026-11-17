@@ -255,14 +255,12 @@ make_vomiting(long xtime, boolean talk)
 }
 
 static const char vismsg[] = "vision seems to %s for a moment but is %s now.";
-static const char eyemsg[] = "%s momentarily %s.";
 
 void
 make_blinded(long xtime, boolean talk)
 {
     long old = BlindedTimeout;
     boolean u_could_see, can_see_now;
-    const char *eyes;
 
     /* we probe ahead in case the Eyes of the Overworld
        are or will be overriding blindness */
@@ -287,10 +285,9 @@ make_blinded(long xtime, boolean talk)
             if (!haseyes(gy.youmonst.data) || PermaBlind) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blindfolded) {
-                eyes = body_part(EYE);
-                if (eyecount(gy.youmonst.data) != 1)
-                    eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "itch"));
+                /* body_part(EYE) is "eye" */
+                Your(eyecount(gy.youmonst.data) != 1
+                     ? "eyes momentarily itch." : "eye momentarily itches.");
             } else { /* Eyes of the Overworld */
                 Your(vismsg, "brighten", Hallucination ? "sadder" : "normal");
             }
@@ -313,10 +310,9 @@ make_blinded(long xtime, boolean talk)
             if (!haseyes(gy.youmonst.data) || PermaBlind) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blindfolded) {
-                eyes = body_part(EYE);
-                if (eyecount(gy.youmonst.data) != 1)
-                    eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "twitch"));
+                Your(eyecount(gy.youmonst.data) != 1
+                     ? "eyes momentarily twitch."
+                     : "eye momentarily twitches.");
             } else { /* Eyes of the Overworld */
                 Your(vismsg, "dim", Hallucination ? "happier" : "normal");
             }
@@ -400,11 +396,8 @@ make_hallucinated(
             if (!haseyes(gy.youmonst.data)) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blind) {
-                const char *eyes = body_part(EYE);
-
-                if (eyecount(gy.youmonst.data) != 1)
-                    eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "itch"));
+                Your(eyecount(gy.youmonst.data) != 1
+                     ? "eyes momentarily itch." : "eye momentarily itches.");
             } else { /* Grayswandir */
                 Your(vismsg, "flatten", "normal");
             }
@@ -1832,8 +1825,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             if (mon_hates_blessings(mon) /* undead or demon */
                 || is_were(mon->data) || is_vampshifter(mon)) {
                 if (obj->blessed) {
-                    pline("%s %s in pain!", Monnam(mon),
-                          is_silent(mon->data) ? "writhes" : "shrieks");
+                    pline(is_silent(mon->data) ? "%s writhes in pain!"
+                                               : "%s shrieks in pain!",
+                          Monnam(mon));
                     if (!is_silent(mon->data))
                         wake_nearto(tx, ty, mon->data->mlevel * 10);
                     mon->mhp -= d(2, 6);
@@ -1869,8 +1863,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             break;
         case POT_ACID:
             if (!resists_acid(mon) && !resist(mon, POTION_CLASS, 0, NOTELL)) {
-                pline("%s %s in pain!", Monnam(mon),
-                      is_silent(mon->data) ? "writhes" : "shrieks");
+                pline(is_silent(mon->data) ? "%s writhes in pain!"
+                                           : "%s shrieks in pain!",
+                      Monnam(mon));
                 if (!is_silent(mon->data))
                     wake_nearto(tx, ty, mon->data->mlevel * 10);
                 mon->mhp -= d(obj->cursed ? 2 : 1, obj->blessed ? 4 : 8);
@@ -1953,11 +1948,8 @@ potionbreathe(struct obj *obj)
             if (!breathless(gy.youmonst.data)) {
                 pline("Ulch!  That potion smells terrible!");
             } else if (haseyes(gy.youmonst.data)) {
-                const char *eyes = body_part(EYE);
-
-                if (eyecount(gy.youmonst.data) != 1)
-                    eyes = makeplural(eyes);
-                Your("%s %s!", eyes, vtense(eyes, "sting"));
+                Your(eyecount(gy.youmonst.data) != 1 ? "eyes sting!"
+                                                     : "eye stings!");
             }
             break;
         } else {
@@ -2424,7 +2416,7 @@ dip_potion_explosion(struct obj *obj, int dmg)
            around for potionbreathe() [and we can't set obj->in_use
            to 'amt' because that's not implemented] */
         obj->in_use = 1;
-        pline("%sThey explode!", !Deaf ? "BOOM!  " : "");
+        pline(!Deaf ? "BOOM!  They explode!" : "They explode!");
         wake_nearto(u.ux, u.uy, (BOLT_LIM + 1) * (BOLT_LIM + 1));
         exercise(A_STR, FALSE);
         if (!breathless(gy.youmonst.data) || haseyes(gy.youmonst.data))
@@ -2662,10 +2654,12 @@ potion_dip(struct obj *obj, struct obj *potion)
                    || is_ammo(obj) || (!obj->oeroded && !obj->oeroded2)) {
             /* uses up potion, doesn't set obj->greased */
             if (!Blind)
-                pline("%s %s with an oily sheen.", Yname2(obj),
-                      otense(obj, "gleam"));
+                pline(is_plural(obj) ? "%s gleam with an oily sheen."
+                                     : "%s gleams with an oily sheen.",
+                      Yname2(obj));
             else /*if (!uarmg)*/
-                pline("%s %s oily.", Yname2(obj), otense(obj, "feel"));
+                pline(is_plural(obj) ? "%s feel oily." : "%s feels oily.",
+                      Yname2(obj));
         } else {
             pline("%s %s less %s.", Yname2(obj),
                   otense(obj, !Blind ? "are" : "feel"),
@@ -2702,7 +2696,8 @@ potion_dip(struct obj *obj, struct obj *potion)
             obj->age = 0;
         }
         if (obj->age > 1000L) {
-            pline("%s %s full.", Yname2(obj), otense(obj, "are"));
+            pline(is_plural(obj) ? "%s are full." : "%s is full.",
+                  Yname2(obj));
             potion->in_use = FALSE; /* didn't go poof */
         } else {
             You("fill %s with oil.", yname(obj));

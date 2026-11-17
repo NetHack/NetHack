@@ -22881,6 +22881,16 @@ msgstr "Sogni di sentire la nausea diminuire molto."
 msgid "Far out!  Everything is all cosmic again!"
 msgstr "Che figata!  È di nuovo tutto cosmico!"
 
+#: src/potion.c:289 src/potion.c:399
+#, c-format
+msgid "Your eyes momentarily itch."
+msgstr "Ti prudono gli occhi per un momento."
+
+#: src/potion.c:289 src/potion.c:399
+#, c-format
+msgid "Your eye momentarily itches."
+msgstr "Ti prude l'occhio per un momento."
+
 #: src/potion.c:303
 msgid "Oh, bummer!  Everything is dark!  Help!"
 msgstr "Uffa, che sfiga!  È tutto buio!  Aiuto!"
@@ -22888,6 +22898,16 @@ msgstr "Uffa, che sfiga!  È tutto buio!  Aiuto!"
 #: src/potion.c:305
 msgid "A cloud of darkness falls upon you."
 msgstr "Una nube di tenebre scende su di te."
+
+#: src/potion.c:313
+#, c-format
+msgid "Your eyes momentarily twitch."
+msgstr "Ti fremono gli occhi per un momento."
+
+#: src/potion.c:313
+#, c-format
+msgid "Your eye momentarily twitches."
+msgstr "Ti freme l'occhio per un momento."
 
 #: src/potion.c:454
 msgid "You can hear again."
@@ -23171,6 +23191,18 @@ msgid "%s falls asleep."
 msgstr "%s si addormenta."
 
 #. %1$s = Monnam(mon)
+#: src/potion.c:1828 src/potion.c:1866
+#, c-format
+msgid "%s writhes in pain!"
+msgstr "%s si contorce dal dolore!"
+
+#. %1$s = Monnam(mon)
+#: src/potion.c:1828 src/potion.c:1866
+#, c-format
+msgid "%s shrieks in pain!"
+msgstr "%s strilla dal dolore!"
+
+#. %1$s = Monnam(mon)
 #: src/potion.c:1848
 #, c-format
 msgid "%s looks healthier."
@@ -23179,6 +23211,16 @@ msgstr "%s sembra più in salute."
 #: src/potion.c:1948
 msgid "Some vapor passes harmlessly around you."
 msgstr "Dei vapori ti passano intorno senza danno."
+
+#: src/potion.c:1951
+#, c-format
+msgid "Your eyes sting!"
+msgstr "Ti bruciano gli occhi!"
+
+#: src/potion.c:1951
+#, c-format
+msgid "Your eye stings!"
+msgstr "Ti brucia l'occhio!"
 
 #: src/potion.c:1954
 msgid "Ulch!  That potion smells terrible!"
@@ -23220,6 +23262,16 @@ msgstr "Le tue ginocchia sembrano più flessibili ora."
 msgid "It suddenly gets dark."
 msgstr "All'improvviso si fa buio."
 
+#: src/potion.c:2419
+#, c-format
+msgid "BOOM!  They explode!"
+msgstr "BUM!  Esplodono!"
+
+#: src/potion.c:2419
+#, c-format
+msgid "They explode!"
+msgstr "Esplodono!"
+
 #: src/potion.c:2449
 msgid "That is a potion bottle, not a Klein bottle!"
 msgstr "Questa è una bottiglia di pozione, non una bottiglia di Klein!"
@@ -23258,25 +23310,41 @@ msgstr "Un rivestimento si stacca %{:da}1$s."
 msgid "The potion spills and covers your %s with oil."
 msgstr "La pozione si rovescia e ricopre d'olio %{your}1$s."
 
-#. %1$s = Yname2(obj), %2$s = otense(obj, "gleam")
-#: src/potion.c:2665
+#. %1$s = Yname2(obj)
+#: src/potion.c:2657
 #, c-format
-msgid "%s %s with an oily sheen."
-msgstr "%s brill%{1:a|a|ano|ano} di un riflesso oleoso."
+msgid "%s gleam with an oily sheen."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} di un riflesso oleoso."
 
-#. FRAGMENT?
-#. %1$s = Yname2(obj), %2$s = otense(obj, "feel")
-#: src/potion.c:2668
+#. %1$s = Yname2(obj)
+#: src/potion.c:2657
 #, c-format
-msgid "%s %s oily."
-msgstr "%s ti sembr%{1:a|a|ano|ano} unt%{1:o|a|i|e}."
+msgid "%s gleams with an oily sheen."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} di un riflesso oleoso."
 
-#. FRAGMENT?
-#. %1$s = Yname2(obj), %2$s = otense(obj, "are")
-#: src/potion.c:2705
+#. %1$s = Yname2(obj)
+#: src/potion.c:2661
 #, c-format
-msgid "%s %s full."
-msgstr "%s %{1:è|è|sono|sono} pien%{1:o|a|i|e}."
+msgid "%s feel oily."
+msgstr "%{^}1$s %{1:sembra|sembra|sembrano|sembrano} unt%{1:o|a|i|e} al tatto."
+
+#. %1$s = Yname2(obj)
+#: src/potion.c:2661
+#, c-format
+msgid "%s feels oily."
+msgstr "%{^}1$s %{1:sembra|sembra|sembrano|sembrano} unt%{1:o|a|i|e} al tatto."
+
+#. %1$s = Yname2(obj)
+#: src/potion.c:2699
+#, c-format
+msgid "%s are full."
+msgstr "%{^}1$s %{1:è|è|sono|sono} pien%{1:o|a|i|e}."
+
+#. %1$s = Yname2(obj)
+#: src/potion.c:2699
+#, c-format
+msgid "%s is full."
+msgstr "%{^}1$s %{1:è|è|sono|sono} pien%{1:o|a|i|e}."
 
 #. %1$s = yname(obj)
 #: src/potion.c:2708
