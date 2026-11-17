@@ -18039,6 +18039,18 @@ msgstr "Qualcosa cerca di spostarsi dove ti nascondi."
 msgid "It gets stuck on you."
 msgstr "Qualcosa ti si appiccica addosso."
 
+#. %1$s = Something
+#: src/mhitu.c:739
+#, c-format
+msgid "%s tries to pick you up!"
+msgstr "Qualcosa cerca di raccoglierti!"
+
+#. %1$s = Something
+#: src/mhitu.c:741
+#, c-format
+msgid "%s disturbs you!"
+msgstr "Qualcosa ti disturba!"
+
 #. %1$s = Monnam(mtmp)
 #: src/mhitu.c:749
 #, c-format
@@ -18076,6 +18088,34 @@ msgstr "Sogni di avvertire un leggero malessere."
 #: src/mhitu.c:1078 src/uhitm.c:2087
 msgid "The grease wears off."
 msgstr "Il grasso svanisce."
+
+#. %1$s = Monnam(mtmp), %2$s = aname
+#: src/mhitu.c:1123
+#, c-format
+msgid "%s slips off of your greased %s!"
+msgstr "%1$s scivola via %{your:da}2$s unt%{2:o|a|i|e}!"
+
+#. %1$s = Monnam(mtmp), %2$s = aname
+#: src/mhitu.c:1126
+#, c-format
+msgid "%s slips off of your slippery %s!"
+msgstr "%1$s scivola via %{your:da}2$s scivolos%{2:o|a|i|e}!"
+
+#. %1$s = Monnam(mtmp), %2$s = aname
+#: src/mhitu.c:1130
+#, c-format
+msgid "%s grabs you, but cannot hold onto your greased %s!"
+msgstr ""
+"%1$s ti afferra, ma non riesce a tenerti: %{your}2$s %{2:è|è|sono|sono} "
+"unt%{2:o|a|i|e}!"
+
+#. %1$s = Monnam(mtmp), %2$s = aname
+#: src/mhitu.c:1133
+#, c-format
+msgid "%s grabs you, but cannot hold onto your slippery %s!"
+msgstr ""
+"%1$s ti afferra, ma non riesce a tenerti: %{your}2$s %{2:è|è|sono|sono} "
+"scivolos%{2:o|a|i|e}!"
 
 #. %1$s = Some_Monnam(mtmp), %2$s = buf
 #: src/mhitu.c:1371
@@ -18124,6 +18164,16 @@ msgstr "%s si avvolge attorno a te!"
 #, c-format
 msgid "%s engulfs you!"
 msgstr "%s ti avvolge!"
+
+#: src/mhitu.c:1416
+#, c-format
+msgid "The leashes snap loose."
+msgstr "I guinzagli si staccano di scatto."
+
+#: src/mhitu.c:1418
+#, c-format
+msgid "The leash snaps loose."
+msgstr "Il guinzaglio si stacca di scatto."
 
 #: src/mhitu.c:1457
 msgid "You are covered with a seemingly harmless goo."
@@ -18256,6 +18306,18 @@ msgid "%s stares piercingly at you!"
 msgstr "%s ti fissa con sguardo penetrante!"
 
 #. %1$s = Monnam(mtmp)
+#: src/mhitu.c:1789
+#, c-format
+msgid "%s doesn't look all that ugly."
+msgstr "%s non sembra poi così brutt%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mtmp)
+#: src/mhitu.c:1792
+#, c-format
+msgid "%s gazes ineffectually."
+msgstr "%s fissa senza alcun effetto."
+
+#. %1$s = Monnam(mtmp)
 #: src/mhitu.c:1831
 #, c-format
 msgid "%s attacks you with a fiery gaze!"
@@ -18282,9 +18344,34 @@ msgstr "Senti l'energia abbandonarti."
 msgid "You dream that you feel drained of energy."
 msgstr "Sogni di sentire l'energia abbandonarti."
 
+#. %1$s = Who
+#: src/mhitu.c:2190
+#, c-format
+msgid "%s seems to murmur into your ear."
+msgstr "%s sembra mormorarti qualcosa all'orecchio."
+
+#. %1$s = Who
+#: src/mhitu.c:2190
+#, c-format
+msgid "%s seems to murmur into your ear, while helping you undress."
+msgstr ""
+"%s sembra mormorarti qualcosa all'orecchio, mentre ti aiuta a spogliarti."
+
 #: src/mhitu.c:2192
 msgid "You are down in the dumps."
 msgstr "Sei giù di morale."
+
+#. %1$s = Who
+#: src/mhitu.c:2194
+#, c-format
+msgid "%s murmurs sweet nothings into your ear."
+msgstr "%s ti sussurra paroline dolci all'orecchio."
+
+#. %1$s = Who
+#: src/mhitu.c:2196
+#, c-format
+msgid "%s murmurs in your ear, while helping you undress."
+msgstr "%s ti sussurra qualcosa all'orecchio, mentre ti aiuta a spogliarti."
 
 #: src/mhitu.c:2198
 msgid "Your senses are dulled."
@@ -28256,6 +28343,28 @@ msgstr "{f}trappola solare"
 msgid "You avoid harm."
 msgstr "Eviti ogni danno."
 
+#: src/uhitm.c:287
+#, c-format
+msgid "A tame creature is present!"
+msgstr "C'è una creatura domestica!"
+
+#: src/uhitm.c:287
+#, c-format
+msgid "A wild creature is present!"
+msgstr "C'è una creatura selvatica!"
+
+#. %1$s = lmonbuf
+#: src/uhitm.c:290
+#, c-format
+msgid "A tame %s appears!"
+msgstr "Appare %{a}1$s domestic%{1:o|a|i|e}!"
+
+#. %1$s = lmonbuf
+#: src/uhitm.c:290
+#, c-format
+msgid "A wild %s appears!"
+msgstr "Appare %{a}1$s selvatic%{1:o|a|i|e}!"
+
 #: src/uhitm.c:290
 msgid "Wait!  There's a hidden monster there!"
 msgstr "Aspetta!  Lì c'è un mostro nascosto!"
@@ -28317,6 +28426,52 @@ msgstr "Riesci a distruggere %s.  Congratulazioni!"
 #, c-format
 msgid "You hit %s with %s."
 msgstr "Colpisci %s con %s."
+
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:1288
+#, c-format
+msgid "The venom blinds %s!"
+msgstr "Il veleno acceca %s!"
+
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:1290
+#, c-format
+msgid "The venom blinds %s further!"
+msgstr "Il veleno acceca ulteriormente %s!"
+
+#. FRAGMENT?
+#. %1$s = what, %2$s = whom, %3$s = face
+#: src/uhitm.c:1309
+#, c-format
+msgid "%s splashes over %s %s!"
+msgstr ""
+"%{^}1$s %{1:si rovescia|si rovescia|si rovesciano|si rovesciano} "
+"%{the:su}3$s %{:di}2$s!"
+
+#. FRAGMENT?
+#. %1$s = what, %2$s = whom, %3$s = face
+#: src/uhitm.c:1309
+#, c-format
+msgid "%s splash over %s %s!"
+msgstr ""
+"%{^}1$s %{1:si rovescia|si rovescia|si rovesciano|si rovesciano} "
+"%{the:su}3$s %{:di}2$s!"
+
+#. FRAGMENT?
+#. %1$s = what, %2$s = whom
+#: src/uhitm.c:1312
+#, c-format
+msgid "%s splashes over %s!"
+msgstr ""
+"%{^}1$s %{1:si rovescia|si rovescia|si rovesciano|si rovesciano} %{:su}2$s!"
+
+#. FRAGMENT?
+#. %1$s = what, %2$s = whom
+#: src/uhitm.c:1312
+#, c-format
+msgid "%s splash over %s!"
+msgstr ""
+"%{^}1$s %{1:si rovescia|si rovescia|si rovesciano|si rovesciano} %{:su}2$s!"
 
 #: src/uhitm.c:1520
 msgid "You dishonorably use a poisoned weapon!"
@@ -28405,6 +28560,34 @@ msgstr "Colpisci %s!"
 #, c-format
 msgid "You hit %s."
 msgstr "Colpisci %s."
+
+#. %1$s = owner, %2$s = aname
+#: src/uhitm.c:2114
+#, c-format
+msgid "You slip off of %s greased %s!"
+msgstr "Scivoli via %{the:da}2$s unt%{2:o|a|i|e} %{:di}1$s!"
+
+#. %1$s = owner, %2$s = aname
+#: src/uhitm.c:2116
+#, c-format
+msgid "You slip off of %s slippery %s!"
+msgstr "Scivoli via %{the:da}2$s scivolos%{2:o|a|i|e} %{:di}1$s!"
+
+#. %1$s = owner, %2$s = aname
+#: src/uhitm.c:2119
+#, c-format
+msgid "You grab, but cannot hold onto %s greased %s!"
+msgstr ""
+"Afferri, ma non riesci a tenerti aggrappato %{the:a}2$s unt%{2:o|a|i|e} "
+"%{:di}1$s!"
+
+#. %1$s = owner, %2$s = aname
+#: src/uhitm.c:2122
+#, c-format
+msgid "You grab, but cannot hold onto %s slippery %s!"
+msgstr ""
+"Afferri, ma non riesci a tenerti aggrappato %{the:a}2$s scivolos%{2:o|a|i|e} "
+"%{:di}1$s!"
 
 # JOKE: hell-p, help from hell
 #: src/uhitm.c:2139
@@ -28540,6 +28723,13 @@ msgid "%s brushes against you."
 msgstr "%s ti sfiora."
 
 #. %1$s = Monnam(mdef)
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:3413 src/uhitm.c:5832
+#, c-format
+msgid "%s is being crushed."
+msgstr "%s viene stritolat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mdef)
 #: src/uhitm.c:3441
 #, c-format
 msgid "%s is frozen by you!"
@@ -28618,6 +28808,12 @@ msgstr "Senti la tua forza vitale che svanisce..."
 msgid "You dream that you feel your life force draining away..."
 msgstr "Sogni di sentire la tua forza vitale che svanisce..."
 
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:3964
+#, c-format
+msgid "%s looks more confused."
+msgstr "%s sembra ancora più confus%{1:o|a|i|e}."
+
 #. %1$s = Monnam(magr)
 #: src/uhitm.c:4031
 #, c-format
@@ -28651,6 +28847,24 @@ msgstr "\"Doc, non posso aiutarti se non collabori.\""
 msgid "\"Burrrrp!\""
 msgstr "\"Burrrrp!\""
 
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4564
+#, c-format
+msgid "%s belches feebly, shrivels up and dies!"
+msgstr "%s emette un rutto debole, avvizzisce e muore!"
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4564
+#, c-format
+msgid "%s coughs spasmodically and collapses!"
+msgstr "%s tossisce in modo spasmodico e crolla a terra!"
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4564
+#, c-format
+msgid "%s vomits violently and drops dead!"
+msgstr "%s vomita violentemente e cade mort%{1:o|a|i|e}!"
+
 #. adjective passed to the monster name functions
 #. what a monster name says besides the noun
 #: src/uhitm.c:4678
@@ -28658,6 +28872,24 @@ msgstr "\"Burrrrp!\""
 msgctxt "monnam"
 msgid "plain %s"
 msgstr "%s semplice"
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4698
+#, c-format
+msgid "%s says something but you can't hear it."
+msgstr "%s dice qualcosa, ma non riesci a sentire."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4698
+#, c-format
+msgid "%s brags about the goods some dungeon explorer provided."
+msgstr "%s si vanta della merce che un esploratore del dungeon ha fornito."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4698
+#, c-format
+msgid "%s makes some remarks about how difficult theft is lately."
+msgstr "%s fa qualche osservazione su quanto sia difficile rubare ultimamente."
 
 #: src/uhitm.c:4870
 msgid "You feel embarrassed for a moment."
@@ -28792,6 +29024,24 @@ msgstr "Mordi %s."
 msgid "You sting %s."
 msgstr "Pungi %s."
 
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:5827
+#, c-format
+msgid "%s is being throttled but doesn't seem concerned."
+msgstr "%s viene strangolat%{1:o|a|i|e}, ma non sembra preoccupat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:5827
+#, c-format
+msgid "%s is being throttled."
+msgstr "%s viene strangolat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:5832
+#, c-format
+msgid "%s is being crushed but doesn't seem concerned."
+msgstr "%s viene stritolat%{1:o|a|i|e}, ma non sembra preoccupat%{1:o|a|i|e}."
+
 #: src/uhitm.c:5909
 msgid "You are splashed!"
 msgstr "Ti arriva addosso uno schizzo!"
@@ -28858,6 +29108,18 @@ msgstr "Una scarica elettrica ti scuote!"
 msgctxt "monnam"
 msgid "sleeping %s"
 msgstr "%s addormentat%{1:o|a|i|e}"
+
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:6522
+#, c-format
+msgid "%s wails in agony!"
+msgstr "%s urla di agonia!"
+
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:6522
+#, c-format
+msgid "%s cries out in pain!"
+msgstr "%s grida di dolore!"
 
 #: src/vault.c:108
 msgid "The corridor disappears."

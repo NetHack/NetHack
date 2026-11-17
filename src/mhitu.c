@@ -733,13 +733,13 @@ mattacku(struct monst *mtmp)
     if (U_AP_TYPE == M_AP_OBJECT && !range2 && foundyou && !u.uswallow) {
         if (!canspotmon(mtmp))
             map_invisible(mtmp->mx, mtmp->my);
-        if (!youseeit)
-            pline("%s %s!", Something,
-                  (likes_gold(mtmp->data)
-                   && gy.youmonst.mappearance == GOLD_PIECE)
-                  ? "tries to pick you up"
-                  : "disturbs you");
-        else /* see note about m_monnam() above */
+        if (!youseeit) {
+            if (likes_gold(mtmp->data)
+                && gy.youmonst.mappearance == GOLD_PIECE)
+                pline("%s tries to pick you up!", Something);
+            else
+                pline("%s disturbs you!", Something);
+        } else /* see note about m_monnam() above */
             pline("Wait, %s!  That %s is really %s named %s!", m_monnam(mtmp),
                   mimic_obj_name(&gy.youmonst),
                   an(pmname(&mons[u.umonnum], Ugender)), svp.plname);
@@ -1114,15 +1114,25 @@ u_slip_free(
        protection might fail (33% chance) when the armor is cursed */
     if (obj && (obj->greased || obj->otyp == OILSKIN_CLOAK)
         && (!obj->cursed || rn2(3))) {
-        pline_mon(mtmp, "%s %s your %s %s!", Monnam(mtmp),
-              (mattk->adtyp == AD_WRAP) ? "slips off of"
-                                        : "grabs you, but cannot hold onto",
-              obj->greased ? "greased" : "slippery",
-              /* avoid "slippery slippery cloak"
-                 for undiscovered oilskin cloak */
-              (obj->greased || objects[obj->otyp].oc_name_known)
-                  ? xname(obj)
-                  : cloak_simple_name(obj));
+        /* avoid "slippery slippery cloak" for undiscovered oilskin cloak */
+        const char *aname = (obj->greased || objects[obj->otyp].oc_name_known)
+                            ? xname(obj) : cloak_simple_name(obj);
+
+        if (mattk->adtyp == AD_WRAP) {
+            if (obj->greased)
+                pline_mon(mtmp, "%s slips off of your greased %s!",
+                          Monnam(mtmp), aname);
+            else
+                pline_mon(mtmp, "%s slips off of your slippery %s!",
+                          Monnam(mtmp), aname);
+        } else {
+            if (obj->greased)
+                pline_mon(mtmp, "%s grabs you, but cannot hold onto "
+                                "your greased %s!", Monnam(mtmp), aname);
+            else
+                pline_mon(mtmp, "%s grabs you, but cannot hold onto "
+                                "your slippery %s!", Monnam(mtmp), aname);
+        }
 
         if (obj->greased && !rn2(2)) {
             pline_The("grease wears off.");
@@ -1402,9 +1412,10 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
 
         i = number_leashed();
         if (i > 0) {
-            const char *s = (i > 1) ? "leashes" : "leash";
-
-            pline_The("%s %s loose.", s, vtense(s, "snap"));
+            if (i > 1)
+                pline_The("leashes snap loose.");
+            else
+                pline_The("leash snaps loose.");
             unleash_all();
         }
 
@@ -1774,10 +1785,12 @@ gazemu(struct monst *mtmp, struct attack *mattk)
             if (is_medusa && Hallucination && !rn2(3))
                 pline("Someone seems overdue for a serpent cut.");
             else
-                pline_mon(mtmp, "%s %s.", Monnam(mtmp),
-                      (is_medusa && mtmp->mcan && !react)
-                          ? "doesn't look all that ugly"
-                          : "gazes ineffectually");
+                if (is_medusa && mtmp->mcan && !react)
+                    pline_mon(mtmp, "%s doesn't look all that ugly.",
+                              Monnam(mtmp));
+                else
+                    pline_mon(mtmp, "%s gazes ineffectually.",
+                              Monnam(mtmp));
             break;
          }
         if (reflectable) {
@@ -2173,11 +2186,15 @@ doseduce(struct monst *mon)
     }
 
     naked = (!uarmc && !uarmf && !uarmg && !uarms && !uarmh && !uarmu);
-    urgent_pline("%s %s%s.", Who,
-                 Deaf ? "seems to murmur into your ear"
-                 : naked ? "murmurs sweet nothings into your ear"
-                   : "murmurs in your ear",
-                 naked ? "" : ", while helping you undress");
+    if (Deaf)
+        urgent_pline(naked ? "%s seems to murmur into your ear."
+                     : "%s seems to murmur into your ear, "
+                       "while helping you undress.", Who);
+    else if (naked)
+        urgent_pline("%s murmurs sweet nothings into your ear.", Who);
+    else
+        urgent_pline("%s murmurs in your ear, while helping you undress.",
+                     Who);
     mayberem(mon, Who, uarmc, cloak_simple_name(uarmc));
     if (!uarmc)
         mayberem(mon, Who, uarm, suit_simple_name(uarm));
