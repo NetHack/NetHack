@@ -285,9 +285,14 @@ make_blinded(long xtime, boolean talk)
             if (!haseyes(gy.youmonst.data) || PermaBlind) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blindfolded) {
-                /* body_part(EYE) is "eye" */
-                Your(eyecount(gy.youmonst.data) != 1
-                     ? "eyes momentarily itch." : "eye momentarily itches.");
+                const char *eyes = body_part(EYE);
+
+                if (eyecount(gy.youmonst.data) != 1)
+                    eyes = makeplural(eyes);
+                /* "itch" or "itches", as vtense() says for 'eyes' */
+                Your(!strcmp(vtense(eyes, "itch"), "itch")
+                         ? "%s momentarily itch." : "%s momentarily itches.",
+                     eyes);
             } else { /* Eyes of the Overworld */
                 Your(vismsg, "brighten", Hallucination ? "sadder" : "normal");
             }
@@ -310,9 +315,14 @@ make_blinded(long xtime, boolean talk)
             if (!haseyes(gy.youmonst.data) || PermaBlind) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blindfolded) {
-                Your(eyecount(gy.youmonst.data) != 1
-                     ? "eyes momentarily twitch."
-                     : "eye momentarily twitches.");
+                const char *eyes = body_part(EYE);
+
+                if (eyecount(gy.youmonst.data) != 1)
+                    eyes = makeplural(eyes);
+                Your(!strcmp(vtense(eyes, "twitch"), "twitch")
+                         ? "%s momentarily twitch."
+                         : "%s momentarily twitches.",
+                     eyes);
             } else { /* Eyes of the Overworld */
                 Your(vismsg, "dim", Hallucination ? "happier" : "normal");
             }
@@ -396,8 +406,13 @@ make_hallucinated(
             if (!haseyes(gy.youmonst.data)) {
                 strange_feeling((struct obj *) 0, (char *) 0);
             } else if (Blind) {
-                Your(eyecount(gy.youmonst.data) != 1
-                     ? "eyes momentarily itch." : "eye momentarily itches.");
+                const char *eyes = body_part(EYE);
+
+                if (eyecount(gy.youmonst.data) != 1)
+                    eyes = makeplural(eyes);
+                Your(!strcmp(vtense(eyes, "itch"), "itch")
+                         ? "%s momentarily itch." : "%s momentarily itches.",
+                     eyes);
             } else { /* Grayswandir */
                 Your(vismsg, "flatten", "normal");
             }
@@ -1948,8 +1963,13 @@ potionbreathe(struct obj *obj)
             if (!breathless(gy.youmonst.data)) {
                 pline("Ulch!  That potion smells terrible!");
             } else if (haseyes(gy.youmonst.data)) {
-                Your(eyecount(gy.youmonst.data) != 1 ? "eyes sting!"
-                                                     : "eye stings!");
+                const char *eyes = body_part(EYE);
+
+                if (eyecount(gy.youmonst.data) != 1)
+                    eyes = makeplural(eyes);
+                Your(!strcmp(vtense(eyes, "sting"), "sting") ? "%s sting!"
+                                                            : "%s stings!",
+                     eyes);
             }
             break;
         } else {

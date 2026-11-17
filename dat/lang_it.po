@@ -23243,15 +23243,17 @@ msgstr "Sogni di sentire la nausea diminuire molto."
 msgid "Far out!  Everything is all cosmic again!"
 msgstr "Che figata!  È di nuovo tutto cosmico!"
 
-#: src/potion.c:289 src/potion.c:399
+#. %1$s = eyes
+#: src/potion.c:293 src/potion.c:413
 #, c-format
-msgid "Your eyes momentarily itch."
-msgstr "Ti prudono gli occhi per un momento."
+msgid "Your %s momentarily itch."
+msgstr "Ti prud%{1:e|e|ono|ono} %{the}1$s per un momento."
 
-#: src/potion.c:289 src/potion.c:399
+#. %1$s = eyes
+#: src/potion.c:293 src/potion.c:413
 #, c-format
-msgid "Your eye momentarily itches."
-msgstr "Ti prude l'occhio per un momento."
+msgid "Your %s momentarily itches."
+msgstr "Ti prud%{1:e|e|ono|ono} %{the}1$s per un momento."
 
 #: src/potion.c:303
 msgid "Oh, bummer!  Everything is dark!  Help!"
@@ -23261,15 +23263,17 @@ msgstr "Uffa, che sfiga!  È tutto buio!  Aiuto!"
 msgid "A cloud of darkness falls upon you."
 msgstr "Una nube di tenebre scende su di te."
 
-#: src/potion.c:313
+#. %1$s = eyes
+#: src/potion.c:322
 #, c-format
-msgid "Your eyes momentarily twitch."
-msgstr "Ti fremono gli occhi per un momento."
+msgid "Your %s momentarily twitch."
+msgstr "Ti frem%{1:e|e|ono|ono} %{the}1$s per un momento."
 
-#: src/potion.c:313
+#. %1$s = eyes
+#: src/potion.c:322
 #, c-format
-msgid "Your eye momentarily twitches."
-msgstr "Ti freme l'occhio per un momento."
+msgid "Your %s momentarily twitches."
+msgstr "Ti frem%{1:e|e|ono|ono} %{the}1$s per un momento."
 
 #: src/potion.c:454
 msgid "You can hear again."
@@ -23574,19 +23578,21 @@ msgstr "%s sembra più in salute."
 msgid "Some vapor passes harmlessly around you."
 msgstr "Dei vapori ti passano intorno senza danno."
 
-#: src/potion.c:1951
-#, c-format
-msgid "Your eyes sting!"
-msgstr "Ti bruciano gli occhi!"
-
-#: src/potion.c:1951
-#, c-format
-msgid "Your eye stings!"
-msgstr "Ti brucia l'occhio!"
-
 #: src/potion.c:1954
 msgid "Ulch!  That potion smells terrible!"
 msgstr "Bleah!  Quella pozione ha un odore terribile!"
+
+#. %1$s = eyes
+#: src/potion.c:1970
+#, c-format
+msgid "Your %s sting!"
+msgstr "Ti bruci%{1:a|a|ano|ano} %{the}1$s!"
+
+#. %1$s = eyes
+#: src/potion.c:1970
+#, c-format
+msgid "Your %s stings!"
+msgstr "Ti bruci%{1:a|a|ano|ano} %{the}1$s!"
 
 #: src/potion.c:2025
 msgid "You have a momentary vision."
@@ -31611,690 +31617,811 @@ msgstr "Puoi desiderare un oggetto."
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
 
+#. status label, width 0 (full): status_shown() lead[], the start of the dungeon level field
+#. status label, width 0 (full): shrink_dlvl() of the tty port
 #. status line: label of the dungeon level
 #: src/botl.c
 msgctxt "status"
 msgid "Dlvl:"
 msgstr "Liv:"
 
+#. status label, width 0 (full): initblstats[] field format " HP:%s"
 #. status line: label of the hit points
 #: src/botl.c
 msgctxt "status"
 msgid "HP:"
 msgstr "PF:"
 
+#. status label, width 0 (full): initblstats[] field format " Pw:%s"
 #. status line: label of the energy
 #: src/botl.c
 msgctxt "status"
 msgid "Pw:"
 msgstr "En:"
 
+#. status label, width 0 (full): initblstats[] field format " AC:%s"
 #. status line: label of the armor class
 #: src/botl.c
 msgctxt "status"
 msgid "AC:"
 msgstr "CA:"
 
+#. status label, width 0 (full): initblstats[] field format " Xp:%s"
 #. status line: label of the experience level
 #: src/botl.c
 msgctxt "status"
 msgid "Xp:"
 msgstr "Esp:"
 
+#. status label, width 0 (full): initblstats[] field format " HD:%s"
 #. status line: label of the hit dice, polymorphed
 #: src/botl.c
 msgctxt "status"
 msgid "HD:"
 msgstr "DV:"
 
+#. status label, width 0 (full): initblstats[] field format " St:%s"
 #. status line: label of the strength
 #: src/botl.c
 msgctxt "status"
 msgid "St:"
 msgstr "Fo:"
 
+#. status label, width 0 (full): initblstats[] field format " Dx:%s"
 #. status line: label of the dexterity
 #: src/botl.c
 msgctxt "status"
 msgid "Dx:"
 msgstr "Ds:"
 
+#. status label, width 0 (full): initblstats[] field format " Wi:%s"
 #. status line: label of the wisdom
 #: src/botl.c
 msgctxt "status"
 msgid "Wi:"
 msgstr "Sg:"
 
+#. status label, width 0 (full): initblstats[] field format " Ch:%s"
 #. status line: label of the charisma
 #: src/botl.c
 msgctxt "status"
 msgid "Ch:"
 msgstr "Ca:"
 
+#. status label, width 0 (full): initblstats[] field format " S:%s"
 #. status line: label of the score
 #: src/botl.c
 msgctxt "status"
 msgid "S:"
 msgstr "P:"
 
+#. status label, width 1 (first shorter form): shrink_dlvl() of the tty port
 #. status line: label of the dungeon level, shortened when the line is too long
 #: src/botl.c
 msgctxt "status1"
 msgid "Dl:"
 msgstr "Lv:"
 
+#. status word, width 0 (full): status_shown() lead[], the start of the dungeon level field
 #. status line: quest home level, as in Home 2
 #: src/botl.c
 msgctxt "status"
 msgid "Home"
 msgstr "Casa"
 
+#. status word, width 0 (full): endgamelevelname() (the level field in the endgame; describe_level() drops "Plane of ")
 #. status line: endgame level shown as the dungeon level
 #: src/dungeon.c
 msgctxt "status"
 msgid "Earth"
 msgstr "Terra"
 
+#. status word, width 0 (full): endgamelevelname() (the level field in the endgame; describe_level() drops "Plane of ")
 #. status line: endgame level shown as the dungeon level
 #: src/dungeon.c
 msgctxt "status"
 msgid "Air"
 msgstr "Aria"
 
+#. status word, width 0 (full): endgamelevelname() (the level field in the endgame; describe_level() drops "Plane of ")
 #. status line: endgame level shown as the dungeon level
 #: src/dungeon.c
 msgctxt "status"
 msgid "Fire"
 msgstr "Fuoco"
 
+#. status word, width 0 (full): endgamelevelname() (the level field in the endgame; describe_level() drops "Plane of ")
 #. status line: endgame level shown as the dungeon level
 #: src/dungeon.c
 msgctxt "status"
 msgid "Water"
 msgstr "Acqua"
 
+#. status word, width 0 (full): endgamelevelname() (the level field in the endgame; describe_level() drops "Plane of ")
 #. status line: endgame level shown as the dungeon level
 #: src/dungeon.c
 msgctxt "status"
 msgid "Astral Plane"
 msgstr "Piano Astrale"
 
+#. status word, width 0 (full): alignment of bot_via_windowport()
 #. status line: alignment
 #: src/botl.c
 msgctxt "status"
 msgid "Lawful"
 msgstr "Legale"
 
+#. status word, width 0 (full): alignment of bot_via_windowport()
 #. status line: alignment
 #: src/botl.c
 msgctxt "status"
 msgid "Neutral"
 msgstr "Neutrale"
 
+#. status word, width 0 (full): alignment of bot_via_windowport()
 #. status line: alignment
 #: src/botl.c
 msgctxt "status"
 msgid "Chaotic"
 msgstr "Caotico"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Satiated"
 msgstr "Sazi%{u:o|a}"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Hungry"
 msgstr "Affamat%{u:o|a}"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Weak"
 msgstr "Debole"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Fainting"
 msgstr "Svenendo"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Fainted"
 msgstr "Svenut%{u:o|a}"
 
+#. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
 #: src/eat.c
 msgctxt "status"
 msgid "Starved"
 msgstr "Mort%{u:o|a} di fame"
 
+#. status word, width 0 (full): enc_stat[] (encumbrance)
+#. status word, width 0 (full): encvals[0][] of the tty port
 #. status line: encumbrance, full
 #: src/botl.c
 msgctxt "status"
 msgid "Burdened"
 msgstr "Appesantit%{u:o|a}"
 
+#. status word, width 1 (first shorter form): encvals[1][] of the tty port
 #. status line: encumbrance, medium
 #: win/tty/wintty.c
 msgctxt "status1"
 msgid "Burden"
 msgstr "Appes."
 
+#. status word, width 2 (second shorter form): encvals[2][] of the tty port
 #. status line: encumbrance, short
 #: win/tty/wintty.c
 msgctxt "status2"
 msgid "Brd"
 msgstr "App"
 
+#. status word, width 0 (full): enc_stat[] (encumbrance)
+#. status word, width 0 (full): encvals[0][] of the tty port
 #. status line: encumbrance, full
 #: src/botl.c
 msgctxt "status"
 msgid "Stressed"
 msgstr "Sotto sforzo"
 
+#. status word, width 1 (first shorter form): encvals[1][] of the tty port
 #. status line: encumbrance, medium
 #: win/tty/wintty.c
 msgctxt "status1"
 msgid "Stress"
 msgstr "Sforzo"
 
+#. status word, width 2 (second shorter form): encvals[2][] of the tty port
 #. status line: encumbrance, short
 #: win/tty/wintty.c
 msgctxt "status2"
 msgid "Strs"
 msgstr "Sfz"
 
+#. status word, width 0 (full): enc_stat[] (encumbrance)
+#. status word, width 0 (full): encvals[0][] of the tty port
 #. status line: encumbrance, full
 #: src/botl.c
 msgctxt "status"
 msgid "Strained"
 msgstr "Affaticat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): encvals[1][] of the tty port
 #. status line: encumbrance, medium
 #: win/tty/wintty.c
 msgctxt "status1"
 msgid "Strain"
 msgstr "Affat."
 
+#. status word, width 2 (second shorter form): encvals[2][] of the tty port
 #. status line: encumbrance, short
 #: win/tty/wintty.c
 msgctxt "status2"
 msgid "Strn"
 msgstr "Aff"
 
+#. status word, width 0 (full): enc_stat[] (encumbrance)
+#. status word, width 0 (full): encvals[0][] of the tty port
 #. status line: encumbrance, full
 #: src/botl.c
 msgctxt "status"
 msgid "Overtaxed"
 msgstr "Sovraccaric%{u:o|a}"
 
+#. status word, width 1 (first shorter form): encvals[1][] of the tty port
 #. status line: encumbrance, medium
 #: win/tty/wintty.c
 msgctxt "status1"
 msgid "Overtax"
 msgstr "Sovrac."
 
+#. status word, width 2 (second shorter form): encvals[2][] of the tty port
 #. status line: encumbrance, short
 #: win/tty/wintty.c
 msgctxt "status2"
 msgid "Ovtx"
 msgstr "Sov"
 
+#. status word, width 0 (full): enc_stat[] (encumbrance)
+#. status word, width 0 (full): encvals[0][] of the tty port
 #. status line: encumbrance, full
 #: src/botl.c
 msgctxt "status"
 msgid "Overloaded"
 msgstr "Schiacciat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): encvals[1][] of the tty port
 #. status line: encumbrance, medium
 #: win/tty/wintty.c
 msgctxt "status1"
 msgid "Overload"
 msgstr "Schiac."
 
+#. status word, width 2 (second shorter form): encvals[2][] of the tty port
 #. status line: encumbrance, short
 #: win/tty/wintty.c
 msgctxt "status2"
 msgid "Ovld"
 msgstr "Sch"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Bare, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Bare"
 msgstr "Mani nude"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Bare, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Bar"
 msgstr "Nud"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Bare, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Bh"
 msgstr "Mn"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Blind, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Blind"
 msgstr "Ciec%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Blind, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Blnd"
 msgstr "Cie"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Blind, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Bl"
 msgstr "Ci"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Busy, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Busy"
 msgstr "Occupat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Busy, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Bsy"
 msgstr "Occ"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Busy, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "By"
 msgstr "Oc"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Conf, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Conf"
 msgstr "Confus%{u:o|a}"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Deaf, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Deaf"
 msgstr "Sord%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Deaf, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Def"
 msgstr "Sor"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Deaf, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Df"
 msgstr "So"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Iron, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Iron"
 msgstr "Ferro"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Iron, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Irn"
 msgstr "Fer"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Fly, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Fly"
 msgstr "Volo"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Fly, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Fly"
 msgstr "Vol"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Fly, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Fl"
 msgstr "Vo"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition FoodPois, full form
 #: src/botl.c
 msgctxt "status"
 msgid "FoodPois"
 msgstr "Intossic"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition FoodPois, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Fpois"
 msgstr "Intos"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition FoodPois, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Poi"
 msgstr "Int"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Glow, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Glow"
 msgstr "Luce"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Glow, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Glo"
 msgstr "Luc"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Glow, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Gl"
 msgstr "Lu"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Grab, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Grab"
 msgstr "Afferrat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Grab, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Grb"
 msgstr "Aff"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Grab, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Gr"
 msgstr "Af"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Hallu, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Hallu"
 msgstr "Allucin"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Hallu, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Hal"
 msgstr "All"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Hallu, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Hl"
 msgstr "Al"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Held, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Held"
 msgstr "Trattenut%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Held, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Hld"
 msgstr "Trt"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Held, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Hd"
 msgstr "Tt"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Icy, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Icy"
 msgstr "Ghiaccio"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Icy, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Icy"
 msgstr "Ghi"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Icy, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Ic"
 msgstr "Gh"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition InLava, full form
 #: src/botl.c
 msgctxt "status"
 msgid "InLava"
 msgstr "In lava"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Lev, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Lev"
 msgstr "Levita"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Parlyz, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Parlyz"
 msgstr "Paralizzat%{u:o|a}"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Ride, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Ride"
 msgstr "Cavalca"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Ride, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Rid"
 msgstr "Cav"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Ride, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Rd"
 msgstr "Cv"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Slime, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Slime"
 msgstr "Melma"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Slime, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Slim"
 msgstr "Mel"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Slime, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Slm"
 msgstr "Me"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Slip, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Slip"
 msgstr "Viscid%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Slip, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Slp"
 msgstr "Vis"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Slip, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Sl"
 msgstr "Vi"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Stone, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Stone"
 msgstr "Pietrif"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Stone, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Ston"
 msgstr "Pie"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Stone, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Sto"
 msgstr "Pi"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Strngl, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Strngl"
 msgstr "Strangol"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Strngl, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Stngl"
 msgstr "Stran"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Stun, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Stun"
 msgstr "Stordit%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Stun, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Stun"
 msgstr "Stor"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Submrg, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Submrg"
 msgstr "Immers%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Submrg, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Subm"
 msgstr "Imm"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Submrg, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Sm"
 msgstr "Im"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition TermIll, full form
 #: src/botl.c
 msgctxt "status"
 msgid "TermIll"
 msgstr "Malat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition TermIll, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Ill"
 msgstr "Mal"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition TermIll, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Ill"
 msgstr "Mal"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Teth, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Teth"
 msgstr "Legat%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Teth, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Tth"
 msgstr "Leg"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition Teth, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Te"
 msgstr "Le"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Trap, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Trap"
 msgstr "Trappola"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition Out, full form
 #: src/botl.c
 msgctxt "status"
 msgid "Out"
 msgstr "Svenut%{u:o|a}"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition Out, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Out"
 msgstr "Sve"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition WLegs, full form
 #: src/botl.c
 msgctxt "status"
 msgid "WLegs"
 msgstr "Gambe"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition WLegs, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "Leg"
 msgstr "Gam"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition WLegs, short form
 #: src/botl.c
 msgctxt "status2"
 msgid "Lg"
 msgstr "Gb"
 
+#. status word, width 0 (full): conditions[].text[0]
 #. status line: condition UHold, full form
 #: src/botl.c
 msgctxt "status"
 msgid "UHold"
 msgstr "Tieni"
 
+#. status word, width 1 (first shorter form): conditions[].text[1]
 #. status line: condition UHold, medium form
 #: src/botl.c
 msgctxt "status1"
 msgid "UHld"
 msgstr "Tien"
 
+#. status word, width 2 (second shorter form): conditions[].text[2]
 #. status line: condition UHold, short form
 #: src/botl.c
 msgctxt "status2"
