@@ -26929,6 +26929,42 @@ msgstr "Senti a malapena un brontolio."
 msgid "You dream that you hear a rumbling noise."
 msgstr "Sogni di sentire un brontolio."
 
+#. %1$s = ostr
+#: src/trap.c:371
+#, c-format
+msgid "Your %s is protected by the layer of grease!"
+msgstr ""
+"%{^your}1$s %{1:è|è|sono|sono} protett%{1:o|a|i|e} dallo strato di grasso!"
+
+#. %1$s = ostr
+#: src/trap.c:371
+#, c-format
+msgid "Your %s are protected by the layer of grease!"
+msgstr ""
+"%{^your}1$s %{1:è|è|sono|sono} protett%{1:o|a|i|e} dallo strato di grasso!"
+
+#. %1$s = Monnam(victim), %2$s = ostr
+#: src/trap.c:374
+#, c-format
+msgid "%s's %s is protected by the layer of grease!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:è|è|sono|sono} protett%{2:o|a|i|e} dallo strato di "
+"grasso!"
+
+#. %1$s = Monnam(victim), %2$s = ostr
+#: src/trap.c:374
+#, c-format
+msgid "%s's %s are protected by the layer of grease!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:è|è|sono|sono} protett%{2:o|a|i|e} dallo strato di "
+"grasso!"
+
+#. %1$s = Yobjnam2(otmp, "are")
+#: src/trap.c:378
+#, c-format
+msgid "%s protected by the layer of grease!"
+msgstr "%{^}1$s %{1:è|è|sono|sono} protett%{1:o|a|i|e} dallo strato di grasso!"
+
 #: src/trap.c:380
 msgid "The grease dissolves."
 msgstr "Il grasso si dissolve."
@@ -26950,6 +26986,26 @@ msgstr "%{^the}1$s si apre sotto di te!"
 #: src/trap.c:652
 msgid "The opening under you closes up."
 msgstr "L'apertura sotto di te si richiude."
+
+#: src/trap.c:664
+#, c-format
+msgid "You swoop down through the trap door!"
+msgstr "Plani giù attraverso la botola!"
+
+#: src/trap.c:664
+#, c-format
+msgid "You deliberately drop down through the trap door!"
+msgstr "Ti lasci cadere di proposito attraverso la botola!"
+
+#: src/trap.c:667
+#, c-format
+msgid "You swoop down into the gaping hole!"
+msgstr "Plani giù nella voragine!"
+
+#: src/trap.c:667
+#, c-format
+msgid "You deliberately drop down into the gaping hole!"
+msgstr "Ti lasci cadere di proposito nella voragine!"
 
 #: src/trap.c:1055
 msgid "You can fly."
@@ -27072,9 +27128,56 @@ msgstr "Una nuvola di gas ti fa addormentare!"
 msgid "%s suddenly falls asleep!"
 msgstr "%s si addormenta all'improvviso!"
 
+#. %1$s = body_part(HEAD) [body part: noun]
+#: src/trap.c:1619
+#, c-format
+msgid "A gush of water hits you on the %s!"
+msgstr "Un getto d'acqua ti colpisce %{the:su}1$s!"
+
+#. %1$s = body_part(ARM) [body part: noun]
+#: src/trap.c:1623
+#, c-format
+msgid "A gush of water hits your left %s!"
+msgstr "Un getto d'acqua ti colpisce %{the}1$s sinistr%{1:o|a|i|e}!"
+
+#. %1$s = body_part(ARM) [body part: noun]
+#: src/trap.c:1632
+#, c-format
+msgid "A gush of water hits your right %s!"
+msgstr "Un getto d'acqua ti colpisce %{the}1$s destr%{1:o|a|i|e}!"
+
+#: src/trap.c:1636
+#, c-format
+msgid "A gush of water hits you!"
+msgstr "Un getto d'acqua ti colpisce!"
+
 #: src/trap.c:1653
 msgid "You are covered with rust!"
 msgstr "La ruggine ti ricopre!"
+
+#. %1$s = mon_nam(mtmp), %2$s = mbodypart(mtmp, HEAD) [body part: noun]
+#: src/trap.c:1673
+#, c-format
+msgid "A gush of water hits %s on the %s!"
+msgstr "Un getto d'acqua colpisce %1$s %{the:su}2$s!"
+
+#. %1$s = mon_nam(mtmp), %2$s = mbodypart(mtmp, ARM) [body part: noun]
+#: src/trap.c:1680
+#, c-format
+msgid "A gush of water hits %s's left %s!"
+msgstr "Un getto d'acqua colpisce %{the}2$s sinistr%{2:o|a|i|e} %{:di}1$s!"
+
+#. %1$s = mon_nam(mtmp), %2$s = mbodypart(mtmp, ARM) [body part: noun]
+#: src/trap.c:1694
+#, c-format
+msgid "A gush of water hits %s's right %s!"
+msgstr "Un getto d'acqua colpisce %{the}2$s destr%{2:o|a|i|e} %{:di}1$s!"
+
+#. %1$s = mon_nam(mtmp)
+#: src/trap.c:1700
+#, c-format
+msgid "A gush of water hits %s!"
+msgstr "Un getto d'acqua colpisce %s!"
 
 #. %1$s = Monnam(mtmp)
 #: src/trap.c:1761
@@ -27090,10 +27193,40 @@ msgstr "Senti odore di fumo."
 msgid "You move into an adjacent pit."
 msgstr "Ti sposti in una fossa adiacente."
 
+#: src/trap.c:1895
+#, c-format
+msgid "You fall into your pit!"
+msgstr "Cadi nella tua fossa!"
+
+#: src/trap.c:1895
+#, c-format
+msgid "You fall into a pit!"
+msgstr "Cadi in una fossa!"
+
+#: src/trap.c:1898
+#, c-format
+msgid "You dive into your pit!"
+msgstr "Ti tuffi nella tua fossa!"
+
+#: src/trap.c:1898
+#, c-format
+msgid "You dive into a pit!"
+msgstr "Ti tuffi in una fossa!"
+
 # wumpus reference, bottomless pit
 #: src/trap.c:1899
 msgid "Fortunately it has a bottom after all..."
 msgstr "Per fortuna, dopotutto, ha un fondo..."
+
+#: src/trap.c:1901
+#, c-format
+msgid "You plunge into your pit!"
+msgstr "Precipiti nella tua fossa!"
+
+#: src/trap.c:1901
+#, c-format
+msgid "You plunge into a pit!"
+msgstr "Precipiti in una fossa!"
 
 # JOKE: pitiful / the pits
 #: src/trap.c:1902 src/trap.c:2000
@@ -27111,6 +27244,30 @@ msgstr "%s ti protegg%{1:e|e|ono|ono} dalle acuminate punte di ferro."
 #, c-format
 msgid "%s doesn't fall into the pit."
 msgstr "%s non cade nella fossa."
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2007
+#, c-format
+msgid "%s is dragged into your pit!"
+msgstr "%s viene trascinat%{1:o|a|i|e} nella tua fossa!"
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2007
+#, c-format
+msgid "%s is dragged into a pit!"
+msgstr "%s viene trascinat%{1:o|a|i|e} in una fossa!"
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2011
+#, c-format
+msgid "%s falls into your pit!"
+msgstr "%s cade nella tua fossa!"
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2011
+#, c-format
+msgid "%s falls into a pit!"
+msgstr "%s cade in una fossa!"
 
 #. %1$s = mon_nam(mtmp)
 #: src/trap.c:2049
@@ -27212,6 +27369,58 @@ msgstr "Nessun masso è stato rilasciato."
 #: src/trap.c:2691
 msgid "Fortunately for you, no boulder was released."
 msgstr "Per tua fortuna, nessun masso è stato rilasciato."
+
+#: src/trap.c:2697
+#, c-format
+msgid "Click!  You trigger a rolling boulder trap!"
+msgstr "Clic!  Fai scattare una trappola a masso rotolante!"
+
+#: src/trap.c:2697
+#, c-format
+msgid "You trigger a rolling boulder trap!"
+msgstr "Fai scattare una trappola a masso rotolante!"
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2720
+#, c-format
+msgid "Click!  %s triggers a rolling boulder trap."
+msgstr "Clic!  %s fa scattare una trappola a masso rotolante."
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2720
+#, c-format
+msgid "%s triggers a rolling boulder trap."
+msgstr "%s fa scattare una trappola a masso rotolante."
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2725
+#, c-format
+msgid "Click!  %s triggers something."
+msgstr "Clic!  %s fa scattare qualcosa."
+
+#. %1$s = Monnam(mtmp)
+#: src/trap.c:2725
+#, c-format
+msgid "%s triggers something."
+msgstr "%s fa scattare qualcosa."
+
+#. %1$s = trapname(ttype, FALSE) [trap: noun]
+#: src/trap.c:3074
+#, c-format
+msgid "You escape your %s."
+msgstr "Eviti %{your}1$s."
+
+#. %1$s = trapname(ttype, FALSE) [trap: noun]
+#: src/trap.c:3076
+#, c-format
+msgid "You escape an %s."
+msgstr "Eviti %{a}1$s."
+
+#. %1$s = trapname(ttype, FALSE) [trap: noun]
+#: src/trap.c:3078
+#, c-format
+msgid "You escape a %s."
+msgstr "Eviti %{a}1$s."
 
 #. %1$s = an(xname(singleobj))
 #: src/trap.c:3333
@@ -27613,11 +27822,31 @@ msgstr "Sogni di vedere %s cadere nella lava e bruciare!"
 msgid "You sense %s hit lava and burn up!"
 msgstr "Percepisci %s cadere nella lava e bruciare!"
 
+#: src/trap.c:4638
+#, c-format
+msgid "They burn up!"
+msgstr "Bruciano completamente!"
+
+#: src/trap.c:4638
+#, c-format
+msgid "It burns up!"
+msgstr "Brucia completamente!"
+
 #. %1$s = aobjnam(obj, "fade")
 #: src/trap.c:4654
 #, c-format
 msgid "Your %s."
 msgstr "%{^your}1$s sbiadisc%{1:e|e|ono|ono}."
+
+#: src/trap.c:4714
+#, c-format
+msgid "The potions explode!"
+msgstr "Le pozioni esplodono!"
+
+#: src/trap.c:4716
+#, c-format
+msgid "The potion explodes!"
+msgstr "La pozione esplode!"
 
 #. %1$s = yname(obj)
 #: src/trap.c:4751
@@ -27643,12 +27872,45 @@ msgstr "%{^the}1$s non riesce a entrare %{your:in}2$s."
 msgid "Steam rises from %s."
 msgstr "Il vapore sale %{:da}1$s."
 
-#. FRAGMENT?
-#. %1$s = ostr, %2$s = vtense(ostr, "dilute")
-#: src/trap.c:4841
+#. %1$s = ostr
+#: src/trap.c:4822 src/trap.c:4847
 #, c-format
-msgid "Your %s %s further."
-msgstr "%{^your}1$s si dilu%{1:isce|isce|iscono|iscono} ulteriormente."
+msgid "Your %s fades."
+msgstr "%{^your}1$s %{1:sbiadisce|sbiadisce|sbiadiscono|sbiadiscono}."
+
+#. %1$s = ostr
+#: src/trap.c:4822 src/trap.c:4847
+#, c-format
+msgid "Your %s fade."
+msgstr "%{^your}1$s %{1:sbiadisce|sbiadisce|sbiadiscono|sbiadiscono}."
+
+#. %1$s = ostr
+#: src/trap.c:4869
+#, c-format
+msgid "Your %s dilutes further."
+msgstr ""
+"%{^your}1$s %{1:si diluisce|si diluisce|si diluiscono|si diluiscono} "
+"ulteriormente."
+
+#. %1$s = ostr
+#: src/trap.c:4869
+#, c-format
+msgid "Your %s dilute further."
+msgstr ""
+"%{^your}1$s %{1:si diluisce|si diluisce|si diluiscono|si diluiscono} "
+"ulteriormente."
+
+#. %1$s = ostr
+#: src/trap.c:4881
+#, c-format
+msgid "Your %s dilutes."
+msgstr "%{^your}1$s %{1:si diluisce|si diluisce|si diluiscono|si diluiscono}."
+
+#. %1$s = ostr
+#: src/trap.c:4881
+#, c-format
+msgid "Your %s dilute."
+msgstr "%{^your}1$s %{1:si diluisce|si diluisce|si diluiscono|si diluiscono}."
 
 #. given to hliquid()
 #: src/trap.c:5056
@@ -28594,12 +28856,14 @@ msgstr ""
 msgid "Some hell-p has arrived!"
 msgstr "È arrivato un aiuto... infernale!"
 
+#. %1$s = Monnam(mtmp)
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:2308 src/uhitm.c:2389
 #, c-format
 msgid "%s falls to pieces!"
 msgstr "%s va in pezzi!"
 
+#. %1$s = Monnam(mtmp)
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:2308 src/uhitm.c:2389
 #, c-format

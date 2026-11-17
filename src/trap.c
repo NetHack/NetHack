@@ -77,7 +77,6 @@ staticfn void maybe_finish_sokoban(void);
 static const char *const a_your[2] = { "a", "your" };
 static const char *const A_Your[2] = { "A", "Your" };
 static const char tower_of_flame[] = "tower of flame";
-static const char *const A_gush_of_water_hits = "A gush of water hits";
 static const char *const blindgas[6] = { "humid",   "odorless",
                                          "pungent", "chilling",
                                          "acrid",   "biting" };
@@ -362,17 +361,21 @@ grease_protect(
     const char *ostr,
     struct monst *victim)
 {
-    static const char txt[] = "protected by the layer of grease!";
     boolean vismon = victim && (victim != &gy.youmonst) && canseemon(victim);
 
     if (ostr) {
+        /* "is" for one subject, "are" for several */
+        boolean one = !strcmp(vtense(ostr, "are"), "is");
+
         if (victim == &gy.youmonst)
-            Your("%s %s %s", ostr, vtense(ostr, "are"), txt);
+            Your(one ? "%s is protected by the layer of grease!"
+                     : "%s are protected by the layer of grease!", ostr);
         else if (vismon)
-            pline("%s's %s %s %s", Monnam(victim),
-                  ostr, vtense(ostr, "are"), txt);
+            pline(one ? "%s's %s is protected by the layer of grease!"
+                      : "%s's %s are protected by the layer of grease!",
+                  Monnam(victim), ostr);
     } else if (victim == &gy.youmonst || vismon) {
-        pline("%s %s", Yobjnam2(otmp, "are"), txt);
+        pline("%s protected by the layer of grease!", Yobjnam2(otmp, "are"));
     }
     if (!rn2(2)) {
         otmp->greased = 0;
@@ -657,11 +660,12 @@ fall_through(
         && (ftflags & TOOKPLUNGE) && td && t) {
         if (Flying)
             controlled_flight = TRUE;
-        You("%s down %s!",
-            Flying ? "swoop" : "deliberately drop",
-            (t->ttyp == TRAPDOOR)
-                ? "through the trap door"
-                : "into the gaping hole");
+        if (t->ttyp == TRAPDOOR)
+            You(Flying ? "swoop down through the trap door!"
+                       : "deliberately drop down through the trap door!");
+        else
+            You(Flying ? "swoop down into the gaping hole!"
+                       : "deliberately drop down into the gaping hole!");
     }
 
     if (*u.ushops)
@@ -1612,11 +1616,11 @@ trapeffect_rust_trap(
          */
         switch (rn2(5)) {
         case 0:
-            pline("%s you on the %s!", A_gush_of_water_hits, body_part(HEAD));
+            pline("A gush of water hits you on the %s!", body_part(HEAD));
             (void) water_damage(uarmh, helm_simple_name(uarmh), TRUE);
             break;
         case 1:
-            pline("%s your left %s!", A_gush_of_water_hits, body_part(ARM));
+            pline("A gush of water hits your left %s!", body_part(ARM));
             if (water_damage(uarms, "shield", TRUE) != ER_NOTHING)
                 break;
             if (u.twoweap || (uwep && bimanual(uwep)))
@@ -1625,11 +1629,11 @@ trapeffect_rust_trap(
             (void) water_damage(uarmg, gloves_simple_name(uarmg), TRUE);
             break;
         case 2:
-            pline("%s your right %s!", A_gush_of_water_hits, body_part(ARM));
+            pline("A gush of water hits your right %s!", body_part(ARM));
             (void) water_damage(uwep, 0, TRUE);
             goto uglovecheck;
         default:
-            pline("%s you!", A_gush_of_water_hits);
+            pline("A gush of water hits you!");
             /* note: exclude primary and secondary weapons from splashing
                because cases 1 and 2 target them [via water_damage()] */
             for (otmp = gi.invent; otmp; otmp = nextobj) {
@@ -1666,17 +1670,15 @@ trapeffect_rust_trap(
         switch (rn2(5)) {
         case 0:
             if (in_sight)
-                pline_mon(mtmp,
-                      "%s %s on the %s!", A_gush_of_water_hits,
-                      mon_nam(mtmp), mbodypart(mtmp, HEAD));
+                pline_mon(mtmp, "A gush of water hits %s on the %s!",
+                          mon_nam(mtmp), mbodypart(mtmp, HEAD));
             target = which_armor(mtmp, W_ARMH);
             (void) water_damage(target, helm_simple_name(target), TRUE);
             break;
         case 1:
             if (in_sight)
-                pline_mon(mtmp,
-                      "%s %s's left %s!", A_gush_of_water_hits,
-                      mon_nam(mtmp), mbodypart(mtmp, ARM));
+                pline_mon(mtmp, "A gush of water hits %s's left %s!",
+                          mon_nam(mtmp), mbodypart(mtmp, ARM));
             target = which_armor(mtmp, W_ARMS);
             if (water_damage(target, "shield", TRUE) != ER_NOTHING)
                 break;
@@ -1689,14 +1691,13 @@ trapeffect_rust_trap(
             break;
         case 2:
             if (in_sight)
-                pline_mon(mtmp,
-                      "%s %s's right %s!", A_gush_of_water_hits,
-                      mon_nam(mtmp), mbodypart(mtmp, ARM));
+                pline_mon(mtmp, "A gush of water hits %s's right %s!",
+                          mon_nam(mtmp), mbodypart(mtmp, ARM));
             (void) water_damage(MON_WEP(mtmp), 0, TRUE);
             goto mglovecheck;
         default:
             if (in_sight)
-                pline("%s %s!", A_gush_of_water_hits, mon_nam(mtmp));
+                pline("A gush of water hits %s!", mon_nam(mtmp));
             for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj)
                 if (otmp->lamplit
                     /* exclude weapon(s) because cases 1 and 2 do them */
@@ -1713,9 +1714,13 @@ trapeffect_rust_trap(
         }
 
         if (completelyrusts(mptr)) {
-            if (in_sight)
-                pline_mon(mtmp, "%s %s to pieces!", Monnam(mtmp),
-                      !mlifesaver(mtmp) ? "falls" : "starts to fall");
+            if (in_sight) {
+                if (!mlifesaver(mtmp))
+                    pline_mon(mtmp, "%s falls to pieces!", Monnam(mtmp));
+                else
+                    pline_mon(mtmp, "%s starts to fall to pieces!",
+                              Monnam(mtmp));
+            }
             monkilled(mtmp, (const char *) 0, AD_RUST);
             if (DEADMONSTER(mtmp))
                 trapkilled = TRUE;
@@ -1886,10 +1891,17 @@ trapeffect_pit(
             } else if (adj_pit) {
                 You("stumble over debris%s.",
                     !rn2(5) ? " between the pits" : "");
+            } else if (!plunged) {
+                You(trap->madeby_u ? "fall into your pit!"
+                                   : "fall into a pit!");
+            } else if (Flying) {
+                You(trap->madeby_u ? "dive into your pit!"
+                                   : "dive into a pit!");
             } else {
-                Strcpy(verbbuf,
-                       !plunged ? "fall" : (Flying ? "dive" : "plunge"));
+                You(trap->madeby_u ? "plunge into your pit!"
+                                   : "plunge into a pit!");
             }
+            /* steed: the verb phrase is made above */
             if (*verbbuf)
                 You("%s into %s pit!", verbbuf, a_your[trap->madeby_u]);
         }
@@ -1972,9 +1984,8 @@ trapeffect_pit(
         boolean forcetrap = ((trflags & FORCETRAP) != 0);
         boolean inescapable = (forcetrap || (Sokoban && !trap->madeby_u));
         struct permonst *mptr = mtmp->data;
-        const char *fallverb;
+        boolean dragged = FALSE;
 
-        fallverb = "falls";
         if (!grounded(mptr) || (mtmp->wormno && count_wsegs(mtmp) > 5)) {
             if (forcetrap && !Sokoban) {
                 /* openfallingtrap; not inescapable here */
@@ -1987,14 +1998,19 @@ trapeffect_pit(
             }
             if (!inescapable)
                 return Trap_Effect_Finished; /* avoids trap */
-            fallverb = "is dragged"; /* sokoban pit */
+            dragged = TRUE; /* sokoban pit */
         }
         if (!passes_walls(mptr))
             mtmp->mtrapped = 1;
         if (in_sight) {
-            pline_mon(mtmp,
-                     "%s %s into %s pit!", Monnam(mtmp), fallverb,
-                     a_your[trap->madeby_u]);
+            if (dragged)
+                pline_mon(mtmp, trap->madeby_u
+                                ? "%s is dragged into your pit!"
+                                : "%s is dragged into a pit!", Monnam(mtmp));
+            else
+                pline_mon(mtmp, trap->madeby_u ? "%s falls into your pit!"
+                                               : "%s falls into a pit!",
+                          Monnam(mtmp));
             if (mptr == &mons[PM_PIT_VIPER]
                 || mptr == &mons[PM_PIT_FIEND])
                 pline("How pitiful.  Isn't that the pits?");
@@ -2678,8 +2694,8 @@ trapeffect_rolling_boulder_trap(
         int style = ROLL | (trap->tseen ? LAUNCH_KNOWN : 0);
 
         feeltrap(trap);
-        pline("%sYou trigger a rolling boulder trap!",
-              !Deaf ? "Click!  " : "");
+        pline(!Deaf ? "Click!  You trigger a rolling boulder trap!"
+                      : "You trigger a rolling boulder trap!");
         if (!launch_obj(BOULDER, trap->launch.x, trap->launch.y,
                         trap->launch2.x, trap->launch2.y, style)) {
             /* if this is a known trap, the player may have known there wasn't
@@ -2699,10 +2715,17 @@ trapeffect_rolling_boulder_trap(
             boolean trapkilled = FALSE;
 
             newsym(mtmp->mx, mtmp->my);
-            if (in_sight)
-                pline_mon(mtmp, "%s%s triggers %s.",
-                      !Deaf ? "Click!  " : "", Monnam(mtmp),
-                      trap->tseen ? "a rolling boulder trap" : something);
+            if (in_sight) {
+                if (trap->tseen)
+                    pline_mon(mtmp, !Deaf ? "Click!  %s triggers a rolling "
+                                            "boulder trap."
+                                          : "%s triggers a rolling boulder "
+                                            "trap.", Monnam(mtmp));
+                else
+                    pline_mon(mtmp, !Deaf ? "Click!  %s triggers something."
+                                          : "%s triggers something.",
+                              Monnam(mtmp));
+            }
             if (launch_obj(BOULDER, trap->launch.x, trap->launch.y,
                            trap->launch2.x, trap->launch2.y, style)) {
                 if (in_sight)
@@ -3047,10 +3070,12 @@ dotrap(struct trap *trap, unsigned trflags)
             && ttype != ANTI_MAGIC && !forcebungle && !plunged
             && !conj_pit && !adj_pit
             && (!rn2(5) || (is_pit(ttype) && is_clinger(gy.youmonst.data)))) {
-                You("escape %s %s.", (ttype == ARROW_TRAP && !trap->madeby_u)
-                                     ? "an"
-                                     : a_your[trap->madeby_u],
-                trapname(ttype, FALSE));
+                if (trap->madeby_u)
+                    You("escape your %s.", trapname(ttype, FALSE));
+                else if (ttype == ARROW_TRAP)
+                    You("escape an %s.", trapname(ttype, FALSE));
+                else
+                    You("escape a %s.", trapname(ttype, FALSE));
             return;
         }
     }
@@ -4610,8 +4635,7 @@ lava_damage(struct obj *obj, coordxy x, coordxy y)
                when former contents of a burned container get here via
                flooreffects() */
             if (obj == gt.thrownobj || obj == gk.kickedobj)
-                pline("%s %s up!", is_plural(obj) ? "They" : "It",
-                      otense(obj, "burn"));
+                pline(is_plural(obj) ? "They burn up!" : "It burns up!");
             else
                 You_see("%s hit lava and burn up!", doname(obj));
         }
@@ -4686,8 +4710,10 @@ pot_acid_damage(
             or "...your <color> potion." (or just "...your potion.");
             don't re-describe potion here; if we used "It explodes!"
             then "it" might be misconstrued as applying to "grease" */
-        pline_The("potion%s %s!",
-                    plur(obj->quan), otense(obj, "explode"));
+        if (is_plural(obj))
+            pline_The("potions explode!");
+        else
+            pline_The("potion explodes!");
     } else {
         /* First message is
             * "a [potion|<color> potion|potion of acid] explodes"
@@ -4793,7 +4819,8 @@ water_damage(
 #endif
            ) return 0;
         if (in_invent)
-            Your("%s %s.", ostr, vtense(ostr, "fade"));
+            Your(!strcmp(vtense(ostr, "fade"), "fades") ? "%s fades."
+                                                        : "%s fade.", ostr);
 
         obj->otyp = SCR_BLANK_PAPER;
         obj->dknown = 0;
@@ -4817,7 +4844,8 @@ water_damage(
             return 0;
         }
         if (in_invent)
-            Your("%s %s.", ostr, vtense(ostr, "fade"));
+            Your(!strcmp(vtense(ostr, "fade"), "fades") ? "%s fades."
+                                                        : "%s fade.", ostr);
 
         obj->otyp = SPE_BLANK_PAPER;
         /* same re-init as over-reading or polymorph; matters if it gets
@@ -4838,7 +4866,8 @@ water_damage(
             return ER_DESTROYED;
         } else if (obj->odiluted) {
             if (in_invent)
-                Your("%s %s further.", ostr, vtense(ostr, "dilute"));
+                Your(!strcmp(vtense(ostr, "dilute"), "dilutes")
+                     ? "%s dilutes further." : "%s dilute further.", ostr);
 
             obj->otyp = POT_WATER;
             obj->dknown = 0;
@@ -4849,7 +4878,8 @@ water_damage(
             return ER_DAMAGED;
         } else if (obj->otyp != POT_WATER) {
             if (in_invent)
-                Your("%s %s.", ostr, vtense(ostr, "dilute"));
+                Your(!strcmp(vtense(ostr, "dilute"), "dilutes")
+                     ? "%s dilutes." : "%s dilute.", ostr);
 
             obj->odiluted++;
             if (in_invent)
