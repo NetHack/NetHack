@@ -115,10 +115,13 @@ thitu(
             You("are almost hit by %s.", onm);
         return 0;
     } else {
+        /* dam is not negative, so exclam() is "." or "!" */
         if (Blind || !flags.verbose)
-            You("are hit%s", exclam(dam));
+            You((*exclam(dam) == '!') ? "are hit!" : "are hit.");
+        else if (*exclam(dam) == '!')
+            You("are hit by %s!", onm);
         else
-            You("are hit by %s%s", onm, exclam(dam));
+            You("are hit by %s.", onm);
 
         if (is_acid && Acid_resistance) {
             pline("It doesn't seem to hurt you.");
@@ -396,9 +399,17 @@ ohitmon(
                             mhim(mtmp));
                 hit(distant_name(otmp, mshot_xname), mtmp, how);
             }
-        } else if (verbose && !gm.mtarget)
-            pline("%s%s is hit%s", (otmp->otyp == EGG) ? "Splat!  " : "",
-                  Monnam(mtmp), exclam(damage));
+        } else if (verbose && !gm.mtarget) {
+            /* damage is not negative, so exclam() is "." or "!" */
+            if (otmp->otyp == EGG)
+                pline((*exclam(damage) == '!') ? "Splat!  %s is hit!"
+                                               : "Splat!  %s is hit.",
+                      Monnam(mtmp));
+            else
+                pline((*exclam(damage) == '!') ? "%s is hit!"
+                                               : "%s is hit.",
+                      Monnam(mtmp));
+        }
 
         if (otmp->opoisoned && is_poisonable(otmp)) {
             if (resists_poison(mtmp)) {
@@ -1219,10 +1230,25 @@ thrwmu(struct monst *mtmp)
 
         if (canseemon(mtmp)) {
             onm = xname(otmp);
-            pline_mon(mtmp, "%s %s %s.", Monnam(mtmp),
-                  /* "thrusts" or "swings", or "bashes with" if adjacent */
-                  mswings_verb(otmp, (rang <= 2) ? TRUE : FALSE),
-                  obj_is_pname(otmp) ? the(onm) : an(onm));
+            /* "thrusts" or "swings", or "bashes with" if adjacent */
+            switch (mswings_verb(otmp, (rang <= 2) ? TRUE : FALSE)) {
+            case MSWINGS_BASH:
+                pline_mon(mtmp, "%s bashes with %s.", Monnam(mtmp),
+                          obj_is_pname(otmp) ? the(onm) : an(onm));
+                break;
+            case MSWINGS_LASH:
+                pline_mon(mtmp, "%s lashes %s.", Monnam(mtmp),
+                          obj_is_pname(otmp) ? the(onm) : an(onm));
+                break;
+            case MSWINGS_THRUST:
+                pline_mon(mtmp, "%s thrusts %s.", Monnam(mtmp),
+                          obj_is_pname(otmp) ? the(onm) : an(onm));
+                break;
+            default: /* MSWINGS_SWING */
+                pline_mon(mtmp, "%s swings %s.", Monnam(mtmp),
+                          obj_is_pname(otmp) ? the(onm) : an(onm));
+                break;
+            }
         }
 
         dam = dmgval(otmp, &gy.youmonst);

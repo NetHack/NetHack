@@ -81,10 +81,11 @@ missmm(
     pre_mm_attack(magr, mdef);
 
     if (gv.vis) {
-        pline("%s %s %s.", Monnam(magr),
-              (magr->mcan || !could_seduce(magr, mdef, mattk)) ? "misses"
-                  : "pretends to be friendly to",
-              mon_nam_too(mdef, magr));
+        if (magr->mcan || !could_seduce(magr, mdef, mattk))
+            pline("%s misses %s.", Monnam(magr), mon_nam_too(mdef, magr));
+        else
+            pline("%s pretends to be friendly to %s.", Monnam(magr),
+                  mon_nam_too(mdef, magr));
     } else {
         noises(magr, mattk);
     }
@@ -665,43 +666,50 @@ hitmm(
 
         Strcpy(magr_name, Monnam(magr));
         if (compat) {
-            Snprintf(buf, sizeof buf, "%s %s", magr_name,
-                    mdef->mcansee ? "smiles at" : "talks to");
-            pline("%s %s %s.", buf, mon_nam(mdef),
-                  (compat == 2) ? "engagingly" : "seductively");
+            if (mdef->mcansee)
+                pline((compat == 2) ? "%s smiles at %s engagingly."
+                                    : "%s smiles at %s seductively.",
+                      magr_name, mon_nam(mdef));
+            else
+                pline((compat == 2) ? "%s talks to %s engagingly."
+                                    : "%s talks to %s seductively.",
+                      magr_name, mon_nam(mdef));
         } else {
-            buf[0] = '\0';
             switch (mattk->aatyp) {
             case AT_BITE:
-                Snprintf(buf, sizeof buf, "%s bites", magr_name);
+                pline("%s bites %s.", magr_name, mon_nam_too(mdef, magr));
                 break;
             case AT_STNG:
-                Snprintf(buf, sizeof buf, "%s stings", magr_name);
+                pline("%s stings %s.", magr_name, mon_nam_too(mdef, magr));
                 break;
             case AT_BUTT:
-                Snprintf(buf, sizeof buf, "%s butts", magr_name);
+                pline("%s butts %s.", magr_name, mon_nam_too(mdef, magr));
                 break;
             case AT_TUCH:
-                Snprintf(buf, sizeof buf, "%s touches", magr_name);
+                pline("%s touches %s.", magr_name,
+                      mon_nam_too(mdef, magr));
                 break;
             case AT_TENT:
-                Snprintf(buf, sizeof buf, "%s tentacles suck",
-                         s_suffix(magr_name));
+                /* s_suffix() has one static buffer, which mon_nam_too()
+                   uses too when the defender is a named ghost */
+                Strcpy(buf, s_suffix(magr_name));
+                pline("%s tentacles suck %s.", buf,
+                      mon_nam_too(mdef, magr));
                 break;
             case AT_HUGS:
                 if (magr != u.ustuck) {
-                    Snprintf(buf, sizeof buf, "%s squeezes", magr_name);
+                    pline("%s squeezes %s.", magr_name,
+                          mon_nam_too(mdef, magr));
                     break;
                 }
                 FALLTHROUGH;
                 /*FALLTHRU*/
             default:
                 if (!weaponhit || !mwep || !mwep->oartifact)
-                    Snprintf(buf, sizeof buf, "%s hits", magr_name);
+                    pline("%s hits %s.", magr_name,
+                          mon_nam_too(mdef, magr));
                 break;
             }
-            if (*buf)
-                pline("%s %s.", buf, mon_nam_too(mdef, magr));
 
             if (mon_hates_silver(mdef) && silverhit) {
                 char *mdef_name = mon_nam_too(mdef, magr);
@@ -1290,9 +1298,30 @@ mswingsm(
                         && (dist2(magr->mx, magr->my, mdef->mx, mdef->my)
                             <= 2));
 
-        pline("%s %s %s%s %s at %s.", Monnam(magr), mswings_verb(otemp, bash),
-              (otemp->quan > 1L) ? "one of " : "", mhis(magr), xname(otemp),
-              mon_nam(mdef));
+        boolean several = (otemp->quan > 1L);
+
+        switch (mswings_verb(otemp, bash)) {
+        case MSWINGS_BASH:
+            pline(several ? "%s bashes with one of %s %s at %s."
+                          : "%s bashes with %s %s at %s.",
+                  Monnam(magr), mhis(magr), xname(otemp), mon_nam(mdef));
+            break;
+        case MSWINGS_LASH:
+            pline(several ? "%s lashes one of %s %s at %s."
+                          : "%s lashes %s %s at %s.",
+                  Monnam(magr), mhis(magr), xname(otemp), mon_nam(mdef));
+            break;
+        case MSWINGS_THRUST:
+            pline(several ? "%s thrusts one of %s %s at %s."
+                          : "%s thrusts %s %s at %s.",
+                  Monnam(magr), mhis(magr), xname(otemp), mon_nam(mdef));
+            break;
+        default: /* MSWINGS_SWING */
+            pline(several ? "%s swings one of %s %s at %s."
+                          : "%s swings %s %s at %s.",
+                  Monnam(magr), mhis(magr), xname(otemp), mon_nam(mdef));
+            break;
+        }
     }
 }
 
