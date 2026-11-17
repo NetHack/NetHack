@@ -172,8 +172,10 @@ toggle_displacement(
         if (obj)
             makeknown(obj->otyp);
 
-        You_feel("that monsters%s have difficulty pinpointing your location.",
-                 on ? "" : " no longer");
+        You_feel(on ? "that monsters have difficulty pinpointing your "
+                      "location."
+                    : "that monsters no longer have difficulty pinpointing "
+                      "your location.");
     }
 }
 
@@ -221,8 +223,8 @@ Boots_on(void)
         /* though not better than potion speed */
         if (!oldprop && !(HFast & TIMEOUT)) {
             makeknown(uarmf->otyp);
-            You_feel("yourself speed up%s.",
-                     (oldprop || HFast) ? " a bit more" : "");
+            You_feel((oldprop || HFast) ? "yourself speed up a bit more."
+                                        : "yourself speed up.");
         }
         break;
     case ELVEN_BOOTS:
@@ -274,7 +276,8 @@ Boots_off(void)
     case SPEED_BOOTS:
         if (!Very_fast && !svc.context.takeoff.cancelled_don) {
             makeknown(otyp);
-            You_feel("yourself slow down%s.", Fast ? " a bit" : "");
+            You_feel(Fast ? "yourself slow down a bit."
+                          : "yourself slow down.");
         }
         break;
     case WATER_WALKING_BOOTS:
@@ -818,7 +821,7 @@ dragon_armor_handling(
     case BLUE_DRAGON_SCALE_MAIL:
         if (puton) {
             if (!Very_fast)
-                You("speed up%s.", Fast ? " a bit more" : "");
+                You(Fast ? "speed up a bit more." : "speed up.");
             EFast |= W_ARM;
         } else {
             EFast &= ~W_ARM;
@@ -1017,8 +1020,8 @@ Amulet_on(struct obj *amul)
         if (new_sex != orig_sex) {
             newsym(u.ux, u.uy); /* glyphmon flag and tile have changed */
             disp.botl = TRUE; /* role name or rank title might have changed */
-            You("are suddenly very %s!",
-                flags.female ? "feminine" : "masculine");
+            You(flags.female ? "are suddenly very feminine!"
+                             : "are suddenly very masculine!");
         } else {
             /* already polymorphed into single-gender monster; only
                changed the character's base sex */
@@ -1164,10 +1167,9 @@ Amulet_off(void)
         float_vs_flight(); /* probably not needed here */
         if (was_flying && !Flying) {
             disp.botl = TRUE; /* status: 'Fly' Off */
-            You("%s.", (is_pool_or_lava(u.ux, u.uy)
-                        || Is_waterlevel(&u.uz) || Is_airlevel(&u.uz))
-                          ? "stop flying"
-                          : "land");
+            You((is_pool_or_lava(u.ux, u.uy)
+                 || Is_waterlevel(&u.uz) || Is_airlevel(&u.uz))
+                ? "stop flying." : "land.");
             mkn = TRUE; /* makeknown(AMULET_OF_FLYING) */
             spoteffects(TRUE);
         }
@@ -1398,8 +1400,8 @@ Ring_off_or_gone(struct obj *obj, boolean gone)
     case RIN_INVISIBILITY:
         if (!Invis && !BInvis && !Blind) {
             newsym(u.ux, u.uy);
-            Your("body seems to unfade%s.",
-                 See_invisible ? " completely" : "..");
+            Your(See_invisible ? "body seems to unfade completely."
+                               : "body seems to unfade..");
             learnring(obj, TRUE);
         }
         break;
@@ -1838,10 +1840,9 @@ dotakeoff(void)
     if (!Narmorpieces && !Naccessories) {
         /* assert( GRAY_DRAGON_SCALES > YELLOW_DRAGON_SCALE_MAIL ); */
         if (uskin)
-            pline_The("%s merged with your skin!",
-                      uskin->otyp >= GRAY_DRAGON_SCALES
-                          ? "dragon scales are"
-                          : "dragon scale mail is");
+            pline_The(uskin->otyp >= GRAY_DRAGON_SCALES
+                      ? "dragon scales are merged with your skin!"
+                      : "dragon scale mail is merged with your skin!");
         else
             pline("Not wearing any armor or accessories.");
         return ECMD_OK;
@@ -1909,7 +1910,8 @@ cursed(struct obj *otmp)
             pline("Despite your slippery %s, you can't.",
                   fingers_or_gloves(TRUE));
         else
-            You("can't.  %s cursed.", use_plural ? "They are" : "It is");
+            You(use_plural ? "can't.  They are cursed."
+                           : "can't.  It is cursed.");
         set_bknown(otmp, 1);
         return 1;
     }
@@ -2010,7 +2012,8 @@ armoroff(struct obj *otmp)
 staticfn void
 already_wearing(const char *cc)
 {
-    You("are already wearing %s%c", cc, (cc == c_that_) ? '!' : '.');
+    You((cc == c_that_) ? "are already wearing %s!"
+                        : "are already wearing %s.", cc);
 }
 
 staticfn void
