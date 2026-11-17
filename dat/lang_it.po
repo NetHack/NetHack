@@ -11282,6 +11282,12 @@ msgstr "%s che cade"
 msgid "You are hit by %s!"
 msgstr "Sei colpit%{u:o|a} %{:da}1$s!"
 
+#. %1$s = x_monnam(mtmp, ARTICLE_A, "falling", 0, TRUE)
+#: src/hack.c:3437
+#, c-format
+msgid "You are almost hit by %s!"
+msgstr "Vieni quasi colpit%{u:o|a} %{:da}1$s!"
+
 #. %1$s = something
 #. %1$s = a_monnam(mtmp)
 #: src/hack.c:3456 src/hack.c:3458
@@ -12998,6 +13004,12 @@ msgid "%s swings one of %s %s."
 msgstr "%1$s brandisce un%{3:o|a|o|a} %{the:di}3$s."
 
 #. %1$s = Monst_name
+#: src/mhitu.c:250
+#, c-format
+msgid "%s tries to touch you and misses!"
+msgstr "%s cerca di toccarti e ti manca!"
+
+#. %1$s = Monst_name
 #: src/mhitu.c:255
 #, c-format
 msgid "%s snaps wildly and misses!"
@@ -13020,6 +13032,12 @@ msgstr "%s si lancia a vuoto!"
 #, c-format
 msgid "%s swings wildly and misses!"
 msgstr "%s colpisce a vuoto!"
+
+#. %1$s = Monst_name
+#: src/mhitu.c:265
+#, c-format
+msgid "%s attacks a spot beside you."
+msgstr "%s attacca un punto accanto a te."
 
 #. %1$s = Monst_name
 #: src/mhitu.c:269
@@ -13642,6 +13660,23 @@ msgstr "Senti a malapena un'esplosione."
 msgid "You dream that you hear an explosion."
 msgstr "Sogni di sentire un'esplosione."
 
+#: src/mon.c:3514
+msgid "You kill it!"
+msgstr "Uccidi qualcosa!"
+
+#. %1$s = !mtmp->mtame ? mon_nam(mtmp) : x_monnam(mtmp, namedpet ? ...
+#: src/mon.c:3516
+#, c-format
+msgid "You kill %s!"
+msgstr "Uccidi %s!"
+
+#. %1$s = !mtmp->mtame ? mon_nam(mtmp) : x_monnam(mtmp, namedpet ? ...
+#. %1$s = mtmp->mtame ? x_monnam(mtmp, ARTICLE_THE, "poor", has_mgi...
+#: src/mon.c:3516 src/music.c:281
+#, c-format
+msgid "You destroy %s!"
+msgstr "Distruggi %s!"
+
 #. adjective passed to the monster name functions
 #. what a monster name says besides the noun
 #: src/mon.c:3518 src/music.c:283 src/trap.c:1878 src/trap.c:1912
@@ -13985,6 +14020,12 @@ msgstr "\"Sono in ritardo!\""
 msgid "It misses."
 msgstr "Il colpo ti manca."
 
+#. %1$s = onm
+#: src/mthrowu.c:115
+#, c-format
+msgid "You are almost hit by %s."
+msgstr "Vieni quasi colpit%{u:o|a} %{:da}1$s."
+
 #: src/mthrowu.c:120
 msgid "You are hit!"
 msgstr "Sei colpit%{u:o|a}!"
@@ -14102,6 +14143,12 @@ msgstr "Bleah!  Hai preso una torta in faccia."
 #: src/mthrowu.c:774
 msgid "The venom blinds you."
 msgstr "Il veleno ti acceca."
+
+#. %1$s = The(mshot_xname(singleobj))
+#: src/mthrowu.c:831
+#, c-format
+msgid "%s misses."
+msgstr "%s manca."
 
 #: src/mthrowu.c:930
 msgid "You hear a loud snap!"
@@ -19052,6 +19099,12 @@ msgstr "Rompi %s.  Che sfortuna!"
 msgid "You succeed in destroying %s.  Congratulations!"
 msgstr "Riesci a distruggere %s.  Congratulazioni!"
 
+#. %1$s = mon_nam(mon), %2$s = corpse_xname(obj, (const char *) 0, obj->dknown ? CXN_PFX...
+#: src/uhitm.c:1162
+#, c-format
+msgid "You hit %s with %s."
+msgstr "Colpisci %s con %s."
+
 #: src/uhitm.c:1520
 msgid "You dishonorably use a poisoned weapon!"
 msgstr "Usi un'arma avvelenata in modo disonorevole!"
@@ -19471,6 +19524,18 @@ msgstr "Rigurgiti %s!"
 #, c-format
 msgid "You expel %s!"
 msgstr "Espelli %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:5237
+#, c-format
+msgid "You pretend to be friendly to %s."
+msgstr "Fingi di essere amichevole verso %s."
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:5239
+#, c-format
+msgid "You miss %s."
+msgstr "Manchi %s."
 
 #. %1$s = mon_nam(mon)
 #: src/uhitm.c:5612
