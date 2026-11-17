@@ -1,0 +1,147 @@
+Questa è una descrizione sintetica degli argomenti da riga di comando di
+nethack.  È pensata per UNIX (compresi discendenti come linux e macOS) e
+potrebbe non essere accurata per altre piattaforme.
+
+Quando inizia il gioco, se esiste un file di salvataggio per il nome di
+personaggio scelto viene ripristinato, altrimenti inizia una nuova partita
+con quel nome.
+
+nethack
+  senza argomenti; usa il nome del personaggio indicato nella voce
+  OPTIONS=name:nome-personaggio del file di configurazione, o il nome
+  utente del giocatore se non c'è.
+
+nethack -u nome-personaggio [-X o -D]
+  '-u nome-personaggio' specifica il nome da usare per il personaggio di
+       questa partita; -u deve essere minuscolo; lo spazio tra -u e
+       nome-personaggio si può omettere;
+  '-X' gioca in modalità esplorazione senza punteggio, detta anche modalità
+       scoperta; -X deve essere maiuscolo; il personaggio inizia con una
+       bacchetta del desiderio e, se muore, il giocatore può scegliere di
+       essere salvato dalla morte e continuare;
+  '-D' avvia in modalità debug, detta anche modalità mago; -D deve essere
+       maiuscolo; se al giocatore non è permesso, nethack passa a -X; se è
+       permesso, il nome del personaggio diventa "wizard".
+
+  Un nome di personaggio può avere un suffisso che specifica una o tutte tra
+  ruolo, razza, sesso e allineamento, come in -u Conan-Bar-Hum-Mal-Neu o
+  -u Tim-Wiz.  I componenti presenti devono essere lunghi almeno tre lettere
+  ma possono essere più lunghi; maiuscole e minuscole non contano.  Vedi
+  anche -p e -r, più avanti.
+
+nethack -p Ppp -r Rrr [-@]
+  '-p Ppp' specifica il ruolo; si usa p per "profession" perché -r è già
+       usato; 'Ppp' sono tre o più lettere del nome inglese del ruolo, come
+       Val per Valkyrie; a differenza di -p stesso, maiuscole e minuscole
+       di Ppp non contano
+  '-r Rrr' specifica la razza o la specie: Hum[an], Elf, Orc, Dwa[rf],
+       Gno[me];
+  '-@' forza un avvio non interattivo; ruolo, razza, sesso e allineamento
+       non specificati sulla riga di comando o nel file di configurazione
+       vengono scelti a caso senza chiedere;
+       la chiocciola potrebbe dover essere protetta con una barra inversa.
+
+  Si accetta ancora anche la vecchia forma per il ruolo:  -A o -Arc[heologist],
+  -B o -Bar[barian], -C o -Cav[eman] o -Cavew[oman], -H o -Hea[ler],
+  -K o -Kni[ght], -M o -Mon[k], -P o -Pri[est] o -Prieste[ss],
+  -Ran[ger], -R o -Rog[ue], -S o -Sam[urai], -T o -Tou[rist],
+  -V o -Val[kyrie], -W o -Wiz[ard].  La forma con una sola lettera deve
+  essere maiuscola, quella con tre o più lettere può essere in qualsiasi
+  caso.  Per il ruolo Ranger non esiste l'opzione a lettera singola.
+
+nethack -DEC[graphics]
+nethack -IBM[graphics]
+  seleziona il set di simboli DEC o IBM per usare caratteri di disegno di
+  linee in una mappa di testo; potrebbe essere ignorato a seconda
+  dell'interfaccia, o inefficace o persino confuso a seconda delle capacità
+  dello schermo; -DECgraphics e -IBMgraphics si escludono a vicenda;
+  possono essere in qualsiasi caso ma devono usare almeno tre lettere.
+
+nethack -wIii
+nethack --windowtype:Iii
+  dove 'Iii' indica un'interfaccia:  tty, curses, X11 o Qt; utile solo se il
+  programma è stato compilato con più di un'interfaccia (il comando
+  '#version' del gioco lo rivela); ha la precedenza su
+  OPTIONS=windowtype:Iii nel file di configurazione e sul valore
+  predefinito di compilazione; '-w' o '--windowtype' deve essere minuscolo,
+  il nome dell'interfaccia può essere in qualsiasi caso; funzionano anche
+  le varianti '--windowtype Iii' e '-w Iii'.
+
+  Su Windows, nethack.exe supporta tty o curses o entrambi, a seconda delle
+  impostazioni al momento della compilazione dai sorgenti; nethackW.exe
+  supporta mswin (detto anche Win GUI) e, facoltativamente, curses.
+  Per MS-DOS, il programma supporta tty o curses o entrambi.
+
+nethack -n
+  non mostra il file 'news' se ce n'è uno nella directory di nethack.
+
+nethack --nethackrc:file-RC
+  usa file-RC al posto del file di configurazione predefinito (di solito
+  '~/.nethackrc'); il nome del file deve includere il percorso completo a
+  meno che si trovi nella directory di nethack;
+nethack --no-nethackrc
+  non usa alcun file di configurazione; equivale a --nethackrc:/dev/null,
+  che si comporta come un file vuoto.
+
+nethack -dDir
+nethack --directory:Dir
+  può servire a sostituire il valore di NETHACKDIR stabilito alla
+  compilazione con la posizione Dir; se usato, deve precedere gli altri
+  argomenti da riga di comando.
+
+Le varie opzioni qui sopra si possono combinare su un'unica riga di
+comando; sono elencate separatamente per leggibilità.
+
+*******
+
+Altre opzioni che eseguono un'azione e poi escono invece di far giocare:
+
+nethack -s
+nethack --scores
+  mostra i punteggi del personaggio predefinito; argomenti aggiuntivi
+  facoltativi:
+nethack -s -v
+  mostra i punteggi di tutte le versioni presenti nel file dei record se
+  contiene punteggi di versioni più vecchie; per impostazione predefinita
+  si mostrano solo i punteggi della versione attuale di nethack; quando si
+  usa '-v', deve seguire subito -s o --scores, prima di eventuali nomi o
+  di -p o -r;
+nethack -s nome-personaggio [nome-personaggio2 [nome-personaggio3 [...]]]
+  mostra i punteggi di uno o più nomi di personaggio specifici (potrebbe non
+  essere efficace se nel file sysconf di nethack è specificato
+  PERS_IS_UID=1); i nomi dei personaggi possono essere preceduti da '-u',
+  ma non è obbligatorio; il nome speciale "all" serve a mostrare tutti i
+  punteggi che soddisfano gli altri criteri;
+nethack -s -p Ppp -r Rrr
+  mostra i punteggi di ruoli o razze specifici; si possono usare più
+  istanze; se si usano sia '-p' sia '-r', si mostrano i punteggi che
+  corrispondono all'uno o all'altro, non a entrambi;
+nethack -dDir -s
+nethack --directory:Dir -s
+  come sopra; la directory alternativa, se specificata, deve venire prima.
+
+nethack --version o --version:copy o --version:dump o --version:show
+  '--version' mostra il numero di versione del programma più la data e
+  l'ora della compilazione dai sorgenti, poi esce;
+  '--version:copy' mostra il numero di versione e lo copia anche negli
+  appunti di sistema (dovrebbe funzionare su macOS e Windows; potrebbe non
+  funzionare su altri sistemi) così da poterlo incollare in una successiva
+  email o modulo di contatto web, poi esce;
+  '--version:dump' mostra diversi valori interni, poi esce;
+  '--version:show' come '--version'.
+
+nethack --showpaths
+  elenca le posizioni previste di vari file e directory, poi esce; include
+  il nome e la posizione del file di configurazione, che può variare da una
+  piattaforma all'altra.
+
+nethack --usage
+nethack --help
+  mostra questo testo; funzionano anche 'nethack -?' e 'nethack ?', ma il
+  punto interrogativo potrebbe dover essere protetto perché la shell non lo
+  intercetti.
+
+*******
+
+Questo testo è disponibile durante il gioco nel menu del comando '?' o si
+può leggere con 'nethack --usage | more' al prompt della shell.
