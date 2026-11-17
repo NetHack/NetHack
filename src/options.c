@@ -389,6 +389,8 @@ staticfn void enhance_menu_text(char *, size_t, int, boolean *,
                                 struct allopt_t *);
 staticfn boolean can_set_perm_invent(void);
 staticfn int handler_align_misc(int);
+staticfn char *name_and_desc(char *, size_t, int, const char *, int, char,
+                             const char *, int);
 staticfn int handler_autounlock(int);
 staticfn int handler_disclose(void);
 staticfn int handler_menu_headings(void);
@@ -5590,6 +5592,22 @@ check_perm_invent_again(void)
 }
 #endif
 
+/* menu line of a name in a field 'namecols' columns wide (cut or padded
+   with spaces), 'sep', and a description cut to 'desccols' columns; the
+   line is indented by 'indent' spaces; what "%*s%-12.12s%c%.60s" does, but
+   in columns and never cutting a UTF-8 character */
+staticfn char *
+name_and_desc(char *buf, size_t bufsiz, int indent, const char *name,
+              int namecols, char sep, const char *desc, int desccols)
+{
+    char fld[BUFSZ];
+
+    (void) utf8_padcols(fld, sizeof fld, name, namecols);
+    Snprintf(buf, bufsiz, "%*s%s%c%.*s", indent, "", fld, sep,
+             (int) utf8_cut_cols(desc, desccols), desc);
+    return buf;
+}
+
 staticfn int
 handler_menustyle(void)
 {
@@ -5605,13 +5623,14 @@ handler_menustyle(void)
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
     for (i = 0; i < SIZE(menutype); i++) {
-        Sprintf(buf, "%-12.12s%c%.60s", menutype[i][0], sep, menutype[i][1]);
+        name_and_desc(buf, sizeof buf, 0, menutype[i][0], 12, sep,
+                      menutype[i][1], 60);
         any.a_int = i + 1;
         add_menu(tmpwin, &nul_glyphinfo, &any, *buf, 0, ATR_NONE, clr, buf,
                  (i == flags.menu_style) ? MENU_ITEMFLAGS_SELECTED
                                          : MENU_ITEMFLAGS_NONE);
         /* second line is prefixed by spaces that "c - " would use */
-        Sprintf(buf, "%4s%-12.12s%c%.60s", "", "", sep, menutype[i][2]);
+        name_and_desc(buf, sizeof buf, 4, "", 12, sep, menutype[i][2], 60);
         add_menu_str(tmpwin, buf);
     }
     end_menu(tmpwin, "Select menustyle:");
@@ -5687,8 +5706,8 @@ handler_autounlock(int optidx)
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
     for (i = 0; i < SIZE(unlocktypes); ++i) {
-        Sprintf(buf, "%-10.10s%c%.40s",
-                unlocktypes[i][0], sep, unlocktypes[i][1]);
+        name_and_desc(buf, sizeof buf, 0, unlocktypes[i][0], 10, sep,
+                      unlocktypes[i][1], 40);
         presel = (flags.autounlock & (1 << i));
         any.a_int = i + 1;
         add_menu(tmpwin, &nul_glyphinfo, &any, *unlocktypes[i][0], 0,
@@ -5860,8 +5879,8 @@ handler_menu_objsyms(void)
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
     for (i = 0; i < SIZE(objsymvals); ++i) {
-        Snprintf(buf, sizeof buf, "%-12.12s%c%.60s",
-                 objsymvals[i].nam, sep, objsymvals[i].descr);
+        name_and_desc(buf, sizeof buf, 0, objsymvals[i].nam, 12, sep,
+                      objsymvals[i].descr, 60);
         any.a_int = i + 1;
         j = objsymvals[i].num;
         add_menu(tmpwin, &nul_glyphinfo, &any, '0' + i, *buf,
@@ -5908,15 +5927,16 @@ handler_msg_window(void)
         for (i = 0; i < SIZE(menutype); i++) {
             if (i < 2 && is_curses)
                 continue;
-            Sprintf(buf, "%-12.12s%c%.60s", msgwind[i][0], sep,
-                    msgwind[i][1]);
+            name_and_desc(buf, sizeof buf, 0, msgwind[i][0], 12, sep,
+                          msgwind[i][1], 60);
             any.a_char = c = *msgwind[i][0];
             add_menu(tmpwin, &nul_glyphinfo, &any, *buf, 0,
                      ATR_NONE, clr, buf,
                      (c == iflags.prevmsg_window) ? MENU_ITEMFLAGS_SELECTED
                                                   : MENU_ITEMFLAGS_NONE);
             /* second line is prefixed by spaces that "c - " would use */
-            Sprintf(buf, "%4s%-12.12s%c%.60s", "", "", sep, msgwind[i][2]);
+            name_and_desc(buf, sizeof buf, 4, "", 12, sep, msgwind[i][2],
+                          60);
             add_menu_str(tmpwin, buf);
         }
         end_menu(tmpwin, "Select message history display type:");
