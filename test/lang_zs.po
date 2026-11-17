@@ -1,0 +1,138 @@
+# Test catalog for test/test_status.lua: the status-line entries of the
+# Italian catalog (labels, hunger, encumbrance, alignment, dungeon level,
+# conditions) and the minimum of grammar that the hero selector needs, so
+# the test does not change when dat/lang_it.po does.  Copied into the
+# playground by tools/nhtest.py, never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# labels: the colon is part of the key
+msgctxt "status"
+msgid "Dlvl:"
+msgstr "Liv:"
+
+msgctxt "status1"
+msgid "Dl:"
+msgstr "Lv:"
+
+msgctxt "status"
+msgid "Tutorial:"
+msgstr "Guida:"
+
+msgctxt "status"
+msgid "Home"
+msgstr "Casa"
+
+msgctxt "status"
+msgid "HP:"
+msgstr "PF:"
+
+msgctxt "status"
+msgid "Pw:"
+msgstr "En:"
+
+msgctxt "status"
+msgid "AC:"
+msgstr "CA:"
+
+msgctxt "status"
+msgid "St:"
+msgstr "Fo:"
+
+msgctxt "status"
+msgid "T:"
+msgstr "T:"
+
+# a label that is not one: a conversion in the translation is refused
+msgctxt "status"
+msgid "Xp:"
+msgstr "Es%d:"
+
+# a label too long for the room the format has
+msgctxt "status"
+msgid "Wi:"
+msgstr "Saggezza-molto-molto-lunga:"
+
+# hunger: padded to eight columns in English; hero selector
+msgctxt "status"
+msgid "Hungry"
+msgstr "Affamat%{u:o|a}"
+
+msgctxt "status"
+msgid "Weak"
+msgstr "Debole"
+
+msgctxt "status"
+msgid "Satiated"
+msgstr "Sazi%{u:o|a}"
+
+# encumbrance, three widths
+msgctxt "status"
+msgid "Burdened"
+msgstr "Appesantit%{u:o|a}"
+
+msgctxt "status1"
+msgid "Burden"
+msgstr "Appes."
+
+msgctxt "status2"
+msgid "Brd"
+msgstr "App"
+
+# too long: a status word of more than 40 bytes is refused
+msgctxt "status"
+msgid "Stressed"
+msgstr "Sotto uno sforzo molto molto molto molto lungo"
+
+msgctxt "status"
+msgid "Lawful"
+msgstr "Legale"
+
+msgctxt "status"
+msgid "Neutral"
+msgstr "Neutrale"
+
+# dungeon names and the like
+msgctxt "status"
+msgid "Air"
+msgstr "Aria"
+
+# conditions: the same English word at two widths needs an entry for each
+msgctxt "status"
+msgid "Blind"
+msgstr "Ciec%{u:o|a}"
+
+msgctxt "status1"
+msgid "Blnd"
+msgstr "Cie"
+
+msgctxt "status2"
+msgid "Bl"
+msgstr "Ci"
+
+msgctxt "status"
+msgid "Stun"
+msgstr "Stordit%{u:o|a}"
+
+msgctxt "status1"
+msgid "Stun"
+msgstr "Stor"
+
+msgctxt "status2"
+msgid "St"
+msgstr "St"
+
+# no entry for Conf at any width: stays English
