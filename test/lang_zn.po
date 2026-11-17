@@ -309,6 +309,22 @@ msgstr "Trovi %s."
 msgid "You are released from %s."
 msgstr "Sei liberat%{u:o|a} %{the:da}1$s."
 
+# currency: the singular, and msgstr[1] for any other amount
+msgctxt "currency"
+msgid "zorkmid"
+msgid_plural "zorkmids"
+msgstr[0] "{m}fiorino"
+msgstr[1] "fiorini"
+
+msgctxt "currency"
+msgid "quatloo"
+msgid_plural "quatloos"
+msgstr[0] "{m}quatloo"
+msgstr[1] "quatloo"
+
+msgid "You have %ld %s."
+msgstr "Hai %1$ld %2$s."
+
 # BAD: three forms are neither the genders nor the agreement classes
 msgctxt "color"
 msgid "black"

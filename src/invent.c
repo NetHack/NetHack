@@ -1545,9 +1545,13 @@ static const char *const currencies[] = {
 const char *
 currency(long amount)
 {
-    const char *res;
+    const char *res, *word;
 
     res = Hallucination ? ROLL_FROM(currencies) : "zorkmid";
+    /* the language's word, in the number the amount asks for */
+    word = i18n_term("currency", res, amount);
+    if (word != res)
+        return word;
     if (amount != 1L)
         res = makeplural(res);
     return res;

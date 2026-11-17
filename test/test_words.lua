@@ -633,6 +633,28 @@ for i = 1, 40 do
 end
 check("hallucinated trap names, some English", seen_en > 0, true);
 
+-- currency, in the number the amount asks for
+check("currency 1", nh.currency(1), "fiorino");
+check("currency 2", nh.currency(2), "fiorini");
+check("currency 0", nh.currency(0), "fiorini");
+check("currency, registered English", nh.i18n_english(nh.currency(1)),
+      "zorkmid");
+check("currency, plural, registered English",
+      nh.i18n_english(nh.currency(5)), "zorkmid");
+check("format, currency",
+      nh.i18n_format("You have %ld %s.", 12, nh.currency(12)),
+      "Hai 12 fiorini.");
+local cur_ok = { fiorino = true, fiorini = true, quatloo = true };
+for _, w in ipairs(currencies) do cur_ok[w] = true; end
+for i = 1, 300 do
+   local c = nh.currency(1, true);
+   check("hallucinated currency", cur_ok[c], true);
+end
+for i = 1, 300 do
+   local c = nh.currency(3, true);
+   check("hallucinated currency, plural", c:find("s$") ~= nil or cur_ok[c], true);
+end
+
 nh.language("");
 english("no language, after");
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");
