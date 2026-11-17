@@ -149,9 +149,9 @@ m_break_boulder(struct monst *mtmp, coordxy x, coordxy y)
             if (!Deaf && (mdistu(mtmp) < 4*4)) {
                 if (canspotmon(mtmp))
                     set_msg_xy(mtmp->mx, mtmp->my);
-                pline("%s mutters %s.",
-                      Monnam(mtmp),
-                      mtmp->ispriest ? "a prayer" : "an incantation");
+                pline(mtmp->ispriest ? "%s mutters a prayer."
+                                     : "%s mutters an incantation.",
+                      Monnam(mtmp));
             }
             mtmp->mspec_used += rn1(20, 10);
         }

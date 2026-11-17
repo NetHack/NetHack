@@ -17493,6 +17493,22 @@ msgstr "Sogni di sentirti debole per un istante."
 msgid "You suddenly feel weaker!"
 msgstr "Ti senti improvvisamente più debole!"
 
+#. %1$s = Monnam(mtmp)
+#. %1$s = monname
+#. %1$s = buf
+#. (2 more argument lists at other call sites)
+#: src/mcastu.c:494 src/teleport.c:2004 src/uhitm.c:2902 src/uhitm.c:2927
+#: src/uhitm.c:2997 src/uhitm.c:4796
+#, c-format
+msgid "%s suddenly disappears!"
+msgstr "%s scompare all'improvviso!"
+
+#. %1$s = Monnam(mtmp)
+#: src/mcastu.c:494
+#, c-format
+msgid "%s suddenly becomes transparent!"
+msgstr "%s diventa all'improvviso trasparente!"
+
 #: src/mcastu.c:510
 msgid "You feel momentarily disoriented."
 msgstr "Hai un momentaneo senso di smarrimento."
@@ -19238,6 +19254,18 @@ msgstr "Senti a malapena qualcuno gridare:"
 msgid "You dream that you hear someone yell:"
 msgstr "Sogni di sentire qualcuno gridare:"
 
+#. %1$s = Monnam(mtmp)
+#: src/monmove.c:152
+#, c-format
+msgid "%s mutters a prayer."
+msgstr "%s mormora una preghiera."
+
+#. %1$s = Monnam(mtmp)
+#: src/monmove.c:152
+#, c-format
+msgid "%s mutters an incantation."
+msgstr "%s mormora una formula magica."
+
 #: src/monmove.c:160 src/zap.c:2297
 msgid "The boulder falls apart."
 msgstr "Il masso si sgretola."
@@ -19787,6 +19815,18 @@ msgstr "%1$s ha scavato una fossa %{the:in}2$s."
 msgid "%s has made a hole in the %s."
 msgstr "%1$s ha scavato un buco %{the:in}2$s."
 
+#. %1$s = Monnam(mtmp)
+#: src/muse.c:960
+#, c-format
+msgid "%s dives through..."
+msgstr "%s si tuffa attraverso..."
+
+#. %1$s = Monnam(mtmp)
+#: src/muse.c:960
+#, c-format
+msgid "%s falls through..."
+msgstr "%s cade attraverso..."
+
 #. %1$s = something, %2$s = surface(mtmp->mx, mtmp->my) [terrain: noun]
 #: src/muse.c:964
 #, c-format
@@ -19860,6 +19900,18 @@ msgstr "La bacchetta ti manca."
 #, c-format
 msgid "%s resists the magic!"
 msgstr "%s resiste alla magia!"
+
+#. %1$s = ceiling(mtmp->mx, mtmp->my) [terrain: noun], %2$s = mon_nam(mtmp)
+#: src/muse.c:1904
+#, c-format
+msgid "The %s rumbles around %s!"
+msgstr "%{^the}1$s rimbomba intorno %{:a}2$s!"
+
+#. %1$s = ceiling(mtmp->mx, mtmp->my) [terrain: noun], %2$s = mon_nam(mtmp)
+#: src/muse.c:1904
+#, c-format
+msgid "The %s rumbles above %s!"
+msgstr "%{^the}1$s rimbomba sopra %2$s!"
 
 #. %1$s = ceiling(mtmp->mx, mtmp->my) [terrain: noun]
 #: src/muse.c:1907
@@ -19984,6 +20036,19 @@ msgstr "Che peccato: %s ha appena rovinato una futura opera d'arte!"
 #, c-format
 msgid "%s seems limber!"
 msgstr "%s sembra agile!"
+
+#. %1$s = Monnam(mon)
+#: src/muse.c:3119
+#, c-format
+msgid "%s starts turning into ooze."
+msgstr "%s comincia a trasformarsi in melma."
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = hcolor(NH_GREEN) [color: adjective]
+#: src/muse.c:3121
+#, c-format
+msgid "%s starts turning %s."
+msgstr "%1$s comincia a diventare %{=1}2$s."
 
 #: src/muse.c:3154
 msgid "Oh, what a pretty fire!"

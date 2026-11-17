@@ -957,8 +957,9 @@ use_defensive(struct monst *mtmp)
         if (vis) {
             pline_mon(mtmp, "%s has made a hole in the %s.", Monnam(mtmp),
                   surface(mtmp->mx, mtmp->my));
-            pline_mon(mtmp, "%s %s through...", Monnam(mtmp),
-                  is_flyer(mtmp->data) ? "dives" : "falls");
+            pline_mon(mtmp, is_flyer(mtmp->data) ? "%s dives through..."
+                                                 : "%s falls through...",
+                      Monnam(mtmp));
         } else if (!Deaf) {
             Soundeffect(se_crash_through_floor, 100);
             You_hear("%s crash through the %s.", something,
@@ -1128,8 +1129,9 @@ use_defensive(struct monst *mtmp)
             return mon_escape(mtmp, vismon);
         }
         if (vismon)
-            pline_mon(mtmp, "%s escapes %sstairs!", Monnam(mtmp),
-                  stway->up ? "up" : "down");
+            pline_mon(mtmp, stway->up ? "%s escapes upstairs!"
+                                      : "%s escapes downstairs!",
+                      Monnam(mtmp));
         /* going from the Valley to Castle (Stronghold) has no sstairs
            to target, but having gs.sstairs.<sx,sy> == <0,0> will work the
            same as specifying MIGR_RANDOM when mon_arrive() eventually
@@ -1899,8 +1901,9 @@ use_offensive(struct monst *mtmp)
         mreadmsg(mtmp, otmp);
         /* Identify the scroll */
         if (canspotmon(mtmp)) {
-            pline_The("%s rumbles %s %s!", ceiling(mtmp->mx, mtmp->my),
-                      otmp->blessed ? "around" : "above", mon_nam(mtmp));
+            pline_The(otmp->blessed ? "%s rumbles around %s!"
+                                    : "%s rumbles above %s!",
+                      ceiling(mtmp->mx, mtmp->my), mon_nam(mtmp));
             if (oseen)
                 makeknown(otmp->otyp);
         } else if (cansee(mtmp->mx, mtmp->my)) {
@@ -3111,9 +3114,13 @@ muse_unslime(
     int otyp = obj->otyp, dmg = 0;
     boolean vis = canseemon(mon), res = TRUE;
 
-    if (vis)
-        pline_mon(mon, "%s starts turning %s.", Monnam(mon),
-              green_mon(mon) ? "into ooze" : hcolor(NH_GREEN));
+    if (vis) {
+        if (green_mon(mon))
+            pline_mon(mon, "%s starts turning into ooze.", Monnam(mon));
+        else
+            pline_mon(mon, "%s starts turning %s.", Monnam(mon),
+                      hcolor(NH_GREEN));
+    }
     /* -4 => sliming, causes quiet loss of enhanced speed */
     mon_adjust_speed(mon, -4, (struct obj *) 0);
 
