@@ -17293,7 +17293,7 @@ msgstr "I proiettili rimbalzano!"
 #: src/mcastu.c:312 src/muse.c:1170
 #, c-format
 msgid "%s looks better."
-msgstr "%s sembra stare meglio."
+msgstr "%s sembra più in forma."
 
 #. %1$s = mhe(mtmp)
 #: src/mcastu.c:391
@@ -30227,6 +30227,19 @@ msgstr "%s diventa trasparente!"
 msgid "%s is knocked back!"
 msgstr "%s è sbalzat%{1:o|a|i|e} all'indietro!"
 
+#. %1$s = s_suffix(Monnam(mtmp)), %2$s = saddle, %3$s = surface(mtmp->mx, mtmp->my) [terrain: noun]
+#: src/zap.c:426
+#, c-format
+msgid "%s %s falls to the %s."
+msgstr "%{^the}2$s %{:di}1$s cade %{the:su}3$s."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(mtmp)), %2$s = saddle
+#: src/zap.c:429
+#, c-format
+msgid "%s %s falls off."
+msgstr "%{^the}2$s %{:di}1$s cade."
+
 #. %1$s = Monnam(mtmp)
 #: src/zap.c:541
 #, c-format
@@ -30241,6 +30254,18 @@ msgstr "Senti un improvviso spostamento d'aria!"
 #: src/zap.c:589
 msgid "You dream that you feel a sudden rush of air!"
 msgstr "Sogni di sentire un improvviso spostamento d'aria!"
+
+#. %1$s = s_suffix(mon_nam(mtmp))
+#: src/zap.c:604
+#, c-format
+msgid "You are released from %s grasp."
+msgstr "Sei liberat%{u:o|a} dalla presa %{:di}1$s."
+
+#. %1$s = mon_nam(mtmp)
+#: src/zap.c:606
+#, c-format
+msgid "You are released by %s."
+msgstr "Sei liberat%{u:o|a} %{:da}1$s."
 
 #: src/zap.c:1057
 msgid "A corpse is resuscitated."
@@ -30409,11 +30434,15 @@ msgstr "La bacchetta ti lancia un raggio all'apparenza innocuo."
 msgid "You irradiate yourself with pure energy!"
 msgstr "Ti irradi di pura energia!"
 
-#. FRAGMENT?
-#: src/zap.c:3056
+#: src/zap.c:3055
 #, c-format
-msgid "Ow, that light hurts%c"
-msgstr "Ahi, quella luce fa male%c"
+msgid "Ow, that light hurts!"
+msgstr "Ahi, quella luce fa male!"
+
+#: src/zap.c:3055
+#, c-format
+msgid "Ow, that light hurts."
+msgstr "Ahi, quella luce fa male."
 
 #: src/zap.c:3206
 msgid "Your amulet grows hot for a moment, then cools."
@@ -30823,6 +30852,30 @@ msgstr "Attraversi la roccia ormai solida."
 #: src/zap.c:5320
 msgid "You are firmly stuck in the cooling rock."
 msgstr "La roccia che si raffredda ti blocca saldamente."
+
+#. %1$s = defsyms[S_bars].explanation
+#: src/zap.c:5415
+#, c-format
+msgid "The %s corrode somewhat but remain intact."
+msgstr "Le sbarre di ferro si corrodono un poco, ma restano intatte."
+
+#. %1$s = defsyms[S_bars].explanation
+#: src/zap.c:5415
+#, c-format
+msgid "The %s melt somewhat but remain intact."
+msgstr "Le sbarre di ferro si fondono un poco, ma restano intatte."
+
+#. %1$s = defsyms[S_bars].explanation
+#: src/zap.c:5423
+#, c-format
+msgid "The %s corrode away."
+msgstr "Le sbarre di ferro si corrodono fino a scomparire."
+
+#. %1$s = defsyms[S_bars].explanation
+#: src/zap.c:5423
+#, c-format
+msgid "The %s melt."
+msgstr "Le sbarre di ferro si fondono."
 
 #: src/zap.c:5471
 msgid "The door remains intact."
