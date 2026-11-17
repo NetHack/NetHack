@@ -304,7 +304,12 @@ copynchars(char *dst, const char *src, int n)
 {
     /* copies at most n characters, stopping sooner if terminator reached;
        treats newline as input terminator; unlike strncpy, always supplies
-       '\0' terminator so dst must be able to hold at least n+1 characters */
+       '\0' terminator so dst must be able to hold at least n+1 characters;
+       if the limit falls inside a UTF-8 character, that character is left
+       out whole (so up to three fewer bytes are copied), which is the same
+       as n bytes for ASCII */
+    if (n > 0)
+        n = (int) utf8_cut_bytes(src, (size_t) n);
     while (n > 0 && *src != '\0' && *src != '\n') {
         *dst++ = *src++;
         --n;

@@ -408,6 +408,27 @@ local function test_pad()
    pad("abc", 8, "", 1)
 end
 
+-- copynchars() copies at most n bytes, but never half a character.
+local function test_copynchars()
+   local function copy(s, n, want)
+      check("copynchars(" .. n .. ")", s, nh.copynchars(s, n), want)
+   end
+   copy("abcdef", 3, "abc")
+   copy("abc", 10, "abc")
+   copy("abc", 0, "")
+   copy("ab\ncd", 10, "ab")        -- a newline ends the input
+   copy("", 4, "")
+   copy("caf\xc3\xa9", 4, "caf")
+   copy("caf\xc3\xa9", 5, "caf\xc3\xa9")
+   copy("caf\xc3\xa9s", 5, "caf\xc3\xa9")
+   copy("\xe6\x97\xa5\xe6\x9c\xac", 5, "\xe6\x97\xa5")
+   copy("\xf0\x9f\x98\x80", 3, "")
+   copy("e\xcc\x81x", 2, "")        -- not between e and its accent
+   copy("e\xcc\x81x", 3, "e\xcc\x81")
+   copy("a\xc3", 2, "a\xc3")        -- invalid input is copied byte for byte
+   copy("a\x80\x80\x80b", 3, "a\x80\x80")
+end
+
 -- A queued accented string must come back from nh.getlin byte for byte.
 -- nh.pushkey queues one byte per call of cmdq_add_key, and getlin() in
 -- src/windows.c drains that queue itself, so this exercises the core path
@@ -431,4 +452,5 @@ test_cut()
 test_cutbytes()
 test_prev()
 test_pad()
+test_copynchars()
 test_getlin_roundtrip()

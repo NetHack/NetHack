@@ -65,6 +65,7 @@ staticfn int nhl_utf8_cut(lua_State *);
 staticfn int nhl_utf8_cutbytes(lua_State *);
 staticfn int nhl_utf8_prev(lua_State *);
 staticfn int nhl_utf8_pad(lua_State *);
+staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn int nhl_language(lua_State *);
@@ -1049,6 +1050,20 @@ nhl_utf8_pad(lua_State *L)
     luaL_argcheck(L, siz >= 1 && siz <= (lua_Integer) sizeof buf, 3,
                   "bad buffer size");
     lua_pushstring(L, utf8_padcols(buf, (size_t) siz, str, (int) cols));
+    return 1;
+}
+
+/* copied = copynchars("str", n) */
+staticfn int
+nhl_copynchars(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer n = luaL_checkinteger(L, 2);
+
+    luaL_argcheck(L, n >= 0 && n < (lua_Integer) sizeof buf, 2, "bad count");
+    copynchars(buf, str, (int) n);
+    lua_pushstring(L, buf);
     return 1;
 }
 
@@ -2380,6 +2395,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "utf8_cutbytes", nhl_utf8_cutbytes },
     { "utf8_prev", nhl_utf8_prev },
     { "utf8_pad", nhl_utf8_pad },
+    { "copynchars", nhl_copynchars },
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
