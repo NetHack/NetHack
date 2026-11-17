@@ -867,11 +867,12 @@ gulpmm(
         return M_ATTK_MISS;
 
     if (gv.vis) {
-        pline("%s %s %s.", Monnam(magr),
-              digests(magr->data) ? "swallows"
-              : enfolds(magr->data) ? "encloses"
-                : "engulfs",
-              mon_nam(mdef));
+        if (digests(magr->data))
+            pline("%s swallows %s.", Monnam(magr), mon_nam(mdef));
+        else if (enfolds(magr->data))
+            pline("%s encloses %s.", Monnam(magr), mon_nam(mdef));
+        else
+            pline("%s engulfs %s.", Monnam(magr), mon_nam(mdef));
     }
     if (!flaming(magr->data)) {
         for (obj = mdef->minvent; obj; obj = obj->nobj)
@@ -958,10 +959,12 @@ gulpmm(
         newsym(dx, dy);
     } else {                           /* both alive, put them back */
         if (cansee(dx, dy)) {
-            pline("%s is %s!", Monnam(mdef),
-                  digests(magr->data) ? "regurgitated"
-                    : enfolds(magr->data) ? "released"
-                      : "expelled");
+            if (digests(magr->data))
+                pline("%s is regurgitated!", Monnam(mdef));
+            else if (enfolds(magr->data))
+                pline("%s is released!", Monnam(mdef));
+            else
+                pline("%s is expelled!", Monnam(mdef));
         }
 
         remove_monster(dx,dy);

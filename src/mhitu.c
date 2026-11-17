@@ -1367,25 +1367,29 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             char buf[BUFSZ];
 
             Strcpy(buf, mon_nam(u.usteed));
-            urgent_pline("%s %s forward and plucks you off %s!",
-                         Some_Monnam(mtmp),
-                         /* 't', purple 'w' */
-                         is_animal(mtmp->data) ? "lunges"
-                           /* 'v', air 'E' */
-                           : is_whirly(mtmp->data) ? "whirls"
-                             /* none (some 'v', already whirling) */
-                             : unsolid(mtmp->data) ? "flows"
-                               /* ochre 'j', Juiblex */
-                               : amorphous(mtmp->data) ? "oozes"
-                                 /* none (all AT_ENGL are already covered) */
-                                 : "surges",
-                         buf);
+            if (is_animal(mtmp->data)) /* 't', purple 'w' */
+                urgent_pline("%s lunges forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (is_whirly(mtmp->data)) /* 'v', air 'E' */
+                urgent_pline("%s whirls forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (unsolid(mtmp->data)) /* none (some 'v', whirling) */
+                urgent_pline("%s flows forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (amorphous(mtmp->data)) /* ochre 'j', Juiblex */
+                urgent_pline("%s oozes forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else /* none (all AT_ENGL are already covered) */
+                urgent_pline("%s surges forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
             dismount_steed(DISMOUNT_ENGULFED);
         } else {
-            urgent_pline("%s %s!", Monnam(mtmp),
-                         digests(mtmp->data) ? "swallows you whole"
-                         : enfolds(mtmp->data) ? "folds itself around you"
-                           : "engulfs you");
+            if (digests(mtmp->data))
+                urgent_pline("%s swallows you whole!", Monnam(mtmp));
+            else if (enfolds(mtmp->data))
+                urgent_pline("%s folds itself around you!", Monnam(mtmp));
+            else
+                urgent_pline("%s engulfs you!", Monnam(mtmp));
         }
         stop_occupation();
         reset_occupations(); /* behave as if you had moved */
@@ -1478,9 +1482,12 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             if (Half_physical_damage)
                 tmp *= 2; /* sorry */
         } else {
-            pline("%s%s digests you!", Monnam(mtmp),
-                  (u.uswldtim == 2) ? " thoroughly"
-                                    : (u.uswldtim == 1) ? " utterly" : "");
+            if (u.uswldtim == 2)
+                pline("%s thoroughly digests you!", Monnam(mtmp));
+            else if (u.uswldtim == 1)
+                pline("%s utterly digests you!", Monnam(mtmp));
+            else
+                pline("%s digests you!", Monnam(mtmp));
             exercise(A_STR, FALSE);
         }
         break;
@@ -1497,8 +1504,8 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             if ((Amphibious || Breathless) && !flaming(gy.youmonst.data))
                 tmp = 0;
         } else {
-            You("are %s!", enfolds(mtmp->data) ? "being squashed"
-                                               : "pummeled with debris");
+            You(enfolds(mtmp->data) ? "are being squashed!"
+                                    : "are pummeled with debris!");
             exercise(A_STR, FALSE);
         }
         break;
@@ -1615,19 +1622,24 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
     if (!u.uswallow) {
         ; /* life-saving has already expelled swallowed hero */
     } else if (touch_petrifies(gy.youmonst.data) && !resists_ston(mtmp)) {
-        pline("%s very hurriedly %s you!", Monnam(mtmp),
-              digests(mtmp->data) ? "regurgitates"
-              : enfolds(mtmp->data) ? "releases"
-                : "expels");
+        if (digests(mtmp->data))
+            pline("%s very hurriedly regurgitates you!", Monnam(mtmp));
+        else if (enfolds(mtmp->data))
+            pline("%s very hurriedly releases you!", Monnam(mtmp));
+        else
+            pline("%s very hurriedly expels you!", Monnam(mtmp));
         expels(mtmp, mtmp->data, FALSE);
     } else if (!u.uswldtim || gy.youmonst.data->msize >= MZ_HUGE) {
         /* As of 3.6.2: u.uswldtim used to be set to 0 by life-saving but it
            expels now so the !u.uswldtim case is no longer possible;
            however, polymorphing into a huge form while already
            swallowed is still possible */
-        You("get %s!", digests(mtmp->data) ? "regurgitated"
-                       : enfolds(mtmp->data) ? "released"
-                         : "expelled");
+        if (digests(mtmp->data))
+            You("get regurgitated!");
+        else if (enfolds(mtmp->data))
+            You("get released!");
+        else
+            You("get expelled!");
         if (flags.verbose
             && (digests(mtmp->data) && Slow_digestion))
             pline("Obviously %s doesn't like your taste.", mon_nam(mtmp));

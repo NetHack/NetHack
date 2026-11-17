@@ -542,11 +542,17 @@ do_attack(struct monst *mtmp)
         if (flags.verbose) {
             if (uwep)
                 You("begin bashing monsters with %s.", yname(uwep));
-            else if (!cantwield(gy.youmonst.data))
-                You("begin %s monsters with your %s %s.",
-                    ing_suffix(Role_if(PM_MONK) ? "strike" : "bash"),
-                    uarmg ? "gloved" : "bare", /* Del Lamb */
-                    makeplural(body_part(HAND)));
+            else if (!cantwield(gy.youmonst.data)) {
+                /* "gloved" or "bare", by Del Lamb */
+                if (Role_if(PM_MONK))
+                    You(uarmg ? "begin striking monsters with your gloved %s."
+                              : "begin striking monsters with your bare %s.",
+                        makeplural(body_part(HAND)));
+                else
+                    You(uarmg ? "begin bashing monsters with your gloved %s."
+                              : "begin bashing monsters with your bare %s.",
+                        makeplural(body_part(HAND)));
+            }
         }
     }
     exercise(A_STR, TRUE); /* you're exercising muscles */
@@ -2299,8 +2305,9 @@ mhitm_ad_rust(
         if (completelyrusts(pd)) { /* iron golem */
             /* note: the life-saved case is hypothetical because
                life-saving doesn't work for golems */
-            pline("%s %s to pieces!", Monnam(mdef),
-                  !mlifesaver(mdef) ? "falls" : "starts to fall");
+            pline(!mlifesaver(mdef) ? "%s falls to pieces!"
+                                    : "%s starts to fall to pieces!",
+                  Monnam(mdef));
             xkilled(mdef, XKILL_NOMSG);
             mhm->hitflags |= M_ATTK_DEF_DIED;
         }
@@ -2379,8 +2386,9 @@ mhitm_ad_dcay(
     if (magr == &gy.youmonst) {
         /* uhitm */
         if (completelyrots(pd)) { /* wood golem or leather golem */
-            pline("%s %s to pieces!", Monnam(mdef),
-                  !mlifesaver(mdef) ? "falls" : "starts to fall");
+            pline(!mlifesaver(mdef) ? "%s falls to pieces!"
+                                    : "%s starts to fall to pieces!",
+                  Monnam(mdef));
             xkilled(mdef, XKILL_NOMSG);
         }
         erode_armor(mdef, ERODE_ROT);
@@ -2476,8 +2484,8 @@ mhitm_ad_drli(
                rather than drop to level -1; note: some non-living creatures
                (golems, vortices) are subject to life-drain */
             if (DEADMONSTER(mdef) || !mdef->m_lev) {
-                pline("%s %s!", Monnam(mdef),
-                      nonliving(mdef->data) ? "expires" : "dies");
+                pline(nonliving(mdef->data) ? "%s expires!" : "%s dies!",
+                      Monnam(mdef));
                 xkilled(mdef, XKILL_NOMSG);
             } else
                 mdef->m_lev--;
@@ -2547,9 +2555,9 @@ mhitm_ad_fire(
             if (!Blind)
                 /* note: the life-saved case is hypothetical because
                    life-saving doesn't work for golems */
-                pline("%s %s!", Monnam(mdef),
-                      !mlifesaver(mdef) ? "burns completely"
-                                        : "is totally engulfed in flames");
+                pline(!mlifesaver(mdef) ? "%s burns completely!"
+                                        : "%s is totally engulfed in flames!",
+                      Monnam(mdef));
             else
                 You("smell burning%s.",
                     (pd == &mons[PM_PAPER_GOLEM]) ? " paper"
@@ -5128,9 +5136,10 @@ gulpum(struct monst *mdef, struct attack *mattk)
                         pline("%s seems unharmed.", Monnam(mdef));
                     }
                 } else {
-                    pline("%s is %s!", Monnam(mdef),
-                          enfolds(gy.youmonst.data) ? "being squashed"
-                            : "pummeled with your debris");
+                    pline(enfolds(gy.youmonst.data)
+                            ? "%s is being squashed!"
+                            : "%s is pummeled with your debris!",
+                          Monnam(mdef));
                 }
                 break;
             case AD_ACID:
