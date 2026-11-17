@@ -9500,6 +9500,18 @@ msgstr "Usare la fotocamera sott'acqua farebbe decadere la garanzia."
 msgid "You cannot use it while you're wearing it!"
 msgstr "Non puoi usarlo mentre lo indossi!"
 
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/apply.c:130
+#, c-format
+msgid "Your %s are filthier than ever!"
+msgstr "Le tue mani sono più sporche che mai!"
+
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/apply.c:133
+#, c-format
+msgid "Your %s get slimy!"
+msgstr "Le tue mani diventano viscide!"
+
 #: src/apply.c:177 src/do.c:2393
 msgid "You've got the glop off."
 msgstr "Hai tolto via la poltiglia."
@@ -10188,6 +10200,24 @@ msgstr "Hai già una benda sugli occhi."
 #: src/apply.c:4264
 msgid "You are already wearing lenses."
 msgstr "Indossi già delle lenti."
+
+#. FRAGMENT?
+#. %1$s = Yobjnam2(obj, (char *) 0), %2$s = hcolor("brown") [color: adjective]
+#. %1$s = Yobjnam2(obj, (char *) 0), %2$s = hcolor("amber") [color: adjective]
+#. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(otmp->cursed ? NH_BLACK : (const char *) "brown") [color: adjective]
+#: src/apply.c:4331 src/read.c:1594 src/sit.c:631
+#, c-format
+msgid "%s glow %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} di %2$s."
+
+#. FRAGMENT?
+#. %1$s = Yobjnam2(obj, (char *) 0), %2$s = hcolor("brown") [color: adjective]
+#. %1$s = Yobjnam2(obj, (char *) 0), %2$s = hcolor("amber") [color: adjective]
+#. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(otmp->cursed ? NH_BLACK : (const char *) "brown") [color: adjective]
+#: src/apply.c:4331 src/read.c:1594 src/sit.c:631
+#, c-format
+msgid "%s glows %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} di %2$s."
 
 #: src/apply.c:4403
 msgid "It rings! ... But no-one answers."
@@ -14950,6 +14980,30 @@ msgstr "Non puoi scrivere qui."
 msgid "You can't even hold anything!"
 msgstr "Non riesci nemmeno a tenere qualcosa in mano!"
 
+#. %1$s = Yobjnam2(de->otmp, (char *) 0)
+#: src/engrave.c:592
+#, c-format
+msgid "%s get frosty."
+msgstr "%{^}1$s %{1:si copre|si copre|si coprono|si coprono} di brina."
+
+#. %1$s = Yobjnam2(de->otmp, (char *) 0)
+#: src/engrave.c:592
+#, c-format
+msgid "%s gets frosty."
+msgstr "%{^}1$s %{1:si copre|si copre|si coprono|si coprono} di brina."
+
+#. %1$s = Yobjnam2(de->otmp, (char *) 0)
+#: src/engrave.c:595
+#, c-format
+msgid "%s get dusty."
+msgstr "%{^}1$s %{1:si copre|si copre|si coprono|si coprono} di polvere."
+
+#. %1$s = Yobjnam2(de->otmp, (char *) 0)
+#: src/engrave.c:595
+#, c-format
+msgid "%s gets dusty."
+msgstr "%{^}1$s %{1:si copre|si copre|si coprono|si coprono} di polvere."
+
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/engrave.c:672 src/engrave.c:682
 #, c-format
@@ -14977,6 +15031,22 @@ msgstr "%{^this}1$s è una bacchetta del fulmine!"
 #: src/engrave.c:776
 msgid "You can't engrave with such a large object!"
 msgstr "Non puoi incidere con un oggetto così grande!"
+
+#. %1$s = Yname2(de->otmp)
+#: src/engrave.c:799
+#, c-format
+msgid "%s would get all frosty."
+msgstr ""
+"%{^}1$s %{1:si coprirebbe|si coprirebbe|si coprirebbero|si coprirebbero} di "
+"brina."
+
+#. %1$s = Yname2(de->otmp)
+#: src/engrave.c:799
+#, c-format
+msgid "%s would get too dirty."
+msgstr ""
+"%{^}1$s %{1:si sporcherebbe|si sporcherebbe|si sporcherebbero|si "
+"sporcherebbero} troppo."
 
 #: src/engrave.c:820
 msgid "The wand is too worn out to engrave."
@@ -23386,6 +23456,20 @@ msgstr "\"Mi hai disturbato, miserabile!\""
 msgid "Your %s get new energy."
 msgstr "%{^your}1$s ritrov%{1:a|a|ano|ano} nuova energia."
 
+#. FRAGMENT?
+#. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(NH_AMBER) [color: adjective]
+#: src/pray.c:365 src/pray.c:597 src/pray.c:1302
+#, c-format
+msgid "%s softly glow %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} dolcemente di %2$s."
+
+#. FRAGMENT?
+#. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(NH_AMBER) [color: adjective]
+#: src/pray.c:365 src/pray.c:597 src/pray.c:1302
+#, c-format
+msgid "%s softly glows %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} dolcemente di %2$s."
+
 #: src/pray.c:390 src/timeout.c:896
 msgid "Your amulet vanishes!"
 msgstr "Il tuo amuleto svanisce!"
@@ -24187,6 +24271,32 @@ msgstr "%{}1$s ti sembr%{1:a|a|ano|ano} cald%{1:o|a|i|e} per un momento."
 #, c-format
 msgid "%s merges and hardens!"
 msgstr "%s si fond%{1:e|e|ono|ono} e si indur%{1:isce|isce|iscono|iscono}!"
+
+#. %1$s = Yobjnam2(otmp, (char *) 0)
+#: src/read.c:1289
+#, c-format
+msgid "%s suddenly vibrate again."
+msgstr "%{^}1$s %{1:vibra|vibra|vibrano|vibrano} di nuovo, all'improvviso."
+
+#. %1$s = Yobjnam2(otmp, (char *) 0)
+#: src/read.c:1289
+#, c-format
+msgid "%s suddenly vibrates again."
+msgstr "%{^}1$s %{1:vibra|vibra|vibrano|vibrano} di nuovo, all'improvviso."
+
+#. %1$s = Yobjnam2(otmp, (char *) 0)
+#: src/read.c:1289
+#, c-format
+msgid "%s suddenly vibrate unexpectedly."
+msgstr ""
+"%{^}1$s %{1:vibra|vibra|vibrano|vibrano} all'improvviso, inaspettatamente."
+
+#. %1$s = Yobjnam2(otmp, (char *) 0)
+#: src/read.c:1289
+#, c-format
+msgid "%s suddenly vibrates unexpectedly."
+msgstr ""
+"%{^}1$s %{1:vibra|vibra|vibrano|vibrano} all'improvviso, inaspettatamente."
 
 #: src/read.c:1411
 msgid "You feel confused."
@@ -29836,6 +29946,20 @@ msgstr "%{^your}1$s si fondono e diventano molto più smussat%{1:i|e|i|e}."
 #, c-format
 msgid "Your %s is much duller now."
 msgstr "%{^your}1$s %{1:è|è|sono|sono} ora molto più smussat%{1:o|a|i|e}."
+
+#. FRAGMENT?
+#. %1$s = Yobjnam2(uwep, (char *) 0), %2$s = color
+#: src/wield.c:1004
+#, c-format
+msgid "%s faintly glow %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} debolmente di %2$s."
+
+#. FRAGMENT?
+#. %1$s = Yobjnam2(uwep, (char *) 0), %2$s = color
+#: src/wield.c:1004
+#, c-format
+msgid "%s faintly glows %s."
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} debolmente di %2$s."
 
 #. menu
 #: src/windows.c:1734

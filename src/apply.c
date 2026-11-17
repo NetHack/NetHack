@@ -126,8 +126,11 @@ use_towel(struct obj *obj)
         case 2:
             old = (Glib & TIMEOUT);
             make_glib((int) old + rn1(10, 3)); /* + 3..12 */
-            Your("%s %s!", makeplural(body_part(HAND)),
-                 (old ? "are filthier than ever" : "get slimy"));
+            if (old)
+                Your("%s are filthier than ever!",
+                     makeplural(body_part(HAND)));
+            else
+                Your("%s get slimy!", makeplural(body_part(HAND)));
             if (is_wet_towel(obj))
                 dry_a_towel(obj, -1, drying_feedback);
             return ECMD_TIME;
@@ -4324,7 +4327,9 @@ doapply(void)
             /* sometimes the blessing will be worn off */
             if (!rn2(49)) {
                 if (!Blind) {
-                    pline("%s %s.", Yobjnam2(obj, "glow"), hcolor("brown"));
+                    /* Yobjnam2() with no verb gives "Your <obj>" */
+                    pline(is_plural(obj) ? "%s glow %s." : "%s glows %s.",
+                          Yobjnam2(obj, (char *) 0), hcolor("brown"));
                     set_bknown(obj, 1);
                 }
                 unbless(obj);
