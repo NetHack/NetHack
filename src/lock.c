@@ -231,8 +231,8 @@ forcelock(void)
             /* for a +0 weapon, probability that it survives an unsuccessful
              * attempt to force the lock is (.992)^50 = .67
              */
-            pline("%sour %s broke!", (uwep->quan > 1L) ? "One of y" : "Y",
-                  xname(uwep));
+            pline((uwep->quan > 1L) ? "One of your %s broke!"
+                                    : "Your %s broke!", xname(uwep));
             useup(uwep);
             You("give up your attempt to force the lock.");
             exercise(A_DEX, TRUE);
@@ -1285,7 +1285,10 @@ chest_shatter_msg(struct obj *otmp)
     long save_HBlinded, save_BBlinded;
 
     if (otmp->oclass == POTION_CLASS) {
-        You("%s %s shatter!", Blind ? "hear" : "see", an(bottlename()));
+        if (Blind)
+            You("hear %s shatter!", an(bottlename()));
+        else
+            You("see %s shatter!", an(bottlename()));
         if (!breathless(gy.youmonst.data) || haseyes(gy.youmonst.data))
             potionbreathe(otmp);
         return;

@@ -14085,6 +14085,13 @@ msgstr "%s viene rilasciat%{1:o|a|i|e}!"
 msgid "You smell a peculiar odor..."
 msgstr "Senti uno strano odore..."
 
+#. %1$s = something
+#. %1$s = an(bottlename())
+#: src/dothrow.c:2726 src/lock.c:1289
+#, c-format
+msgid "You hear %s shatter!"
+msgstr "Senti %s andare in frantumi!"
+
 #: src/dothrow.c:2734 src/uhitm.c:1251 src/uhitm.c:1274 src/uhitm.c:1301
 msgid "Splat!"
 msgstr "Splat!"
@@ -17153,6 +17160,18 @@ msgstr "Devi %ld %s per gli oggetti distrutti."
 msgid "You give up your attempt to force the lock."
 msgstr "Rinunci al tentativo di forzare la serratura."
 
+#. %1$s = xname(uwep)
+#: src/lock.c:234
+#, c-format
+msgid "One of your %s broke!"
+msgstr "Uno dei tuoi %1$s si è rott%{1:o|a|o|a}!"
+
+#. %1$s = xname(uwep)
+#: src/lock.c:234
+#, c-format
+msgid "Your %s broke!"
+msgstr "%{^your}1$s si è rott%{1:o|a|i|e}!"
+
 #: src/lock.c:247
 msgid "You succeed in forcing the lock."
 msgstr "Riesci a forzare la serratura."
@@ -17355,6 +17374,12 @@ msgstr "Senti a malapena uno schianto."
 #: src/lock.c:1249
 msgid "You dream that you hear a crashing sound."
 msgstr "Sogni di sentire uno schianto."
+
+#. %1$s = an(bottlename())
+#: src/lock.c:1291
+#, c-format
+msgid "You see %s shatter!"
+msgstr "Vedi %s andare in frantumi!"
 
 #: src/mail.c:342
 msgid "\"Excuse me.\""
@@ -24830,6 +24855,7 @@ msgid "%s is burning your %s!"
 msgstr "Qualcosa ti sta bruciando %{the}2$s!"
 
 #: src/region.c:1120
+#, c-format
 msgid "You cough and spit blood!"
 msgstr "Tossisci e sputi sangue!"
 
@@ -27190,6 +27216,11 @@ msgstr "Ti senti di nuovo in gabbia."
 msgid "You dream that you feel hemmed in again."
 msgstr "Sogni di sentirti di nuovo in gabbia."
 
+#: src/timeout.c:884
+#, c-format
+msgid "You cough."
+msgstr "Tossisci."
+
 #: src/timeout.c:914
 msgid "You make a lot of noise!"
 msgstr "Fai molto rumore!"
@@ -27331,6 +27362,18 @@ msgstr "Percepisci %s spegnersi."
 #, c-format
 msgid "You see %s go out."
 msgstr "Vedi %s spegnersi."
+
+#. %1$s = Yname2(obj)
+#: src/timeout.c:1610
+#, c-format
+msgid "%s are consumed!"
+msgstr "%{^}1$s %{1:viene|viene|vengono|vengono} consumat%{1:o|a|i|e}!"
+
+#. %1$s = Yname2(obj)
+#: src/timeout.c:1610
+#, c-format
+msgid "%s is consumed!"
+msgstr "%{^}1$s %{1:viene|viene|vengono|vengono} consumat%{1:o|a|i|e}!"
 
 #: src/timeout.c:1625
 msgid "They shriek!"
@@ -30042,6 +30085,36 @@ msgstr "%s cerca di impugnare %s."
 #, c-format
 msgid "%s secures the tether on %s."
 msgstr "%1$s fissa il legaccio %{:su}2$s."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1078
+#, c-format
+msgid "%s dries."
+msgstr "%{^}1$s %{1:si asciuga|si asciuga|si asciugano|si asciugano}."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1078
+#, c-format
+msgid "%s dries out."
+msgstr ""
+"%{^}1$s %{1:si asciuga|si asciuga|si asciugano|si asciugano} del tutto."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1081
+#, c-format
+msgid "%s %s dries."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano}."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1081
+#, c-format
+msgid "%s %s dries out."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano} "
+"del tutto."
 
 #. menu
 #: src/weapon.c:1219

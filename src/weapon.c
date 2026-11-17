@@ -1075,11 +1075,11 @@ dry_a_towel(
     if (newspe < obj->spe) {
         if (verbose) {
             if (carried(obj))
-                pline("%s dries%s.", Yobjnam2(obj, (const char *) 0),
-                      !newspe ? " out" : "");
+                pline(!newspe ? "%s dries out." : "%s dries.",
+                      Yobjnam2(obj, (const char *) 0));
             else if (mcarried(obj) && canseemon(obj->ocarry))
-                pline("%s %s dries%s.", s_suffix(Monnam(obj->ocarry)),
-                      xname(obj), !newspe ? " out" : "");
+                pline(!newspe ? "%s %s dries out." : "%s %s dries.",
+                      s_suffix(Monnam(obj->ocarry)), xname(obj));
         }
     }
 
