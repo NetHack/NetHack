@@ -14503,6 +14503,14 @@ msgstr "\"Non accetto mazzette da una feccia come te!\""
 msgid "\"That should do.  Now beat it!\""
 msgstr "\"Può bastare.  E ora sparisci!\""
 
+# --- damage (dokick.c, zap.c)
+#. %1$s = shkname(shkp), %2$d = loss, %3$s = currency(loss) [currency: noun]
+#. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
+#: src/dokick.c:495
+#, c-format
+msgid "You owe %s %ld %s for objects destroyed."
+msgstr "Devi %2$ld %3$s a %1$s per gli oggetti distrutti."
+
 #: src/dokick.c:538
 msgid "Your clumsy kick missed."
 msgstr "Il tuo calcio maldestro va a vuoto."
@@ -14698,6 +14706,19 @@ msgstr "Senti a malapena un urlo: \"Al ladro!\""
 #: src/dokick.c:1623
 msgid "You dream that you hear a scream, \"Thief!\""
 msgstr "Sogni di sentire un urlo: \"Al ladro!\""
+
+#. %1$s = Shknam(shkp)
+#: src/dokick.c:1633
+#, c-format
+msgid "%s is infuriated!"
+msgstr "%1$s è %{1:infuriato|infuriata}!"
+
+#. %1$s = shkname(shkp), %2$d = amt, %3$s = currency(amt) [currency: noun]
+#. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
+#: src/dokick.c:1644
+#, c-format
+msgid "You owe %s %ld %s for goods lost."
+msgstr "Devi %2$ld %3$s a %1$s per la merce perduta."
 
 #. %1$s = The(xname(obj))
 #: src/dothrow.c:123
@@ -17038,6 +17059,18 @@ msgstr "Entri in una caserma militare!"
 #: src/hack.c:3710
 msgid "You enter an abandoned barracks."
 msgstr "Entri in una caserma abbandonata."
+
+#. %1$s = svp.plname
+#: src/hack.c:3729
+#, c-format
+msgid "\"You're in Delphi, %s.\""
+msgstr "\"Sei a Delfi, %s.\""
+
+#. %1$s = Hello((struct monst *) 0), %2$s = svp.plname
+#: src/hack.c:3731
+#, c-format
+msgid "\"%s, %s, welcome to Delphi!\""
+msgstr "\"%1$s, %2$s, benvenut%{u:o|a} a Delfi!\""
 
 #: src/hack.c:3798
 msgid "But it's kind of slimy, so you drop it."
@@ -28227,6 +28260,40 @@ msgstr "\"I clienti invisibili non sono i benvenuti!\""
 msgid "%s stands firm as if %s knows you are there."
 msgstr "%s resta impassibile, come se sapesse che sei lì."
 
+#. %1$s = svp.plname, %2$s = s_suffix(shkname(shkp)), %3$s = shtypename(rt - SHOPBASE)
+#. %1$s = svp.plname, %2$s = s_suffix(shkname(shkp)), %3$s = the shop type
+#: src/shk.c:821
+#, c-format
+msgid "\"So, %s, you dare return to %s %s?!\""
+msgstr "\"Allora, %1$s, osi tornare %{the:in}3$s di %{-}2$s?!\""
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = shtypename(rt - SHOPBASE)
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = the shop type
+#: src/shk.c:826
+#, c-format
+msgid "%s seems quite upset over your return to %s %s!"
+msgstr ""
+"%1$s sembra %{1:piuttosto contrariato|piuttosto contrariata} per il tuo "
+"ritorno %{3:nel suo|nella sua} %{-}3$s!"
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = shtypename(rt - SHOPBASE)
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = the shop type
+#: src/shk.c:826
+#, c-format
+msgid "%s seems ticked off over your return to %s %s!"
+msgstr ""
+"%1$s sembra %{1:seccato|seccata} per il tuo ritorno %{3:nel suo|nella sua} "
+"%{-}3$s!"
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = shtypename(rt - SHOPBASE)
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = the shop type
+#: src/shk.c:826
+#, c-format
+msgid "%s seems furious over your return to %s %s!"
+msgstr ""
+"%1$s sembra %{1:furioso|furiosa} per il tuo ritorno %{3:nel suo|nella sua} "
+"%{-}3$s!"
+
 #. %1$s = svp.plname, %2$s = mbodypart(shkp, EYE) [body part: noun]
 #: src/shk.c:826
 #, c-format
@@ -28244,6 +28311,44 @@ msgstr "%s borbotta imprecazioni contro i taccheggiatori."
 #, c-format
 msgid "%s is combing through %s inventory list."
 msgstr "%s sta passando in rassegna l'elenco dell'inventario."
+
+#. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(rt - SHOPBASE)
+#. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
+#: src/shk.c:840
+#, c-format
+msgid "The atmosphere at %s %s seems unwelcoming."
+msgstr "L'atmosfera %{the:in}2$s di %{-}1$s sembra ostile."
+
+# --- entering a shop (src/shk.c, u_entered_shop)
+#. FRAGMENT?
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = shtypename(rt - SHOPBASE)
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = the shop type
+#: src/shk.c:855
+#, c-format
+msgid "\"%s, %s!  Welcome to %s %s!\""
+msgstr "\"%1$s, %2$s!  Benvenut%{u:o|a} %{the:in}4$s di %{-}3$s!\""
+
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = shtypename(rt - SHOPBASE)
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = the shop type
+#: src/shk.c:855
+#, c-format
+msgid "\"%s, %s!  Welcome again to %s %s!\""
+msgstr "\"%1$s, %2$s!  Bentornat%{u:o|a} %{the:in}4$s di %{-}3$s!\""
+
+#. FRAGMENT?
+#. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(rt - SHOPBASE)
+#. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
+#: src/shk.c:860
+#, c-format
+msgid "You enter %s %s!"
+msgstr "Entri %{the:in}2$s di %{-}1$s!"
+
+#. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(rt - SHOPBASE)
+#. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
+#: src/shk.c:860
+#, c-format
+msgid "You enter %s %s again!"
+msgstr "Entri di nuovo %{the:in}2$s di %{-}1$s!"
 
 #. %1$s = y_monnam(u.usteed)
 #: src/shk.c:898
@@ -28289,6 +28394,13 @@ msgstr "Devi %2$ld %3$s a %1$s."
 msgid "You don't owe any gold here."
 msgstr "Qui non devi nulla."
 
+#. %1$d = amt, %2$s = currency(amt) [currency: noun], %3$s = s_suffix(shkname(shkp)), %4$s = shtypename(eshkp->shoptype - SHOPBASE)
+#. %1$ld = amt, %2$s = currency(amt), %3$s = s_suffix(shkname(shkp)), %4$s = the shop type
+#: src/shk.c:1034
+#, c-format
+msgid "You have %ld %s credit at %s %s."
+msgstr "Hai un credito di %1$ld %2$s %{the:in}4$s di %{-}3$s."
+
 #: src/shk.c:1305
 msgid "The price is deducted from your credit."
 msgstr "Il prezzo viene detratto dal tuo credito."
@@ -28320,6 +28432,14 @@ msgstr "Con aria soddisfatta, %s scompare all'improvviso!"
 #, c-format
 msgid "%s calms down."
 msgstr "%s si calma."
+
+#: src/shk.c:1527
+msgid "Moreover, you seem to have no gold."
+msgstr "Inoltre, sembra che tu non abbia oro."
+
+#: src/shk.c:1527
+msgid "Moreover, you have no gold."
+msgstr "Inoltre, non hai oro."
 
 #. menu
 #: src/shk.c:1746
@@ -28369,6 +28489,15 @@ msgstr "%s non è interessat%{1:o|a|i|e} al tuo pagamento."
 msgid "%s is too far to receive your payment."
 msgstr "Sei troppo lontan%{u:o|a} da %s per pagare."
 
+# --- paying (dopay and the functions it calls)
+#: src/shk.c:1872
+msgid "You can't see anyone there."
+msgstr "Non vedi nessuno lì."
+
+#: src/shk.c:1872
+msgid "You can't sense anyone there."
+msgstr "Non percepisci nessuno lì."
+
 #. %1$s = Shknam(shkp)
 #: src/shk.c:1889
 #, c-format
@@ -28389,11 +28518,35 @@ msgstr "Ma hai un po' d'oro messo da parte."
 msgid "But you have hidden gold!"
 msgstr "Ma hai dell'oro nascosto!"
 
+#: src/shk.c:1914
+msgid "You seem to have no gold."
+msgstr "Sembra che tu non abbia oro."
+
+#. %1$s = shkname(shkp), %2$d = ltmp, %3$s = coinword("gold piece", ltmp), %4$s = noit_mhe(shkp)
+#. %1$s = shkname(shkp), %2$ld = amount, %3$s = coinword(), %4$s = noit_mhe(shkp), left out
+#: src/shk.c:1919
+#, c-format
+msgid "You give %s the %ld %s %s asked for."
+msgstr "Dai a %1$s %2$ld %3$s, come richiesto."
+
+#. %1$s = shkname(shkp)
+#: src/shk.c:1924
+#, c-format
+msgid "You give %s all your openly kept gold."
+msgstr "Dai a %1$s tutto l'oro che tenevi in vista."
+
 #. %1$s = shkname(shkp)
 #: src/shk.c:1929
 #, c-format
 msgid "%s is after blood, not gold!"
 msgstr "%s vuole sangue, non oro!"
+
+#. %1$s = noit_mhe(shkp)
+#. %1$s = noit_mhe(shkp), left out
+#: src/shk.c:1931
+#, c-format
+msgid "Unfortunately, %s doesn't look satisfied."
+msgstr "Purtroppo la sua espressione è tutt'altro che soddisfatta."
 
 #. %1$s = noit_mhim(shkp)
 #: src/shk.c:1934 src/shk.c:1952
@@ -28413,6 +28566,20 @@ msgstr "Ma dato che il negozio è stato derubato di recente,"
 msgid "%s is after your hide, not your gold!"
 msgstr "%s vuole la tua pelle, non il tuo oro!"
 
+#. %1$s = shkname(shkp), %2$s = noit_mhis(shkp)
+#. %1$s = shkname(shkp), %2$s = noit_mhis(shkp), left out
+#: src/shk.c:1957
+#, c-format
+msgid "you partially compensate %s for %s losses."
+msgstr "risarcisci in parte %1$s delle sue perdite."
+
+#. %1$s = shkname(shkp), %2$s = noit_mhis(shkp)
+#. %1$s = shkname(shkp), %2$s = noit_mhis(shkp), left out
+#: src/shk.c:1957
+#, c-format
+msgid "you compensate %s for %s losses."
+msgstr "risarcisci %1$s delle sue perdite."
+
 #. adjective passed to the monster name functions
 #. what a monster name says besides the noun
 #: src/shk.c:1957 src/vault.c:885
@@ -28427,13 +28594,50 @@ msgstr "%s arrabbiat%{1:o|a|i|e}"
 msgid "But %s is as angry as ever."
 msgstr "Ma %s è in collera come prima."
 
+#. %1$s = shkname(shkp), %2$d = dtmp, %3$s = currency(dtmp) [currency: noun]
+#. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
+#: src/shk.c:1999
+#, c-format
+msgid "You owe %s %ld %s you picked up in the store."
+msgstr "Devi %2$ld %3$s a %1$s per l'oro che hai raccolto nel negozio."
+
+#. %1$s = shkname(shkp), %2$d = dtmp, %3$s = currency(dtmp) [currency: noun]
+#. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
+#: src/shk.c:1999
+#, c-format
+msgid "You owe %s %ld %s for gold picked up and the use of merchandise."
+msgstr "Devi %2$ld %3$s a %1$s per l'oro raccolto e l'uso della merce."
+
 #: src/shk.c:2003
 msgid "Your debt is covered by your credit."
 msgstr "Il tuo debito è coperto dal tuo credito."
 
+#. %1$s = shkname(shkp), %2$d = dtmp, %3$s = currency(dtmp) [currency: noun]
+#. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
+#: src/shk.c:2004
+#, c-format
+msgid "You owe %s %ld %s for the use of merchandise."
+msgstr "Devi %2$ld %3$s a %1$s per l'uso della merce."
+
+#: src/shk.c:2008
+msgid "But you don't seem to have enough gold or credit."
+msgstr "Ma non sembra che tu abbia abbastanza oro o credito."
+
+#: src/shk.c:2008
+msgid "But you don't have enough gold or credit."
+msgstr "Ma non hai abbastanza oro o credito."
+
 #: src/shk.c:2008
 msgid "You pay that debt."
 msgstr "Paghi quel debito."
+
+#: src/shk.c:2012
+msgid "But you don't seem to have enough gold."
+msgstr "Ma non sembra che tu abbia abbastanza oro."
+
+#: src/shk.c:2012
+msgid "But you don't have enough gold."
+msgstr "Ma non hai abbastanza oro."
 
 #: src/shk.c:2016
 msgid "That debt is partially offset by your credit."
@@ -28443,14 +28647,76 @@ msgstr "Quel debito è compensato in parte dal tuo credito."
 msgid "You pay the remainder."
 msgstr "Paghi il resto."
 
+# --- thanks and credit
+#. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(eshkp->shoptype - SHOPBASE)
+#. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
+#: src/shk.c:2055
+#, c-format
+msgid "\"Thank you for shopping in %s %s!\""
+msgstr "\"Grazie per aver fatto acquisti %{the:in}2$s di %{-}1$s!\""
+
+#. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(eshkp->shoptype - SHOPBASE)
+#. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
+#: src/shk.c:2055
+#, c-format
+msgid "\"Thank you for shopping in %s %s.\""
+msgstr "\"Grazie per aver fatto acquisti %{the:in}2$s di %{-}1$s.\""
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = shtypename(eshkp->shoptype - SHOPBASE)
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = the shop type
+#: src/shk.c:2060
+#, c-format
+msgid "%s nods appreciatively at you for shopping in %s %s!"
+msgstr ""
+"%1$s ti fa un cenno di approvazione per aver fatto acquisti %{3:nel "
+"suo|nella sua} %{-}3$s!"
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = shtypename(eshkp->shoptype - SHOPBASE)
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = the shop type
+#: src/shk.c:2060
+#, c-format
+msgid "%s nods at you for shopping in %s %s."
+msgstr ""
+"%1$s ti fa un cenno per aver fatto acquisti %{3:nel suo|nella sua} %{-}3$s."
+
 #: src/shk.c:2107
 msgid "Maybe you have some gold stashed away?"
 msgstr "Forse hai dell'oro messo da parte?"
+
+#: src/shk.c:2111 src/shk.c:2523
+msgid "You seem to have no gold or credit left."
+msgstr "Sembra che tu non abbia più né oro né credito."
+
+#: src/shk.c:2111 src/shk.c:2523
+msgid "You have no gold or credit left."
+msgstr "Non hai più né oro né credito."
+
+#: src/shk.c:2114
+msgid "You seem to have no gold or credit."
+msgstr "Sembra che tu non abbia né oro né credito."
+
+#: src/shk.c:2114
+msgid "You have no gold or credit."
+msgstr "Non hai né oro né credito."
+
+#: src/shk.c:2127
+msgid "You don't have enough gold to buy the item on your bill."
+msgstr "Non hai abbastanza oro per comprare l'oggetto sul tuo conto."
+
+#: src/shk.c:2129
+msgid "You don't have enough gold to buy any of the items you've picked."
+msgstr ""
+"Non hai abbastanza oro per comprare nessuno degli oggetti che hai preso."
 
 #. prompt
 #: src/shk.c:2130
 msgid "Itemized billing?"
 msgstr "Conto dettagliato?"
+
+#: src/shk.c:2132
+msgid "You don't have enough gold to buy any of the items on your bill."
+msgstr ""
+"Non hai abbastanza oro per comprare nessuno degli oggetti sul tuo conto."
 
 #. %1$s = simpleonames(otmp)
 #: src/shk.c:2162
@@ -28460,6 +28726,30 @@ msgid ""
 msgstr ""
 "\"Devi togliere %{this:da}1$s tutti gli articoli non pagati e comprarli "
 "separatamente.\""
+
+#. %1$s = paydoname(item)
+#: src/shk.c:2530
+#, c-format
+msgid "You don't seem to have gold or credit enough to pay for %s."
+msgstr "Non sembra che tu abbia abbastanza oro o credito per pagare %s."
+
+#. %1$s = paydoname(item)
+#: src/shk.c:2530
+#, c-format
+msgid "You don't have gold or credit enough to pay for %s."
+msgstr "Non hai abbastanza oro o credito per pagare %s."
+
+#. %1$s = paydoname(item)
+#: src/shk.c:2535
+#, c-format
+msgid "You don't seem to have gold enough to pay for %s."
+msgstr "Non sembra che tu abbia abbastanza oro per pagare %s."
+
+#. %1$s = paydoname(item)
+#: src/shk.c:2535
+#, c-format
+msgid "You don't have gold enough to pay for %s."
+msgstr "Non hai abbastanza oro per pagare %s."
 
 #. %1$s = Shknam(shkp)
 #: src/shk.c:2647
@@ -28496,6 +28786,121 @@ msgstr "%1$s non ha alcun interesse per %2$s."
 #, c-format
 msgid "%s does not notice."
 msgstr "%s non se ne accorge."
+
+# --- price quotes (pickup, kicked, dropped...), src/shk.c, addtobill
+#. %1$s = The(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = The(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3637
+#, c-format
+msgid "%s will cost you %ld %s."
+msgstr ""
+"%1$s %{1:ti costerà|ti costerà|ti costeranno|ti costeranno} %2$ld %3$s."
+
+#. %1$s = The(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = The(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3637
+#, c-format
+msgid "%s will cost you %ld %s each."
+msgstr ""
+"%1$s %{1:ti costerà|ti costerà|ti costeranno|ti costeranno} %2$ld %3$s l'uno."
+
+#. buffer
+#: src/shk.c:3647
+msgid "\"For you, scum; only"
+msgstr "\"Per te, feccia; solo"
+
+#. buffer
+#. %1$s = honorific
+#. %1$s = the honorific in English, which the translation leaves out
+#: src/shk.c:3651
+#, c-format
+msgid "\"For you, %s; only"
+msgstr "\"Per te, %{u:buon signore|buona signora}; solo"
+
+#. buffer
+#: src/shk.c:3654
+msgid "\"For you,"
+msgstr "\"Per te,"
+
+#. FRAGMENT?
+#. %1$s = buf, %2$d = ltmp, %3$s = currency(ltmp) [currency: noun], %4$s = xname(obj)
+#. %1$s = the start of the quote, %2$ld = price, %3$s = currency(price), %4$s = xname(obj) in the singular
+#: src/shk.c:3658
+#, c-format
+msgid "%s %ld %s per %s.\""
+msgstr "%1$s %2$ld %3$s l'uno.\""
+
+#. %1$s = buf, %2$d = ltmp, %3$s = currency(ltmp) [currency: noun], %4$s = xname(obj)
+#. %1$s = the start of the quote, %2$ld = price, %3$s = currency(price), %4$s = xname(obj) in the singular
+#: src/shk.c:3658
+#, c-format
+msgid "%s %ld %s per %s and its contents.\""
+msgstr "%1$s %2$ld %3$s l'uno, contenuto compreso.\""
+
+#. %1$s = buf, %2$d = ltmp, %3$s = currency(ltmp) [currency: noun], %4$s = xname(obj)
+#. %1$s = the start of the quote, %2$ld = price, %3$s = currency(price), %4$s = xname(obj) in the singular
+#: src/shk.c:3658
+#, c-format
+msgid "%s %ld %s for the contents of this %s.\""
+msgstr "%1$s %2$ld %3$s per il contenuto di %{this}4$s.\""
+
+#. FRAGMENT?
+#. %1$s = buf, %2$d = ltmp, %3$s = currency(ltmp) [currency: noun], %4$s = xname(obj)
+#. %1$s = the start of the quote, %2$ld = price, %3$s = currency(price), %4$s = xname(obj) in the singular
+#: src/shk.c:3658
+#, c-format
+msgid "%s %ld %s for this %s.\""
+msgstr "%1$s %2$ld %3$s per %{this}4$s.\""
+
+#. %1$s = buf, %2$d = ltmp, %3$s = currency(ltmp) [currency: noun], %4$s = xname(obj)
+#. %1$s = the start of the quote, %2$ld = price, %3$s = currency(price), %4$s = xname(obj) in the singular
+#: src/shk.c:3658
+#, c-format
+msgid "%s %ld %s for this %s and its contents.\""
+msgstr "%1$s %2$ld %3$s per %{this}4$s e il suo contenuto.\""
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3675
+#, c-format
+msgid "The list price of the contents of %s is %ld %s."
+msgstr "Il prezzo di listino del contenuto %{:di}1$s è di %2$ld %3$s."
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3675
+#, c-format
+msgid "The list price of the contents of %s is %ld %s each."
+msgstr "Il prezzo di listino del contenuto %{:di}1$s è di %2$ld %3$s l'uno."
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3680
+#, c-format
+msgid "The list price of %s and its contents is %ld %s."
+msgstr "Il prezzo di listino %{:di}1$s, contenuto compreso, è di %2$ld %3$s."
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3680
+#, c-format
+msgid "The list price of %s and its contents is %ld %s each."
+msgstr ""
+"Il prezzo di listino %{:di}1$s, contenuto compreso, è di %2$ld %3$s l'uno."
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3685
+#, c-format
+msgid "The list price of %s is %ld %s."
+msgstr "Il prezzo di listino %{:di}1$s è di %2$ld %3$s."
+
+#. %1$s = the(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
+#. %1$s = the(xname(obj)), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:3685
+#, c-format
+msgid "The list price of %s is %ld %s each."
+msgstr "Il prezzo di listino %{:di}1$s è di %2$ld %3$s l'uno."
 
 #. %1$d = ESHK(shkp)->credit, %2$s = currency(ESHK(shkp)->credit) [currency: noun]
 #: src/shk.c:3865
@@ -28650,6 +29055,19 @@ msgstr "%1$s tende %{the}3$s con il palmo rivolto verso l'alto."
 msgid "%s doesn't like customers who don't pay."
 msgstr "A %s non piacciono i clienti che non pagano."
 
+# --- the greetings of Hello() (shk.c, hack.c); the word is already translated
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = eshkp->customer
+#: src/shk.c:5010
+#, c-format
+msgid "\"%s, %s!  I was looking for %s.\""
+msgstr "\"%1$s, %2$s!  Cercavo %3$s.\""
+
+#. %1$s = Hello(shkp), %2$s = svp.plname
+#: src/shk.c:5019
+#, c-format
+msgid "\"%s, %s!  Didn't you forget to pay?\""
+msgstr "\"%1$s, %2$s!  Non avrai mica dimenticato di pagare?\""
+
 # GENDER
 #: src/shk.c:5058 src/shk.c:5087
 msgid "You feel like a common thief."
@@ -28666,6 +29084,20 @@ msgstr "Sogni di sentirti un ladro da quattro soldi."
 #, c-format
 msgid "%s curses you in anger and frustration!"
 msgstr "%s ti maledice con rabbia e frustrazione!"
+
+#. %1$s = flags.female ? "madam" : "sir"
+#. %1$s = svp.plname
+#: src/shk.c:5152
+#, c-format
+msgid "\"Be careful, %s, or you might fall through the floor.\""
+msgstr "\"Attent%{u:o|a}, %1$s, o rischi di sfondare il pavimento.\""
+
+#. %1$s = flags.female ? "Madam" : "Sir"
+#. %1$s = svp.plname
+#: src/shk.c:5155
+#, c-format
+msgid "\"%s, do not damage the floor here!\""
+msgstr "\"%1$s, non danneggiare il pavimento qui!\""
 
 #. %1$s = Shknam(shkp)
 #: src/shk.c:5189
@@ -28722,6 +29154,13 @@ msgstr "%s scompare."
 msgid "\"Oh, yes!  You'll pay!\""
 msgstr "\"Eccome!  Pagherai!\""
 
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = mbodypart(shkp, HAND) [body part: noun], %4$s = body_part(NECK) [body part: noun]
+#. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp), %3$s = mbodypart(shkp, HAND), %4$s = body_part(NECK)
+#: src/shk.c:5440
+#, c-format
+msgid "%s lunges %s %s toward your %s!"
+msgstr "%1$s allunga la mano verso %{your}4$s!"
+
 #. putstr
 #: src/shk.c:5452
 msgid "Fine goods for sale:"
@@ -28733,11 +29172,64 @@ msgstr "Merce pregiata in vendita:"
 msgid "%s asks whether you've seen any untended shops recently."
 msgstr "%s ti chiede se hai visto negozi incustoditi di recente."
 
+# --- the shopkeeper's price list on #chat; shk_embellish() returns the fragments
+# (they are translated as they are returned, i18n_gettext())
+#. FRAGMENT?
+#. %1$s = upstart(buf), %2$d = cost, %3$s = currency(cost) [currency: noun], %4$s = contentsonly ? "." : shk_embellish(first_obj, cost)
+#. %1$s = the object, %2$ld = price, %3$s = currency(price), %4$s = shk_embellish() or a dot
+#: src/shk.c:5562
+#, c-format
+msgid "\"%s, price %ld %s%s\""
+msgstr "\"%1$s, prezzo %2$ld %3$s%4$s\""
+
+#. FRAGMENT?
+#. %1$s = upstart(buf), %2$d = cost, %3$s = currency(cost) [currency: noun], %4$s = contentsonly ? "." : shk_embellish(first_obj, cost)
+#. %1$s = the object, %2$ld = price, %3$s = currency(price), %4$s = shk_embellish() or a dot
+#: src/shk.c:5562
+#, c-format
+msgid "\"%s, price %ld %s each%s\""
+msgstr "\"%1$s, prezzo %2$ld %3$s l'uno%4$s\""
+
+#. text
+#: src/shk.c:5586
+msgid ", gourmets' delight!"
+msgstr ", una delizia per i buongustai!"
+
 #. %1$s = Shknam(shkp), %2$s = body_part(ARM) [body part: noun]
 #: src/shk.c:5588
 #, c-format
 msgid "%s taps you on the %s."
 msgstr "%1$s ti dà un colpetto %{the:su}2$s."
+
+#. text
+#: src/shk.c:5592
+msgid ", painstakingly developed!"
+msgstr ", frutto di una lunga ricerca!"
+
+#. text
+#: src/shk.c:5593
+msgid ", superb craftsmanship!"
+msgstr ", fattura superba!"
+
+#. text
+#: src/shk.c:5595
+msgid ", finest quality."
+msgstr ", qualità superiore."
+
+#. text
+#: src/shk.c:5597
+msgid ", an excellent choice."
+msgstr ", un'ottima scelta."
+
+#. text
+#: src/shk.c:5599
+msgid ", a real bargain."
+msgstr ", un vero affare."
+
+#. text
+#: src/shk.c:5604
+msgid ", one of a kind!"
+msgstr ", un pezzo unico!"
 
 #. %1$s = Shknam(shkp), %2$d = eshk->credit, %3$s = currency(eshk->credit) [currency: noun]
 #: src/shk.c:5605
@@ -28808,11 +29300,124 @@ msgstr "%s osserva che la Valle dei Morti è una porta d'accesso."
 msgid "%s talks about the problem of shoplifters."
 msgstr "%s parla del problema dei taccheggiatori."
 
+# --- the shopkeeper's chat (shk_chat); the pronoun argument is left out
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#: src/shk.c:5648
+#, c-format
+msgid "%s mentions how much %s dislikes non-paying customers."
+msgstr "%1$s dice di non sopportare i clienti che non pagano."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#: src/shk.c:5648
+#, c-format
+msgid "%s indicates how much %s dislikes non-paying customers."
+msgstr "%1$s fa capire di non sopportare i clienti che non pagano."
+
 #. %1$s = plur(cnt), %2$s = (cnt == 1) ? "es" : ""
 #: src/shk.c:5651
 #, c-format
 msgid "The Kop%s (disappointed) vanish%s into thin air."
 msgstr "I Kop (delusi) svaniscono nel nulla."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#: src/shk.c:5653
+#, c-format
+msgid "%s mentions how much %s dislikes rude customers."
+msgstr "%1$s dice di non sopportare i clienti maleducati."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#: src/shk.c:5653
+#, c-format
+msgid "%s indicates how much %s dislikes rude customers."
+msgstr "%1$s fa capire di non sopportare i clienti maleducati."
+
+#. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = eshk->customer
+#: src/shk.c:5660
+#, c-format
+msgid "\"%s %s!  I was looking for %s.\""
+msgstr "\"%1$s %2$s!  Cercavo %3$s.\""
+
+#. %1$s = Hello(shkp), %2$s = svp.plname
+#: src/shk.c:5667
+#, c-format
+msgid "\"%s %s!  Didn't you forget to pay?\""
+msgstr "\"%1$s %2$s!  Non avrai mica dimenticato di pagare?\""
+
+#. %1$s = Shknam(shkp), %2$d = total, %3$s = currency(total) [currency: noun]
+#: src/shk.c:5677
+#, c-format
+msgid "%s says that your bill comes to %ld %s."
+msgstr "%1$s dice che il tuo conto ammonta a %2$ld %3$s."
+
+#. %1$s = Shknam(shkp), %2$d = total, %3$s = currency(total) [currency: noun]
+#: src/shk.c:5677
+#, c-format
+msgid "%s indicates that your bill comes to %ld %s."
+msgstr "%1$s fa capire che il tuo conto ammonta a %2$ld %3$s."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhim(shkp), %3$d = eshk->debit, %4$s = currency(eshk->debit) [currency: noun]
+#. %1$s = Shknam(shkp), %2$s = noit_mhim(shkp), %3$ld = debit, %4$s = currency(debit)
+#: src/shk.c:5682
+#, c-format
+msgid "%s reminds you that you owe %s %ld %s."
+msgstr "%1$s ti ricorda che hai un debito di %3$ld %4$s."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhim(shkp), %3$d = eshk->debit, %4$s = currency(eshk->debit) [currency: noun]
+#. %1$s = Shknam(shkp), %2$s = noit_mhim(shkp), %3$ld = debit, %4$s = currency(debit)
+#: src/shk.c:5682
+#, c-format
+msgid "%s indicates that you owe %s %ld %s."
+msgstr "%1$s fa capire che hai un debito di %3$ld %4$s."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5691
+#, c-format
+msgid "%s complains about a recent robbery."
+msgstr "%1$s si lamenta di un recente furto."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5691
+#, c-format
+msgid "%s indicates concern about a recent robbery."
+msgstr "%1$s mostra preoccupazione per un recente furto."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp), left out
+#: src/shk.c:5696
+#, c-format
+msgid "%s warns you that %s is watching you carefully."
+msgstr "%1$s ti avverte che ti tiene d'occhio."
+
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
+#. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp), left out
+#: src/shk.c:5696
+#, c-format
+msgid "%s indicates that %s is watching you carefully."
+msgstr "%1$s fa capire che ti tiene d'occhio."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5701
+#, c-format
+msgid "%s complains that business is bad."
+msgstr "%1$s si lamenta che gli affari vanno male."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5701
+#, c-format
+msgid "%s indicates that business is bad."
+msgstr "%1$s fa capire che gli affari vanno male."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5705
+#, c-format
+msgid "%s says that business is good."
+msgstr "%1$s dice che gli affari vanno bene."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5705
+#, c-format
+msgid "%s indicates that business is good."
+msgstr "%1$s fa capire che gli affari vanno bene."
 
 #. %1$d = amount, %2$s = currency(amount) [currency: noun]
 #: src/shk.c:5796
@@ -28829,6 +29434,18 @@ msgstr "Il tuo credito è azzerato."
 #, c-format
 msgid "Your debt increases by %ld %s."
 msgstr "Il tuo debito aumenta di %ld %s."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5930 src/shk.c:5967
+#, c-format
+msgid "%s blocks your way!"
+msgstr "%s ti sbarra la strada!"
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5930 src/shk.c:5967
+#, c-format
+msgid "%s senses your motion and blocks your way!"
+msgstr "%s percepisce il tuo movimento e ti sbarra la strada!"
 
 #: src/shk.c:6138
 msgid "\"You set it, you buy it!\""
@@ -34509,6 +35126,13 @@ msgstr "Senti delle vibrazioni."
 msgid "You dream that you feel vibrations."
 msgstr "Sogni di sentire delle vibrazioni."
 
+#. FRAGMENT?
+#. %1$s = s_suffix(shkname(shkp)), %2$s = xname(obj)
+#: src/zap.c:5613
+#, c-format
+msgid "You fracture %s %s."
+msgstr "Rompi %{the}2$s di %{-}1$s."
+
 #: src/zap.c:5613
 msgid "You feel guilty about damaging such a historic statue."
 msgstr "Ti senti in colpa per aver danneggiato una statua così storica."
@@ -34597,6 +35221,162 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+# --- shop types: context "shop", key = shtypes[].name
+msgctxt "shop"
+msgid "general store"
+msgstr "{m}emporio"
+
+msgctxt "shop"
+msgid "used armor dealership"
+msgstr "{f}rivendita di armature usate"
+
+msgctxt "shop"
+msgid "second-hand bookstore"
+msgstr "{f}libreria dell'usato"
+
+msgctxt "shop"
+msgid "liquor emporium"
+msgstr "{m}emporio di liquori"
+
+msgctxt "shop"
+msgid "antique weapons outlet"
+msgstr "{f}bottega di armi antiche"
+
+msgctxt "shop"
+msgid "delicatessen"
+msgstr "{f}gastronomia"
+
+msgctxt "shop"
+msgid "jewelers"
+msgstr "{f}gioielleria"
+
+msgctxt "shop"
+msgid "quality apparel and accessories"
+msgstr "{m}negozio di abbigliamento e accessori di qualità"
+
+msgctxt "shop"
+msgid "hardware store"
+msgstr "{f}ferramenta"
+
+msgctxt "shop"
+msgid "rare books"
+msgstr "{f}libreria antiquaria"
+
+msgctxt "shop"
+msgid "health food store"
+msgstr "{m}negozio di alimenti naturali"
+
+msgctxt "shop"
+msgid "lighting store"
+msgstr "{m}negozio di illuminazione"
+
+# --- the coin of the buy and sell messages
+msgctxt "currency"
+msgid "gold piece"
+msgid_plural "gold pieces"
+msgstr[0] "{f}moneta d'oro"
+msgstr[1] "monete d'oro"
+
+# --- buying and selling: shk_names_obj() builds each of these twice.
+# The plain sentence is You + the format; when the shopkeeper also names
+# the object the sentence is '%s; you ' + the format, with 'it' or 'them'
+# as the second argument.  The extractor does not know this function yet.
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You paid for %s at a cost of %ld %s."
+msgstr "Hai pagato %1$s al prezzo di %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you paid for %s at a cost of %ld %s."
+msgstr "%1$s; l'hai pagat%{1:o|a|i|e} al prezzo di %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You bought %s for %ld %s."
+msgstr "Hai comprato %1$s per %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you bought %s for %ld %s."
+msgstr "%1$s; l'hai comprat%{1:o|a|i|e} per %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You traded %s for %ld %s in additional credit."
+msgstr "Hai scambiato %1$s con un credito aggiuntivo di %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you traded %s for %ld %s in additional credit."
+msgstr ""
+"%1$s; l'hai scambiat%{1:o|a|i|e} con un credito aggiuntivo di %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You traded %s for %ld %s in credit."
+msgstr "Hai scambiato %1$s con un credito di %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you traded %s for %ld %s in credit."
+msgstr "%1$s; l'hai scambiat%{1:o|a|i|e} con un credito di %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You relinquish %s and acquire %ld %s in additional credit."
+msgstr "Cedi %1$s e ottieni un credito aggiuntivo di %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you relinquish %s and acquire %ld %s in additional credit."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito aggiuntivo "
+"di %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You relinquish %s and acquire %ld %s in credit."
+msgstr "Cedi %1$s e ottieni un credito di %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you relinquish %s and acquire %ld %s in credit."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito di %3$ld "
+"%4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You sold some items inside %s for %ld %s."
+msgstr "Hai venduto alcuni oggetti dentro %1$s per %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you sold some items inside %s for %ld %s."
+msgstr "%1$s; hai venduto alcuni oggetti al suo interno per %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You sold %s for %ld %s."
+msgstr "Hai venduto %1$s per %2$ld %3$s."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you sold %s for %ld %s."
+msgstr "%1$s; l'hai vendut%{1:o|a|i|e} per %3$ld %4$s."
+
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#, c-format
+msgid "You relinquish %s and receive %ld %s in compensation."
+msgstr "Cedi %1$s e ricevi %2$ld %3$s di compenso."
+
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#, c-format
+msgid "%s; you relinquish %s and receive %ld %s in compensation."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ricevi %3$ld %4$s di compenso."
 
 #. status label, width 0 (full): status_shown() lead[], the start of the dungeon level field
 #. status label, width 0 (full): shrink_dlvl() of the tty port
