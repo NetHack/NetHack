@@ -20,6 +20,192 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. glow of an artifact
+#: include/artilist.h:83 include/artilist.h:88 include/artilist.h:96
+#: include/artilist.h:112 include/artilist.h:116 include/artilist.h:147
+#: include/artilist.h:151 include/artilist.h:155 include/artilist.h:160
+#: include/artilist.h:164 include/artilist.h:168 include/artilist.h:172
+#: include/artilist.h:176 include/artilist.h:180 include/artilist.h:184
+#: include/artilist.h:193 include/artilist.h:205 include/artilist.h:212
+#: include/artilist.h:223 include/artilist.h:230 include/artilist.h:235
+#: include/artilist.h:253 include/artilist.h:258 include/artilist.h:263
+#: include/artilist.h:269 include/artilist.h:274 include/artilist.h:283
+#: include/artilist.h:289 include/artilist.h:295 include/artilist.h:301
+#: include/artilist.h:307 include/artilist.h:314
+msgctxt "color"
+msgid "no color"
+msgstr "senza colore"
+
+#. NH_ color
+#. object color
+#. glow of an artifact
+#. given to hcolor()
+#: include/artilist.h:126 src/apply.c:4500 src/decl.c:17 src/decl.c:22
+#: src/potion.c:2601 src/read.c:1421 src/read.c:1433 src/read.c:1435
+#: src/read.c:1444 src/uhitm.c:6380 src/uhitm.c:6385
+msgctxt "color"
+msgid "red"
+msgstr "rosso|rossa|rossi|rosse"
+
+#. NH_ color
+#. glow of an artifact
+#. given to hcolor()
+#: include/artilist.h:136 include/artilist.h:140 src/decl.c:17 src/pray.c:1195
+#: src/pray.c:1290 src/pray.c:1409
+msgctxt "color"
+msgid "light blue"
+msgstr "azzurro|azzurra|azzurri|azzurre"
+
+#. a trap type
+#: include/defsym.h:157
+msgctxt "trap"
+msgid "arrow trap"
+msgstr "{f}trappola a frecce"
+
+#. a trap type
+#: include/defsym.h:158
+msgctxt "trap"
+msgid "dart trap"
+msgstr "{f}trappola a dardi"
+
+#. a trap type
+#: include/defsym.h:159
+msgctxt "trap"
+msgid "falling rock trap"
+msgstr "{f}trappola a sassi cadenti"
+
+#. a trap type
+#: include/defsym.h:160
+msgctxt "trap"
+msgid "squeaky board"
+msgstr "{f}asse cigolante"
+
+#. a trap type
+#: include/defsym.h:161
+msgctxt "trap"
+msgid "bear trap"
+msgstr "{f}tagliola"
+
+#. a trap type
+#: include/defsym.h:162
+msgctxt "trap"
+msgid "land mine"
+msgstr "{f}mina"
+
+#. a trap type
+#: include/defsym.h:163
+msgctxt "trap"
+msgid "rolling boulder trap"
+msgstr "{f}trappola a masso rotolante"
+
+#. a trap type
+#: include/defsym.h:164
+msgctxt "trap"
+msgid "sleeping gas trap"
+msgstr "{f}trappola a gas soporifero"
+
+#. a trap type
+#: include/defsym.h:165
+msgctxt "trap"
+msgid "rust trap"
+msgstr "{f}trappola della ruggine"
+
+#. a trap type
+#: include/defsym.h:166
+msgctxt "trap"
+msgid "fire trap"
+msgstr "{f}trappola di fuoco"
+
+#. a trap type
+#: include/defsym.h:167
+msgctxt "trap"
+msgid "pit"
+msgstr "{f}fossa"
+
+#. a trap type
+#: include/defsym.h:168
+msgctxt "trap"
+msgid "spiked pit"
+msgstr "{f}fossa con punte"
+
+#. a trap type
+#: include/defsym.h:169
+msgctxt "trap"
+msgid "hole"
+msgstr "{m}buco"
+
+#. a trap type
+#: include/defsym.h:170
+msgctxt "trap"
+msgid "trap door"
+msgstr "{f}botola"
+
+#. a trap type
+#: include/defsym.h:171
+msgctxt "trap"
+msgid "teleportation trap"
+msgstr "{f}trappola di teletrasporto"
+
+#. a trap type
+#: include/defsym.h:172
+msgctxt "trap"
+msgid "level teleporter"
+msgstr "{m}teletrasporto di livello"
+
+#. a trap type
+#: include/defsym.h:173
+msgctxt "trap"
+msgid "magic portal"
+msgstr "{m}portale magico"
+
+#. a trap type
+#: include/defsym.h:174
+msgctxt "trap"
+msgid "web"
+msgstr "{f}ragnatela"
+
+#. a trap type
+#: include/defsym.h:175
+msgctxt "trap"
+msgid "statue trap"
+msgstr "{f}trappola della statua"
+
+#. a trap type
+#: include/defsym.h:176
+msgctxt "trap"
+msgid "magic trap"
+msgstr "{f}trappola magica"
+
+#. a trap type
+#: include/defsym.h:177
+msgctxt "trap"
+msgid "anti-magic field"
+msgstr "{m}campo antimagia"
+
+#. a trap type
+#: include/defsym.h:179
+msgctxt "trap"
+msgid "polymorph trap"
+msgstr "{f}trappola di trasformazione"
+
+#. a trap type
+#: include/defsym.h:180
+msgctxt "trap"
+msgid "vibrating square"
+msgstr "{m}quadrato vibrante"
+
+#. a trap type
+#: include/defsym.h:181
+msgctxt "trap"
+msgid "trapped door"
+msgstr "{f}porta intrappolata"
+
+#. a trap type
+#: include/defsym.h:182
+msgctxt "trap"
+msgid "trapped chest"
+msgstr "{m}baule intrappolato"
+
 #. monster
 #: include/monsters.h:89
 msgctxt "monster"
@@ -37,12 +223,84 @@ msgstr[0] "{f}ape assassina"
 msgstr[1] "{f}api assassine"
 
 #. monster
+#: include/monsters.h:103
+msgctxt "monster"
+msgid "soldier ant"
+msgid_plural "soldier ants"
+msgstr[0] "{f}formica soldato"
+msgstr[1] "{f}formiche soldato"
+
+#. monster
+#: include/monsters.h:111
+msgctxt "monster"
+msgid "fire ant"
+msgid_plural "fire ants"
+msgstr[0] "{f}formica di fuoco"
+msgstr[1] "{f}formiche di fuoco"
+
+#. monster
+#: include/monsters.h:119
+msgctxt "monster"
+msgid "giant beetle"
+msgid_plural "giant beetles"
+msgstr[0] "{m}coleottero gigante"
+msgstr[1] "{m}coleotteri giganti"
+
+#. monster
+#: include/monsters.h:126
+msgctxt "monster"
+msgid "queen bee"
+msgid_plural "queen bees"
+msgstr[0] "{f}ape regina"
+msgstr[1] "{f}api regine"
+
+#. monster
 #: include/monsters.h:137
 msgctxt "monster"
 msgid "acid blob"
 msgid_plural "acid blobs"
 msgstr[0] "{m}blob acido"
 msgstr[1] "{m}blob acidi"
+
+#. monster
+#: include/monsters.h:147
+msgctxt "monster"
+msgid "quivering blob"
+msgid_plural "quivering blobs"
+msgstr[0] "{m}blob tremolante"
+msgstr[1] "{m}blob tremolanti"
+
+#. monster
+#: include/monsters.h:155
+msgctxt "monster"
+msgid "gelatinous cube"
+msgid_plural "gelatinous cubes"
+msgstr[0] "{m}cubo gelatinoso"
+msgstr[1] "{m}cubi gelatinosi"
+
+#. monster
+#: include/monsters.h:170
+msgctxt "monster"
+msgid "chickatrice"
+msgid_plural "chickatrices"
+msgstr[0] "{m}pulcino di cocatrice"
+msgstr[1] "{m}pulcini di cocatrice"
+
+#. monster
+#: include/monsters.h:178
+msgctxt "monster"
+msgid "cockatrice"
+msgid_plural "cockatrices"
+msgstr[0] "{f}cocatrice"
+msgstr[1] "{f}cocatrici"
+
+#. monster
+#: include/monsters.h:187
+msgctxt "monster"
+msgid "pyrolisk"
+msgid_plural "pyrolisks"
+msgstr[0] "{m}pirolisco"
+msgstr[1] "{m}pirolischi"
 
 #. monster
 #: include/monsters.h:199
@@ -69,12 +327,28 @@ msgstr[0] "{m}coyote"
 msgstr[1] "{m}coyote"
 
 #. monster
+#: include/monsters.h:220 include/monsters.h:2618
+msgctxt "monster"
+msgid "werejackal"
+msgid_plural "werejackals"
+msgstr[0] "{m}sciacallo mannaro|{f}sciacalla mannara"
+msgstr[1] "{m}sciacalli mannari|{f}sciacalle mannare"
+
+#. monster
 #: include/monsters.h:228
 msgctxt "monster"
 msgid "little dog"
 msgid_plural "little dogs"
 msgstr[0] "{m}cagnolino|{f}cagnolina"
 msgstr[1] "{m}cagnolini|{f}cagnoline"
+
+#. monster
+#: include/monsters.h:235
+msgctxt "monster"
+msgid "dingo"
+msgid_plural "dingoes"
+msgstr[0] "{m}dingo"
+msgstr[1] "{m}dingo"
 
 #. monster
 #: include/monsters.h:242
@@ -93,6 +367,62 @@ msgstr[0] "{m}cane grosso|{f}cagna grossa"
 msgstr[1] "{m}cani grossi|{f}cagne grosse"
 
 #. monster
+#: include/monsters.h:257
+msgctxt "monster"
+msgid "wolf"
+msgid_plural "wolves"
+msgstr[0] "{m}lupo|{f}lupa"
+msgstr[1] "{m}lupi|{f}lupe"
+
+#. monster
+#: include/monsters.h:267 include/monsters.h:2627
+msgctxt "monster"
+msgid "werewolf"
+msgid_plural "werewolves"
+msgstr[0] "{m}lupo mannaro|{f}lupa mannara"
+msgstr[1] "{m}lupi mannari|{f}lupe mannare"
+
+#. monster
+#: include/monsters.h:275
+msgctxt "monster"
+msgid "winter wolf cub"
+msgid_plural "winter wolf cubs"
+msgstr[0] "{m}cucciolo di lupo invernale|{f}cucciola di lupo invernale"
+msgstr[1] "{m}cuccioli di lupo invernale|{f}cucciole di lupo invernale"
+
+#. monster
+#: include/monsters.h:283
+msgctxt "monster"
+msgid "warg"
+msgid_plural "wargs"
+msgstr[0] "{m}warg"
+msgstr[1] "{m}warg"
+
+#. monster
+#: include/monsters.h:290
+msgctxt "monster"
+msgid "winter wolf"
+msgid_plural "winter wolves"
+msgstr[0] "{m}lupo invernale|{f}lupa invernale"
+msgstr[1] "{m}lupi invernali|{f}lupe invernali"
+
+#. monster
+#: include/monsters.h:297
+msgctxt "monster"
+msgid "hell hound pup"
+msgid_plural "hell hound pups"
+msgstr[0] "{m}cucciolo di segugio infernale|{f}cucciola di segugio infernale"
+msgstr[1] "{m}cuccioli di segugio infernale|{f}cucciole di segugio infernale"
+
+#. monster
+#: include/monsters.h:304
+msgctxt "monster"
+msgid "hell hound"
+msgid_plural "hell hounds"
+msgstr[0] "{m}segugio infernale"
+msgstr[1] "{m}segugi infernali"
+
+#. monster
 #: include/monsters.h:325
 msgctxt "monster"
 msgid "gas spore"
@@ -107,6 +437,30 @@ msgid "floating eye"
 msgid_plural "floating eyes"
 msgstr[0] "{m}occhio fluttuante"
 msgstr[1] "{m}occhi fluttuanti"
+
+#. monster
+#: include/monsters.h:341
+msgctxt "monster"
+msgid "freezing sphere"
+msgid_plural "freezing spheres"
+msgstr[0] "{f}sfera congelante"
+msgstr[1] "{f}sfere congelanti"
+
+#. monster
+#: include/monsters.h:350
+msgctxt "monster"
+msgid "flaming sphere"
+msgid_plural "flaming spheres"
+msgstr[0] "{f}sfera infuocata"
+msgstr[1] "{f}sfere infuocate"
+
+#. monster
+#: include/monsters.h:358
+msgctxt "monster"
+msgid "shocking sphere"
+msgid_plural "shocking spheres"
+msgstr[0] "{f}sfera elettrica"
+msgstr[1] "{f}sfere elettriche"
 
 #. monster
 #: include/monsters.h:381
@@ -125,6 +479,78 @@ msgstr[0] "{m}gatto domestico|{f}gatta domestica"
 msgstr[1] "{m}gatti domestici|{f}gatte domestiche"
 
 #. monster
+#: include/monsters.h:397
+msgctxt "monster"
+msgid "jaguar"
+msgid_plural "jaguars"
+msgstr[0] "{m}giaguaro|{f}giaguara"
+msgstr[1] "{m}giaguari|{f}giaguare"
+
+#. monster
+#: include/monsters.h:405
+msgctxt "monster"
+msgid "lynx"
+msgid_plural "lynxes"
+msgstr[0] "{f}lince"
+msgstr[1] "{f}linci"
+
+#. monster
+#: include/monsters.h:413
+msgctxt "monster"
+msgid "panther"
+msgid_plural "panthers"
+msgstr[0] "{f}pantera"
+msgstr[1] "{f}pantere"
+
+#. monster
+#: include/monsters.h:421
+msgctxt "monster"
+msgid "large cat"
+msgid_plural "large cats"
+msgstr[0] "{m}gatto grosso|{f}gatta grossa"
+msgstr[1] "{m}gatti grossi|{f}gatte grosse"
+
+#. monster
+#: include/monsters.h:429
+msgctxt "monster"
+msgid "tiger"
+msgid_plural "tigers"
+msgstr[0] "{f}tigre"
+msgstr[1] "{f}tigri"
+
+#. monster
+#: include/monsters.h:437
+msgctxt "monster"
+msgid "displacer beast"
+msgid_plural "displacer beasts"
+msgstr[0] "{f}bestia distorcente"
+msgstr[1] "{f}bestie distorcenti"
+
+#. monster
+#: include/monsters.h:448
+msgctxt "monster"
+msgid "gremlin"
+msgid_plural "gremlins"
+msgstr[0] "{m}gremlin"
+msgstr[1] "{m}gremlin"
+
+#. monster
+#: include/monsters.h:458
+msgctxt "monster"
+msgid "gargoyle"
+msgid_plural "gargoyles"
+msgstr[0] "{f}gargolla"
+msgstr[1] "{f}gargolle"
+
+#. monster
+#: include/monsters.h:466
+msgctxt "monster"
+msgid "winged gargoyle"
+msgid_plural "winged gargoyles"
+msgstr[0] "{f}gargolla alata"
+msgstr[1] "{f}gargolle alate"
+
+#. monster
 #: include/monsters.h:477
 msgctxt "monster"
 msgid "hobbit"
@@ -139,6 +565,150 @@ msgid "dwarf"
 msgid_plural "dwarves"
 msgstr[0] "{m}nano|{f}nana"
 msgstr[1] "{m}nani|{f}nane"
+
+#. monster
+#: include/monsters.h:494
+msgctxt "monster"
+msgid "bugbear"
+msgid_plural "bugbears"
+msgstr[0] "{m}bugbear"
+msgstr[1] "{m}bugbear"
+
+#. monster
+#: include/monsters.h:502
+msgctxt "monster"
+msgid "dwarf lord"
+msgid_plural "dwarf lords"
+msgstr[0] "{m}signore nano"
+msgstr[1] "{m}signori nani"
+
+#. monster
+#: include/monsters.h:502
+msgctxt "monster"
+msgid "dwarf lady"
+msgid_plural "dwarf ladies"
+msgstr[0] "{f}signora nana"
+msgstr[1] "{f}signore nane"
+
+#. monster
+#: include/monsters.h:502
+msgctxt "monster"
+msgid "dwarf leader"
+msgid_plural "dwarf leaders"
+msgstr[0] "{m}capo nano"
+msgstr[1] "{m}capi nani"
+
+#. monster
+#: include/monsters.h:511
+msgctxt "monster"
+msgid "dwarf king"
+msgid_plural "dwarf kings"
+msgstr[0] "{m}re nano"
+msgstr[1] "{m}re nani"
+
+#. monster
+#: include/monsters.h:511
+msgctxt "monster"
+msgid "dwarf queen"
+msgid_plural "dwarf queens"
+msgstr[0] "{f}regina nana"
+msgstr[1] "{f}regine nane"
+
+#. monster
+#: include/monsters.h:511
+msgctxt "monster"
+msgid "dwarf ruler"
+msgid_plural "dwarf rulers"
+msgstr[0] "{m}sovrano nano"
+msgstr[1] "{m}sovrani nani"
+
+#. monster
+#: include/monsters.h:521
+msgctxt "monster"
+msgid "mind flayer"
+msgid_plural "mind flayers"
+msgstr[0] "{m}divoratore di menti"
+msgstr[1] "{m}divoratori di menti"
+
+#. monster
+#: include/monsters.h:531
+msgctxt "monster"
+msgid "master mind flayer"
+msgid_plural "master mind flayers"
+msgstr[0] "{m}maestro divoratore di menti"
+msgstr[1] "{m}maestri divoratori di menti"
+
+#. monster
+#: include/monsters.h:544
+msgctxt "monster"
+msgid "manes"
+msgid_plural "manes"
+msgstr[0] "{m}manes"
+msgstr[1] "{m}manes"
+
+#. monster
+#: include/monsters.h:551
+msgctxt "monster"
+msgid "homunculus"
+msgid_plural "homunculi"
+msgstr[0] "{m}omuncolo"
+msgstr[1] "{m}omuncoli"
+
+#. monster
+#: include/monsters.h:559
+msgctxt "monster"
+msgid "imp"
+msgid_plural "imps"
+msgstr[0] "{m}diavoletto|{f}diavoletta"
+msgstr[1] "{m}diavoletti|{f}diavolette"
+
+#. monster
+#: include/monsters.h:566
+msgctxt "monster"
+msgid "lemure"
+msgid_plural "lemures"
+msgstr[0] "{m}lemure"
+msgstr[1] "{m}lemuri"
+
+#. monster
+#: include/monsters.h:574
+msgctxt "monster"
+msgid "quasit"
+msgid_plural "quasits"
+msgstr[0] "{m}quasit"
+msgstr[1] "{m}quasit"
+
+#. monster
+#: include/monsters.h:581
+msgctxt "monster"
+msgid "tengu"
+msgid_plural "tengu"
+msgstr[0] "{m}tengu"
+msgstr[1] "{m}tengu"
+
+#. monster
+#: include/monsters.h:591
+msgctxt "monster"
+msgid "blue jelly"
+msgid_plural "blue jellies"
+msgstr[0] "{f}gelatina blu"
+msgstr[1] "{f}gelatine blu"
+
+#. monster
+#: include/monsters.h:601
+msgctxt "monster"
+msgid "spotted jelly"
+msgid_plural "spotted jellies"
+msgstr[0] "{f}gelatina maculata"
+msgstr[1] "{f}gelatine maculate"
+
+#. monster
+#: include/monsters.h:611
+msgctxt "monster"
+msgid "ochre jelly"
+msgid_plural "ochre jellies"
+msgstr[0] "{f}gelatina ocra"
+msgstr[1] "{f}gelatine ocra"
 
 #. monster
 #: include/monsters.h:624
@@ -157,6 +727,94 @@ msgstr[0] "{m}coboldo grande"
 msgstr[1] "{m}coboldi grandi"
 
 #. monster
+#: include/monsters.h:640
+msgctxt "monster"
+msgid "kobold lord"
+msgid_plural "kobold lords"
+msgstr[0] "{m}signore dei coboldi"
+msgstr[1] "{m}signori dei coboldi"
+
+#. monster
+#: include/monsters.h:640
+msgctxt "monster"
+msgid "kobold lady"
+msgid_plural "kobold ladies"
+msgstr[0] "{f}signora dei coboldi"
+msgstr[1] "{f}signore dei coboldi"
+
+#. monster
+#: include/monsters.h:640
+msgctxt "monster"
+msgid "kobold leader"
+msgid_plural "kobold leaders"
+msgstr[0] "{m}capo dei coboldi"
+msgstr[1] "{m}capi dei coboldi"
+
+#. monster
+#: include/monsters.h:649
+msgctxt "monster"
+msgid "kobold shaman"
+msgid_plural "kobold shamans"
+msgstr[0] "{m}coboldo sciamano"
+msgstr[1] "{m}coboldi sciamani"
+
+#. monster
+#: include/monsters.h:660
+msgctxt "monster"
+msgid "leprechaun"
+msgid_plural "leprechauns"
+msgstr[0] "{m}leprechaun"
+msgstr[1] "{m}leprechaun"
+
+#. monster
+#: include/monsters.h:670
+msgctxt "monster"
+msgid "small mimic"
+msgid_plural "small mimics"
+msgstr[0] "{m}mimic piccolo"
+msgstr[1] "{m}mimic piccoli"
+
+#. monster
+#: include/monsters.h:679
+msgctxt "monster"
+msgid "large mimic"
+msgid_plural "large mimics"
+msgstr[0] "{m}mimic grande"
+msgstr[1] "{m}mimic grandi"
+
+#. monster
+#: include/monsters.h:689
+msgctxt "monster"
+msgid "giant mimic"
+msgid_plural "giant mimics"
+msgstr[0] "{m}mimic gigante"
+msgstr[1] "{m}mimic giganti"
+
+#. monster
+#: include/monsters.h:702
+msgctxt "monster"
+msgid "wood nymph"
+msgid_plural "wood nymphs"
+msgstr[0] "{f}ninfa dei boschi"
+msgstr[1] "{f}ninfe dei boschi"
+
+#. monster
+#: include/monsters.h:709
+msgctxt "monster"
+msgid "water nymph"
+msgid_plural "water nymphs"
+msgstr[0] "{f}ninfa d'acqua"
+msgstr[1] "{f}ninfe d'acqua"
+
+#. monster
+#: include/monsters.h:717
+msgctxt "monster"
+msgid "mountain nymph"
+msgid_plural "mountain nymphs"
+msgstr[0] "{f}ninfa di montagna"
+msgstr[1] "{f}ninfe di montagna"
+
+#. monster
 #: include/monsters.h:727
 msgctxt "monster"
 msgid "goblin"
@@ -165,12 +823,140 @@ msgstr[0] "{m}goblin"
 msgstr[1] "{m}goblin"
 
 #. monster
+#: include/monsters.h:734
+msgctxt "monster"
+msgid "hobgoblin"
+msgid_plural "hobgoblins"
+msgstr[0] "{m}hobgoblin"
+msgstr[1] "{m}hobgoblin"
+
+#. monster
+#: include/monsters.h:743
+msgctxt "monster"
+msgid "orc"
+msgid_plural "orcs"
+msgstr[0] "{m}orco|{f}orchessa"
+msgstr[1] "{m}orchi|{f}orchesse"
+
+#. monster
 #: include/monsters.h:752
 msgctxt "monster"
 msgid "hill orc"
 msgid_plural "hill orcs"
 msgstr[0] "{m}orco delle colline|{f}orchessa delle colline"
 msgstr[1] "{m}orchi delle colline|{f}orchesse delle colline"
+
+#. monster
+#: include/monsters.h:761
+msgctxt "monster"
+msgid "Mordor orc"
+msgid_plural "Mordor orcs"
+msgstr[0] "{m}orco di Mordor|{f}orchessa di Mordor"
+msgstr[1] "{m}orchi di Mordor|{f}orchesse di Mordor"
+
+#. monster
+#: include/monsters.h:770
+msgctxt "monster"
+msgid "Uruk-hai"
+msgid_plural "Uruk-hai"
+msgstr[0] "{m}Uruk-hai"
+msgstr[1] "{m}Uruk-hai"
+
+#. monster
+#: include/monsters.h:779
+msgctxt "monster"
+msgid "orc shaman"
+msgid_plural "orc shamans"
+msgstr[0] "{m}orco sciamano|{f}orchessa sciamana"
+msgstr[1] "{m}orchi sciamani|{f}orchesse sciamane"
+
+#. monster
+#: include/monsters.h:788
+msgctxt "monster"
+msgid "orc-captain"
+msgid_plural "orc-captains"
+msgstr[0] "{m}capitano degli orchi|{f}capitana degli orchi"
+msgstr[1] "{m}capitani degli orchi|{f}capitane degli orchi"
+
+#. monster
+#: include/monsters.h:800
+msgctxt "monster"
+msgid "rock piercer"
+msgid_plural "rock piercers"
+msgstr[0] "{m}perforatore di roccia"
+msgstr[1] "{m}perforatori di roccia"
+
+#. monster
+#: include/monsters.h:809
+msgctxt "monster"
+msgid "iron piercer"
+msgid_plural "iron piercers"
+msgstr[0] "{m}perforatore di ferro"
+msgstr[1] "{m}perforatori di ferro"
+
+#. monster
+#: include/monsters.h:818
+msgctxt "monster"
+msgid "glass piercer"
+msgid_plural "glass piercers"
+msgstr[0] "{m}perforatore di vetro"
+msgstr[1] "{m}perforatori di vetro"
+
+#. monster
+#: include/monsters.h:831
+msgctxt "monster"
+msgid "rothe"
+msgid_plural "rothes"
+msgstr[0] "{m}rothe"
+msgstr[1] "{m}rothe"
+
+#. monster
+#: include/monsters.h:838
+msgctxt "monster"
+msgid "mumak"
+msgid_plural "mumakil"
+msgstr[0] "{m}mumak"
+msgstr[1] "{m}mumakil"
+
+#. monster
+#: include/monsters.h:846
+msgctxt "monster"
+msgid "leocrotta"
+msgid_plural "leocrottas"
+msgstr[0] "{f}leocrotta"
+msgstr[1] "{f}leocrotte"
+
+#. monster
+#: include/monsters.h:854
+msgctxt "monster"
+msgid "wumpus"
+msgid_plural "wumpuses"
+msgstr[0] "{m}wumpus"
+msgstr[1] "{m}wumpus"
+
+#. monster
+#: include/monsters.h:862
+msgctxt "monster"
+msgid "titanothere"
+msgid_plural "titanotheres"
+msgstr[0] "{m}titanoterio"
+msgstr[1] "{m}titanoteri"
+
+#. monster
+#: include/monsters.h:870
+msgctxt "monster"
+msgid "baluchitherium"
+msgid_plural "baluchitheria"
+msgstr[0] "{m}baluchiterio"
+msgstr[1] "{m}baluchiteri"
+
+#. monster
+#: include/monsters.h:878
+msgctxt "monster"
+msgid "mastodon"
+msgid_plural "mastodons"
+msgstr[0] "{m}mastodonte"
+msgstr[1] "{m}mastodonti"
 
 #. monster
 #: include/monsters.h:889
@@ -189,12 +975,84 @@ msgstr[0] "{m}ratto gigante|{f}ratta gigante"
 msgstr[1] "{m}ratti giganti|{f}ratte giganti"
 
 #. monster
+#: include/monsters.h:903
+msgctxt "monster"
+msgid "rabid rat"
+msgid_plural "rabid rats"
+msgstr[0] "{m}ratto rabbioso|{f}ratta rabbiosa"
+msgstr[1] "{m}ratti rabbiosi|{f}ratte rabbiose"
+
+#. monster
+#: include/monsters.h:911 include/monsters.h:2609
+msgctxt "monster"
+msgid "wererat"
+msgid_plural "wererats"
+msgstr[0] "{m}ratto mannaro|{f}ratta mannara"
+msgstr[1] "{m}ratti mannari|{f}ratte mannare"
+
+#. monster
+#: include/monsters.h:919
+msgctxt "monster"
+msgid "rock mole"
+msgid_plural "rock moles"
+msgstr[0] "{f}talpa di roccia"
+msgstr[1] "{f}talpe di roccia"
+
+#. monster
+#: include/monsters.h:927
+msgctxt "monster"
+msgid "woodchuck"
+msgid_plural "woodchucks"
+msgstr[0] "{f}marmotta"
+msgstr[1] "{f}marmotte"
+
+#. monster
 #: include/monsters.h:940
 msgctxt "monster"
 msgid "cave spider"
 msgid_plural "cave spiders"
 msgstr[0] "{m}ragno delle caverne"
 msgstr[1] "{m}ragni delle caverne"
+
+#. monster
+#: include/monsters.h:948
+msgctxt "monster"
+msgid "centipede"
+msgid_plural "centipedes"
+msgstr[0] "{m}centopiedi"
+msgstr[1] "{m}centopiedi"
+
+#. monster
+#: include/monsters.h:956
+msgctxt "monster"
+msgid "giant spider"
+msgid_plural "giant spiders"
+msgstr[0] "{m}ragno gigante"
+msgstr[1] "{m}ragni giganti"
+
+#. monster
+#: include/monsters.h:964
+msgctxt "monster"
+msgid "scorpion"
+msgid_plural "scorpions"
+msgstr[0] "{m}scorpione"
+msgstr[1] "{m}scorpioni"
+
+#. monster
+#: include/monsters.h:981
+msgctxt "monster"
+msgid "lurker above"
+msgid_plural "lurkers above"
+msgstr[0] "{m}predatore dall'alto"
+msgstr[1] "{m}predatori dall'alto"
+
+#. monster
+#: include/monsters.h:990
+msgctxt "monster"
+msgid "trapper"
+msgid_plural "trappers"
+msgstr[0] "{m}trappolatore"
+msgstr[1] "{m}trappolatori"
 
 #. monster
 #: include/monsters.h:1002
@@ -205,12 +1063,124 @@ msgstr[0] "{m}pony"
 msgstr[1] "{m}pony"
 
 #. monster
+#: include/monsters.h:1010
+msgctxt "monster"
+msgid "white unicorn"
+msgid_plural "white unicorns"
+msgstr[0] "{m}unicorno bianco"
+msgstr[1] "{m}unicorni bianchi"
+
+#. monster
+#: include/monsters.h:1018
+msgctxt "monster"
+msgid "gray unicorn"
+msgid_plural "gray unicorns"
+msgstr[0] "{m}unicorno grigio"
+msgstr[1] "{m}unicorni grigi"
+
+#. monster
+#: include/monsters.h:1026
+msgctxt "monster"
+msgid "black unicorn"
+msgid_plural "black unicorns"
+msgstr[0] "{m}unicorno nero"
+msgstr[1] "{m}unicorni neri"
+
+#. monster
 #: include/monsters.h:1034
 msgctxt "monster"
 msgid "horse"
 msgid_plural "horses"
 msgstr[0] "{m}cavallo|{f}cavalla"
 msgstr[1] "{m}cavalli|{f}cavalle"
+
+#. monster
+#: include/monsters.h:1042
+msgctxt "monster"
+msgid "warhorse"
+msgid_plural "warhorses"
+msgstr[0] "{m}cavallo da guerra|{f}cavalla da guerra"
+msgstr[1] "{m}cavalli da guerra|{f}cavalle da guerra"
+
+#. monster
+#: include/monsters.h:1053
+msgctxt "monster"
+msgid "fog cloud"
+msgid_plural "fog clouds"
+msgstr[0] "{f}nube di nebbia"
+msgstr[1] "{f}nubi di nebbia"
+
+#. monster
+#: include/monsters.h:1062
+msgctxt "monster"
+msgid "dust vortex"
+msgid_plural "dust vortices"
+msgstr[0] "{m}vortice di polvere"
+msgstr[1] "{m}vortici di polvere"
+
+#. monster
+#: include/monsters.h:1071
+msgctxt "monster"
+msgid "ice vortex"
+msgid_plural "ice vortices"
+msgstr[0] "{m}vortice di ghiaccio"
+msgstr[1] "{m}vortici di ghiaccio"
+
+#. monster
+#: include/monsters.h:1081
+msgctxt "monster"
+msgid "energy vortex"
+msgid_plural "energy vortices"
+msgstr[0] "{m}vortice di energia"
+msgstr[1] "{m}vortici di energia"
+
+#. monster
+#: include/monsters.h:1091
+msgctxt "monster"
+msgid "steam vortex"
+msgid_plural "steam vortices"
+msgstr[0] "{m}vortice di vapore"
+msgstr[1] "{m}vortici di vapore"
+
+#. monster
+#: include/monsters.h:1101
+msgctxt "monster"
+msgid "fire vortex"
+msgid_plural "fire vortices"
+msgstr[0] "{m}vortice di fuoco"
+msgstr[1] "{m}vortici di fuoco"
+
+#. monster
+#: include/monsters.h:1114
+msgctxt "monster"
+msgid "baby long worm"
+msgid_plural "baby long worms"
+msgstr[0] "{m}cucciolo di verme lungo|{f}cucciola di verme lungo"
+msgstr[1] "{m}cuccioli di verme lungo|{f}cucciole di verme lungo"
+
+#. monster
+#: include/monsters.h:1122
+msgctxt "monster"
+msgid "baby purple worm"
+msgid_plural "baby purple worms"
+msgstr[0] "{m}cucciolo di verme purpureo|{f}cucciola di verme purpureo"
+msgstr[1] "{m}cuccioli di verme purpureo|{f}cucciole di verme purpureo"
+
+#. monster
+#: include/monsters.h:1129
+msgctxt "monster"
+msgid "long worm"
+msgid_plural "long worms"
+msgstr[0] "{m}verme lungo"
+msgstr[1] "{m}vermi lunghi"
+
+#. monster
+#: include/monsters.h:1138
+msgctxt "monster"
+msgid "purple worm"
+msgid_plural "purple worms"
+msgstr[0] "{m}verme purpureo"
+msgstr[1] "{m}vermi purpurei"
 
 #. monster
 #: include/monsters.h:1149
@@ -221,12 +1191,76 @@ msgstr[0] "{m}insetto a griglia"
 msgstr[1] "{m}insetti a griglia"
 
 #. monster
+#: include/monsters.h:1157
+msgctxt "monster"
+msgid "xan"
+msgid_plural "xans"
+msgstr[0] "{m}xan"
+msgstr[1] "{m}xan"
+
+#. monster
 #: include/monsters.h:1169
 msgctxt "monster"
 msgid "yellow light"
 msgid_plural "yellow lights"
 msgstr[0] "{f}luce gialla"
 msgstr[1] "{f}luci gialle"
+
+#. monster
+#: include/monsters.h:1181
+msgctxt "monster"
+msgid "black light"
+msgid_plural "black lights"
+msgstr[0] "{f}luce nera"
+msgstr[1] "{f}luci nere"
+
+#. monster
+#: include/monsters.h:1195
+msgctxt "monster"
+msgid "zruty"
+msgid_plural "zruties"
+msgstr[0] "{m}zruty"
+msgstr[1] "{m}zruty"
+
+#. monster
+#: include/monsters.h:1206
+msgctxt "monster"
+msgid "couatl"
+msgid_plural "couatls"
+msgstr[0] "{m}couatl"
+msgstr[1] "{m}couatl"
+
+#. monster
+#: include/monsters.h:1215
+msgctxt "monster"
+msgid "Aleax"
+msgid_plural "Aleaxes"
+msgstr[0] "{m}Aleax"
+msgstr[1] "{m}Aleax"
+
+#. monster
+#: include/monsters.h:1229
+msgctxt "monster"
+msgid "Angel"
+msgid_plural "Angels"
+msgstr[0] "{m}angelo"
+msgstr[1] "{m}angeli"
+
+#. monster
+#: include/monsters.h:1244
+msgctxt "monster"
+msgid "ki-rin"
+msgid_plural "ki-rin"
+msgstr[0] "{m}ki-rin"
+msgstr[1] "{m}ki-rin"
+
+#. monster
+#: include/monsters.h:1254
+msgctxt "monster"
+msgid "Archon"
+msgid_plural "Archons"
+msgstr[0] "{m}arconte"
+msgstr[1] "{m}arconti"
 
 #. monster
 #: include/monsters.h:1269
@@ -237,12 +1271,300 @@ msgstr[0] "{m}pipistrello"
 msgstr[1] "{m}pipistrelli"
 
 #. monster
+#: include/monsters.h:1276
+msgctxt "monster"
+msgid "giant bat"
+msgid_plural "giant bats"
+msgstr[0] "{m}pipistrello gigante"
+msgstr[1] "{m}pipistrelli giganti"
+
+#. monster
+#: include/monsters.h:1284
+msgctxt "monster"
+msgid "raven"
+msgid_plural "ravens"
+msgstr[0] "{m}corvo"
+msgstr[1] "{m}corvi"
+
+#. monster
+#: include/monsters.h:1291
+msgctxt "monster"
+msgid "vampire bat"
+msgid_plural "vampire bats"
+msgstr[0] "{m}pipistrello vampiro"
+msgstr[1] "{m}pipistrelli vampiro"
+
+#. monster
+#: include/monsters.h:1301
+msgctxt "monster"
+msgid "plains centaur"
+msgid_plural "plains centaurs"
+msgstr[0] "{m}centauro delle pianure|{f}centauressa delle pianure"
+msgstr[1] "{m}centauri delle pianure|{f}centauresse delle pianure"
+
+#. monster
+#: include/monsters.h:1308
+msgctxt "monster"
+msgid "forest centaur"
+msgid_plural "forest centaurs"
+msgstr[0] "{m}centauro delle foreste|{f}centauressa delle foreste"
+msgstr[1] "{m}centauri delle foreste|{f}centauresse delle foreste"
+
+#. monster
+#: include/monsters.h:1316
+msgctxt "monster"
+msgid "mountain centaur"
+msgid_plural "mountain centaurs"
+msgstr[0] "{m}centauro delle montagne|{f}centauressa delle montagne"
+msgstr[1] "{m}centauri delle montagne|{f}centauresse delle montagne"
+
+#. monster
+#: include/monsters.h:1341
+msgctxt "monster"
+msgid "baby gray dragon"
+msgid_plural "baby gray dragons"
+msgstr[0] "{m}cucciolo di drago grigio|{f}cucciola di drago grigio"
+msgstr[1] "{m}cuccioli di drago grigio|{f}cucciole di drago grigio"
+
+#. monster
+#: include/monsters.h:1349
+msgctxt "monster"
+msgid "baby gold dragon"
+msgid_plural "baby gold dragons"
+msgstr[0] "{m}cucciolo di drago d'oro|{f}cucciola di drago d'oro"
+msgstr[1] "{m}cuccioli di drago d'oro|{f}cucciole di drago d'oro"
+
+#. monster
+#: include/monsters.h:1357
+msgctxt "monster"
+msgid "baby silver dragon"
+msgid_plural "baby silver dragons"
+msgstr[0] "{m}cucciolo di drago d'argento|{f}cucciola di drago d'argento"
+msgstr[1] "{m}cuccioli di drago d'argento|{f}cucciole di drago d'argento"
+
+#. monster
+#: include/monsters.h:1376
+msgctxt "monster"
+msgid "baby red dragon"
+msgid_plural "baby red dragons"
+msgstr[0] "{m}cucciolo di drago rosso|{f}cucciola di drago rosso"
+msgstr[1] "{m}cuccioli di drago rosso|{f}cucciole di drago rosso"
+
+#. monster
+#: include/monsters.h:1384
+msgctxt "monster"
+msgid "baby white dragon"
+msgid_plural "baby white dragons"
+msgstr[0] "{m}cucciolo di drago bianco|{f}cucciola di drago bianco"
+msgstr[1] "{m}cuccioli di drago bianco|{f}cucciole di drago bianco"
+
+#. monster
+#: include/monsters.h:1392
+msgctxt "monster"
+msgid "baby orange dragon"
+msgid_plural "baby orange dragons"
+msgstr[0] "{m}cucciolo di drago arancione|{f}cucciola di drago arancione"
+msgstr[1] "{m}cuccioli di drago arancione|{f}cucciole di drago arancione"
+
+#. monster
+#: include/monsters.h:1400
+msgctxt "monster"
+msgid "baby black dragon"
+msgid_plural "baby black dragons"
+msgstr[0] "{m}cucciolo di drago nero|{f}cucciola di drago nero"
+msgstr[1] "{m}cuccioli di drago nero|{f}cucciole di drago nero"
+
+#. monster
+#: include/monsters.h:1408
+msgctxt "monster"
+msgid "baby blue dragon"
+msgid_plural "baby blue dragons"
+msgstr[0] "{m}cucciolo di drago blu|{f}cucciola di drago blu"
+msgstr[1] "{m}cuccioli di drago blu|{f}cucciole di drago blu"
+
+#. monster
+#: include/monsters.h:1416
+msgctxt "monster"
+msgid "baby green dragon"
+msgid_plural "baby green dragons"
+msgstr[0] "{m}cucciolo di drago verde|{f}cucciola di drago verde"
+msgstr[1] "{m}cuccioli di drago verde|{f}cucciole di drago verde"
+
+#. monster
+#: include/monsters.h:1424
+msgctxt "monster"
+msgid "baby yellow dragon"
+msgid_plural "baby yellow dragons"
+msgstr[0] "{m}cucciolo di drago giallo|{f}cucciola di drago giallo"
+msgstr[1] "{m}cuccioli di drago giallo|{f}cucciole di drago giallo"
+
+#. monster
+#: include/monsters.h:1432
+msgctxt "monster"
+msgid "gray dragon"
+msgid_plural "gray dragons"
+msgstr[0] "{m}drago grigio"
+msgstr[1] "{m}draghi grigi"
+
+#. monster
+#: include/monsters.h:1444
+msgctxt "monster"
+msgid "gold dragon"
+msgid_plural "gold dragons"
+msgstr[0] "{m}drago d'oro"
+msgstr[1] "{m}draghi d'oro"
+
+#. monster
+#: include/monsters.h:1455
+msgctxt "monster"
+msgid "silver dragon"
+msgid_plural "silver dragons"
+msgstr[0] "{m}drago d'argento"
+msgstr[1] "{m}draghi d'argento"
+
+#. monster
+#: include/monsters.h:1484
+msgctxt "monster"
+msgid "red dragon"
+msgid_plural "red dragons"
+msgstr[0] "{m}drago rosso"
+msgstr[1] "{m}draghi rossi"
+
+#. monster
+#: include/monsters.h:1495
+msgctxt "monster"
+msgid "white dragon"
+msgid_plural "white dragons"
+msgstr[0] "{m}drago bianco"
+msgstr[1] "{m}draghi bianchi"
+
+#. monster
+#: include/monsters.h:1506
+msgctxt "monster"
+msgid "orange dragon"
+msgid_plural "orange dragons"
+msgstr[0] "{m}drago arancione"
+msgstr[1] "{m}draghi arancioni"
+
+#. monster
+#: include/monsters.h:1518
+msgctxt "monster"
+msgid "black dragon"
+msgid_plural "black dragons"
+msgstr[0] "{m}drago nero"
+msgstr[1] "{m}draghi neri"
+
+#. monster
+#: include/monsters.h:1529
+msgctxt "monster"
+msgid "blue dragon"
+msgid_plural "blue dragons"
+msgstr[0] "{m}drago blu"
+msgstr[1] "{m}draghi blu"
+
+#. monster
+#: include/monsters.h:1540
+msgctxt "monster"
+msgid "green dragon"
+msgid_plural "green dragons"
+msgstr[0] "{m}drago verde"
+msgstr[1] "{m}draghi verdi"
+
+#. monster
+#: include/monsters.h:1551
+msgctxt "monster"
+msgid "yellow dragon"
+msgid_plural "yellow dragons"
+msgstr[0] "{m}drago giallo"
+msgstr[1] "{m}draghi gialli"
+
+#. monster
+#: include/monsters.h:1566
+msgctxt "monster"
+msgid "stalker"
+msgid_plural "stalkers"
+msgstr[0] "{m}inseguitore"
+msgstr[1] "{m}inseguitori"
+
+#. monster
+#: include/monsters.h:1574
+msgctxt "monster"
+msgid "air elemental"
+msgid_plural "air elementals"
+msgstr[0] "{m}elementale dell'aria"
+msgstr[1] "{m}elementali dell'aria"
+
+#. monster
+#: include/monsters.h:1583
+msgctxt "monster"
+msgid "fire elemental"
+msgid_plural "fire elementals"
+msgstr[0] "{m}elementale del fuoco"
+msgstr[1] "{m}elementali del fuoco"
+
+#. monster
+#: include/monsters.h:1592
+msgctxt "monster"
+msgid "earth elemental"
+msgid_plural "earth elementals"
+msgstr[0] "{m}elementale della terra"
+msgstr[1] "{m}elementali della terra"
+
+#. monster
+#: include/monsters.h:1602
+msgctxt "monster"
+msgid "water elemental"
+msgid_plural "water elementals"
+msgstr[0] "{m}elementale dell'acqua"
+msgstr[1] "{m}elementali dell'acqua"
+
+#. monster
 #: include/monsters.h:1614
 msgctxt "monster"
 msgid "lichen"
 msgid_plural "lichens"
 msgstr[0] "{m}lichene"
 msgstr[1] "{m}licheni"
+
+#. monster
+#: include/monsters.h:1623
+msgctxt "monster"
+msgid "brown mold"
+msgid_plural "brown molds"
+msgstr[0] "{f}muffa marrone"
+msgstr[1] "{f}muffe marroni"
+
+#. monster
+#: include/monsters.h:1632
+msgctxt "monster"
+msgid "yellow mold"
+msgid_plural "yellow molds"
+msgstr[0] "{f}muffa gialla"
+msgstr[1] "{f}muffe gialle"
+
+#. monster
+#: include/monsters.h:1641
+msgctxt "monster"
+msgid "green mold"
+msgid_plural "green molds"
+msgstr[0] "{f}muffa verde"
+msgstr[1] "{f}muffe verdi"
+
+#. monster
+#: include/monsters.h:1651
+msgctxt "monster"
+msgid "red mold"
+msgid_plural "red molds"
+msgstr[0] "{f}muffa rossa"
+msgstr[1] "{f}muffe rosse"
+
+#. monster
+#: include/monsters.h:1660
+msgctxt "monster"
+msgid "shrieker"
+msgid_plural "shriekers"
+msgstr[0] "{m}fungo urlatore"
+msgstr[1] "{m}funghi urlatori"
 
 #. monster
 #: include/monsters.h:1668
@@ -277,12 +1599,691 @@ msgstr[0] "{f}signora gnoma"
 msgstr[1] "{f}signore gnome"
 
 #. monster
+#: include/monsters.h:1688
+msgctxt "monster"
+msgid "gnome leader"
+msgid_plural "gnome leaders"
+msgstr[0] "{m}capo gnomo"
+msgstr[1] "{m}capi gnomi"
+
+#. monster
+#: include/monsters.h:1695
+msgctxt "monster"
+msgid "gnomish wizard"
+msgid_plural "gnomish wizards"
+msgstr[0] "{m}mago gnomo|{f}maga gnoma"
+msgstr[1] "{m}maghi gnomi|{f}maghe gnome"
+
+#. monster
+#: include/monsters.h:1702
+msgctxt "monster"
+msgid "gnome king"
+msgid_plural "gnome kings"
+msgstr[0] "{m}re gnomo"
+msgstr[1] "{m}re gnomi"
+
+#. monster
+#: include/monsters.h:1702
+msgctxt "monster"
+msgid "gnome queen"
+msgid_plural "gnome queens"
+msgstr[0] "{f}regina gnoma"
+msgstr[1] "{f}regine gnome"
+
+#. monster
+#: include/monsters.h:1702
+msgctxt "monster"
+msgid "gnome ruler"
+msgid_plural "gnome rulers"
+msgstr[0] "{m}sovrano gnomo"
+msgstr[1] "{m}sovrani gnomi"
+
+#. monster
+#: include/monsters.h:1714
+msgctxt "monster"
+msgid "giant"
+msgid_plural "giants"
+msgstr[0] "{m}gigante|{f}gigantessa"
+msgstr[1] "{m}giganti|{f}gigantesse"
+
+#. monster
+#: include/monsters.h:1722
+msgctxt "monster"
+msgid "stone giant"
+msgid_plural "stone giants"
+msgstr[0] "{m}gigante di pietra|{f}gigantessa di pietra"
+msgstr[1] "{m}giganti di pietra|{f}gigantesse di pietra"
+
+#. monster
+#: include/monsters.h:1731
+msgctxt "monster"
+msgid "hill giant"
+msgid_plural "hill giants"
+msgstr[0] "{m}gigante delle colline|{f}gigantessa delle colline"
+msgstr[1] "{m}giganti delle colline|{f}gigantesse delle colline"
+
+#. monster
+#: include/monsters.h:1740
+msgctxt "monster"
+msgid "fire giant"
+msgid_plural "fire giants"
+msgstr[0] "{m}gigante di fuoco|{f}gigantessa di fuoco"
+msgstr[1] "{m}giganti di fuoco|{f}gigantesse di fuoco"
+
+#. monster
+#: include/monsters.h:1749
+msgctxt "monster"
+msgid "frost giant"
+msgid_plural "frost giants"
+msgstr[0] "{m}gigante del gelo|{f}gigantessa del gelo"
+msgstr[1] "{m}giganti del gelo|{f}gigantesse del gelo"
+
+#. monster
+#: include/monsters.h:1759
+msgctxt "monster"
+msgid "ettin"
+msgid_plural "ettins"
+msgstr[0] "{m}ettin"
+msgstr[1] "{m}ettin"
+
+#. monster
+#: include/monsters.h:1768
+msgctxt "monster"
+msgid "storm giant"
+msgid_plural "storm giants"
+msgstr[0] "{m}gigante delle tempeste|{f}gigantessa delle tempeste"
+msgstr[1] "{m}giganti delle tempeste|{f}gigantesse delle tempeste"
+
+#. monster
+#: include/monsters.h:1777
+msgctxt "monster"
+msgid "titan"
+msgid_plural "titans"
+msgstr[0] "{m}titano|{f}titana"
+msgstr[1] "{m}titani|{f}titane"
+
+#. monster
+#: include/monsters.h:1786
+msgctxt "monster"
+msgid "minotaur"
+msgid_plural "minotaurs"
+msgstr[0] "{m}minotauro"
+msgstr[1] "{m}minotauri"
+
+#. monster
+#: include/monsters.h:1806
+msgctxt "monster"
+msgid "jabberwock"
+msgid_plural "jabberwocks"
+msgstr[0] "{m}ciciarampa"
+msgstr[1] "{m}ciciarampa"
+
+#. monster
+#: include/monsters.h:1829
+msgctxt "monster"
+msgid "Keystone Kop"
+msgid_plural "Keystone Kops"
+msgstr[0] "{m}Keystone Kop"
+msgstr[1] "{m}Keystone Kop"
+
+#. monster
+#: include/monsters.h:1837
+msgctxt "monster"
+msgid "Kop Sergeant"
+msgid_plural "Kop Sergeants"
+msgstr[0] "{m}sergente Kop"
+msgstr[1] "{m}sergenti Kop"
+
+#. monster
+#: include/monsters.h:1845
+msgctxt "monster"
+msgid "Kop Lieutenant"
+msgid_plural "Kop Lieutenants"
+msgstr[0] "{m}tenente Kop"
+msgstr[1] "{m}tenenti Kop"
+
+#. monster
+#: include/monsters.h:1853
+msgctxt "monster"
+msgid "Kop Kaptain"
+msgid_plural "Kop Kaptains"
+msgstr[0] "{m}capitano Kop"
+msgstr[1] "{m}capitani Kop"
+
+#. monster
+#: include/monsters.h:1864
+msgctxt "monster"
+msgid "lich"
+msgid_plural "liches"
+msgstr[0] "{m}lich"
+msgstr[1] "{m}lich"
+
+#. monster
+#: include/monsters.h:1872
+msgctxt "monster"
+msgid "demilich"
+msgid_plural "demiliches"
+msgstr[0] "{m}demilich"
+msgstr[1] "{m}demilich"
+
+#. monster
+#: include/monsters.h:1880
+msgctxt "monster"
+msgid "master lich"
+msgid_plural "master liches"
+msgstr[0] "{m}maestro lich"
+msgstr[1] "{m}maestri lich"
+
+#. monster
+#: include/monsters.h:1889
+msgctxt "monster"
+msgid "arch-lich"
+msgid_plural "arch-liches"
+msgstr[0] "{m}arcilich"
+msgstr[1] "{m}arcilich"
+
+#. monster
+#: include/monsters.h:1901
+msgctxt "monster"
+msgid "kobold mummy"
+msgid_plural "kobold mummies"
+msgstr[0] "{f}mummia di coboldo"
+msgstr[1] "{f}mummie di coboldo"
+
+#. monster
+#: include/monsters.h:1909
+msgctxt "monster"
+msgid "gnome mummy"
+msgid_plural "gnome mummies"
+msgstr[0] "{f}mummia di gnomo"
+msgstr[1] "{f}mummie di gnomo"
+
+#. monster
+#: include/monsters.h:1917
+msgctxt "monster"
+msgid "orc mummy"
+msgid_plural "orc mummies"
+msgstr[0] "{f}mummia di orco"
+msgstr[1] "{f}mummie di orco"
+
+#. monster
+#: include/monsters.h:1926
+msgctxt "monster"
+msgid "dwarf mummy"
+msgid_plural "dwarf mummies"
+msgstr[0] "{f}mummia di nano"
+msgstr[1] "{f}mummie di nano"
+
+#. monster
+#: include/monsters.h:1935
+msgctxt "monster"
+msgid "elf mummy"
+msgid_plural "elf mummies"
+msgstr[0] "{f}mummia di elfo"
+msgstr[1] "{f}mummie di elfo"
+
+#. monster
+#: include/monsters.h:1943
+msgctxt "monster"
+msgid "human mummy"
+msgid_plural "human mummies"
+msgstr[0] "{f}mummia umana"
+msgstr[1] "{f}mummie umane"
+
+#. monster
+#: include/monsters.h:1952
+msgctxt "monster"
+msgid "ettin mummy"
+msgid_plural "ettin mummies"
+msgstr[0] "{f}mummia di ettin"
+msgstr[1] "{f}mummie di ettin"
+
+#. monster
+#: include/monsters.h:1960
+msgctxt "monster"
+msgid "giant mummy"
+msgid_plural "giant mummies"
+msgstr[0] "{f}mummia di gigante"
+msgstr[1] "{f}mummie di gigante"
+
+#. monster
+#: include/monsters.h:1972
+msgctxt "monster"
+msgid "red naga hatchling"
+msgid_plural "red naga hatchlings"
+msgstr[0] "{m}cucciolo di naga rossa|{f}cucciola di naga rossa"
+msgstr[1] "{m}cuccioli di naga rossa|{f}cucciole di naga rossa"
+
+#. monster
+#: include/monsters.h:1980
+msgctxt "monster"
+msgid "black naga hatchling"
+msgid_plural "black naga hatchlings"
+msgstr[0] "{m}cucciolo di naga nera|{f}cucciola di naga nera"
+msgstr[1] "{m}cuccioli di naga nera|{f}cucciole di naga nera"
+
+#. monster
+#: include/monsters.h:1990
+msgctxt "monster"
+msgid "golden naga hatchling"
+msgid_plural "golden naga hatchlings"
+msgstr[0] "{m}cucciolo di naga dorata|{f}cucciola di naga dorata"
+msgstr[1] "{m}cuccioli di naga dorata|{f}cucciole di naga dorata"
+
+#. monster
+#: include/monsters.h:1998
+msgctxt "monster"
+msgid "guardian naga hatchling"
+msgid_plural "guardian naga hatchlings"
+msgstr[0] "{m}cucciolo di naga guardiana|{f}cucciola di naga guardiana"
+msgstr[1] "{m}cuccioli di naga guardiana|{f}cucciole di naga guardiana"
+
+#. monster
+#: include/monsters.h:2006
+msgctxt "monster"
+msgid "red naga"
+msgid_plural "red nagas"
+msgstr[0] "{f}naga rossa"
+msgstr[1] "{f}naga rosse"
+
+#. monster
+#: include/monsters.h:2015
+msgctxt "monster"
+msgid "black naga"
+msgid_plural "black nagas"
+msgstr[0] "{f}naga nera"
+msgstr[1] "{f}naga nere"
+
+#. monster
+#: include/monsters.h:2025
+msgctxt "monster"
+msgid "golden naga"
+msgid_plural "golden nagas"
+msgstr[0] "{f}naga dorata"
+msgstr[1] "{f}naga dorate"
+
+#. monster
+#: include/monsters.h:2039
+msgctxt "monster"
+msgid "guardian naga"
+msgid_plural "guardian nagas"
+msgstr[0] "{f}naga guardiana"
+msgstr[1] "{f}naga guardiane"
+
+#. monster
+#: include/monsters.h:2052
+msgctxt "monster"
+msgid "ogre"
+msgid_plural "ogres"
+msgstr[0] "{m}ogre"
+msgstr[1] "{m}ogre"
+
+#. monster
+#: include/monsters.h:2060
+msgctxt "monster"
+msgid "ogre leader"
+msgid_plural "ogre leaders"
+msgstr[0] "{m}capo ogre"
+msgstr[1] "{m}capi ogre"
+
+#. monster
+#: include/monsters.h:2060
+msgctxt "monster"
+msgid "ogre lord"
+msgid_plural "ogre lords"
+msgstr[0] "{m}signore ogre"
+msgstr[1] "{m}signori ogre"
+
+#. monster
+#: include/monsters.h:2060
+msgctxt "monster"
+msgid "ogre lady"
+msgid_plural "ogre ladies"
+msgstr[0] "{f}signora ogre"
+msgstr[1] "{f}signore ogre"
+
+#. monster
+#: include/monsters.h:2068
+msgctxt "monster"
+msgid "ogre king"
+msgid_plural "ogre kings"
+msgstr[0] "{m}re ogre"
+msgstr[1] "{m}re ogre"
+
+#. monster
+#: include/monsters.h:2068
+msgctxt "monster"
+msgid "ogre queen"
+msgid_plural "ogre queens"
+msgstr[0] "{f}regina ogre"
+msgstr[1] "{f}regine ogre"
+
+#. monster
+#: include/monsters.h:2068
+msgctxt "monster"
+msgid "ogre tyrant"
+msgid_plural "ogre tyrants"
+msgstr[0] "{m}tiranno ogre"
+msgstr[1] "{m}tiranni ogre"
+
+#. monster
+#: include/monsters.h:2081
+msgctxt "monster"
+msgid "gray ooze"
+msgid_plural "gray oozes"
+msgstr[0] "{m}limo grigio"
+msgstr[1] "{m}limi grigi"
+
+#. monster
+#: include/monsters.h:2092
+msgctxt "monster"
+msgid "brown pudding"
+msgid_plural "brown puddings"
+msgstr[0] "{m}budino marrone"
+msgstr[1] "{m}budini marroni"
+
+#. monster
+#: include/monsters.h:2103
+msgctxt "monster"
+msgid "green slime"
+msgid_plural "green slimes"
+msgstr[0] "{f}melma verde"
+msgstr[1] "{f}melme verdi"
+
+#. monster
+#: include/monsters.h:2113
+msgctxt "monster"
+msgid "black pudding"
+msgid_plural "black puddings"
+msgstr[0] "{m}budino nero"
+msgstr[1] "{m}budini neri"
+
+#. monster
+#: include/monsters.h:2127
+msgctxt "monster"
+msgid "quantum mechanic"
+msgid_plural "quantum mechanics"
+msgstr[0] "{m}meccanico quantistico|{f}meccanica quantistica"
+msgstr[1] "{m}meccanici quantistici|{f}meccaniche quantistiche"
+
+#. monster
+#: include/monsters.h:2136
+msgctxt "monster"
+msgid "genetic engineer"
+msgid_plural "genetic engineers"
+msgstr[0] "{m}ingegnere genetico|{f}ingegnera genetica"
+msgstr[1] "{m}ingegneri genetici|{f}ingegnere genetiche"
+
+#. monster
+#: include/monsters.h:2147
+msgctxt "monster"
+msgid "rust monster"
+msgid_plural "rust monsters"
+msgstr[0] "{m}mostro della ruggine"
+msgstr[1] "{m}mostri della ruggine"
+
+#. monster
+#: include/monsters.h:2155
+msgctxt "monster"
+msgid "disenchanter"
+msgid_plural "disenchanters"
+msgstr[0] "{m}disincantatore"
+msgstr[1] "{m}disincantatori"
+
+#. monster
+#: include/monsters.h:2167
+msgctxt "monster"
+msgid "garter snake"
+msgid_plural "garter snakes"
+msgstr[0] "{m}serpente giarrettiera"
+msgstr[1] "{m}serpenti giarrettiera"
+
+#. monster
 #: include/monsters.h:2176
 msgctxt "monster"
 msgid "snake"
 msgid_plural "snakes"
 msgstr[0] "{m}serpente"
 msgstr[1] "{m}serpenti"
+
+#. monster
+#: include/monsters.h:2185
+msgctxt "monster"
+msgid "water moccasin"
+msgid_plural "water moccasins"
+msgstr[0] "{m}mocassino d'acqua"
+msgstr[1] "{m}mocassini d'acqua"
+
+#. monster
+#: include/monsters.h:2194
+msgctxt "monster"
+msgid "python"
+msgid_plural "pythons"
+msgstr[0] "{m}pitone"
+msgstr[1] "{m}pitoni"
+
+#. monster
+#: include/monsters.h:2204
+msgctxt "monster"
+msgid "pit viper"
+msgid_plural "pit vipers"
+msgstr[0] "{f}vipera a fossette"
+msgstr[1] "{f}vipere a fossette"
+
+#. monster
+#: include/monsters.h:2213
+msgctxt "monster"
+msgid "cobra"
+msgid_plural "cobras"
+msgstr[0] "{m}cobra"
+msgstr[1] "{m}cobra"
+
+#. monster
+#: include/monsters.h:2225
+msgctxt "monster"
+msgid "troll"
+msgid_plural "trolls"
+msgstr[0] "{m}troll"
+msgstr[1] "{m}troll"
+
+#. monster
+#: include/monsters.h:2233
+msgctxt "monster"
+msgid "ice troll"
+msgid_plural "ice trolls"
+msgstr[0] "{m}troll di ghiaccio"
+msgstr[1] "{m}troll di ghiaccio"
+
+#. monster
+#: include/monsters.h:2241
+msgctxt "monster"
+msgid "rock troll"
+msgid_plural "rock trolls"
+msgstr[0] "{m}troll di roccia"
+msgstr[1] "{m}troll di roccia"
+
+#. monster
+#: include/monsters.h:2250
+msgctxt "monster"
+msgid "water troll"
+msgid_plural "water trolls"
+msgstr[0] "{m}troll d'acqua"
+msgstr[1] "{m}troll d'acqua"
+
+#. monster
+#: include/monsters.h:2258
+msgctxt "monster"
+msgid "Olog-hai"
+msgid_plural "Olog-hai"
+msgstr[0] "{m}Olog-hai"
+msgstr[1] "{m}Olog-hai"
+
+#. monster
+#: include/monsters.h:2270
+msgctxt "monster"
+msgid "umber hulk"
+msgid_plural "umber hulks"
+msgstr[0] "{m}umber hulk"
+msgstr[1] "{m}umber hulk"
+
+#. monster
+#: include/monsters.h:2281
+msgctxt "monster"
+msgid "vampire"
+msgid_plural "vampires"
+msgstr[0] "{m}vampiro|{f}vampira"
+msgstr[1] "{m}vampiri|{f}vampire"
+
+#. monster
+#: include/monsters.h:2291
+msgctxt "monster"
+msgid "vampire lord"
+msgid_plural "vampire lords"
+msgstr[0] "{m}signore vampiro"
+msgstr[1] "{m}signori vampiri"
+
+#. monster
+#: include/monsters.h:2291
+msgctxt "monster"
+msgid "vampire lady"
+msgid_plural "vampire ladies"
+msgstr[0] "{f}signora vampira"
+msgstr[1] "{f}signore vampire"
+
+#. monster
+#: include/monsters.h:2291
+msgctxt "monster"
+msgid "vampire leader"
+msgid_plural "vampire leaders"
+msgstr[0] "{m}capo vampiro"
+msgstr[1] "{m}capi vampiri"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:2313
+msgctxt "monster"
+msgid "Vlad the Impaler"
+msgstr "{m}Vlad l'Impalatore"
+
+#. monster
+#: include/monsters.h:2326
+msgctxt "monster"
+msgid "barrow wight"
+msgid_plural "barrow wights"
+msgstr[0] "{m}spettro dei tumuli"
+msgstr[1] "{m}spettri dei tumuli"
+
+#. monster
+#: include/monsters.h:2336
+msgctxt "monster"
+msgid "wraith"
+msgid_plural "wraiths"
+msgstr[0] "{m}spettro"
+msgstr[1] "{m}spettri"
+
+#. monster
+#: include/monsters.h:2345
+msgctxt "monster"
+msgid "Nazgul"
+msgid_plural "Nazgul"
+msgstr[0] "{m}Nazgul"
+msgstr[1] "{m}Nazgul"
+
+#. monster
+#: include/monsters.h:2357
+msgctxt "monster"
+msgid "xorn"
+msgid_plural "xorns"
+msgstr[0] "{m}xorn"
+msgstr[1] "{m}xorn"
+
+#. monster
+#: include/monsters.h:2372
+msgctxt "monster"
+msgid "monkey"
+msgid_plural "monkeys"
+msgstr[0] "{f}scimmia"
+msgstr[1] "{f}scimmie"
+
+#. monster
+#: include/monsters.h:2379
+msgctxt "monster"
+msgid "ape"
+msgid_plural "apes"
+msgstr[0] "{f}scimmia antropomorfa"
+msgstr[1] "{f}scimmie antropomorfe"
+
+#. monster
+#: include/monsters.h:2386
+msgctxt "monster"
+msgid "owlbear"
+msgid_plural "owlbears"
+msgstr[0] "{m}orsogufo"
+msgstr[1] "{m}orsogufi"
+
+#. monster
+#: include/monsters.h:2394
+msgctxt "monster"
+msgid "yeti"
+msgid_plural "yetis"
+msgstr[0] "{m}yeti"
+msgstr[1] "{m}yeti"
+
+#. monster
+#: include/monsters.h:2402
+msgctxt "monster"
+msgid "carnivorous ape"
+msgid_plural "carnivorous apes"
+msgstr[0] "{f}scimmia carnivora"
+msgstr[1] "{f}scimmie carnivore"
+
+#. monster
+#: include/monsters.h:2410
+msgctxt "monster"
+msgid "sasquatch"
+msgid_plural "sasquatches"
+msgstr[0] "{m}sasquatch"
+msgstr[1] "{m}sasquatch"
+
+#. monster
+#: include/monsters.h:2421
+msgctxt "monster"
+msgid "kobold zombie"
+msgid_plural "kobold zombies"
+msgstr[0] "{m}zombie coboldo"
+msgstr[1] "{m}zombie coboldi"
+
+#. monster
+#: include/monsters.h:2429
+msgctxt "monster"
+msgid "gnome zombie"
+msgid_plural "gnome zombies"
+msgstr[0] "{m}zombie gnomo"
+msgstr[1] "{m}zombie gnomi"
+
+#. monster
+#: include/monsters.h:2437
+msgctxt "monster"
+msgid "orc zombie"
+msgid_plural "orc zombies"
+msgstr[0] "{m}zombie orco"
+msgstr[1] "{m}zombie orchi"
+
+#. monster
+#: include/monsters.h:2445
+msgctxt "monster"
+msgid "dwarf zombie"
+msgid_plural "dwarf zombies"
+msgstr[0] "{m}zombie nano"
+msgstr[1] "{m}zombie nani"
+
+#. monster
+#: include/monsters.h:2453
+msgctxt "monster"
+msgid "elf zombie"
+msgid_plural "elf zombies"
+msgstr[0] "{m}zombie elfo"
+msgstr[1] "{m}zombie elfi"
 
 #. monster
 #: include/monsters.h:2461
@@ -293,12 +2294,220 @@ msgstr[0] "{m}zombie umano"
 msgstr[1] "{m}zombie umani"
 
 #. monster
+#: include/monsters.h:2470
+msgctxt "monster"
+msgid "ettin zombie"
+msgid_plural "ettin zombies"
+msgstr[0] "{m}zombie ettin"
+msgstr[1] "{m}zombie ettin"
+
+#. monster
+#: include/monsters.h:2478
+msgctxt "monster"
+msgid "ghoul"
+msgid_plural "ghouls"
+msgstr[0] "{m}ghoul"
+msgstr[1] "{m}ghoul"
+
+#. monster
+#: include/monsters.h:2486
+msgctxt "monster"
+msgid "giant zombie"
+msgid_plural "giant zombies"
+msgstr[0] "{m}zombie gigante"
+msgstr[1] "{m}zombie giganti"
+
+#. monster
+#: include/monsters.h:2495
+msgctxt "monster"
+msgid "skeleton"
+msgid_plural "skeletons"
+msgstr[0] "{m}scheletro"
+msgstr[1] "{m}scheletri"
+
+#. monster
+#: include/monsters.h:2509
+msgctxt "monster"
+msgid "straw golem"
+msgid_plural "straw golems"
+msgstr[0] "{m}golem di paglia"
+msgstr[1] "{m}golem di paglia"
+
+#. monster
+#: include/monsters.h:2516
+msgctxt "monster"
+msgid "paper golem"
+msgid_plural "paper golems"
+msgstr[0] "{m}golem di carta"
+msgstr[1] "{m}golem di carta"
+
+#. monster
+#: include/monsters.h:2523
+msgctxt "monster"
+msgid "rope golem"
+msgid_plural "rope golems"
+msgstr[0] "{m}golem di corda"
+msgstr[1] "{m}golem di corda"
+
+#. monster
+#: include/monsters.h:2530
+msgctxt "monster"
+msgid "gold golem"
+msgid_plural "gold golems"
+msgstr[0] "{m}golem d'oro"
+msgstr[1] "{m}golem d'oro"
+
+#. monster
+#: include/monsters.h:2538
+msgctxt "monster"
+msgid "leather golem"
+msgid_plural "leather golems"
+msgstr[0] "{m}golem di cuoio"
+msgstr[1] "{m}golem di cuoio"
+
+#. monster
+#: include/monsters.h:2545
+msgctxt "monster"
+msgid "wood golem"
+msgid_plural "wood golems"
+msgstr[0] "{m}golem di legno"
+msgstr[1] "{m}golem di legno"
+
+#. monster
+#: include/monsters.h:2553
+msgctxt "monster"
+msgid "flesh golem"
+msgid_plural "flesh golems"
+msgstr[0] "{m}golem di carne"
+msgstr[1] "{m}golem di carne"
+
+#. monster
+#: include/monsters.h:2562
+msgctxt "monster"
+msgid "clay golem"
+msgid_plural "clay golems"
+msgstr[0] "{m}golem di argilla"
+msgstr[1] "{m}golem di argilla"
+
+#. monster
+#: include/monsters.h:2570
+msgctxt "monster"
+msgid "stone golem"
+msgid_plural "stone golems"
+msgstr[0] "{m}golem di pietra"
+msgstr[1] "{m}golem di pietra"
+
+#. monster
+#: include/monsters.h:2578
+msgctxt "monster"
+msgid "glass golem"
+msgid_plural "glass golems"
+msgstr[0] "{m}golem di vetro"
+msgstr[1] "{m}golem di vetro"
+
+#. monster
+#: include/monsters.h:2586
+msgctxt "monster"
+msgid "iron golem"
+msgid_plural "iron golems"
+msgstr[0] "{m}golem di ferro"
+msgstr[1] "{m}golem di ferro"
+
+#. monster
+#: include/monsters.h:2600
+msgctxt "monster"
+msgid "human"
+msgid_plural "humans"
+msgstr[0] "{m}umano|{f}umana"
+msgstr[1] "{m}umani|{f}umane"
+
+#. monster
+#: include/monsters.h:2637
+msgctxt "monster"
+msgid "elf"
+msgid_plural "elves"
+msgstr[0] "{m}elfo|{f}elfa"
+msgstr[1] "{m}elfi|{f}elfe"
+
+#. monster
 #: include/monsters.h:2646
 msgctxt "monster"
 msgid "Woodland-elf"
 msgid_plural "Woodland-elves"
 msgstr[0] "{m}elfo dei boschi|{f}elfa dei boschi"
 msgstr[1] "{m}elfi dei boschi|{f}elfe dei boschi"
+
+#. monster
+#: include/monsters.h:2654
+msgctxt "monster"
+msgid "Green-elf"
+msgid_plural "Green-elves"
+msgstr[0] "{m}elfo verde|{f}elfa verde"
+msgstr[1] "{m}elfi verdi|{f}elfe verdi"
+
+#. monster
+#: include/monsters.h:2662
+msgctxt "monster"
+msgid "Grey-elf"
+msgid_plural "Grey-elves"
+msgstr[0] "{m}elfo grigio|{f}elfa grigia"
+msgstr[1] "{m}elfi grigi|{f}elfe grigie"
+
+#. monster
+#: include/monsters.h:2670
+msgctxt "monster"
+msgid "elf-lord"
+msgid_plural "elf-lords"
+msgstr[0] "{m}signore elfo"
+msgstr[1] "{m}signori elfi"
+
+#. monster
+#: include/monsters.h:2670
+msgctxt "monster"
+msgid "elf-lady"
+msgid_plural "elf-ladies"
+msgstr[0] "{f}signora elfa"
+msgstr[1] "{f}signore elfe"
+
+#. monster
+#: include/monsters.h:2670
+msgctxt "monster"
+msgid "elf-noble"
+msgid_plural "elf-nobles"
+msgstr[0] "{m}nobile elfo|{f}nobile elfa"
+msgstr[1] "{m}nobili elfi|{f}nobili elfe"
+
+#. monster
+#: include/monsters.h:2679
+msgctxt "monster"
+msgid "Elvenking"
+msgid_plural "Elvenkings"
+msgstr[0] "{m}re degli elfi"
+msgstr[1] "{m}re degli elfi"
+
+#. monster
+#: include/monsters.h:2679
+msgctxt "monster"
+msgid "Elvenqueen"
+msgid_plural "Elvenqueens"
+msgstr[0] "{f}regina degli elfi"
+msgstr[1] "{f}regine degli elfi"
+
+#. monster
+#: include/monsters.h:2679
+msgctxt "monster"
+msgid "elven monarch"
+msgid_plural "elven monarchs"
+msgstr[0] "{m}monarca elfico"
+msgstr[1] "{m}monarchi elfici"
+
+#. monster
+#: include/monsters.h:2688
+msgctxt "monster"
+msgid "doppelganger"
+msgid_plural "doppelgangers"
+msgstr[0] "{m}doppelganger"
+msgstr[1] "{m}doppelganger"
 
 #. monster
 #: include/monsters.h:2707
@@ -309,10 +2518,108 @@ msgstr[0] "{m}negoziante|{f}negoziante"
 msgstr[1] "{m}negozianti|{f}negozianti"
 
 #. monster
+#: include/monsters.h:2718
+msgctxt "monster"
+msgid "guard"
+msgid_plural "guards"
+msgstr[0] "{f}guardia"
+msgstr[1] "{f}guardie"
+
+#. monster
+#: include/monsters.h:2728
+msgctxt "monster"
+msgid "prisoner"
+msgid_plural "prisoners"
+msgstr[0] "{m}prigioniero|{f}prigioniera"
+msgstr[1] "{m}prigionieri|{f}prigioniere"
+
+#. monster
 #: include/monsters.h:2738
 msgctxt "monster"
 msgid "Oracle"
 msgstr "{m}Oracolo"
+
+#. monster
+#: include/monsters.h:2749 include/monsters.h:3396
+msgctxt "monster"
+msgid "priest"
+msgid_plural "priests"
+msgstr[0] "{m}sacerdote"
+msgstr[1] "{m}sacerdoti"
+
+#. monster
+#: include/monsters.h:2749 include/monsters.h:3396
+msgctxt "monster"
+msgid "priestess"
+msgid_plural "priestesses"
+msgstr[0] "{f}sacerdotessa"
+msgstr[1] "{f}sacerdotesse"
+
+#. monster
+#: include/monsters.h:2749
+msgctxt "monster"
+msgid "aligned cleric"
+msgid_plural "aligned clerics"
+msgstr[0] "{m}chierico allineato|{f}chierica allineata"
+msgstr[1] "{m}chierici allineati|{f}chieriche allineate"
+
+#. monster
+#: include/monsters.h:2760
+msgctxt "monster"
+msgid "high priest"
+msgstr "{m}sommo sacerdote"
+
+#. monster
+#: include/monsters.h:2760
+msgctxt "monster"
+msgid "high priestess"
+msgstr "{f}somma sacerdotessa"
+
+#. monster
+#: include/monsters.h:2760
+msgctxt "monster"
+msgid "high cleric"
+msgstr "{m}sommo chierico|{f}somma chierica"
+
+#. monster
+#: include/monsters.h:2772
+msgctxt "monster"
+msgid "soldier"
+msgid_plural "soldiers"
+msgstr[0] "{m}soldato|{f}soldatessa"
+msgstr[1] "{m}soldati|{f}soldatesse"
+
+#. monster
+#: include/monsters.h:2781
+msgctxt "monster"
+msgid "sergeant"
+msgid_plural "sergeants"
+msgstr[0] "{m}sergente|{f}sergente"
+msgstr[1] "{m}sergenti|{f}sergenti"
+
+#. monster
+#: include/monsters.h:2790
+msgctxt "monster"
+msgid "nurse"
+msgid_plural "nurses"
+msgstr[0] "{m}infermiere|{f}infermiera"
+msgstr[1] "{m}infermieri|{f}infermiere"
+
+#. monster
+#: include/monsters.h:2798
+msgctxt "monster"
+msgid "lieutenant"
+msgid_plural "lieutenants"
+msgstr[0] "{m}tenente|{f}tenente"
+msgstr[1] "{m}tenenti|{f}tenenti"
+
+#. monster
+#: include/monsters.h:2807
+msgctxt "monster"
+msgid "captain"
+msgid_plural "captains"
+msgstr[0] "{m}capitano|{f}capitana"
+msgstr[1] "{m}capitani|{f}capitane"
 
 #. monster
 #: include/monsters.h:2816
@@ -344,6 +2651,298 @@ msgid "Wizard of Yendor"
 msgstr "{m}Mago di Yendor"
 
 #. monster
+#. a name: takes no article
+#: include/monsters.h:2859
+msgctxt "monster"
+msgid "Croesus"
+msgstr "{m}Creso"
+
+#. monster
+#: include/monsters.h:2888
+msgctxt "monster"
+msgid "ghost"
+msgid_plural "ghosts"
+msgstr[0] "{m}fantasma"
+msgstr[1] "{m}fantasmi"
+
+#. monster
+#: include/monsters.h:2897
+msgctxt "monster"
+msgid "shade"
+msgid_plural "shades"
+msgstr[0] "{f}ombra"
+msgstr[1] "{f}ombre"
+
+#. monster
+#: include/monsters.h:2911
+msgctxt "monster"
+msgid "water demon"
+msgid_plural "water demons"
+msgstr[0] "{m}demone dell'acqua"
+msgstr[1] "{m}demoni dell'acqua"
+
+#. monster
+#: include/monsters.h:2931
+msgctxt "monster"
+msgid "incubus"
+msgid_plural "incubi"
+msgstr[0] "{m}incubo"
+msgstr[1] "{m}incubi"
+
+#. monster
+#: include/monsters.h:2931
+msgctxt "monster"
+msgid "succubus"
+msgid_plural "succubi"
+msgstr[0] "{f}succube"
+msgstr[1] "{f}succubi"
+
+#. monster
+#: include/monsters.h:2931
+msgctxt "monster"
+msgid "amorous demon"
+msgid_plural "amorous demons"
+msgstr[0] "{m}demone amoroso"
+msgstr[1] "{m}demoni amorosi"
+
+#. monster
+#: include/monsters.h:2939
+msgctxt "monster"
+msgid "horned devil"
+msgid_plural "horned devils"
+msgstr[0] "{m}diavolo cornuto"
+msgstr[1] "{m}diavoli cornuti"
+
+#. monster
+#: include/monsters.h:2950
+msgctxt "monster"
+msgid "erinys"
+msgid_plural "erinyes"
+msgstr[0] "{f}erinni"
+msgstr[1] "{f}erinni"
+
+#. monster
+#: include/monsters.h:2962
+msgctxt "monster"
+msgid "barbed devil"
+msgid_plural "barbed devils"
+msgstr[0] "{m}diavolo spinoso"
+msgstr[1] "{m}diavoli spinosi"
+
+#. monster
+#: include/monsters.h:2970
+msgctxt "monster"
+msgid "marilith"
+msgid_plural "mariliths"
+msgstr[0] "{f}marilith"
+msgstr[1] "{f}marilith"
+
+#. monster
+#: include/monsters.h:2980
+msgctxt "monster"
+msgid "vrock"
+msgid_plural "vrocks"
+msgstr[0] "{m}vrock"
+msgstr[1] "{m}vrock"
+
+#. monster
+#: include/monsters.h:2989
+msgctxt "monster"
+msgid "hezrou"
+msgid_plural "hezrous"
+msgstr[0] "{m}hezrou"
+msgstr[1] "{m}hezrou"
+
+#. monster
+#: include/monsters.h:2997
+msgctxt "monster"
+msgid "bone devil"
+msgid_plural "bone devils"
+msgstr[0] "{m}diavolo delle ossa"
+msgstr[1] "{m}diavoli delle ossa"
+
+#. monster
+#: include/monsters.h:3005
+msgctxt "monster"
+msgid "ice devil"
+msgid_plural "ice devils"
+msgstr[0] "{m}diavolo di ghiaccio"
+msgstr[1] "{m}diavoli di ghiaccio"
+
+#. monster
+#: include/monsters.h:3015
+msgctxt "monster"
+msgid "nalfeshnee"
+msgid_plural "nalfeshnees"
+msgstr[0] "{m}nalfeshnee"
+msgstr[1] "{m}nalfeshnee"
+
+#. monster
+#: include/monsters.h:3024
+msgctxt "monster"
+msgid "pit fiend"
+msgid_plural "pit fiends"
+msgstr[0] "{m}demonio della fossa"
+msgstr[1] "{m}demoni della fossa"
+
+#. monster
+#: include/monsters.h:3035
+msgctxt "monster"
+msgid "sandestin"
+msgid_plural "sandestins"
+msgstr[0] "{m}sandestin"
+msgstr[1] "{m}sandestin"
+
+#. monster
+#: include/monsters.h:3043
+msgctxt "monster"
+msgid "balrog"
+msgid_plural "balrogs"
+msgstr[0] "{m}balrog"
+msgstr[1] "{m}balrog"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3055
+msgctxt "monster"
+msgid "Juiblex"
+msgstr "{m}Juiblex"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3067
+msgctxt "monster"
+msgid "Yeenoghu"
+msgstr "{m}Yeenoghu"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3078
+msgctxt "monster"
+msgid "Orcus"
+msgstr "{m}Orcus"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3090
+msgctxt "monster"
+msgid "Geryon"
+msgstr "{m}Geryon"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3100
+msgctxt "monster"
+msgid "Dispater"
+msgstr "{m}Dispater"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3110
+msgctxt "monster"
+msgid "Baalzebub"
+msgstr "{m}Baalzebub"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3120
+msgctxt "monster"
+msgid "Asmodeus"
+msgstr "{m}Asmodeus"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3130
+msgctxt "monster"
+msgid "Demogorgon"
+msgstr "{m}Demogorgon"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3144
+msgctxt "monster"
+msgid "Death"
+msgstr "{f}Morte"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3154
+msgctxt "monster"
+msgid "Pestilence"
+msgstr "{f}Pestilenza"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3164
+msgctxt "monster"
+msgid "Famine"
+msgstr "{f}Carestia"
+
+#. monster
+#: include/monsters.h:3177
+msgctxt "monster"
+msgid "mail daemon"
+msgid_plural "mail daemons"
+msgstr[0] "{m}demone della posta"
+msgstr[1] "{m}demoni della posta"
+
+#. monster
+#: include/monsters.h:3188
+msgctxt "monster"
+msgid "djinni"
+msgid_plural "djinn"
+msgstr[0] "{m}djinn"
+msgstr[1] "{m}djinn"
+
+#. monster
+#: include/monsters.h:3205
+msgctxt "monster"
+msgid "jellyfish"
+msgid_plural "jellyfish"
+msgstr[0] "{f}medusa"
+msgstr[1] "{f}meduse"
+
+#. monster
+#: include/monsters.h:3213
+msgctxt "monster"
+msgid "piranha"
+msgid_plural "piranha"
+msgstr[0] "{m}piranha"
+msgstr[1] "{m}piranha"
+
+#. monster
+#: include/monsters.h:3221
+msgctxt "monster"
+msgid "shark"
+msgid_plural "sharks"
+msgstr[0] "{m}squalo"
+msgstr[1] "{m}squali"
+
+#. monster
+#: include/monsters.h:3230
+msgctxt "monster"
+msgid "giant eel"
+msgid_plural "giant eels"
+msgstr[0] "{f}anguilla gigante"
+msgstr[1] "{f}anguille giganti"
+
+#. monster
+#: include/monsters.h:3239
+msgctxt "monster"
+msgid "electric eel"
+msgid_plural "electric eels"
+msgstr[0] "{f}anguilla elettrica"
+msgstr[1] "{f}anguille elettriche"
+
+#. monster
+#: include/monsters.h:3248
+msgctxt "monster"
+msgid "kraken"
+msgid_plural "krakens"
+msgstr[0] "{m}kraken"
+msgstr[1] "{m}kraken"
+
+#. monster
 #. monster nouns: msgid is what pmname() gives in English; the first tag is the gender, a form
 #. for a female monster follows a bar; msgstr[1] is the plural, tagged the same way
 #: include/monsters.h:3260
@@ -352,6 +2951,466 @@ msgid "newt"
 msgid_plural "newts"
 msgstr[0] "{m}tritone"
 msgstr[1] "{m}tritoni"
+
+#. monster
+#: include/monsters.h:3268
+msgctxt "monster"
+msgid "gecko"
+msgid_plural "geckos"
+msgstr[0] "{m}geco"
+msgstr[1] "{m}gechi"
+
+#. monster
+#: include/monsters.h:3275
+msgctxt "monster"
+msgid "iguana"
+msgid_plural "iguanas"
+msgstr[0] "{f}iguana"
+msgstr[1] "{f}iguane"
+
+#. monster
+#: include/monsters.h:3282
+msgctxt "monster"
+msgid "baby crocodile"
+msgid_plural "baby crocodiles"
+msgstr[0] "{m}cucciolo di coccodrillo|{f}cucciola di coccodrillo"
+msgstr[1] "{m}cuccioli di coccodrillo|{f}cucciole di coccodrillo"
+
+#. monster
+#: include/monsters.h:3292
+msgctxt "monster"
+msgid "lizard"
+msgid_plural "lizards"
+msgstr[0] "{f}lucertola"
+msgstr[1] "{f}lucertole"
+
+#. monster
+#: include/monsters.h:3299
+msgctxt "monster"
+msgid "chameleon"
+msgid_plural "chameleons"
+msgstr[0] "{m}camaleonte"
+msgstr[1] "{m}camaleonti"
+
+#. monster
+#: include/monsters.h:3307
+msgctxt "monster"
+msgid "crocodile"
+msgid_plural "crocodiles"
+msgstr[0] "{m}coccodrillo"
+msgstr[1] "{m}coccodrilli"
+
+#. monster
+#: include/monsters.h:3316
+msgctxt "monster"
+msgid "salamander"
+msgid_plural "salamanders"
+msgstr[0] "{f}salamandra"
+msgstr[1] "{f}salamandre"
+
+#. monster
+#: include/monsters.h:3330
+msgctxt "monster"
+msgid "long worm tail"
+msgstr "{f}coda di verme lungo"
+
+#. monster
+#: include/monsters.h:3345
+msgctxt "monster"
+msgid "archeologist"
+msgid_plural "archeologists"
+msgstr[0] "{m}archeologo|{f}archeologa"
+msgstr[1] "{m}archeologi|{f}archeologhe"
+
+#. monster
+#: include/monsters.h:3353
+msgctxt "monster"
+msgid "barbarian"
+msgid_plural "barbarians"
+msgstr[0] "{m}barbaro|{f}barbara"
+msgstr[1] "{m}barbari|{f}barbare"
+
+#. monster
+#: include/monsters.h:3361
+msgctxt "monster"
+msgid "caveman"
+msgid_plural "cavemen"
+msgstr[0] "{m}uomo delle caverne"
+msgstr[1] "{m}uomini delle caverne"
+
+#. monster
+#: include/monsters.h:3361
+msgctxt "monster"
+msgid "cavewoman"
+msgid_plural "cavewomen"
+msgstr[0] "{f}donna delle caverne"
+msgstr[1] "{f}donne delle caverne"
+
+#. monster
+#: include/monsters.h:3361
+msgctxt "monster"
+msgid "cave dweller"
+msgid_plural "cave dwellers"
+msgstr[0] "{m}abitante delle caverne|{f}abitante delle caverne"
+msgstr[1] "{m}abitanti delle caverne|{f}abitanti delle caverne"
+
+#. monster
+#: include/monsters.h:3370
+msgctxt "monster"
+msgid "healer"
+msgid_plural "healers"
+msgstr[0] "{m}guaritore|{f}guaritrice"
+msgstr[1] "{m}guaritori|{f}guaritrici"
+
+#. monster
+#: include/monsters.h:3378
+msgctxt "monster"
+msgid "knight"
+msgid_plural "knights"
+msgstr[0] "{m}cavaliere|{f}cavaliera"
+msgstr[1] "{m}cavalieri|{f}cavaliere"
+
+#. monster
+#: include/monsters.h:3386
+msgctxt "monster"
+msgid "monk"
+msgid_plural "monks"
+msgstr[0] "{m}monaco|{f}monaca"
+msgstr[1] "{m}monaci|{f}monache"
+
+#. monster
+#: include/monsters.h:3396
+msgctxt "monster"
+msgid "cleric"
+msgid_plural "clerics"
+msgstr[0] "{m}chierico|{f}chierica"
+msgstr[1] "{m}chierici|{f}chieriche"
+
+#. monster
+#: include/monsters.h:3405
+msgctxt "monster"
+msgid "ranger"
+msgid_plural "rangers"
+msgstr[0] "{m}ranger|{f}ranger"
+msgstr[1] "{m}ranger|{f}ranger"
+
+#. monster
+#: include/monsters.h:3413
+msgctxt "monster"
+msgid "rogue"
+msgid_plural "rogues"
+msgstr[0] "{m}ladro|{f}ladra"
+msgstr[1] "{m}ladri|{f}ladre"
+
+#. monster
+#: include/monsters.h:3422
+msgctxt "monster"
+msgid "samurai"
+msgid_plural "samurai"
+msgstr[0] "{m}samurai"
+msgstr[1] "{m}samurai"
+
+#. monster
+#: include/monsters.h:3430
+msgctxt "monster"
+msgid "tourist"
+msgid_plural "tourists"
+msgstr[0] "{m}turista|{f}turista"
+msgstr[1] "{m}turisti|{f}turiste"
+
+#. monster
+#: include/monsters.h:3443
+msgctxt "monster"
+msgid "valkyrie"
+msgid_plural "valkyries"
+msgstr[0] "{f}valchiria"
+msgstr[1] "{f}valchirie"
+
+#. monster
+#: include/monsters.h:3452
+msgctxt "monster"
+msgid "wizard"
+msgid_plural "wizards"
+msgstr[0] "{m}mago|{f}maga"
+msgstr[1] "{m}maghi|{f}maghe"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3464
+msgctxt "monster"
+msgid "Lord Carnarvon"
+msgstr "{m}Lord Carnarvon"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3473
+msgctxt "monster"
+msgid "Pelias"
+msgstr "{m}Pelias"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3482
+msgctxt "monster"
+msgid "Shaman Karnov"
+msgstr "{m}Sciamano Karnov"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3515
+msgctxt "monster"
+msgid "Hippocrates"
+msgstr "{m}Ippocrate"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3524
+msgctxt "monster"
+msgid "King Arthur"
+msgstr "{m}Re Artù"
+
+#. monster
+#: include/monsters.h:3533
+msgctxt "monster"
+msgid "Grand Master"
+msgstr "{m}Gran Maestro"
+
+#. monster
+#: include/monsters.h:3544
+msgctxt "monster"
+msgid "Arch Priest"
+msgstr "{m}Arcisacerdote"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3555
+msgctxt "monster"
+msgid "Orion"
+msgstr "{m}Orione"
+
+#. monster
+#: include/monsters.h:3566
+msgctxt "monster"
+msgid "Master of Thieves"
+msgstr "{m}Maestro dei Ladri"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3576
+msgctxt "monster"
+msgid "Lord Sato"
+msgstr "{m}Lord Sato"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3584
+msgctxt "monster"
+msgid "Twoflower"
+msgstr "{m}Duefiori"
+
+#. monster
+#: include/monsters.h:3595
+msgctxt "monster"
+msgid "Norn"
+msgstr "{f}Norna"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3604
+msgctxt "monster"
+msgid "Neferet the Green"
+msgstr "{f}Neferet la Verde"
+
+#. monster
+#: include/monsters.h:3616
+msgctxt "monster"
+msgid "Minion of Huhetotl"
+msgstr "{m}Servitore di Huhetotl"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3627
+msgctxt "monster"
+msgid "Thoth Amon"
+msgstr "{m}Thoth Amon"
+
+#. monster
+#: include/monsters.h:3642
+msgctxt "monster"
+msgid "Chromatic Dragon"
+msgstr "{m}Drago Cromatico"
+
+#. monster
+#: include/monsters.h:3669
+msgctxt "monster"
+msgid "Cyclops"
+msgstr "{m}Ciclope"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3679
+msgctxt "monster"
+msgid "Ixoth"
+msgstr "{m}Ixoth"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3691
+msgctxt "monster"
+msgid "Master Kaen"
+msgstr "{m}Maestro Kaen"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3702
+msgctxt "monster"
+msgid "Nalzok"
+msgstr "{m}Nalzok"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3713
+msgctxt "monster"
+msgid "Scorpius"
+msgstr "{m}Scorpius"
+
+#. monster
+#: include/monsters.h:3723
+msgctxt "monster"
+msgid "Master Assassin"
+msgstr "{m}Maestro Assassino"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3736
+msgctxt "monster"
+msgid "Ashikaga Takauji"
+msgstr "{m}Ashikaga Takauji"
+
+#. monster
+#. a name: takes no article
+#: include/monsters.h:3749
+msgctxt "monster"
+msgid "Lord Surtur"
+msgstr "{m}Lord Surtur"
+
+#. monster
+#: include/monsters.h:3759
+msgctxt "monster"
+msgid "Dark One"
+msgstr "{m}Signore Oscuro"
+
+#. monster
+#: include/monsters.h:3773
+msgctxt "monster"
+msgid "student"
+msgid_plural "students"
+msgstr[0] "{m}studente|{f}studentessa"
+msgstr[1] "{m}studenti|{f}studentesse"
+
+#. monster
+#: include/monsters.h:3782
+msgctxt "monster"
+msgid "chieftain"
+msgid_plural "chieftains"
+msgstr[0] "{m}capotribù|{f}capotribù"
+msgstr[1] "{m}capitribù|{f}capitribù"
+
+#. monster
+#: include/monsters.h:3791
+msgctxt "monster"
+msgid "neanderthal"
+msgid_plural "neanderthals"
+msgstr[0] "{m}neandertaliano|{f}neandertaliana"
+msgstr[1] "{m}neandertaliani|{f}neandertaliane"
+
+#. monster
+#: include/monsters.h:3813
+msgctxt "monster"
+msgid "attendant"
+msgid_plural "attendants"
+msgstr[0] "{m}inserviente|{f}inserviente"
+msgstr[1] "{m}inservienti|{f}inservienti"
+
+#. monster
+#: include/monsters.h:3822
+msgctxt "monster"
+msgid "page"
+msgid_plural "pages"
+msgstr[0] "{m}paggio"
+msgstr[1] "{m}paggi"
+
+#. monster
+#: include/monsters.h:3831
+msgctxt "monster"
+msgid "abbot"
+msgid_plural "abbots"
+msgstr[0] "{m}abate|{f}badessa"
+msgstr[1] "{m}abati|{f}badesse"
+
+#. monster
+#: include/monsters.h:3840
+msgctxt "monster"
+msgid "acolyte"
+msgid_plural "acolytes"
+msgstr[0] "{m}accolito|{f}accolita"
+msgstr[1] "{m}accoliti|{f}accolite"
+
+#. monster
+#: include/monsters.h:3849
+msgctxt "monster"
+msgid "hunter"
+msgid_plural "hunters"
+msgstr[0] "{m}cacciatore|{f}cacciatrice"
+msgstr[1] "{m}cacciatori|{f}cacciatrici"
+
+#. monster
+#: include/monsters.h:3858
+msgctxt "monster"
+msgid "thug"
+msgid_plural "thugs"
+msgstr[0] "{m}teppista|{f}teppista"
+msgstr[1] "{m}teppisti|{f}teppiste"
+
+#. monster
+#: include/monsters.h:3867
+msgctxt "monster"
+msgid "ninja"
+msgid_plural "ninja"
+msgstr[0] "{m}ninja"
+msgstr[1] "{m}ninja"
+
+#. monster
+#: include/monsters.h:3876
+msgctxt "monster"
+msgid "roshi"
+msgid_plural "roshi"
+msgstr[0] "{m}roshi"
+msgstr[1] "{m}roshi"
+
+#. monster
+#: include/monsters.h:3885
+msgctxt "monster"
+msgid "guide"
+msgid_plural "guides"
+msgstr[0] "{f}guida"
+msgstr[1] "{f}guide"
+
+#. monster
+#: include/monsters.h:3897
+msgctxt "monster"
+msgid "warrior"
+msgid_plural "warriors"
+msgstr[0] "{m}guerriero|{f}guerriera"
+msgstr[1] "{m}guerrieri|{f}guerriere"
+
+#. monster
+#: include/monsters.h:3906
+msgctxt "monster"
+msgid "apprentice"
+msgid_plural "apprentices"
+msgstr[0] "{m}apprendista|{f}apprendista"
+msgstr[1] "{m}apprendisti|{f}apprendiste"
 
 #. identified name
 #: include/objects.h:141
@@ -3671,6 +6730,12 @@ msgid_plural "C-rations"
 msgstr[0] "{f}razione C"
 msgstr[1] "razioni C"
 
+#. potion appearance
+#: include/objects.h:1125
+msgctxt "color"
+msgid "ruby"
+msgstr "rubino"
+
 #. identified name
 #: include/objects.h:1125
 msgctxt "object"
@@ -3686,6 +6751,12 @@ msgid "ruby potion"
 msgid_plural "ruby potions"
 msgstr[0] "{f}pozione rubino"
 msgstr[1] "pozioni rubino"
+
+#. potion appearance
+#: include/objects.h:1127
+msgctxt "color"
+msgid "pink"
+msgstr "rosa"
 
 #. identified name
 #: include/objects.h:1127
@@ -3703,6 +6774,16 @@ msgid_plural "pink potions"
 msgstr[0] "{f}pozione rosa"
 msgstr[1] "pozioni rosa"
 
+#. NH_ color
+#. object color
+#. given to hcolor()
+#. potion appearance
+#: include/objects.h:1129 src/decl.c:18 src/decl.c:30 src/potion.c:2600
+#: src/pray.c:1570
+msgctxt "color"
+msgid "orange"
+msgstr "arancione|arancione|arancioni|arancioni"
+
 #. identified name
 #: include/objects.h:1129
 msgctxt "object"
@@ -3718,6 +6799,13 @@ msgid "orange potion"
 msgid_plural "orange potions"
 msgstr[0] "{f}pozione arancione"
 msgstr[1] "pozioni arancioni"
+
+#. object color
+#. potion appearance
+#: include/objects.h:1131 src/decl.c:32
+msgctxt "color"
+msgid "yellow"
+msgstr "giallo|gialla|gialli|gialle"
 
 #. identified name
 #: include/objects.h:1131
@@ -3735,6 +6823,12 @@ msgid_plural "yellow potions"
 msgstr[0] "{f}pozione gialla"
 msgstr[1] "pozioni gialle"
 
+#. potion appearance
+#: include/objects.h:1133
+msgctxt "color"
+msgid "emerald"
+msgstr "smeraldo"
+
 #. identified name
 #: include/objects.h:1133
 msgctxt "object"
@@ -3750,6 +6844,12 @@ msgid "emerald potion"
 msgid_plural "emerald potions"
 msgstr[0] "{f}pozione smeraldo"
 msgstr[1] "pozioni smeraldo"
+
+#. potion appearance
+#: include/objects.h:1135
+msgctxt "color"
+msgid "dark green"
+msgstr "verde scuro"
 
 #. identified name
 #: include/objects.h:1135
@@ -3767,6 +6867,13 @@ msgid_plural "dark green potions"
 msgstr[0] "{f}pozione verde scuro"
 msgstr[1] "pozioni verde scuro"
 
+#. object color
+#. potion appearance
+#: include/objects.h:1137 src/decl.c:27
+msgctxt "color"
+msgid "cyan"
+msgstr "ciano"
+
 #. identified name
 #: include/objects.h:1137
 msgctxt "object"
@@ -3782,6 +6889,12 @@ msgid "cyan potion"
 msgid_plural "cyan potions"
 msgstr[0] "{f}pozione ciano"
 msgstr[1] "pozioni ciano"
+
+#. potion appearance
+#: include/objects.h:1139
+msgctxt "color"
+msgid "sky blue"
+msgstr "celeste|celeste|celesti|celesti"
 
 #. identified name
 #: include/objects.h:1139
@@ -3799,6 +6912,12 @@ msgid_plural "sky blue potions"
 msgstr[0] "{f}pozione celeste"
 msgstr[1] "pozioni celeste"
 
+#. potion appearance
+#: include/objects.h:1141
+msgctxt "color"
+msgid "brilliant blue"
+msgstr "blu brillante"
+
 #. identified name
 #: include/objects.h:1141
 msgctxt "object"
@@ -3814,6 +6933,13 @@ msgid "brilliant blue potion"
 msgid_plural "brilliant blue potions"
 msgstr[0] "{f}pozione blu brillante"
 msgstr[1] "pozioni blu brillante"
+
+#. object color
+#. potion appearance
+#: include/objects.h:1143 src/decl.c:26
+msgctxt "color"
+msgid "magenta"
+msgstr "magenta"
 
 #. identified name
 #: include/objects.h:1143
@@ -3831,6 +6957,12 @@ msgid_plural "magenta potions"
 msgstr[0] "{f}pozione magenta"
 msgstr[1] "pozioni magenta"
 
+#. potion appearance
+#: include/objects.h:1145
+msgctxt "color"
+msgid "purple-red"
+msgstr "rosso porpora"
+
 #. identified name
 #: include/objects.h:1145
 msgctxt "object"
@@ -3846,6 +6978,12 @@ msgid "purple-red potion"
 msgid_plural "purple-red potions"
 msgstr[0] "{f}pozione rosso porpora"
 msgstr[1] "pozioni rosso porpora"
+
+#. potion appearance
+#: include/objects.h:1147
+msgctxt "color"
+msgid "puce"
+msgstr "color puce"
 
 #. identified name
 #: include/objects.h:1147
@@ -3863,6 +7001,12 @@ msgid_plural "puce potions"
 msgstr[0] "{f}pozione color puce"
 msgstr[1] "pozioni color puce"
 
+#. potion appearance
+#: include/objects.h:1149
+msgctxt "color"
+msgid "milky"
+msgstr "lattiginoso|lattiginosa|lattiginosi|lattiginose"
+
 #. identified name
 #: include/objects.h:1149
 msgctxt "object"
@@ -3878,6 +7022,13 @@ msgid "milky potion"
 msgid_plural "milky potions"
 msgstr[0] "{f}pozione lattiginosa"
 msgstr[1] "pozioni lattiginose"
+
+#. potion appearance
+#. hallucination
+#: include/objects.h:1151 src/do_name.c:1483
+msgctxt "color"
+msgid "swirly"
+msgstr "a spirali"
 
 #. identified name
 #: include/objects.h:1151
@@ -3895,6 +7046,12 @@ msgid_plural "swirly potions"
 msgstr[0] "{f}pozione a spirali"
 msgstr[1] "pozioni a spirali"
 
+#. potion appearance
+#: include/objects.h:1153
+msgctxt "color"
+msgid "bubbly"
+msgstr "con bollicine"
+
 #. identified name
 #: include/objects.h:1153
 msgctxt "object"
@@ -3910,6 +7067,12 @@ msgid "bubbly potion"
 msgid_plural "bubbly potions"
 msgstr[0] "{f}pozione con bollicine"
 msgstr[1] "pozioni con bollicine"
+
+#. potion appearance
+#: include/objects.h:1155
+msgctxt "color"
+msgid "smoky"
+msgstr "fumoso|fumosa|fumosi|fumose"
 
 #. identified name
 #: include/objects.h:1155
@@ -3927,6 +7090,12 @@ msgid_plural "smoky potions"
 msgstr[0] "{f}pozione fumosa"
 msgstr[1] "pozioni fumose"
 
+#. potion appearance
+#: include/objects.h:1157
+msgctxt "color"
+msgid "cloudy"
+msgstr "nebbioso|nebbiosa|nebbiosi|nebbiose"
+
 #. identified name
 #: include/objects.h:1157
 msgctxt "object"
@@ -3942,6 +7111,12 @@ msgid "cloudy potion"
 msgid_plural "cloudy potions"
 msgstr[0] "{f}pozione nebbiosa"
 msgstr[1] "pozioni nebbiose"
+
+#. potion appearance
+#: include/objects.h:1159
+msgctxt "color"
+msgid "effervescent"
+msgstr "effervescente|effervescente|effervescenti|effervescenti"
 
 #. identified name
 #: include/objects.h:1159
@@ -3959,6 +7134,20 @@ msgid_plural "effervescent potions"
 msgstr[0] "{f}pozione effervescente"
 msgstr[1] "pozioni effervescenti"
 
+#. NH_ color
+#. object color
+#. given to hcolor()
+#. potion appearance
+#: include/objects.h:1161 src/artifact.c:1670 src/artifact.c:1711 src/decl.c:17
+#: src/decl.c:21 src/do.c:381 src/do.c:627 src/do_wear.c:484 src/dokick.c:1233
+#: src/pray.c:756 src/pray.c:947 src/pray.c:1409 src/pray.c:1559
+#: src/pray.c:1675 src/pray.c:1732 src/read.c:1148 src/read.c:1185
+#: src/read.c:1259 src/sit.c:632 src/wield.c:929 src/wizard.c:797
+#: src/worn.c:954
+msgctxt "color"
+msgid "black"
+msgstr "nero|nera|neri|nere"
+
 #. identified name
 #: include/objects.h:1161
 msgctxt "object"
@@ -3975,6 +7164,15 @@ msgid_plural "black potions"
 msgstr[0] "{f}pozione nera"
 msgstr[1] "pozioni nere"
 
+#. NH_ color
+#. given to hcolor()
+#. potion appearance
+#: include/objects.h:1163 src/decl.c:17 src/pray.c:1248 src/read.c:1148
+#: src/read.c:1652 src/spell.c:1145 src/timeout.c:657
+msgctxt "color"
+msgid "golden"
+msgstr "dorato|dorata|dorati|dorate"
+
 #. identified name
 #: include/objects.h:1163
 msgctxt "object"
@@ -3990,6 +7188,14 @@ msgid "golden potion"
 msgid_plural "golden potions"
 msgstr[0] "{f}pozione dorata"
 msgstr[1] "pozioni dorate"
+
+#. object color
+#. given to hcolor()
+#. potion appearance
+#: include/objects.h:1165 src/apply.c:4327 src/decl.c:24 src/sit.c:632
+msgctxt "color"
+msgid "brown"
+msgstr "marrone|marrone|marroni|marroni"
 
 #. identified name
 #: include/objects.h:1165
@@ -4015,6 +7221,12 @@ msgid_plural "potions of sake"
 msgstr[0] "{f}pozione di sake"
 msgstr[1] "pozioni di sake"
 
+#. potion appearance
+#: include/objects.h:1167
+msgctxt "color"
+msgid "fizzy"
+msgstr "frizzante|frizzante|frizzanti|frizzanti"
+
 #. identified name
 #: include/objects.h:1167
 msgctxt "object"
@@ -4030,6 +7242,12 @@ msgid "fizzy potion"
 msgid_plural "fizzy potions"
 msgstr[0] "{f}pozione frizzante"
 msgstr[1] "pozioni frizzanti"
+
+#. potion appearance
+#: include/objects.h:1169
+msgctxt "color"
+msgid "dark"
+msgstr "scuro|scura|scuri|scure"
 
 #. identified name
 #: include/objects.h:1169
@@ -4047,6 +7265,16 @@ msgid_plural "dark potions"
 msgstr[0] "{f}pozione scura"
 msgstr[1] "pozioni scure"
 
+#. NH_ color
+#. object color
+#. given to hcolor()
+#. potion appearance
+#: include/objects.h:1171 src/decl.c:18 src/decl.c:36 src/do.c:630
+#: src/pray.c:1675
+msgctxt "color"
+msgid "white"
+msgstr "bianco|bianca|bianchi|bianche"
+
 #. identified name
 #: include/objects.h:1171
 msgctxt "object"
@@ -4063,6 +7291,12 @@ msgid_plural "white potions"
 msgstr[0] "{f}pozione bianca"
 msgstr[1] "pozioni bianche"
 
+#. potion appearance
+#: include/objects.h:1173
+msgctxt "color"
+msgid "murky"
+msgstr "torbido|torbida|torbidi|torbide"
+
 #. unidentified appearance
 #: include/objects.h:1173
 msgctxt "object"
@@ -4078,6 +7312,12 @@ msgid "potion of oil"
 msgid_plural "potions of oil"
 msgstr[0] "{f}pozione d'olio"
 msgstr[1] "pozioni d'olio"
+
+#. potion appearance
+#: include/objects.h:1177
+msgctxt "color"
+msgid "clear"
+msgstr "trasparente|trasparente|trasparenti|trasparenti"
 
 #. state of the object
 #: include/objects.h:1177
@@ -6651,6 +9891,18 @@ msgstr "Balzi fuori dalla fossa!"
 msgid "You tear the web apart as you pull yourself free!"
 msgstr "Strappi la ragnatela mentre ti liberi!"
 
+#. given to hliquid()
+#: src/apply.c:2099 src/ball.c:913 src/dbridge.c:748 src/dbridge.c:914
+#: src/dbridge.c:920 src/dig.c:867 src/dig.c:926 src/do.c:136 src/dokick.c:1463
+#: src/dothrow.c:1096 src/dungeon.c:1829 src/hack.c:1623 src/hack.c:1626
+#: src/hack.c:2489 src/insight.c:245 src/pager.c:592 src/pager.c:626
+#: src/pickup.c:2065 src/polyself.c:1042 src/sit.c:487 src/sit.c:541
+#: src/sit.c:544 src/sit.c:547 src/steed.c:735 src/trap.c:6901 src/zap.c:5311
+#: src/zap.c:5346
+msgctxt "liquid"
+msgid "lava"
+msgstr "{f}lava"
+
 #: src/apply.c:2131
 msgid "You jump up and come back down."
 msgstr "Salti in alto e ricadi giù."
@@ -7983,6 +11235,81 @@ msgstr "Senti a malapena un forte *CRASH*!"
 msgid "You dream that you hear a loud *CRASH*!"
 msgstr "Sogni di sentire un forte *CRASH*!"
 
+#. NH_ color
+#. given to hcolor()
+#: src/decl.c:17 src/do.c:381 src/pray.c:364 src/pray.c:594 src/pray.c:1183
+#: src/pray.c:1298 src/read.c:1591 src/wield.c:940
+msgctxt "color"
+msgid "amber"
+msgstr "ambra"
+
+#. NH_ color
+#. object color
+#. given to hcolor()
+#: src/decl.c:17 src/decl.c:23 src/eat.c:1654 src/muse.c:3116 src/timeout.c:414
+msgctxt "color"
+msgid "green"
+msgstr "verde|verde|verdi|verdi"
+
+#. NH_ color
+#. given to hcolor()
+#: src/decl.c:18 src/do.c:627 src/read.c:1185 src/read.c:1259
+msgctxt "color"
+msgid "silver"
+msgstr "argentato|argentata|argentati|argentate"
+
+#. NH_ color
+#. object color
+#. given to hcolor()
+#: src/decl.c:18 src/decl.c:25 src/timeout.c:307 src/wield.c:929
+msgctxt "color"
+msgid "blue"
+msgstr "blu"
+
+#. NH_ color
+#. given to hcolor()
+#: src/decl.c:18 src/read.c:1417 src/read.c:1652
+msgctxt "color"
+msgid "purple"
+msgstr "viola"
+
+#. object color
+#. given to hcolor()
+#: src/decl.c:28 src/pray.c:1675
+msgctxt "color"
+msgid "gray"
+msgstr "grigio|grigia|grigi|grigie"
+
+#. object color
+#: src/decl.c:29
+msgctxt "color"
+msgid "transparent"
+msgstr "trasparente|trasparente|trasparenti|trasparenti"
+
+#. object color
+#: src/decl.c:31
+msgctxt "color"
+msgid "bright green"
+msgstr "verde acceso"
+
+#. object color
+#: src/decl.c:33
+msgctxt "color"
+msgid "bright blue"
+msgstr "blu acceso"
+
+#. object color
+#: src/decl.c:34
+msgctxt "color"
+msgid "bright magenta"
+msgstr "magenta acceso"
+
+#. object color
+#: src/decl.c:35
+msgctxt "color"
+msgid "bright cyan"
+msgstr "ciano acceso"
+
 #: src/detect.c:468
 msgid "You feel very greedy, and sense gold!"
 msgstr "Senti una grande avidità e percepisci dell'oro!"
@@ -8134,6 +11461,24 @@ msgstr "La scala a pioli resiste ai tuoi sforzi."
 #: src/dig.c:281 src/dig.c:986
 msgid "The throne is too hard to break apart."
 msgstr "Il trono è troppo duro per essere spaccato."
+
+#. given to hliquid()
+#: src/dig.c:289 src/dig.c:867 src/dig.c:926 src/do.c:535 src/do.c:539
+#: src/do.c:544 src/do.c:549 src/do.c:616 src/do.c:620 src/do_wear.c:1126
+#: src/dokick.c:1463 src/dungeon.c:1825 src/fountain.c:354 src/fountain.c:372
+#: src/fountain.c:385 src/fountain.c:415 src/fountain.c:470 src/fountain.c:543
+#: src/fountain.c:565 src/fountain.c:606 src/fountain.c:609 src/fountain.c:612
+#: src/fountain.c:659 src/fountain.c:665 src/fountain.c:671 src/fountain.c:681
+#: src/fountain.c:710 src/hack.c:2489 src/hack.c:3253 src/hack.c:3260
+#: src/hack.c:3262 src/hack.c:3822 src/hack.c:3850 src/lock.c:443
+#: src/mon.c:1092 src/pager.c:597 src/pager.c:600 src/pager.c:605
+#: src/pager.c:623 src/pickup.c:2065 src/polyself.c:1877 src/potion.c:720
+#: src/read.c:1872 src/read.c:1892 src/sit.c:513 src/spell.c:1159
+#: src/steed.c:319 src/trap.c:4765 src/trap.c:4772 src/trap.c:5041
+#: src/trap.c:5053 src/trap.c:5174 src/zap.c:5311 src/zap.c:5350
+msgctxt "liquid"
+msgid "water"
+msgstr "{f}acqua"
 
 #: src/dig.c:326
 msgid "This tree seems to be petrified."
@@ -8815,6 +12160,687 @@ msgstr "A cosa vuoi dare un nome?"
 #: src/do_name.c:580
 msgid "You would never recognize another one."
 msgstr "Tanto non ne riconosceresti mai un altro."
+
+#. hallucination
+#: src/do_name.c:1480
+msgctxt "color"
+msgid "ultraviolet"
+msgstr "ultravioletto|ultravioletta|ultravioletti|ultraviolette"
+
+#. hallucination
+#: src/do_name.c:1480
+msgctxt "color"
+msgid "infrared"
+msgstr "infrarosso|infrarossa|infrarossi|infrarosse"
+
+#. hallucination
+#: src/do_name.c:1480
+msgctxt "color"
+msgid "bluish-orange"
+msgstr "bluastro-arancione"
+
+#. hallucination
+#: src/do_name.c:1480
+msgctxt "color"
+msgid "reddish-green"
+msgstr "rossastro-verde"
+
+#. hallucination
+#: src/do_name.c:1480
+msgctxt "color"
+msgid "dark white"
+msgstr "bianco scuro"
+
+#. hallucination
+#: src/do_name.c:1481
+msgctxt "color"
+msgid "light black"
+msgstr "nero chiaro"
+
+#. hallucination
+#: src/do_name.c:1481
+msgctxt "color"
+msgid "sky blue-pink"
+msgstr "celeste-rosa"
+
+#. hallucination
+#: src/do_name.c:1481
+msgctxt "color"
+msgid "pinkish-cyan"
+msgstr "rosato-ciano"
+
+#. hallucination
+#: src/do_name.c:1481
+msgctxt "color"
+msgid "indigo-chartreuse"
+msgstr "indaco-chartreuse"
+
+#. hallucination
+#: src/do_name.c:1482
+msgctxt "color"
+msgid "salty"
+msgstr "salato|salata|salati|salate"
+
+#. hallucination
+#: src/do_name.c:1482
+msgctxt "color"
+msgid "sweet"
+msgstr "dolce|dolce|dolci|dolci"
+
+#. hallucination
+#: src/do_name.c:1482
+msgctxt "color"
+msgid "sour"
+msgstr "aspro|aspra|aspri|aspre"
+
+#. hallucination
+#: src/do_name.c:1482
+msgctxt "color"
+msgid "bitter"
+msgstr "amaro|amara|amari|amare"
+
+#. hallucination
+#: src/do_name.c:1482
+msgctxt "color"
+msgid "umami"
+msgstr "umami"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "striped"
+msgstr "a righe"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "spiral"
+msgstr "a spirale"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "plaid"
+msgstr "a quadri scozzesi"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "checkered"
+msgstr "a scacchi"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "argyle"
+msgstr "a rombi"
+
+#. hallucination
+#: src/do_name.c:1483
+msgctxt "color"
+msgid "paisley"
+msgstr "paisley"
+
+#. hallucination
+#: src/do_name.c:1484
+msgctxt "color"
+msgid "blotchy"
+msgstr "chiazzato|chiazzata|chiazzati|chiazzate"
+
+#. hallucination
+#: src/do_name.c:1484
+msgctxt "color"
+msgid "guernsey-spotted"
+msgstr "a macchie di guernsey"
+
+#. hallucination
+#: src/do_name.c:1484
+msgctxt "color"
+msgid "polka-dotted"
+msgstr "a pois"
+
+#. hallucination
+#: src/do_name.c:1484
+msgctxt "color"
+msgid "square"
+msgstr "quadrato|quadrata|quadrati|quadrate"
+
+#. hallucination
+#: src/do_name.c:1484
+msgctxt "color"
+msgid "round"
+msgstr "rotondo|rotonda|rotondi|rotonde"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "triangular"
+msgstr "triangolare|triangolare|triangolari|triangolari"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "cabernet"
+msgstr "cabernet"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "sangria"
+msgstr "sangria"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "fuchsia"
+msgstr "fucsia"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "wisteria"
+msgstr "glicine"
+
+#. hallucination
+#: src/do_name.c:1485
+msgctxt "color"
+msgid "lemon-lime"
+msgstr "limone-lime"
+
+#. hallucination
+#: src/do_name.c:1486
+msgctxt "color"
+msgid "strawberry-banana"
+msgstr "fragola-banana"
+
+#. hallucination
+#: src/do_name.c:1486
+msgctxt "color"
+msgid "peppermint"
+msgstr "menta piperita"
+
+#. hallucination
+#: src/do_name.c:1486
+msgctxt "color"
+msgid "romantic"
+msgstr "romantico|romantica|romantici|romantiche"
+
+#. hallucination
+#: src/do_name.c:1486
+msgctxt "color"
+msgid "incandescent"
+msgstr "incandescente|incandescente|incandescenti|incandescenti"
+
+#. hallucination
+#: src/do_name.c:1487
+msgctxt "color"
+msgid "octarine"
+msgstr "octarino|octarina|octarini|octarine"
+
+#. hallucination
+#: src/do_name.c:1488
+msgctxt "color"
+msgid "excitingly dull"
+msgstr ""
+"eccitantemente noioso|eccitantemente noiosa|eccitantemente "
+"noiosi|eccitantemente noiose"
+
+#. hallucination
+#: src/do_name.c:1488
+msgctxt "color"
+msgid "mauve"
+msgstr "malva"
+
+#. hallucination
+#: src/do_name.c:1488
+msgctxt "color"
+msgid "electric"
+msgstr "elettrico|elettrica|elettrici|elettriche"
+
+#. hallucination
+#: src/do_name.c:1489
+msgctxt "color"
+msgid "neon"
+msgstr "neon"
+
+#. hallucination
+#: src/do_name.c:1489
+msgctxt "color"
+msgid "fluorescent"
+msgstr "fluorescente|fluorescente|fluorescenti|fluorescenti"
+
+#. hallucination
+#: src/do_name.c:1489
+msgctxt "color"
+msgid "phosphorescent"
+msgstr "fosforescente|fosforescente|fosforescenti|fosforescenti"
+
+#. hallucination
+#: src/do_name.c:1489
+msgctxt "color"
+msgid "translucent"
+msgstr "traslucido|traslucida|traslucidi|traslucide"
+
+#. hallucination
+#: src/do_name.c:1489
+msgctxt "color"
+msgid "opaque"
+msgstr "opaco|opaca|opachi|opache"
+
+#. hallucination
+#: src/do_name.c:1490
+msgctxt "color"
+msgid "psychedelic"
+msgstr "psichedelico|psichedelica|psichedelici|psichedeliche"
+
+#. hallucination
+#: src/do_name.c:1490
+msgctxt "color"
+msgid "iridescent"
+msgstr "iridescente|iridescente|iridescenti|iridescenti"
+
+#. hallucination
+#: src/do_name.c:1490
+msgctxt "color"
+msgid "rainbow-colored"
+msgstr "color arcobaleno"
+
+#. hallucination
+#: src/do_name.c:1490
+msgctxt "color"
+msgid "polychromatic"
+msgstr "policromatico|policromatica|policromatici|policromatiche"
+
+#. looked up directly
+#. hallucination
+#: src/do_name.c:1491 src/do_name.c:1516
+msgctxt "color"
+msgid "colorless"
+msgstr "incolore|incolore|incolori|incolori"
+
+#. hallucination
+#: src/do_name.c:1491
+msgctxt "color"
+msgid "colorless green"
+msgstr "verde incolore"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "dancing"
+msgstr "danzante|danzante|danzanti|danzanti"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "singing"
+msgstr "cantante|cantante|cantanti|cantanti"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "loving"
+msgstr "amorevole|amorevole|amorevoli|amorevoli"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "loudy"
+msgstr "chiassoso|chiassosa|chiassosi|chiassose"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "noisy"
+msgstr "rumoroso|rumorosa|rumorosi|rumorose"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "clattery"
+msgstr "sferragliante|sferragliante|sferraglianti|sferraglianti"
+
+#. hallucination
+#: src/do_name.c:1492
+msgctxt "color"
+msgid "silent"
+msgstr "silenzioso|silenziosa|silenziosi|silenziose"
+
+#. hallucination
+#: src/do_name.c:1493
+msgctxt "color"
+msgid "apocyan"
+msgstr "apociano"
+
+#. hallucination
+#: src/do_name.c:1493
+msgctxt "color"
+msgid "infra-pink"
+msgstr "infra-rosa"
+
+#. hallucination
+#: src/do_name.c:1493
+msgctxt "color"
+msgid "opalescent"
+msgstr "opalescente|opalescente|opalescenti|opalescenti"
+
+#. hallucination
+#: src/do_name.c:1493
+msgctxt "color"
+msgid "violant"
+msgstr "violento|violenta|violenti|violente"
+
+#. hallucination
+#: src/do_name.c:1493
+msgctxt "color"
+msgid "tuneless"
+msgstr "stonato|stonata|stonati|stonate"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "viridian"
+msgstr "viridian"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "aureolin"
+msgstr "aureolin"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "cinnabar"
+msgstr "cinabro"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "purpurin"
+msgstr "purpurina"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "gamboge"
+msgstr "gommagutta"
+
+#. hallucination
+#: src/do_name.c:1494
+msgctxt "color"
+msgid "madder"
+msgstr "robbia"
+
+#. hallucination
+#: src/do_name.c:1495
+msgctxt "color"
+msgid "bistre"
+msgstr "bistro"
+
+#. hallucination
+#: src/do_name.c:1495
+msgctxt "color"
+msgid "ecru"
+msgstr "ecru"
+
+#. hallucination
+#: src/do_name.c:1495
+msgctxt "color"
+msgid "fulvous"
+msgstr "fulvo|fulva|fulvi|fulve"
+
+#. hallucination
+#: src/do_name.c:1495
+msgctxt "color"
+msgid "tekhelet"
+msgstr "tekhelet"
+
+#. hallucination
+#: src/do_name.c:1495
+msgctxt "color"
+msgid "selective yellow"
+msgstr "giallo selettivo"
+
+#. hallucination
+#: src/do_name.c:1521
+msgctxt "liquid"
+msgid "yoghurt"
+msgstr "{m}yogurt"
+
+#. hallucination
+#: src/do_name.c:1521
+msgctxt "liquid"
+msgid "oobleck"
+msgstr "{m}oobleck"
+
+#. hallucination
+#: src/do_name.c:1521
+msgctxt "liquid"
+msgid "clotted blood"
+msgstr "{m}sangue coagulato"
+
+#. hallucination
+#: src/do_name.c:1521
+msgctxt "liquid"
+msgid "diluted water"
+msgstr "{f}acqua diluita"
+
+#. hallucination
+#: src/do_name.c:1521
+msgctxt "liquid"
+msgid "purified water"
+msgstr "{f}acqua purificata"
+
+#. hallucination
+#: src/do_name.c:1522
+msgctxt "liquid"
+msgid "instant coffee"
+msgstr "{m}caffè solubile"
+
+#. hallucination
+#: src/do_name.c:1522
+msgctxt "liquid"
+msgid "tea"
+msgstr "{m}tè"
+
+#. hallucination
+#: src/do_name.c:1522
+msgctxt "liquid"
+msgid "herbal infusion"
+msgstr "{f}tisana"
+
+#. hallucination
+#: src/do_name.c:1522
+msgctxt "liquid"
+msgid "liquid rainbow"
+msgstr "{m}arcobaleno liquido"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "creamy foam"
+msgstr "{f}schiuma cremosa"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "mulled wine"
+msgstr "{m}vin brulé"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "bouillon"
+msgstr "{m}brodo"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "nectar"
+msgstr "{m}nettare"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "grog"
+msgstr "{m}grog"
+
+#. hallucination
+#: src/do_name.c:1523
+msgctxt "liquid"
+msgid "flubber"
+msgstr "{m}flubber"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "ketchup"
+msgstr "{m}ketchup"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "slow light"
+msgstr "{f}luce lenta"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "oil"
+msgstr "{m}olio"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "vinaigrette"
+msgstr "{f}vinaigrette"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "liquid crystal"
+msgstr "{m}cristallo liquido"
+
+#. hallucination
+#: src/do_name.c:1524
+msgctxt "liquid"
+msgid "honey"
+msgstr "{m}miele"
+
+#. hallucination
+#: src/do_name.c:1525
+msgctxt "liquid"
+msgid "caramel sauce"
+msgstr "{f}salsa al caramello"
+
+#. hallucination
+#: src/do_name.c:1525
+msgctxt "liquid"
+msgid "ink"
+msgstr "{m}inchiostro"
+
+#. hallucination
+#: src/do_name.c:1525
+msgctxt "liquid"
+msgid "aqueous humour"
+msgstr "{m}umor acqueo"
+
+#. hallucination
+#: src/do_name.c:1525
+msgctxt "liquid"
+msgid "milk substitute"
+msgstr "{m}surrogato del latte"
+
+#. hallucination
+#: src/do_name.c:1526
+msgctxt "liquid"
+msgid "fruit juice"
+msgstr "{m}succo di frutta"
+
+#. hallucination
+#: src/do_name.c:1526
+msgctxt "liquid"
+msgid "glowing lava"
+msgstr "{f}lava incandescente"
+
+#. hallucination
+#: src/do_name.c:1526
+msgctxt "liquid"
+msgid "gastric acid"
+msgstr "{m}acido gastrico"
+
+#. hallucination
+#: src/do_name.c:1526
+msgctxt "liquid"
+msgid "mineral water"
+msgstr "{f}acqua minerale"
+
+#. hallucination
+#: src/do_name.c:1527
+msgctxt "liquid"
+msgid "cough syrup"
+msgstr "{m}sciroppo per la tosse"
+
+#. hallucination
+#: src/do_name.c:1527
+msgctxt "liquid"
+msgid "quicksilver"
+msgstr "{m}argento vivo"
+
+#. hallucination
+#: src/do_name.c:1527
+msgctxt "liquid"
+msgid "sweet vitriol"
+msgstr "{m}vetriolo dolce"
+
+#. hallucination
+#: src/do_name.c:1527
+msgctxt "liquid"
+msgid "grey goo"
+msgstr "{f}melma grigia"
+
+#. hallucination
+#: src/do_name.c:1527
+msgctxt "liquid"
+msgid "pink slime"
+msgstr "{f}melma rosa"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "cosmic latte"
+msgstr "{m}latte cosmico"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "bone oil"
+msgstr "{m}olio d'ossa"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "custard"
+msgstr "{f}crema pasticcera"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "lard"
+msgstr "{m}strutto"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "vinegar"
+msgstr "{m}aceto"
+
+#. hallucination
+#: src/do_name.c:1528
+msgctxt "liquid"
+msgid "creosote"
+msgstr "{m}creosoto"
 
 #. %1$s = doname(otmp)
 #: src/do_wear.c:71
@@ -9633,6 +13659,13 @@ msgstr "Il terreno vibra al tuo passaggio."
 msgid "%s bumps into you."
 msgstr "%s ti urta."
 
+#. adjective passed to the monster name functions
+#: src/dothrow.c:1060
+#, c-format
+msgctxt "monnam"
+msgid "hurtling %s"
+msgstr "%s scagliat%{1:o|a|i|e}"
+
 #: src/dothrow.c:1322
 msgid "It blinds you!"
 msgstr "Ti acceca!"
@@ -9695,6 +13728,169 @@ msgstr "Che pasticcio!"
 #: src/dothrow.c:2754
 msgid "You cannot throw gold at yourself."
 msgstr "Non puoi lanciarti addosso dell'oro."
+
+#. what ceiling() says
+#: src/dungeon.c:1768
+msgctxt "terrain"
+msgid "vault's ceiling"
+msgstr "{m}soffitto del caveau"
+
+#. what ceiling() says
+#: src/dungeon.c:1770
+msgctxt "terrain"
+msgid "temple's ceiling"
+msgstr "{m}soffitto del tempio"
+
+#. what ceiling() says
+#: src/dungeon.c:1772
+msgctxt "terrain"
+msgid "shop's ceiling"
+msgstr "{m}soffitto del negozio"
+
+#. what ceiling() says
+#: src/dungeon.c:1775
+msgctxt "terrain"
+msgid "water above"
+msgstr "{f}acqua soprastante"
+
+#. what ceiling() says
+#: src/dungeon.c:1777
+msgctxt "terrain"
+msgid "sky"
+msgstr "{m}cielo"
+
+#. what ceiling() says
+#: src/dungeon.c:1779
+msgctxt "terrain"
+msgid "flames above"
+msgstr "{f+}fiamme soprastanti"
+
+#. what ceiling() says
+#: src/dungeon.c:1782
+msgctxt "terrain"
+msgid "expanse above"
+msgstr "{f}distesa soprastante"
+
+#. what ceiling() says
+#: src/dungeon.c:1784
+msgctxt "terrain"
+msgid "water's surface"
+msgstr "{f}superficie dell'acqua"
+
+#. what ceiling() says
+#: src/dungeon.c:1787
+msgctxt "terrain"
+msgid "ceiling"
+msgstr "{m}soffitto"
+
+#. what ceiling() says
+#: src/dungeon.c:1789
+msgctxt "terrain"
+msgid "rock cavern"
+msgstr "{f}caverna rocciosa"
+
+#. what surface() says
+#: src/dungeon.c:1817
+msgctxt "terrain"
+msgid "maw"
+msgstr "{f}bocca"
+
+#. what surface() says
+#: src/dungeon.c:1818
+msgctxt "terrain"
+msgid "husk"
+msgstr "{m}involucro"
+
+#. what surface() says
+#: src/dungeon.c:1819
+msgctxt "terrain"
+msgid "nonesuch"
+msgstr "{m}nulla"
+
+#. what surface() says
+#: src/dungeon.c:1821
+msgctxt "terrain"
+msgid "air bubble"
+msgstr "{f}bolla d'aria"
+
+#. what surface() says
+#: src/dungeon.c:1822
+msgctxt "terrain"
+msgid "cloud"
+msgstr "{f}nuvola"
+
+#. what surface() says
+#: src/dungeon.c:1822
+msgctxt "terrain"
+msgid "air"
+msgstr "{f}aria"
+
+#. what surface() says
+#: src/dungeon.c:1825
+msgctxt "terrain"
+msgid "bottom"
+msgstr "{m}fondo"
+
+#. what surface() says
+#. what a pool is called
+#: src/dungeon.c:1827 src/pager.c:596
+msgctxt "terrain"
+msgid "ice"
+msgstr "{m}ghiaccio"
+
+#. what surface() says
+#: src/dungeon.c:1831
+msgctxt "terrain"
+msgid "bridge"
+msgstr "{m}ponte"
+
+#. what surface() says
+#: src/dungeon.c:1833
+msgctxt "terrain"
+msgid "altar"
+msgstr "{m}altare"
+
+#. what surface() says
+#: src/dungeon.c:1835
+msgctxt "terrain"
+msgid "headstone"
+msgstr "{f}lapide"
+
+#. what surface() says
+#: src/dungeon.c:1837
+msgctxt "terrain"
+msgid "fountain"
+msgstr "{f}fontana"
+
+#. what surface() says
+#: src/dungeon.c:1839
+msgctxt "terrain"
+msgid "stairs"
+msgstr "{f}scala"
+
+#. what surface() says
+#: src/dungeon.c:1841
+msgctxt "terrain"
+msgid "wall"
+msgstr "{m}muro"
+
+#. what surface() says
+#: src/dungeon.c:1843
+msgctxt "terrain"
+msgid "doorway"
+msgstr "{m}varco"
+
+#. what surface() says
+#: src/dungeon.c:1845
+msgctxt "terrain"
+msgid "floor"
+msgstr "{m}pavimento"
+
+#. what surface() says
+#: src/dungeon.c:1847
+msgctxt "terrain"
+msgid "ground"
+msgstr "{m}terreno"
 
 #. menu
 #: src/dungeon.c:2404
@@ -11775,6 +15971,175 @@ msgstr "Impari di più sui tuoi oggetti confrontandoli."
 msgid "You decipher the label on %s."
 msgstr "Decifri l'etichetta %{:su}1$s."
 
+#. hallucination
+#: src/invent.c:1522
+msgctxt "currency"
+msgid "Altarian Dollar"
+msgid_plural "Altarian Dollars"
+msgstr[0] "{m}dollaro altariano"
+msgstr[1] "dollari altariani"
+
+#. hallucination
+#: src/invent.c:1523
+msgctxt "currency"
+msgid "Ankh-Morpork Dollar"
+msgid_plural "Ankh-Morpork Dollars"
+msgstr[0] "{m}dollaro di Ankh-Morpork"
+msgstr[1] "dollari di Ankh-Morpork"
+
+#. hallucination
+#: src/invent.c:1524
+msgctxt "currency"
+msgid "auric"
+msgid_plural "aurics"
+msgstr[0] "{m}auric"
+msgstr[1] "auric"
+
+#. hallucination
+#: src/invent.c:1525
+msgctxt "currency"
+msgid "buckazoid"
+msgid_plural "buckazoids"
+msgstr[0] "{m}buckazoid"
+msgstr[1] "buckazoid"
+
+#. hallucination
+#: src/invent.c:1526
+msgctxt "currency"
+msgid "cirbozoid"
+msgid_plural "cirbozoids"
+msgstr[0] "{m}cirbozoid"
+msgstr[1] "cirbozoid"
+
+#. hallucination
+#: src/invent.c:1527
+msgctxt "currency"
+msgid "credit chit"
+msgid_plural "credit chits"
+msgstr[0] "{m}gettone di credito"
+msgstr[1] "gettoni di credito"
+
+#. hallucination
+#: src/invent.c:1528
+msgctxt "currency"
+msgid "cubit"
+msgid_plural "cubits"
+msgstr[0] "{m}cubit"
+msgstr[1] "cubit"
+
+#. hallucination
+#: src/invent.c:1529
+msgctxt "currency"
+msgid "Flainian Pobble Bead"
+msgid_plural "Flainian Pobble Beads"
+msgstr[0] "{f}perlina pobble di Flainia"
+msgstr[1] "perline pobble di Flainia"
+
+#. hallucination
+#: src/invent.c:1530
+msgctxt "currency"
+msgid "fretzer"
+msgid_plural "fretzers"
+msgstr[0] "{m}fretzer"
+msgstr[1] "fretzer"
+
+#. hallucination
+#: src/invent.c:1531
+msgctxt "currency"
+msgid "imperial credit"
+msgid_plural "imperial credits"
+msgstr[0] "{m}credito imperiale"
+msgstr[1] "crediti imperiali"
+
+#. hallucination
+#: src/invent.c:1532
+msgctxt "currency"
+msgid "Hong Kong Luna Dollar"
+msgid_plural "Hong Kong Luna Dollars"
+msgstr[0] "{m}dollaro lunare di Hong Kong"
+msgstr[1] "dollari lunari di Hong Kong"
+
+#. hallucination
+#: src/invent.c:1533
+msgctxt "currency"
+msgid "kongbuck"
+msgid_plural "kongbucks"
+msgstr[0] "{m}kongbuck"
+msgstr[1] "kongbuck"
+
+#. hallucination
+#: src/invent.c:1534
+msgctxt "currency"
+msgid "nanite"
+msgid_plural "nanites"
+msgstr[0] "{m}nanite"
+msgstr[1] "nanite"
+
+#. hallucination
+#: src/invent.c:1535
+msgctxt "currency"
+msgid "quatloo"
+msgid_plural "quatloos"
+msgstr[0] "{m}quatloo"
+msgstr[1] "quatloo"
+
+#. hallucination
+#: src/invent.c:1536
+msgctxt "currency"
+msgid "simoleon"
+msgid_plural "simoleons"
+msgstr[0] "{m}simoleon"
+msgstr[1] "simoleon"
+
+#. hallucination
+#: src/invent.c:1537
+msgctxt "currency"
+msgid "solari"
+msgid_plural "solaris"
+msgstr[0] "{m}solari"
+msgstr[1] "solari"
+
+#. hallucination
+#: src/invent.c:1538
+msgctxt "currency"
+msgid "spacebuck"
+msgid_plural "spacebucks"
+msgstr[0] "{m}spacebuck"
+msgstr[1] "spacebuck"
+
+#. hallucination
+#: src/invent.c:1539
+msgctxt "currency"
+msgid "sporebuck"
+msgid_plural "sporebucks"
+msgstr[0] "{m}sporebuck"
+msgstr[1] "sporebuck"
+
+#. hallucination
+#: src/invent.c:1540
+msgctxt "currency"
+msgid "Triganic Pu"
+msgid_plural "Triganic Pus"
+msgstr[0] "{m}pu triganico"
+msgstr[1] "pu triganici"
+
+#. hallucination
+#: src/invent.c:1541
+msgctxt "currency"
+msgid "woolong"
+msgid_plural "woolongs"
+msgstr[0] "{m}woolong"
+msgstr[1] "woolong"
+
+#. what an amount is counted in
+#. hallucination
+#: src/invent.c:1542 src/invent.c:1550
+msgctxt "currency"
+msgid "zorkmid"
+msgid_plural "zorkmids"
+msgstr[0] "{m}zorkmid"
+msgstr[1] "zorkmid"
+
 #: src/invent.c:1941
 msgid "No count allowed with this command."
 msgstr "Con questo comando non è ammessa una quantità."
@@ -12767,6 +17132,14 @@ msgstr "%1$s brandisce un%{3:o|a|o|a} %{the:di}3$s contro %4$s."
 #, c-format
 msgid "%s is not affected."
 msgstr "%s non è influenzat%{1:o|a|i|e}."
+
+#. given to hliquid()
+#: src/mhitm.c:1369 src/mhitu.c:2532 src/mthrowu.c:456 src/potion.c:729
+#: src/potion.c:758 src/uhitm.c:2774 src/uhitm.c:2778 src/uhitm.c:2793
+#: src/uhitm.c:2796 src/uhitm.c:5963 src/zap.c:4592 src/zap.c:4596
+msgctxt "liquid"
+msgid "acid"
+msgstr "{m}acido"
 
 #. %1$s = Monnam(magr)
 #. %1$s = Monnam(mtmp)
@@ -14555,6 +18928,131 @@ msgstr "Scegli un tipo di oggetto a cui dare un nome"
 msgid "Override glob weight limit?"
 msgstr "Ignorare il limite di peso dei glob?"
 
+#. suit name
+#: src/objnam.c:5703
+msgctxt "garment"
+msgid "dragon mail"
+msgstr "{f}armatura di drago"
+
+#. suit name
+#. plural as it stands: the tag ends in a plus
+#: src/objnam.c:5705
+msgctxt "garment"
+msgid "dragon scales"
+msgstr "{f+}scaglie di drago"
+
+#. suit name
+#: src/objnam.c:5709
+msgctxt "garment"
+msgid "mail"
+msgstr "{f}armatura"
+
+#. suit name
+#: src/objnam.c:5711
+msgctxt "garment"
+msgid "jacket"
+msgstr "{f}giacca"
+
+#. suit name
+#: src/objnam.c:5714
+msgctxt "garment"
+msgid "suit"
+msgstr "{f}armatura"
+
+#. cloak name
+#: src/objnam.c:5723
+msgctxt "garment"
+msgid "robe"
+msgstr "{f}veste"
+
+#. cloak name
+#: src/objnam.c:5725
+msgctxt "garment"
+msgid "wrapping"
+msgstr "{f}benda"
+
+#. cloak name
+#: src/objnam.c:5727
+msgctxt "garment"
+msgid "smock"
+msgstr "{m}camice"
+
+#. cloak name
+#: src/objnam.c:5727
+msgctxt "garment"
+msgid "apron"
+msgstr "{m}grembiule"
+
+#. cloak name
+#: src/objnam.c:5734
+msgctxt "garment"
+msgid "cloak"
+msgstr "{m}mantello"
+
+#. helm name
+#: src/objnam.c:5753
+msgctxt "garment"
+msgid "hat"
+msgstr "{m}cappello"
+
+#. helm name
+#: src/objnam.c:5753
+msgctxt "garment"
+msgid "helm"
+msgstr "{m}elmo"
+
+#. gloves name
+#. plural as it stands: the tag ends in a plus
+#: src/objnam.c:5770
+msgctxt "garment"
+msgid "gauntlets"
+msgstr "{f+}manopole"
+
+#. gloves name
+#. plural as it stands: the tag ends in a plus
+#: src/objnam.c:5772
+msgctxt "garment"
+msgid "gloves"
+msgstr "{m+}guanti"
+
+#. boots name
+#. plural as it stands: the tag ends in a plus
+#: src/objnam.c:5789
+msgctxt "garment"
+msgid "shoes"
+msgstr "{f+}scarpe"
+
+#. boots name
+#. plural as it stands: the tag ends in a plus
+#: src/objnam.c:5791
+msgctxt "garment"
+msgid "boots"
+msgstr "{m+}stivali"
+
+#. shield name
+#: src/objnam.c:5801
+msgctxt "garment"
+msgid "silver shield"
+msgstr "{m}scudo d'argento"
+
+#. shield name
+#: src/objnam.c:5801
+msgctxt "garment"
+msgid "smooth shield"
+msgstr "{m}scudo liscio"
+
+#. shield name
+#: src/objnam.c:5821
+msgctxt "garment"
+msgid "shield"
+msgstr "{m}scudo"
+
+#. shirt name
+#: src/objnam.c:5828
+msgctxt "garment"
+msgid "shirt"
+msgstr "{f}maglietta"
+
 #. menu
 #: src/options.c:150
 msgid "for \"yes\" confirmations, require \"no\" to reject"
@@ -15148,6 +19646,78 @@ msgstr "configurazione usano direttive proprie invece di OPTIONS."
 #: src/options.c:9605
 msgid "See NetHack's \"Guidebook\" for details."
 msgstr "Per i dettagli, vedi la \"Guidebook\" di NetHack."
+
+#. what a pool is called
+#: src/pager.c:592
+msgctxt "terrain"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
+#. what a pool is called
+#: src/pager.c:597
+msgctxt "terrain"
+msgid "frozen water"
+msgstr "{f}acqua ghiacciata"
+
+#. what a pool is called
+#: src/pager.c:600
+msgctxt "terrain"
+msgid "pool of water"
+msgstr "{f}pozza d'acqua"
+
+#. what a pool is called
+#: src/pager.c:605
+msgctxt "terrain"
+msgid "deep water"
+msgstr "{f}acqua profonda"
+
+#. what a pool is called
+#: src/pager.c:610
+msgctxt "terrain"
+msgid "shallow sea"
+msgstr "{m}mare poco profondo"
+
+#. what a pool is called
+#: src/pager.c:612
+msgctxt "terrain"
+msgid "swamp"
+msgstr "{f}palude"
+
+#. what a pool is called
+#: src/pager.c:616
+msgctxt "terrain"
+msgid "pond"
+msgstr "{m}stagno"
+
+#. what a pool is called
+#: src/pager.c:618
+msgctxt "terrain"
+msgid "moat"
+msgstr "{m}fossato"
+
+#. what a pool is called
+#: src/pager.c:622
+msgctxt "terrain"
+msgid "limitless water"
+msgstr "{f}acqua infinita"
+
+#. what a pool is called
+#: src/pager.c:623
+msgctxt "terrain"
+msgid "wall of water"
+msgstr "{m}muro d'acqua"
+
+#. what a pool is called
+#: src/pager.c:626
+msgctxt "terrain"
+msgid "wall of lava"
+msgstr "{m}muro di lava"
+
+#. what a pool is called
+#: src/pager.c:630
+msgctxt "terrain"
+msgid "water"
+msgstr "{f}acqua"
 
 #: src/pager.c:848
 msgid "Cannot open 'data' file!"
@@ -15812,6 +20382,1014 @@ msgstr "Un'ondata di energia psichica si riversa all'esterno."
 #: src/polyself.c:2032
 msgid "Your skin returns to its original form."
 msgstr "La tua pelle torna alla forma originale."
+
+#. noun
+#: src/polyself.c:2061
+msgctxt "body"
+msgid "arm"
+msgid_plural "arms"
+msgstr[0] "{m}braccio"
+msgstr[1] "{f}braccia"
+
+#. noun
+#: src/polyself.c:2061 src/polyself.c:2073 src/polyself.c:2080
+#: src/polyself.c:2085 src/polyself.c:2105 src/polyself.c:2112
+#: src/polyself.c:2124 src/polyself.c:2129
+msgctxt "body"
+msgid "eye"
+msgid_plural "eyes"
+msgstr[0] "{m}occhio"
+msgstr[1] "occhi"
+
+#. noun, no plural form
+#: src/polyself.c:2061 src/polyself.c:2073 src/polyself.c:2080
+#: src/polyself.c:2085 src/polyself.c:2112 src/polyself.c:2124
+msgctxt "body"
+msgid "face"
+msgstr "{m}viso"
+
+#. noun
+#: src/polyself.c:2061
+msgctxt "body"
+msgid "finger"
+msgid_plural "fingers"
+msgstr[0] "{m}dito"
+msgstr[1] "{f}dita"
+
+#. noun
+#: src/polyself.c:2062
+msgctxt "body"
+msgid "fingertip"
+msgid_plural "fingertips"
+msgstr[0] "{f}punta del dito"
+msgstr[1] "punte delle dita"
+
+#. noun
+#: src/polyself.c:2062 src/polyself.c:2081
+msgctxt "body"
+msgid "foot"
+msgid_plural "feet"
+msgstr[0] "{m}piede"
+msgstr[1] "piedi"
+
+#. noun
+#: src/polyself.c:2062
+msgctxt "body"
+msgid "hand"
+msgid_plural "hands"
+msgstr[0] "{f}mano"
+msgstr[1] "mani"
+
+#. noun
+#: src/polyself.c:2063 src/polyself.c:2075 src/polyself.c:2082
+#: src/polyself.c:2087 src/polyself.c:2114 src/polyself.c:2131
+#: src/polyself.c:2205
+msgctxt "body"
+msgid "head"
+msgid_plural "heads"
+msgstr[0] "{f}testa"
+msgstr[1] "teste"
+
+#. noun
+#: src/polyself.c:2063 src/polyself.c:2082 src/polyself.c:2126
+msgctxt "body"
+msgid "leg"
+msgid_plural "legs"
+msgstr[0] "{f}gamba"
+msgstr[1] "gambe"
+
+#. adjective: no gender tag
+#: src/polyself.c:2063 src/polyself.c:2076 src/polyself.c:2082
+#: src/polyself.c:2088 src/polyself.c:2115
+msgctxt "body"
+msgid "light headed"
+msgstr "stordito|stordita|storditi|stordite"
+
+#. noun, no plural form
+#: src/polyself.c:2063 src/polyself.c:2076 src/polyself.c:2082
+#: src/polyself.c:2088 src/polyself.c:2115
+msgctxt "body"
+msgid "neck"
+msgstr "{m}collo"
+
+#. noun, no plural form
+#: src/polyself.c:2064 src/polyself.c:2077 src/polyself.c:2083
+msgctxt "body"
+msgid "spine"
+msgstr "{f}schiena"
+
+#. noun
+#: src/polyself.c:2064 src/polyself.c:2083
+msgctxt "body"
+msgid "toe"
+msgid_plural "toes"
+msgstr[0] "{m}dito del piede"
+msgstr[1] "{f}dita del piede"
+
+#. noun, no plural form
+#: src/polyself.c:2064 src/polyself.c:2127
+msgctxt "body"
+msgid "hair"
+msgstr "{m+}capelli"
+
+#. noun, no plural form
+#: src/polyself.c:2064 src/polyself.c:2078 src/polyself.c:2083
+#: src/polyself.c:2090 src/polyself.c:2116 src/polyself.c:2122
+#: src/polyself.c:2132
+msgctxt "body"
+msgid "blood"
+msgstr "{m}sangue"
+
+#. noun
+#: src/polyself.c:2065 src/polyself.c:2078 src/polyself.c:2084
+#: src/polyself.c:2090 src/polyself.c:2116
+msgctxt "body"
+msgid "lung"
+msgid_plural "lungs"
+msgstr[0] "{m}polmone"
+msgstr[1] "polmoni"
+
+#. noun, no plural form
+#: src/polyself.c:2065 src/polyself.c:2078 src/polyself.c:2090
+msgctxt "body"
+msgid "nose"
+msgstr "{m}naso"
+
+#. noun, no plural form
+#: src/polyself.c:2065 src/polyself.c:2072 src/polyself.c:2079
+#: src/polyself.c:2084 src/polyself.c:2091 src/polyself.c:2117
+#: src/polyself.c:2123 src/polyself.c:2133
+msgctxt "body"
+msgid "stomach"
+msgstr "{m}stomaco"
+
+#. noun
+#: src/polyself.c:2066
+msgctxt "body"
+msgid "pseudopod"
+msgid_plural "pseudopods"
+msgstr[0] "{m}pseudopodio"
+msgstr[1] "pseudopodi"
+
+#. noun
+#: src/polyself.c:2066
+msgctxt "body"
+msgid "dark spot"
+msgid_plural "dark spots"
+msgstr[0] "{f}macchia scura"
+msgstr[1] "macchie scure"
+
+#. noun, no plural form
+#: src/polyself.c:2066 src/polyself.c:2098 src/polyself.c:2105
+msgctxt "body"
+msgid "front"
+msgstr "{f}parte anteriore"
+
+#. noun
+#: src/polyself.c:2067
+msgctxt "body"
+msgid "pseudopod extension"
+msgid_plural "pseudopod extensions"
+msgstr[0] "{f}estensione pseudopodica"
+msgstr[1] "estensioni pseudopodiche"
+
+#. noun
+#: src/polyself.c:2067 src/polyself.c:2070
+msgctxt "body"
+msgid "pseudopod extremity"
+msgid_plural "pseudopod extremities"
+msgstr[0] "{f}estremità pseudopodica"
+msgstr[1] "estremità pseudopodiche"
+
+#. noun
+#: src/polyself.c:2068
+msgctxt "body"
+msgid "pseudopod root"
+msgid_plural "pseudopod roots"
+msgstr[0] "{f}radice pseudopodica"
+msgstr[1] "radici pseudopodiche"
+
+#. noun
+#: src/polyself.c:2068
+msgctxt "body"
+msgid "grasp"
+msgid_plural "grasps"
+msgstr[0] "{f}presa"
+msgstr[1] "prese"
+
+#. noun
+#: src/polyself.c:2069
+msgctxt "body"
+msgid "cerebral area"
+msgid_plural "cerebral areas"
+msgstr[0] "{f}area cerebrale"
+msgstr[1] "aree cerebrali"
+
+#. noun
+#: src/polyself.c:2069
+msgctxt "body"
+msgid "lower pseudopod"
+msgid_plural "lower pseudopods"
+msgstr[0] "{m}pseudopodio inferiore"
+msgstr[1] "pseudopodi inferiori"
+
+#. adjective: no gender tag
+#: src/polyself.c:2069
+msgctxt "body"
+msgid "viscous"
+msgstr "viscoso|viscosa|viscosi|viscose"
+
+#. noun, no plural form
+#: src/polyself.c:2070
+msgctxt "body"
+msgid "middle"
+msgstr "{f}parte centrale"
+
+#. noun
+#: src/polyself.c:2070 src/polyself.c:2071
+msgctxt "body"
+msgid "surface"
+msgid_plural "surfaces"
+msgstr[0] "{f}superficie"
+msgstr[1] "superfici"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2071
+msgctxt "body"
+msgid "ripples"
+msgstr "{f+}increspature"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2071 src/polyself.c:2103
+msgctxt "body"
+msgid "juices"
+msgstr "{m+}succhi"
+
+#. noun, no plural form
+#: src/polyself.c:2071
+msgctxt "body"
+msgid "sensor"
+msgstr "{m}sensore"
+
+#. noun
+#: src/polyself.c:2073
+msgctxt "body"
+msgid "forelimb"
+msgid_plural "forelimbs"
+msgstr[0] "{m}arto anteriore"
+msgstr[1] "arti anteriori"
+
+#. noun
+#: src/polyself.c:2074 src/polyself.c:2075
+msgctxt "body"
+msgid "foreclaw"
+msgid_plural "foreclaws"
+msgstr[0] "{m}artiglio anteriore"
+msgstr[1] "artigli anteriori"
+
+#. noun
+#: src/polyself.c:2074
+msgctxt "body"
+msgid "claw tip"
+msgid_plural "claw tips"
+msgstr[0] "{f}punta dell'artiglio"
+msgstr[1] "punte degli artigli"
+
+#. noun
+#: src/polyself.c:2074
+msgctxt "body"
+msgid "rear claw"
+msgid_plural "rear claws"
+msgstr[0] "{m}artiglio posteriore"
+msgstr[1] "artigli posteriori"
+
+#. noun
+#: src/polyself.c:2076
+msgctxt "body"
+msgid "rear limb"
+msgid_plural "rear limbs"
+msgstr[0] "{m}arto posteriore"
+msgstr[1] "arti posteriori"
+
+#. noun
+#: src/polyself.c:2077
+msgctxt "body"
+msgid "rear claw tip"
+msgid_plural "rear claw tips"
+msgstr[0] "{f}punta dell'artiglio posteriore"
+msgstr[1] "punte degli artigli posteriori"
+
+#. noun, no plural form
+#: src/polyself.c:2077
+msgctxt "body"
+msgid "fur"
+msgstr "{f}pelliccia"
+
+#. noun
+#: src/polyself.c:2080 src/polyself.c:2081
+msgctxt "body"
+msgid "wing"
+msgid_plural "wings"
+msgstr[0] "{f}ala"
+msgstr[1] "ali"
+
+#. noun
+#: src/polyself.c:2081
+msgctxt "body"
+msgid "wing tip"
+msgid_plural "wing tips"
+msgstr[0] "{f}punta dell'ala"
+msgstr[1] "punte delle ali"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2083
+msgctxt "body"
+msgid "feathers"
+msgstr "{f+}piume"
+
+#. noun, no plural form
+#: src/polyself.c:2084
+msgctxt "body"
+msgid "bill"
+msgstr "{m}becco"
+
+#. noun
+#: src/polyself.c:2085
+msgctxt "body"
+msgid "foreleg"
+msgid_plural "forelegs"
+msgstr[0] "{f}zampa anteriore"
+msgstr[1] "zampe anteriori"
+
+#. noun
+#: src/polyself.c:2086 src/polyself.c:2087
+msgctxt "body"
+msgid "forehoof"
+msgid_plural "forehooves"
+msgstr[0] "{m}zoccolo anteriore"
+msgstr[1] "zoccoli anteriori"
+
+#. noun
+#: src/polyself.c:2086
+msgctxt "body"
+msgid "hoof tip"
+msgid_plural "hoof tips"
+msgstr[0] "{f}punta dello zoccolo"
+msgstr[1] "punte degli zoccoli"
+
+#. noun
+#: src/polyself.c:2086
+msgctxt "body"
+msgid "rear hoof"
+msgid_plural "rear hooves"
+msgstr[0] "{m}zoccolo posteriore"
+msgstr[1] "zoccoli posteriori"
+
+#. noun
+#: src/polyself.c:2088
+msgctxt "body"
+msgid "rear leg"
+msgid_plural "rear legs"
+msgstr[0] "{f}zampa posteriore"
+msgstr[1] "zampe posteriori"
+
+#. noun, no plural form
+#: src/polyself.c:2089
+msgctxt "body"
+msgid "backbone"
+msgstr "{f}spina dorsale"
+
+#. noun
+#: src/polyself.c:2089
+msgctxt "body"
+msgid "rear hoof tip"
+msgid_plural "rear hoof tips"
+msgstr[0] "{f}punta dello zoccolo posteriore"
+msgstr[1] "punte degli zoccoli posteriori"
+
+#. noun, no plural form
+#: src/polyself.c:2089
+msgctxt "body"
+msgid "mane"
+msgstr "{f}criniera"
+
+#. noun
+#: src/polyself.c:2092
+msgctxt "body"
+msgid "appendage"
+msgid_plural "appendages"
+msgstr[0] "{f}appendice"
+msgstr[1] "appendici"
+
+#. noun
+#: src/polyself.c:2092
+msgctxt "body"
+msgid "optic nerve"
+msgid_plural "optic nerves"
+msgstr[0] "{m}nervo ottico"
+msgstr[1] "nervi ottici"
+
+#. noun
+#: src/polyself.c:2092 src/polyself.c:2094 src/polyself.c:2095
+msgctxt "body"
+msgid "body"
+msgid_plural "bodies"
+msgstr[0] "{m}corpo"
+msgstr[1] "corpi"
+
+#. noun
+#: src/polyself.c:2092 src/polyself.c:2093 src/polyself.c:2181
+msgctxt "body"
+msgid "tentacle"
+msgid_plural "tentacles"
+msgstr[0] "{m}tentacolo"
+msgstr[1] "tentacoli"
+
+#. noun
+#: src/polyself.c:2093
+msgctxt "body"
+msgid "tentacle tip"
+msgid_plural "tentacle tips"
+msgstr[0] "{f}punta del tentacolo"
+msgstr[1] "punte dei tentacoli"
+
+#. noun
+#: src/polyself.c:2093
+msgctxt "body"
+msgid "lower appendage"
+msgid_plural "lower appendages"
+msgstr[0] "{f}appendice inferiore"
+msgstr[1] "appendici inferiori"
+
+#. noun
+#: src/polyself.c:2094
+msgctxt "body"
+msgid "lower tentacle"
+msgid_plural "lower tentacles"
+msgstr[0] "{m}tentacolo inferiore"
+msgstr[1] "tentacoli inferiori"
+
+#. adjective: no gender tag
+#: src/polyself.c:2095
+msgctxt "body"
+msgid "rotational"
+msgstr "rotante|rotante|rotanti|rotanti"
+
+#. noun, no plural form
+#: src/polyself.c:2095
+msgctxt "body"
+msgid "equator"
+msgstr "{m}equatore"
+
+#. noun
+#: src/polyself.c:2096
+msgctxt "body"
+msgid "lower tentacle tip"
+msgid_plural "lower tentacle tips"
+msgstr[0] "{f}punta del tentacolo inferiore"
+msgstr[1] "punte dei tentacoli inferiori"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2096
+msgctxt "body"
+msgid "cilia"
+msgstr "{f+}ciglia"
+
+#. noun, no plural form
+#: src/polyself.c:2096 src/polyself.c:2110
+msgctxt "body"
+msgid "life force"
+msgstr "{f}forza vitale"
+
+#. noun
+#: src/polyself.c:2097
+msgctxt "body"
+msgid "retina"
+msgid_plural "retinas"
+msgstr[0] "{f}retina"
+msgstr[1] "retine"
+
+#. noun, no plural form
+#: src/polyself.c:2097
+msgctxt "body"
+msgid "olfactory nerve"
+msgstr "{m}nervo olfattivo"
+
+#. noun, no plural form
+#: src/polyself.c:2097 src/polyself.c:2104 src/polyself.c:2111
+msgctxt "body"
+msgid "interior"
+msgstr "{m}interno"
+
+#. noun
+#: src/polyself.c:2098
+msgctxt "body"
+msgid "mycelium"
+msgid_plural "mycelia"
+msgstr[0] "{m}micelio"
+msgstr[1] "miceli"
+
+#. noun
+#: src/polyself.c:2098
+msgctxt "body"
+msgid "visual area"
+msgid_plural "visual areas"
+msgstr[0] "{f}area visiva"
+msgstr[1] "aree visive"
+
+#. noun
+#: src/polyself.c:2099
+msgctxt "body"
+msgid "hypha"
+msgid_plural "hyphae"
+msgstr[0] "{f}ifa"
+msgstr[1] "ife"
+
+#. noun
+#: src/polyself.c:2099 src/polyself.c:2102
+msgctxt "body"
+msgid "root"
+msgid_plural "roots"
+msgstr[0] "{f}radice"
+msgstr[1] "radici"
+
+#. noun
+#: src/polyself.c:2100
+msgctxt "body"
+msgid "strand"
+msgid_plural "strands"
+msgstr[0] "{m}filamento"
+msgstr[1] "filamenti"
+
+#. noun
+#: src/polyself.c:2100
+msgctxt "body"
+msgid "cap area"
+msgid_plural "cap areas"
+msgstr[0] "{f}area del cappello"
+msgstr[1] "aree del cappello"
+
+#. noun
+#: src/polyself.c:2101
+msgctxt "body"
+msgid "rhizome"
+msgid_plural "rhizomes"
+msgstr[0] "{m}rizoma"
+msgstr[1] "rizomi"
+
+#. adjective: no gender tag
+#: src/polyself.c:2101
+msgctxt "body"
+msgid "sporulated"
+msgstr "sporulato|sporulata|sporulati|sporulate"
+
+#. noun, no plural form
+#: src/polyself.c:2101
+msgctxt "body"
+msgid "stalk"
+msgstr "{m}gambo"
+
+#. noun
+#: src/polyself.c:2102
+msgctxt "body"
+msgid "rhizome tip"
+msgid_plural "rhizome tips"
+msgstr[0] "{f}punta del rizoma"
+msgstr[1] "punte dei rizomi"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2102
+msgctxt "body"
+msgid "spores"
+msgstr "{f+}spore"
+
+#. noun
+#: src/polyself.c:2103 src/polyself.c:2133
+msgctxt "body"
+msgid "gill"
+msgid_plural "gills"
+msgstr[0] "{f}branchia"
+msgstr[1] "branchie"
+
+#. noun
+#: src/polyself.c:2105
+msgctxt "body"
+msgid "region"
+msgid_plural "regions"
+msgstr[0] "{f}regione"
+msgstr[1] "regioni"
+
+#. noun
+#: src/polyself.c:2106
+msgctxt "body"
+msgid "minor current"
+msgid_plural "minor currents"
+msgstr[0] "{f}corrente minore"
+msgstr[1] "correnti minori"
+
+#. noun
+#: src/polyself.c:2106 src/polyself.c:2108
+msgctxt "body"
+msgid "lower current"
+msgid_plural "lower currents"
+msgstr[0] "{f}corrente inferiore"
+msgstr[1] "correnti inferiori"
+
+#. noun
+#: src/polyself.c:2107
+msgctxt "body"
+msgid "swirl"
+msgid_plural "swirls"
+msgstr[0] "{m}vortice"
+msgstr[1] "vortici"
+
+#. noun
+#: src/polyself.c:2107
+msgctxt "body"
+msgid "central core"
+msgid_plural "central cores"
+msgstr[0] "{m}nucleo centrale"
+msgstr[1] "nuclei centrali"
+
+#. adjective: no gender tag
+#: src/polyself.c:2108
+msgctxt "body"
+msgid "addled"
+msgstr "confuso|confusa|confusi|confuse"
+
+#. noun
+#: src/polyself.c:2108 src/polyself.c:2110
+msgctxt "body"
+msgid "center"
+msgid_plural "centers"
+msgstr[0] "{m}centro"
+msgstr[1] "centri"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2109
+msgctxt "body"
+msgid "currents"
+msgstr "{f+}correnti"
+
+#. noun
+#: src/polyself.c:2109
+msgctxt "body"
+msgid "edge"
+msgid_plural "edges"
+msgstr[0] "{m}bordo"
+msgstr[1] "bordi"
+
+#. noun, no plural form
+#: src/polyself.c:2110
+msgctxt "body"
+msgid "leading edge"
+msgstr "{m}margine anteriore"
+
+#. noun
+#: src/polyself.c:2112
+msgctxt "body"
+msgid "vestigial limb"
+msgid_plural "vestigial limbs"
+msgstr[0] "{m}arto vestigiale"
+msgstr[1] "arti vestigiali"
+
+#. noun
+#: src/polyself.c:2112
+msgctxt "body"
+msgid "large scale"
+msgid_plural "large scales"
+msgstr[0] "{f}grande squama"
+msgstr[1] "grandi squame"
+
+#. noun
+#: src/polyself.c:2113
+msgctxt "body"
+msgid "large scale tip"
+msgid_plural "large scale tips"
+msgstr[0] "{f}punta della grande squama"
+msgstr[1] "punte delle grandi squame"
+
+#. noun
+#: src/polyself.c:2113 src/polyself.c:2114
+msgctxt "body"
+msgid "rear region"
+msgid_plural "rear regions"
+msgstr[0] "{f}parte posteriore"
+msgstr[1] "parti posteriori"
+
+#. noun
+#: src/polyself.c:2113
+msgctxt "body"
+msgid "scale gap"
+msgid_plural "scale gaps"
+msgstr[0] "{m}spazio tra le squame"
+msgstr[1] "spazi tra le squame"
+
+#. noun, no plural form
+#: src/polyself.c:2115 src/polyself.c:2122
+msgctxt "body"
+msgid "length"
+msgstr "{f}lunghezza"
+
+#. noun
+#: src/polyself.c:2115
+msgctxt "body"
+msgid "rear scale"
+msgid_plural "rear scales"
+msgstr[0] "{f}squama posteriore"
+msgstr[1] "squame posteriori"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2116 src/polyself.c:2132
+msgctxt "body"
+msgid "scales"
+msgstr "{f+}squame"
+
+#. noun, no plural form
+#: src/polyself.c:2116
+msgctxt "body"
+msgid "forked tongue"
+msgstr "{f}lingua biforcuta"
+
+#. noun
+#: src/polyself.c:2118 src/polyself.c:2120
+msgctxt "body"
+msgid "anterior segment"
+msgid_plural "anterior segments"
+msgstr[0] "{m}segmento anteriore"
+msgstr[1] "segmenti anteriori"
+
+#. noun
+#: src/polyself.c:2118
+msgctxt "body"
+msgid "light sensitive cell"
+msgid_plural "light sensitive cells"
+msgstr[0] "{f}cellula fotosensibile"
+msgstr[1] "cellule fotosensibili"
+
+#. noun, no plural form
+#: src/polyself.c:2119 src/polyself.c:2121
+msgctxt "body"
+msgid "clitellum"
+msgstr "{m}clitello"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2119 src/polyself.c:2122
+msgctxt "body"
+msgid "setae"
+msgstr "{f+}setole"
+
+#. noun
+#: src/polyself.c:2119
+msgctxt "body"
+msgid "posterior segment"
+msgid_plural "posterior segments"
+msgstr[0] "{m}segmento posteriore"
+msgstr[1] "segmenti posteriori"
+
+#. noun
+#: src/polyself.c:2120
+msgctxt "body"
+msgid "segment"
+msgid_plural "segments"
+msgstr[0] "{m}segmento"
+msgstr[1] "segmenti"
+
+#. noun
+#: src/polyself.c:2121
+msgctxt "body"
+msgid "posterior"
+msgid_plural "posteriors"
+msgstr[0] "{f}parte posteriore"
+msgstr[1] "parti posteriori"
+
+#. adjective: no gender tag
+#: src/polyself.c:2121
+msgctxt "body"
+msgid "over stretched"
+msgstr "sovraesteso|sovraestesa|sovraestesi|sovraestese"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2122
+msgctxt "body"
+msgid "posterior setae"
+msgstr "{f+}setole posteriori"
+
+#. noun
+#: src/polyself.c:2123 src/polyself.c:2177
+msgctxt "body"
+msgid "skin"
+msgid_plural "skins"
+msgstr[0] "{f}pelle"
+msgstr[1] "pelli"
+
+#. noun, no plural form
+#: src/polyself.c:2123
+msgctxt "body"
+msgid "prostomium"
+msgstr "{m}prostomio"
+
+#. noun
+#: src/polyself.c:2124 src/polyself.c:2125
+msgctxt "body"
+msgid "pedipalp"
+msgid_plural "pedipalps"
+msgstr[0] "{m}pedipalpo"
+msgstr[1] "pedipalpi"
+
+#. noun
+#: src/polyself.c:2124
+msgctxt "body"
+msgid "tarsus"
+msgid_plural "tarsi"
+msgstr[0] "{m}tarso"
+msgstr[1] "tarsi"
+
+#. noun
+#: src/polyself.c:2125 src/polyself.c:2127 src/polyself.c:2172
+msgctxt "body"
+msgid "claw"
+msgid_plural "claws"
+msgstr[0] "{m}artiglio"
+msgstr[1] "artigli"
+
+#. noun
+#: src/polyself.c:2125 src/polyself.c:2126
+msgctxt "body"
+msgid "cephalothorax"
+msgid_plural "cephalothoraxes"
+msgstr[0] "{m}cefalotorace"
+msgstr[1] "cefalotoraci"
+
+#. adjective: no gender tag
+#: src/polyself.c:2126
+msgctxt "body"
+msgid "spun out"
+msgstr "stremato|stremata|stremati|stremate"
+
+#. noun, no plural form
+#: src/polyself.c:2126
+msgctxt "body"
+msgid "abdomen"
+msgstr "{m}addome"
+
+#. noun, no plural form
+#: src/polyself.c:2127
+msgctxt "body"
+msgid "hemolymph"
+msgstr "{f}emolinfa"
+
+#. noun
+#: src/polyself.c:2127
+msgctxt "body"
+msgid "book lung"
+msgid_plural "book lungs"
+msgstr[0] "{m}polmone a libro"
+msgstr[1] "polmoni a libro"
+
+#. noun, no plural form
+#: src/polyself.c:2128
+msgctxt "body"
+msgid "labrum"
+msgstr "{m}labro"
+
+#. noun, no plural form
+#: src/polyself.c:2128
+msgctxt "body"
+msgid "digestive tract"
+msgstr "{m}apparato digerente"
+
+#. noun
+#: src/polyself.c:2129
+msgctxt "body"
+msgid "fin"
+msgid_plural "fins"
+msgstr[0] "{f}pinna"
+msgstr[1] "pinne"
+
+#. noun, no plural form
+#: src/polyself.c:2129
+msgctxt "body"
+msgid "premaxillary"
+msgstr "{m}premascellare"
+
+#. noun
+#: src/polyself.c:2129
+msgctxt "body"
+msgid "pelvic axillary"
+msgid_plural "pelvic axillaries"
+msgstr[0] "{m}processo ascellare pelvico"
+msgstr[1] "processi ascellari pelvici"
+
+#. noun
+#: src/polyself.c:2130
+msgctxt "body"
+msgid "pelvic fin"
+msgid_plural "pelvic fins"
+msgstr[0] "{f}pinna pelvica"
+msgstr[1] "pinne pelviche"
+
+#. noun
+#: src/polyself.c:2130
+msgctxt "body"
+msgid "anal fin"
+msgid_plural "anal fins"
+msgstr[0] "{f}pinna anale"
+msgstr[1] "pinne anali"
+
+#. noun
+#: src/polyself.c:2130
+msgctxt "body"
+msgid "pectoral fin"
+msgid_plural "pectoral fins"
+msgstr[0] "{f}pinna pettorale"
+msgstr[1] "pinne pettorali"
+
+#. noun
+#: src/polyself.c:2131
+msgctxt "body"
+msgid "peduncle"
+msgid_plural "peduncles"
+msgstr[0] "{m}peduncolo"
+msgstr[1] "peduncoli"
+
+#. adjective: no gender tag
+#: src/polyself.c:2131
+msgctxt "body"
+msgid "played out"
+msgstr "sfinito|sfinita|sfiniti|sfinite"
+
+#. noun, plural as it stands: the tag ends in a plus
+#: src/polyself.c:2131
+msgctxt "body"
+msgid "gills"
+msgstr "{f+}branchie"
+
+#. noun, no plural form
+#: src/polyself.c:2132
+msgctxt "body"
+msgid "dorsal fin"
+msgstr "{f}pinna dorsale"
+
+#. noun
+#: src/polyself.c:2132
+msgctxt "body"
+msgid "caudal fin"
+msgid_plural "caudal fins"
+msgstr[0] "{f}pinna caudale"
+msgstr[1] "pinne caudali"
+
+#. noun, no plural form
+#: src/polyself.c:2133
+msgctxt "body"
+msgid "nostril"
+msgstr "{f}narice"
+
+#. noun
+#: src/polyself.c:2153
+msgctxt "body"
+msgid "paw"
+msgid_plural "paws"
+msgstr[0] "{f}zampa"
+msgstr[1] "zampe"
+
+#. noun
+#: src/polyself.c:2157
+msgctxt "body"
+msgid "rear paw"
+msgid_plural "rear paws"
+msgstr[0] "{f}zampa posteriore"
+msgstr[1] "zampe posteriori"
+
+#. noun, no plural form
+#: src/polyself.c:2175
+msgctxt "body"
+msgid "trunk"
+msgstr "{f}proboscide"
+
+#. noun
+#: src/polyself.c:2183
+msgctxt "body"
+msgid "cornea"
+msgid_plural "corneas"
+msgstr[0] "{f}cornea"
+msgstr[1] "cornee"
+
+#. noun
+#: src/polyself.c:2200
+msgctxt "body"
+msgid "ray"
+msgid_plural "rays"
+msgstr[0] "{m}raggio"
+msgstr[1] "raggi"
+
+#. noun
+#: src/polyself.c:2202
+msgctxt "body"
+msgid "beam"
+msgid_plural "beams"
+msgstr[0] "{m}fascio"
+msgstr[1] "fasci"
 
 #: src/polyself.c:2257
 msgid "Strangely, you feel better than before."
@@ -18862,6 +24440,12 @@ msgstr "Il grasso %{:su}1$s viene lavato via."
 msgid "Steam rises from %s."
 msgstr "Il vapore sale %{:da}1$s."
 
+#. given to hliquid()
+#: src/trap.c:5056
+msgctxt "liquid"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
 #: src/trap.c:5102 src/uhitm.c:2306
 msgid "You rust!"
 msgstr "Arrugginisci!"
@@ -19031,6 +24615,12 @@ msgstr "Per un istante ti irrigidisci."
 msgid "What a groovy feeling!"
 msgstr "Che sensazione psichedelica!"
 
+#. given to hcolor()
+#: src/trap.c:6928 src/zap.c:5896
+msgctxt "color"
+msgid "dark red"
+msgstr "rosso scuro"
+
 #: src/trap.c:6961
 msgid "You're still burning."
 msgstr "Stai ancora bruciando."
@@ -19042,6 +24632,378 @@ msgstr "Sprofondi sotto la superficie e muori."
 #: src/trap.c:7048 src/trap.c:7051
 msgid "You sink deeper into the lava."
 msgstr "Sprofondi più a fondo nella lava."
+
+#. hallucination
+#: src/trap.c:7144
+msgctxt "trap"
+msgid "bottomless pit"
+msgstr "{f}fossa senza fondo"
+
+#. hallucination
+#: src/trap.c:7144
+msgctxt "trap"
+msgid "polymorphism trap"
+msgstr "{f}trappola di polimorfismo"
+
+#. hallucination
+#: src/trap.c:7144
+msgctxt "trap"
+msgid "devil teleporter"
+msgstr "{m}teletrasporto del diavolo"
+
+#. hallucination
+#: src/trap.c:7145
+msgctxt "trap"
+msgid "falling boulder trap"
+msgstr "{f}trappola a masso cadente"
+
+#. hallucination
+#: src/trap.c:7145
+msgctxt "trap"
+msgid "anti-anti-magic field"
+msgstr "{m}campo anti-antimagia"
+
+#. hallucination
+#: src/trap.c:7145
+msgctxt "trap"
+msgid "weeping gas trap"
+msgstr "{f}trappola di gas lacrimogeno"
+
+#. hallucination
+#: src/trap.c:7146
+msgctxt "trap"
+msgid "queasy board"
+msgstr "{f}asse nauseante"
+
+#. hallucination
+#: src/trap.c:7146
+msgctxt "trap"
+msgid "electrified web"
+msgstr "{f}ragnatela elettrificata"
+
+#. hallucination
+#: src/trap.c:7146
+msgctxt "trap"
+msgid "owlbear trap"
+msgstr "{f}trappola per orsogufi"
+
+#. hallucination
+#: src/trap.c:7146
+msgctxt "trap"
+msgid "sand mine"
+msgstr "{f}mina di sabbia"
+
+#. hallucination
+#: src/trap.c:7147
+msgctxt "trap"
+msgid "vacillating triangle"
+msgstr "{m}triangolo vacillante"
+
+#. hallucination
+#: src/trap.c:7149
+msgctxt "trap"
+msgid "death trap"
+msgstr "{f}trappola mortale"
+
+#. hallucination
+#: src/trap.c:7149
+msgctxt "trap"
+msgid "disintegration trap"
+msgstr "{f}trappola di disintegrazione"
+
+#. hallucination
+#: src/trap.c:7149
+msgctxt "trap"
+msgid "ice trap"
+msgstr "{f}trappola di ghiaccio"
+
+#. hallucination
+#: src/trap.c:7149
+msgctxt "trap"
+msgid "monochrome trap"
+msgstr "{f}trappola monocromatica"
+
+#. hallucination
+#: src/trap.c:7151
+msgctxt "trap"
+msgid "axeblade trap"
+msgstr "{f}trappola a lame d'ascia"
+
+#. hallucination
+#: src/trap.c:7151
+msgctxt "trap"
+msgid "pool of boiling oil"
+msgstr "{f}pozza d'olio bollente"
+
+#. hallucination
+#: src/trap.c:7151
+msgctxt "trap"
+msgid "pool of quicksand"
+msgstr "{f}pozza di sabbie mobili"
+
+#. hallucination
+#: src/trap.c:7152
+msgctxt "trap"
+msgid "field of caltrops"
+msgstr "{m}campo di triboli"
+
+#. hallucination
+#: src/trap.c:7152
+msgctxt "trap"
+msgid "buzzsaw trap"
+msgstr "{f}trappola a sega circolare"
+
+#. hallucination
+#: src/trap.c:7152
+msgctxt "trap"
+msgid "spiked floor"
+msgstr "{m}pavimento chiodato"
+
+#. hallucination
+#: src/trap.c:7152
+msgctxt "trap"
+msgid "revolving wall"
+msgstr "{m}muro girevole"
+
+#. hallucination
+#: src/trap.c:7153
+msgctxt "trap"
+msgid "uneven floor"
+msgstr "{m}pavimento sconnesso"
+
+#. hallucination
+#: src/trap.c:7153
+msgctxt "trap"
+msgid "finger trap"
+msgstr "{f}trappola cinese per le dita"
+
+#. hallucination
+#: src/trap.c:7153
+msgctxt "trap"
+msgid "jack-in-a-box"
+msgstr "{m}pupazzo a molla"
+
+#. hallucination
+#: src/trap.c:7153
+msgctxt "trap"
+msgid "yellow snow"
+msgstr "{f}neve gialla"
+
+#. hallucination
+#: src/trap.c:7154
+msgctxt "trap"
+msgid "booby trap"
+msgstr "{f}trappola esplosiva"
+
+#. hallucination
+#: src/trap.c:7154
+msgctxt "trap"
+msgid "rat trap"
+msgstr "{f}trappola per topi"
+
+#. hallucination
+#: src/trap.c:7154
+msgctxt "trap"
+msgid "poisoned nail"
+msgstr "{m}chiodo avvelenato"
+
+#. hallucination
+#: src/trap.c:7154
+msgctxt "trap"
+msgid "snare"
+msgstr "{m}laccio"
+
+#. hallucination
+#: src/trap.c:7154
+msgctxt "trap"
+msgid "whirlpool"
+msgstr "{m}gorgo"
+
+#. hallucination
+#: src/trap.c:7155
+msgctxt "trap"
+msgid "trip wire"
+msgstr "{m}filo teso"
+
+#. hallucination
+#: src/trap.c:7155
+msgctxt "trap"
+msgid "roach motel (tm)"
+msgstr "{m}motel per scarafaggi (tm)"
+
+#. hallucination
+#: src/trap.c:7157
+msgctxt "trap"
+msgid "negative space"
+msgstr "{m}spazio negativo"
+
+#. hallucination
+#: src/trap.c:7157
+msgctxt "trap"
+msgid "tensor field"
+msgstr "{m}campo tensoriale"
+
+#. hallucination
+#: src/trap.c:7157
+msgctxt "trap"
+msgid "singularity"
+msgstr "{f}singolarità"
+
+#. hallucination
+#: src/trap.c:7157
+msgctxt "trap"
+msgid "imperial fleet"
+msgstr "{f}flotta imperiale"
+
+#. hallucination
+#: src/trap.c:7158
+msgctxt "trap"
+msgid "black hole"
+msgstr "{m}buco nero"
+
+#. hallucination
+#: src/trap.c:7158
+msgctxt "trap"
+msgid "thermal detonator"
+msgstr "{m}detonatore termico"
+
+#. hallucination
+#: src/trap.c:7158
+msgctxt "trap"
+msgid "event horizon"
+msgstr "{m}orizzonte degli eventi"
+
+#. hallucination
+#: src/trap.c:7159
+msgctxt "trap"
+msgid "entoptic phenomenon"
+msgstr "{m}fenomeno entottico"
+
+#. hallucination
+#: src/trap.c:7161
+msgctxt "trap"
+msgid "sweet-smelling gas vent"
+msgstr "{f}bocchetta di gas profumato"
+
+#. hallucination
+#: src/trap.c:7161
+msgctxt "trap"
+msgid "phone booth"
+msgstr "{f}cabina telefonica"
+
+#. hallucination
+#: src/trap.c:7161
+msgctxt "trap"
+msgid "exploding runes"
+msgstr "{f+}rune esplosive"
+
+#. hallucination
+#: src/trap.c:7162
+msgctxt "trap"
+msgid "never-ending elevator"
+msgstr "{m}ascensore senza fine"
+
+#. hallucination
+#: src/trap.c:7162
+msgctxt "trap"
+msgid "slime pit"
+msgstr "{f}fossa di melma"
+
+#. hallucination
+#: src/trap.c:7162
+msgctxt "trap"
+msgid "warp zone"
+msgstr "{f}zona warp"
+
+#. hallucination
+#: src/trap.c:7162
+msgctxt "trap"
+msgid "illusory floor"
+msgstr "{m}pavimento illusorio"
+
+#. hallucination
+#: src/trap.c:7163
+msgctxt "trap"
+msgid "pile of poo"
+msgstr "{m}mucchio di cacca"
+
+#. hallucination
+#: src/trap.c:7163
+msgctxt "trap"
+msgid "honey trap"
+msgstr "{f}trappola del miele"
+
+#. hallucination
+#: src/trap.c:7163
+msgctxt "trap"
+msgid "tourist trap"
+msgstr "{f}trappola per turisti"
+
+#. hallucination
+#: src/trap.c:7164
+msgctxt "trap"
+msgid "banana peel"
+msgstr "{f}buccia di banana"
+
+#. hallucination
+#: src/trap.c:7164
+msgctxt "trap"
+msgid "garden rake"
+msgstr "{m}rastrello da giardino"
+
+#. hallucination
+#: src/trap.c:7164
+msgctxt "trap"
+msgid "whoopie cushion"
+msgstr "{m}cuscino dei rumori"
+
+#. hallucination
+#: src/trap.c:7164
+msgctxt "trap"
+msgid "box and stick trap"
+msgstr "{f}trappola con scatola e bastone"
+
+#. hallucination
+#: src/trap.c:7165
+msgctxt "trap"
+msgid "fly trap"
+msgstr "{f}trappola per mosche"
+
+#. hallucination
+#: src/trap.c:7165
+msgctxt "trap"
+msgid "legal trap"
+msgstr "{f}trappola legale"
+
+#. hallucination
+#: src/trap.c:7165
+msgctxt "trap"
+msgid "pit of snakes"
+msgstr "{f}fossa di serpenti"
+
+#. hallucination
+#: src/trap.c:7165
+msgctxt "trap"
+msgid "pollywog trap"
+msgstr "{f}trappola per girini"
+
+#. hallucination
+#: src/trap.c:7166
+msgctxt "trap"
+msgid "slippery slope"
+msgstr "{m}pendio scivoloso"
+
+#. hallucination
+#: src/trap.c:7166
+msgctxt "trap"
+msgid "thirst trap"
+msgstr "{f}trappola della sete"
+
+#. hallucination
+#: src/trap.c:7166
+msgctxt "trap"
+msgid "suntrap"
+msgstr "{f}trappola solare"
 
 #: src/uhitm.c:92
 msgid "You avoid harm."
@@ -20656,6 +26618,36 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+#. owner and object, from yname() and the like: %1$s is the owner (a name, or a monster name), %2$s the object, with the English 's dropped
+#, c-format
+msgctxt "objnam"
+msgid "%s's %s"
+msgstr "%{the}2$s %{:di}1$s"
+
+#. paydoname(): a container of yours in the shop's bill
+#, c-format
+msgctxt "objnam"
+msgid "your %s"
+msgstr "%{your}1$s"
+
+#. paydoname(): a container you have not paid for
+#, c-format
+msgctxt "objnam"
+msgid "an unpaid %s"
+msgstr "%{a}1$s non pagat%{1:o|a|i|e}"
+
+#. paydoname(): an unpaid container with contents
+#, c-format
+msgctxt "objnam"
+msgid "%s and its contents"
+msgstr "%s e il suo contenuto"
+
+#. paydoname(): the contents of a container
+#, c-format
+msgctxt "objnam"
+msgid "the contents of %s"
+msgstr "il contenuto %{:di}1$s"
 
 # ---- Grammar: read by the game (src/i18n.c), not shown to the player ----
 #

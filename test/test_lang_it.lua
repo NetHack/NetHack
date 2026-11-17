@@ -66,9 +66,11 @@ check("pet with a name", mon("kitten", { tame = true, name = "Tom" },
 check("unseen", mon("newt", { blind = true }, "Monnam"), "Qualcosa");
 check("shopkeeper", mon("shopkeeper", { shk = "Izchak" }, "Monnam"),
       "Izchak");
--- (the seed has no owlbear or soldier ant)
-check("no entry, the", mon("owlbear", nil, "mon_nam"), "the owlbear");
-check("no entry, a", mon("soldier ant", nil, "a_monnam"), "a soldier ant");
+-- every monster has an entry now; what has none stays English, which
+-- test_monnames.lua checks with the test language
+check("elision", mon("owlbear", nil, "mon_nam"), "l'orsogufo");
+check("a, feminine", mon("soldier ant", nil, "a_monnam"),
+      "una formica soldato");
 local function msg(fmt, sp, opts, key)
    return nh.i18n_format(fmt, mon(sp, opts, key));
 end
