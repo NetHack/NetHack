@@ -1545,9 +1545,9 @@ hliquid(
             ++count;
         indx = rn2_on_display_rng(count);
         if (IndexOk(indx, hliquids))
-            return hliquids[indx];
+            return i18n_term("liquid", hliquids[indx], 1L);
     }
-    return liquidpref;
+    return i18n_term("liquid", liquidpref, 1L);
 }
 
 /* Aliases for road-runner nemesis

@@ -538,6 +538,62 @@ end
 check("hallucinated colors, some translated", tr > 0, true);
 check("hallucinated colors, some English", en > 0, true);
 
+-- liquids and surfaces: whole phrases of context "terrain", liquids of
+-- context "liquid", asked for in English first so that a word is never
+-- translated twice
+check("hliquid water", nh.hliquid("water"), "acqua");
+check("hliquid lava", nh.hliquid("lava"), "lava");
+check("hliquid, no entry", nh.hliquid("acid"), "acid");
+check("registered English liquid", nh.i18n_english(nh.hliquid("water")),
+      "water");
+check("format, liquid",
+      nh.i18n_format("You splash some %s around.", nh.hliquid("water")),
+      "Spruzzi l'acqua intorno.");
+check("format, liquid with a name", nh.i18n_format("The %s here is cold.",
+                                                     nh.hliquid("water")),
+      "L'acqua qui \u{e8} fredda.");
+local liquid_ok = { yogurt = true, acqua = true };
+for _, w in ipairs(hliquids) do liquid_ok[w] = true; end
+local seen_tr, seen_en = 0, 0;
+for i = 1, 600 do
+   local l = nh.hliquid("water", true);
+   check("hallucinated liquid is a word of the list", liquid_ok[l], true);
+   if l == "yogurt" or l == "acqua" then seen_tr = seen_tr + 1;
+   else seen_en = seen_en + 1; end
+end
+check("hallucinated liquids, some translated", seen_tr > 0, true);
+check("hallucinated liquids, some English", seen_en > 0, true);
+local function terr(t) return nh.terrain(t); end
+check("surface room", terr("room").surface, "pavimento");
+check("surface corridor", terr("corr").surface, "terreno");
+check("surface pool, a liquid", terr("pool").surface, "acqua");
+check("surface lava, a liquid", terr("lava").surface, "lava");
+check("surface altar", terr("altar").surface, "altare");
+check("surface headstone, no entry", terr("grave").surface, "headstone");
+check("surface bridge, no entry", terr("bridge").surface, "bridge");
+check("surface wall", terr("wall").surface, "muro");
+check("surface doorway", terr("door").surface, "varco");
+check("ceiling room", terr("room").ceiling, "soffitto");
+check("ceiling corridor", terr("corr").ceiling, "caverna di roccia");
+check("ceiling air", terr("air").ceiling, "cielo");
+check("waterbody pool", terr("pool").water, "pozza d'acqua");
+check("waterbody moat", terr("moat").water, "fossato");
+check("waterbody ice", terr("ice").water, "ghiaccio");
+check("waterbody lava", terr("lava").water, "lava fusa");
+check("waterbody water wall", terr("waterwall").water, "muro d'acqua");
+check("waterbody, no entry", terr("lavawall").water, "wall of lava");
+check("waterbody, not a pool", terr("room").water, "water");
+check("format, surface",
+      nh.i18n_format("The %s here is cold.", terr("room").surface),
+      "Il pavimento qui \u{e8} freddo.");
+-- hallucinating, a pool phrase made of a random liquid has no entry: English
+-- as a whole, or Italian if the liquid happened to be water
+for i = 1, 100 do
+   local w = nh.terrain("pool", true).water;
+   check("hallucinated pool", w == "pozza d'acqua" or w:find("^pool of ") ~= nil,
+         true);
+end
+
 nh.language("");
 english("no language, after");
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");

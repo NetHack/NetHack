@@ -201,6 +201,79 @@ msgstr "%{^your}1$s emette un bagliore %2$s!"
 msgid "You are surrounded by %s aura."
 msgstr "Sei circondato da un'aura %{=fs}1$s."
 
+# terrain: what surface(), ceiling() and waterbody_name() say, whole phrases
+msgctxt "terrain"
+msgid "floor"
+msgstr "{m}pavimento"
+
+msgctxt "terrain"
+msgid "ground"
+msgstr "{m}terreno"
+
+msgctxt "terrain"
+msgid "ceiling"
+msgstr "{m}soffitto"
+
+msgctxt "terrain"
+msgid "rock cavern"
+msgstr "{f}caverna di roccia"
+
+msgctxt "terrain"
+msgid "sky"
+msgstr "{m}cielo"
+
+msgctxt "terrain"
+msgid "altar"
+msgstr "{m}altare"
+
+msgctxt "terrain"
+msgid "pool of water"
+msgstr "{f}pozza d'acqua"
+
+msgctxt "terrain"
+msgid "moat"
+msgstr "{m}fossato"
+
+msgctxt "terrain"
+msgid "ice"
+msgstr "{m}ghiaccio"
+
+msgctxt "terrain"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
+msgctxt "terrain"
+msgid "wall of water"
+msgstr "{m}muro d'acqua"
+
+msgctxt "terrain"
+msgid "doorway"
+msgstr "{m}varco"
+
+msgctxt "terrain"
+msgid "wall"
+msgstr "{m}muro"
+
+# liquids, also what surface() says over a pool
+msgctxt "liquid"
+msgid "water"
+msgstr "{f}acqua"
+
+msgctxt "liquid"
+msgid "lava"
+msgstr "{f}lava"
+
+msgctxt "liquid"
+msgid "yoghurt"
+msgstr "{m}yogurt"
+
+
+msgid "The %s here is cold."
+msgstr "%{^the}1$s qui è fredd%{1:o|a|i|e}."
+
+msgid "You splash some %s around."
+msgstr "Spruzzi %{the}1$s intorno."
+
 # BAD: three forms are neither the genders nor the agreement classes
 msgctxt "color"
 msgid "black"

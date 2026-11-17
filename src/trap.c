@@ -4987,9 +4987,13 @@ void
 back_on_ground(boolean rescued)
 {
     const char *preposit = (Levitation || Flying) ? "over" : "on",
-               *surf = surface(u.ux, u.uy), *you_are_back;
+               *surf, *you_are_back;
     char icebuf[QBUFSZ];
 
+    /* the sentence is built in English from the name of the surface */
+    i18n_names_suspend(1);
+    surf = surface(u.ux, u.uy);
+    i18n_names_suspend(-1);
     if (is_ice(u.ux, u.uy)) {
         /* "on ice" */
         surf = ice_descr(u.ux, u.uy, icebuf);
@@ -5186,7 +5190,9 @@ drown(void)
     for (i = 0; i < 2; i++) {
         /* killer format and name are reconstructed every iteration
            because lifesaving resets them */
+        i18n_names_suspend(1); /* the cause of death stays English */
         pool_of_water = waterbody_name(u.ux, u.uy);
+        i18n_names_suspend(-1);
         svk.killer.format = KILLED_BY_AN;
         /* avoid "drowned in [a] water" */
         if (!strcmp(pool_of_water, "water"))
