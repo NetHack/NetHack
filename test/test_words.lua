@@ -467,6 +467,34 @@ check("refused: not a string", nh.i18n_format("Bad two %s %d.", "x", 3),
 check("refused: unknown class", nh.i18n_format("Bad three %s.", "x"),
       "Bad three x.");
 
+-- body parts of the hero (a human) and of a kitten, from the catalog; a
+-- part with no entry, or a bad one, is English, and "handed" always is
+local hero = nh.bodyparts();
+check("hero arm", hero[1], "braccio");
+check("hero eye", hero[2], "occhio");
+check("hero face", hero[3], "face");
+check("hero hand", hero[7], "mano");
+check("hero handed", hero[8], "handed");
+check("hero head, undeclared gender", hero[9], "head");
+check("hero light headed", hero[11], "stordito");
+check("hero toe, no entry", hero[14], "toe");
+check("hero blood", hero[16], "sangue");
+check("format, body part",
+      nh.i18n_format("Your %s is sore!", hero[7]),
+      "La tua mano \u{e8} indolenzita!");
+check("makeplural, body part", nh.makeplural(hero[4]), "dita");
+check("makeplural, arm", nh.makeplural(hero[1]), "braccia");
+check("format, plural arm",
+      nh.i18n_format("Your %s is sore!", nh.makeplural(hero[1])),
+      "Le tue braccia sono indolenzite!");
+local kitten = nh.bodyparts("kitten");
+check("kitten paw", kitten[7], "zampa");
+check("kitten fur", kitten[15], "pelliccia");
+check("kitten foot", kitten[6], "rear paw");
+check("kitten leg", kitten[10], "rear leg");
+check("makeplural, paw", nh.makeplural(kitten[7]), "zampe");
+check("a part of a monster that has none", nh.bodyparts("jackal")[3], "face");
+
 nh.language("");
 english("no language, after");
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");

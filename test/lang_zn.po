@@ -81,6 +81,34 @@ msgstr[0] "{m}occhio"
 msgstr[1] "occhi"
 
 msgctxt "body"
+msgid "arm"
+msgid_plural "arms"
+msgstr[0] "{m}braccio"
+msgstr[1] "{f}braccia"
+
+msgctxt "body"
+msgid "foot"
+msgid_plural "feet"
+msgstr[0] "{m}piede"
+msgstr[1] "piedi"
+
+msgctxt "body"
+msgid "neck"
+msgid_plural "necks"
+msgstr[0] "{m}collo"
+msgstr[1] "colli"
+
+msgctxt "body"
+msgid "paw"
+msgid_plural "paws"
+msgstr[0] "{f}zampa"
+msgstr[1] "zampe"
+
+msgctxt "body"
+msgid "fur"
+msgstr "{f}pelliccia"
+
+msgctxt "body"
 msgid "feathers"
 msgstr "{f+}piume"
 

@@ -399,8 +399,10 @@ dig(void)
                 else if (uarmf)
                     dmg = (dmg + 1) / 2;
                 You("hit yourself in the %s.", body_part(FOOT));
+                i18n_names_suspend(1); /* a cause of death stays English */
                 Sprintf(kbuf, "chopping off %s own %s", uhis(),
                         body_part(FOOT));
+                i18n_names_suspend(-1);
                 losehp(Maybe_Half_Phys(dmg), kbuf, KILLED_BY);
             } else {
                 You("destroy the bear trap with %s.",
