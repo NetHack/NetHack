@@ -5580,8 +5580,9 @@ price_quote(struct obj *first_obj)
             Sprintf(buf, "%s%s", contentsonly ? the_contents_of : "",
                     doname(first_obj));
             SetVoice(shkp, 0, 80, 0);
-            verbalize("%s, price %ld %s%s%s", upstart(buf), cost,
-                      currency(cost), (first_obj->quan > 1L) ? " each" : "",
+            verbalize((first_obj->quan > 1L) ? "%s, price %ld %s each%s"
+                                             : "%s, price %ld %s%s",
+                      upstart(buf), cost, currency(cost),
                       contentsonly ? "." : shk_embellish(first_obj, cost));
         }
     }
@@ -5603,25 +5604,25 @@ shk_embellish(struct obj *itm, long cost)
             else
                 o = itm->oclass;
             if (o == FOOD_CLASS)
-                return ", gourmets' delight!";
+                return i18n_gettext(", gourmets' delight!");
             if (objects[itm->otyp].oc_name_known
                     ? objects[itm->otyp].oc_magic
                     : (o == AMULET_CLASS || o == RING_CLASS || o == WAND_CLASS
                        || o == POTION_CLASS || o == SCROLL_CLASS
                        || o == SPBOOK_CLASS))
-                return ", painstakingly developed!";
-            return ", superb craftsmanship!";
+                return i18n_gettext(", painstakingly developed!");
+            return i18n_gettext(", superb craftsmanship!");
         case 3:
-            return ", finest quality.";
+            return i18n_gettext(", finest quality.");
         case 2:
-            return ", an excellent choice.";
+            return i18n_gettext(", an excellent choice.");
         case 1:
-            return ", a real bargain.";
+            return i18n_gettext(", a real bargain.");
         default:
             break;
         }
     } else if (itm->oartifact) {
-        return ", one of a kind!";
+        return i18n_gettext(", one of a kind!");
     }
     return ".";
 }
