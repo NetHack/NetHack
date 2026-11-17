@@ -4941,7 +4941,7 @@ set_condition_length(void)
         for (c = 0; c < SIZE(conditions); ++c) {
             mask = conditions[c].mask;
             if ((tty_condition_bits & mask) == mask)
-                lth += 1 + utf8_width(conditions[c].text[cond_shrinklvl]);
+                lth += 1 + utf8_width(cond_text(c, cond_shrinklvl));
         }
     }
     tty_status[NOW][BL_CONDITION].lth = lth;
@@ -4953,7 +4953,8 @@ shrink_enc(int lvl)
     /* shrink or restore the encumbrance word */
     if (lvl <= 2) {
         enc_shrinklvl = lvl;
-        Sprintf(status_vals[BL_CAP], " %s", encvals[lvl][enclev]);
+        Sprintf(status_vals[BL_CAP], " %s",
+                status_tr(lvl, encvals[lvl][enclev]));
     }
     tty_status[NOW][BL_CAP].lth = utf8_width(status_vals[BL_CAP]);
 }
@@ -4967,8 +4968,8 @@ shrink_dlvl(int lvl)
 
     if (levval) {
         dlvl_shrinklvl = lvl;
-        Strcpy(buf, (lvl == 0) ? "Dlvl" : "Dl");
-        Strcat(buf, levval);
+        Strcpy(buf, status_tr(lvl, (lvl == 0) ? "Dlvl:" : "Dl:"));
+        Strcat(buf, levval + 1);
         Strcpy(status_vals[BL_LEVELDESC], buf);
         tty_status[NOW][BL_LEVELDESC].lth
             = utf8_width(status_vals[BL_LEVELDESC]);
@@ -5176,7 +5177,7 @@ render_status(void)
                                 if (coloridx != NO_COLOR)
                                     term_start_color(coloridx);
                             }
-                            condtext = conditions[ci].text[cond_shrinklvl];
+                            condtext = cond_text(ci, cond_shrinklvl);
                             if (x >= cw->cols && !truncation_expected) {
                                 impossible(
                          "Unexpected condition placement overflow for \"%s\"",
