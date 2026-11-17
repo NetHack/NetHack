@@ -6937,6 +6937,9 @@ nmcpy(char *dest, const char *src, int maxlen)
 {
     int count;
 
+    /* if it does not fit, leave out a character which would be cut */
+    if (maxlen > 1)
+        maxlen = (int) utf8_cut_bytes(src, (size_t) (maxlen - 1)) + 1;
     for (count = 1; count < maxlen; count++) {
         if (*src == ',' || *src == '\0')
             break; /*exit on \0 terminator*/

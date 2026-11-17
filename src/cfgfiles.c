@@ -764,7 +764,8 @@ cnf_line_TROUBLEDIR(char *bufp)
 staticfn boolean
 cnf_line_NAME(char *bufp)
 {
-    (void) strncpy(svp.plname, bufp, PL_NSIZ - 1);
+    /* [a character which would be cut in half is left out] */
+    (void) strncpy(svp.plname, bufp, utf8_cut_bytes(bufp, PL_NSIZ - 1));
     return TRUE;
 }
 
