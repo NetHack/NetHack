@@ -611,10 +611,10 @@ u_left_shop(char *leavestring, boolean newlev)
                                 : "%s!  Don't you leave without paying!",
                       svp.plname);
         } else {
-            pline("%s %s that you need to pay before leaving%s",
-                  Shknam(shkp),
-                  not_upset ? "points out" : "makes it clear",
-                  not_upset ? "." : "!");
+            pline(not_upset ? "%s points out that you need to pay before "
+                              "leaving."
+                            : "%s makes it clear that you need to pay before "
+                              "leaving!", Shknam(shkp));
         }
         return;
     }
@@ -742,8 +742,11 @@ deserted_shop(/*const*/ char *enterstring)
     if (Blind && !(Blind_telepat || Detect_monsters))
         ++n; /* force feedback to be less specific */
 
-    pline("This shop %s %s.", (m < n) ? "seems to be" : "is",
-          !n ? "deserted" : "untended");
+    if (m < n)
+        pline(!n ? "This shop seems to be deserted."
+                 : "This shop seems to be untended.");
+    else
+        pline(!n ? "This shop is deserted." : "This shop is untended.");
 }
 
 /* called from check_special_room(hack.c) */
@@ -936,10 +939,9 @@ pick_pick(struct obj *obj)
                 verbalize("You sneaky %s!  Get out of here with that pick!",
                       cad(FALSE));
             } else {
-                pline("%s %s your pick!",
-                      Shknam(shkp),
-                      haseyes(shkp->data) ? "glares at"
-                                          : "is dismayed because of");
+                pline(haseyes(shkp->data) ? "%s glares at your pick!"
+                                          : "%s is dismayed because of your "
+                                            "pick!", Shknam(shkp));
             }
         }
         pickmovetime = svm.moves;
@@ -1403,8 +1405,8 @@ rouse_shk(struct monst *shkp, boolean verbosely)
     if (helpless(shkp)) {
         /* greed induced recovery... */
         if (verbosely && canspotmon(shkp))
-            pline("%s %s.", Shknam(shkp),
-                  shkp->msleeping ? "wakes up" : "can move again");
+            pline(shkp->msleeping ? "%s wakes up." : "%s can move again.",
+                  Shknam(shkp));
         shkp->msleeping = 0;
         shkp->mfrozen = 0;
         shkp->mcanmove = 1;
@@ -1884,8 +1886,8 @@ dopay(void)
         rouse_shk(shkp, TRUE);
 
     if (helpless(shkp)) { /* still asleep/paralyzed */
-        pline("%s %s.", Shknam(shkp),
-              rn2(2) ? "seems to be napping" : "doesn't respond");
+        pline(rn2(2) ? "%s seems to be napping." : "%s doesn't respond.",
+              Shknam(shkp));
         return ECMD_OK;
     }
 
@@ -4064,8 +4066,8 @@ sellobj(
         || offer == 0L || (obj->oclass == FOOD_CLASS && obj->oeaten)
         || (Is_candle(obj)
             && obj->age < 20L * (long) objects[obj->otyp].oc_cost)) {
-        pline("%s seems uninterested%s.", Shknam(shkp),
-              cgold ? " in the rest" : "");
+        pline(cgold ? "%s seems uninterested in the rest."
+                    : "%s seems uninterested.", Shknam(shkp));
         if (container)
             dropped_container(obj, shkp, FALSE);
         obj->no_charge = 1;
@@ -4409,9 +4411,11 @@ shkcatch(
             verbalize("Out of my way, scum!");
         }
         if (cansee(x, y)) {
-            pline("%s nimbly%s catches %s.", Shknam(shkp),
-                  (x == shkp->mx && y == shkp->my) ? "" : " reaches over and",
-                  the(xname(obj)));
+            if (x == shkp->mx && y == shkp->my)
+                pline("%s nimbly catches %s.", Shknam(shkp), the(xname(obj)));
+            else
+                pline("%s nimbly reaches over and catches %s.",
+                      Shknam(shkp), the(xname(obj)));
             if (!canspotmon(shkp))
                 map_invisible(x, y);
             nh_delay_output();
@@ -4593,8 +4597,8 @@ shk_fixes_damage(struct monst *shkp)
     shk_closeby = (mdistu(shkp) <= (BOLT_LIM / 2) * (BOLT_LIM / 2));
 
     if (canseemon(shkp)) {
-        pline("%s whispers %s.", Shknam(shkp),
-              shk_closeby ? "an incantation" : "something");
+        pline(shk_closeby ? "%s whispers an incantation."
+                          : "%s whispers something.", Shknam(shkp));
     } else if (!Deaf && shk_closeby) {
         Soundeffect(se_mutter_incantation, 100);
         You_hear("someone muttering an incantation.");
@@ -5353,9 +5357,9 @@ pay_for_damage(const char *dmgstr, boolean cant_mollify)
                 pline("%s returns to %s shop.", Shknam(shkp),
                       noit_mhis(shkp));
             else if ((is_seen = canseemon(shkp)) == TRUE || was_seen)
-                pline("%s %s.", Shknam(shkp), !was_seen ? "appears"
-                                              : is_seen ? "shifts location"
-                                                : "disappears");
+                pline(!was_seen ? "%s appears."
+                      : is_seen ? "%s shifts location."
+                        : "%s disappears.", Shknam(shkp));
         }
     } else {
         if (!animal) {

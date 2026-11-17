@@ -12339,6 +12339,14 @@ msgstr "Senti a malapena rumori di graffi."
 msgid "You dream that you hear scratching noises."
 msgstr "Sogni di sentire rumori di graffi."
 
+#. %1$s = Monnam(mtmp)
+#. %1$s = Shknam(shkp)
+#. %1$s = Amonnam(mtmp)
+#: src/do.c:2294 src/shk.c:5360 src/trap.c:3872 src/zap.c:2399
+#, c-format
+msgid "%s appears."
+msgstr "%s appare."
+
 #: src/do.c:2310
 msgid "You feel much less hassled."
 msgstr "Senti calare di molto la pressione."
@@ -24956,6 +24964,18 @@ msgstr "\"%s!  Per favore, paga prima di andartene.\""
 msgid "\"%s!  Don't you leave without paying!\""
 msgstr "\"%s!  Non andartene senza pagare!\""
 
+#. %1$s = Shknam(shkp)
+#: src/shk.c:614
+#, c-format
+msgid "%s points out that you need to pay before leaving."
+msgstr "%s fa notare che devi pagare prima di andartene."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:614
+#, c-format
+msgid "%s makes it clear that you need to pay before leaving!"
+msgstr "%s ti fa capire chiaramente che devi pagare prima di andartene!"
+
 #. %1$d = eshkp->credit, %2$s = currency(eshkp->credit) [currency: noun]
 #: src/shk.c:696
 #, c-format
@@ -24971,6 +24991,26 @@ msgstr "Hai lasciato il negozio senza pagare!"
 #, c-format
 msgid "You stole %ld %s worth of merchandise."
 msgstr "Hai rubato merce per un valore di %ld %s."
+
+#: src/shk.c:746
+#, c-format
+msgid "This shop seems to be deserted."
+msgstr "Questo negozio sembra deserto."
+
+#: src/shk.c:746
+#, c-format
+msgid "This shop seems to be untended."
+msgstr "Questo negozio sembra incustodito."
+
+#: src/shk.c:749
+#, c-format
+msgid "This shop is deserted."
+msgstr "Questo negozio è deserto."
+
+#: src/shk.c:749
+#, c-format
+msgid "This shop is untended."
+msgstr "Questo negozio è incustodito."
 
 #. %1$s = Shknam(shkp)
 #: src/shk.c:800
@@ -25018,6 +25058,18 @@ msgstr "\"Vuoi lasciare %s fuori, per favore?\""
 msgid "\"Leave %s outside.\""
 msgstr "\"Lascia %s fuori.\""
 
+#. %1$s = Shknam(shkp)
+#: src/shk.c:942
+#, c-format
+msgid "%s glares at your pick!"
+msgstr "%s fulmina con lo sguardo il tuo piccone!"
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:942
+#, c-format
+msgid "%s is dismayed because of your pick!"
+msgstr "%s è sgomento a causa del tuo piccone!"
+
 #: src/shk.c:1012
 msgid "You have no credit or debt in here."
 msgstr "Qui non hai né credito né debiti."
@@ -25045,6 +25097,12 @@ msgstr "Il prezzo viene detratto dal tuo credito."
 #: src/shk.c:1309
 msgid "The price is partially covered by your credit."
 msgstr "Il prezzo è coperto in parte dal tuo credito."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:1408
+#, c-format
+msgid "%s can move again."
+msgstr "%s può muoversi di nuovo."
 
 #. %1$s = Shknam(shkp), %2$s = noit_mhis(shkp)
 #: src/shk.c:1433 src/shk.c:5353
@@ -25111,6 +25169,12 @@ msgstr "%s non è interessat%{1:o|a|i|e} al tuo pagamento."
 #, c-format
 msgid "%s is too far to receive your payment."
 msgstr "Sei troppo lontan%{u:o|a} da %s per pagare."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:1889
+#, c-format
+msgid "%s seems to be napping."
+msgstr "%s sembra fare un sonnellino."
 
 #. %1$s = shkname(shkp)
 #: src/shk.c:1895 src/shk.c:1925
@@ -25278,6 +25342,12 @@ msgstr ""
 "saccheggiato.\""
 
 #. %1$s = Shknam(shkp)
+#: src/shk.c:4069
+#, c-format
+msgid "%s seems uninterested in the rest."
+msgstr "%s sembra non provare interesse per il resto."
+
+#. %1$s = Shknam(shkp)
 #: src/shk.c:4083
 #, c-format
 msgid "%s cannot pay you at present."
@@ -25291,6 +25361,25 @@ msgstr "Articoli non pagati già consumati:"
 #: src/shk.c:4409 src/shk.c:5308 src/vault.c:745
 msgid "\"Out of my way, scum!\""
 msgstr "\"Fuori dai piedi, feccia!\""
+
+#. FRAGMENT?
+#. %1$s = Shknam(shkp), %2$s = the(xname(obj))
+#: src/shk.c:4415
+#, c-format
+msgid "%s nimbly catches %s."
+msgstr "%s afferra agilmente %s."
+
+#. %1$s = Shknam(shkp), %2$s = the(xname(obj))
+#: src/shk.c:4417
+#, c-format
+msgid "%s nimbly reaches over and catches %s."
+msgstr "%s si sporge e afferra agilmente %s."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:4600
+#, c-format
+msgid "%s whispers something."
+msgstr "%s sussurra qualcosa."
 
 #: src/shk.c:4600
 msgid "You hear someone muttering an incantation."
@@ -25416,6 +25505,19 @@ msgstr "La tua invisibilità non inganna %s!"
 #, c-format
 msgid "Mollified, %s accepts your restitution."
 msgstr "%s si placa e accetta la tua restituzione."
+
+#. %1$s = Shknam(shkp)
+#: src/shk.c:5360
+#, c-format
+msgid "%s shifts location."
+msgstr "%s cambia posizione."
+
+#. %1$s = Shknam(shkp)
+#. %1$s = corpsname
+#: src/shk.c:5360 src/zap.c:2381
+#, c-format
+msgid "%s disappears."
+msgstr "%s scompare."
 
 #: src/shk.c:5364
 msgid "\"Oh, yes!  You'll pay!\""
@@ -26130,6 +26232,7 @@ msgstr "%1$s afferra %{the}3$s ma non riesce a toglier%{3:lo|la|li|le}."
 msgid "%s tips %s %s in response."
 msgstr "%1$s risponde toccandosi %{the}3$s."
 
+#. %1$s = Shknam(shkp)
 #. %1$s = Monnam(mtmp)
 #: src/sounds.c:1532
 #, c-format
@@ -26474,6 +26577,18 @@ msgstr "%s bell%{1:o|a|i|e}"
 msgid "%s absorbs %s!"
 msgstr "%s assorbe %s!"
 
+#. %1$s = s_suffix(Monnam(mtmp))
+#: src/steal.c:894
+#, c-format
+msgid "%s gold vanishes."
+msgstr "L'oro %{:di}1$s svanisce."
+
+#. %1$s = s_suffix(Monnam(mtmp))
+#: src/steal.c:894
+#, c-format
+msgid "%s gold seems to vanish."
+msgstr "L'oro %{:di}1$s sembra svanire."
+
 #. %1$s = y_monnam(u.usteed)
 #: src/steed.c:19
 #, c-format
@@ -26670,6 +26785,7 @@ msgstr "%1$s cade %{the:in}2$s!"
 msgid "%s is pulled into the %s!"
 msgstr "%1$s viene trascinat%{1:o|a|i|e} %{the:in}2$s!"
 
+#. %1$s = Shknam(shkp)
 #. %1$s = Monnam(steed)
 #: src/steed.c:845
 #, c-format
@@ -29662,6 +29778,7 @@ msgstr ""
 msgid "\"Please drop that gold and follow me.\""
 msgstr "\"Lascia cadere quell'oro e seguimi, per favore.\""
 
+#. %1$s = Shknam(shkp)
 #. %1$s = noit_Monnam(grd)
 #: src/vault.c:727
 #, c-format
