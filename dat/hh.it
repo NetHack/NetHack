@@ -1,0 +1,175 @@
+y k u   7 8 9   Comandi di movimento:
+ \|/     \|/            yuhjklbn: fai un passo nella direzione indicata
+h-.-l   4-.-6           YUHJKLBN: vai nella direzione indicata finché non
+ /|\     /|\                      urti un muro o qualcosa
+b j n   1 2 3           g<dir>:   corri in direzione <dir> finché non vedi
+     tastierino                   qualcosa di interessante
+                        G<dir>,   come sopra, ma un corridoio che si
+ <  su                  ^<dir>:     biforca non è considerato interessante
+ >  giù                             (qui ^ indica il tasto Control, non
+                                    l'accento circonflesso)
+                        m<dir>:   muoviti senza raccogliere oggetti/lottare
+                        F<dir>:   combatti anche se non senti un mostro
+                Se l'opzione number_pad è attiva, i tasti numerici muovono.
+                A seconda della piattaforma, Maiusc+cifra (sul tastierino),
+                Meta+cifra o Alt+cifra eseguono i comandi YUHJKLBN.
+                Control+<dir> potrebbe non funzionare con number_pad attivo,
+                a seconda delle capacità della piattaforma.
+                Il tasto '5' agisce come prefisso 'G', a meno che number_pad
+                non valga 2: in quel caso agisce come 'g'.
+                Se number_pad vale 3, i ruoli di 1,2,3 e 7,8,9 sono scambiati;
+                se vale 4, si comporta come 3 insieme a 2.
+                Se number_pad vale -1 si usano i comandi di movimento a
+                lettere, ma 'y' e 'z' sono scambiati.
+
+Comandi generali:
+?     help      mostra uno dei vari testi informativi
+#quit quit      termina la partita senza salvare
+S     save      salva la partita (per continuarla più tardi) ed esci
+                [per riprenderla, gioca di nuovo con lo stesso nome del
+                personaggio; usa #quit per uscire senza salvare]
+!     sh        passa a una SHELL (se permesso; 'exit' per riprendere)
+^Z    suspend   sospendi il gioco (indipendente dal tuo carattere suspend)
+                [sui sistemi basati su UNIX(tm), usa 'fg' per riprendere]
+O     options   imposta le opzioni
+/     what-is   dice che cosa rappresenta un simbolo sulla mappa
+\     known     mostra l'elenco di ciò che hai scoperto
+|     perminv   usa la finestra dell'inventario fisso al posto di eroe+mappa
+v     chronicle mostra un elenco di eventi importanti
+V     version   mostra il numero di versione
+^A    again     ripeti il comando precedente
+^R    redraw    ridisegna lo schermo
+^P    prevmsg   ripeti il messaggio precedente (^P ripetuti mostrano i
+                messaggi più vecchi)
+#               introduce un comando esteso (#? per l'elenco)
+&     what-does descrive il comando che un tasto esegue
+
+I caratteri di controllo si scrivono '^' seguito da una lettera.  Premi Ctrl
+o Control come un tasto Maiusc e poi digita la lettera.  I caratteri di
+controllo non distinguono maiuscole e minuscole: ^D è uguale a ^d, e Ctrl+d è
+uguale a Ctrl+Maiusc+d.  Alcuni caratteri di controllo non sono lettere;
+nethack usa ^[ come sinonimo di Escape (o viceversa) e ^_ per #retravel, ma
+nessun altro.
+
+Comandi di gioco:
+^D    kick      calcia (una porta, o qualcos'altro)
+^T    Tport     teletrasportati (se puoi)
+^X    show      mostra le tue caratteristiche
+a     apply     applica o usa un attrezzo (piccone, chiave, macchina
+                fotografica, ecc.)
+A     takeoffall  scegli più pezzi di armatura, accessori e armi da
+                togliere, rimuovere, smettere di impugnare (richiede lo
+                stesso tempo di gioco che servirebbe a toglierli uno per
+                uno con T,R,w-)
+c     close     chiudi una porta
+C     call      dai un nome a un mostro, a un oggetto o a un tipo di oggetto
+d     drop      lascia cadere un oggetto.  d7a:  lascia sette oggetti 'a'
+D     Drop      lascia cadere oggetti di tipi scelti
+e     eat       mangia qualcosa
+E     engrave   scrivi un messaggio nella polvere del pavimento  (E-  con
+                le dita)
+f     fire      spara le munizioni dalla faretra
+F     fight     seguito da una direzione, combatti un mostro
+i     invent    elenca il tuo inventario (tutti gli oggetti che porti)
+I     Invent    elenca parti scelte del tuo inventario; per esempio
+                  I(  elenca tutti gli attrezzi, o  I"  tutti gli amuleti
+                  IB  elenca gli oggetti noti come benedetti
+                  IU  non maledetti, o  IC  maledetti, o  IX  stato di
+                      benedizione sconosciuto
+                  Iu  in un negozio, elenca gli oggetti non pagati che porti
+                  Ix  in un negozio, elenca eventuali debiti e gli oggetti
+                      del negozio consumati
+o     open      apri una porta
+p     pay       paga il tuo conto (in un negozio)
+P     puton     indossa un accessorio (anello, amuleto, ecc.; si può usare
+                anche per le armature, ma non sono elencate come probabili
+                candidate)
+q     quaff     bevi qualcosa (pozione, acqua, ecc.)
+Q     quiver    scegli le munizioni per la faretra (usa '#quit' per uscire)
+r     read      leggi una pergamena o un libro di incantesimi
+R     remove    togli un accessorio (anello, amuleto, ecc.; si può usare
+                anche per togliere un'armatura)
+s     search    cerca porte segrete, trappole nascoste e mostri
+t     throw     lancia o scaglia un'arma
+T     takeoff   togli un'armatura; si può usare anche per togliere gli
+                accessori, ma non sono elencati come probabili candidati)
+w     wield     impugna un'arma  (w-  non impugnare nulla, per lasciare
+                l'arma attuale)
+W     wear      indossa un'armatura; si può usare anche per indossare gli
+                accessori, ma non sono elencati come probabili candidati)
+x     xchange   scambia l'arma impugnata e quella secondaria
+X     twoweapon attiva o disattiva il combattimento con due armi, se il
+                ruolo lo permette
+z     zap       usa una bacchetta  (usa y al posto di z se number_pad è -1)
+Z     Zap       lancia un incantesimo  (usa Y al posto di Z se number_pad
+                è -1)
+<     up        sali le scale
+>     down      scendi le scale
+^     trap_id   identifica una trappola già trovata
+),[,=,",(       mostra gli oggetti in uso del simbolo indicato
+*               mostra insieme tutti gli oggetti ),[,=,",(
+$     gold      conta il tuo oro
++     spells    elenca gli incantesimi che conosci; se vuoi, riordinali
+`     classkn   mostra gli oggetti noti di una classe di oggetti
+_     travel    raggiungi con il percorso più breve un punto della mappa
+^_    retravel  riprendi il viaggio verso la destinazione indicata prima
+.     rest      aspetta un momento
+,     pickup    raccogli tutto ciò che puoi portare
+@               attiva o disattiva l'opzione "pickup" (raccolta automatica)
+:     look      guarda che cosa c'è qui
+;     farlook   guarda che cosa c'è in un altro punto, scegliendolo sulla
+                mappa (per un mostro sopra uno o più oggetti descrive solo
+                il mostro; per una pila di oggetti solo quello in cima)
+
+Le tastiere con un tasto meta (alcune usano Alt) possono usare questi comandi
+estesi anche tramite il modificatore meta, in alternativa al prefisso #.
+A differenza dei caratteri di controllo, i caratteri meta distinguono maiuscole
+e minuscole: M-a è diverso da M-A.  Digita il secondo con due tasti usati
+come Maiusc, Meta+Maiusc+a.
+
+M-?             mostra l'aiuto sui comandi estesi (se la piattaforma lo
+                permette)
+M-2   twoweapon attiva o disattiva il combattimento con due armi (a meno che
+                number_pad non sia attivo)
+M-a   adjust    riassegna le lettere dell'inventario
+M-A   annotate  aggiungi una nota di una riga al livello attuale (vedi M-O)
+M-c   chat      parla con qualcuno
+M-C   conduct   mostra le sfide facoltative
+M-d   dip       immergi un oggetto in qualcosa
+M-e   enhance   mostra le abilità con armi e incantesimi; se puoi, migliorale
+M-f   force     forza una serratura
+M-g   genocided elenca i tipi di mostro sterminati ed estinti, se ce ne sono
+M-i   invoke    invoca i poteri speciali di un oggetto
+M-j   jump      salta in un altro punto
+M-l   loot      fruga in una cassa sul pavimento
+M-m   monster   se trasformato, usa l'abilità speciale del mostro
+M-n   name      dai un nome a un mostro, a un oggetto o a un tipo di oggetto
+M-N   name      sinonimo di M-n  (entrambi equivalgono a C)
+M-o   offer     offri un sacrificio agli dei
+M-O   overview  mostra informazioni sui livelli visitati e le annotazioni
+M-p   pray      prega gli dei per chiedere aiuto
+M-q   quit      smetti di giocare senza salvare (usa S per salvare e uscire)
+M-r   rub       strofina una lampada o una pietra
+M-R   ride      monta o smonta da una cavalcatura sellata
+M-s   sit       siediti
+M-t   turn      scaccia i non morti, se il ruolo lo permette
+M-T   tip       rovescia un contenitore per svuotarlo
+M-u   untrap    disinnesca qualcosa
+M-V   vanquished elenca numero e tipo dei mostri sconfitti
+M-v   version   stampa le opzioni di compilazione di questa versione
+M-w   wipe      pulisciti la faccia
+M-X   explore   passa dal gioco normale alla modalità esplorazione, senza
+                punteggio
+
+Se l'opzione 'number_pad' è attiva, i tasti di solito usati per il movimento
+servono per altri comandi:
+
+n               seguito da un numero, ripete il comando successivo
+h     help      mostra uno dei vari testi informativi, come '?'
+j     jump      salta in un altro punto
+k     kick      calcia qualcosa (di solito una porta)
+l     loot      fruga in una cassa sul pavimento
+N     name      dai un nome a un oggetto o a un tipo di oggetto
+u     untrap    disinnesca qualcosa (di solito un oggetto con trappola)
+
+Altri comandi sono disponibili in modalità debug (detta anche modalità mago).
