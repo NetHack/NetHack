@@ -1368,6 +1368,10 @@ i18n_op(
             Snprintf(art, sizeof art, "%.*s", m.artlen, arg);
             if (*art && art[strlen(art) - 1] == ' ')
                 art[strlen(art) - 1] = '\0';
+            /* Monnam() capitalized it; after a preposition it is not
+               the first word any more (di + Il must contract as di + il) */
+            if (*prep)
+                *art = lowc(*art);
         } else if (*op == '-') {
             art[0] = '\0';
         } else if (m.fixed) { /* a name: no article, whatever the kind */

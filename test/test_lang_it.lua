@@ -85,6 +85,12 @@ check("message, unseen", msg("%s blinds you!", "newt", { blind = true },
 check("message, article kept", msg("You strike %s from behind!", "dwarf",
                                    nil, "mon_nam"),
       "Colpisci il nano alle spalle!");
+-- Monnam() capitalizes the article; a preposition in front makes it
+-- lower case again before the contraction (di + il = del)
+check("message, preposition on a capitalized name",
+      nh.i18n_format("%s tentacles suck your brain!",
+                     mon("mind flayer", nil, "Monnam") .. "'s"),
+      "I tentacoli del divoratore di menti ti succhiano il cervello!");
 check("message, a name", msg("%s gets angry!", "kitten",
                              { tame = true, name = "Tom" }, "Monnam"),
       "Tom si arrabbia!");
