@@ -1545,7 +1545,11 @@ hmon_hitmon_jousting(
     struct obj *obj) /* lance; obj is not NULL */
 {
     hmd->dmg += d(2, (obj == uwep) ? 10 : 2); /* [was in dmgval()] */
-    You("joust %s%s", mon_nam(mon), canseemon(mon) ? exclam(hmd->dmg) : ".");
+    /* hmd->dmg is not negative here, so exclam() is "." or "!" */
+    if (canseemon(mon) && *exclam(hmd->dmg) == '!')
+        You("joust %s!", mon_nam(mon));
+    else
+        You("joust %s.", mon_nam(mon));
     /* if this hit just broke the never-hit-with-wielded-weapon conduct
        (handled by caller...), give a livelog message for that now */
     if (u.uconduct.weaphit <= 1)
@@ -1648,15 +1652,20 @@ hmon_hitmon_msg_hit(
             hit(mshot_xname(obj), mon, exclam(hmd->dmg));
         else if (!flags.verbose)
             You("hit it.");
-        else /* hand_to_hand */
-            You("%s %s%s",
-                (obj && (is_shield(obj)
-                         || obj->otyp == HEAVY_IRON_BALL)) ? "bash"
-                : (obj && (objects[obj->otyp].oc_skill == P_WHIP
-                           || is_wet_towel(obj))) ? "lash"
-                  : Role_if(PM_BARBARIAN) ? "smite"
-                    : "hit",
-                mon_nam(mon), canseemon(mon) ? exclam(hmd->dmg) : ".");
+        else { /* hand_to_hand */
+            /* hmd->dmg is never negative here, so exclam() is "." or "!" */
+            boolean bang = canseemon(mon) && *exclam(hmd->dmg) == '!';
+
+            if (obj && (is_shield(obj) || obj->otyp == HEAVY_IRON_BALL))
+                You(bang ? "bash %s!" : "bash %s.", mon_nam(mon));
+            else if (obj && (objects[obj->otyp].oc_skill == P_WHIP
+                             || is_wet_towel(obj)))
+                You(bang ? "lash %s!" : "lash %s.", mon_nam(mon));
+            else if (Role_if(PM_BARBARIAN))
+                You(bang ? "smite %s!" : "smite %s.", mon_nam(mon));
+            else
+                You(bang ? "hit %s!" : "hit %s.", mon_nam(mon));
+        }
     }
 }
 
@@ -4939,9 +4948,12 @@ start_engulf(struct monst *mdef)
         tmp_at(DISP_ALWAYS, mon_to_glyph(&gy.youmonst, rn2_on_display_rng));
         tmp_at(mdef->mx, mdef->my);
     }
-    You("%s %s%s!",
-        u_digest ? "swallow" : u_enfold ? "enclose" : "engulf",
-        mon_nam(mdef), u_digest ? " whole" : "");
+    if (u_digest)
+        You("swallow %s whole!", mon_nam(mdef));
+    else if (u_enfold)
+        You("enclose %s!", mon_nam(mdef));
+    else
+        You("engulf %s!", mon_nam(mdef));
     nh_delay_output();
     nh_delay_output();
 }
@@ -5023,7 +5035,10 @@ gulpum(struct monst *mdef, struct attack *mattk)
 
             if (!type_is_pname(pd))
                 mnam = an(mnam);
-            You("%s %s.", u_digest ? "englut" : "engulf", mon_nam(mdef));
+            if (u_digest)
+                You("englut %s.", mon_nam(mdef));
+            else
+                You("engulf %s.", mon_nam(mdef));
             Sprintf(kbuf, "%s %s%s",
                     u_digest ? "swallowing"
                     : u_enfold ? "enclosing"
@@ -5185,7 +5200,12 @@ gulpum(struct monst *mdef, struct attack *mattk)
                 if (DEADMONSTER(mdef)) /* not lifesaved */
                     return M_ATTK_DEF_DIED;
             }
-            You("%s %s!", expel_verb, mon_nam(mdef));
+            if (u_digest)
+                You("regurgitate %s!", mon_nam(mdef));
+            else if (u_enfold)
+                You("release %s!", mon_nam(mdef));
+            else
+                You("expel %s!", mon_nam(mdef));
             if ((Slow_digestion || is_animal(gy.youmonst.data)) && u_digest) {
                 pline("Obviously, you didn't like %s taste.",
                       s_suffix(mon_nam(mdef)));
@@ -5579,11 +5599,14 @@ hmonas(struct monst *mon)
                 if (!u.uswallow
                     && (compat = could_seduce(&gy.youmonst, mon, mattk))
                        != 0) {
-                    You("%s %s %s.",
-                        (mon->mcansee && haseyes(mon->data)) ? "smile at"
-                                                             : "talk to",
-                        mon_nam(mon),
-                        (compat == 2) ? "engagingly" : "seductively");
+                    if (mon->mcansee && haseyes(mon->data))
+                        You((compat == 2) ? "smile at %s engagingly."
+                                          : "smile at %s seductively.",
+                            mon_nam(mon));
+                    else
+                        You((compat == 2) ? "talk to %s engagingly."
+                                          : "talk to %s seductively.",
+                            mon_nam(mon));
                     /* doesn't anger it; no wakeup() */
                     sum[i] = damageum(mon, mattk, 0);
                     break;
@@ -5656,9 +5679,27 @@ hmonas(struct monst *mon)
                     if (mattk->aatyp == AT_TENT) {
                         Your("tentacles suck %s.", mon_nam(mon));
                     } else {
-                        if (mattk->aatyp == AT_CLAW)
-                            verb = "hit"; /* not "claws" */
-                        You("%s %s.", verb, mon_nam(mon));
+                        /* the verb is "hit" for claws, not "claws" */
+                        switch (mattk->aatyp) {
+                        case AT_TUCH:
+                            You("touch %s.", mon_nam(mon));
+                            break;
+                        case AT_KICK:
+                            You("kick %s.", mon_nam(mon));
+                            break;
+                        case AT_BUTT:
+                            You("head butt %s.", mon_nam(mon));
+                            break;
+                        case AT_BITE:
+                            You("bite %s.", mon_nam(mon));
+                            break;
+                        case AT_STNG:
+                            You("sting %s.", mon_nam(mon));
+                            break;
+                        default:
+                            You("hit %s.", mon_nam(mon));
+                            break;
+                        }
                         if (silverhit && flags.verbose)
                             silver_sears(&gy.youmonst, mon, silverhit);
                     }
