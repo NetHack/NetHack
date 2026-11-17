@@ -9149,6 +9149,7 @@ msgid "%s avoids your gaze."
 msgstr "%s evita il tuo sguardo."
 
 # The price comes before the item in Italian.
+#. %1$s = objnambuf, %2$d = oprice, %3$s = currency(oprice) [currency: noun]
 #. %1$s = objnambuf, %2$d = oprice, %3$s = currency(oprice)
 #: src/dogmove.c:338
 #, c-format
@@ -12520,10 +12521,11 @@ msgstr "Sogni di avere la sensazione di avere bisogno di aiuto."
 
 #. FRAGMENT?
 #. %1$s = Monnam(magr), %2$s = mon_nam_too(mdef, magr)
+#. %1$s = The(str), %2$s = mtmp->mtame ? noit_mon_nam(mtmp) : mon_nam(mtmp)
 #: src/mhitm.c:85
 #, c-format
 msgid "%s misses %s."
-msgstr "%1$s manca %2$s."
+msgstr "%1$s manc%{1:a|a|ano|ano} %2$s."
 
 #. %1$s = Monnam(magr), %2$s = mon_nam_too(mdef, magr)
 #: src/mhitm.c:87
@@ -12625,11 +12627,13 @@ msgstr "%1$s stritola %2$s."
 #. FRAGMENT?
 #. %1$s = magr_name, %2$s = mon_nam_too(mdef, magr)
 #. %1$s = Monnam(magr), %2$s = mon_nam_too(mdef, magr)
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#. (1 more argument list at other call sites)
 #. %1$s = The(distant_name(obj, xname)), %2$s = an(xname(bobj))
 #: src/mhitm.c:709 src/uhitm.c:4185 src/zap.c:4153
 #, c-format
 msgid "%s hits %s."
-msgstr "%1$s colpisce %2$s."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s."
 
 #. adjective passed to the monster name functions
 #. what a monster name says besides the noun
@@ -20312,49 +20316,131 @@ msgid "You dream that you feel shuddering vibrations."
 msgstr "Sogni di sentire vibrazioni tremolanti."
 
 #. FRAGMENT?
-#. %1$s = The(str), %2$s = vtense(str, "hit")
-#: src/zap.c:3586
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3588
 #, c-format
-msgid "%s %s it!"
-msgstr "%{^the}1$s colpisc%{1:e|e|ono|ono} qualcosa!"
+msgid "%s hits %s!"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s!"
 
 #. FRAGMENT?
-#. %1$s = The(str), %2$s = vtense(str, "hit"), %3$s = mon_nam(mtmp)
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3588
+#, c-format
+msgid "%s hit %s!"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s!"
+
+#. %1$s = The(str)
+#: src/zap.c:3591
+#, c-format
+msgid "%s hits it!"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa!"
+
+#. %1$s = The(str)
+#: src/zap.c:3591
+#, c-format
+msgid "%s hit it!"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa!"
+
+#. FRAGMENT?
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
 #: src/zap.c:3594
 #, c-format
-msgid "%s %s %s?"
-msgstr "%{^the}1$s colpisc%{1:e|e|ono|ono} %3$s?"
+msgid "%s hit %s."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s."
+
+#. %1$s = The(str)
+#: src/zap.c:3597
+#, c-format
+msgid "%s hits it."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa."
+
+#. %1$s = The(str)
+#: src/zap.c:3597
+#, c-format
+msgid "%s hit it."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa."
 
 #. FRAGMENT?
-#. %1$s = The(str), %2$s = vtense(str, "hit")
-#: src/zap.c:3596
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3600
 #, c-format
-msgid "%s %s it?"
-msgstr "%{^the}1$s colpisc%{1:e|e|ono|ono} qualcosa?"
+msgid "%s hits %s?"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s?"
 
-#. %1$s = The(str), %2$s = vtense(str, "hit"), %3$s = mon_nam(mtmp)
-#: src/zap.c:3599
+#. FRAGMENT?
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3600
 #, c-format
-msgid "%s %s %s but does no harm."
-msgstr "%{^the}1$s colpisc%{1:e|e|ono|ono} %3$s ma non fa alcun danno."
+msgid "%s hit %s?"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s?"
 
-#. %1$s = The(str), %2$s = vtense(str, "hit")
-#: src/zap.c:3602
+#. %1$s = The(str)
+#: src/zap.c:3603
 #, c-format
-msgid "%s %s it but does no harm."
-msgstr "%{^the}1$s colpisc%{1:e|e|ono|ono} qualcosa ma non fa alcun danno."
+msgid "%s hits it?"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa?"
 
-#. %1$s = The(str), %2$s = vtense(str, "hit"), %3$s = mon_nam(mtmp)
+#. %1$s = The(str)
+#: src/zap.c:3603
+#, c-format
+msgid "%s hit it?"
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa?"
+
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
 #: src/zap.c:3606
 #, c-format
-msgid "%s %s %s but doesn't hurt."
-msgstr "%{^the}1$s ti colpisc%{1:e|e|ono|ono} ma non ti fa male."
+msgid "%s hits %s but does no harm."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s senza fare danni."
 
-#. %1$s = The(str), %2$s = vtense(str, "hit")
-#: src/zap.c:3609
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3606
 #, c-format
-msgid "%s %s it but doesn't hurt."
-msgstr "%{^the}1$s ti colpisc%{1:e|e|ono|ono} ma non ti fa male."
+msgid "%s hit %s but does no harm."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} %2$s senza fare danni."
+
+#. %1$s = The(str)
+#: src/zap.c:3610
+#, c-format
+msgid "%s hits it but does no harm."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa senza fare danni."
+
+#. %1$s = The(str)
+#: src/zap.c:3610
+#, c-format
+msgid "%s hit it but does no harm."
+msgstr "%1$s colpisc%{1:e|e|ono|ono} qualcosa senza fare danni."
+
+# Only called with the hero as target (dothrow.c, a returning boomerang).
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3614
+#, c-format
+msgid "%s hits %s but doesn't hurt."
+msgstr "%1$s ti colpisc%{1:e|e|ono|ono}, ma non ti f%{1:a|a|anno|anno} male."
+
+#. %1$s = The(str), %2$s = mon_nam(mtmp)
+#: src/zap.c:3614
+#, c-format
+msgid "%s hit %s but doesn't hurt."
+msgstr "%1$s ti colpisc%{1:e|e|ono|ono}, ma non ti f%{1:a|a|anno|anno} male."
+
+#. FRAGMENT?
+#. %1$s = The(str), %2$s = mtmp->mtame ? noit_mon_nam(mtmp) : mon_nam(mtmp)
+#: src/zap.c:3634
+#, c-format
+msgid "%s miss %s."
+msgstr "%1$s manc%{1:a|a|ano|ano} %2$s."
+
+#. %1$s = The(str)
+#: src/zap.c:3637
+#, c-format
+msgid "%s misses it."
+msgstr "%1$s manc%{1:a|a|ano|ano} il bersaglio."
+
+#. %1$s = The(str)
+#: src/zap.c:3637
+#, c-format
+msgid "%s miss it."
+msgstr "%1$s manc%{1:a|a|ano|ano} il bersaglio."
 
 #: src/zap.c:3684
 msgid "The floor runs like butter!"
