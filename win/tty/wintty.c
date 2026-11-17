@@ -4588,7 +4588,11 @@ tty_status_update(
                             || fldidx == fieldorder[1][0]
                             || fldidx == fieldorder[2][0]))
             ++fmt; /* skip leading space for first field on line */
-        Sprintf(status_vals[fldidx], fmt, text);
+        if (fldidx == BL_TITLE && iflags.wc2_hitpointbar)
+            /* the core's "%-30.30s", in columns */
+            (void) utf8_padcols(status_vals[fldidx], MAXCO, text, 30);
+        else
+            Sprintf(status_vals[fldidx], fmt, text);
         tty_status[NOW][fldidx].idx = fldidx;
         tty_status[NOW][fldidx].color = (color & 0x00FF);
         tty_status[NOW][fldidx].attr = term_attr_fixup(attrmask);
