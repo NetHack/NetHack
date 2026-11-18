@@ -1232,15 +1232,15 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
 {
     int pass, i, len, longest;
     anything any;
-    char buf[BUFSZ], sklnambuf[BUFSZ];
+    char buf[BUFSZ], sklnambuf[BUFSZ], namebuf[BUFSZ], lvlbuf[BUFSZ];
     const char *prefix, *sklname;
     int clr = NO_COLOR;
 
-    /* Find the longest skill name. */
+    /* Find the longest skill name, in display columns. */
     for (longest = 0, i = 0; i < P_NUM_SKILLS; i++) {
         if (P_RESTRICTED(i))
             continue;
-        if ((len = Strlen(P_NAME(i))) > longest)
+        if ((len = utf8_width(P_NAME(i))) > longest)
             longest = len;
     }
 
@@ -1277,11 +1277,15 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
                 prefix = "    ";
             (void) skill_level_name(i, sklnambuf);
             sklname = i18n_pgettext("skill", sklnambuf);
+            /* pad by display columns, as "%-*s" would for ASCII names */
+            (void) utf8_padcols(namebuf, sizeof namebuf, P_NAME(i), longest);
+            (void) utf8_padcols(lvlbuf, sizeof lvlbuf, sklname,
+                                max(12, utf8_width(sklname)));
             if (wizard) {
                 if (!iflags.menu_tab_sep)
                     Snprintf(buf, sizeof buf,
-                             " %s%-*s %-12s %5d(%4d)", prefix,
-                             longest, P_NAME(i), sklname, P_ADVANCE(i),
+                             " %s%s %s %5d(%4d)", prefix,
+                             namebuf, lvlbuf, P_ADVANCE(i),
                              practice_needed_to_advance(P_SKILL(i)));
                 else
                     Snprintf(buf, sizeof buf,
@@ -1291,8 +1295,7 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
             } else {
                 if (!iflags.menu_tab_sep)
                     Snprintf(buf, sizeof buf,
-                             " %s %-*s [%s]", prefix, longest,
-                             P_NAME(i), sklname);
+                             " %s %s [%s]", prefix, namebuf, sklname);
                 else
                     Snprintf(buf, sizeof buf,
                              " %s%s\t[%s]", prefix, P_NAME(i),
