@@ -2839,7 +2839,7 @@ do_takeoff(void)
             if (was_twoweap)
                 You("are no longer wielding either weapon.");
             else
-                You("are %s.", empty_handed());
+                You("are %s.", i18n_gettext(empty_handed()));
         }
     } else if (doff->what == W_SWAPWEP) {
         setuswapwep((struct obj *) 0);

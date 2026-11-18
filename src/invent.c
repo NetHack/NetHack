@@ -4302,13 +4302,14 @@ look_here(
             skip_dfeature = TRUE; /* ice already described */
         } else {
             boolean cant_reach = !can_reach_floor(TRUE);
-            const char *surf = surface(u.ux, u.uy),
-                       *where = cant_reach ? "lying beneath you"
-                                           : "lying here on the ",
-                       *onwhat = cant_reach ? "" : surf;
+            const char *surf = surface(u.ux, u.uy);
 
-            You("try to feel what is %s%s.", drift ? "floating here" : where,
-                drift ? "" : onwhat);
+            if (drift)
+                You("try to feel what is floating here.");
+            else if (cant_reach)
+                You("try to feel what is lying beneath you.");
+            else
+                You("try to feel what is lying here on the %s.", surf);
 
             if (dfeature && !drift) {
                 const char *eng = surf;
@@ -4707,7 +4708,7 @@ int
 doprwep(void)
 {
     if (!uwep) {
-        You("are %s.", empty_handed());
+        You("are %s.", i18n_gettext(empty_handed()));
     } else if (!iflags.menu_requested) {
         prinv((char *) 0, uwep, 0L);
         if (u.twoweap)
