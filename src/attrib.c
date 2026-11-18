@@ -6,13 +6,66 @@
 
 #include "hack.h"
 
-/* part of the output on gain or loss of attribute */
-static const char
-    *const plusattr[] = { "strong", "smart", "wise",
-                          "agile",  "tough", "charismatic" },
-    *const minusattr[] = { "weak",    "stupid",
-                           "foolish", "clumsy",
-                           "fragile", "repulsive" };
+/*
+ * Complete formats for the output on gain or loss of an attribute, by
+ * direction (0: loss, 1: gain) and attribute.  The first is for You_feel(),
+ * which adds "You feel ": a change by one point, a change by more.  The
+ * second is for the attribute that can go no further, "already" for one
+ * that is at its limit, "currently" for one whose bonus is in the way.
+ * The third is for a change of the base value that doesn't show.
+ */
+static const char *const attr_feel_msgs[2][6][2] = {
+    { { "weak!", "very weak!" },
+      { "stupid!", "very stupid!" },
+      { "foolish!", "very foolish!" },
+      { "clumsy!", "very clumsy!" },
+      { "fragile!", "very fragile!" },
+      { "repulsive!", "very repulsive!" } },
+    { { "strong!", "very strong!" },
+      { "smart!", "very smart!" },
+      { "wise!", "very wise!" },
+      { "agile!", "very agile!" },
+      { "tough!", "very tough!" },
+      { "charismatic!", "very charismatic!" } },
+}, *const attr_limit_msgs[2][6][2] = {
+    { { "You're already as weak as you can get.",
+        "You're currently as weak as you can get." },
+      { "You're already as stupid as you can get.",
+        "You're currently as stupid as you can get." },
+      { "You're already as foolish as you can get.",
+        "You're currently as foolish as you can get." },
+      { "You're already as clumsy as you can get.",
+        "You're currently as clumsy as you can get." },
+      { "You're already as fragile as you can get.",
+        "You're currently as fragile as you can get." },
+      { "You're already as repulsive as you can get.",
+        "You're currently as repulsive as you can get." } },
+    { { "You're already as strong as you can get.",
+        "You're currently as strong as you can get." },
+      { "You're already as smart as you can get.",
+        "You're currently as smart as you can get." },
+      { "You're already as wise as you can get.",
+        "You're currently as wise as you can get." },
+      { "You're already as agile as you can get.",
+        "You're currently as agile as you can get." },
+      { "You're already as tough as you can get.",
+        "You're currently as tough as you can get." },
+      { "You're already as charismatic as you can get.",
+        "You're currently as charismatic as you can get." } },
+}, *const attr_innate_msgs[2][6] = {
+    { "Your innate strength has declined.",
+      "Your innate intelligence has declined.",
+      "Your innate wisdom has declined.",
+      "Your innate dexterity has declined.",
+      "Your innate constitution has declined.",
+      "Your innate charisma has declined." },
+    { "Your innate strength has improved.",
+      "Your innate intelligence has improved.",
+      "Your innate wisdom has improved.",
+      "Your innate dexterity has improved.",
+      "Your innate constitution has improved.",
+      "Your innate charisma has improved." },
+};
 /* also used by enlightenment in insight.c for non-abbreviated status info */
 extern const char *const attrname[6];
 
@@ -111,6 +164,23 @@ staticfn void postadjabil(long *) NONNULLARG1;
 staticfn const struct innate *role_abil(int);
 staticfn const struct innate *check_innate_abil(long *, long);
 staticfn int innately(long *);
+staticfn void attr_msg(const char *, boolean);
+staticfn void poisoned_msg(const char *);
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* give a message from one of the tables of whole formats; a feeling is
+   added to by You_feel() and the others are complete */
+staticfn void
+attr_msg(const char *fmt, boolean feeling)
+{
+    if (feeling) /* the unused argument is to keep the compiler quiet */
+        You_feel(fmt, (char *) 0);
+    else
+        pline("%s", fmt);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* adjust an attribute; return TRUE if change is made, FALSE otherwise */
 boolean
@@ -120,8 +190,7 @@ adjattrib(
     int msgflg) /* positive => no message, zero => message, and */
 {               /* negative => conditional (msg if change made) */
     int old_acurr, old_abase, old_amax, decr;
-    boolean abonflg;
-    const char *attrstr;
+    boolean abonflg, gain = (incr > 0);
 
     if (Fixed_abil || !incr)
         return FALSE;
@@ -142,7 +211,6 @@ adjattrib(
             if (AMAX(ndx) > ATTRMAX(ndx))
                 ABASE(ndx) = AMAX(ndx) = ATTRMAX(ndx);
         }
-        attrstr = plusattr[ndx];
         abonflg = (ABON(ndx) < 0);
     } else { /* incr is negative */
         if (ABASE(ndx) < ATTRMIN(ndx)) {
@@ -169,19 +237,16 @@ adjattrib(
             if (AMAX(ndx) < ATTRMIN(ndx))
                 AMAX(ndx) = ATTRMIN(ndx);
         }
-        attrstr = minusattr[ndx];
         abonflg = (ABON(ndx) > 0);
     }
     if (ACURR(ndx) == old_acurr) {
         if (msgflg == 0 && flags.verbose) {
             if (ABASE(ndx) == old_abase && AMAX(ndx) == old_amax) {
-                pline("You're %s as %s as you can get.",
-                      abonflg ? "currently" : "already", attrstr);
+                attr_msg(attr_limit_msgs[gain][ndx][abonflg ? 1 : 0], FALSE);
             } else {
                 /* current stayed the same but base value changed, or
                    base is at minimum and reduction caused max to drop */
-                Your("innate %s has %s.", attrname[ndx],
-                     (incr > 0) ? "improved" : "declined");
+                attr_msg(attr_innate_msgs[gain][ndx], FALSE);
             }
         }
         return FALSE;
@@ -192,7 +257,8 @@ adjattrib(
 
     disp.botl = TRUE;
     if (msgflg <= 0)
-        You_feel("%s%s!", (incr > 1 || incr < -1) ? "very " : "", attrstr);
+        attr_msg(attr_feel_msgs[gain][ndx][(incr > 1 || incr < -1) ? 1 : 0],
+                 TRUE);
     if (program_state.in_moveloop && (ndx == A_STR || ndx == A_CON))
         encumber_msg();
     return TRUE;
@@ -277,17 +343,28 @@ poison_strdmg(int strloss, int dmg, const char *knam, schar k_format)
     losehp(dmg, knam, k_format);
 }
 
+/* the delivery function adds "You feel ", "Your " or "You "; the messages
+   are complete formats: with an exclamation mark or a period, and for the
+   attribute at its highest if that is different */
 static const struct poison_effect_message {
     void (*delivery_func)(const char *, ...);
-    const char *effect_msg;
+    const char *effect_msg[2][2];
 } poiseff[] = {
-    { You_feel, "weaker" },             /* A_STR */
-    { Your, "brain is on fire" },       /* A_INT */
-    { Your, "judgement is impaired" },  /* A_WIS */
-    { Your, "muscles won't obey you" }, /* A_DEX */
-    { You_feel, "very sick" },          /* A_CON */
-    { You, "break out in hives" }       /* A_CHA */
+    { You_feel, { { "weaker!", "innately weaker!" },
+                  { "weaker.", "innately weaker." } } },    /* A_STR */
+    { Your, { { "brain is on fire!", 0 },
+              { "brain is on fire.", 0 } } },               /* A_INT */
+    { Your, { { "judgement is impaired!", 0 },
+              { "judgement is impaired.", 0 } } },          /* A_WIS */
+    { Your, { { "muscles won't obey you!", 0 },
+              { "muscles won't obey you.", 0 } } },         /* A_DEX */
+    { You_feel, { { "very sick!", "sick inside!" },
+                  { "very sick.", "sick inside." } } },     /* A_CON */
+    { You, { { "break out in hives!", 0 },
+             { "break out in hives.", 0 } } }               /* A_CHA */
 };
+
+DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* feedback for attribute loss due to poisoning */
 void
@@ -295,7 +372,8 @@ poisontell(int typ,         /* which attribute */
            boolean exclaim) /* emphasis */
 {
     void (*func)(const char *, ...) = poiseff[typ].delivery_func;
-    const char *msg_txt = poiseff[typ].effect_msg;
+    const char *msg_txt;
+    boolean innate = FALSE;
 
     /*
      * "You feel weaker" or "you feel very sick" aren't appropriate when
@@ -304,13 +382,46 @@ poisontell(int typ,         /* which attribute */
      * Phrasing for other attributes which might have fixed values
      * (dunce cap) is such that we don't need message fixups for them.
      */
-    if (typ == A_STR && ACURR(A_STR) == STR19(25))
-        msg_txt = "innately weaker";
-    else if (typ == A_CON && ACURR(A_CON) == 25)
-        msg_txt = "sick inside";
+    if ((typ == A_STR && ACURR(A_STR) == STR19(25))
+        || (typ == A_CON && ACURR(A_CON) == 25))
+        innate = TRUE;
+    msg_txt = poiseff[typ].effect_msg[exclaim ? 0 : 1][innate ? 1 : 0];
+    if (!msg_txt) /* nothing to say about the highest value */
+        msg_txt = poiseff[typ].effect_msg[exclaim ? 0 : 1][0];
 
-    (*func)("%s%c", msg_txt, exclaim ? '!' : '.');
+    (*func)(msg_txt, (char *) 0); /* the argument is to keep the compiler
+                                   * quiet */
 }
+
+/* tell the hero that something that was just used to hurt was poisoned;
+   the messages for subjects that are known are whole, the others are a
+   noun, "The" is left out if it is a possessive */
+staticfn void
+poisoned_msg(const char *reason)
+{
+    static const char *const msgs[2][2] = {
+        { "The %s was poisoned!", "The %s were poisoned!" },
+        { "%s was poisoned!", "%s were poisoned!" }
+    };
+    static const char *const whole[][2] = {
+        { "dart", "The dart was poisoned!" },
+        { "spikes", "The spikes were poisoned!" },
+        { "needle", "The needle was poisoned!" },
+        { "gas cloud", "The gas cloud was poisoned!" }
+    };
+    boolean plural = (reason[strlen(reason) - 1] == 's') ? 1 : 0;
+    int i;
+
+    for (i = 0; i < SIZE(whole); i++)
+        if (!strcmp(reason, whole[i][0])) {
+            pline("%s", whole[i][1]);
+            return;
+        }
+    /* avoid "The" Orcus's sting was poisoned... */
+    pline(msgs[isupper((uchar) *reason) ? 1 : 0][plural], reason);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* called when an attack or trap has poisoned hero (used to be in mon.c) */
 void
@@ -328,12 +439,7 @@ poisoned(
        "blast" has given a "blast of poison gas" message; "poison arrow",
        "poison dart", etc have implicitly given poison messages too... */
     if (!blast && !strstri(reason, "poison")) {
-        boolean plural = (reason[strlen(reason) - 1] == 's') ? 1 : 0;
-
-        /* avoid "The" Orcus's sting was poisoned... */
-        pline("%s%s %s poisoned!",
-              isupper((uchar) *reason) ? "" : "The ", reason,
-              plural ? "were" : "was");
+        poisoned_msg(reason);
     }
     if (Poison_resistance) {
         if (blast)
