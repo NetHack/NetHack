@@ -3553,18 +3553,28 @@ tunesuffix(
     } while (0)
 #define ADDNTOBUF(nam, var) \
     do {                                                                     \
-        if (var)                                                             \
-            Sprintf(eos(buf), "%s%s %s%s", COMMA, seen_string((var), (nam)), \
-                    (nam), plur(var));                                       \
+        if (var) {                                                           \
+            char itmp[BUFSZ];                                                \
+                                                                             \
+            Sprintf(itmp, "%s %s%s", seen_string((var), (nam)), (nam),       \
+                    plur(var));                                              \
+            Sprintf(eos(buf), "%s%s", COMMA,                                 \
+                    i18n_gettext_fit(itmp, sizeof buf - strlen(buf)));       \
+        }                                                                    \
     } while (0)
 /* ADD2NTOBUF: for "M temples and N altars"; seen_string() is safe to use
-   multiple times within one expression; so is plur() */
+   multiple times within one expression; so is plur(); the phrase is a
+   catalog entry of its own in a language */
 #define ADD2NTOBUF(nam, var, nam2, var2) \
     do {                                                                \
         if (var && var2) {                                              \
-            Sprintf(eos(buf), "%s%s %s%s and %s %s%s", COMMA,           \
+            char itmp[BUFSZ];                                           \
+                                                                        \
+            Sprintf(itmp, "%s %s%s and %s %s%s",                        \
                     seen_string((var), (nam)), (nam), plur(var),        \
                     seen_string((var2), (nam2)), (nam2), plur(var2));   \
+            Sprintf(eos(buf), "%s%s", COMMA,                            \
+                    i18n_gettext_fit(itmp, sizeof buf - strlen(buf)));  \
         } else if (var) {                                               \
             ADDNTOBUF(nam, var);                                        \
         } else if (var2) {                                              \
@@ -3680,7 +3690,8 @@ print_mapseen(
             atmp = mptr->feat.msalign;              /*    0,  1,  2,  3 */
             atmp = Msa2amask(atmp);                 /*    0,  1,  2,  4 */
             if (Amask2align(atmp) == u.ualign.type) /* -128, -1,  0, +1 */
-                Sprintf(eos(buf), " to %s", align_gname(u.ualign.type));
+                (void) i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf),
+                                         " to %s", align_gname(u.ualign.type));
         }
         ADDNTOBUF("throne", mptr->feat.nthrone);
         ADDNTOBUF("fountain", mptr->feat.nfount);
