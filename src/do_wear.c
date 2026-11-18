@@ -85,16 +85,17 @@ on_msg(struct obj *otmp)
     }
 
     if (flags.verbose) {
-        char how[BUFSZ];
         /* call xname() before obj_is_pname(); formatting obj's name
            might set obj->dknown and that affects the pname test */
         const char *otmp_name = xname(otmp);
+        const char *named = obj_is_pname(otmp) ? the(otmp_name)
+                                               : an(otmp_name);
 
-        how[0] = '\0';
         if (otmp->otyp == TOWEL)
-            Sprintf(how, " around your %s", body_part(HEAD));
-        You("are now wearing %s%s.",
-            obj_is_pname(otmp) ? the(otmp_name) : an(otmp_name), how);
+            You("are now wearing %s around your %s.", named,
+                body_part(HEAD));
+        else
+            You("are now wearing %s.", named);
     }
 }
 
@@ -1968,8 +1969,8 @@ armoroff(struct obj *otmp)
         }
         if (what) {
             /* sizeof offdelaybuf == 60; increase it if this becomes longer */
-            Snprintf(offdelaybuf, sizeof offdelaybuf,
-                     "You finish taking off your %s.", what);
+            i18n_snprintf(offdelaybuf, sizeof offdelaybuf,
+                          "You finish taking off your %s.", what);
             gn.nomovemsg = offdelaybuf;
         }
     } else {
@@ -2270,9 +2271,10 @@ accessory_or_armor_on(struct obj *obj)
                 mask = LEFT_RING;
             } else {
                 do {
-                    Sprintf(qbuf, "Which %s%s, Right or Left?",
-                            humanoid(gy.youmonst.data) ? "ring-" : "",
-                            body_part(FINGER));
+                    i18n_snprintf(qbuf, sizeof qbuf,
+                                  "Which %s%s, Right or Left?",
+                                  humanoid(gy.youmonst.data) ? "ring-" : "",
+                                  body_part(FINGER));
                     answer = yn_function(qbuf, rightleftchars, '\0', TRUE);
                     switch (answer) {
                     case '\0':
