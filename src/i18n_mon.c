@@ -37,6 +37,7 @@ staticfn boolean monnoun(struct monst *, const char *, char *, size_t,
                          struct i18n_noun *);
 staticfn boolean monwrap(char *, size_t, const char *,
                          const struct i18n_noun *);
+staticfn boolean pminion(struct monst *, int, unsigned, char *, size_t);
 
 /* the translated noun for a monster of kind name 'pm_name' and sex
    (female or not) */
@@ -72,6 +73,71 @@ monwrap(char *np, size_t siz, const char *msgid, const struct i18n_noun *m)
     return TRUE;
 }
 
+/* a priest or a minion, as priestname() makes the name: [article]
+   [invisible] [renegade] [high or guardian] noun [of god].  The words
+   around the noun are templates of context "monnam", the god follows
+   as "%s of %s" */
+staticfn boolean
+pminion(
+    struct monst *mtmp,
+    int article,
+    unsigned fl,
+    char *out,
+    size_t siz)
+{
+    struct permonst *mdat = mtmp->data;
+    boolean aligned_priest = (mdat == &mons[PM_ALIGNED_CLERIC]),
+            high_priest = (mdat == &mons[PM_HIGH_CLERIC]),
+            priest = (mtmp->ispriest || aligned_priest || high_priest);
+    struct i18n_noun m;
+    char np[BUFSZ], tmp[BUFSZ];
+    const char *what = priest ? (mtmp->female ? "priestess" : "priest")
+                              : mon_pmname(mtmp);
+    const char *kind;
+
+    if (!monnoun(mtmp, what, np, sizeof np, &m))
+        return FALSE;
+    if (priest ? high_priest
+               : (mtmp->mtame && !strcmpi(what, "Angel"))) {
+        if (!monwrap(np, sizeof np, high_priest ? "high %s" : "guardian %s",
+                     &m))
+            return FALSE;
+    }
+    if (mtmp->isminion && EMIN(mtmp)->renegade
+        && !monwrap(np, sizeof np, "renegade %s", &m))
+        return FALSE;
+    if (mtmp->minvis && (fl & I18N_MN_INVIS)
+        && !monwrap(np, sizeof np, "invisible %s", &m))
+        return FALSE;
+    /* the god, except for the High Priest of the Astral Plane at a
+       distance */
+    if (!high_priest || (fl & I18N_MN_EXACT) || !Is_astralevel(&u.uz)
+        || m_next2u(mtmp) || program_state.gameover) {
+        if (i18n_xformat(tmp, sizeof tmp, "monnam", "%s of %s", &m, np,
+                         align_gname(mon_aligntyp(mtmp))) < 0)
+            return FALSE;
+        Snprintf(np, sizeof np, "%s", tmp);
+    }
+    if (article == ARTICLE_NONE) {
+        kind = (const char *) 0;
+    } else if (article == ARTICLE_YOUR || article == ARTICLE_THE
+               || (article == ARTICLE_A && high_priest)) {
+        kind = "the";
+    } else {
+        kind = "a";
+    }
+    if (kind) {
+        i18n_note_ex(np, &m, what, (const char *) 0);
+        if (!i18n_kind(tmp, sizeof tmp, np, &m, kind))
+            return FALSE;
+        Snprintf(out, siz, "%s", tmp);
+    } else {
+        Snprintf(out, siz, "%s", np);
+        i18n_note_ex(out, &m, what, (const char *) 0);
+    }
+    return TRUE;
+}
+
 /* x_monnam() in the language; 'fl' are the I18N_MN_ flags for what
    x_monnam() worked out about the monster and the request */
 boolean
@@ -102,7 +168,7 @@ i18n_monnam(
                             : s_one ? "someone" : "something", out, siz);
     }
     if ((mtmp->ispriest || mtmp->isminion) && !(fl & I18N_MN_MAPPEAR))
-        return FALSE;
+        return pminion(mtmp, article, fl, out, siz);
 
     pm_name = (fl & I18N_MN_MAPPEAR)
               ? pmname(&mons[mtmp->mappearance], Mgender(mtmp))

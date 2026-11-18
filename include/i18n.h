@@ -149,6 +149,7 @@ extern int i18n_possessive(struct obj *, const char *, char *, size_t);
 #define I18N_MN_MAPPEAR 0x10
 #define I18N_MN_NAME 0x20
 #define I18N_MN_AUGMENT 0x40
+#define I18N_MN_EXACT 0x80
 extern boolean i18n_monnam(struct monst *, int, const char *, boolean,
                            unsigned, char *, size_t);
 extern boolean i18n_reflexive(char *, size_t);

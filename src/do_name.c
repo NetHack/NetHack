@@ -887,7 +887,8 @@ x_monnam(
                       | (do_saddle ? I18N_MN_SADDLE : 0)
                       | (do_mappear ? I18N_MN_MAPPEAR : 0)
                       | (do_name ? I18N_MN_NAME : 0)
-                      | (augment_it ? I18N_MN_AUGMENT : 0);
+                      | (augment_it ? I18N_MN_AUGMENT : 0)
+                      | (do_exact ? I18N_MN_EXACT : 0);
 
         if (i18n_monnam(mtmp, article, adjective, called, fl, buf, BUFSZ))
             return buf;
