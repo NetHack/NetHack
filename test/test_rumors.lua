@@ -159,4 +159,37 @@ do
    if ital > N / 10 then error("rumor in English again looks Italian"); end
 end
 
+-- The Oracle's used-record list is saved as offsets into the oracles file,
+-- and the language is not saved: after a restore in another language the
+-- offsets are those of the other file.  nh.oraclelist(op) acts on that list
+-- (reset, load, use, stale, check).  A consultation starts afresh when an
+-- offset is not a record of the file now in use, and keeps the list when
+-- all of them are.
+do
+   local full;
+   nh.language("en");
+   nh.oraclelist("reset");
+   full = nh.oraclelist("load");
+   if full < 3 then error("oracle list, en: too few records: " .. full); end
+   check("oracle list fresh is not stale", nh.oraclelist("stale"), 0);
+   nh.oraclelist("use"); nh.oraclelist("use");
+   check("two records used", nh.oraclelist("check"), full - 2);
+   -- same language: the list stays as it was
+   check("same language, not stale", nh.oraclelist("stale"), 0);
+   check("same language, kept", nh.oraclelist("check"), full - 2);
+   -- saved in English, restored in Italian: the offsets are the English ones
+   nh.language("it");
+   check("other language, stale", nh.oraclelist("stale"), 1);
+   check("other language, restarted", nh.oraclelist("check"), 0);
+   check("restarted list is fresh", nh.oraclelist("load"), full);
+   check("restarted list is not stale", nh.oraclelist("stale"), 0);
+   nh.oraclelist("use");
+   check("Italian list, kept", nh.oraclelist("check"), full - 1);
+   -- and back
+   nh.language("en");
+   check("Italian list in English, stale", nh.oraclelist("stale"), 1);
+   check("Italian list in English, restarted", nh.oraclelist("check"), 0);
+   nh.oraclelist("reset");
+end
+
 nh.language(orig_lang);

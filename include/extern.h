@@ -2883,6 +2883,7 @@ extern char *get_rnd_text(const char *, char *, int(*)(int),
 extern void outrumor(int, int);
 extern void outoracle(boolean, boolean);
 extern char *oracle_text(boolean, char *, size_t) NONNULLARG2;
+extern int oracle_list_op(const char *) NONNULLARG1;
 extern void save_oracles(NHFILE *) NONNULLARG1;
 extern void restore_oracles(NHFILE *) NONNULLARG1;
 extern int doconsult(struct monst *) NO_NNARGS;

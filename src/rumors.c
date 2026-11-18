@@ -48,6 +48,8 @@ staticfn void init_rumors(dlb *);
 staticfn char *get_rnd_line(dlb *, char *, unsigned, int (*)(int),
                           long, long, unsigned);
 staticfn void init_oracles(dlb *);
+staticfn boolean oracle_offsets_stale(void);
+staticfn void oracle_list_reset(void);
 staticfn void others_check(const char *ftype, const char *, winid *);
 staticfn void couldnt_open_file(const char *);
 staticfn void init_CapMons(void);
@@ -744,6 +746,84 @@ oracle_text(boolean special, char *buf, size_t siz)
     return buf;
 }
 
+/* the used-record list is saved as offsets into the oracles file and the
+   language is not saved, so after a restore in another language the
+   offsets may belong to a different file than the one now in use: true if
+   one of the saved offsets is not a record offset of the current file */
+staticfn boolean
+oracle_offsets_stale(void)
+{
+    dlb *fp;
+    char line[COLNO];
+    unsigned long loc[BUFSZ];
+    unsigned i, j;
+    int cnt = 0;
+    boolean stale = FALSE;
+
+    if (go.oracle_flg <= 0 || !svo.oracle_cnt || !svo.oracle_loc)
+        return FALSE;
+    if (!(fp = open_datafile(ORACLEFILE)))
+        return FALSE; /* outoracle() will complain */
+    (void) dlb_fgets(line, sizeof line, fp); /* skip "don't edit" comment */
+    (void) dlb_fgets(line, sizeof line, fp);
+    if (sscanf(line, "%5d\n", &cnt) != 1 || cnt < 1 || cnt >= BUFSZ) {
+        stale = TRUE;
+    } else {
+        for (i = 0; (int) i < cnt; i++) {
+            loc[i] = 0UL;
+            (void) dlb_fgets(line, sizeof line, fp);
+            (void) sscanf(line, "%5lx\n", &loc[i]);
+        }
+        for (i = 0; i < svo.oracle_cnt && !stale; i++) {
+            for (j = 0; (int) j < cnt; j++)
+                if (loc[j] == svo.oracle_loc[i])
+                    break;
+            stale = ((int) j == cnt);
+        }
+    }
+    (void) dlb_fclose(fp);
+    return stale;
+}
+
+/* forget the used-record list; the next consultation reads it afresh */
+staticfn void
+oracle_list_reset(void)
+{
+    if (svo.oracle_loc) {
+        free((genericptr_t) svo.oracle_loc);
+        svo.oracle_loc = 0;
+    }
+    svo.oracle_cnt = 0, go.oracle_flg = 0;
+}
+
+/* test hook for nh.oraclelist(): act on the used-record list the way the
+   Oracle does; returns the number of records left (for "stale": 1 or 0) */
+int
+oracle_list_op(const char *op)
+{
+    dlb *fp;
+
+    if (!strcmp(op, "reset")) {
+        oracle_list_reset();
+    } else if (!strcmp(op, "load")) {
+        oracle_list_reset();
+        if ((fp = open_datafile(ORACLEFILE)) != 0) {
+            init_oracles(fp);
+            go.oracle_flg = 1;
+            (void) dlb_fclose(fp);
+        }
+    } else if (!strcmp(op, "use")) {
+        if (svo.oracle_cnt > 1) /* as outoracle() does */
+            svo.oracle_loc[1] = svo.oracle_loc[--svo.oracle_cnt];
+    } else if (!strcmp(op, "stale")) {
+        return oracle_offsets_stale() ? 1 : 0;
+    } else if (!strcmp(op, "check")) {
+        if (oracle_offsets_stale())
+            oracle_list_reset();
+    }
+    return (int) svo.oracle_cnt;
+}
+
 int
 doconsult(struct monst *oracl)
 {
@@ -765,6 +845,10 @@ doconsult(struct monst *oracl)
         You("have no gold.");
         return ECMD_OK;
     }
+
+    /* a game restored in another language has offsets of the wrong file */
+    if (oracle_offsets_stale())
+        oracle_list_reset();
 
     Sprintf(qbuf, "\"Wilt thou settle for a minor consultation?\" (%d %s)",
             minor_cost, currency((long) minor_cost));
