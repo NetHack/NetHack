@@ -34697,6 +34697,14 @@ msgstr "La tua borsa sembra più leggera."
 msgid "You finish taking off your %s."
 msgstr "Finisci di toglierti %{the}1$s."
 
+#. FRAGMENT?
+#. %1$s = Monnam(mtmp), %2$s = doname(otmp)
+#. %1$s = Some_Monnam(mtmp), %2$s = buf
+#: src/steal.c:192 src/steal.c:770
+#, c-format
+msgid "%s steals %s!"
+msgstr "%1$s ruba %2$s!"
+
 #: src/steal.c:392
 msgid "Somebody tries to rob you, but finds nothing to steal."
 msgstr "Qualcuno tenta di derubarti, ma non trova nulla da rubare."
@@ -34727,12 +34735,26 @@ msgctxt "monnam"
 msgid "beautiful %s"
 msgstr "%s bell%{1:o|a|i|e}"
 
+#. %1$s = Some_Monnam(mon), %2$s = yname(obj), %3$s = (obj->quan > 1L) ? "them" : "it"
+#: src/steal.c:798
+#, c-format
+msgid "%s pulls %s away from you and absorbs %s!"
+msgstr "%1$s ti strappa via %2$s e %{2:lo|la|li|le} assorbe!"
+
 #. FRAGMENT?
 #. %1$s = Monnam(mon), %2$s = yname(obj)
 #: src/steal.c:814
 #, c-format
 msgid "%s absorbs %s!"
 msgstr "%s assorbe %s!"
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = obj_name
+#. %1$s = Monnam(mon), %2$s = distant_name(obj, doname)
+#: src/steal.c:844 src/weapon.c:768
+#, c-format
+msgid "%s drops %s."
+msgstr "%1$s lascia cadere %2$s."
 
 #. %1$s = s_suffix(Monnam(mtmp))
 #: src/steal.c:894
@@ -34980,6 +35002,18 @@ msgstr "%s sta ancora mangiando."
 msgid "Default Symbols"
 msgstr "Simboli predefiniti"
 
+#. %1$s = SYMBOLS
+#: src/symbols.c:1140
+#, c-format
+msgid "Unable to access \"%s\" file."
+msgstr "Impossibile accedere al file \"%s\"."
+
+#. %1$s = SYMBOLS
+#: src/symbols.c:1144
+#, c-format
+msgid "There were no symbol sets found in \"%s\"."
+msgstr "Nessun set di simboli trovato in \"%s\"."
+
 #: src/teleport.c:855
 msgid "A mysterious force prevents you from teleporting!"
 msgstr "Una forza misteriosa ti impedisce di teletrasportarti!"
@@ -35024,6 +35058,11 @@ msgstr "Questo è un teletrasporto per il caveau, utilizzabile una sola volta."
 #: src/teleport.c:1058
 msgid "Jump in?"
 msgstr "Saltarci dentro?"
+
+#. prompt
+#: src/teleport.c:1213
+msgid "To what level do you want to teleport?"
+msgstr "A quale livello vuoi teletrasportarti?"
 
 #: src/teleport.c:1217
 msgid "Oops..."
@@ -35167,6 +35206,26 @@ msgstr "La tua coscienza sta svanendo."
 msgid "You suffocate."
 msgstr "Soffochi."
 
+#. whole message given as the argument of "%s"
+#: src/timeout.c:540
+msgid "You start to feel bloated."
+msgstr "Inizi a sentirti gonfi%{u:o|a}."
+
+#. whole message given as the argument of "%s"
+#: src/timeout.c:540
+msgid "You are feeling rather flabby."
+msgstr "Ti senti piuttosto flaccid%{u:o|a}."
+
+#. whole message given as the argument of "%s"
+#: src/timeout.c:566
+msgid "You seem to have some trouble breathing."
+msgstr "Sembra che tu faccia fatica a respirare."
+
+#. whole message given as the argument of "%s"
+#: src/timeout.c:566
+msgid "The air here seems foul."
+msgstr "L'aria qui sembra viziata."
+
 #. %1$s = Monnam(u.usteed)
 #: src/timeout.c:664
 #, c-format
@@ -35231,6 +35290,26 @@ msgstr "Fai molto rumore!"
 #: src/timeout.c:971
 msgid "You wake up."
 msgstr "Ti svegli."
+
+#. %1$s = monnambuf
+#: src/timeout.c:1131
+#, c-format
+msgid "You see %s hatch."
+msgstr "Vedi %s schiudersi."
+
+#. You_see variant, selected when Unaware
+#. %1$s = monnambuf
+#: src/timeout.c:1131
+#, c-format
+msgid "You dream that you see %s hatch."
+msgstr "Sogni di vedere %s schiudersi."
+
+#. You_see variant, selected when Blind (and not Unaware)
+#. %1$s = monnambuf
+#: src/timeout.c:1131
+#, c-format
+msgid "You sense %s hatch."
+msgstr "Percepisci %s schiudersi."
 
 #: src/timeout.c:1283
 msgid "You lose your balance."
@@ -35497,6 +35576,12 @@ msgstr "Ti lasci cadere di proposito nella voragine!"
 #: src/trap.c:1055
 msgid "You can fly."
 msgstr "Puoi volare."
+
+#. %1$s = canspotmon(mon) ? a_monnam(mon) : something
+#: src/trap.c:1130
+#, c-format
+msgid "You find %s posing as a statue."
+msgstr "Scopri che %s si spaccia per una statua."
 
 #: src/trap.c:1204
 msgid "You hear a loud click!"
@@ -36480,6 +36565,10 @@ msgstr "Non riesci a raggiungere %{the}1$s!"
 msgid "Whoops..."
 msgstr "Ops..."
 
+#: src/trap.c:5498
+msgid "Suddenly you wake up!"
+msgstr "Di colpo ti svegli!"
+
 #: src/trap.c:5513
 msgid "The web sticks to you.  You're caught too!"
 msgstr "La ragnatela si attacca a te.  Anche tu sei in trappola!"
@@ -36700,6 +36789,12 @@ msgstr "Che sensazione psichedelica!"
 msgid "%s is almost hit by %s!"
 msgstr "%1$s viene quasi colpit%{1:o|a|i|e} da %2$s!"
 
+#. %1$s = Blind ? ROLL_FROM(blindgas) : rndcolor() [color: adjective], %2$s = the(xname(obj))
+#: src/trap.c:6835
+#, c-format
+msgid "A cloud of %s gas billows from %s."
+msgstr "Una nuvola di gas %{=ms}1$s si sprigiona %{the:da}2$s."
+
 #. %1$s = Yobjnam2(obj, "burst")
 #: src/trap.c:6889 src/trap.c:6932
 #, c-format
@@ -36744,6 +36839,12 @@ msgstr "Sprofondi sotto la superficie e muori."
 #: src/trap.c:7048 src/trap.c:7051
 msgid "You sink deeper into the lava."
 msgstr "Sprofondi più a fondo nella lava."
+
+#. %1$s = The(item)
+#: src/trap.c:7061
+#, c-format
+msgid "KABOOM!!  %s was booby-trapped!"
+msgstr "KABOOM!!  %s era munit%{1:o|a|i|e} di una trappola!"
 
 #. hallucination
 #: src/trap.c:7144
@@ -37121,6 +37222,12 @@ msgstr "{f}trappola solare"
 msgid "You avoid harm."
 msgstr "Eviti ogni danno."
 
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:94
+#, c-format
+msgid "%s avoids harm."
+msgstr "%s evita il danno."
+
 # uhitm.c
 #. %1$s = something
 #: src/uhitm.c:233
@@ -37154,6 +37261,12 @@ msgstr "Appare %{a}1$s selvatic%{1:o|a|i|e}!"
 msgid "Wait!  There's a hidden monster there!"
 msgstr "Aspetta!  Lì c'è un mostro nascosto!"
 
+#. %1$s = notseen ? something : (const char *) an(lmonbuf), %2$s = doname(obj)
+#: src/uhitm.c:295
+#, c-format
+msgid "Wait!  There's %s hiding under %s!"
+msgstr "Aspetta!  Sotto %2$s si nasconde %1$s!"
+
 #. buffer
 #. %1$s = mon_nam(mtmp)
 #. prompt
@@ -37169,6 +37282,18 @@ msgstr "Che azione ignobile!"
 #: src/uhitm.c:344
 msgid "You dishonorably attack the innocent!"
 msgstr "Attacchi un innocente in modo disonorevole!"
+
+#. %1$s = buf
+#: src/uhitm.c:504
+#, c-format
+msgid "You stop.  %s is in the way!"
+msgstr "Ti fermi.  %s ti sbarra la strada!"
+
+#. %1$s = Monnam(mtmp)
+#: src/uhitm.c:509
+#, c-format
+msgid "%s doesn't seem to move!"
+msgstr "%s non sembra muoversi!"
 
 #: src/uhitm.c:526
 msgid "You have no way to attack monsters physically."
@@ -37283,6 +37408,18 @@ msgid "%s splash over %s!"
 msgstr ""
 "%{^}1$s %{1:si rovescia|si rovescia|si rovesciano|si rovesciano} %{:su}2$s!"
 
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:1343
+#, c-format
+msgid "Your venom hits %s harmlessly."
+msgstr "Il tuo veleno colpisce %s senza effetto."
+
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:1346
+#, c-format
+msgid "Your venom burns %s!"
+msgstr "Il tuo veleno brucia %s!"
+
 #: src/uhitm.c:1520
 msgid "You dishonorably use a poisoned weapon!"
 msgstr "Usi un'arma avvelenata in modo disonorevole!"
@@ -37371,6 +37508,18 @@ msgstr "Colpisci %s!"
 msgid "You hit %s."
 msgstr "Colpisci %s."
 
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:1947
+#, c-format
+msgid "%s appears confused."
+msgstr "%s sembra confus%{1:o|a|i|e}."
+
+#. %1$s = hmd.saved_oname, %2$s = vtense(hmd.saved_oname, "are")
+#: src/uhitm.c:1951
+#, c-format
+msgid "Your %s %s no longer poisoned."
+msgstr "%{^your}1$s non %{1:è|è|sono|sono} più avvelenat%{1:o|a|i|e}."
+
 #. %1$s = owner, %2$s = aname
 #: src/uhitm.c:2114
 #, c-format
@@ -37404,6 +37553,18 @@ msgstr ""
 msgid "Some hell-p has arrived!"
 msgstr "È arrivato un aiuto... infernale!"
 
+#. %1$s = mon_nam(mdef), %2$s = mhe(mdef), %3$s = mhis(mdef)
+#: src/uhitm.c:2254
+#, c-format
+msgid "You seduce %s and %s starts to take off %s clothes."
+msgstr "Seduci %1$s, che comincia a togliersi i vestiti."
+
+#. %1$s = Monnam(mdef), %2$s = mhis(mdef)
+#: src/uhitm.c:2283
+#, c-format
+msgid "%s finishes taking off %s suit."
+msgstr "%1$s finisce di togliersi l'armatura."
+
 #. %1$s = Monnam(mtmp)
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:2308 src/uhitm.c:2389
@@ -37429,6 +37590,12 @@ msgid "%s expires!"
 msgstr "%s si spegne!"
 
 #. %1$s = Monnam(mdef)
+#: src/uhitm.c:2505 src/uhitm.c:2550
+#, c-format
+msgid "%s becomes weaker!"
+msgstr "%s si indebolisce!"
+
+#. %1$s = Monnam(mdef)
 #: src/uhitm.c:2558
 #, c-format
 msgid "%s burns completely!"
@@ -37444,6 +37611,12 @@ msgstr "%s è completamente avvolt%{1:o|a|i|e} dalle fiamme!"
 msgid "You go up in flames!"
 msgstr "Prendi fuoco!"
 
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2604
+#, c-format
+msgid "The fire doesn't heat %s!"
+msgstr "Il fuoco non scalda %s!"
+
 #: src/uhitm.c:2652
 msgid "You're covered in frost!"
 msgstr "Un velo di brina ti ricopre!"
@@ -37451,6 +37624,24 @@ msgstr "Un velo di brina ti ricopre!"
 #: src/uhitm.c:2654
 msgid "The frost doesn't seem cold!"
 msgstr "La brina non sembra fredda!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2665
+#, c-format
+msgid "The fire doesn't seem to burn %s!"
+msgstr "Il fuoco non sembra bruciare %s!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:2689 src/uhitm.c:2721
+#, c-format
+msgid "%s is covered in frost!"
+msgstr "%s è copert%{1:o|a|i|e} di brina!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2693
+#, c-format
+msgid "The frost doesn't chill %s!"
+msgstr "Il gelo non raffredda %s!"
 
 #: src/uhitm.c:2710
 msgid "You get zapped!"
@@ -37460,13 +37651,79 @@ msgstr "Prendi la scossa!"
 msgid "The zap doesn't shock you!"
 msgstr "La scossa non ti fa alcun effetto!"
 
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2724
+#, c-format
+msgid "The frost doesn't seem to chill %s!"
+msgstr "Il gelo non sembra raffreddare %s!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:2747
+#, c-format
+msgid "%s is zapped!"
+msgstr "%s riceve una scossa!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2750 src/uhitm.c:2782
+#, c-format
+msgid "The zap doesn't shock %s!"
+msgstr "La scossa non ha effetto %{:su}1$s!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:2779
+#, c-format
+msgid "%s gets zapped!"
+msgstr "%s si prende una scossa!"
+
+#. %1$s = hliquid("acid") [liquid: noun]
+#: src/uhitm.c:2805
+#, c-format
+msgid "You're covered in %s, but it seems harmless."
+msgstr "Sei copert%{u:o|a} di %s, ma sembra innocuo."
+
 #: src/uhitm.c:2806
 msgid "Your purse feels heavier."
 msgstr "Il tuo borsellino si fa più pesante."
 
+#. %1$s = hliquid("acid") [liquid: noun]
+#: src/uhitm.c:2810
+#, c-format
+msgid "You're covered in %s!  It burns!"
+msgstr "Sei copert%{u:o|a} di %s!  Brucia!"
+
+#. %1$s = Monnam(mdef), %2$s = hliquid("acid") [liquid: noun]
+#: src/uhitm.c:2824
+#, c-format
+msgid "%s is covered in %s, but it seems harmless."
+msgstr "%s è copert%{1:o|a|i|e} di %s, ma sembra innocuo."
+
+#. %1$s = Monnam(mdef), %2$s = hliquid("acid") [liquid: noun]
+#: src/uhitm.c:2828
+#, c-format
+msgid "%s is covered in %s!"
+msgstr "%s è copert%{1:o|a|i|e} di %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2829
+#, c-format
+msgid "It burns %s!"
+msgstr "Brucia %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:2858
+#, c-format
+msgid "You grab %s's gold, but find no room in your knapsack."
+msgstr "Afferri l'oro %{:di}1$s, ma non c'è spazio nel tuo zaino."
+
 #: src/uhitm.c:2890
 msgid "You are not affected."
 msgstr "Non ne risenti."
+
+#. %1$s = buf, %2$s = mon_nam(mdef)
+#: src/uhitm.c:2893
+#, c-format
+msgid "%s steals some gold from %s."
+msgstr "%1$s ruba dell'oro %{:a}2$s."
 
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:2969
@@ -37502,6 +37759,19 @@ msgstr "Sogni di sentire una risata."
 msgid "Some writing vanishes from your head!"
 msgstr "Una scritta svanisce dalla tua testa!"
 
+#. %1$s = s_suffix(mon_nam(mdef))
+#. %1$s = your
+#: src/uhitm.c:3077 src/uhitm.c:3120 src/zap.c:3201 src/zap.c:3218
+#, c-format
+msgid "Some writing vanishes from %s head!"
+msgstr "Delle scritte svaniscono dalla testa %{:di}1$s!"
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:3098 src/uhitm.c:3142
+#, c-format
+msgid "%s chuckles."
+msgstr "%s ridacchia."
+
 #: src/uhitm.c:3137
 msgid "Your poison was deadly..."
 msgstr "Il tuo veleno era mortale..."
@@ -37514,9 +37784,39 @@ msgstr "Aspiri un po' di melma e non ti senti molto bene."
 msgid "You don't seem harmed."
 msgstr "Non sembri subire danni."
 
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:3240 src/uhitm.c:3328
+#, c-format
+msgid "%s doesn't seem harmed."
+msgstr "%s non sembra ferit%{1:o|a|i|e}."
+
+#. %1$s = s_suffix(Monnam(mdef)), %2$s = helm_simple_name(helmet) [garment: noun], %3$s = mhis(mdef)
+#: src/uhitm.c:3258
+#, c-format
+msgid "%s %s blocks your attack to %s head."
+msgstr "%{^the}2$s %{the:di}1$s blocca il tuo attacco alla testa."
+
+#. %1$s = helm_simple_name(uarmh) [garment: noun]
+#: src/uhitm.c:3287
+#, c-format
+msgid "Your %s blocks the attack to your head."
+msgstr "%{^your}1$s blocca l'attacco alla tua testa."
+
 #: src/uhitm.c:3327
 msgid "The barbs stick to you!"
 msgstr "Gli uncini si agganciano a te!"
+
+#. %1$s = buf, %2$s = s_suffix(mon_nam(magr)), %3$s = mhis(mdef)
+#: src/uhitm.c:3339
+#, c-format
+msgid "%s helmet blocks %s attack to %s head."
+msgstr "L'elmo %{the:di}1$s blocca l'attacco %{:di}2$s alla testa."
+
+#. %1$s = y_monnam(mdef)
+#: src/uhitm.c:3369
+#, c-format
+msgid "Your barbs stick to %s!"
+msgstr "I tuoi aculei si conficcano %{:in}1$s!"
 
 #. %1$s = mon_nam(mdef)
 #: src/uhitm.c:3369
@@ -37527,6 +37827,12 @@ msgstr "Sfiori %s."
 #: src/uhitm.c:3403
 msgid "You are being crushed."
 msgstr "La stretta ti schiaccia."
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:3410
+#, c-format
+msgid "You drown %s..."
+msgstr "Fai annegare %s..."
 
 #. %1$s = Monnam(magr)
 #: src/uhitm.c:3410
@@ -37547,9 +37853,28 @@ msgstr "%s viene stritolat%{1:o|a|i|e}."
 msgid "%s is frozen by you!"
 msgstr "%s è immobilizzat%{1:o|a|i|e} da te!"
 
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:3446
+#, c-format
+msgid "%s drowns you..."
+msgstr "%s ti fa annegare..."
+
 #: src/uhitm.c:3452
 msgid "You are frozen!"
 msgstr "Non riesci più a muoverti!"
+
+#. %1$s = Monnam(magr), %2$s = body_part(LEG) [body part: noun]
+#: src/uhitm.c:3462
+#, c-format
+msgid "%s brushes against your %s."
+msgstr "%1$s ti sfiora %{the}2$s."
+
+#. FRAGMENT?
+#. %1$s = Some_Monnam(magr), %2$s = some_mon_nam(mdef)
+#: src/uhitm.c:3474
+#, c-format
+msgid "%s brushes against %s."
+msgstr "%s sfiora %s."
 
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:3490
@@ -37557,9 +37882,22 @@ msgstr "Non riesci più a muoverti!"
 msgid "%s is put to sleep by you!"
 msgstr "%s è addormentat%{1:o|a|i|e} da te!"
 
+#. %1$s = mon_nam(magr)
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:3504 src/uhitm.c:6150
+#, c-format
+msgid "You are frozen by %s!"
+msgstr "Sei immobilizzat%{u:o|a} %{:da}1$s!"
+
 #: src/uhitm.c:3504
 msgid "You are put to sleep!"
 msgstr "Ti fanno cadere nel sonno!"
+
+#. %1$s = mon_nam(magr)
+#: src/uhitm.c:3556
+#, c-format
+msgid "You are put to sleep by %s!"
+msgstr "Sei addormentat%{u:o|a} %{:da}1$s!"
 
 #: src/uhitm.c:3558
 msgid "You escape harm."
@@ -37569,6 +37907,12 @@ msgstr "Scampi al danno."
 msgid "The slime burns away!"
 msgstr "La melma si consuma tra le fiamme!"
 
+#. %1$s = buf, %2$s = mon_nam(magr)
+#: src/uhitm.c:3566
+#, c-format
+msgid "%s is put to sleep by %s."
+msgstr "%1$s è addormentat%{1:o|a|i|e} %{:da}2$s."
+
 #: src/uhitm.c:3566
 msgid "You are unaffected."
 msgstr "Non subisci alcun effetto."
@@ -37576,6 +37920,12 @@ msgstr "Non subisci alcun effetto."
 #: src/uhitm.c:3574
 msgid "Yuck!"
 msgstr "Bleah!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:3591
+#, c-format
+msgid "You turn %s into slime."
+msgstr "Trasformi %s in melma."
 
 #. %1$s = Yobjnam2(obj, "seem")
 #: src/uhitm.c:3643 src/uhitm.c:6184
@@ -37607,6 +37957,18 @@ msgstr "Ti si annebbia la mente."
 msgid "You aren't transformed."
 msgstr "Non subisci alcuna trasformazione."
 
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:3792
+#, c-format
+msgid "%s is not transformed."
+msgstr "%s non viene trasformat%{1:o|a|i|e}."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:3841
+#, c-format
+msgid "%s reaches out, and your body shrivels."
+msgstr "%s si protende verso di te e il tuo corpo avvizzisce."
+
 #: src/uhitm.c:3855
 msgid "Was that the touch of death?"
 msgstr "Era il tocco della morte?"
@@ -37620,6 +37982,18 @@ msgstr "Senti la tua forza vitale che svanisce..."
 msgid "You dream that you feel your life force draining away..."
 msgstr "Sogni di sentire la tua forza vitale che svanisce..."
 
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:3872
+#, c-format
+msgid "%s reaches out, and you feel fever and chills."
+msgstr "%s si protende verso di te e senti brividi e febbre."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:3901
+#, c-format
+msgid "%s reaches out with its deadly touch."
+msgstr "%s si protende con un tocco mortale."
+
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:3964
 #, c-format
@@ -37631,6 +38005,12 @@ msgstr "%s sembra ancora più confus%{1:o|a|i|e}."
 #, c-format
 msgid "%s grabs you!"
 msgstr "%s ti afferra!"
+
+#. %1$s = mon_nam(magr)
+#: src/uhitm.c:4155
+#, c-format
+msgid "You divide as %s hits you!"
+msgstr "Ti dividi quando %s ti colpisce!"
 
 #: src/uhitm.c:4222
 msgid "You hear hissing."
@@ -37646,9 +38026,47 @@ msgstr "Senti a malapena un sibilo."
 msgid "You dream that you hear hissing."
 msgstr "Sogni di sentire un sibilo."
 
+#. %1$s = mon_nam(magr)
+#: src/uhitm.c:4269
+#, c-format
+msgid "You hear a cough from %s!"
+msgstr "Senti un colpo di tosse %{:da}1$s!"
+
+#. You_hear variant, selected when Underwater
+#. %1$s = mon_nam(magr)
+#: src/uhitm.c:4269
+#, c-format
+msgid "You barely hear a cough from %s!"
+msgstr "Senti a malapena un colpo di tosse %{:da}1$s!"
+
+#. You_hear variant, selected when Unaware (and not Underwater)
+#. %1$s = mon_nam(magr)
+#: src/uhitm.c:4269
+#, c-format
+msgid "You dream that you hear a cough from %s!"
+msgstr "Sogni di sentire un colpo di tosse %{:da}1$s!"
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4274
+#, c-format
+msgid "%s appears to be blowing you a kiss..."
+msgstr "%s sembra mandarti un bacio..."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4279
+#, c-format
+msgid "%s seems to grimace."
+msgstr "%s sembra fare una smorfia."
+
 #: src/uhitm.c:4282
 msgid "You feel feverish."
 msgstr "Senti la febbre salire."
+
+#. %1$s = Monnam(magr)
+#: src/uhitm.c:4372
+#, c-format
+msgid "%s hits!  (I hope you don't mind.)"
+msgstr "%s colpisce!  (Spero non ti dispiaccia.)"
 
 #: src/uhitm.c:4373
 msgid "\"Doc, I can't help you unless you cooperate.\""
@@ -37703,6 +38121,13 @@ msgstr "%s si vanta della merce che un esploratore del dungeon ha fornito."
 msgid "%s makes some remarks about how difficult theft is lately."
 msgstr "%s fa qualche osservazione su quanto sia difficile rubare ultimamente."
 
+#. FRAGMENT?
+#. %1$s = buf, %2$s = onambuf, %3$s = mdefnambuf
+#: src/uhitm.c:4777
+#, c-format
+msgid "%s steals %s from %s!"
+msgstr "%1$s ruba %2$s %{:a}3$s!"
+
 #: src/uhitm.c:4870
 msgid "You feel embarrassed for a moment."
 msgstr "Provi imbarazzo per un istante."
@@ -37715,6 +38140,18 @@ msgstr "Sogni di provare imbarazzo per un istante."
 #: src/uhitm.c:4874
 msgid "You destroy it!"
 msgstr "Distruggi qualcosa!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:4951
+#, c-format
+msgid "%s is blinded by your flash of light!"
+msgstr "%s è accecat%{1:o|a|i|e} dal tuo lampo di luce!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:4958
+#, c-format
+msgid "%s is affected by your flash of light!"
+msgstr "%s è colpit%{1:o|a|i|e} dal tuo lampo di luce!"
 
 #. %1$s = mon_nam(mdef)
 #: src/uhitm.c:4960
@@ -37750,6 +38187,12 @@ msgstr "Ingurgiti %s."
 msgid "You engulf %s."
 msgstr "Avvolgi %s."
 
+#. %1$s = body_part(STOMACH) [body part: noun]
+#: src/uhitm.c:5125
+#, c-format
+msgid "You hurriedly regurgitate the sizzling in your %s."
+msgstr "Rigetti in fretta ciò che sfrigola %{your:in}1$s."
+
 #. %1$s = Monnam(mdef)
 #: src/uhitm.c:5139
 #, c-format
@@ -37762,9 +38205,57 @@ msgstr "%s viene schiacciat%{1:o|a|i|e}!"
 msgid "%s is pummeled with your debris!"
 msgstr "%s viene colpit%{1:o|a|i|e} dai tuoi detriti!"
 
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:5143
+#, c-format
+msgid "You digest %s."
+msgstr "Digerisci %s."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5168
+#, c-format
+msgid "%s is laden with your moisture."
+msgstr "%s è imbevut%{1:o|a|i|e} della tua umidità."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5171
+#, c-format
+msgid "%s seems unharmed."
+msgstr "%s sembra illes%{1:o|a|i|e}."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5181
+#, c-format
+msgid "%s is covered with your goo!"
+msgstr "%s è copert%{1:o|a|i|e} della tua poltiglia!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:5183
+#, c-format
+msgid "It seems harmless to %s."
+msgstr "Non sembra pericoloso per %s."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5191
+#, c-format
+msgid "%s can't see in there!"
+msgstr "%s non ci vede là dentro!"
+
+#. %1$s = mon_nam(mdef)
+#: src/uhitm.c:5202
+#, c-format
+msgid "The air around %s crackles with electricity."
+msgstr "L'aria intorno %{:a}1$s sfrigola di elettricità."
+
 #: src/uhitm.c:5204
 msgid "Your armor is rather cumbersome..."
 msgstr "La tua armatura è piuttosto ingombrante..."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5205
+#, c-format
+msgid "%s seems unhurt."
+msgstr "%s sembra illes%{1:o|a|i|e}."
 
 #: src/uhitm.c:5211
 msgid "You miss it."
@@ -37776,11 +38267,35 @@ msgstr "Manchi il bersaglio."
 msgid "You regurgitate %s!"
 msgstr "Rigurgiti %s!"
 
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5215
+#, c-format
+msgid "%s seems mildly chilly."
+msgstr "%s sembra avere un po' di freddo."
+
 #. %1$s = mon_nam(mdef)
 #: src/uhitm.c:5217
 #, c-format
 msgid "You expel %s!"
 msgstr "Espelli %s!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5218
+#, c-format
+msgid "%s is freezing to death!"
+msgstr "%s sta morendo di freddo!"
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5226
+#, c-format
+msgid "%s seems mildly hot."
+msgstr "%s sembra avere un po' di caldo."
+
+#. %1$s = Monnam(mdef)
+#: src/uhitm.c:5229
+#, c-format
+msgid "%s is burning to a crisp!"
+msgstr "%s si sta carbonizzando!"
 
 #. %1$s = mon_nam(mdef)
 #: src/uhitm.c:5237
@@ -37793,6 +38308,19 @@ msgstr "Fingi di essere amichevole verso %s."
 #, c-format
 msgid "You miss %s."
 msgstr "Manchi %s."
+
+#. %1$s = s_suffix(mon_nam(mdef))
+#: src/uhitm.c:5254
+#, c-format
+msgid "Obviously, you didn't like %s taste."
+msgstr "Ovviamente, non ti è piaciuto il sapore %{:di}1$s."
+
+#. %1$s = Monnam(mdef)
+#. %1$s = Monnam(mtmp)
+#: src/uhitm.c:5415 src/zap.c:412
+#, c-format
+msgid "%s doesn't budge."
+msgstr "%s non si sposta."
 
 #. %1$s = mon_nam(mon)
 #: src/uhitm.c:5612
@@ -37836,6 +38364,12 @@ msgstr "Mordi %s."
 msgid "You sting %s."
 msgstr "Pungi %s."
 
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:5724
+#, c-format
+msgid "Your tentacles suck %s."
+msgstr "I tuoi tentacoli succhiano %s."
+
 #. %1$s = Monnam(mon)
 #: src/uhitm.c:5827
 #, c-format
@@ -37854,6 +38388,18 @@ msgstr "%s viene strangolat%{1:o|a|i|e}."
 msgid "%s is being crushed but doesn't seem concerned."
 msgstr "%s viene stritolat%{1:o|a|i|e}, ma non sembra preoccupat%{1:o|a|i|e}."
 
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:5846
+#, c-format
+msgid "You grab %s!"
+msgstr "Afferri %s!"
+
+#. %1$s = mon_nam(mon)
+#: src/uhitm.c:5871
+#, c-format
+msgid "Your attempt to surround %s is harmless."
+msgstr "Il tuo tentativo di avvolgere %s non ha effetto."
+
 #: src/uhitm.c:5909
 msgid "You are splashed!"
 msgstr "Ti arriva addosso uno schizzo!"
@@ -37865,6 +38411,12 @@ msgstr "Una pioggia di dardi magici ti manca per un soffio!"
 #: src/uhitm.c:5987
 msgid "You are hit by magic missiles appearing from thin air!"
 msgstr "Dardi magici, comparsi dal nulla, ti colpiscono!"
+
+#. %1$s = s_suffix(mon_nam(mon)), %2$s = hliquid("acid") [liquid: noun]
+#: src/uhitm.c:6004
+#, c-format
+msgid "You are splashed by %s %s!"
+msgstr "Vieni schizzat%{u:o|a} dall'%2$s %{:di}1$s!"
 
 #: src/uhitm.c:6070
 msgid "You feel a mild chill."
@@ -37913,6 +38465,18 @@ msgstr "Sogni di sentire un lieve formicolio."
 msgid "You are jolted with electricity!"
 msgstr "Una scarica elettrica ti scuote!"
 
+#. %1$s = s_suffix(mon_nam(mon))
+#: src/uhitm.c:6131
+#, c-format
+msgid "You momentarily stiffen under %s gaze!"
+msgstr "Ti irrigidisci per un attimo sotto lo sguardo %{:di}1$s!"
+
+#. %1$s = Adjmonnam(mon, "blind")
+#: src/uhitm.c:6142
+#, c-format
+msgid "%s cannot defend itself."
+msgstr "%s non può difendersi."
+
 #. adjective passed to the monster name functions
 #. what a monster name says besides the noun
 #: src/uhitm.c:6315
@@ -37920,6 +38484,58 @@ msgstr "Una scarica elettrica ti scuote!"
 msgctxt "monnam"
 msgid "sleeping %s"
 msgstr "%s addormentat%{1:o|a|i|e}"
+
+#. %1$s = hands
+#: src/uhitm.c:6420
+#, c-format
+msgid "Your %s stop tingling."
+msgstr "%{^your}1$s %{1:smette|smette|smettono|smettono} di formicolare."
+
+#. %1$s = hands, %2$s = hcolor(NH_RED) [color: adjective]
+#: src/uhitm.c:6422
+#, c-format
+msgid "Your %s stop glowing %s."
+msgstr ""
+"%{^your}1$s %{1:smette|smette|smettono|smettono} di brillare di luce "
+"%{=fs}2$s."
+
+#. %1$s = hands
+#: src/uhitm.c:6425
+#, c-format
+msgid "The tingling in your %s lessens."
+msgstr "Il formicolio %{your:in}1$s diminuisce."
+
+#. %1$s = hands, %2$s = hcolor(NH_RED) [color: adjective]
+#: src/uhitm.c:6427
+#, c-format
+msgid "Your %s no longer glow so brightly %s."
+msgstr ""
+"%{^your}1$s non %{1:brilla|brilla|brillano|brillano} più di una luce "
+"%{=fs}2$s così intensa."
+
+#. %1$s = mon_nam(mtmp)
+#: src/uhitm.c:6473
+#, c-format
+msgid "The flash awakens %s."
+msgstr "Il lampo risveglia %s."
+
+#. %1$s = Monnam(mtmp)
+#: src/uhitm.c:6480
+#, c-format
+msgid "%s is blinded by the flash!"
+msgstr "%s è accecat%{1:o|a|i|e} dal lampo!"
+
+#. %1$s = mon_nam(mtmp)
+#: src/uhitm.c:6502
+#, c-format
+msgid "The flash of light shines on %s."
+msgstr "Il lampo di luce illumina %s."
+
+#. %1$s = Monnam(mtmp)
+#: src/uhitm.c:6504
+#, c-format
+msgid "%s is illuminated."
+msgstr "%s è illuminat%{1:o|a|i|e}."
 
 #. %1$s = Monnam(mon)
 #: src/uhitm.c:6522
@@ -37932,6 +38548,12 @@ msgstr "%s urla di agonia!"
 #, c-format
 msgid "%s cries out in pain!"
 msgstr "%s grida di dolore!"
+
+#. %1$s = Monnam(mon)
+#: src/uhitm.c:6526
+#, c-format
+msgid "%s recoils from the light!"
+msgstr "%s arretra davanti alla luce!"
 
 #: src/vault.c:108
 msgid "The corridor disappears."
@@ -38148,6 +38770,18 @@ msgstr "I tuoi %ld %s finiscono nel Caveau della Memoria Magica."
 msgid "%s remits your gold to the vault."
 msgstr "%s versa il tuo oro nel caveau."
 
+#. %1$s = filename
+#: src/version.c:402
+#, c-format
+msgid "Version mismatch for file \"%s\"."
+msgstr "Versione non corrispondente per il file \"%s\"."
+
+#. %1$s = filename
+#: src/version.c:416
+#, c-format
+msgid "Configuration incompatibility for file \"%s\"."
+msgstr "Configurazione incompatibile per il file \"%s\"."
+
 #. the name of a skill or of a skill level
 #: src/weapon.c:54
 msgctxt "skill"
@@ -38285,6 +38919,12 @@ msgid "%s %s dries out."
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano} "
 "del tutto."
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Unknown"
+msgstr "Sconosciuto"
 
 #. the name of a skill or of a skill level
 #: src/weapon.c:1122
@@ -38952,6 +39592,12 @@ msgid ""
 "You write in your best handwriting:  \"My Diary\", but it quickly fades."
 msgstr ""
 "Scrivi con la tua grafia migliore:  \"Il mio diario\", ma svanisce in fretta."
+
+#. %1$s = namebuf
+#: src/write.c:335
+#, c-format
+msgid "You write \"%s\" and the scroll disappears."
+msgstr "Scrivi \"%s\" e la pergamena scompare."
 
 #: src/write.c:349
 msgid "You fail to write the scroll correctly and it disappears."
