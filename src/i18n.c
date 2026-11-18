@@ -1825,6 +1825,21 @@ i18n_note_ex(
         Strcpy(r->alt, alt);
 }
 
+/* i18n_note_ex() for a phrase whose other number has another gender
+   (uovo, uova): i18n_number() then gives makeplural() the right one */
+void
+i18n_note_alt(
+    const char *s,
+    const struct i18n_noun *m,
+    const char *eng,
+    const char *alt,
+    int altgender)
+{
+    i18n_note_ex(s, m, eng, alt);
+    if (i18n_lang[0] && s && *s && alt && altgender != m->gender)
+        i18n_reg_last()->altg = altgender;
+}
+
 void
 i18n_note(const char *s, const struct i18n_noun *m)
 {
@@ -2469,6 +2484,65 @@ i18n_xformat(
             break;
         }
     return i18n_render(buf, siz, e->str[0], args, nslots, metas);
+}
+
+/* a noun with a phrase inside it ("%s corpse": a monster, "statue of %s"):
+   catalog entry ctx/msgid whose forms, like those of a plain noun, start
+   with their gender tag, {m}cadavere %{:di}1$s, one form for each number;
+   the first %s argument is the inner phrase, described by 'inner'.  The
+   form for count n is rendered into buf and *gender is that of the form;
+   -1 (and "") if there is no such entry, form or tag */
+int
+i18n_nounfmt(
+    char *buf,
+    size_t siz,
+    const char *ctx,
+    const char *msgid,
+    long n,
+    int *gender,
+    const struct i18n_noun *inner,
+    ...)
+{
+    struct i18n_entry *e;
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    struct i18n_arg args[I18N_MAXARGS];
+    const struct i18n_noun *metas[I18N_MAXARGS];
+    char key[BUFSZ];
+    const char *s;
+    int ncv, nslots, i, idx, g = -1;
+    boolean positional;
+    va_list ap;
+
+    if (siz)
+        *buf = '\0';
+    if (!i18n_hasgram || strlen(ctx) + 1 + strlen(msgid) >= sizeof key)
+        return -1;
+    Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
+    idx = (n == 1L) ? 0 : 1;
+    if ((e = i18n_find(key)) == 0 || !e->str[0] || *e->str[0] != '{'
+        || idx >= e->nforms || !e->str[idx]
+        || !i18n_scan(msgid, cvs, &ncv, &positional, FALSE,
+                      (const enum i18n_atype *) 0, 0) || positional
+        || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
+        return -1;
+    s = i18n_tag(e->str[0], &g);
+    if (idx)
+        s = i18n_tag(e->str[idx], &g);
+    if (g < 0)
+        return -1; /* not a gender the catalog declares */
+    *gender = g;
+    va_start(ap, inner);
+    i18n_fetch(args, slots, nslots, -1, (const char *) 0, ap);
+    va_end(ap);
+    for (i = 0; i < nslots; ++i)
+        metas[i] = (const struct i18n_noun *) 0;
+    for (i = 0; i < nslots; ++i)
+        if (slots[i] == AT_STR) {
+            metas[i] = inner;
+            break;
+        }
+    return i18n_render(buf, siz, s, args, nslots, metas);
 }
 
 /* format catalog entry ctx/msgid, a text that only a translation has (the

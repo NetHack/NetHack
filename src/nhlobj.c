@@ -32,6 +32,10 @@ staticfn int l_obj_xname(lua_State *);
 staticfn int l_obj_doname(lua_State *);
 staticfn int l_obj_namefn(lua_State *);
 staticfn int l_obj_setknown(lua_State *);
+staticfn char *cx_singular(struct obj *);
+staticfn char *cx_no_pfx(struct obj *);
+staticfn char *cx_the(struct obj *);
+staticfn char *cx_article(struct obj *);
 staticfn struct _lua_obj *l_obj_push(lua_State *, struct obj *);
 
 #define lobj_is_ok(lo) ((lo) && (lo)->obj && (lo)->obj->where != OBJ_LUAFREE)
@@ -665,9 +669,36 @@ l_obj_doname(lua_State *L)
     return l_obj_name(L, doname);
 }
 
+/* corpse_xname() with the flags callers pass it, for o:namefn() */
+staticfn char *
+cx_singular(struct obj *o)
+{
+    return corpse_xname(o, (const char *) 0, CXN_SINGULAR);
+}
+
+staticfn char *
+cx_no_pfx(struct obj *o)
+{
+    return corpse_xname(o, (const char *) 0, CXN_NO_PFX);
+}
+
+staticfn char *
+cx_the(struct obj *o)
+{
+    return corpse_xname(o, (const char *) 0, CXN_PFX_THE);
+}
+
+staticfn char *
+cx_article(struct obj *o)
+{
+    return corpse_xname(o, (const char *) 0, CXN_ARTICLE);
+}
+
 /* the other functions that name an object, for tests of the grammar layer:
    local str = o:namefn("yname"); o:namefn("yobjnam", "glow");
    o:namefn("simpleonames", nil, true) (true: as if fully identified);
+   corpse_xname_singular, corpse_xname_no_pfx, corpse_xname_the and
+   corpse_xname_article (corpse_xname() with that flag);
    also suit_simple_name, cloak_simple_name, helm_simple_name,
    gloves_simple_name, boots_simple_name, shield_simple_name and
    shirt_simple_name */
@@ -680,6 +711,10 @@ l_obj_namefn(lua_State *L)
         char *(*f2)(struct obj *, const char *);
     } fns[] = {
         { "cxname", cxname, 0 },
+        { "corpse_xname_singular", cx_singular, 0 },
+        { "corpse_xname_no_pfx", cx_no_pfx, 0 },
+        { "corpse_xname_the", cx_the, 0 },
+        { "corpse_xname_article", cx_article, 0 },
         { "yname", yname, 0 },
         { "Yname2", Yname2, 0 },
         { "ysimple_name", ysimple_name, 0 },
@@ -743,7 +778,8 @@ l_obj_namefn(lua_State *L)
    about it and a few of its states, o:setknown({ bknown = true,
    tknown = true, lknown = true, cknown = true, dknown = true,
    rknown = true, trapped = true, locked = true, cursed = true,
-   greased = true }) */
+   greased = true }); uname = "foo" calls its type (the player's #name),
+   uname = false forgets it again */
 staticfn int
 l_obj_setknown(lua_State *L)
 {
@@ -772,6 +808,16 @@ l_obj_setknown(lua_State *L)
     NHL_OSET("cursed", cursed);
     NHL_OSET("greased", greased);
 #undef NHL_OSET
+    lua_getfield(L, 2, "uname");
+    if (lua_type(L, -1) == LUA_TSTRING || lua_type(L, -1) == LUA_TBOOLEAN) {
+        struct objclass *ocl = &objects[otmp->otyp];
+
+        if (ocl->oc_uname)
+            free((genericptr_t) ocl->oc_uname);
+        ocl->oc_uname = lua_isstring(L, -1)
+                        ? dupstr(lua_tostring(L, -1)) : (char *) 0;
+    }
+    lua_pop(L, 1);
     return 0;
 }
 

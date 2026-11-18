@@ -73,6 +73,10 @@ extern boolean i18n_recall(const char *, struct i18n_noun *, size_t *);
    phrase in the other number (either may be Null) */
 extern void i18n_note_ex(const char *, const struct i18n_noun *,
                          const char *, const char *);
+/* the same for a phrase whose other number has another gender (uovo,
+   uova): the last argument is that gender */
+extern void i18n_note_alt(const char *, const struct i18n_noun *,
+                          const char *, const char *, int);
 /* the English name of a remembered phrase's noun; FALSE if not known */
 extern boolean i18n_english(const char *, char *, size_t);
 /* makeplural()/makesingular() of a remembered bare noun; FALSE if the
@@ -110,6 +114,12 @@ extern int i18n_artlen(const char *, const struct i18n_noun *);
    phrase described by the struct; -1 (and "") if there is no entry */
 extern int i18n_xformat(char *, size_t, const char *, const char *,
                         const struct i18n_noun *, ...);
+/* a noun that has a phrase inside it ("%s corpse", "statue of %s"): the
+   entry's forms start with their gender tag; the first %s argument is the
+   phrase, described by the struct.  Renders the form for count n and gives
+   its gender; -1 (and "") if there is no such entry */
+extern int i18n_nounfmt(char *, size_t, const char *, const char *, long,
+                        int *, const struct i18n_noun *, ...);
 /* format catalog entry ctx/msgid, a sentence only a translation has (the
    English code builds it another way); -1 (and "") if there is none */
 extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
@@ -117,6 +127,8 @@ extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
 /* i18n_obj.c: object names in the language; FALSE means use English */
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
 extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
+extern boolean i18n_corpse_xname(struct obj *, const char *, unsigned, char *,
+                                 size_t);
 extern boolean i18n_template(const char *, const char *, char *, size_t);
 extern boolean i18n_count(const char *, long, char *, size_t);
 extern int i18n_owned(const char *, boolean, const char *, char *, size_t);

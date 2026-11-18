@@ -1903,6 +1903,22 @@ corpse_xname(
         glob = (otmp->otyp != CORPSE && otmp->globby);
     const char *mnam, *gndr;
 
+    if (i18n_names() && otmp->otyp == CORPSE) {
+        /* the name in the language; if it has no translation, English */
+        char *cnp = nextobuf();
+
+        if (i18n_corpse_xname(otmp, adjective, cxn_flags, cnp + PREFIX,
+                              BUFSZ - PREFIX)) {
+            gx.xnamep = cnp;
+            return cnp + PREFIX;
+        }
+        releaseobuf(cnp);
+        i18n_names_suspend(1);
+        nambuf = corpse_xname(otmp, adjective, cxn_flags);
+        i18n_names_suspend(-1);
+        return nambuf;
+    }
+
     /* some callers [aobjnam()] rely on prefix area that xname() sets aside */
     gx.xnamep = nextobuf();
     nambuf = gx.xnamep + PREFIX;

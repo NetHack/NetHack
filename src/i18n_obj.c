@@ -26,30 +26,57 @@
  * The decisions about what to show copy those of doname_base() in
  * objnam.c; what that function does that is not copied here yet makes
  * i18n_doname() return FALSE, so it is shown in English.
+ *
+ * A name with a monster inside it (a corpse, an egg, a tin, a statue, a
+ * figurine) is a noun of msgctxt "object" whose msgid has %s for the
+ * monster: "%s corpse", "statue of %s", "tin of %s meat", with a plural
+ * form and a gender tag like any noun, {m}cadavere %{:di}1$s.  The monster
+ * is the entry of msgctxt "monster" and is given to the template as a
+ * phrase with the article the English name has (a, the, none), so that
+ * "di" contracts with it.  A glob is the noun of its kind with a size
+ * template, "small %s".  The name the player gave a type (potion called
+ * foo) is the noun of the class or appearance with the template
+ * "%s called %s", applied where "%s named %s" is.
  */
 
+/* what objnoun() says about a noun besides its text */
+struct onoun {
+    char key[BUFSZ];     /* English name of the noun, for the registry */
+    char alt[BUFSZ];     /* the noun in the other number, or "" */
+    int altg;            /* gender of alt */
+    const char *called;  /* what the player called the type, or Null */
+    boolean emptied;     /* the noun already says "empty" (a statue) */
+};
+
 staticfn boolean objkey(struct obj *, char *, size_t);
-staticfn boolean objnoun(struct obj *, long, char *, size_t,
-                         struct i18n_noun *, char *, char *);
+staticfn boolean monphrase(const char *, boolean, int, char *, size_t,
+                           struct i18n_noun *, struct obj *);
+staticfn boolean tinfmt(struct obj *, const char *, char *, size_t);
+staticfn boolean dynnoun(struct obj *, long, boolean, const char *, char *,
+                         size_t, int *);
+staticfn boolean calledname(struct obj *, struct onoun *, long, char *,
+                            size_t, int *);
+staticfn boolean objnoun(struct obj *, long, boolean, char *, size_t,
+                         struct i18n_noun *, struct onoun *);
 staticfn boolean wrap(char *, size_t, const char *,
                       const struct i18n_noun *);
+staticfn boolean usertext(char *, size_t, const struct i18n_noun *,
+                          const char *, const char *);
 staticfn boolean erosion(struct obj *, char *, size_t,
                          const struct i18n_noun *);
 staticfn boolean dn_unsupported(struct obj *, boolean);
 staticfn void dn_state(struct obj *, char *, size_t);
 
 /* the English key for obj's noun: xname() as if single, unpoisoned,
-   undiluted and unnamed; FALSE for objects whose name has parts that
-   come from elsewhere (monster types, fruit names, tin contents) */
+   undiluted and unnamed (a corpse as cxname() says it); FALSE for a fruit,
+   whose name is the player's */
 staticfn boolean
 objkey(struct obj *obj, char *key, size_t siz)
 {
     char *s, *save_oname = (char *) 0;
     unsigned save_dil = 0, save_poi = 0;
 
-    if (obj->otyp == CORPSE || obj->otyp == STATUE || obj->otyp == FIGURINE
-        || obj->otyp == TIN || obj->otyp == EGG || obj->otyp == SLIME_MOLD
-        || obj->globby)
+    if (obj->otyp == SLIME_MOLD)
         return FALSE;
     if (has_oname(obj) && !obj->oartifact) {
         save_oname = ONAME(obj);
@@ -78,33 +105,259 @@ objkey(struct obj *obj, char *key, size_t siz)
     return TRUE;
 }
 
-/* the translated noun for obj, in the form for count n; also its English
-   key and the noun in the other number, for the registry (BUFSZ each) */
+/* the monster 'pmname' (an entry of msgctxt "monster", the form for a
+   female one if asked) as a phrase for a template: with the article of
+   kind 0 none, 1 a, 2 the unless it is a name, which takes none; the
+   struct describes the phrase and obj, if not Null, is the corpse,
+   statue or figurine whose monster it is (a name is told by its type) */
+staticfn boolean
+monphrase(
+    const char *pmname,
+    boolean female,
+    int kind,
+    char *out,
+    size_t siz,
+    struct i18n_noun *mm,
+    struct obj *obj)
+{
+    char tmp[BUFSZ];
+    size_t len;
+    int g;
+
+    if (!i18n_mnoun("monster", pmname, female, 1L, tmp, sizeof tmp, &g))
+        return FALSE;
+    mm->gender = g, mm->number = 0, mm->artlen = 0;
+    mm->fixed = (obj && ismnum(obj->corpsenm)
+                 && type_is_pname(&mons[obj->corpsenm])) ? 1 : 0;
+    if (kind && !mm->fixed) {
+        i18n_note_ex(tmp, mm, pmname, (const char *) 0);
+        if (!i18n_article(out, siz, tmp, mm, (kind == 2)))
+            return FALSE;
+        if (!i18n_recall(out, mm, &len))
+            return FALSE;
+    } else {
+        Snprintf(out, siz, "%s", tmp);
+    }
+    return TRUE;
+}
+
+/* the msgid of the template for the tin whose English name is 'key' and
+   that has a monster in it: the key with the monster's name as %s, "tin
+   of %s meat", "rotten tin of %s meat", "tin of smoked %s"; FALSE if it
+   has none (an empty tin, spinach, a tin not opened yet) */
+staticfn boolean
+tinfmt(struct obj *obj, const char *key, char *msgid, size_t siz)
+{
+    int mnum = obj->corpsenm;
+    const char *pm;
+    char tail[BUFSZ];
+    size_t kl, tl;
+
+    if (!ismnum(mnum))
+        return FALSE;
+    pm = mons[mnum].pmnames[NEUTRAL];
+    Snprintf(tail, sizeof tail, "%s%s", pm, vegetarian(&mons[mnum]) ? ""
+                                                                    : " meat");
+    kl = strlen(key), tl = strlen(tail);
+    if (!strstr(key, " of ") || kl <= tl || strcmp(key + kl - tl, tail))
+        return FALSE;
+    Snprintf(msgid, siz, "%.*s%%s%s", (int) (kl - tl), key,
+             vegetarian(&mons[mnum]) ? "" : " meat");
+    return TRUE;
+}
+
+/* the noun of a thing that has a monster in it, a tin that tells what
+   is in it, or a glob: the form for count n into out, its gender in *g;
+   'key' is the English name of the object.  'full' says doname() is asking
+   (a corpse and an egg then name their monster).  FALSE if the object is
+   not one of these, or the language lacks a word of it. */
+staticfn boolean
+dynnoun(
+    struct obj *obj,
+    long n,
+    boolean full,
+    const char *key,
+    char *out,
+    size_t siz,
+    int *g)
+{
+    struct i18n_noun mm;
+    char inner[BUFSZ], msgid[BUFSZ];
+    const char *pm;
+    int mndx = obj->corpsenm, kind;
+    boolean female = FALSE;
+
+    switch (obj->otyp) {
+    case CORPSE:
+        if (!full || !ismnum(mndx))
+            return FALSE;
+        female = ((obj->spe & CORPSTAT_GENDER) == CORPSTAT_FEMALE);
+        if (!monphrase(obj_pmname(obj), female,
+                       (the_unique_pm(&mons[mndx])
+                        && !type_is_pname(&mons[mndx])) ? 2 : 0,
+                       inner, sizeof inner, &mm, obj))
+            return FALSE;
+        Strcpy(msgid, (the_unique_pm(&mons[mndx])
+                       || type_is_pname(&mons[mndx])) ? "%s's corpse"
+                                                      : "%s corpse");
+        break;
+    case EGG:
+        if (!full || !ismnum(mndx))
+            return FALSE;
+        if (!monphrase(mons[mndx].pmnames[NEUTRAL], FALSE, 0, inner,
+                       sizeof inner, &mm, (struct obj *) 0))
+            return FALSE;
+        Strcpy(msgid, "%s egg");
+        break;
+    case TIN:
+        if (!tinfmt(obj, key, msgid, sizeof msgid)
+            || !monphrase(mons[mndx].pmnames[NEUTRAL], FALSE, 0, inner,
+                          sizeof inner, &mm, (struct obj *) 0))
+            return FALSE;
+        break;
+    case STATUE:
+    case FIGURINE:
+        if (!ismnum(mndx))
+            return FALSE;
+        pm = obj_pmname(obj);
+        female = ((obj->spe & CORPSTAT_GENDER) == CORPSTAT_FEMALE);
+        /* the article is the one xname() puts after "of" */
+        kind = (obj->otyp == FIGURINE) ? 1
+               : type_is_pname(&mons[mndx]) ? 0
+                 : the_unique_pm(&mons[mndx]) ? 2 : 1;
+        if (!monphrase(pm, female, kind, inner, sizeof inner, &mm, obj))
+            return FALSE;
+        /* "empty statue of a newt": a statue the hero knows has nothing
+           in it says so in the noun, where the language wants it */
+        Sprintf(msgid, "%s%s%s of %%s",
+                (full && obj->otyp == STATUE
+                 && (obj->cknown || iflags.override_ID)
+                 && !Has_contents(obj)) ? "empty " : "",
+                (obj->otyp == STATUE && Role_if(PM_ARCHEOLOGIST)
+                 && (obj->spe & CORPSTAT_HISTORIC) != 0) ? "historic " : "",
+                (obj->otyp == STATUE) ? "statue" : "figurine");
+        break;
+    default:
+        return FALSE;
+    }
+    return i18n_nounfmt(out, siz, "object", msgid, n, g, &mm, inner) >= 0;
+}
+/* a type the player called (potion called foo): the noun of what comes
+   before " called " in the English name 'x->key', in the language, for
+   count n; the player's text is left in x->called.  The class words of
+   armor ("cloak", "boots") are words of msgctxt "garment". */
+staticfn boolean
+calledname(
+    struct obj *obj,
+    struct onoun *x,
+    long n,
+    char *out,
+    size_t siz,
+    int *g)
+{
+    const char *un = objects[obj->otyp].oc_uname, *p, *t;
+    char pfx[BUFSZ];
+    struct i18n_noun mm;
+    size_t len;
+
+    if (!un || !*un || (p = strstr(x->key, " called ")) == 0
+        || !p[8] || strncmp(p + 8, un, strlen(p + 8)) != 0)
+        return FALSE;
+    Snprintf(pfx, sizeof pfx, "%.*s", (int) (p - x->key), x->key);
+    if ((t = i18n_noun("object", pfx, n, g)) == 0) {
+        t = i18n_term("garment", pfx, n);
+        if (t == pfx || !i18n_recall(t, &mm, &len) || mm.gender < 0)
+            return FALSE;
+        *g = mm.gender;
+    }
+    Snprintf(out, siz, "%s", t);
+    x->called = p + 8;
+    return TRUE;
+}
+
+/* the translated noun for obj, in the form for count n, for xname() or,
+   if 'full', doname(); also what the registry should know of it (see
+   struct onoun) */
 staticfn boolean
 objnoun(
     struct obj *obj,
     long n,
+    boolean full,
     char *out,
     size_t siz,
     struct i18n_noun *m,
-    char *key,
-    char *alt)
+    struct onoun *x)
 {
-    const char *t, *a;
+    const char *t, *a, *size = (const char *) 0;
+    char look[BUFSZ], msgid[BUFSZ];
+    long other = (n == 1L) ? 2L : 1L;
     int g, g2;
+    boolean dyn = FALSE;
 
-    *alt = '\0';
-    if (!objkey(obj, key, BUFSZ)
-        || (t = i18n_noun("object", key, n, &g)) == 0)
+    x->alt[0] = '\0';
+    x->altg = -1;
+    x->called = (const char *) 0;
+    x->emptied = FALSE;
+    if (!objkey(obj, x->key, BUFSZ))
         return FALSE;
-    Snprintf(out, siz, "%s", t);
+    Strcpy(look, x->key);
+    switch (obj->otyp) {
+    case CORPSE:
+        Strcpy(look, "corpse");
+        dyn = (full && ismnum(obj->corpsenm));
+        break;
+    case EGG:
+        dyn = (full && ismnum(obj->corpsenm)
+               && (obj->known || iflags.override_ID
+                   || (svm.mvitals[obj->corpsenm].mvflags & MV_KNOWS_EGG)));
+        break;
+    case TIN:
+        dyn = tinfmt(obj, x->key, msgid, sizeof msgid);
+        break;
+    case STATUE:
+    case FIGURINE:
+        dyn = ismnum(obj->corpsenm);
+        break;
+    default:
+        if (obj->globby) {
+            /* "small glob of brown pudding": the size is a template */
+            Snprintf(look, sizeof look, "%s", OBJ_NAME(objects[obj->otyp]));
+            size = (obj->owt <= 100) ? "small"
+                   : (obj->owt <= 300) ? "medium"
+                     : (obj->owt <= 500) ? "large" : "very large";
+        }
+        break;
+    }
+    if (dyn) {
+        x->emptied = (full && obj->otyp == STATUE
+                      && (obj->cknown || iflags.override_ID)
+                      && !Has_contents(obj));
+        if (!dynnoun(obj, n, full, x->key, out, siz, &g))
+            return FALSE;
+        if (dynnoun(obj, other, full, x->key, x->alt, BUFSZ, &g2))
+            x->altg = g2;
+        else
+            x->alt[0] = '\0';
+    } else {
+        if ((t = i18n_noun("object", look, n, &g)) != 0) {
+            Snprintf(out, siz, "%s", t);
+            if ((a = i18n_noun("object", look, other, &g2)) != 0 && !size) {
+                Snprintf(x->alt, BUFSZ, "%s", a);
+                x->altg = g2;
+            }
+        } else if (!calledname(obj, x, n, out, siz, &g)) {
+            return FALSE;
+        }
+    }
     m->gender = g;
     m->number = (n != 1L);
     m->artlen = 0;
     m->fixed = 0;
-    if ((a = i18n_noun("object", key, (n == 1L) ? 2L : 1L, &g2)) != 0
-        && g2 == g)
-        Snprintf(alt, BUFSZ, "%s", a);
+    if (size) {
+        Snprintf(msgid, sizeof msgid, "%s %%s", size);
+        if (!wrap(out, siz, msgid, m))
+            return FALSE;
+    }
     return TRUE;
 }
 
@@ -174,6 +427,9 @@ dn_unsupported(struct obj *obj, boolean with_price)
         || ((obj->oclass == BALL_CLASS || obj->oclass == CHAIN_CLASS)
             && (obj->owornmask & (W_BALL | W_CHAIN)) != 0)
         || (Has_contents(obj) && (obj->cknown || iflags.override_ID))
+        || ((obj->otyp == STATUE || obj->otyp == CORPSE
+             || obj->otyp == FIGURINE) && wizard && iflags.wizmgender)
+        || (obj->otyp == CORPSE && gp.puzzling_criteria == 411)
         || (obj == uarmg && Glib)
         || (obj->lamplit && artifact_light(obj))
         || ((obj->owornmask & W_WEP) && gw.warn_obj_cnt && obj == uwep
@@ -230,6 +486,10 @@ dn_state(struct obj *obj, char *st, size_t siz)
             Snprintf(eos(st), siz - strlen(st), "\t (on %s %s)",
                      (obj->owornmask & W_RINGR) ? "right" : "left",
                      body_part(HAND));
+        else if (obj->otyp == EGG && obj->spe == 1 && ismnum(obj->corpsenm)
+                 && (obj->known || iflags.override_ID
+                     || (svm.mvitals[obj->corpsenm].mvflags & MV_KNOWS_EGG)))
+            Snprintf(eos(st), siz - strlen(st), "\t (laid by you)");
         break;
     }
     if ((obj->owornmask & W_WEP) && !gm.mrg_to_wielded) {
@@ -290,16 +550,34 @@ dn_state(struct obj *obj, char *st, size_t siz)
     }
 }
 
+/* the template "%s called %s" and "%s named %s" for the phrase np */
+staticfn boolean
+usertext(
+    char *np,
+    size_t siz,
+    const struct i18n_noun *m,
+    const char *msgid,
+    const char *text)
+{
+    char tmp[BUFSZ];
+
+    if (i18n_xformat(tmp, sizeof tmp, "objnam", msgid, m, np, text) < 0)
+        return FALSE;
+    Snprintf(np, siz, "%s", tmp);
+    return TRUE;
+}
+
 /* xname() in the language */
 boolean
 i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
 {
-    char np[BUFSZ], tmp[BUFSZ], key[BUFSZ], alt[BUFSZ];
+    char np[BUFSZ];
+    struct onoun x;
     struct i18n_noun m;
     long n = (cxn_flags & CXN_SINGULAR) ? 1L : obj->quan;
     boolean dknown, bare = TRUE;
 
-    if (!objnoun(obj, n, np, sizeof np, &m, key, alt))
+    if (!objnoun(obj, n, FALSE, np, sizeof np, &m, &x))
         return FALSE;
     dknown = (obj->dknown || iflags.override_ID);
     if (obj->oclass == WEAPON_CLASS && is_poisonable(obj) && obj->opoisoned) {
@@ -312,14 +590,25 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
             return FALSE;
         bare = FALSE;
     }
-    if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
-        if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s named %s", &m, np,
-                         ONAME(obj)) < 0)
+    if (obj->oclass == FOOD_CLASS && iflags.partly_eaten_hack
+        && obj->oeaten) {
+        /* shrink_glob() wants this from xname() */
+        if (!wrap(np, sizeof np, "partly eaten %s", &m))
             return FALSE;
-        Snprintf(np, sizeof np, "%s", tmp);
         bare = FALSE;
     }
-    i18n_note_ex(np, &m, key, bare ? alt : (const char *) 0);
+    if (x.called) {
+        if (!usertext(np, sizeof np, &m, "%s called %s", x.called))
+            return FALSE;
+        bare = FALSE;
+    }
+    if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
+        if (!usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
+            return FALSE;
+        bare = FALSE;
+    }
+    i18n_note_alt(np, &m, x.key, bare && x.alt[0] ? x.alt : (const char *) 0,
+                  x.altg);
     Snprintf(out, siz, "%s", np);
     return TRUE;
 }
@@ -334,12 +623,12 @@ i18n_doname(
     size_t siz)
 {
     char np[BUFSZ], tmp[BUFSZ], st[BUFSZ], msgid[BUFSZ], *p, *q;
-    char key[BUFSZ], alt[BUFSZ];
+    struct onoun x;
     struct i18n_noun m;
     boolean known, dknown, cknown, bknown, lknown;
 
     if (dn_unsupported(obj, with_price)
-        || !objnoun(obj, obj->quan, np, sizeof np, &m, key, alt))
+        || !objnoun(obj, obj->quan, TRUE, np, sizeof np, &m, &x))
         return FALSE;
     if (iflags.override_ID) {
         known = dknown = cknown = bknown = lknown = TRUE;
@@ -377,7 +666,8 @@ i18n_doname(
         && !wrap(np, sizeof np, "trapped %s", &m))
         return FALSE;
     if (cknown && (Is_container(obj) || obj->otyp == STATUE)
-        && !Has_contents(obj) && !wrap(np, sizeof np, "empty %s", &m))
+        && !Has_contents(obj) && !x.emptied
+        && !wrap(np, sizeof np, "empty %s", &m))
         return FALSE;
     if (bknown && obj->oclass != COIN_CLASS
         && (obj->otyp != POT_WATER || !objects[POT_WATER].oc_name_known
@@ -414,12 +704,11 @@ i18n_doname(
             return FALSE;
         Snprintf(np, sizeof np, "%s", tmp);
     }
-    if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
-        if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s named %s", &m, np,
-                         ONAME(obj)) < 0)
-            return FALSE;
-        Snprintf(np, sizeof np, "%s", tmp);
-    }
+    if (x.called && !usertext(np, sizeof np, &m, "%s called %s", x.called))
+        return FALSE;
+    if (has_oname(obj) && dknown && !obj_is_pname(obj)
+        && !usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
+        return FALSE;
     if (known && !is_weptool(obj)
         && (obj->oclass == WAND_CLASS
             || (obj->oclass == TOOL_CLASS && objects[obj->otyp].oc_charged
@@ -441,8 +730,13 @@ i18n_doname(
             return FALSE;
         }
     } else {
+        /* the corpse of a unique monster or a person is "il cadavere di
+           Medusa", though English has no article before her name */
         if (!i18n_article(tmp, sizeof tmp, np, &m,
-                          (obj_is_pname(obj) || the_unique_obj(obj))))
+                          (obj_is_pname(obj) || the_unique_obj(obj)
+                           || (obj->otyp == CORPSE && ismnum(obj->corpsenm)
+                               && (the_unique_pm(&mons[obj->corpsenm])
+                                   || type_is_pname(&mons[obj->corpsenm]))))))
             return FALSE;
         m.artlen = (int) (strlen(tmp) - strlen(np));
         Snprintf(np, sizeof np, "%s", tmp);
@@ -459,8 +753,56 @@ i18n_doname(
         if (!wrap(np, sizeof np, msgid, &m))
             return FALSE;
     }
-    i18n_note_ex(np, &m, key, (const char *) 0);
+    i18n_note_ex(np, &m, x.key, (const char *) 0);
     Snprintf(out, siz, "%s", np);
+    return TRUE;
+}
+
+/* corpse_xname() in the language: the name of a corpse with its monster,
+   with the article that the flags ask for.  FALSE, and English, for what
+   is not a name to show: an adjective of the killer's text ("rotted",
+   "stolen"), a gender in front, no "corpse" at all, or a glob. */
+boolean
+i18n_corpse_xname(
+    struct obj *obj,
+    const char *adjective,
+    unsigned cxf,
+    char *out,
+    size_t siz)
+{
+    char np[BUFSZ], tmp[BUFSZ];
+    struct onoun x;
+    struct i18n_noun m;
+    int mndx = obj->corpsenm;
+    long n = (cxf & CXN_SINGULAR) ? 1L : obj->quan;
+    boolean uniq, pname, art = FALSE, definite = FALSE;
+
+    if (obj->otyp != CORPSE || !ismnum(mndx) || (adjective && *adjective)
+        || (cxf & (CXN_NOCORPSE | CXN_ADDGNDR)) != 0)
+        return FALSE;
+    if (!objnoun(obj, n, TRUE, np, sizeof np, &m, &x))
+        return FALSE;
+    uniq = the_unique_pm(&mons[mndx]);
+    pname = type_is_pname(&mons[mndx]);
+    if (cxf & CXN_NO_PFX) {
+        art = FALSE;
+    } else if (cxf & CXN_PFX_THE) {
+        art = definite = TRUE;
+    } else if (cxf & CXN_ARTICLE) {
+        art = TRUE;
+        definite = (uniq || pname);
+    } else if (uniq && !pname) {
+        art = definite = TRUE;
+    }
+    if (art) {
+        if (!i18n_article(tmp, sizeof tmp, np, &m, definite))
+            return FALSE;
+        Snprintf(out, siz, "%s", tmp);
+    } else {
+        Snprintf(out, siz, "%s", np);
+        i18n_note_alt(np, &m, x.key, x.alt[0] ? x.alt : (const char *) 0,
+                      x.altg);
+    }
     return TRUE;
 }
 
