@@ -1,0 +1,162 @@
+# Test catalog for test/test_quest.lua: translations of quest messages
+# (context "quest") and the words the quest codes stand for.  Several
+# entries are wrong on purpose; the loader must drop each of them (the test
+# counts 10).  Copied into the playground by tools/nhtest.py, never
+# installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# the words (the hero is a Valkyrie, Odin's, with Norn for leader)
+msgctxt "role"
+msgid "Valkyrie"
+msgstr "{m}Valchirio|{f}Valchiria"
+
+msgctxt "rank"
+msgid "Stripling"
+msgstr "{m}Giovane|{f}Giovanetta"
+
+msgctxt "rank"
+msgid "Warrior"
+msgstr "{m}Guerriero|{f}Guerriera"
+
+msgctxt "monster"
+msgid "Norn"
+msgstr "{f}Norna"
+
+msgctxt "monster"
+msgid "Lord Surtur"
+msgstr "{m}Lord Surtur"
+
+msgctxt "monster"
+msgid "warrior"
+msgstr "{m}guerriero|{f}guerriera"
+
+msgctxt "align"
+msgid "neutral"
+msgstr "neutrale|neutrale|neutrali|neutrali"
+
+msgctxt "align"
+msgid "chaotic"
+msgstr "caotico|caotica|caotici|caotiche"
+
+msgctxt "align"
+msgid "lawful"
+msgstr "legale|legale|legali|legali"
+
+msgctxt "questword"
+msgid "sister"
+msgstr "sorella"
+
+msgctxt "questword"
+msgid "brother"
+msgstr "fratello"
+
+msgctxt "questword"
+msgid "daughter"
+msgstr "figlia"
+
+msgctxt "questword"
+msgid "son"
+msgstr "figlio"
+
+msgctxt "questword"
+msgid "see"
+msgstr "vedi"
+
+msgctxt "questword"
+msgid "god"
+msgstr "dio"
+
+msgctxt "questword"
+msgid "the cave of Surtur"
+msgstr "la caverna di Surtur"
+
+msgctxt "questword"
+msgid "The Orb of Fate"
+msgstr "Sfera del Fato"
+
+msgctxt "questword"
+msgid "the Shrine of Destiny"
+msgstr "il Santuario del Destino"
+
+msgctxt "questword"
+msgid "The Dungeons of Doom"
+msgstr "I Sotterranei del Destino"
+
+# a selector by the hero's gender, a name from the monster layer
+msgctxt "quest"
+msgid "You again sense %l pleading for help."
+msgstr "Senti ancora %l implorare aiuto, %{u:caro|cara} %p."
+
+# a selector by the god's gender, capital modifier, %%
+msgctxt "quest"
+msgid "[%dC has chosen you to recover the Amulet of Yendor for %dI.]"
+msgstr "[%dC ti ha scelto per %{d:lui|lei} 100%%: l'Amuleto di Yendor.]"
+
+# a text of several lines, codes with the capital
+msgctxt "quest"
+msgid "\"Repent, and thou shalt be saved!\""
+msgstr ""
+"\"Pentiti, %pC!\n"
+"Sarai salvat%{u:o|a}.\""
+
+# the longest line allowed: 160 bytes
+msgctxt "quest"
+msgid "\"The great %D has sent me to make you pay for your sins!\""
+msgstr "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# wrong on purpose: a line of 161 bytes
+msgctxt "quest"
+msgid "\"The wrath of %D is now upon you!\""
+msgstr "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# wrong on purpose: a printf conversion
+msgctxt "quest"
+msgid "\"Thy life belongs to %D now!\""
+msgstr "La tua vita appartiene a %5d."
+
+msgctxt "quest"
+msgid "\"Dost thou wish to receive thy final blessing?\""
+msgstr "Vuoi ricevere %1$s?"
+
+# wrong on purpose: modifiers that build English grammar
+msgctxt "quest"
+msgid "\"Thou art but a godless void.\""
+msgstr "Sei solo %pa vuoto."
+
+msgctxt "quest"
+msgid "\"Thou art not worthy to seek the Amulet.\""
+msgstr "Non sei degno di %ds ricerca."
+
+# wrong on purpose: selectors
+msgctxt "quest"
+msgid "\"No one expects the Spanish Inquisition!\""
+msgstr "Nessuno si aspetta l'Inquisizione %{u:spagnola}!"
+
+msgctxt "quest"
+msgid "\"Judgment hath been passed upon thee, %p.\""
+msgstr "Il giudizio e' stato emesso, %{x:o|a}."
+
+msgctxt "quest"
+msgid "\"Thy reckoning is at hand, %p.\""
+msgstr "Il conto e' vicino, %{u:o|a|i}."
+
+# wrong on purpose: an unknown code, a lone percent sign
+msgctxt "quest"
+msgid "\"Thou shalt be brought before %D for thy crimes!\""
+msgstr "Sarai portato davanti a %y."
+
+# right: a plain percent sign is %%, and there is nothing to cut
+msgctxt "quest"
+msgid "\"With %D as my witness, I shall strike thee down.\""
+msgstr "Ti colpiro' al 100%%."
+
+# wrong on purpose: no selector may hold a code
+msgctxt "quest"
+msgid "\"Thou shalt pay for thine insolence!\""
+msgstr "Pagherai, %{u:o %p|a}!"
