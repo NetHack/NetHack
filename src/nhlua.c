@@ -2287,6 +2287,7 @@ nhl_qbuf_test(lua_State *L)
     Snprintf(fmt, sizeof fmt, "%%s%s%%s%s", pre, suf);
     (void) safe_qbuf_fmt_at(q[3], otmp, doname, ansimpleoname, last, 2, fmt,
                             "XY");
+    obfree(otmp, (struct obj *) 0); /* readobjnam() made it for this test */
     for (i = 0; i < 4; i++)
         lua_pushstring(L, q[i]);
     return 4;
