@@ -37,6 +37,11 @@ staticfn char *nextobuf(void) NONNULL;
 staticfn void releaseobuf(char *) NONNULLARG1;
 staticfn void xcalled(char *, int, const char *, const char *);
 staticfn char *xname_flags(struct obj *, unsigned);
+staticfn int qbuf_fill(char *, size_t, const char *, int, const char *,
+                       va_list);
+staticfn char *safe_qbuf_va(char *, struct obj *, char *(*)(struct obj *),
+                            char *(*)(struct obj *), const char *, int,
+                            const char *, va_list);
 staticfn char *minimal_xname(struct obj *);
 staticfn void add_erosion_words(struct obj *, char *);
 staticfn char *doname_base(struct obj *obj, unsigned);
@@ -5946,6 +5951,122 @@ safe_qbuf(
             Strcat(qbuf, qsuffix);
     }
     /* assert( strlen(qbuf) < QBUFSZ ); */
+    return qbuf;
+}
+
+/* format a sentence for safe_qbuf_fmt_at() with 'name' for the object */
+staticfn int
+qbuf_fill(
+    char *qbuf,
+    size_t siz,
+    const char *fmt,
+    int at,
+    const char *name,
+    va_list ap)
+{
+    va_list ap2;
+    int n;
+
+    va_copy(ap2, ap);
+    n = i18n_vsnprintf_at(qbuf, siz, fmt, at, name, ap2);
+    va_end(ap2);
+    return n;
+}
+
+/*
+ * safe_qbuf() for a whole question: 'fmt' is the English format of the
+ * sentence, with the object name as its first conversion (a %s); the
+ * arguments after it are the other conversions.  The sentence is
+ * translated whole when there is a language, and the name is fitted in
+ * what is left of QBUFSZ the way safe_qbuf() does, so a language can put
+ * the name anywhere in its question.  safe_qbuf_fmt_at() is for a sentence
+ * in which the object name is conversion number 'at' (1 for the first);
+ * the va_list has the others.  In English the result is what safe_qbuf()
+ * gives with the text before the name as the prefix and the text after it
+ * as the suffix.
+ */
+char *
+safe_qbuf_fmt(
+    char *qbuf,
+    struct obj *obj,
+    char *(*func)(OBJ_P),
+    char *(*altfunc)(OBJ_P),
+    const char *lastR,
+    const char *fmt,
+    ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    qbuf = safe_qbuf_va(qbuf, obj, func, altfunc, lastR, 1, fmt, ap);
+    va_end(ap);
+    return qbuf;
+}
+
+char *
+safe_qbuf_fmt_at(
+    char *qbuf,
+    struct obj *obj,
+    char *(*func)(OBJ_P),
+    char *(*altfunc)(OBJ_P),
+    const char *lastR,
+    int at,
+    const char *fmt,
+    ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    qbuf = safe_qbuf_va(qbuf, obj, func, altfunc, lastR, at, fmt, ap);
+    va_end(ap);
+    return qbuf;
+}
+
+staticfn char *
+safe_qbuf_va(
+    char *qbuf,
+    struct obj *obj,
+    char *(*func)(OBJ_P),
+    char *(*altfunc)(OBJ_P),
+    const char *lastR,
+    int at,
+    const char *fmt,
+    va_list ap)
+{
+    char *bufp, *mark, tmp[BUFSZ];
+    unsigned lenlimit = QBUFSZ - 1, len_qpfx, len_qsfx,
+             len_lastR = (unsigned) strlen(lastR);
+
+    /* the checks of safe_qbuf(), on the English sentence: how much text
+       there is before the name (a marker stands for it) and after it */
+    i18n_names_suspend(1);
+    (void) qbuf_fill(tmp, sizeof tmp, fmt, at, "\001", ap);
+    i18n_names_suspend(-1);
+    mark = strchr(tmp, '\001');
+    len_qpfx = mark ? (unsigned) (mark - tmp) : (unsigned) strlen(tmp);
+    len_qsfx = (unsigned) strlen(tmp) - len_qpfx - (mark ? 1U : 0U);
+    if (len_qpfx > lenlimit)
+        impossible("safe_qbuf: prefix too long (%u characters).", len_qpfx);
+    else if (len_qpfx + len_qsfx > lenlimit)
+        impossible("safe_qbuf: suffix too long (%u + %u characters).",
+                   len_qpfx, len_qsfx);
+    else if (len_qpfx + len_lastR + len_qsfx > lenlimit)
+        impossible("safe_qbuf: filler too long (%u + %u + %u characters).",
+                   len_qpfx, len_lastR, len_qsfx);
+
+    if (qbuf_fill(qbuf, QBUFSZ, fmt, at, lastR, ap) > (int) lenlimit) {
+        /* too long even with the last resort, which is all that
+           formatting the object could be replaced by: it is truncated */
+        return qbuf;
+    }
+    /* what is around the name takes the length of the sentence with an
+       empty one; the rest is room for the name */
+    len_qpfx = (unsigned) qbuf_fill(qbuf, QBUFSZ, fmt, at, "", ap);
+    bufp = short_oname(obj, func, altfunc,
+                       (len_qpfx < lenlimit) ? lenlimit - len_qpfx : 0);
+    if (qbuf_fill(qbuf, QBUFSZ, fmt, at, bufp, ap) > (int) lenlimit)
+        (void) qbuf_fill(qbuf, QBUFSZ, fmt, at, lastR, ap); /* last resort */
+    releaseobuf(bufp);
     return qbuf;
 }
 

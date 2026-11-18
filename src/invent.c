@@ -2418,7 +2418,8 @@ askchain(
     char sym, ilet;
     int cnt = 0, dud = 0, tmp;
     boolean takeoff, nodot, ident, take_out, put_in, first, ininv, bycat;
-    char qbuf[QBUFSZ], qpfx[QBUFSZ];
+    char qbuf[QBUFSZ];
+    const char *qfmt;
     Loot *sortedchn = 0;
 
     takeoff = taking_off(word);
@@ -2481,19 +2482,21 @@ askchain(
         if (!allflag) {
             safeq_xprn_ctx.let = ilet;
             safeq_xprn_ctx.dot = !nodot;
-            *qpfx = '\0';
+            qfmt = "%s?";
             if (first) {
                 /* traditional_loot() skips prompting when only one
                    class of objects is involved, so prefix the first
                    object being queried here with an explanation why */
-                if (take_out || put_in)
-                    Sprintf(qpfx, "%s: ", word), *qpfx = highc(*qpfx);
+                if (take_out)
+                    qfmt = "Take out: %s?";
+                else if (put_in)
+                    qfmt = "Put in: %s?";
                 first = FALSE;
             }
-            (void) safe_qbuf(qbuf, qpfx, "?", otmp,
-                             ininv ? safeq_xprname : doname,
-                             ininv ? safeq_shortxprname : ansimpleoname,
-                             "item");
+            (void) safe_qbuf_fmt(qbuf, otmp,
+                                 ininv ? safeq_xprname : doname,
+                                 ininv ? safeq_shortxprname : ansimpleoname,
+                                 "item", qfmt);
             /* nyaq(qbuf) or nyNaq(qbuf), bypassing canned input for ^A */
             sym = yn_function(qbuf,
                               (takeoff || ident || otmp->quan < 2L)
@@ -5618,11 +5621,12 @@ display_cinventory(struct obj *obj)
     int n;
     menu_item *selected = 0;
 
-    (void) safe_qbuf(qbuf, "Contents of ", ":", obj,
-                     /* custom formatting routines to insert "trapped"
-                        into the object's name when appropriate;
-                        last resort "that" won't ever get used */
-                     cinv_doname, cinv_ansimpleoname, "that");
+    (void) safe_qbuf_fmt(qbuf, obj,
+                         /* custom formatting routines to insert "trapped"
+                            into the object's name when appropriate;
+                            last resort "that" won't ever get used */
+                         cinv_doname, cinv_ansimpleoname, "that",
+                         "Contents of %s:");
 
     if (obj->cobj) {
         n = query_objlist(qbuf, &(obj->cobj), INVORDER_SORT,

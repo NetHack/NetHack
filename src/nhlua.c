@@ -118,6 +118,7 @@ staticfn void nhl_push_msgs(lua_State *, unsigned);
 staticfn int nhl_msgmark(lua_State *);
 staticfn int nhl_msgsince(lua_State *);
 staticfn int nhl_keyflush(lua_State *);
+staticfn int nhl_qbuf_test(lua_State *);
 staticfn int nhl_erode_test(lua_State *);
 staticfn int nhl_destroy_test(lua_State *);
 staticfn int nhl_attr_test(lua_State *);
@@ -2261,6 +2262,36 @@ nhl_keyflush(lua_State *L UNUSED)
     return 0;
 }
 
+/* Test hook for test/test_qbuf.lua: qbuf_test("object", "prefix", "suffix",
+   "last resort") returns what safe_qbuf() makes of them, what
+   safe_qbuf_fmt() makes of the same sentence, and the same two for
+   safe_qbuf_fmt_at() with the name second, behind the text "XY"; the
+   texts have no %, and are short enough not to call impossible() */
+staticfn int
+nhl_qbuf_test(lua_State *L)
+{
+    char buf[BUFSZ], fmt[BUFSZ * 2], pfx[BUFSZ], q[4][QBUFSZ];
+    const char *pre = luaL_checkstring(L, 2), *suf = luaL_checkstring(L, 3),
+               *last = luaL_checkstring(L, 4);
+    struct obj *otmp;
+    int i;
+
+    Sprintf(buf, "%s", luaL_checkstring(L, 1));
+    if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
+        nhl_error(L, "qbuf_test: no such object");
+    (void) safe_qbuf(q[0], pre, suf, otmp, doname, ansimpleoname, last);
+    Snprintf(fmt, sizeof fmt, "%s%%s%s", pre, suf);
+    (void) safe_qbuf_fmt(q[1], otmp, doname, ansimpleoname, last, fmt);
+    Snprintf(pfx, sizeof pfx, "XY%s", pre);
+    (void) safe_qbuf(q[2], pfx, suf, otmp, doname, ansimpleoname, last);
+    Snprintf(fmt, sizeof fmt, "%%s%s%%s%s", pre, suf);
+    (void) safe_qbuf_fmt_at(q[3], otmp, doname, ansimpleoname, last, 2, fmt,
+                            "XY");
+    for (i = 0; i < 4; i++)
+        lua_pushstring(L, q[i]);
+    return 4;
+}
+
 /* Test hook for test/test_verbs.lua: erode_test("long sword", "you", 1,
    EF_VERBOSE, { erosion = 1, proof = true, known = true, blind = true,
    ostr = "boots" }) makes the object, gives it to "you", to a monster
@@ -3481,6 +3512,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "msgmark", nhl_msgmark },
     { "msgsince", nhl_msgsince },
     { "keyflush", nhl_keyflush },
+    { "qbuf_test", nhl_qbuf_test },
     { "erode_test", nhl_erode_test },
     { "destroy_test", nhl_destroy_test },
     { "attr_test", nhl_attr_test },

@@ -2338,6 +2338,14 @@ extern const char *mimic_obj_name(struct monst *) NONNULL NONNULLARG1;
 extern char *safe_qbuf(char *, const char *, const char *, struct obj *,
                        char * (*)(struct obj *), char * (*)(struct obj *),
                        const char *) NONNULL NONNULLARG14;
+/* safe_qbuf() for a whole question; the object name is the first %s of
+   fmt, or conversion number 'at' for safe_qbuf_fmt_at() */
+extern char *safe_qbuf_fmt(char *, struct obj *, char * (*)(struct obj *),
+                           char * (*)(struct obj *), const char *,
+                           const char *, ...);
+extern char *safe_qbuf_fmt_at(char *, struct obj *, char * (*)(struct obj *),
+                              char * (*)(struct obj *), const char *, int,
+                              const char *, ...);
 extern int shiny_obj(char);
 
 /* ### options.c ### */

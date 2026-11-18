@@ -6373,12 +6373,12 @@ untrap(
                 if (otmp->tknown && !otmp->otrapped)
                     continue;
                 if (otmp->tknown && otmp->otrapped && otmp->dknown)
-                    (void) safe_qbuf(qbuf, "Disarm this ", NULL,
-                                     otmp, xname, ansimpleoname, "a box");
+                    (void) safe_qbuf_fmt(qbuf, otmp, xname, ansimpleoname,
+                                         "a box", "Disarm this %s");
                 else
-                    (void) safe_qbuf(qbuf, "There is ",
-                                     " here.  Check it for traps?", otmp,
-                                     doname, ansimpleoname, "a box");
+                    (void) safe_qbuf_fmt(qbuf, otmp, doname, ansimpleoname,
+                                         "a box",
+                                    "There is %s here.  Check it for traps?");
                 switch (ynq(qbuf)) {
                     case 'q':
                         return 0;

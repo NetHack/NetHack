@@ -1396,7 +1396,8 @@ use_candle(struct obj **optr)
     struct obj *obj = *optr;
     struct obj *otmp;
     const char *s = (obj->quan != 1) ? "candles" : "candle";
-    char qbuf[QBUFSZ], qsfx[QBUFSZ], *q;
+    char qbuf[QBUFSZ], cbuf[QBUFSZ], *cname;
+    unsigned room;
     boolean was_lamplit;
 
     if (u.uswallow) {
@@ -1411,15 +1412,17 @@ use_candle(struct obj **optr)
         return;
     }
 
-    /* first, minimal candelabrum suffix for formatting candles */
-    Sprintf(qsfx, " to\033%s?", thesimpleoname(otmp));
-    /* next, format the candles as a prefix for the candelabrum */
-    (void) safe_qbuf(qbuf, "Attach ", qsfx, obj, yname, thesimpleoname, s);
-    /* strip temporary candelabrum suffix */
-    if ((q = strstri(qbuf, " to\033")) != 0)
-        Strcpy(q, " to ");
-    /* last, format final "attach candles to candelabrum?" query */
-    if (y_n(safe_qbuf(qbuf, qbuf, "?", otmp, yname, thesimpleoname, "it"))
+    /* first, the room for the candles: what the question leaves when
+       the candelabrum has its shortest name */
+    room = QBUFSZ - 1 - (unsigned) (sizeof "Attach " - 1 + sizeof " to " - 1
+                                    + strlen(thesimpleoname(otmp)) + 1);
+    /* next, format the candles to fit in it */
+    cname = short_oname(obj, yname, thesimpleoname, room);
+    Strcpy(cbuf, (strlen(cname) <= room) ? cname : s);
+    /* last, format the final "attach candles to candelabrum?" query
+       with the candelabrum fitted in what the candles leave */
+    if (y_n(safe_qbuf_fmt_at(qbuf, otmp, yname, thesimpleoname, "it", 2,
+                             "Attach %s to %s?", cbuf))
         == 'n') {
         use_lamp(obj);
         return;
@@ -3956,9 +3959,10 @@ do_break_wand(struct obj *obj)
         return ECMD_OK;
     }
     if (!paranoid_query(ParanoidBreakwand,
-                        safe_qbuf(confirm,
-                                  "Are you really sure you want to break ",
-                                  "?", obj, yname, ysimple_name, "the wand")))
+                        safe_qbuf_fmt(confirm, obj, yname, ysimple_name,
+                                      "the wand",
+                                      "Are you really sure you want to "
+                                      "break %s?")))
         return ECMD_OK;
     pline("Raising %s high above your %s, you %s it in two!", yname(obj),
           body_part(HEAD), is_fragile ? "snap" : "break");

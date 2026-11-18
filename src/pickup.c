@@ -875,8 +875,8 @@ pickup(int what) /* should be a long */
             if (!all_of_a_type) {
                 char qbuf[BUFSZ];
 
-                (void) safe_qbuf(qbuf, "Pick up ", "?", obj, doname,
-                                 ansimpleoname, something);
+                (void) safe_qbuf_fmt(qbuf, obj, doname, ansimpleoname,
+                                     something, "Pick up %s?");
                 switch ((obj->quan < 2L) ? ynaq(qbuf) : ynNaq(qbuf)) {
                 case 'q':
                     goto end_query; /* out 2 levels */
@@ -1802,16 +1802,25 @@ lift_object(
             } else {
                 char qbuf[BUFSZ];
                 long savequan = obj->quan;
+                int trouble = (next_encumbr >= EXT_ENCUMBER) ? 3
+                              : (next_encumbr >= HVY_ENCUMBER) ? 2
+                                : (next_encumbr >= MOD_ENCUMBER) ? 1 : 0;
+                /* by how much trouble, lifting or removing from a box */
+                static const char *const liftfmt[4][2] = {
+                    { "You have a little trouble lifting %s.  Continue?",
+                      "You have a little trouble removing %s.  Continue?" },
+                    { "You have trouble lifting %s.  Continue?",
+                      "You have trouble removing %s.  Continue?" },
+                    { "You have much trouble lifting %s.  Continue?",
+                      "You have much trouble removing %s.  Continue?" },
+                    { "You have extreme difficulty lifting %s.  Continue?",
+                      "You have extreme difficulty removing %s.  Continue?" }
+                };
 
                 obj->quan = *cnt_p;
-                Sprintf(qbuf, "%s %s ",
-                        (next_encumbr >= EXT_ENCUMBER) ? overloadpfx
-                        : (next_encumbr >= HVY_ENCUMBER) ? nearloadpfx
-                          : (next_encumbr >= MOD_ENCUMBER) ? moderateloadpfx
-                            : slightloadpfx,
-                        !container ? "lifting" : "removing");
-                (void) safe_qbuf(qbuf, qbuf, ".  Continue?", obj, doname,
-                                 ansimpleoname, something);
+                (void) safe_qbuf_fmt(qbuf, obj, doname, ansimpleoname,
+                                     something,
+                                     liftfmt[trouble][container ? 1 : 0]);
                 obj->quan = savequan;
                 switch (ynq(qbuf)) {
                 case 'q':
@@ -3127,12 +3136,12 @@ use_container(
     for (;;) { /* repeats iff '?' or ':' gets chosen */
         outmaybe = (outokay || !gc.current_container->cknown);
         if (!outmaybe)
-            (void) safe_qbuf(qbuf, (char *) 0, " is empty.  Do what with it?",
-                             gc.current_container, Yname2, Ysimple_name2,
-                             "This");
+            (void) safe_qbuf_fmt(qbuf, gc.current_container, Yname2,
+                                 Ysimple_name2, "This",
+                                 "%s is empty.  Do what with it?");
         else
-            (void) safe_qbuf(qbuf, "Do what with ", "?", gc.current_container,
-                             yname, ysimple_name, "it");
+            (void) safe_qbuf_fmt(qbuf, gc.current_container, yname,
+                                 ysimple_name, "it", "Do what with %s?");
         /* ask player about what to do with this container */
         if (flags.menu_style == MENU_PARTIAL
             || flags.menu_style == MENU_FULL) {
@@ -3668,7 +3677,6 @@ dotip(void)
                      cobj = nobj) {
                     int target_count = 0;
                     boolean dum; /* argument placeholder, not actually used */
-                    char prompt_part2[BUFSZ];
 
                     nobj = cobj->nexthere;
                     if (!Is_container(cobj))
@@ -3680,13 +3688,15 @@ dotip(void)
                      * is carried out.
                      */
                     (void) tipcontainer_gettarget(cobj, &dum, &target_count);
-                    Sprintf(prompt_part2, " here, tip it%s%s?",
-                            (target_count == 0) ? " onto the " : "",
-                            (target_count == 0) ? surface(cobj->ox, cobj->oy)
-                                                : "");
-                    c = ynq(safe_qbuf(qbuf, "There is ", prompt_part2,
-                                      cobj,
-                                      doname, ansimpleoname, "container"));
+                    if (target_count == 0)
+                        c = ynq(safe_qbuf_fmt(qbuf, cobj, doname,
+                                              ansimpleoname, "container",
+                                    "There is %s here, tip it onto the %s?",
+                                              surface(cobj->ox, cobj->oy)));
+                    else
+                        c = ynq(safe_qbuf_fmt(qbuf, cobj, doname,
+                                              ansimpleoname, "container",
+                                              "There is %s here, tip it?"));
                     if (c == 'q')
                         return ECMD_OK;
                     if (c == 'n')

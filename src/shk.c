@@ -59,7 +59,6 @@ staticfn void kops_gone(boolean);
 
 extern const struct shclass shtypes[]; /* defined in shknam.c */
 
-static const char and_its_contents[] = " and its contents";
 static const char the_contents_of[] = "the contents of ";
 
 staticfn void append_honorific(char *);
@@ -2327,7 +2326,7 @@ dopayobj(
     buy = PAY_BUY; /* flag; if changed then return early */
 
     if (itemize) {
-        char qbuf[BUFSZ], qsfx[BUFSZ];
+        char qbuf[BUFSZ];
 
         /*
          * TODO:
@@ -2335,10 +2334,10 @@ dopayobj(
          *  'a' to buy the rest without asking, 'q' to just stop.
          */
 
-        Sprintf(qsfx, " for %ld %s.  Pay?", ltmp, currency(ltmp));
-        (void) safe_qbuf(qbuf, (char *) 0, qsfx, obj,
-                         (quan == 1L) ? Doname2 : doname, ansimpleoname,
-                         (quan == 1L) ? "that" : "those");
+        (void) safe_qbuf_fmt(qbuf, obj, (quan == 1L) ? Doname2 : doname,
+                             ansimpleoname,
+                             (quan == 1L) ? "that" : "those",
+                             "%s for %ld %s.  Pay?", ltmp, currency(ltmp));
         if (y_n(qbuf) == 'n') {
             buy = PAY_SKIP;                         /* don't want to buy */
         }
@@ -4166,11 +4165,11 @@ sellobj(
             c = gs.sell_response = 'y';
         } else if (gs.sell_response != 'n') {
             pline("%s cannot pay you at present.", Shknam(shkp));
-            Sprintf(qbuf, "Will you accept %ld %s in credit for ", tmpcr,
-                    currency(tmpcr));
             record_price_quote(obj->otyp, tmpcr / obj->quan, FALSE);
-            c = ynaq(safe_qbuf(qbuf, qbuf, "?", obj, doname, thesimpleoname,
-                               (obj->quan == 1L) ? "that" : "those"));
+            c = ynaq(safe_qbuf_fmt_at(qbuf, obj, doname, thesimpleoname,
+                                      (obj->quan == 1L) ? "that" : "those",
+                                      3, "Will you accept %ld %s in credit for %s?",
+                                      tmpcr, currency(tmpcr)));
             if (c == 'a') {
                 c = 'y';
                 ga.auto_credit = TRUE;
@@ -4205,8 +4204,32 @@ sellobj(
             subfrombill(obj, shkp);
         }
     } else {
-        char qbuf[BUFSZ], qsfx[BUFSZ];
+        char qbuf[BUFSZ];
         boolean short_funds = (offer > shkmoney), one;
+        int kind;
+        /* what the shopkeeper offers for, by kind: an object; a container
+           and its contents; the contents of a container; and for a
+           shopkeeper who is short of funds, which says "only" */
+        static const char *const sell_fmt[2][9] = {
+            { "%s offers %ld %s for your %s.  Sell it?",
+              "%s offers %ld %s for your %s.  Sell them?",
+              "%s offers %ld %s for your %s and item inside.  Sell them?",
+              "%s offers %ld %s for your %s and items inside.  Sell them?",
+              "%s offers %ld %s for your %s and its contents.  Sell them?",
+              "%s offers %ld %s for your item in your %s.  Sell it?",
+              "%s offers %ld %s for your items in your %s.  Sell them?",
+              "%s offers %ld %s for your item in the %s.  Sell it?",
+              "%s offers %ld %s for your items in the %s.  Sell them?" },
+            { "%s offers only %ld %s for your %s.  Sell it?",
+              "%s offers only %ld %s for your %s.  Sell them?",
+              "%s offers only %ld %s for your %s and item inside.  Sell them?",
+              "%s offers only %ld %s for your %s and items inside.  Sell them?",
+              "%s offers only %ld %s for your %s and its contents.  Sell them?",
+              "%s offers only %ld %s for your item in your %s.  Sell it?",
+              "%s offers only %ld %s for your items in your %s.  Sell them?",
+              "%s offers only %ld %s for your item in the %s.  Sell it?",
+              "%s offers only %ld %s for your items in the %s.  Sell them?" }
+        };
 
         if (short_funds)
             offer = shkmoney;
@@ -4255,25 +4278,20 @@ sellobj(
                when container's contents are unknown, plural "items"
                should be used to not give away information.
              */
-            Sprintf(qbuf, "%s offers%s %ld gold piece%s for %s%s ",
-                    Shknam(shkp), short_funds ? " only" : "", offer,
-                    plur(offer),
-                    (cltmp && !ltmp)
-                        ? ((yourc == 1L) ? "your item in " : "your items in ")
-                        : "",
-                    obj->unpaid ? "the" : "your");
             one = !ltmp ? (yourc == 1L) : (obj->quan == 1L && !cltmp);
-            Sprintf(qsfx, "%s.  Sell %s?",
-                    (cltmp && ltmp)
-                        ? (only_partially_your_contents
-                               ? ((yourc == 1L) ? " and item inside"
-                                                : " and items inside")
-                               : and_its_contents)
-                        : "",
-                    one ? "it" : "them");
+            if (cltmp && !ltmp) /* an unpaid container is the shk's */
+                kind = (obj->unpaid ? 7 : 5) + ((yourc == 1L) ? 0 : 1);
+            else if (cltmp && ltmp)
+                kind = only_partially_your_contents
+                           ? ((yourc == 1L) ? 2 : 3) : 4;
+            else
+                kind = one ? 0 : 1;
             record_price_quote(obj->otyp, offer / obj->quan, FALSE);
-            (void) safe_qbuf(qbuf, qbuf, qsfx, obj, xname, simpleonames,
-                             one ? "that" : "those");
+            (void) safe_qbuf_fmt_at(qbuf, obj, xname, simpleonames,
+                                    one ? "that" : "those", 4,
+                                    sell_fmt[short_funds ? 1 : 0][kind],
+                                    Shknam(shkp), offer,
+                                    coinword("gold piece", offer));
         } else
             qbuf[0] = '\0'; /* just to pacify lint */
 

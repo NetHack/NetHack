@@ -439,9 +439,7 @@ pick_lock(
     }
 
     if (u_at(cc.x, cc.y)) { /* pick lock on a container */
-        const char *verb;
-        char qsfx[QBUFSZ];
-        boolean it;
+        const char *fmt;
         int count;
 
         if (u.dz < 0 && !autounlock) { /* beware stale u.dz value */
@@ -470,21 +468,21 @@ pick_lock(
                     You_cant("reach %s from up here.", the(xname(otmp)));
                     return PICKLOCK_LEARNED_SOMETHING;
                 }
-                it = 0;
                 if (otmp->obroken)
-                    verb = "fix";
+                    fmt = "There is %s here; fix its lock?";
                 else if (!otmp->olocked)
-                    verb = "lock", it = 1;
+                    fmt = "There is %s here; lock it?";
                 else if (picktyp != LOCK_PICK)
-                    verb = "unlock", it = 1;
+                    fmt = "There is %s here; unlock it?";
                 else
-                    verb = "pick";
+                    fmt = "There is %s here; pick its lock?";
 
                 if (autounlock && (flags.autounlock & AUTOUNLOCK_UNTRAP) != 0
                     && could_untrap(FALSE, TRUE)
                     && (c = otmp->tknown ? (otmp->otrapped ? 'y' : 'n')
-                            : ynq(safe_qbuf(qbuf, "Check ", " for a trap?",
-                                          otmp, yname, ysimple_name, "this")))
+                            : ynq(safe_qbuf_fmt(qbuf, otmp, yname,
+                                                ysimple_name, "this",
+                                                "Check %s for a trap?")))
                        != 'n') {
                     if (c == 'q')
                         return PICKLOCK_DID_NOTHING; /* c == 'q' */
@@ -495,16 +493,14 @@ pick_lock(
                           && (flags.autounlock & AUTOUNLOCK_APPLY_KEY) != 0) {
                     c = 'q';
                     if (pick != &dummypick)
-                        c = ynq(safe_qbuf(qbuf, "Unlock it with ", "?", pick,
-                                          yname, ysimple_name, "that"));
+                        c = ynq(safe_qbuf_fmt(qbuf, pick, yname, ysimple_name,
+                                              "that", "Unlock it with %s?"));
                     if (c != 'y')
                         return PICKLOCK_DID_NOTHING;
                 } else {
                     /* "There is <a box> here; <verb> <it|its lock>?" */
-                    Sprintf(qsfx, " here; %s %s?",
-                            verb, it ? "it" : "its lock");
-                    (void) safe_qbuf(qbuf, "There is ", qsfx, otmp, doname,
-                                     ansimpleoname, "a box");
+                    (void) safe_qbuf_fmt(qbuf, otmp, doname, ansimpleoname,
+                                         "a box", fmt);
                     otmp->lknown = 1;
 
                     c = ynq(qbuf);
@@ -630,11 +626,11 @@ pick_lock(
             }
 
             if (autounlock) {
-                Sprintf(qbuf, "%s it with ",
-                        (door->doormask & D_LOCKED) ? "Unlock" : "Lock");
                 /* a long key name gets shortened to fit */
-                (void) safe_qbuf(qbuf, qbuf, "?", pick, yname, ysimple_name,
-                                 "that");
+                (void) safe_qbuf_fmt(qbuf, pick, yname, ysimple_name, "that",
+                                     (door->doormask & D_LOCKED)
+                                         ? "Unlock it with %s?"
+                                         : "Lock it with %s?");
             } else {
                 Sprintf(qbuf, "%s it?",
                         (door->doormask & D_LOCKED) ? "Unlock" : "Lock");
@@ -749,8 +745,8 @@ doforce(void)
                 otmp->lknown = 1;
                 continue;
             }
-            (void) safe_qbuf(qbuf, "There is ", " here; force its lock?",
-                             otmp, doname, ansimpleoname, "a box");
+            (void) safe_qbuf_fmt(qbuf, otmp, doname, ansimpleoname, "a box",
+                                 "There is %s here; force its lock?");
             otmp->lknown = 1;
 
             c = ynq(qbuf);

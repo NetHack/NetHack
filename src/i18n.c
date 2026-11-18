@@ -207,7 +207,7 @@ staticfn int i18n_slots(const struct i18n_conv *, int, enum i18n_atype *);
 staticfn boolean i18n_fmt_ok(const char *, const char *);
 staticfn boolean i18n_is_format(const char *);
 staticfn void i18n_fetch(struct i18n_arg *, const enum i18n_atype *, int,
-                         va_list);
+                         int, const char *, va_list);
 staticfn void i18n_lit(char *, size_t, size_t *, const char *, size_t);
 staticfn void i18n_emit(char *, size_t, size_t *, const struct i18n_conv *,
                         int, int, const struct i18n_arg *);
@@ -931,18 +931,25 @@ i18n_is_format(const char *msgid)
 }
 
 /* read the arguments of an English format from the va_list; the types
-   come from i18n_slots() */
+   come from i18n_slots(); argument 'skip' (if not -1) is the string 'first'
+   and is not in the va_list */
 staticfn void
 i18n_fetch(
     struct i18n_arg *args,
     const enum i18n_atype *slots,
     int n,
+    int skip,
+    const char *first,
     va_list ap)
 {
     int i;
 
     for (i = 0; i < n; ++i) {
         args[i].type = slots[i];
+        if (i == skip) {
+            args[i].v.s = first;
+            continue;
+        }
         switch (slots[i]) {
         case AT_INT:
             args[i].v.i = va_arg(ap, int);
@@ -1158,10 +1165,64 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
                    (const enum i18n_atype *) 0, 0) || positional
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return vsnprintf(buf, siz, fmt, ap);
-    i18n_fetch(args, slots, nslots, ap);
+    i18n_fetch(args, slots, nslots, -1, (const char *) 0, ap);
     return i18n_render(buf, siz, i18n_text(e), args, nslots,
                        (const struct i18n_noun *const *) 0);
 }
+
+/* i18n_vsnprintf() for a sentence built around an object name: the
+   conversion number 'at' (1 for the first) is a %s that takes 'first', and
+   is not in the va_list, which has the others; the translation may put it
+   anywhere, with directives for agreement (the name is looked up by its
+   text, as for any argument).  With no language, or no translation, it is
+   the English sentence with 'first' where the conversion is.  Returns the
+   length the result would have, like vsnprintf, or 0 and an empty result
+   if 'fmt' has no %s at that place. */
+int
+i18n_vsnprintf_at(
+    char *buf,
+    size_t siz,
+    const char *fmt,
+    int at,
+    const char *first,
+    va_list ap)
+{
+    struct i18n_entry *e;
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    struct i18n_arg args[I18N_MAXARGS];
+    const char *text = fmt;
+    int ncv, nslots;
+    boolean positional;
+
+    if (siz)
+        buf[0] = '\0';
+    if (!i18n_scan(fmt, cvs, &ncv, &positional, FALSE,
+                   (const enum i18n_atype *) 0, 0) || positional
+        || (nslots = i18n_slots(cvs, ncv, slots)) < at || at < 1
+        || slots[at - 1] != AT_STR)
+        return 0;
+    if (i18n_lang[0] && !i18n_suspended && (e = i18n_find(fmt)) != 0
+        && e->fmt && !e->plural && e->str[0])
+        text = i18n_text(e);
+    i18n_fetch(args, slots, nslots, at - 1, first ? first : "(null)", ap);
+    return i18n_render(buf, siz, text, args, nslots,
+                       (const struct i18n_noun *const *) 0);
+}
+
+/* the same where the object is the first conversion, as in "%s is empty" */
+int
+i18n_vsnprintf_first(
+    char *buf,
+    size_t siz,
+    const char *fmt,
+    const char *first,
+    va_list ap)
+{
+    return i18n_vsnprintf_at(buf, siz, fmt, 1, first, ap);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* i18n_vsnprintf() for text that goes into a buffer sized for the English:
    a translation that does not fit is dropped for the English, so the player
@@ -2411,7 +2472,7 @@ i18n_xformat(
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return -1;
     va_start(ap, noun);
-    i18n_fetch(args, slots, nslots, ap);
+    i18n_fetch(args, slots, nslots, -1, (const char *) 0, ap);
     va_end(ap);
     for (i = 0; i < nslots; ++i)
         metas[i] = (const struct i18n_noun *) 0;
@@ -2456,7 +2517,7 @@ i18n_pformat(
         || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
         return -1;
     va_start(ap, msgid);
-    i18n_fetch(args, slots, nslots, ap);
+    i18n_fetch(args, slots, nslots, -1, (const char *) 0, ap);
     va_end(ap);
     return i18n_render(buf, siz, i18n_text(e), args, nslots,
                        (const struct i18n_noun *const *) 0);

@@ -9,6 +9,9 @@
 -- for byte.  Where the text has a name the game rolls (a shopkeeper's, a
 -- scroll's or potion's label) it is replaced by a marker, and the amounts
 -- of the shop's prices by N, and two spaces (between sentences) by ~.
+-- Further down: safe_qbuf() and safe_qbuf_fmt() compared on made-up
+-- prefixes, suffixes and very long names, and the same questions with the
+-- Italian catalog test/lang_zq.po.
 
 local orig_lang = nh.language();
 nh.language("");
@@ -573,6 +576,41 @@ end
 for _, label in ipairs(order) do
    check(label, run(label), GOLD[label]);
 end
+
+-- safe_qbuf() and safe_qbuf_fmt() make the same question of the same text,
+-- at every length of the text around the name, for names long and short
+-- (nh.qbuf_test() does both, for safe_qbuf_fmt_at() too)
+local names = {
+   "uncursed +0 dagger",
+   "blessed greased +3 rustproof poisoned elven broadsword named " .. LONG,
+   "uncursed potion of gain level called " .. SLONG .. " named " .. LONG,
+   "uncursed 12 +0 daggers named " .. LONG:sub(1, 30),
+};
+local lasts = { "it", "that thing over there" };
+local seen_short, seen_last = false, false;
+for ni, name in ipairs(names) do
+   for _, last in ipairs(lasts) do
+      for plen = 0, 118 - #last, 3 do
+         for _, slen in ipairs({ 0, 1, 6, 17, 40 }) do
+            if plen + #last + slen <= 123 then
+               local pre = ("There is a thing in the box that holds the "
+                            .. "name, and "):rep(3):sub(1, plen);
+               local suf = ("; do you want to do this to it or not?"):rep(2)
+                           :sub(1, slen);
+               local a, b, c, d = nh.qbuf_test(name, pre, suf, last);
+               local what = ni .. " " .. plen .. " " .. slen .. " " .. last;
+               check("fmt " .. what, b, a);
+               check("fmt_at " .. what, c, d);
+               check("length " .. what, #a < 128, true);
+               if a:find("...", 1, true) then seen_short = true; end
+               if a == pre .. last .. suf then seen_last = true; end
+            end
+         end
+      end
+   end
+end
+check("a shortened name came up", seen_short, true);
+check("a last resort came up", seen_last, true);
 
 -- leave the game the way we found it
 nh.language(orig_lang);

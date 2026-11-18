@@ -3126,8 +3126,8 @@ use_tin_opener(struct obj *obj)
         if (obj->cursed && obj->bknown) {
             char qbuf[QBUFSZ];
 
-            if (ynq(safe_qbuf(qbuf, "Really wield ", "?",
-                              obj, doname, thesimpleoname, "that")) != 'y')
+            if (ynq(safe_qbuf_fmt(qbuf, obj, doname, thesimpleoname, "that",
+                                  "Really wield %s?")) != 'y')
                 return ECMD_OK;
         }
         if (!wield_tool(obj, "use"))
@@ -3695,8 +3695,16 @@ floorfood(
                    && (corpsecheck == 1 || tinnable(otmp)))
                 : feeding ? (otmp->oclass != COIN_CLASS && is_edible(otmp))
                           : otmp->oclass == FOOD_CLASS) {
-            char qsfx[QBUFSZ];
             boolean one = (otmp->quan == 1L);
+            /* by verb (eat, sacrifice, tin), for one or several */
+            static const char *const floorfmt[3][2] = {
+                { "There is %s here; eat it?",
+                  "There are %s here; eat one?" },
+                { "There is %s here; sacrifice it?",
+                  "There are %s here; sacrifice one?" },
+                { "There is %s here; tin it?",
+                  "There are %s here; tin one?" }
+            };
 
             /* if blind and without gloves, attempting to eat (or tin or
                offer) a cockatrice corpse is fatal before asking whether
@@ -3710,10 +3718,10 @@ floorfood(
             }
             /* "There is <an object> here; <verb> it?" or
                "There are <N objects> here; <verb> one?" */
-            Sprintf(qbuf, "There %s ", otense(otmp, "are"));
-            Sprintf(qsfx, " here; %s %s?", verb, one ? "it" : "one");
-            (void) safe_qbuf(qbuf, qbuf, qsfx, otmp, doname, ansimpleoname,
-                             one ? something : (const char *) "things");
+            (void) safe_qbuf_fmt(qbuf, otmp, doname, ansimpleoname,
+                                 one ? something : (const char *) "things",
+                                 floorfmt[feeding ? 0 : offering ? 1 : 2]
+                                         [one ? 0 : 1]);
             if ((c = yn_function(qbuf, ynqchars, 'n', TRUE)) == 'y')
                 return  otmp;
             else if (c == 'q')
