@@ -4537,18 +4537,22 @@ flip_through_book(struct obj *obj)
     } else if (obj->otyp == SPE_NOVEL) {
         pline("This looks like it might be interesting to read.");
     } else {
-        static const char *const fadeness[] = {
-            "fresh",
-            "slightly faded",
-            "very faded",
-            "extremely faded",
-            "barely visible"
+        /* whole sentences: [ordinary or magical ink][degree] */
+        static const char *const fadeness[2][5] = {
+            { "The ink in this spellbook is fresh.",
+              "The ink in this spellbook is slightly faded.",
+              "The ink in this spellbook is very faded.",
+              "The ink in this spellbook is extremely faded.",
+              "The ink in this spellbook is barely visible." },
+            { "The magical ink in this spellbook is fresh.",
+              "The magical ink in this spellbook is slightly faded.",
+              "The magical ink in this spellbook is very faded.",
+              "The magical ink in this spellbook is extremely faded.",
+              "The magical ink in this spellbook is barely visible." }
         };
         int findx = min(obj->spestudied, MAX_SPELL_STUDY);
 
-        pline("The%s ink in this spellbook is %s.",
-              objects[obj->otyp].oc_magic ? " magical" : "",
-              fadeness[findx]);
+        pline("%s", fadeness[objects[obj->otyp].oc_magic ? 1 : 0][findx]);
     }
 
     return ECMD_TIME;

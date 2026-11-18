@@ -22,7 +22,9 @@
 #define incrnknow(spell, x) (svs.spl_book[spell].sp_know = KEEN + (x))
 
 #define spellev(spell) svs.spl_book[spell].sp_lev
-#define spellname(spell) OBJ_NAME(objects[spellid(spell)])
+/* the name of a spell, a word of its own in a language (context "spell") */
+#define spell_term(otyp) i18n_term("spell", OBJ_NAME(objects[otyp]), 1L)
+#define spellname(spell) spell_term(spellid(spell))
 #define spellet(spell) \
     ((char) ((spell < 26) ? ('a' + spell) : ('A' + spell - 26)))
 
@@ -358,8 +360,8 @@ learn(void)
 {
     int i;
     short booktype;
-    char splname[BUFSZ];
-    boolean costly = TRUE, faded_to_blank = FALSE;
+    const char *splname;
+    boolean costly = TRUE, faded_to_blank = FALSE, known_name;
     struct obj *book = svc.context.spbook.book;
 
     /* the book can be destroyed mid-study without interrupting the hero
@@ -397,9 +399,8 @@ learn(void)
         return 0;
     }
 
-    Sprintf(splname,
-            objects[booktype].oc_name_known ? "\"%s\"" : "the \"%s\" spell",
-            OBJ_NAME(objects[booktype]));
+    known_name = objects[booktype].oc_name_known;
+    splname = spell_term(booktype);
     for (i = 0; i < MAXSPELL; i++)
         if (spellid(i) == booktype || spellid(i) == NO_SPELL)
             break;
@@ -415,8 +416,16 @@ learn(void)
             /* reset spestudied as if polymorph had taken place */
             book->spestudied = rn2(book->spestudied);
         } else {
-            Your("knowledge of %s is %s.", splname,
-                 spellknow(i) ? "keener" : "restored");
+            /* whole formats: the name of the spell is the only argument */
+            if (known_name)
+                pline(spellknow(i) ? "Your knowledge of \"%s\" is keener."
+                                   : "Your knowledge of \"%s\" is restored.",
+                      splname);
+            else
+                pline(spellknow(i)
+                      ? "Your knowledge of the \"%s\" spell is keener."
+                      : "Your knowledge of the \"%s\" spell is restored.",
+                      splname);
             incrnknow(i, 1);
             book->spestudied++;
             exercise(A_WIS, TRUE); /* extra study */
@@ -437,12 +446,19 @@ learn(void)
             svs.spl_book[i].sp_lev = objects[booktype].oc_level;
             incrnknow(i, 1);
             book->spestudied++;
-            if (!i)
+            if (!i) {
                 /* first is always 'a', so no need to mention the letter */
-                You("learn %s.", splname);
-            else
-                You("add %s to your repertoire, as '%c'.",
+                if (known_name)
+                    You("learn \"%s\".", splname);
+                else
+                    You("learn the \"%s\" spell.", splname);
+            } else if (known_name) {
+                You("add \"%s\" to your repertoire, as '%c'.",
                     splname, spellet(i));
+            } else {
+                You("add the \"%s\" spell to your repertoire, as '%c'.",
+                    splname, spellet(i));
+            }
         }
     }
     if (i < MAXSPELL) {
@@ -508,9 +524,10 @@ study_book(struct obj *spellbook)
         /* handle the sequence: start reading, get interrupted, have
            svc.context.spbook.book become erased somehow, resume reading it */
         && booktype != SPE_BLANK_PAPER) {
-        You("continue your efforts to %s.",
-            (booktype == SPE_NOVEL) ? "read the novel"
-                                    : "memorize the spell");
+        if (booktype == SPE_NOVEL)
+            You("continue your efforts to read the novel.");
+        else
+            You("continue your efforts to memorize the spell.");
     } else {
         /* KMH -- Simplified this code */
         if (booktype == SPE_BLANK_PAPER) {
@@ -573,8 +590,7 @@ study_book(struct obj *spellbook)
             if (spellid(i) == booktype || spellid(i) == NO_SPELL)
                 break;
         if (spellid(i) == booktype && spellknow(i) > KEEN / 10) {
-            You("know \"%s\" quite well already.",
-                OBJ_NAME(objects[booktype]));
+            You("know \"%s\" quite well already.", spell_term(booktype));
             /* hero has just been told what spell this book is for; it may
                have been undiscovered if spell was learned via divine gift */
             makeknown(booktype);
@@ -639,8 +655,10 @@ study_book(struct obj *spellbook)
         }
         spellbook->in_use = FALSE;
 
-        You(spellbook->otyp == SPE_BOOK_OF_THE_DEAD
-            ? "begin to recite the runes." : "begin to memorize the runes.");
+        if (spellbook->otyp == SPE_BOOK_OF_THE_DEAD)
+            You("begin to recite the runes.");
+        else
+            You("begin to memorize the runes.");
     }
 
     svc.context.spbook.book = spellbook;
@@ -843,19 +861,19 @@ spelltypemnemonic(int skill)
 {
     switch (skill) {
     case P_ATTACK_SPELL:
-        return "attack";
+        return i18n_pgettext("spellmenu", "attack");
     case P_HEALING_SPELL:
-        return "healing";
+        return i18n_pgettext("spellmenu", "healing");
     case P_DIVINATION_SPELL:
-        return "divination";
+        return i18n_pgettext("spellmenu", "divination");
     case P_ENCHANTMENT_SPELL:
-        return "enchantment";
+        return i18n_pgettext("spellmenu", "enchantment");
     case P_CLERIC_SPELL:
-        return "clerical";
+        return i18n_pgettext("spellmenu", "clerical");
     case P_ESCAPE_SPELL:
-        return "escape";
+        return i18n_pgettext("spellmenu", "escape");
     case P_MATTER_SPELL:
-        return "matter";
+        return i18n_pgettext("spellmenu", "matter");
     default:
         impossible("Unknown spell skill, %d;", skill);
         return "";
@@ -2091,6 +2109,7 @@ dospellmenu(
     winid tmpwin;
     int i, n, how, splnum;
     char buf[BUFSZ], retentionbuf[24], sep;
+    char col1[BUFSZ], col2[BUFSZ];
     const char *fmt;
     menu_item *selected;
     anything any;
@@ -2109,26 +2128,53 @@ dospellmenu(
      * For SPELLMENU_DUMP, (2) is untrue, so four spaces
      * need to be subtracted.
      */
+    /* the heading words are context "spellmenu"; the columns are padded by
+       display columns (a name may have accented letters), 5 for the level
+       heading, 4 for the failure rate and 9 for the retention */
     if (!iflags.menu_tab_sep) {
-        Sprintf(buf, "%s%-20s Level %-12s Fail Retention",
-                splaction == SPELLMENU_DUMP ? "" : "    ",
-                "Name",
-                "Category");
-        fmt = "%-20s  %2d   %-12s %3d%% %9s";
+        char h1[BUFSZ], h2[BUFSZ], h3[BUFSZ], h4[BUFSZ], h5[BUFSZ];
+
+        (void) utf8_padcols(h1, sizeof h1, i18n_pgettext("spellmenu", "Name"),
+                            20);
+        (void) utf8_padcols(h2, sizeof h2,
+                            i18n_pgettext("spellmenu", "Level"), 5);
+        (void) utf8_padcols(h3, sizeof h3,
+                            i18n_pgettext("spellmenu", "Category"), 12);
+        (void) utf8_padcols(h4, sizeof h4, i18n_pgettext("spellmenu", "Fail"),
+                            4);
+        (void) utf8_padcols(h5, sizeof h5,
+                            i18n_pgettext("spellmenu", "Retention"), 9);
+        Snprintf(buf, sizeof buf, "%s%s %s %s %s %s",
+                 splaction == SPELLMENU_DUMP ? "" : "    ",
+                 h1, h2, h3, h4, h5);
+        fmt = "%s  %2d   %s %3d%% %9s";
         sep = ' ';
     } else {
-        Sprintf(buf, "Name\tLevel\tCategory\tFail\tRetention");
+        Sprintf(buf, "%s\t%s\t%s\t%s\t%s",
+                i18n_pgettext("spellmenu", "Name"),
+                i18n_pgettext("spellmenu", "Level"),
+                i18n_pgettext("spellmenu", "Category"),
+                i18n_pgettext("spellmenu", "Fail"),
+                i18n_pgettext("spellmenu", "Retention"));
         fmt = "%s\t%-d\t%s\t%-d%%\t%s";
         sep = '\t';
     }
     if (wizard)
-        Sprintf(eos(buf), "%c%6s", sep, "turns");
+        Sprintf(eos(buf), "%c%6s", sep, i18n_pgettext("spellmenu", "turns"));
 
     add_menu_heading(tmpwin, buf);
     for (i = 0; i < MAXSPELL && spellid(i) != NO_SPELL; i++) {
         splnum = !gs.spl_orderindx ? i : gs.spl_orderindx[i];
-        Sprintf(buf, fmt, spellname(splnum), spellev(splnum),
-                spelltypemnemonic(spell_skilltype(spellid(splnum))),
+        if (!iflags.menu_tab_sep) {
+            (void) utf8_padcols(col1, sizeof col1, spellname(splnum), 20);
+            (void) utf8_padcols(col2, sizeof col2,
+                    spelltypemnemonic(spell_skilltype(spellid(splnum))), 12);
+        } else {
+            Strcpy(col1, spellname(splnum));
+            Strcpy(col2,
+                   spelltypemnemonic(spell_skilltype(spellid(splnum))));
+        }
+        Sprintf(buf, fmt, col1, spellev(splnum), col2,
                 100 - percent_success(splnum),
                 spellretention(splnum, retentionbuf));
         if (wizard)
@@ -2314,7 +2360,7 @@ spellretention(int idx, char * outbuf)
 
     if (turnsleft < 1L) {
         /* spell has expired; hero can't successfully cast it anymore */
-        Strcpy(outbuf, "(gone)");
+        Strcpy(outbuf, i18n_pgettext("spellmenu", "(gone)"));
     } else if (turnsleft >= (long) KEEN) {
         /* full retention, first turn or immediately after reading book */
         Strcpy(outbuf, "100%");
