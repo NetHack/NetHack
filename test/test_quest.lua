@@ -1096,6 +1096,45 @@ check("dropped, three forms",
 check("percent sign", nh.questtext("common", "angel_cuss", 14),
       "Ti colpiro' al 100%.");
 
+-- the Italian catalog: every message but none lost, every one converts with
+-- no code or selector left over, for both genders of the hero and of the
+-- god; every text is different from the English (942 are translated, the
+-- test pattern shows the words of the codes, and 3 Japanese lines stay)
+local _, skipped_it = nh.language("it");
+check("Italian: entries dropped", skipped_it, 0);
+local function italian(tag, female, godfemale)
+   nh.i18n_female(female);
+   local changed = 0;
+   for _, g in ipairs(golden) do
+      local what = tag .. ": " .. g[1] .. "/" .. g[2] .. "/" .. g[3];
+      local t = nh.questtext(g[1], g[2], g[3], godfemale);
+      if t == nil then error(what .. ": no text", 1); end
+      if t:find("%%[%a{]") then
+         error(what .. ": a code or selector is left: " .. t:sub(1, 100), 1);
+      end
+      for line in (t .. "\n"):gmatch("(.-)\n") do
+         if #line > 250 then error(what .. ": line too long", 1); end
+      end
+      if #t ~= g[4] or fnv(t) ~= g[5] then changed = changed + 1; end
+   end
+   -- "Sayonara." and the two "Ikaga desu ka?" are Japanese and stay as they are
+   check(tag .. ": messages translated", changed, #golden - 3);
+end
+italian("it, hero female", true, false);
+italian("it, hero male, god female", false, true);
+nh.i18n_female(orig_female);
+check("Italian: leader with its article",
+      nh.questtext("common", "quest_portal_again"),
+      "Percepisci di nuovo la Norna implorare aiuto.");
+check("Italian: selectors, hero female, god male",
+      nh.questtext("common", "legacy", -1),
+      "[Odin ti ha scelta per recuperare l'Amuleto di Yendor per lui.]");
+check("Italian: selectors, hero male, god female",
+      (function() nh.i18n_female(false);
+         local t = nh.questtext("common", "legacy", -1, true);
+         nh.i18n_female(orig_female); return t; end)(),
+      "[Odin ti ha scelto per recuperare l'Amuleto di Yendor per lei.]");
+
 -- the same hero, no language again: as it was
 nh.language("");
 english();
