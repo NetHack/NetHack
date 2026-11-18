@@ -1,0 +1,1278 @@
+# Test catalog for test/test_objnames.lua: a frozen copy of what it
+# needs from the Italian catalog, so the test does not change when
+# dat/lang_it.po does (made by drafts/tr-objnames/mkzo.py in the
+# container repository).  Copied into the playground by
+# tools/nhtest.py, never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. monster
+msgctxt "monster"
+msgid "soldier ant"
+msgid_plural "soldier ants"
+msgstr[0] "{f}formica soldato"
+msgstr[1] "{f}formiche soldato"
+
+#. monster
+msgctxt "monster"
+msgid "cockatrice"
+msgid_plural "cockatrices"
+msgstr[0] "{f}cocatrice"
+msgstr[1] "{f}cocatrici"
+
+#. monster
+msgctxt "monster"
+msgid "jackal"
+msgid_plural "jackals"
+msgstr[0] "{m}sciacallo|{f}sciacalla"
+msgstr[1] "{m}sciacalli|{f}sciacalle"
+
+#. monster
+msgctxt "monster"
+msgid "kitten"
+msgid_plural "kittens"
+msgstr[0] "{m}gattino|{f}gattina"
+msgstr[1] "{m}gattini|{f}gattine"
+
+#. monster
+msgctxt "monster"
+msgid "dwarf"
+msgid_plural "dwarves"
+msgstr[0] "{m}nano|{f}nana"
+msgstr[1] "{m}nani|{f}nane"
+
+#. monster
+msgctxt "monster"
+msgid "dwarf lord"
+msgid_plural "dwarf lords"
+msgstr[0] "{m}signore nano"
+msgstr[1] "{m}signori nani"
+
+#. monster
+msgctxt "monster"
+msgid "goblin"
+msgid_plural "goblins"
+msgstr[0] "{m}goblin"
+msgstr[1] "{m}goblin"
+
+#. monster
+msgctxt "monster"
+msgid "orc"
+msgid_plural "orcs"
+msgstr[0] "{m}orco|{f}orchessa"
+msgstr[1] "{m}orchi|{f}orchesse"
+
+#. monster
+msgctxt "monster"
+msgid "lichen"
+msgid_plural "lichens"
+msgstr[0] "{m}lichene"
+msgstr[1] "{m}licheni"
+
+#. monster
+msgctxt "monster"
+msgid "brown mold"
+msgid_plural "brown molds"
+msgstr[0] "{f}muffa marrone"
+msgstr[1] "{f}muffe marroni"
+
+#. monster
+msgctxt "monster"
+msgid "gray ooze"
+msgid_plural "gray oozes"
+msgstr[0] "{m}limo grigio"
+msgstr[1] "{m}limi grigi"
+
+#. monster
+msgctxt "monster"
+msgid "brown pudding"
+msgid_plural "brown puddings"
+msgstr[0] "{m}budino marrone"
+msgstr[1] "{m}budini marroni"
+
+#. monster
+msgctxt "monster"
+msgid "green slime"
+msgid_plural "green slimes"
+msgstr[0] "{f}melma verde"
+msgstr[1] "{f}melme verdi"
+
+#. monster
+msgctxt "monster"
+msgid "black pudding"
+msgid_plural "black puddings"
+msgstr[0] "{m}budino nero"
+msgstr[1] "{m}budini neri"
+
+#. monster
+msgctxt "monster"
+msgid "garter snake"
+msgid_plural "garter snakes"
+msgstr[0] "{m}serpente giarrettiera"
+msgstr[1] "{m}serpenti giarrettiera"
+
+#. monster
+msgctxt "monster"
+msgid "snake"
+msgid_plural "snakes"
+msgstr[0] "{m}serpente"
+msgstr[1] "{m}serpenti"
+
+#. monster
+msgctxt "monster"
+msgid "human"
+msgid_plural "humans"
+msgstr[0] "{m}umano|{f}umana"
+msgstr[1] "{m}umani|{f}umane"
+
+#. monster
+msgctxt "monster"
+msgid "Oracle"
+msgstr "{m}Oracolo"
+
+#. monster
+msgctxt "monster"
+msgid "soldier"
+msgid_plural "soldiers"
+msgstr[0] "{m}soldato|{f}soldatessa"
+msgstr[1] "{m}soldati|{f}soldatesse"
+
+#. monster
+#. a name: takes no article
+msgctxt "monster"
+msgid "Medusa"
+msgstr "{f}Medusa"
+
+#. monster
+msgctxt "monster"
+msgid "Wizard of Yendor"
+msgstr "{m}Mago di Yendor"
+
+#. monster
+#. a name: takes no article
+msgctxt "monster"
+msgid "Croesus"
+msgstr "{m}Creso"
+
+#. monster
+#. monster nouns: msgid is what pmname() gives in English; the first tag is the gender, a form
+#. for a female monster follows a bar; msgstr[1] is the plural, tagged the same way
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{m}tritone"
+msgstr[1] "{m}tritoni"
+
+#. monster
+msgctxt "monster"
+msgid "lizard"
+msgid_plural "lizards"
+msgstr[0] "{f}lucertola"
+msgstr[1] "{f}lucertole"
+
+#. monster
+msgctxt "monster"
+msgid "wizard"
+msgid_plural "wizards"
+msgstr[0] "{m}mago|{f}maga"
+msgstr[1] "{m}maghi|{f}maghe"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "tattered cape"
+msgid_plural "tattered capes"
+msgstr[0] "{f}cappa logora"
+msgstr[1] "cappe logore"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "jade ring"
+msgid_plural "jade rings"
+msgstr[0] "{m}anello di giada"
+msgstr[1] "anelli di giada"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "circular amulet"
+msgid_plural "circular amulets"
+msgstr[0] "{m}amuleto circolare"
+msgstr[1] "amuleti circolari"
+
+#. identified name
+msgctxt "object"
+msgid "orange"
+msgid_plural "oranges"
+msgstr[0] "{f}arancia"
+msgstr[1] "arance"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "bubbly potion"
+msgid_plural "bubbly potions"
+msgstr[0] "{f}pozione con bollicine"
+msgstr[1] "pozioni con bollicine"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "smoky potion"
+msgid_plural "smoky potions"
+msgstr[0] "{f}pozione fumosa"
+msgstr[1] "pozioni fumose"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "plaid spellbook"
+msgid_plural "plaid spellbooks"
+msgstr[0] "{m}libro di incantesimi scozzese"
+msgstr[1] "libri di incantesimi scozzesi"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "iron wand"
+msgid_plural "iron wands"
+msgstr[0] "{f}bacchetta di ferro"
+msgstr[1] "bacchette di ferro"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "white gem"
+msgid_plural "white gems"
+msgstr[0] "{f}gemma bianca"
+msgstr[1] "gemme bianche"
+
+#. unidentified appearance
+msgctxt "object"
+msgid "orange gem"
+msgid_plural "orange gems"
+msgstr[0] "{f}gemma arancione"
+msgstr[1] "gemme arancioni"
+
+#. cloak name
+msgctxt "garment"
+msgid "cloak"
+msgstr "{m}mantello"
+
+#. boots name
+#. plural as it stands: the tag ends in a plus
+msgctxt "garment"
+msgid "boots"
+msgstr "{m+}stivali"
+
+#. a corpse whose monster is not named
+msgctxt "object"
+msgid "corpse"
+msgid_plural "corpses"
+msgstr[0] "{m}cadavere"
+msgstr[1] "cadaveri"
+
+#. the plural of an egg is feminine
+msgctxt "object"
+msgid "egg"
+msgid_plural "eggs"
+msgstr[0] "{m}uovo"
+msgstr[1] "{f}uova"
+
+msgctxt "object"
+msgid "tin"
+msgid_plural "tins"
+msgstr[0] "{f}scatoletta"
+msgstr[1] "scatolette"
+
+msgctxt "object"
+msgid "tin of spinach"
+msgid_plural "tins of spinach"
+msgstr[0] "{f}scatoletta di spinaci"
+msgstr[1] "scatolette di spinaci"
+
+msgctxt "object"
+msgid "empty tin"
+msgid_plural "empty tins"
+msgstr[0] "{f}scatoletta vuota"
+msgstr[1] "scatolette vuote"
+
+msgctxt "object"
+msgid "statue"
+msgid_plural "statues"
+msgstr[0] "{f}statua"
+msgstr[1] "statue"
+
+msgctxt "object"
+msgid "figurine"
+msgid_plural "figurines"
+msgstr[0] "{f}statuina"
+msgstr[1] "statuine"
+
+#. the name given to an unidentified kind: `pair of boots called foo`
+msgctxt "object"
+msgid "pair of boots"
+msgid_plural "pairs of boots"
+msgstr[0] "{m}paio di stivali"
+msgstr[1] "{f}paia di stivali"
+
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of gray ooze"
+msgid_plural "globs of gray ooze"
+msgstr[0] "{f}massa di limo grigio"
+msgstr[1] "masse di limi grigi"
+
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of brown pudding"
+msgid_plural "globs of brown pudding"
+msgstr[0] "{f}massa di budino marrone"
+msgstr[1] "masse di budini marroni"
+
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of green slime"
+msgid_plural "globs of green slime"
+msgstr[0] "{f}massa di melma verde"
+msgstr[1] "masse di melme verdi"
+
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of black pudding"
+msgid_plural "globs of black pudding"
+msgstr[0] "{f}massa di budino nero"
+msgstr[1] "masse di budini neri"
+
+#. %s is the monster; bare (cadavere di tritone)
+#, c-format
+msgctxt "object"
+msgid "%s corpse"
+msgid_plural "%s corpses"
+msgstr[0] "{m}cadavere %{:di}1$s"
+msgstr[1] "cadaveri %{:di}1$s"
+
+#. a unique monster or a person: %s has its article if it takes one (il cadavere dell'Oracolo, il cadavere di Medusa); the 's is dropped
+#, c-format
+msgctxt "object"
+msgid "%s's corpse"
+msgid_plural "%s's corpses"
+msgstr[0] "{m}cadavere %{:di}1$s"
+msgstr[1] "cadaveri %{:di}1$s"
+
+#. %s is the kind of monster; the plural is feminine
+#, c-format
+msgctxt "object"
+msgid "%s egg"
+msgid_plural "%s eggs"
+msgstr[0] "{m}uovo %{:di}1$s"
+msgstr[1] "{f}uova %{:di}1$s"
+
+#. %s has the article English gives it: a newt, the Oracle, Medusa
+#, c-format
+msgctxt "object"
+msgid "statue of %s"
+msgid_plural "statues of %s"
+msgstr[0] "{f}statua %{:di}1$s"
+msgstr[1] "statue %{:di}1$s"
+
+#. an archeologist's statue marked historic
+#, c-format
+msgctxt "object"
+msgid "historic statue of %s"
+msgid_plural "historic statues of %s"
+msgstr[0] "{f}statua storica %{:di}1$s"
+msgstr[1] "statue storiche %{:di}1$s"
+
+#. a statue the hero knows holds nothing; the word is in the noun so it can sit after the noun
+#, c-format
+msgctxt "object"
+msgid "empty statue of %s"
+msgid_plural "empty statues of %s"
+msgstr[0] "{f}statua vuota %{:di}1$s"
+msgstr[1] "statue vuote %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "empty historic statue of %s"
+msgid_plural "empty historic statues of %s"
+msgstr[0] "{f}statua storica vuota %{:di}1$s"
+msgstr[1] "statue storiche vuote %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "figurine of %s"
+msgid_plural "figurines of %s"
+msgstr[0] "{f}statuina %{:di}1$s"
+msgstr[1] "statuine %{:di}1$s"
+
+#. a tin of meat; %s is the monster
+#, c-format
+msgctxt "object"
+msgid "tin of %s meat"
+msgid_plural "tins of %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s"
+msgstr[1] "scatolette di carne %{:di}1$s"
+
+#. a tin of a vegetarian monster
+#, c-format
+msgctxt "object"
+msgid "tin of %s"
+msgid_plural "tins of %s"
+msgstr[0] "{f}scatoletta %{:di}1$s"
+msgstr[1] "scatolette %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "rotten tin of %s meat"
+msgid_plural "rotten tins of %s meat"
+msgstr[0] "{f}scatoletta avariata di carne %{:di}1$s"
+msgstr[1] "scatolette avariate di carne %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "rotten tin of %s"
+msgid_plural "rotten tins of %s"
+msgstr[0] "{f}scatoletta avariata %{:di}1$s"
+msgstr[1] "scatolette avariate %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "homemade tin of %s meat"
+msgid_plural "homemade tins of %s meat"
+msgstr[0] "{f}scatoletta fatta in casa di carne %{:di}1$s"
+msgstr[1] "scatolette fatte in casa di carne %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "homemade tin of %s"
+msgid_plural "homemade tins of %s"
+msgstr[0] "{f}scatoletta fatta in casa %{:di}1$s"
+msgstr[1] "scatolette fatte in casa %{:di}1$s"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of soup made from %s meat"
+msgid_plural "tins of soup made from %s meat"
+msgstr[0] "{f}scatoletta di zuppa di carne %{:di}1$s"
+msgstr[1] "scatolette di zuppa di carne %{:di}1$s"
+
+#, c-format
+msgctxt "object"
+msgid "tin of soup made from %s"
+msgid_plural "tins of soup made from %s"
+msgstr[0] "{f}scatoletta di zuppa %{:di}1$s"
+msgstr[1] "scatolette di zuppa %{:di}1$s"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of french fried %s meat"
+msgid_plural "tins of french fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s fritta alla francese"
+msgstr[1] "scatolette di carne %{:di}1$s fritta alla francese"
+
+#, c-format
+msgctxt "object"
+msgid "tin of french fried %s"
+msgid_plural "tins of french fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s fritt%{1:o|a|i|e} alla francese"
+msgstr[1] "scatolette %{:di}1$s fritt%{1:o|a|i|e} alla francese"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of pickled %s meat"
+msgid_plural "tins of pickled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s sott'aceto"
+msgstr[1] "scatolette di carne %{:di}1$s sott'aceto"
+
+#, c-format
+msgctxt "object"
+msgid "tin of pickled %s"
+msgid_plural "tins of pickled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s sott'aceto"
+msgstr[1] "scatolette %{:di}1$s sott'aceto"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of boiled %s meat"
+msgid_plural "tins of boiled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s bollita"
+msgstr[1] "scatolette di carne %{:di}1$s bollita"
+
+#, c-format
+msgctxt "object"
+msgid "tin of boiled %s"
+msgid_plural "tins of boiled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s bollit%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s bollit%{1:o|a|i|e}"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of smoked %s meat"
+msgid_plural "tins of smoked %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s affumicata"
+msgstr[1] "scatolette di carne %{:di}1$s affumicata"
+
+#, c-format
+msgctxt "object"
+msgid "tin of smoked %s"
+msgid_plural "tins of smoked %s"
+msgstr[0] "{f}scatoletta %{:di}1$s affumicat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s affumicat%{1:o|a|i|e}"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of dried %s meat"
+msgid_plural "tins of dried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s essiccata"
+msgstr[1] "scatolette di carne %{:di}1$s essiccata"
+
+#, c-format
+msgctxt "object"
+msgid "tin of dried %s"
+msgid_plural "tins of dried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s essiccat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s essiccat%{1:o|a|i|e}"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of deep fried %s meat"
+msgid_plural "tins of deep fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s fritta in olio bollente"
+msgstr[1] "scatolette di carne %{:di}1$s fritta in olio bollente"
+
+#, c-format
+msgctxt "object"
+msgid "tin of deep fried %s"
+msgid_plural "tins of deep fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s fritt%{1:o|a|i|e} in olio bollente"
+msgstr[1] "scatolette %{:di}1$s fritt%{1:o|a|i|e} in olio bollente"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of szechuan %s meat"
+msgid_plural "tins of szechuan %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s alla szechuan"
+msgstr[1] "scatolette di carne %{:di}1$s alla szechuan"
+
+#, c-format
+msgctxt "object"
+msgid "tin of szechuan %s"
+msgid_plural "tins of szechuan %s"
+msgstr[0] "{f}scatoletta %{:di}1$s alla szechuan"
+msgstr[1] "scatolette %{:di}1$s alla szechuan"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of broiled %s meat"
+msgid_plural "tins of broiled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s alla griglia"
+msgstr[1] "scatolette di carne %{:di}1$s alla griglia"
+
+#, c-format
+msgctxt "object"
+msgid "tin of broiled %s"
+msgid_plural "tins of broiled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s alla griglia"
+msgstr[1] "scatolette %{:di}1$s alla griglia"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of stir fried %s meat"
+msgid_plural "tins of stir fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s saltata in padella"
+msgstr[1] "scatolette di carne %{:di}1$s saltata in padella"
+
+#, c-format
+msgctxt "object"
+msgid "tin of stir fried %s"
+msgid_plural "tins of stir fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s saltat%{1:o|a|i|e} in padella"
+msgstr[1] "scatolette %{:di}1$s saltat%{1:o|a|i|e} in padella"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of sauteed %s meat"
+msgid_plural "tins of sauteed %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s rosolata"
+msgstr[1] "scatolette di carne %{:di}1$s rosolata"
+
+#, c-format
+msgctxt "object"
+msgid "tin of sauteed %s"
+msgid_plural "tins of sauteed %s"
+msgstr[0] "{f}scatoletta %{:di}1$s rosolat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s rosolat%{1:o|a|i|e}"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of candied %s meat"
+msgid_plural "tins of candied %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s candita"
+msgstr[1] "scatolette di carne %{:di}1$s candita"
+
+#, c-format
+msgctxt "object"
+msgid "tin of candied %s"
+msgid_plural "tins of candied %s"
+msgstr[0] "{f}scatoletta %{:di}1$s candit%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s candit%{1:o|a|i|e}"
+
+#. the preparation is part of the name once the tin is opened
+#, c-format
+msgctxt "object"
+msgid "tin of pureed %s meat"
+msgid_plural "tins of pureed %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s ridotta in purea"
+msgstr[1] "scatolette di carne %{:di}1$s ridotta in purea"
+
+#, c-format
+msgctxt "object"
+msgid "tin of pureed %s"
+msgid_plural "tins of pureed %s"
+msgstr[0] "{f}scatoletta %{:di}1$s ridott%{1:o|a|i|e} in purea"
+msgstr[1] "scatolette %{:di}1$s ridott%{1:o|a|i|e} in purea"
+
+#. size of a glob; goes in front of the noun
+#, c-format
+msgctxt "objnam"
+msgid "small %s"
+msgstr "piccol%{1:o|a|i|e} %s"
+
+#. size of a glob; goes in front of the noun
+#, c-format
+msgctxt "objnam"
+msgid "medium %s"
+msgstr "medi%{1:o|a|i|e} %s"
+
+#. size of a glob; goes in front of the noun
+#, c-format
+msgctxt "objnam"
+msgid "large %s"
+msgstr "grand%{1:e|e|i|i} %s"
+
+#. size of a glob; goes in front of the noun
+#, c-format
+msgctxt "objnam"
+msgid "very large %s"
+msgstr "grandissim%{1:o|a|i|e} %s"
+
+#. the name the player gave to a type of object; the text is the player's and stays as typed. Italian: detto, so it differs from 'named' (chiamato)
+#, c-format
+msgctxt "objnam"
+msgid "%s called %s"
+msgstr "%s dett%{1:o|a|i|e} %s"
+
+#. an egg laid by the hero
+#, c-format
+msgctxt "objnam"
+msgid "%s (laid by you)"
+msgstr "%s (depost%{1:o|a|i|e} da te)"
+
+#. a container the hero has looked into: the number of kinds of items
+#, c-format
+msgctxt "objnam"
+msgid "%s containing %ld item"
+msgstr "%s contenente %ld oggetto"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s containing %ld items"
+msgstr "%s contenente %ld oggetti"
+
+#. a leash: %2$s is the monster it is attached to, with its article
+#, c-format
+msgctxt "objnam"
+msgid "%s (attached to %s)"
+msgstr "%1$s (legat%{1:o|a|i|e} %{:a}2$s)"
+
+#. the Candelabrum of Invocation: %d candles
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candle attached)"
+msgstr "%s (%d candela su 7 inserita)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candles attached)"
+msgstr "%s (%d candele su 7 inserite)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candle, lit)"
+msgstr "%s (%d candela su 7, accesa)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candles, lit)"
+msgstr "%s (%d candele su 7, accese)"
+
+#. a candle that has burnt for a while
+#, c-format
+msgctxt "objnam"
+msgid "partly used %s"
+msgstr "%s parzialmente consumat%{1:o|a|i|e}"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being worn; slippery)"
+msgstr "%s (indossat%{1:o|a|i|e}; scivolos%{1:o|a|i|e})"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being donned; slippery)"
+msgstr "%s (mentre l%{1:o|a|i|e} indossi; scivolos%{1:o|a|i|e})"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being doffed; slippery)"
+msgstr "%s (mentre l%{1:o|a|i|e} togli; scivolos%{1:o|a|i|e})"
+
+#. the heavy iron ball
+#, c-format
+msgctxt "objnam"
+msgid "%s (chained to you)"
+msgstr "%s (incatenat%{1:o|a|i|e} a te)"
+
+#. the iron chain
+#, c-format
+msgctxt "objnam"
+msgid "%s (attached to you)"
+msgstr "%s (attaccat%{1:o|a|i|e} a te)"
+
+#. price in a shop: the amount and the currency word
+#, c-format
+msgctxt "objnam"
+msgid "%s (unpaid, %ld %s)"
+msgstr "%s (da pagare, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (contents, %ld %s)"
+msgstr "%s (contenuto, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (for sale, %ld %s)"
+msgstr "%s (in vendita, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (no charge)"
+msgstr "%s (gratis)"
+
+#. owner and object, from yname() and the like: %1$s is the owner (a name, or a monster name), %2$s the object, with the English 's dropped
+#, c-format
+msgctxt "objnam"
+msgid "%s's %s"
+msgstr "%{the}2$s %{:di}1$s"
+
+#. paydoname(): a container of yours in the shop's bill
+#, c-format
+msgctxt "objnam"
+msgid "your %s"
+msgstr "%{your}1$s"
+
+#. paydoname(): a container you have not paid for
+#, c-format
+msgctxt "objnam"
+msgid "an unpaid %s"
+msgstr "%{a}1$s non pagat%{1:o|a|i|e}"
+
+#. paydoname(): an unpaid container with contents
+#, c-format
+msgctxt "objnam"
+msgid "%s and its contents"
+msgstr "%s e il suo contenuto"
+
+#. paydoname(): the contents of a container
+#, c-format
+msgctxt "objnam"
+msgid "the contents of %s"
+msgstr "il contenuto %{:di}1$s"
+
+# ---- Grammar: read by the game (src/i18n.c), not shown to the player ----
+#
+# genders: the tags a noun's translation starts with, {m} or {f}; m and f
+# are also the hero's and the monsters' sexes.
+#. The gender tags, space separated, in the order used everywhere else: a noun's translation starts with one of them as {tag}, and a selector with as many forms as there are genders chooses by gender. 'm' and 'f' are also taken for the hero's and the monsters' sexes.
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "cracked %s"
+msgstr "%s crepat%{1:o|a|i|e}"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+#. The order of the forms in a selector %{1:a|b|c|d}: one class for each gender and number, a gender tag followed by s or p (ms fs mp fp). A selector with exactly as many forms as genders chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "rotted %s"
+msgstr "%s marcit%{1:o|a|i|e}"
+
+# Classes of word beginnings that choose the article, tried in order.
+#. Classes of word beginnings that choose the form of an article, tried in order: name=prefix,prefix,... separated by spaces.
+msgctxt "grammar"
+msgid "phonology"
+msgstr ""
+"impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn,ts "
+"vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "very cracked %s"
+msgstr "%s molto crepat%{1:o|a|i|e}"
+
+# Articles by gender, number and class of the word that follows.
+#. The definite article by gender, number and class of the word that follows: ms=il ms.impure=lo ... Keys are a class of 'agreement', optionally followed by .phonology-class; '_' stands for a space.
+msgctxt "grammar"
+msgid "article the"
+msgstr ""
+"ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli "
+"mp.vowel=gli fp=le"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "very burnt %s"
+msgstr "%s molto bruciacchiat%{1:o|a|i|e}"
+
+#. The indefinite article, same format as 'article the'.
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "very rotted %s"
+msgstr "%s molto marcit%{1:o|a|i|e}"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+#. Possessive article for %{your}s, same format; a translation may ask for any other kind (lower-case letters) the catalog defines. An article of two words is written with '_': ms=il_tuo fs=la_tua.
+#. Possessive article for %{your}s, same format; a translation may ask for any other kind (lower-case letters) the catalog defines.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "thoroughly cracked %s"
+msgstr "%s completamente crepat%{1:o|a|i|e}"
+
+#. Demonstrative article for %{this}s, same format.
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "thoroughly burnt %s"
+msgstr "%s completamente bruciacchiat%{1:o|a|i|e}"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+#. Preposition plus article, contracted: prep+article=result, separated by spaces (di+il=del). Used by %{the:di}s and %{:di}s. An article of two words is written with '_' on both sides: di+la_tua=della_tua.
+#. Preposition plus article, contracted: prep+article=result, separated by spaces (di+il=del). Used by %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle di+il_tuo=del_tuo "
+"di+la_tua=della_tua di+i_tuoi=dei_tuoi di+le_tue=delle_tue a+il_tuo=al_tuo "
+"a+la_tua=alla_tua a+i_tuoi=ai_tuoi a+le_tue=alle_tue da+il_tuo=dal_tuo "
+"da+la_tua=dalla_tua da+i_tuoi=dai_tuoi da+le_tue=dalle_tue in+il_tuo=nel_tuo "
+"in+la_tua=nella_tua in+i_tuoi=nei_tuoi in+le_tue=nelle_tue su+il_tuo=sul_tuo "
+"su+la_tua=sulla_tua su+i_tuoi=sui_tuoi su+le_tue=sulle_tue"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "thoroughly rotted %s"
+msgstr "%s completamente marcit%{1:o|a|i|e}"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "fixed %s"
+msgstr "%s inalterabil%{1:e|e|i|i}"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "corrodeproof %s"
+msgstr "%s resistent%{1:e|e|i|i} alla corrosione"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "tempered %s"
+msgstr "%s temprat%{1:o|a|i|e}"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "rotproof %s"
+msgstr "%s imputrescibil%{1:e|e|i|i}"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (embedded in your skin)"
+msgstr "%s (incastonat%{1:o|a|i|e} nella tua pelle)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (tethered to right hand)"
+msgstr "%s (legat%{1:o|a|i|e} alla mano destra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (tethered to left hand)"
+msgstr "%s (legat%{1:o|a|i|e} alla mano sinistra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (tethered to hands)"
+msgstr "%s (legat%{1:o|a|i|e} alle mani)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (wielded in right hand)"
+msgstr "%s (impugnat%{1:o|a|i|e} con la mano destra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (wielded in left hand)"
+msgstr "%s (impugnat%{1:o|a|i|e} con la mano sinistra)"
+
+# ---- Words doname() and xname() add to a name: %s is the noun phrase ----
+#. blessed or cursed state
+#, c-format
+msgctxt "objnam"
+msgid "uncursed %s"
+msgstr "%s non maledett%{1:o|a|i|e}"
+
+#. blessed or cursed state
+#, c-format
+msgctxt "objnam"
+msgid "blessed %s"
+msgstr "%s benedett%{1:o|a|i|e}"
+
+#. blessed or cursed state
+#, c-format
+msgctxt "objnam"
+msgid "cursed %s"
+msgstr "%s maledett%{1:o|a|i|e}"
+
+#. enchantment: %+d is the number
+#, c-format
+msgctxt "objnam"
+msgid "%+d %s"
+msgstr "%2$s %1$+d"
+
+#. charges: recharge count and charges left
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d:%d)"
+msgstr "%s (%d:%d)"
+
+#. count of several objects: %ld is the number
+#, c-format
+msgctxt "objnam"
+msgid "%ld %s"
+msgstr "%ld %s"
+
+#. an unseen stack, no count shown
+#, c-format
+msgctxt "objnam"
+msgid "some %s"
+msgstr "alcun%{1:o|a|i|e} %s"
+
+#. %2$s is the name given by the player
+#, c-format
+msgctxt "objnam"
+msgid "%s named %s"
+msgstr "%s chiamat%{1:o|a|i|e} %s"
+
+#. adjective
+#, c-format
+msgctxt "objnam"
+msgid "poisoned %s"
+msgstr "%s avvelenat%{1:o|a|i|e}"
+
+#. adjective
+#, c-format
+msgctxt "objnam"
+msgid "greased %s"
+msgstr "%s unt%{1:o|a|i|e}"
+
+#. adjective
+#, c-format
+msgctxt "objnam"
+msgid "diluted %s"
+msgstr "%s diluit%{1:o|a|i|e}"
+
+#. adjective
+#, c-format
+msgctxt "objnam"
+msgid "partly eaten %s"
+msgstr "%s mangiucchiat%{1:o|a|i|e}"
+
+#. state of a box or container
+#, c-format
+msgctxt "objnam"
+msgid "empty %s"
+msgstr "%s vuot%{1:o|a|i|e}"
+
+#. state of a box or container
+#, c-format
+msgctxt "objnam"
+msgid "locked %s"
+msgstr "%s chius%{1:o|a|i|e} a chiave"
+
+#. state of a box or container
+#, c-format
+msgctxt "objnam"
+msgid "unlocked %s"
+msgstr "%s non chius%{1:o|a|i|e} a chiave"
+
+#. state of a box or container
+#, c-format
+msgctxt "objnam"
+msgid "broken %s"
+msgstr "%s dalla serratura rotta"
+
+#. state of a box or container
+#, c-format
+msgctxt "objnam"
+msgid "trapped %s"
+msgstr "%s con trappola"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "rusty %s"
+msgstr "%s arrugginit%{1:o|a|i|e}"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "very rusty %s"
+msgstr "%s molto arrugginit%{1:o|a|i|e}"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "thoroughly rusty %s"
+msgstr "%s completamente arrugginit%{1:o|a|i|e}"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "corroded %s"
+msgstr "%s corros%{1:o|a|i|e}"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "very corroded %s"
+msgstr "%s molto corros%{1:o|a|i|e}"
+
+#. second erosion
+#, c-format
+msgctxt "objnam"
+msgid "thoroughly corroded %s"
+msgstr "%s completamente corros%{1:o|a|i|e}"
+
+#. erosion of metal, wood or glass
+#, c-format
+msgctxt "objnam"
+msgid "burnt %s"
+msgstr "%s bruciacchiat%{1:o|a|i|e}"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "rustproof %s"
+msgstr "%s inossidabil%{1:e|e|i|i}"
+
+#. erosion proofing
+#, c-format
+msgctxt "objnam"
+msgid "fireproof %s"
+msgstr "%s ignifug%{1:o|a|hi|he}"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (being worn)"
+msgstr "%s (indossat%{1:o|a|i|e})"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (being donned)"
+msgstr "%s (mentre l%{1:o|a|i|e} indossi)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (being doffed)"
+msgstr "%s (mentre l%{1:o|a|i|e} togli)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (weapon in right hand)"
+msgstr "%s (arma nella mano destra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (weapon in left hand)"
+msgstr "%s (arma nella mano sinistra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (weapon in hands)"
+msgstr "%s (arma a due mani)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (wielded)"
+msgstr "%s (impugnat%{1:o|a|i|e})"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (alternate weapon; not wielded)"
+msgstr "%s (arma secondaria; non impugnat%{1:o|a|i|e})"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (alternate weapons; not wielded)"
+msgstr "%s (armi secondarie; non impugnat%{1:o|a|i|e})"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (in quiver)"
+msgstr "%s (nella faretra)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (in quiver pouch)"
+msgstr "%s (nel tascapane)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (at the ready)"
+msgstr "%s (pront%{1:o|a|i|e} al lancio)"
+
+#. state in parentheses
+#, c-format
+msgctxt "objnam"
+msgid "%s (lit)"
+msgstr "%s (acces%{1:o|a|i|e})"
+
+#. ring worn on a hand
+#, c-format
+msgctxt "objnam"
+msgid "%s (on left hand)"
+msgstr "%s (alla mano sinistra)"
+
+#. ring worn on a hand
+#, c-format
+msgctxt "objnam"
+msgid "%s (on right hand)"
+msgstr "%s (alla mano destra)"
+
+#. class word
+msgctxt "object"
+msgid "amulet"
+msgid_plural "amulets"
+msgstr[0] "{m}amuleto"
+msgstr[1] "amuleti"
+
+#. class word
+msgctxt "object"
+msgid "wand"
+msgid_plural "wands"
+msgstr[0] "{f}bacchetta"
+msgstr[1] "bacchette"
+
+#. class word
+msgctxt "object"
+msgid "spellbook"
+msgid_plural "spellbooks"
+msgstr[0] "{m}libro di incantesimi"
+msgstr[1] "libri di incantesimi"
+
+#. class word
+msgctxt "object"
+msgid "ring"
+msgid_plural "rings"
+msgstr[0] "{m}anello"
+msgstr[1] "anelli"
+
+#. class word
+msgctxt "object"
+msgid "potion"
+msgid_plural "potions"
+msgstr[0] "{f}pozione"
+msgstr[1] "pozioni"
+
+#. class word
+msgctxt "object"
+msgid "scroll"
+msgid_plural "scrolls"
+msgstr[0] "{f}pergamena"
+msgstr[1] "pergamene"
+
+#. class word
+msgctxt "object"
+msgid "gem"
+msgid_plural "gems"
+msgstr[0] "{f}gemma"
+msgstr[1] "gemme"
