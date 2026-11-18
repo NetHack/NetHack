@@ -11204,6 +11204,126 @@ msgstr "Il tuo corpo sembra tornare visibile..."
 msgid "%s to the %s."
 msgstr "%{}1$s cad%{1:e|e|ono|ono} %{the:su}2$s."
 
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:18
+msgid "You dream that you feel weak!"
+msgstr "Sogni di sentirti debole!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:18
+msgid "You dream that you feel very weak!"
+msgstr "Sogni di sentirti molto debole!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:19
+msgid "You dream that you feel stupid!"
+msgstr "Sogni di sentirti stupid%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:19
+msgid "You dream that you feel very stupid!"
+msgstr "Sogni di sentirti molto stupid%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:20
+msgid "You dream that you feel foolish!"
+msgstr "Sogni di sentirti sciocc%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:20
+msgid "You dream that you feel very foolish!"
+msgstr "Sogni di sentirti molto sciocc%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:21
+msgid "You dream that you feel clumsy!"
+msgstr "Sogni di sentirti goff%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:21
+msgid "You dream that you feel very clumsy!"
+msgstr "Sogni di sentirti molto goff%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:22
+msgid "You dream that you feel fragile!"
+msgstr "Sogni di sentirti fragile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:22
+msgid "You dream that you feel very fragile!"
+msgstr "Sogni di sentirti molto fragile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:23
+msgid "You dream that you feel repulsive!"
+msgstr "Sogni di sentirti ripugnante!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:23
+msgid "You dream that you feel very repulsive!"
+msgstr "Sogni di sentirti molto ripugnante!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:24
+msgid "You dream that you feel strong!"
+msgstr "Sogni di sentirti forte!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:24
+msgid "You dream that you feel very strong!"
+msgstr "Sogni di sentirti molto forte!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:25
+msgid "You dream that you feel smart!"
+msgstr "Sogni di sentirti intelligente!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:25
+msgid "You dream that you feel very smart!"
+msgstr "Sogni di sentirti molto intelligente!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:26
+msgid "You dream that you feel wise!"
+msgstr "Sogni di sentirti saggi%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:26
+msgid "You dream that you feel very wise!"
+msgstr "Sogni di sentirti molto saggi%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:27
+msgid "You dream that you feel agile!"
+msgstr "Sogni di sentirti agile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:27
+msgid "You dream that you feel very agile!"
+msgstr "Sogni di sentirti molto agile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:28
+msgid "You dream that you feel tough!"
+msgstr "Sogni di sentirti resistente!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:28
+msgid "You dream that you feel very tough!"
+msgstr "Sogni di sentirti molto resistente!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:29
+msgid "You dream that you feel charismatic!"
+msgstr "Sogni di sentirti carismatic%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:29
+msgid "You dream that you feel very charismatic!"
+msgstr "Sogni di sentirti molto carismatic%{u:o|a}!"
+
 #: src/attrib.c:131
 msgid "Your cap constricts briefly, then relaxes again."
 msgstr "Il tuo cappello si stringe per un attimo, poi si rilassa di nuovo."
@@ -11211,6 +11331,46 @@ msgstr "Il tuo cappello si stringe per un attimo, poi si rilassa di nuovo."
 #: src/attrib.c:341
 msgid "The poison doesn't seem to affect you."
 msgstr "Il veleno non sembra farti effetto."
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:353
+msgid "You dream that you feel weaker!"
+msgstr "Sogni di sentirti più debole!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:353
+msgid "You dream that you feel innately weaker!"
+msgstr "Sogni di sentirti più debole nel profondo!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:354
+msgid "You dream that you feel weaker."
+msgstr "Sogni di sentirti più debole."
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:354
+msgid "You dream that you feel innately weaker."
+msgstr "Sogni di sentirti più debole nel profondo."
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:361
+msgid "You dream that you feel very sick!"
+msgstr "Sogni di sentirti molto male!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:361
+msgid "You dream that you feel sick inside!"
+msgstr "Sogni di sentirti male dentro!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:362
+msgid "You dream that you feel very sick."
+msgstr "Sogni di sentirti molto male."
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:362
+msgid "You dream that you feel sick inside."
+msgstr "Sogni di sentirti male dentro."
 
 #: src/attrib.c:369 src/mthrowu.c:413 src/uhitm.c:1900 src/uhitm.c:3117
 msgid "The poison was deadly..."
@@ -17816,6 +17976,7 @@ msgstr[1] "woolong"
 
 #. what an amount is counted in
 #. hallucination
+#. a coin a shop message names (coinword(), shk_names_obj())
 #: src/invent.c:1542 src/invent.c:1550
 msgctxt "currency"
 msgid "zorkmid"
@@ -28530,6 +28691,16 @@ msgstr "Sembra che tu non abbia oro."
 msgid "You give %s the %ld %s %s asked for."
 msgstr "Dai a %1$s %2$ld %3$s, come richiesto."
 
+# --- the coin of the buy and sell messages
+#. a coin a shop message names (coinword(), shk_names_obj())
+#: src/shk.c:1920 src/shk.c:2347 src/shk.c:2460 src/shk.c:3502 src/shk.c:3504
+#: src/shk.c:4282
+msgctxt "currency"
+msgid "gold piece"
+msgid_plural "gold pieces"
+msgstr[0] "{f}moneta d'oro"
+msgstr[1] "monete d'oro"
+
 #. %1$s = shkname(shkp)
 #: src/shk.c:1924
 #, c-format
@@ -28775,6 +28946,142 @@ msgstr "%1$s scuote %{the}3$s in segno di rifiuto."
 #: src/shk.c:3360 src/shk.c:3538
 msgid "You got that for free!"
 msgstr "L'hai avuto gratis!"
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you paid for %s at a cost of %ld %s."
+msgstr "%1$s; l'hai pagat%{1:o|a|i|e} al prezzo di %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you bought %s for %ld %s."
+msgstr "%1$s; l'hai comprat%{1:o|a|i|e} per %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you traded %s for %ld %s in additional credit."
+msgstr ""
+"%1$s; l'hai scambiat%{1:o|a|i|e} con un credito aggiuntivo di %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you traded %s for %ld %s in credit."
+msgstr "%1$s; l'hai scambiat%{1:o|a|i|e} con un credito di %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you relinquish %s and acquire %ld %s in additional credit."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito aggiuntivo "
+"di %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you relinquish %s and acquire %ld %s in credit."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito di %3$ld "
+"%4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you sold some items inside %s for %ld %s."
+msgstr "%1$s; hai venduto alcuni oggetti al suo interno per %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you sold %s for %ld %s."
+msgstr "%1$s; l'hai vendut%{1:o|a|i|e} per %3$ld %4$s."
+
+#. %1$s = obj_name, %2$s = (obj->quan > 1L) ? "them" : "it", %3$d = amt, %4$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
+#: src/shk.c:3501
+#, c-format
+msgid "%s; you relinquish %s and receive %ld %s in compensation."
+msgstr ""
+"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ricevi %3$ld %4$s di compenso."
+
+# --- buying and selling: shk_names_obj() builds each of these twice.
+# The plain sentence is You + the format; when the shopkeeper also names
+# the object the sentence is '%s; you ' + the format, with 'it' or 'them'
+# as the second argument.  The extractor does not know this function yet.
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You paid for %s at a cost of %ld %s."
+msgstr "Hai pagato %1$s al prezzo di %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You bought %s for %ld %s."
+msgstr "Hai comprato %1$s per %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You traded %s for %ld %s in additional credit."
+msgstr "Hai scambiato %1$s con un credito aggiuntivo di %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You traded %s for %ld %s in credit."
+msgstr "Hai scambiato %1$s con un credito di %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You relinquish %s and acquire %ld %s in additional credit."
+msgstr "Cedi %1$s e ottieni un credito aggiuntivo di %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You relinquish %s and acquire %ld %s in credit."
+msgstr "Cedi %1$s e ottieni un credito di %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You sold some items inside %s for %ld %s."
+msgstr "Hai venduto alcuni oggetti dentro %1$s per %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You sold %s for %ld %s."
+msgstr "Hai venduto %1$s per %2$ld %3$s."
+
+#. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
+#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
+#: src/shk.c:3504
+#, c-format
+msgid "You relinquish %s and receive %ld %s in compensation."
+msgstr "Cedi %1$s e ricevi %2$ld %3$s di compenso."
 
 #. %1$s = Shknam(shkp), %2$s = the(xname(obj))
 #: src/shk.c:3588
@@ -29451,6 +29758,79 @@ msgstr "%s percepisce il tuo movimento e ti sbarra la strada!"
 #: src/shk.c:6138
 msgid "\"You set it, you buy it!\""
 msgstr "\"Chi lo innesca, lo paga!\""
+
+# --- shop types: context "shop", key = shtypes[].name
+#. shtypes[].name
+#: src/shknam.c:210
+msgctxt "shop"
+msgid "general store"
+msgstr "{m}emporio"
+
+#. shtypes[].name
+#: src/shknam.c:221
+msgctxt "shop"
+msgid "used armor dealership"
+msgstr "{f}rivendita di armature usate"
+
+#. shtypes[].name
+#: src/shknam.c:232
+msgctxt "shop"
+msgid "second-hand bookstore"
+msgstr "{f}libreria dell'usato"
+
+#. shtypes[].name
+#: src/shknam.c:243
+msgctxt "shop"
+msgid "liquor emporium"
+msgstr "{m}emporio di liquori"
+
+#. shtypes[].name
+#: src/shknam.c:254
+msgctxt "shop"
+msgid "antique weapons outlet"
+msgstr "{f}bottega di armi antiche"
+
+#. shtypes[].name
+#: src/shknam.c:265
+msgctxt "shop"
+msgid "delicatessen"
+msgstr "{f}gastronomia"
+
+#. shtypes[].name
+#: src/shknam.c:276
+msgctxt "shop"
+msgid "jewelers"
+msgstr "{f}gioielleria"
+
+#. shtypes[].name
+#: src/shknam.c:287
+msgctxt "shop"
+msgid "quality apparel and accessories"
+msgstr "{m}negozio di abbigliamento e accessori di qualità"
+
+#. shtypes[].name
+#: src/shknam.c:296
+msgctxt "shop"
+msgid "hardware store"
+msgstr "{f}ferramenta"
+
+#. shtypes[].name
+#: src/shknam.c:307
+msgctxt "shop"
+msgid "rare books"
+msgstr "{f}libreria antiquaria"
+
+#. shtypes[].name
+#: src/shknam.c:318
+msgctxt "shop"
+msgid "health food store"
+msgstr "{m}negozio di alimenti naturali"
+
+#. shtypes[].name
+#: src/shknam.c:333
+msgctxt "shop"
+msgid "lighting store"
+msgstr "{m}negozio di illuminazione"
 
 #: src/sit.c:28
 msgid "You feel a strange sensation."
@@ -35914,6 +36294,7 @@ msgstr ""
 "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
 "risentono} dell'urto."
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -35923,6 +36304,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si "
 "bruciacchiano}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -35932,6 +36314,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si "
 "bruciacchiano}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -35941,6 +36324,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -35950,6 +36334,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -35959,6 +36344,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -35968,6 +36354,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -35977,6 +36364,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incenerisce|si incenerisce|si inceneriscono|si "
 "inceneriscono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36040,6 +36428,7 @@ msgstr ""
 "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
 "risentono|non risentono} del calore."
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36049,6 +36438,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36058,6 +36448,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36067,6 +36458,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono} ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36076,6 +36468,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono} ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36085,6 +36478,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono} completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36094,6 +36488,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
 "arrugginiscono|si arrugginiscono} completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36103,6 +36498,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si sbriciola|si sbriciola|si sbriciolano|si "
 "sbriciolano} per la ruggine!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36166,6 +36562,7 @@ msgstr ""
 "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
 "risentono|non risentono} dell'ossidazione."
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36173,6 +36570,7 @@ msgstr ""
 msgid "%s %s rots!"
 msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36180,6 +36578,7 @@ msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
 msgid "%s %s rot!"
 msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36189,6 +36588,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36198,6 +36598,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36207,6 +36608,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36216,6 +36618,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36225,6 +36628,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} fino a "
 "sbriciolarsi!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36288,6 +36692,7 @@ msgstr ""
 "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
 "risentono|non risentono} della decomposizione."
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36296,6 +36701,7 @@ msgid "%s %s corrodes!"
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36304,6 +36710,7 @@ msgid "%s %s corrode!"
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36313,6 +36720,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36322,6 +36730,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36331,6 +36740,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36340,6 +36750,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36349,6 +36760,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
 "fino a sbriciolarsi!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -36412,6 +36824,7 @@ msgstr ""
 "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
 "risentono|non risentono} della corrosione."
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36420,6 +36833,7 @@ msgid "%s %s cracks!"
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_ONCE
 #: src/trap.c
@@ -36428,6 +36842,7 @@ msgid "%s %s crack!"
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36437,6 +36852,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FURTHER
 #: src/trap.c
@@ -36446,6 +36862,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
 "ulteriormente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36455,6 +36872,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_FULLY
 #: src/trap.c
@@ -36464,6 +36882,7 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
 "completamente!"
 
+#. FRAGMENT?
 #. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
 #. erode_obj(): EM_AWAY
 #: src/trap.c
@@ -37644,162 +38063,6 @@ msgid "The %s were poisoned!"
 msgstr ""
 "%{^the}1$s %{1:era|era|erano|erano} "
 "%{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
-
-# --- shop types: context "shop", key = shtypes[].name
-msgctxt "shop"
-msgid "general store"
-msgstr "{m}emporio"
-
-msgctxt "shop"
-msgid "used armor dealership"
-msgstr "{f}rivendita di armature usate"
-
-msgctxt "shop"
-msgid "second-hand bookstore"
-msgstr "{f}libreria dell'usato"
-
-msgctxt "shop"
-msgid "liquor emporium"
-msgstr "{m}emporio di liquori"
-
-msgctxt "shop"
-msgid "antique weapons outlet"
-msgstr "{f}bottega di armi antiche"
-
-msgctxt "shop"
-msgid "delicatessen"
-msgstr "{f}gastronomia"
-
-msgctxt "shop"
-msgid "jewelers"
-msgstr "{f}gioielleria"
-
-msgctxt "shop"
-msgid "quality apparel and accessories"
-msgstr "{m}negozio di abbigliamento e accessori di qualità"
-
-msgctxt "shop"
-msgid "hardware store"
-msgstr "{f}ferramenta"
-
-msgctxt "shop"
-msgid "rare books"
-msgstr "{f}libreria antiquaria"
-
-msgctxt "shop"
-msgid "health food store"
-msgstr "{m}negozio di alimenti naturali"
-
-msgctxt "shop"
-msgid "lighting store"
-msgstr "{m}negozio di illuminazione"
-
-# --- the coin of the buy and sell messages
-msgctxt "currency"
-msgid "gold piece"
-msgid_plural "gold pieces"
-msgstr[0] "{f}moneta d'oro"
-msgstr[1] "monete d'oro"
-
-# --- buying and selling: shk_names_obj() builds each of these twice.
-# The plain sentence is You + the format; when the shopkeeper also names
-# the object the sentence is '%s; you ' + the format, with 'it' or 'them'
-# as the second argument.  The extractor does not know this function yet.
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You paid for %s at a cost of %ld %s."
-msgstr "Hai pagato %1$s al prezzo di %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you paid for %s at a cost of %ld %s."
-msgstr "%1$s; l'hai pagat%{1:o|a|i|e} al prezzo di %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You bought %s for %ld %s."
-msgstr "Hai comprato %1$s per %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you bought %s for %ld %s."
-msgstr "%1$s; l'hai comprat%{1:o|a|i|e} per %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You traded %s for %ld %s in additional credit."
-msgstr "Hai scambiato %1$s con un credito aggiuntivo di %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you traded %s for %ld %s in additional credit."
-msgstr ""
-"%1$s; l'hai scambiat%{1:o|a|i|e} con un credito aggiuntivo di %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You traded %s for %ld %s in credit."
-msgstr "Hai scambiato %1$s con un credito di %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you traded %s for %ld %s in credit."
-msgstr "%1$s; l'hai scambiat%{1:o|a|i|e} con un credito di %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You relinquish %s and acquire %ld %s in additional credit."
-msgstr "Cedi %1$s e ottieni un credito aggiuntivo di %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you relinquish %s and acquire %ld %s in additional credit."
-msgstr ""
-"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito aggiuntivo "
-"di %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You relinquish %s and acquire %ld %s in credit."
-msgstr "Cedi %1$s e ottieni un credito di %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you relinquish %s and acquire %ld %s in credit."
-msgstr ""
-"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ottieni un credito di %3$ld "
-"%4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You sold some items inside %s for %ld %s."
-msgstr "Hai venduto alcuni oggetti dentro %1$s per %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you sold some items inside %s for %ld %s."
-msgstr "%1$s; hai venduto alcuni oggetti al suo interno per %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You sold %s for %ld %s."
-msgstr "Hai venduto %1$s per %2$ld %3$s."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you sold %s for %ld %s."
-msgstr "%1$s; l'hai vendut%{1:o|a|i|e} per %3$ld %4$s."
-
-#. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
-#, c-format
-msgid "You relinquish %s and receive %ld %s in compensation."
-msgstr "Cedi %1$s e ricevi %2$ld %3$s di compenso."
-
-#. %1$s = paydoname(obj), %2$s = it or them, %3$ld = amt, %4$s = coinword(coin, amt)
-#, c-format
-msgid "%s; you relinquish %s and receive %ld %s in compensation."
-msgstr ""
-"%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ricevi %3$ld %4$s di compenso."
 
 #. status label, width 0 (full): status_shown() lead[], the start of the dungeon level field
 #. status label, width 0 (full): shrink_dlvl() of the tty port
