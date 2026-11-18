@@ -15,6 +15,7 @@
 
 #include "hack.h"
 
+staticfn const char *enl_i18n(const char *, char *, size_t);
 staticfn void enlght_out(const char *);
 staticfn void enlght_line(const char *, const char *, const char *,
                           const char *);
@@ -34,6 +35,7 @@ staticfn void characteristics_enlightenment(int, int);
 staticfn void one_characteristic(int, int, int);
 staticfn void status_enlightenment(int, int);
 staticfn void weapon_insight(int);
+staticfn boolean enl_skill_i18n(int, int, int);
 staticfn void attributes_enlightenment(int, int);
 staticfn void show_achievements(int);
 staticfn int QSORTCALLBACK vanqsort_cmp(const genericptr, const genericptr);
@@ -118,9 +120,80 @@ static struct ll_achieve_msg achieve_msg [] = {
 #define you_have_X(something) \
     enl_msg(You_, have, (const char *) "", (something), "")
 
+/* a line of enlightenment in the language.  The lines are composed of
+   pieces ("You are" + "blind" + "."), so the catalog is looked up with the
+   finished English line; a line with numbers is looked up with each
+   number replaced by %s ("Your strength is %s.") and the numbers are put
+   back by the formatter, so one entry serves every value.  A line the
+   catalog lacks comes out in English as before. */
+staticfn const char *
+enl_i18n(const char *line, char *out, size_t siz)
+{
+    char key[BUFSZ], tok[6][24];
+    const char *p = line;
+    char *k = key;
+    int n = 0, len;
+
+    if (!i18n_names() || strchr(line, '%') || strlen(line) >= sizeof key / 2)
+        return line;
+    while (*p) {
+        if (*p >= '0' && *p <= '9') {
+            const char *q = p;
+
+            while (*q >= '0' && *q <= '9')
+                ++q;
+            if (*q == '/' && q[1] >= '0' && q[1] <= '9') { /* 18/02 */
+                ++q;
+                while (*q >= '0' && *q <= '9')
+                    ++q;
+            }
+            len = (int) (q - p);
+            if (n >= 6 || len >= (int) sizeof tok[0])
+                return line;
+            (void) memcpy(tok[n], p, (size_t) len);
+            tok[n++][len] = '\0';
+            *k++ = '%';
+            *k++ = 's';
+            p = q;
+        } else {
+            *k++ = *p++;
+        }
+    }
+    *k = '\0';
+    if (!n)
+        return line; /* a plain line: the window's own lookup finds it */
+    switch (n) {
+    case 1:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0]);
+        break;
+    case 2:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1]);
+        break;
+    case 3:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2]);
+        break;
+    case 4:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
+                                 tok[3]);
+        break;
+    case 5:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
+                                 tok[3], tok[4]);
+        break;
+    default:
+        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
+                                 tok[3], tok[4], tok[5]);
+        break;
+    }
+    return out;
+}
+
 staticfn void
 enlght_out(const char *buf)
 {
+    char tbuf[BUFSZ];
+
+    buf = enl_i18n(buf, tbuf, sizeof tbuf);
     if (ge.en_via_menu) {
         add_menu_str(ge.en_win, buf);
     } else
@@ -1358,6 +1431,49 @@ status_enlightenment(int mode, int final)
 }
 
 /* extracted from status_enlightenment() to reduce clutter there */
+/* "You have basic skill with <skill>." and its kin for one weapon, whole
+   sentences, in the language; FALSE for English or for a level that has
+   no format (a language that lacks the entry gets the English words) */
+staticfn boolean
+enl_skill_i18n(int sklvl, int wtype, int final)
+{
+    static const char *const fmts[2][8] = {
+        { "You have no skill with %s.", "You are unskilled in %s.",
+          "You have basic skill with %s.", "You are skilled in %s.",
+          "You have expert skill with %s.", "You have master skill with %s.",
+          "You have grand master skill with %s.", (const char *) 0 },
+        { "You have no skill with %s and can enhance that.",
+          "You are unskilled in %s and can enhance that.",
+          "You have basic skill with %s and can enhance that.",
+          "You are skilled in %s and can enhance that.",
+          "You have expert skill with %s and can enhance that.",
+          "You have master skill with %s and can enhance that.",
+          "You have grand master skill with %s and can enhance that.",
+          (const char *) 0 }
+    };
+    char buf[BUFSZ], line[BUFSZ];
+    const char *fmt;
+    int row = can_advance(wtype, FALSE) ? 1 : 0;
+
+    if (!i18n_names() || final)
+        return FALSE;
+    switch (sklvl) {
+    case P_UNSKILLED: fmt = fmts[row][1]; break;
+    case P_BASIC: fmt = fmts[row][2]; break;
+    case P_SKILLED: fmt = fmts[row][3]; break;
+    case P_EXPERT: fmt = fmts[row][4]; break;
+    case P_MASTER: fmt = fmts[row][5]; break;
+    case P_GRAND_MASTER: fmt = fmts[row][6]; break;
+    case P_ISRESTRICTED: fmt = fmts[row][0]; break;
+    default: return FALSE;
+    }
+    Snprintf(buf, sizeof buf, " %s", fmt);
+    (void) i18n_snprintf(line, sizeof line, buf,
+                         i18n_pgettext("skill", skill_name(wtype)));
+    enlght_out(line);
+    return TRUE;
+}
+
 staticfn void
 weapon_insight(int final)
 {
@@ -1414,7 +1530,9 @@ weapon_insight(int final)
         Sprintf(buf, "%s %s %s", sklvlbuf,
                 hav ? "skill with" : "in", skill_name(wtype));
 
-        if (!u.twoweap) {
+        if (!u.twoweap && i18n_names() && enl_skill_i18n(sklvl, wtype, final)) {
+            ; /* a whole sentence in the language, shown */
+        } else if (!u.twoweap) {
             if (can_advance(wtype, FALSE))
                 Sprintf(eos(buf), " and %s that",
                         !final ? "can enhance" : "could have enhanced");
@@ -2021,11 +2139,20 @@ attributes_enlightenment(
     }
 
     if (u.ugangr) {
-        Sprintf(buf, " %sangry with you",
-                u.ugangr > 6 ? "extremely " : u.ugangr > 3 ? "very " : "");
-        if (wizard)
-            Sprintf(eos(buf), " (%d)", u.ugangr);
-        enl_msg(u_gname(), " is", " was", buf, "");
+        if (!final && !wizard) {
+            /* whole sentences, with the god's name as the argument */
+            (void) i18n_snprintf(buf, sizeof buf,
+                                 u.ugangr > 6 ? " %s is extremely angry with you."
+                                 : u.ugangr > 3 ? " %s is very angry with you."
+                                   : " %s is angry with you.", u_gname());
+            enlght_out(buf);
+        } else {
+            Sprintf(buf, " %sangry with you",
+                    u.ugangr > 6 ? "extremely " : u.ugangr > 3 ? "very " : "");
+            if (wizard)
+                Sprintf(eos(buf), " (%d)", u.ugangr);
+            enl_msg(u_gname(), " is", " was", buf, "");
+        }
     } else {
         /*
          * We need to suppress this when the game is over, because death
