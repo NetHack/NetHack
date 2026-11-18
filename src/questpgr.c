@@ -22,6 +22,7 @@ staticfn const char *homebase(void);
 staticfn void qtext_pronoun(char, char);
 staticfn const char *quest_word(char);
 staticfn char *quest_translated(char *);
+staticfn void qt_cut(char *, size_t);
 staticfn void convert_arg(char);
 staticfn void convert_line(char *,char *);
 staticfn void deliver_by_pline(const char *);
@@ -252,7 +253,9 @@ qtext_pronoun(
 staticfn const char *
 quest_word(char c)
 {
+    static char art[BUFSZ];
     boolean fem = (boolean) flags.female;
+    const char *key, *word;
     short mnum;
 
     switch (c) {
@@ -272,14 +275,21 @@ quest_word(char c)
     case 'l':
     case 'n':
     case 'g':
-        /* the name without an article, as the monster layer has it */
+        /* the monster layer's name; the language's definite article goes
+           on it where English says "the" (the leader's and nemesis'
+           names, not a guardian's) unless it is a proper name */
         mnum = (c == 'l') ? gu.urole.ldrnum
                : (c == 'n') ? gu.urole.neminum : gu.urole.guardnum;
-        return i18n_qword("monster", mons[mnum].pmnames[NEUTRAL],
-                          (boolean) (c == 'l' ? svq.quest_status.ldrgend == 1
-                                     : c == 'n'
-                                       ? svq.quest_status.nemgend == 1
-                                       : FALSE));
+        key = mons[mnum].pmnames[NEUTRAL];
+        fem = (boolean) (c == 'l' ? svq.quest_status.ldrgend == 1
+                         : c == 'n' ? svq.quest_status.nemgend == 1 : FALSE);
+        word = i18n_sexterm("monster", key, fem);
+        if (word == key)
+            return i18n_qword("monster", key, fem);
+        if (c != 'g' && !type_is_pname(&mons[mnum])
+            && i18n_the(art, sizeof art, word, TRUE))
+            return art;
+        return word;
     case 'i':
         return i18n_qword("questword", intermed(), FALSE);
     case 'H':

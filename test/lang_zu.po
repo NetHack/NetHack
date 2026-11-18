@@ -11,6 +11,23 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+# what the language says about its nouns: the article of "the Norn"
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h"
+
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
 # the words (the hero is a Valkyrie, Odin's, with Norn for leader)
 msgctxt "role"
 msgid "Valkyrie"

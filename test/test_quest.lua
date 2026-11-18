@@ -1018,7 +1018,7 @@ local function words(tag, female)
    check(tag .. ": rank 14", w(4), female and "Guerriera" or "Guerriero");
    check(tag .. ": sister", w(5), female and "sorella" or "fratello");
    check(tag .. ": daughter", w(6), female and "figlia" or "figlio");
-   check(tag .. ": leader", w(7), "Norna");
+   check(tag .. ": leader, with article", w(7), "la Norna");
    check(tag .. ": place", w(8), "la caverna di Surtur");
    check(tag .. ": artifact", w(9), "Sfera del Fato");
    check(tag .. ": short artifact", w(10), "Sfera del Fato");
@@ -1043,7 +1043,7 @@ end
 words("zu, hero female", true);
 check("selector, hero female, leader",
       nh.questtext("common", "quest_portal_again"),
-      "Senti ancora Norna implorare aiuto, cara wizard.");
+      "Senti ancora la Norna implorare aiuto, cara wizard.");
 check("selector, god male, capital, percent",
       nh.questtext("common", "legacy", -1),
       "[Odin ti ha scelto per lui 100%: l'Amuleto di Yendor.]");
@@ -1055,7 +1055,7 @@ check("several lines, capital, selector",
       "\"Pentiti, Wizard!\nSarai salvata.\"");
 -- a message with no entry is English, its codes converted
 check("no entry", nh.questtext("common", "quest_portal_demand"),
-      "You again sense Norna demanding your attendance.");
+      "You again sense la Norna demanding your attendance.");
 check("no entry, list", nh.questtext("common", "angel_cuss", 3),
       "\"Very soon, my child, thou shalt meet thy maker.\"");
 
@@ -1063,7 +1063,7 @@ nh.i18n_female(false);
 words("zu, hero male", false);
 check("selector, hero male",
       nh.questtext("common", "quest_portal_again"),
-      "Senti ancora Norna implorare aiuto, caro wizard.");
+      "Senti ancora la Norna implorare aiuto, caro wizard.");
 check("several lines, hero male",
       nh.questtext("common", "angel_cuss", 1),
       "\"Pentiti, Wizard!\nSarai salvato.\"");
