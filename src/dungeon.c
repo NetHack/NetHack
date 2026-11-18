@@ -3619,8 +3619,10 @@ print_mapseen(
     if (In_endgame(&mptr->lev))
         Sprintf(buf, "%s%s:", (final != -1) ? TAB : "",
                 endgamelevelname(tmpbuf, i));
-    else
-        Sprintf(buf, "%sLevel %d:", (final != -1) ? TAB : "", i);
+    else {
+        Strcpy(buf, (final != -1) ? TAB : "");
+        i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf), "Level %d:", i);
+    }
 
     /* wizmode prints out proto dungeon names for clarity */
     if (wizard) {
@@ -3633,10 +3635,12 @@ print_mapseen(
     if (mptr->custom)
         Sprintf(eos(buf), " \"%s\"", mptr->custom);
     if (on_level(&u.uz, &mptr->lev))
-        Sprintf(eos(buf), " <- You %s here.",
-                (final <= 0 || (final == 1 && how == ASCENDED)) ? "are"
-                  : (final == 1 && how == ESCAPED) ? "left from"
-                    : "were");
+        Strcat(buf, i18n_gettext((final <= 0
+                                  || (final == 1 && how == ASCENDED))
+                                 ? " <- You are here."
+                                 : (final == 1 && how == ESCAPED)
+                                   ? " <- You left from here."
+                                   : " <- You were here."));
 
     any = cg.zeroany;
     if (final == -1)

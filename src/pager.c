@@ -2079,9 +2079,9 @@ do_look(int mode, coord *click_cc)
             if (from_screen) {
                 if (flags.verbose)
                     pline("Please move the cursor to %s.",
-                          what_is_a_location);
+                          i18n_gettext(what_is_a_location));
                 else
-                    pline("Pick %s.", what_is_a_location);
+                    pline("Pick %s.", i18n_gettext(what_is_a_location));
 
                 ans = getpos(&cc, quick, what_is_a_location);
                 if (ans < 0 || cc.x < 0)
