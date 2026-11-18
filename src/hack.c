@@ -2254,7 +2254,7 @@ domove_fight_empty(coordxy x, coordxy y)
 
         if (off_edge) {
             /* treat as if solid rock, even on planes' levels */
-            Strcpy(buf, unknown_obstacle);
+            Strcpy(buf, i18n_gettext(unknown_obstacle));
             goto futile;
         }
 
@@ -2309,13 +2309,13 @@ domove_fight_empty(coordxy x, coordxy y)
                 glyph = back_to_glyph(x, y);
                 Strcpy(buf, the(cmap_name(glyph_to_cmap(glyph))));
             } else {
-                Strcpy(buf, unknown_obstacle);
+                Strcpy(buf, i18n_gettext(unknown_obstacle));
             }
             /* note: 'solid' is misleadingly named and catches pools
                of water and lava as well as rock and walls;
                5.0: furniture too */
         } else {
-            Strcpy(buf, "thin air");
+            Strcpy(buf, i18n_gettext("thin air"));
         }
 
  futile:
