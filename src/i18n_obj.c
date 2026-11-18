@@ -64,7 +64,8 @@ staticfn boolean usertext(char *, size_t, const struct i18n_noun *,
                           const char *, const char *);
 staticfn boolean erosion(struct obj *, char *, size_t,
                          const struct i18n_noun *);
-staticfn boolean dn_unsupported(struct obj *, boolean);
+staticfn boolean candle_used(struct obj *);
+staticfn boolean dn_unsupported(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
 
 /* the English key for obj's noun: xname() as if single, unpoisoned,
@@ -166,8 +167,8 @@ tinfmt(struct obj *obj, const char *key, char *msgid, size_t siz)
     return TRUE;
 }
 
-/* the noun of a thing that has a monster in it, a tin that tells what
-   is in it, or a glob: the form for count n into out, its gender in *g;
+/* the noun of a thing that has a monster in it (a corpse, an egg, a
+   statue, a figurine) or a tin that tells what is in it: the form for count n into out, its gender in *g;
    'key' is the English name of the object.  'full' says doname() is asking
    (a corpse and an egg then name their monster).  FALSE if the object is
    not one of these, or the language lacks a word of it. */
@@ -414,35 +415,41 @@ erosion(struct obj *obj, char *np, size_t siz, const struct i18n_noun *m)
     return TRUE;
 }
 
+/* does the candle have less than all its burning time left?  The same
+   test as doname_base(): a lit one counts the time its timer has run */
+staticfn boolean
+candle_used(struct obj *obj)
+{
+    long full = 20L * (long) objects[obj->otyp].oc_cost, left = obj->age;
+
+    if (obj->lamplit) {
+        anything timer;
+
+        timer = cg.zeroany;
+        timer.a_obj = obj;
+        left += peek_timer(BURN_OBJECT, &timer) - svm.moves;
+    }
+    return (left < full);
+}
+
 /* states doname_base() shows that this copy does not render yet */
 staticfn boolean
-dn_unsupported(struct obj *obj, boolean with_price)
+dn_unsupported(struct obj *obj)
 {
-    int nochrg = 0;
-
     if ((wizard && iflags.wizweight)
-        || (obj->otyp == LEASH && obj->leashmon != 0)
-        || obj->otyp == CANDELABRUM_OF_INVOCATION || Is_candle(obj)
         || obj->otyp == BAG_OF_TRICKS || obj->otyp == HORN_OF_PLENTY
-        || ((obj->oclass == BALL_CLASS || obj->oclass == CHAIN_CLASS)
-            && (obj->owornmask & (W_BALL | W_CHAIN)) != 0)
-        || (Has_contents(obj) && (obj->cknown || iflags.override_ID))
         || ((obj->otyp == STATUE || obj->otyp == CORPSE
              || obj->otyp == FIGURINE) && wizard && iflags.wizmgender)
         || (obj->otyp == CORPSE && gp.puzzling_criteria == 411)
-        || (obj == uarmg && Glib)
         || (obj->lamplit && artifact_light(obj))
         || ((obj->owornmask & W_WEP) && gw.warn_obj_cnt && obj == uwep
             && (EWarn_of_mon & W_WEP) != 0L))
         return TRUE;
-    if (!iflags.suppress_price && !program_state.restoring) {
-        if (is_unpaid(obj)
-            || (iflags.pricequotes && !objects[obj->otyp].oc_name_known))
-            return TRUE;
-        if (with_price && (get_cost_of_shop_item(obj, &nochrg) > 0L
-                           || nochrg > 0))
-            return TRUE;
-    }
+    /* the price quotes the shopkeeper's words add to a name */
+    if (!iflags.suppress_price && !program_state.restoring
+        && iflags.pricequotes && !objects[obj->otyp].oc_name_known
+        && !is_unpaid(obj))
+        return TRUE;
     return FALSE;
 }
 
@@ -462,19 +469,36 @@ dn_state(struct obj *obj, char *st, size_t siz)
             Snprintf(eos(st), siz - strlen(st), "\t (being worn)");
         break;
     case ARMOR_CLASS:
-        if (obj->owornmask & W_ARMOR)
-            Snprintf(eos(st), siz - strlen(st), "\t%s",
-                     (obj == uskin) ? " (embedded in your skin)"
-                     : doffing(obj) ? " (being doffed)"
-                       : donning(obj) ? " (being donned)"
-                         : " (being worn)");
+        if (obj->owornmask & W_ARMOR) {
+            const char *w = (obj == uskin) ? " (embedded in your skin)"
+                            : doffing(obj) ? " (being doffed)"
+                              : donning(obj) ? " (being donned)"
+                                : " (being worn)";
+
+            /* slippery fingers add "; slippery" inside the parenthesis */
+            if (obj == uarmg && Glib)
+                Snprintf(eos(st), siz - strlen(st), "\t%.*s; slippery)",
+                         (int) strlen(w) - 1, w);
+            else
+                Snprintf(eos(st), siz - strlen(st), "\t%s", w);
+        }
         break;
     case TOOL_CLASS:
         if (obj->owornmask & (W_TOOL | W_SADDLE))
             Snprintf(eos(st), siz - strlen(st), "\t (being worn)");
+        else if (obj->otyp == CANDELABRUM_OF_INVOCATION
+                 || (obj->otyp == LEASH && obj->leashmon != 0))
+            ; /* said by the caller, with arguments */
         else if ((obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP
-                  || obj->otyp == BRASS_LANTERN) && obj->lamplit)
+                  || obj->otyp == BRASS_LANTERN || Is_candle(obj))
+                 && obj->lamplit)
             Snprintf(eos(st), siz - strlen(st), "\t (lit)");
+        break;
+    case BALL_CLASS:
+    case CHAIN_CLASS:
+        if (obj->owornmask & (W_BALL | W_CHAIN))
+            Snprintf(eos(st), siz - strlen(st), "\t (%s to you)",
+                     (obj->owornmask & W_BALL) ? "chained" : "attached");
         break;
     case POTION_CLASS:
         if (obj->otyp == POT_OIL && obj->lamplit)
@@ -627,7 +651,7 @@ i18n_doname(
     struct i18n_noun m;
     boolean known, dknown, cknown, bknown, lknown;
 
-    if (dn_unsupported(obj, with_price)
+    if (dn_unsupported(obj)
         || !objnoun(obj, obj->quan, TRUE, np, sizeof np, &m, &x))
         return FALSE;
     if (iflags.override_ID) {
@@ -654,6 +678,9 @@ i18n_doname(
         return FALSE;
     if (obj->oclass == FOOD_CLASS && obj->oeaten
         && !wrap(np, sizeof np, "partly eaten %s", &m))
+        return FALSE;
+    if (Is_candle(obj) && candle_used(obj)
+        && !wrap(np, sizeof np, "partly used %s", &m))
         return FALSE;
     if (obj->greased && !wrap(np, sizeof np, "greased %s", &m))
         return FALSE;
@@ -742,6 +769,39 @@ i18n_doname(
         Snprintf(np, sizeof np, "%s", tmp);
     }
 
+    /* what is inside a container the hero has looked into */
+    if ((cknown && Has_contents(obj))) {
+        long itemcount = count_contents(obj, FALSE, FALSE, TRUE, FALSE);
+
+        if (i18n_xformat(tmp, sizeof tmp, "objnam",
+                         (itemcount == 1L) ? "%s containing %ld item"
+                                           : "%s containing %ld items",
+                         &m, np, itemcount) < 0)
+            return FALSE;
+        Snprintf(np, sizeof np, "%s", tmp);
+    }
+    /* states that have an argument: the monster a leash is attached to,
+       the candles of the candelabrum */
+    if (obj->otyp == LEASH && obj->leashmon != 0) {
+        struct monst *mlsh = find_mid(obj->leashmon, FM_FMON);
+
+        /* a dead or missing one is an impossible() the English way makes */
+        if (!mlsh || DEADMONSTER(mlsh))
+            return FALSE;
+        if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s (attached to %s)",
+                         &m, np, noit_mon_nam(mlsh)) < 0)
+            return FALSE;
+        Snprintf(np, sizeof np, "%s", tmp);
+    } else if (obj->otyp == CANDELABRUM_OF_INVOCATION
+               && !(obj->owornmask & (W_TOOL | W_SADDLE))) {
+        Sprintf(msgid, "%%s (%%d of 7 candle%s%s)", plur(obj->spe),
+                !obj->lamplit ? " attached" : ", lit");
+        if (i18n_xformat(tmp, sizeof tmp, "objnam", msgid, &m, np,
+                         (int) obj->spe) < 0)
+            return FALSE;
+        Snprintf(np, sizeof np, "%s", tmp);
+    }
+
     /* states in parentheses, each a template "%s (being worn)" */
     i18n_names_suspend(1); /* the keys are English: "(weapon in right hand)" */
     dn_state(obj, st, sizeof st);
@@ -752,6 +812,40 @@ i18n_doname(
         Snprintf(msgid, sizeof msgid, "%%s%.*s", (int) (q - p), p);
         if (!wrap(np, sizeof np, msgid, &m))
             return FALSE;
+    }
+    /* the shopkeeper's price, as doname_base() adds it */
+    if (!iflags.suppress_price && !program_state.restoring) {
+        if (is_unpaid(obj)) {
+            long quoted = unpaid_cost(obj, COST_CONTENTS);
+
+            if (i18n_xformat(tmp, sizeof tmp, "objnam",
+                             obj->unpaid ? "%s (unpaid, %ld %s)"
+                                         : "%s (contents, %ld %s)",
+                             &m, np, quoted, currency(quoted)) < 0)
+                return FALSE;
+            Snprintf(np, sizeof np, "%s", tmp);
+            record_price_quote(obj->otyp, quoted / obj->quan, TRUE);
+        } else if (with_price) {
+            int nochrg = 0;
+            long price = get_cost_of_shop_item(obj, &nochrg);
+
+            if (price > 0L) {
+                if (i18n_xformat(tmp, sizeof tmp, "objnam",
+                                 nochrg ? "%s (contents, %ld %s)"
+                                        : "%s (for sale, %ld %s)",
+                                 &m, np, price, currency(price)) < 0)
+                    return FALSE;
+                record_price_quote(obj->otyp, price / obj->quan, TRUE);
+            } else if (nochrg > 0) {
+                if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s (no charge)",
+                                 &m, np) < 0)
+                    return FALSE;
+            } else {
+                tmp[0] = '\0';
+            }
+            if (tmp[0])
+                Snprintf(np, sizeof np, "%s", tmp);
+        }
     }
     i18n_note_ex(np, &m, x.key, (const char *) 0);
     Snprintf(out, siz, "%s", np);
