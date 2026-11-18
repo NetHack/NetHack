@@ -10632,6 +10632,14 @@ msgstr "Non puoi accendere un fuoco sott'acqua."
 msgid "You don't have enough elbow-room to maneuver."
 msgstr "Non hai abbastanza spazio per manovrare."
 
+#. FRAGMENT?
+#. prompt
+#. %1$s = yname(candles), fitted; %2$s = yname(candelabrum), the object: the second conversion (safe_qbuf_fmt_at)
+#: src/apply.c:1425
+#, c-format
+msgid "Attach %s to %s?"
+msgstr "Vuoi attaccare %1$s %{the:a}2$s?"
+
 #: src/apply.c:1448
 msgid "They go out."
 msgstr "Si spengono."
@@ -11111,6 +11119,13 @@ msgstr "Non puoi spezzare %s senza mani!"
 #, c-format
 msgid "You don't have the strength to break %s!"
 msgstr "Non hai la forza di spezzare %s!"
+
+#. prompt
+#. %s = yname(wand)
+#: src/apply.c:3950
+#, c-format
+msgid "Are you really sure you want to break %s?"
+msgstr "Vuoi davvero spezzare %s?"
 
 #: src/apply.c:3956 src/apply.c:3993
 msgid "But nothing else happens..."
@@ -13616,6 +13631,20 @@ msgstr "Lì non vedo nessun mostro."
 msgid "What do you want to call %s?"
 msgstr "Come vuoi chiamare %s?"
 
+#. prompt
+#. %1$s = xname(obj), no article, singular
+#: src/do_name.c:303
+#, c-format
+msgid "What do you want to name this %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
+
+#. prompt
+#. %1$s = xname(obj), no article, plural: the article of 'this' agrees in number
+#: src/do_name.c:303
+#, c-format
+msgid "What do you want to name these %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
+
 #. %1$s = body_part(HAND) [body part: noun]
 #: src/do_name.c:351
 #, c-format
@@ -13667,6 +13696,13 @@ msgstr "chiamare"
 #: src/do_name.c:580
 msgid "You would never recognize another one."
 msgstr "Tanto non ne riconosceresti mai un altro."
+
+#. prompt
+#. %1$s = the type of the object, no article ('scroll labeled XYZZY')
+#: src/do_name.c:652
+#, c-format
+msgid "Call %s:"
+msgstr "Dai un nome %{the:a}1$s:"
 
 #. hallucination
 #: src/do_name.c:1480
@@ -16279,6 +16315,13 @@ msgstr "Cominci a mangiare %s."
 msgid "You have no tin to open."
 msgstr "Non hai nessuna scatoletta da aprire."
 
+#. prompt
+#. %s = doname(obj)
+#: src/eat.c:3126
+#, c-format
+msgid "Really wield %s?"
+msgstr "Vuoi davvero impugnare %s?"
+
 #. a verb of the item questions
 #: src/eat.c:3134
 msgctxt "getobj"
@@ -16355,6 +16398,48 @@ msgstr "Cominci a sentirti debole."
 #: src/eat.c:3514
 msgid "You die from hunger and exhaustion."
 msgstr "Muori di fame e di sfinimento."
+
+#. prompt
+#. %1$s = doname(obj), one object
+#: src/eat.c:3719
+#, c-format
+msgid "There is %s here; eat it?"
+msgstr "Qui c'è %1$s; vuoi mangiar%{1:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = doname(obj), several
+#: src/eat.c:3719
+#, c-format
+msgid "There are %s here; eat one?"
+msgstr "Qui ci sono %1$s; vuoi mangiarne %{1:uno|una|uno|una}?"
+
+#. prompt
+#. %1$s = doname(obj), one object
+#: src/eat.c:3719
+#, c-format
+msgid "There is %s here; sacrifice it?"
+msgstr "Qui c'è %1$s; vuoi sacrificar%{1:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = doname(obj), several
+#: src/eat.c:3719
+#, c-format
+msgid "There are %s here; sacrifice one?"
+msgstr "Qui ci sono %1$s; vuoi sacrificarne %{1:uno|una|uno|una}?"
+
+#. prompt
+#. %1$s = doname(obj), one object
+#: src/eat.c:3719
+#, c-format
+msgid "There is %s here; tin it?"
+msgstr "Qui c'è %1$s; vuoi inscatolar%{1:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = doname(obj), several
+#: src/eat.c:3719
+#, c-format
+msgid "There are %s here; tin one?"
+msgstr "Qui ci sono %1$s; vuoi inscatolarne %{1:uno|una|uno|una}?"
 
 #. a verb of the item questions
 #: src/eat.c:3733 src/eat.c:3737
@@ -18638,6 +18723,20 @@ msgstr "Non indossi un amuleto."
 msgid "You are not wearing a blindfold."
 msgstr "Non indossi una benda."
 
+#. prompt
+#. %s = the line of the object: 'a - a dagger'
+#: src/invent.c:2485
+#, c-format
+msgid "Take out: %s?"
+msgstr "Estrai: %s?"
+
+#. prompt
+#. %s = the line of the object: 'a - a dagger'
+#: src/invent.c:2485
+#, c-format
+msgid "Put in: %s?"
+msgstr "Inserisci: %s?"
+
 #: src/invent.c:2531 src/invent.c:2681
 msgid "That was all."
 msgstr "Era tutto."
@@ -19120,6 +19219,13 @@ msgstr "Scegli una lettera dell'inventario."
 msgid "Your pack is too full."
 msgstr "Il tuo zaino è troppo pieno."
 
+#. prompt
+#. %1$s = doname(container) with 'trapped'
+#: src/invent.c:5588
+#, c-format
+msgid "Contents of %s:"
+msgstr "Contenuto %{the:di}1$s:"
+
 #: src/lock.c:81 src/lock.c:595 src/lock.c:1026
 msgid "This doorway has no door."
 msgstr "Questo varco non ha una porta."
@@ -19197,6 +19303,48 @@ msgstr "%{^the}1$s non ha serratura."
 msgid "You can't reach %s from up here."
 msgstr "Da quassù non puoi raggiungere %s."
 
+#. prompt
+#. %1$s = yname(box), with its article
+#: src/lock.c:473
+#, c-format
+msgid "Check %s for a trap?"
+msgstr "Cerchi trappole %{:in}1$s?"
+
+#. prompt
+#. %1$s = yname(key)
+#: src/lock.c:485 src/lock.c:619
+#, c-format
+msgid "Unlock it with %s?"
+msgstr "Vuoi sbloccare usando %s?"
+
+#. prompt
+#. %1$s = doname(box)
+#: src/lock.c:491
+#, c-format
+msgid "There is %s here; fix its lock?"
+msgstr "Qui c'è %1$s; vuoi riparare la serratura?"
+
+#. prompt
+#. %1$s = doname(box)
+#: src/lock.c:491
+#, c-format
+msgid "There is %s here; lock it?"
+msgstr "Qui c'è %1$s; vuoi chiuder%{1:lo|la|li|le} a chiave?"
+
+#. prompt
+#. %1$s = doname(box)
+#: src/lock.c:491
+#, c-format
+msgid "There is %s here; unlock it?"
+msgstr "Qui c'è %1$s; vuoi sbloccar%{1:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = doname(box)
+#: src/lock.c:491
+#, c-format
+msgid "There is %s here; pick its lock?"
+msgstr "Qui c'è %1$s; vuoi scassinare la serratura?"
+
 #. %1$s = ansimpleoname(pick)
 #: src/lock.c:506
 #, c-format
@@ -19253,6 +19401,13 @@ msgstr "Controllare se ci sono trappole su questa porta?"
 msgid "You can't lock a door with a credit card."
 msgstr "Non puoi chiudere a chiave una porta con una carta di credito."
 
+#. prompt
+#. %1$s = yname(key)
+#: src/lock.c:619
+#, c-format
+msgid "Lock it with %s?"
+msgstr "Vuoi chiudere a chiave usando %s?"
+
 #: src/lock.c:693
 msgid "You can't force anything from inside here."
 msgstr "Da qui dentro non puoi forzare nulla."
@@ -19280,6 +19435,13 @@ msgstr "Non puoi forzare nulla con quelle armi."
 #: src/lock.c:714
 msgid "You resume your attempt to force the lock."
 msgstr "Riprendi il tentativo di forzare la serratura."
+
+#. prompt
+#. %1$s = doname(box)
+#: src/lock.c:734
+#, c-format
+msgid "There is %s here; force its lock?"
+msgstr "Qui c'è %1$s; vuoi forzare la serratura?"
 
 #. %1$s = yname(uwep)
 #: src/lock.c:745
@@ -20593,6 +20755,20 @@ msgstr "Qualcuno ti accarezza..."
 #: src/mhitu.c:2074
 msgid "and puts it on your finger."
 msgstr "e te lo infila al dito."
+
+#. prompt
+#. %1$s = xname(ring), no article
+#: src/mhitu.c:2109
+#, c-format
+msgid "\"That %s looks pretty.  May I have it?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Posso averl%{1:o|a|i|e}?\""
+
+#. prompt
+#. %1$s = xname(ring), no article; a ring is always masculine
+#: src/mhitu.c:2139
+#, c-format
+msgid "\"That %s looks pretty.  Would you wear it for me?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Lo indosseresti per me?\""
 
 #: src/mhitu.c:2184
 msgid "You feel drained of energy."
@@ -24119,6 +24295,13 @@ msgstr "Fisicamente non sei in grado di raccogliere nulla."
 msgid "Pick up what?"
 msgstr "Cosa vuoi raccogliere?"
 
+#. prompt
+#. %s = doname(obj)
+#: src/pickup.c:867
+#, c-format
+msgid "Pick up %s?"
+msgstr "Raccogli %s?"
+
 # GENDER
 #: src/pickup.c:1186
 msgid "You can't pick yourself up!"
@@ -24220,6 +24403,62 @@ msgstr ""
 #, c-format
 msgid "You are carrying too much stuff to pick up more %s."
 msgstr "Porti troppa roba per raccogliere altr%{1:i|e|i|e} %s."
+
+#. prompt
+#. %s = doname(obj)
+#: src/pickup.c:1804
+#, c-format
+msgid "You have a little trouble lifting %s.  Continue?"
+msgstr "Fai un po' di fatica a sollevare %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj), taken out of a container
+#: src/pickup.c:1804
+#, c-format
+msgid "You have a little trouble removing %s.  Continue?"
+msgstr "Fai un po' di fatica a togliere %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj)
+#: src/pickup.c:1804
+#, c-format
+msgid "You have trouble lifting %s.  Continue?"
+msgstr "Fai fatica a sollevare %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj), taken out of a container
+#: src/pickup.c:1804
+#, c-format
+msgid "You have trouble removing %s.  Continue?"
+msgstr "Fai fatica a togliere %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj)
+#: src/pickup.c:1804
+#, c-format
+msgid "You have much trouble lifting %s.  Continue?"
+msgstr "Fai molta fatica a sollevare %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj), taken out of a container
+#: src/pickup.c:1804
+#, c-format
+msgid "You have much trouble removing %s.  Continue?"
+msgstr "Fai molta fatica a togliere %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj)
+#: src/pickup.c:1804
+#, c-format
+msgid "You have extreme difficulty lifting %s.  Continue?"
+msgstr "Fai una fatica estrema a sollevare %s.  Continui?"
+
+#. prompt
+#. %s = doname(obj), taken out of a container
+#: src/pickup.c:1804
+#, c-format
+msgid "You have extreme difficulty removing %s.  Continue?"
+msgstr "Fai una fatica estrema a togliere %s.  Continui?"
 
 #: src/pickup.c:1989
 msgid "Your movements are slowed slightly because of your load."
@@ -24390,6 +24629,20 @@ msgstr "Per sbloccare, devi prima posare il contenitore."
 msgid "You open %s..."
 msgstr "Apri %s..."
 
+#. prompt
+#. %1$s = Yname2(container), capitalized
+#: src/pickup.c:3116
+#, c-format
+msgid "%s is empty.  Do what with it?"
+msgstr "%1$s è vuot%{1:o|a|i|e}.  Che cosa vuoi farne?"
+
+#. prompt
+#. %s = yname(container)
+#: src/pickup.c:3119
+#, c-format
+msgid "Do what with %s?"
+msgstr "Che cosa vuoi fare con %s?"
+
 #. a verb of the item questions
 #: src/pickup.c:3213
 msgctxt "getobj"
@@ -24410,6 +24663,20 @@ msgstr "rovescia qualcosa che stai portando"
 #: src/pickup.c:3546
 msgid "Tip which container?"
 msgstr "Quale contenitore vuoi rovesciare?"
+
+#. prompt
+#. %1$s = doname(container), %2$s = surface() ('floor')
+#: src/pickup.c:3660
+#, c-format
+msgid "There is %s here, tip it onto the %s?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le} %{the:su}2$s?"
+
+#. prompt
+#. %1$s = doname(container)
+#: src/pickup.c:3665
+#, c-format
+msgid "There is %s here, tip it?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le}?"
 
 #. a verb of the item questions
 #: src/pickup.c:3680
@@ -29902,6 +30169,14 @@ msgstr ""
 "\"Devi togliere %{this:da}1$s tutti gli articoli non pagati e comprarli "
 "separatamente.\""
 
+#. FRAGMENT?
+#. prompt
+#. %1$s = Doname2/doname(obj), %2$ld = price, %3$s = currency(price)
+#: src/shk.c:2327
+#, c-format
+msgid "%s for %ld %s.  Pay?"
+msgstr "%1$s per %2$ld %3$s.  Paghi?"
+
 #. %1$s = paydoname(item)
 #: src/shk.c:2530
 #, c-format
@@ -30268,10 +30543,170 @@ msgstr "%s sembra non provare interesse per il resto."
 msgid "%s cannot pay you at present."
 msgstr "%s al momento non può pagarti."
 
+#. prompt
+#. %1$ld = credit, %2$s = currency(credit), %3$s = doname(obj): the object is the third conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4150
+#, c-format
+msgid "Will you accept %ld %s in credit for %s?"
+msgstr "Accetti %1$ld %2$s di credito per %3$s?"
+
 #. putstr
 #: src/shk.c:4259
 msgid "Unpaid articles already used up:"
 msgstr "Articoli non pagati già consumati:"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell it?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your %s and item inside.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  Vuoi "
+"venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your %s and items inside.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  Vuoi "
+"venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your %s and its contents.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your item in your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
+"venderlo?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your items in your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
+"venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your item in the %s.  Sell it?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi venderlo?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers %ld %s for your items in the %s.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your %s and item inside.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  "
+"Vuoi venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your %s and items inside.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  "
+"Vuoi venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your %s and its contents.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi "
+"venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your item in your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
+"venderlo?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your items in your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
+"venderli?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your item in the %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi "
+"venderlo?"
+
+#. prompt
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#: src/shk.c:4271
+#, c-format
+msgid "%s offers only %ld %s for your items in the %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi "
+"venderli?"
 
 #: src/shk.c:4409 src/shk.c:5308 src/vault.c:745
 msgid "\"Out of my way, scum!\""
@@ -33788,6 +34223,20 @@ msgstr "Non trovi trappole sulla porta."
 msgid "You trigger a trap!"
 msgstr "Fai scattare una trappola!"
 
+#. prompt
+#. %1$s = xname(box), no article; no question mark, as in English
+#: src/trap.c:6367
+#, c-format
+msgid "Disarm this %s"
+msgstr "Disinnescare %{this}1$s"
+
+#. prompt
+#. %1$s = doname(box)
+#: src/trap.c:6371
+#, c-format
+msgid "There is %s here.  Check it for traps?"
+msgstr "Qui c'è %1$s.  Vuoi cercare trappole?"
+
 #. %1$s = the(xname(obj))
 #: src/trap.c:6442
 #, c-format
@@ -36898,332 +37347,522 @@ msgstr "(%d di %d) "
 msgid "(end) "
 msgstr "(fine) "
 
-#. %s = yname(wand)
-#, c-format
-msgid "Are you really sure you want to break %s?"
-msgstr "Vuoi davvero spezzare %s?"
+#. a corpse whose monster is not named
+msgctxt "object"
+msgid "corpse"
+msgid_plural "corpses"
+msgstr[0] "{m}cadavere"
+msgstr[1] "cadaveri"
 
-#. %1$s = xname(obj), no article, singular
-#, c-format
-msgid "What do you want to name this %s?"
-msgstr "Come vuoi chiamare %{this}1$s?"
+#. the plural of an egg is feminine
+msgctxt "object"
+msgid "egg"
+msgid_plural "eggs"
+msgstr[0] "{m}uovo"
+msgstr[1] "{f}uova"
 
-#. %1$s = xname(obj), no article, plural: the article of 'this' agrees in number
-#, c-format
-msgid "What do you want to name these %s?"
-msgstr "Come vuoi chiamare %{this}1$s?"
+msgctxt "object"
+msgid "tin"
+msgid_plural "tins"
+msgstr[0] "{f}scatoletta"
+msgstr[1] "scatolette"
 
-#. %1$s = the type of the object, no article ('scroll labeled XYZZY')
-#, c-format
-msgid "Call %s:"
-msgstr "Dai un nome %{the:a}1$s:"
+msgctxt "object"
+msgid "tin of spinach"
+msgid_plural "tins of spinach"
+msgstr[0] "{f}scatoletta di spinaci"
+msgstr[1] "scatolette di spinaci"
 
-#. %1$s = yname(box), with its article
-#, c-format
-msgid "Check %s for a trap?"
-msgstr "Cerchi trappole %{:in}1$s?"
+msgctxt "object"
+msgid "empty tin"
+msgid_plural "empty tins"
+msgstr[0] "{f}scatoletta vuota"
+msgstr[1] "scatolette vuote"
 
-#. %1$s = yname(key)
-#, c-format
-msgid "Unlock it with %s?"
-msgstr "Vuoi sbloccare usando %s?"
+msgctxt "object"
+msgid "statue"
+msgid_plural "statues"
+msgstr[0] "{f}statua"
+msgstr[1] "statue"
 
-#. %1$s = yname(key)
-#, c-format
-msgid "Lock it with %s?"
-msgstr "Vuoi chiudere a chiave usando %s?"
+msgctxt "object"
+msgid "figurine"
+msgid_plural "figurines"
+msgstr[0] "{f}statuina"
+msgstr[1] "statuine"
 
-#. %1$s = doname(box)
-#, c-format
-msgid "There is %s here; fix its lock?"
-msgstr "Qui c'è %1$s; vuoi riparare la serratura?"
+#. the name given to an unidentified kind: `pair of boots called foo`
+msgctxt "object"
+msgid "pair of boots"
+msgid_plural "pairs of boots"
+msgstr[0] "{m}paio di stivali"
+msgstr[1] "{f}paia di stivali"
 
-#. %1$s = doname(box)
-#, c-format
-msgid "There is %s here; lock it?"
-msgstr "Qui c'è %1$s; vuoi chiuder%{1:lo|la|li|le} a chiave?"
+msgctxt "object"
+msgid "pair of gloves"
+msgid_plural "pairs of gloves"
+msgstr[0] "{m}paio di guanti"
+msgstr[1] "{f}paia di guanti"
 
-#. %1$s = doname(box)
-#, c-format
-msgid "There is %s here; unlock it?"
-msgstr "Qui c'è %1$s; vuoi sbloccar%{1:lo|la|li|le}?"
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of gray ooze"
+msgid_plural "globs of gray ooze"
+msgstr[0] "{f}massa di limo grigio"
+msgstr[1] "masse di limi grigi"
 
-#. %1$s = doname(box)
-#, c-format
-msgid "There is %s here; pick its lock?"
-msgstr "Qui c'è %1$s; vuoi scassinare la serratura?"
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of brown pudding"
+msgid_plural "globs of brown pudding"
+msgstr[0] "{f}massa di budino marrone"
+msgstr[1] "masse di budini marroni"
 
-#. %1$s = doname(box)
-#, c-format
-msgid "There is %s here; force its lock?"
-msgstr "Qui c'è %1$s; vuoi forzare la serratura?"
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of green slime"
+msgid_plural "globs of green slime"
+msgstr[0] "{f}massa di melma verde"
+msgstr[1] "masse di melme verdi"
 
-#. %1$s = xname(box), no article; no question mark, as in English
-#, c-format
-msgid "Disarm this %s"
-msgstr "Disinnescare %{this}1$s"
+#. the size words are the templates small, medium, large, very large
+msgctxt "object"
+msgid "glob of black pudding"
+msgid_plural "globs of black pudding"
+msgstr[0] "{f}massa di budino nero"
+msgstr[1] "masse di budini neri"
 
-#. %1$s = doname(box)
+#. %s is the monster; bare (cadavere di tritone)
 #, c-format
-msgid "There is %s here.  Check it for traps?"
-msgstr "Qui c'è %1$s.  Vuoi cercare trappole?"
+msgctxt "object"
+msgid "%s corpse"
+msgid_plural "%s corpses"
+msgstr[0] "{m}cadavere %{:di}1$s"
+msgstr[1] "cadaveri %{:di}1$s"
 
-#. %1$s = yname(candles), fitted; %2$s = yname(candelabrum), the object: the second conversion (safe_qbuf_fmt_at)
+#. a unique monster or a person: %s has its article if it takes one (il cadavere dell'Oracolo, il cadavere di Medusa); the 's is dropped
 #, c-format
-msgid "Attach %s to %s?"
-msgstr "Vuoi attaccare %1$s %{the:a}2$s?"
+msgctxt "object"
+msgid "%s's corpse"
+msgid_plural "%s's corpses"
+msgstr[0] "{m}cadavere %{:di}1$s"
+msgstr[1] "cadaveri %{:di}1$s"
 
-#. %s = doname(obj)
+#. %s is the kind of monster; the plural is feminine
 #, c-format
-msgid "Pick up %s?"
-msgstr "Raccogli %s?"
+msgctxt "object"
+msgid "%s egg"
+msgid_plural "%s eggs"
+msgstr[0] "{m}uovo %{:di}1$s"
+msgstr[1] "{f}uova %{:di}1$s"
 
-#. %s = doname(obj)
+#. %s has the article English gives it: a newt, the Oracle, Medusa
 #, c-format
-msgid "You have a little trouble lifting %s.  Continue?"
-msgstr "Fai un po' di fatica a sollevare %s.  Continui?"
+msgctxt "object"
+msgid "statue of %s"
+msgid_plural "statues of %s"
+msgstr[0] "{f}statua %{:di}1$s"
+msgstr[1] "statue %{:di}1$s"
 
-#. %s = doname(obj), taken out of a container
+#. an archeologist's statue marked historic
 #, c-format
-msgid "You have a little trouble removing %s.  Continue?"
-msgstr "Fai un po' di fatica a togliere %s.  Continui?"
+msgctxt "object"
+msgid "historic statue of %s"
+msgid_plural "historic statues of %s"
+msgstr[0] "{f}statua storica %{:di}1$s"
+msgstr[1] "statue storiche %{:di}1$s"
 
-#. %s = doname(obj)
+#. a statue the hero knows holds nothing; the word is in the noun so it can sit after the noun
 #, c-format
-msgid "You have trouble lifting %s.  Continue?"
-msgstr "Fai fatica a sollevare %s.  Continui?"
+msgctxt "object"
+msgid "empty statue of %s"
+msgid_plural "empty statues of %s"
+msgstr[0] "{f}statua vuota %{:di}1$s"
+msgstr[1] "statue vuote %{:di}1$s"
 
-#. %s = doname(obj), taken out of a container
 #, c-format
-msgid "You have trouble removing %s.  Continue?"
-msgstr "Fai fatica a togliere %s.  Continui?"
+msgctxt "object"
+msgid "empty historic statue of %s"
+msgid_plural "empty historic statues of %s"
+msgstr[0] "{f}statua storica vuota %{:di}1$s"
+msgstr[1] "statue storiche vuote %{:di}1$s"
 
-#. %s = doname(obj)
 #, c-format
-msgid "You have much trouble lifting %s.  Continue?"
-msgstr "Fai molta fatica a sollevare %s.  Continui?"
+msgctxt "object"
+msgid "figurine of %s"
+msgid_plural "figurines of %s"
+msgstr[0] "{f}statuina %{:di}1$s"
+msgstr[1] "statuine %{:di}1$s"
 
-#. %s = doname(obj), taken out of a container
+#. a tin of meat; %s is the monster
 #, c-format
-msgid "You have much trouble removing %s.  Continue?"
-msgstr "Fai molta fatica a togliere %s.  Continui?"
+msgctxt "object"
+msgid "tin of %s meat"
+msgid_plural "tins of %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s"
+msgstr[1] "scatolette di carne %{:di}1$s"
 
-#. %s = doname(obj)
+#. a tin of a vegetarian monster
 #, c-format
-msgid "You have extreme difficulty lifting %s.  Continue?"
-msgstr "Fai una fatica estrema a sollevare %s.  Continui?"
+msgctxt "object"
+msgid "tin of %s"
+msgid_plural "tins of %s"
+msgstr[0] "{f}scatoletta %{:di}1$s"
+msgstr[1] "scatolette %{:di}1$s"
 
-#. %s = doname(obj), taken out of a container
 #, c-format
-msgid "You have extreme difficulty removing %s.  Continue?"
-msgstr "Fai una fatica estrema a togliere %s.  Continui?"
+msgctxt "object"
+msgid "rotten tin of %s meat"
+msgid_plural "rotten tins of %s meat"
+msgstr[0] "{f}scatoletta avariata di carne %{:di}1$s"
+msgstr[1] "scatolette avariate di carne %{:di}1$s"
 
-#. %1$s = Yname2(container), capitalized
 #, c-format
-msgid "%s is empty.  Do what with it?"
-msgstr "%1$s è vuot%{1:o|a|i|e}.  Che cosa vuoi farne?"
+msgctxt "object"
+msgid "rotten tin of %s"
+msgid_plural "rotten tins of %s"
+msgstr[0] "{f}scatoletta avariata %{:di}1$s"
+msgstr[1] "scatolette avariate %{:di}1$s"
 
-#. %s = yname(container)
 #, c-format
-msgid "Do what with %s?"
-msgstr "Che cosa vuoi fare con %s?"
+msgctxt "object"
+msgid "homemade tin of %s meat"
+msgid_plural "homemade tins of %s meat"
+msgstr[0] "{f}scatoletta fatta in casa di carne %{:di}1$s"
+msgstr[1] "scatolette fatte in casa di carne %{:di}1$s"
 
-#. %1$s = doname(container), %2$s = surface() ('floor')
 #, c-format
-msgid "There is %s here, tip it onto the %s?"
-msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le} %{the:su}2$s?"
+msgctxt "object"
+msgid "homemade tin of %s"
+msgid_plural "homemade tins of %s"
+msgstr[0] "{f}scatoletta fatta in casa %{:di}1$s"
+msgstr[1] "scatolette fatte in casa %{:di}1$s"
 
-#. %1$s = doname(container)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "There is %s here, tip it?"
-msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of soup made from %s meat"
+msgid_plural "tins of soup made from %s meat"
+msgstr[0] "{f}scatoletta di zuppa di carne %{:di}1$s"
+msgstr[1] "scatolette di zuppa di carne %{:di}1$s"
 
-#. %s = doname(obj)
 #, c-format
-msgid "Really wield %s?"
-msgstr "Vuoi davvero impugnare %s?"
+msgctxt "object"
+msgid "tin of soup made from %s"
+msgid_plural "tins of soup made from %s"
+msgstr[0] "{f}scatoletta di zuppa %{:di}1$s"
+msgstr[1] "scatolette di zuppa %{:di}1$s"
 
-#. %1$s = doname(obj), one object
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "There is %s here; eat it?"
-msgstr "Qui c'è %1$s; vuoi mangiar%{1:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of french fried %s meat"
+msgid_plural "tins of french fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s fritta alla francese"
+msgstr[1] "scatolette di carne %{:di}1$s fritta alla francese"
 
-#. %1$s = doname(obj), several
 #, c-format
-msgid "There are %s here; eat one?"
-msgstr "Qui ci sono %1$s; vuoi mangiarne %{1:uno|una|uno|una}?"
+msgctxt "object"
+msgid "tin of french fried %s"
+msgid_plural "tins of french fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s fritt%{1:o|a|i|e} alla francese"
+msgstr[1] "scatolette %{:di}1$s fritt%{1:o|a|i|e} alla francese"
 
-#. %1$s = doname(obj), one object
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "There is %s here; sacrifice it?"
-msgstr "Qui c'è %1$s; vuoi sacrificar%{1:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of pickled %s meat"
+msgid_plural "tins of pickled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s sott'aceto"
+msgstr[1] "scatolette di carne %{:di}1$s sott'aceto"
 
-#. %1$s = doname(obj), several
 #, c-format
-msgid "There are %s here; sacrifice one?"
-msgstr "Qui ci sono %1$s; vuoi sacrificarne %{1:uno|una|uno|una}?"
+msgctxt "object"
+msgid "tin of pickled %s"
+msgid_plural "tins of pickled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s sott'aceto"
+msgstr[1] "scatolette %{:di}1$s sott'aceto"
 
-#. %1$s = doname(obj), one object
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "There is %s here; tin it?"
-msgstr "Qui c'è %1$s; vuoi inscatolar%{1:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of boiled %s meat"
+msgid_plural "tins of boiled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s bollita"
+msgstr[1] "scatolette di carne %{:di}1$s bollita"
 
-#. %1$s = doname(obj), several
 #, c-format
-msgid "There are %s here; tin one?"
-msgstr "Qui ci sono %1$s; vuoi inscatolarne %{1:uno|una|uno|una}?"
+msgctxt "object"
+msgid "tin of boiled %s"
+msgid_plural "tins of boiled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s bollit%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s bollit%{1:o|a|i|e}"
 
-#. %1$s = xname(ring), no article
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "\"That %s looks pretty.  May I have it?\""
-msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Posso averl%{1:o|a|i|e}?\""
+msgctxt "object"
+msgid "tin of smoked %s meat"
+msgid_plural "tins of smoked %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s affumicata"
+msgstr[1] "scatolette di carne %{:di}1$s affumicata"
 
-#. %1$s = xname(ring), no article; a ring is always masculine
 #, c-format
-msgid "\"That %s looks pretty.  Would you wear it for me?\""
-msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Lo indosseresti per me?\""
+msgctxt "object"
+msgid "tin of smoked %s"
+msgid_plural "tins of smoked %s"
+msgstr[0] "{f}scatoletta %{:di}1$s affumicat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s affumicat%{1:o|a|i|e}"
 
-#. %s = the line of the object: 'a - a dagger'
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "Take out: %s?"
-msgstr "Estrai: %s?"
+msgctxt "object"
+msgid "tin of dried %s meat"
+msgid_plural "tins of dried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s essiccata"
+msgstr[1] "scatolette di carne %{:di}1$s essiccata"
 
-#. %s = the line of the object: 'a - a dagger'
 #, c-format
-msgid "Put in: %s?"
-msgstr "Inserisci: %s?"
+msgctxt "object"
+msgid "tin of dried %s"
+msgid_plural "tins of dried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s essiccat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s essiccat%{1:o|a|i|e}"
 
-#. %1$s = doname(container) with 'trapped'
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "Contents of %s:"
-msgstr "Contenuto %{the:di}1$s:"
+msgctxt "object"
+msgid "tin of deep fried %s meat"
+msgid_plural "tins of deep fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s fritta in olio bollente"
+msgstr[1] "scatolette di carne %{:di}1$s fritta in olio bollente"
 
-#. %1$s = Doname2/doname(obj), %2$ld = price, %3$s = currency(price)
 #, c-format
-msgid "%s for %ld %s.  Pay?"
-msgstr "%1$s per %2$ld %3$s.  Paghi?"
+msgctxt "object"
+msgid "tin of deep fried %s"
+msgid_plural "tins of deep fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s fritt%{1:o|a|i|e} in olio bollente"
+msgstr[1] "scatolette %{:di}1$s fritt%{1:o|a|i|e} in olio bollente"
 
-#. %1$ld = credit, %2$s = currency(credit), %3$s = doname(obj): the object is the third conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "Will you accept %ld %s in credit for %s?"
-msgstr "Accetti %1$ld %2$s di credito per %3$s?"
+msgctxt "object"
+msgid "tin of szechuan %s meat"
+msgid_plural "tins of szechuan %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s alla szechuan"
+msgstr[1] "scatolette di carne %{:di}1$s alla szechuan"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers %ld %s for your %s.  Sell it?"
-msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of szechuan %s"
+msgid_plural "tins of szechuan %s"
+msgstr[0] "{f}scatoletta %{:di}1$s alla szechuan"
+msgstr[1] "scatolette %{:di}1$s alla szechuan"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "%s offers %ld %s for your %s.  Sell them?"
-msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of broiled %s meat"
+msgid_plural "tins of broiled %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s alla griglia"
+msgstr[1] "scatolette di carne %{:di}1$s alla griglia"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers %ld %s for your %s and item inside.  Sell them?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  Vuoi "
-"venderli?"
+msgctxt "object"
+msgid "tin of broiled %s"
+msgid_plural "tins of broiled %s"
+msgstr[0] "{f}scatoletta %{:di}1$s alla griglia"
+msgstr[1] "scatolette %{:di}1$s alla griglia"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "%s offers %ld %s for your %s and items inside.  Sell them?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  Vuoi "
-"venderli?"
+msgctxt "object"
+msgid "tin of stir fried %s meat"
+msgid_plural "tins of stir fried %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s saltata in padella"
+msgstr[1] "scatolette di carne %{:di}1$s saltata in padella"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers %ld %s for your %s and its contents.  Sell them?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi venderli?"
+msgctxt "object"
+msgid "tin of stir fried %s"
+msgid_plural "tins of stir fried %s"
+msgstr[0] "{f}scatoletta %{:di}1$s saltat%{1:o|a|i|e} in padella"
+msgstr[1] "scatolette %{:di}1$s saltat%{1:o|a|i|e} in padella"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "%s offers %ld %s for your item in your %s.  Sell it?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
-"venderlo?"
+msgctxt "object"
+msgid "tin of sauteed %s meat"
+msgid_plural "tins of sauteed %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s rosolata"
+msgstr[1] "scatolette di carne %{:di}1$s rosolata"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers %ld %s for your items in your %s.  Sell them?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
-"venderli?"
+msgctxt "object"
+msgid "tin of sauteed %s"
+msgid_plural "tins of sauteed %s"
+msgstr[0] "{f}scatoletta %{:di}1$s rosolat%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s rosolat%{1:o|a|i|e}"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "%s offers %ld %s for your item in the %s.  Sell it?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi venderlo?"
+msgctxt "object"
+msgid "tin of candied %s meat"
+msgid_plural "tins of candied %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s candita"
+msgstr[1] "scatolette di carne %{:di}1$s candita"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers %ld %s for your items in the %s.  Sell them?"
-msgstr ""
-"%1$s ti offre %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi venderli?"
+msgctxt "object"
+msgid "tin of candied %s"
+msgid_plural "tins of candied %s"
+msgstr[0] "{f}scatoletta %{:di}1$s candit%{1:o|a|i|e}"
+msgstr[1] "scatolette %{:di}1$s candit%{1:o|a|i|e}"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the preparation is part of the name once the tin is opened
 #, c-format
-msgid "%s offers only %ld %s for your %s.  Sell it?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of pureed %s meat"
+msgid_plural "tins of pureed %s meat"
+msgstr[0] "{f}scatoletta di carne %{:di}1$s ridotta in purea"
+msgstr[1] "scatolette di carne %{:di}1$s ridotta in purea"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
 #, c-format
-msgid "%s offers only %ld %s for your %s.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+msgctxt "object"
+msgid "tin of pureed %s"
+msgid_plural "tins of pureed %s"
+msgstr[0] "{f}scatoletta %{:di}1$s ridott%{1:o|a|i|e} in purea"
+msgstr[1] "scatolette %{:di}1$s ridott%{1:o|a|i|e} in purea"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. size of a glob; goes in front of the noun
 #, c-format
-msgid "%s offers only %ld %s for your %s and item inside.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  "
-"Vuoi venderli?"
+msgctxt "objnam"
+msgid "small %s"
+msgstr "piccol%{1:o|a|i|e} %s"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. size of a glob; goes in front of the noun
 #, c-format
-msgid "%s offers only %ld %s for your %s and items inside.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  "
-"Vuoi venderli?"
+msgctxt "objnam"
+msgid "medium %s"
+msgstr "medi%{1:o|a|i|e} %s"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. size of a glob; goes in front of the noun
 #, c-format
-msgid "%s offers only %ld %s for your %s and its contents.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi "
-"venderli?"
+msgctxt "objnam"
+msgid "large %s"
+msgstr "grand%{1:e|e|i|i} %s"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. size of a glob; goes in front of the noun
 #, c-format
-msgid "%s offers only %ld %s for your item in your %s.  Sell it?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
-"venderlo?"
+msgctxt "objnam"
+msgid "very large %s"
+msgstr "grandissim%{1:o|a|i|e} %s"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. the name the player gave to a type of object; the text is the player's and stays as typed. Italian: detto, so it differs from 'named' (chiamato)
 #, c-format
-msgid "%s offers only %ld %s for your items in your %s.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
-"venderli?"
+msgctxt "objnam"
+msgid "%s called %s"
+msgstr "%s dett%{1:o|a|i|e} %s"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. an egg laid by the hero
 #, c-format
-msgid "%s offers only %ld %s for your item in the %s.  Sell it?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi "
-"venderlo?"
+msgctxt "objnam"
+msgid "%s (laid by you)"
+msgstr "%s (depost%{1:o|a|i|e} da te)"
 
-#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#. a container the hero has looked into: the number of kinds of items
 #, c-format
-msgid "%s offers only %ld %s for your items in the %s.  Sell them?"
-msgstr ""
-"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi "
-"venderli?"
+msgctxt "objnam"
+msgid "%s containing %ld item"
+msgstr "%s contenente %ld oggetto"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s containing %ld items"
+msgstr "%s contenente %ld oggetti"
+
+#. a leash: %2$s is the monster it is attached to, with its article
+#, c-format
+msgctxt "objnam"
+msgid "%s (attached to %s)"
+msgstr "%1$s (legat%{1:o|a|i|e} %{:a}2$s)"
+
+#. the Candelabrum of Invocation: %d candles
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candle attached)"
+msgstr "%s (%d candela su 7 inserita)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candles attached)"
+msgstr "%s (%d candele su 7 inserite)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candle, lit)"
+msgstr "%s (%d candela su 7, accesa)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (%d of 7 candles, lit)"
+msgstr "%s (%d candele su 7, accese)"
+
+#. a candle that has burnt for a while
+#, c-format
+msgctxt "objnam"
+msgid "partly used %s"
+msgstr "%s parzialmente consumat%{1:o|a|i|e}"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being worn; slippery)"
+msgstr "%s (indossat%{1:o|a|i|e}; scivolos%{1:o|a|i|e})"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being donned; slippery)"
+msgstr "%s (mentre l%{1:o|a|i|e} indossi; scivolos%{1:o|a|i|e})"
+
+#. gloves worn while the hero has slippery fingers
+#, c-format
+msgctxt "objnam"
+msgid "%s (being doffed; slippery)"
+msgstr "%s (mentre l%{1:o|a|i|e} togli; scivolos%{1:o|a|i|e})"
+
+#. the heavy iron ball
+#, c-format
+msgctxt "objnam"
+msgid "%s (chained to you)"
+msgstr "%s (incatenat%{1:o|a|i|e} a te)"
+
+#. the iron chain
+#, c-format
+msgctxt "objnam"
+msgid "%s (attached to you)"
+msgstr "%s (attaccat%{1:o|a|i|e} a te)"
+
+#. price in a shop: the amount and the currency word
+#, c-format
+msgctxt "objnam"
+msgid "%s (unpaid, %ld %s)"
+msgstr "%s (da pagare, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (contents, %ld %s)"
+msgstr "%s (contenuto, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (for sale, %ld %s)"
+msgstr "%s (in vendita, %ld %s)"
+
+#, c-format
+msgctxt "objnam"
+msgid "%s (no charge)"
+msgstr "%s (gratis)"
 
 #. %1$s = the object's name (cxname) [noun]
 #. erode_obj(): EM_ONCE
@@ -39644,26 +40283,31 @@ msgstr "Ti viene l'orticaria!"
 msgid "You break out in hives."
 msgstr "Ti viene l'orticaria."
 
+#. whole message given as the argument of "%s"
 #. poisoned(): the subject is known
 #: src/attrib.c
 msgid "The dart was poisoned!"
 msgstr "Il dardo era avvelenato!"
 
+#. whole message given as the argument of "%s"
 #. poisoned(): the subject is known
 #: src/attrib.c
 msgid "The spikes were poisoned!"
 msgstr "Le punte erano avvelenate!"
 
+#. whole message given as the argument of "%s"
 #. poisoned(): the subject is known
 #: src/attrib.c
 msgid "The needle was poisoned!"
 msgstr "L'ago era avvelenato!"
 
+#. whole message given as the argument of "%s"
 #. poisoned(): the subject is known
 #: src/attrib.c
 msgid "The gas cloud was poisoned!"
 msgstr "La nube di gas era velenosa!"
 
+#. %1$s = reason
 #. %1$s = the name of what hurt (xname) [noun]
 #. poisoned()
 #: src/attrib.c
@@ -39673,6 +40317,7 @@ msgstr ""
 "%{^the}1$s %{1:era|era|erano|erano} "
 "%{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
 
+#. %1$s = reason
 #. %1$s = the name of what hurt (xname) [noun]
 #. poisoned()
 #: src/attrib.c
