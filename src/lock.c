@@ -597,9 +597,10 @@ pick_lock(
                 res = PICKLOCK_LEARNED_SOMETHING;
 
             if (is_drawbridge_wall(cc.x, cc.y) >= 0)
-                You("%s no lock on the drawbridge.", Blind ? "feel" : "see");
+                You(Blind ? "feel no lock on the drawbridge."
+                          : "see no lock on the drawbridge.");
             else
-                You("%s no door there.", Blind ? "feel" : "see");
+                You(Blind ? "feel no door there." : "see no door there.");
             return res;
         }
         switch (door->doormask) {
@@ -711,12 +712,14 @@ doforce(void)
     if (!u_have_forceable_weapon()) {
         boolean use_plural = uwep && uwep->quan > 1;
 
-        You_cant("force anything %s weapon%s.",
-                 !uwep ? "when not wielding a"
-                 : (uwep->oclass != WEAPON_CLASS && !is_weptool(uwep))
-                   ? (use_plural ? "without proper" : "without a proper")
-                   : (use_plural ? "with those" : "with that"),
-                 use_plural ? "s" : "");
+        if (!uwep)
+            You_cant("force anything when not wielding a weapon.");
+        else if (uwep->oclass != WEAPON_CLASS && !is_weptool(uwep))
+            You_cant(use_plural ? "force anything without proper weapons."
+                                : "force anything without a proper weapon.");
+        else
+            You_cant(use_plural ? "force anything with those weapons."
+                                : "force anything with that weapon.");
         return ECMD_OK;
     }
     if (!can_reach_floor(TRUE)) {

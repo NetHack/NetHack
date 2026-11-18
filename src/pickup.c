@@ -2222,7 +2222,6 @@ doloot_core(void)
     int timepassed = 0;
     coord cc;
     boolean underfoot = TRUE;
-    const char *dont_find_anything = "don't find anything";
     struct monst *mtmp;
     int prev_inquiry = 0;
     boolean prev_loot = FALSE;
@@ -2345,7 +2344,7 @@ doloot_core(void)
         if (underfoot && container_at(cc.x, cc.y, FALSE))
             goto lootcont;
         if (u.dz < 0) {
-            You("%s to loot on the %s.", dont_find_anything,
+            You("don't find anything to loot on the %s.",
                 ceiling(cc.x, cc.y));
             return ECMD_TIME;
         }
@@ -2368,22 +2367,27 @@ doloot_core(void)
         if (!looted_mon) {
             if (!underfoot && container_at(cc.x, cc.y, FALSE)) {
                 if (mtmp) {
-                    You_cant("loot anything %sthere with %s in the way.",
-                             prev_inquiry ? "else " : "", mon_nam(mtmp));
+                    You_cant(prev_inquiry
+                             ? "loot anything else there with %s in the way."
+                             : "loot anything there with %s in the way.",
+                             mon_nam(mtmp));
                     return (timepassed ? ECMD_TIME : ECMD_OK);
                 } else {
                     You("have to be at a container to loot it.");
                 }
             } else {
-                You("%s %s%shere to loot.", dont_find_anything,
-                    (prev_inquiry || prev_loot) ? "else " : "",
-                    !underfoot ? "t" : "");
+                if (prev_inquiry || prev_loot)
+                    You(underfoot ? "don't find anything else here to loot."
+                                  : "don't find anything else there to loot.");
+                else
+                    You(underfoot ? "don't find anything here to loot."
+                                  : "don't find anything there to loot.");
                 return (timepassed ? ECMD_TIME : ECMD_OK);
             }
         }
     } else if (c != 'y' && c != 'n') {
-        You("%s %s to loot.", dont_find_anything,
-            underfoot ? "here" : "there");
+        You(underfoot ? "don't find anything here to loot."
+                      : "don't find anything there to loot.");
     }
     return (timepassed ? ECMD_TIME : ECMD_OK);
 }
