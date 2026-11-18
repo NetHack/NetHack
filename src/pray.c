@@ -730,8 +730,9 @@ angrygods(aligntyp resp_god)
     switch (rn2(maxanger)) {
     case 0:
     case 1:
-        You_feel("that %s is %s.", align_gname(resp_god),
-                 Hallucination ? "bummed" : "displeased");
+        You_feel(Hallucination ? "that %s is bummed."
+                               : "that %s is displeased.",
+                 align_gname(resp_god));
         break;
     case 2:
     case 3:
@@ -1079,12 +1080,18 @@ pleased(aligntyp g_align)
     int trouble = in_trouble(); /* what's your worst difficulty? */
     int pat_on_head = 0, kick_on_butt;
 
-    You_feel("that %s is %s.", align_gname(g_align),
-             (u.ualign.record >= DEVOUT)
-                 ? Hallucination ? "pleased as punch" : "well-pleased"
-                 : (u.ualign.record >= STRIDENT)
-                       ? Hallucination ? "ticklish" : "pleased"
-                       : Hallucination ? "full" : "satisfied");
+    if (u.ualign.record >= DEVOUT)
+        You_feel(Hallucination ? "that %s is pleased as punch."
+                               : "that %s is well-pleased.",
+                 align_gname(g_align));
+    else if (u.ualign.record >= STRIDENT)
+        You_feel(Hallucination ? "that %s is ticklish."
+                               : "that %s is pleased.",
+                 align_gname(g_align));
+    else
+        You_feel(Hallucination ? "that %s is full."
+                               : "that %s is satisfied.",
+                 align_gname(g_align));
 
     /* not your deity */
     if (on_altar() && gp.p_aligntyp != u.ualign.type) {
@@ -1864,8 +1871,8 @@ dosacrifice(void)
     aligntyp altaralign = a_align(u.ux, u.uy);
 
     if (!on_altar() || u.uswallow) {
-        You("are not %s an altar.",
-            (Levitation || Flying) ? "over" : "on");
+        You((Levitation || Flying) ? "are not over an altar."
+                                   : "are not on an altar.");
         return ECMD_OK;
     } else if (Confusion || Stunned) {
         You("are too impaired to perform the rite.");
