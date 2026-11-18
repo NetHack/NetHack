@@ -36502,11 +36502,8 @@ msgid "Loot in what direction?"
 msgstr "In che direzione vuoi frugare?"
 
 # uhitm.c
-msgid "Wait!"
-msgstr "Aspetta!"
-
-msgid "There's something there you can't see!"
-msgstr "C'è qualcosa lì che non riesci a vedere!"
+msgid "Wait!  There's %s there you can't see!"
+msgstr "Aspetta!  C'è qualcosa lì che non riesci a vedere!"
 
 # gn.nomovemsg
 msgid "You finish your dressing maneuver."
