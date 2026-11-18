@@ -20,6 +20,8 @@ staticfn const char *neminame(void);
 staticfn const char *guardname(void);
 staticfn const char *homebase(void);
 staticfn void qtext_pronoun(char, char);
+staticfn const char *quest_word(char);
+staticfn char *quest_translated(char *);
 staticfn void convert_arg(char);
 staticfn void convert_line(char *,char *);
 staticfn void deliver_by_pline(const char *);
@@ -178,7 +180,10 @@ stinky_nemesis(struct monst *mon)
     /* since nemdead() just gave the message for hero's nemesis even if 'mon'
        is some other role's nemesis (feasible in wizard mode), base any gas
        cloud on the text that was shown even if not appropriate for 'mon' */
+    /* the check below looks for English words: ask for the English text */
+    i18n_names_suspend(1);
     (void) com_pager_core(gu.urole.filecode, "killed_nemesis", FALSE, &mesg);
+    i18n_names_suspend(-1);
 #endif
 
     /* this is somewhat fragile; it assumes that when both {noxious or
@@ -241,11 +246,93 @@ qtext_pronoun(
     return;
 }
 
+/* with a language set, the word it has for what quest code 'c' stands for
+   (a role, a rank, the leader, a place, an artifact...), or Null if there
+   is none and the English is used; see i18n_qword() */
+staticfn const char *
+quest_word(char c)
+{
+    boolean fem = (boolean) flags.female;
+    short mnum;
+
+    switch (c) {
+    case 'c':
+        return i18n_qword("role", (fem && gu.urole.name.f) ? gu.urole.name.f
+                                                           : gu.urole.name.m,
+                          fem);
+    case 'r':
+        return i18n_qword("rank", rank_of(u.ulevel, Role_switch, fem), fem);
+    case 'R':
+        return i18n_qword("rank", rank_of(MIN_QUEST_LEVEL, Role_switch, fem),
+                          fem);
+    case 's':
+        return i18n_qword("questword", fem ? "sister" : "brother", fem);
+    case 'S':
+        return i18n_qword("questword", fem ? "daughter" : "son", fem);
+    case 'l':
+    case 'n':
+    case 'g':
+        /* the name without an article, as the monster layer has it */
+        mnum = (c == 'l') ? gu.urole.ldrnum
+               : (c == 'n') ? gu.urole.neminum : gu.urole.guardnum;
+        return i18n_qword("monster", mons[mnum].pmnames[NEUTRAL],
+                          (boolean) (c == 'l' ? svq.quest_status.ldrgend == 1
+                                     : c == 'n'
+                                       ? svq.quest_status.nemgend == 1
+                                       : FALSE));
+    case 'i':
+        return i18n_qword("questword", intermed(), FALSE);
+    case 'H':
+        return i18n_qword("questword", homebase(), FALSE);
+    case 'O':
+    case 'o':
+        return i18n_qword("questword", artiname(gu.urole.questarti), FALSE);
+    case 'G':
+        return i18n_qword("questword", align_gtitle(u.ualignbase[A_ORIGINAL]),
+                          FALSE);
+    case 'a':
+        return i18n_qword("align", align_str(u.ualignbase[A_ORIGINAL]), fem);
+    case 'A':
+        return i18n_qword("align", align_str(u.ualign.type), fem);
+    case 'C':
+        return i18n_qword("align", "chaotic", fem);
+    case 'N':
+        return i18n_qword("align", "neutral", fem);
+    case 'L':
+        return i18n_qword("align", "lawful", fem);
+    case 'x':
+        return i18n_qword("questword", Blind ? "sense" : "see", FALSE);
+    case 'Z':
+        return i18n_qword("questword", svd.dungeons[0].dname, FALSE);
+    default:
+        break;
+    }
+    return (const char *) 0;
+}
+
+/* the quest message 'str' (allocated) in the language, allocated, with its
+   selectors resolved; 'str' is freed; if the language has no translation
+   it is returned as it is */
+staticfn char *
+quest_translated(char *str)
+{
+    char *tr;
+
+    if (!str || !*i18n_language() || !(tr = i18n_quest(str)))
+        return str;
+    free((genericptr_t) str);
+    return tr;
+}
+
 staticfn void
 convert_arg(char c)
 {
     const char *str;
 
+    if (*i18n_language() && (str = quest_word(c)) != 0) {
+        Strcpy(gc.cvt_buf, str);
+        return;
+    }
     switch (c) {
     case 'p':
         str = svp.plname;
@@ -333,14 +420,36 @@ convert_arg(char c)
     Strcpy(gc.cvt_buf, str);
 }
 
+/* cut string 's' to at most 'n' bytes without leaving half of a UTF-8
+   character at its end */
+staticfn void
+qt_cut(char *s, size_t n)
+{
+    size_t len = strlen(s);
+
+    if (len <= n)
+        return;
+    while (n > 0 && ((uchar) s[n] & 0xC0) == 0x80)
+        --n;
+    s[n] = '\0';
+}
+
 staticfn void
 convert_line(char *in_line, char *out_line)
 {
     char *c, *cc;
+    /* a translated line is only checked for its length when it is read, not
+       against what the codes expand to: cut it before the buffer is full
+       rather than panic */
+    boolean lang = (*i18n_language() != '\0');
 
     cc = out_line;
     for (c = in_line; *c; c++) {
         *cc = 0;
+        if (lang && cc - out_line >= BUFSZ - 8) {
+            qt_cut(out_line, (size_t) (cc - out_line));
+            return;
+        }
         switch (*c) {
         case '\r':
         case '\n':
@@ -350,6 +459,8 @@ convert_line(char *in_line, char *out_line)
         case '%':
             if (*(c + 1)) {
                 convert_arg(*(++c));
+                if (lang)
+                    qt_cut(gc.cvt_buf, (size_t) (BUFSZ - 8 - (cc - out_line)));
                 switch (*(++c)) {
                 /* insert "a"/"an" prefix */
                 case 'A':
@@ -600,13 +711,13 @@ com_pager_core(
         goto compagerdone;
     }
 
-    text = get_table_str_opt(L, "text", NULL);
+    text = quest_translated(get_table_str_opt(L, "text", NULL));
     if (rawtext) {
         *rawtext = dupstr(text);
         res = TRUE;
         goto compagerdone;
     }
-    synopsis = get_table_str_opt(L, "synopsis", NULL);
+    synopsis = quest_translated(get_table_str_opt(L, "synopsis", NULL));
     output = howtoput2i[get_table_option(L, "output", "default", howtoput)];
 
     if (!text) {
@@ -631,7 +742,7 @@ com_pager_core(
             nelems = rn2(nelems) + 1;
         lua_pushinteger(L, nelems);
         lua_gettable(L, -2);
-        text = dupstr(luaL_checkstring(L, -1));
+        text = quest_translated(dupstr(luaL_checkstring(L, -1)));
     }
 
     if (qprobe_on) {

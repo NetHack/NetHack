@@ -91,6 +91,16 @@
  * once, into the text for a male and for a female hero ('fem'), and lookup
  * picks one by flags.female.  Every other '%' in such a msgstr stays as it
  * is, and a %{u: that is not well formed makes the entry unusable.
+ *
+ * Quest messages (msgctxt "quest", msgid an English string of
+ * dat/quest.lua) are not formats: their msgstr is text for the quest pager,
+ * i18n_quest(), which uses its own % codes (%p the hero's name, %d the
+ * god...).  The loader checks that every % is a quest code followed by at
+ * most the capitalizing modifier C, or a selector %{u:m|f} (hero's gender)
+ * or %{d:m|f} (the god's), or %%, and that no line is over 160 bytes, else
+ * the entry is dropped; i18n_quest() resolves the selectors before the
+ * pager substitutes the codes, so a name typed by the player is never read
+ * as one.  Words the codes stand for come from i18n_qword().
  */
 
 #define I18N_MAXFORMS 6      /* msgstr[0] .. msgstr[5] */
@@ -103,6 +113,8 @@
 #define I18N_SHORT 96        /* longest English key or other form kept */
 #define I18N_CTXLEN 12       /* longest context of a word (i18n_term) */
 #define I18N_NTERM 24        /* words handed out before a buffer is reused */
+#define I18N_QCTX "quest"    /* context of quest messages */
+#define I18N_QLINE 160       /* longest line of a quest message, bytes */
 
 /* flags of a conversion */
 #define CF_MINUS 1
@@ -155,6 +167,7 @@ struct i18n_entry {
                                  * the msgid; only then may it be rendered */
     boolean conv;               /* msgid is a format with conversions, so
                                  * its msgstr may hold grammar directives */
+    boolean quest;              /* a quest message: see i18n_quest() */
     char *fem;                  /* str[0] for a female hero, if str[0] had
                                  * hero selectors; Null otherwise */
 };
@@ -177,6 +190,7 @@ struct i18n_pe {
     boolean has_ctx, has_plural, bad;
     boolean fmt;                /* the msgstr passed i18n_fmt_ok() */
     boolean conv;               /* the msgid is a format with conversions */
+    boolean quest;              /* context "quest", checked by hand */
 };
 
 staticfn unsigned long i18n_hash(const char *);
@@ -232,6 +246,8 @@ staticfn int i18n_hero(void);
 staticfn void i18n_sel(char *, size_t, size_t *, const char *, int,
                        const struct i18n_arg *, int,
                        const struct i18n_noun *const *);
+staticfn boolean i18n_quest_ok(const char *);
+staticfn char *i18n_quest_resolve(const char *);
 staticfn boolean i18n_hero_ok(const char *);
 staticfn boolean i18n_hero_text(const char *, char **, char **);
 staticfn boolean i18n_hero_expand(struct i18n_entry *);
@@ -533,6 +549,7 @@ i18n_store(const char *key, struct i18n_pe *pe)
     e->plural = pe->has_plural;
     e->fmt = pe->fmt;
     e->conv = pe->conv;
+    e->quest = pe->quest;
     for (i = 0; i < pe->nforms; ++i)
         if (pe->str[i].len)
             e->str[i] = dupstr(pe->str[i].p);
@@ -1731,6 +1748,8 @@ i18n_check_grammar(void)
     nclass = i18n_nwords(i18n_gram("agreement"));
     for (i = 0; i < i18n_ntab; ++i)
         for (e = i18n_tab[i]; e; e = e->next) {
+            if (e->quest)
+                continue; /* checked when read, selectors are its own */
             if (!e->conv) {
                 if (!e->plural && e->str[0] && strstr(e->str[0], "%{u:")
                     && !i18n_hero_expand(e)) {
@@ -2676,6 +2695,7 @@ i18n_pe_reset(struct i18n_pe *pe)
     pe->cur = (struct i18n_sbuf *) 0;
     pe->nforms = pe->seen = 0;
     pe->has_ctx = pe->has_plural = pe->bad = pe->fmt = pe->conv = FALSE;
+    pe->quest = FALSE;
 }
 
 /* the current line, or entry, is malformed */
@@ -2726,7 +2746,12 @@ i18n_pe_flush(struct i18n_pe *pe)
         return;
     if (pe->state != PE_STR || pe->nforms == 0)
         pe->bad = TRUE; /* msgid without msgstr, or msgctxt alone */
-    if (!pe->bad && !pe->has_plural && pe->str[0].len
+    pe->quest = (pe->has_ctx && pe->ctx.p && !strcmp(pe->ctx.p, I18N_QCTX));
+    if (pe->quest) {
+        /* never a format: its own codes, checked by its own rule */
+        if (pe->has_plural || (pe->str[0].len && !i18n_quest_ok(pe->str[0].p)))
+            pe->bad = TRUE;
+    } else if (!pe->bad && !pe->has_plural && pe->str[0].len
         && (pe->id.len || pe->has_ctx)) {
         pe->fmt = i18n_fmt_ok(pe->id.p ? pe->id.p : "", pe->str[0].p);
         /* a format with conversions must be translated by a format that
@@ -2871,6 +2896,148 @@ i18n_load(const char *code)
     for (c = 0; c < I18N_MAXFORMS; ++c)
         free((genericptr_t) pe.str[c].p);
     return TRUE;
+}
+
+/* ---- quest messages ---- */
+
+/* is the translation of a quest message acceptable?  Every '%' must start
+   a quest code (the letters pcrRsSlioOngGHaAdDCNLxZ or %), followed by
+   nothing that questpgr.c's convert_line() would take for one of the
+   English modifiers (a A h H i I j J p P s S t: they build English), or by
+   the one it keeps, C; or a selector %{u:m|f} or %{d:m|f} (exactly two
+   forms, plain text).  No line over I18N_QLINE bytes. */
+staticfn boolean
+i18n_quest_ok(const char *s)
+{
+    const char *p = s, *dir, *bar, *line = s;
+    int len;
+
+    for (; *p; ++p) {
+        if (*p == '\n') {
+            if (p - line > I18N_QLINE)
+                return FALSE;
+            line = p + 1;
+            continue;
+        }
+        if (*p != '%')
+            continue;
+        ++p;
+        if (*p == '{') {
+            if (!i18n_dir(&p, &dir, &len) || len < 3
+                || (dir[0] != 'u' && dir[0] != 'd') || dir[1] != ':'
+                || !(bar = memchr(dir, '|', (size_t) len))
+                || memchr(bar + 1, '|', (size_t) (len - (bar + 1 - dir))))
+                return FALSE;
+            --p; /* the for loop steps past the closing brace */
+            continue;
+        }
+        if (!*p || !strchr("pcrRsSlioOngGHaAdDCNLxZ%", *p))
+            return FALSE;
+        if (p[1] && strchr("aAhHiIjJpPsSt", p[1]))
+            return FALSE;
+    }
+    return (p - line <= I18N_QLINE);
+}
+
+/* the text of a quest message with its selectors resolved, %{u:m|f} by the
+   hero's gender and %{d:m|f} by the god's; newly allocated */
+staticfn char *
+i18n_quest_resolve(const char *tr)
+{
+    char *out = (char *) alloc((unsigned) strlen(tr) + 1U), *op = out;
+    const char *p = tr, *dir, *form;
+    int len;
+    boolean fem;
+
+    while (*p) {
+        if (p[0] != '%' || p[1] != '{') {
+            *op++ = *p++;
+            continue;
+        }
+        ++p;
+        if (!i18n_dir(&p, &dir, &len)) /* cannot happen, checked at load */
+            break;
+        fem = (dir[0] == 'u') ? (boolean) flags.female
+                              : (boolean) svq.quest_status.godgend;
+        form = dir + 2;
+        if (fem)
+            form = (const char *) memchr(form, '|', (size_t) len) + 1;
+        len = (int) strcspn(form, "|}");
+        (void) memcpy((genericptr_t) op, (genericptr_t) form, (size_t) len);
+        op += len;
+    }
+    *op = '\0';
+    return out;
+}
+
+/* the translation of quest message 'english' (a text, a synopsis or one
+   string of a list of messages of dat/quest.lua) with its selectors
+   resolved, newly allocated, or Null: no language, or none for it */
+char *
+i18n_quest(const char *english)
+{
+    struct i18n_entry *e;
+    size_t n;
+    char *key;
+
+    if (!i18n_lang[0] || i18n_suspended || !english || !*english)
+        return (char *) 0;
+    n = strlen(english);
+    key = (char *) alloc((unsigned) (sizeof I18N_QCTX + n + 1U));
+    Sprintf(key, "%s%c", I18N_QCTX, I18N_CTXSEP);
+    (void) memcpy((genericptr_t) (key + sizeof I18N_QCTX), english, n + 1U);
+    e = i18n_find(key);
+    free((genericptr_t) key);
+    if (!e || !e->quest || !e->str[0])
+        return (char *) 0;
+    return i18n_quest_resolve(e->str[0]);
+}
+
+/* the word the language has for what a quest code stands for: 'key' is the
+   English word (a role name, a rank, a monster, an artifact, "see"...) in
+   context 'ctx' ("role", "rank", "monster", "align", "questword").  An entry
+   with a form for each sex, {m}Archeologo|{f}Archeologa or an adjective's
+   four forms or two, gives the one for a female hero if 'female', else the
+   first; a tag is cut off.  Null if there is no language or no entry, or
+   the entry is not a plain word: the caller keeps the English. */
+const char *
+i18n_qword(const char *ctx, const char *key, boolean female)
+{
+    static char bufs[I18N_NTERM][I18N_SHORT];
+    static int next;
+    char k[BUFSZ], *out;
+    struct i18n_entry *e;
+    const char *s, *end;
+    int nforms, f, want;
+    size_t len;
+
+    if (!i18n_lang[0] || i18n_suspended || !key || !*key || !ctx
+        || strlen(ctx) + 1 + strlen(key) >= sizeof k)
+        return (const char *) 0;
+    Sprintf(k, "%s%c%s", ctx, I18N_CTXSEP, key);
+    if ((e = i18n_find(k)) == 0 || !e->str[0])
+        return (const char *) 0;
+    for (nforms = 1, s = e->str[0]; *s; ++s)
+        if (*s == '|')
+            ++nforms;
+    /* tagged forms {m}..|{f}.., else ms|fs|mp|fp or m|f: by sex */
+    want = (female && nforms > 1) ? 1 : 0;
+    s = e->str[0];
+    for (f = 0; f < want && (s = strchr(s, '|')) != 0; ++f)
+        ++s;
+    if (!s)
+        s = e->str[0];
+    end = s + strcspn(s, "|");
+    if (*s == '{' && memchr(s, '}', (size_t) (end - s)))
+        s = (const char *) memchr(s, '}', (size_t) (end - s)) + 1;
+    len = (size_t) (end - s);
+    if (!len || len >= I18N_SHORT)
+        return (const char *) 0;
+    out = bufs[next];
+    next = (next + 1) % I18N_NTERM;
+    (void) memcpy((genericptr_t) out, (genericptr_t) s, len);
+    out[len] = '\0';
+    return out;
 }
 
 /*i18n.c*/

@@ -106,6 +106,12 @@ extern boolean i18n_kind(char *, size_t, const char *,
                          const struct i18n_noun *, const char *);
 /* a remembered phrase with another kind of article instead of its own */
 extern boolean i18n_rekind(char *, size_t, const char *, const char *);
+/* quest messages (dat/quest.lua): the translation of one English string,
+   selectors for the hero's and the god's gender resolved, newly allocated,
+   Null if there is none; and the word for what a quest code stands for, in
+   context ctx, Null if the language has none (src/questpgr.c) */
+extern char *i18n_quest(const char *);
+extern const char *i18n_qword(const char *, const char *, boolean);
 /* is there a catalog entry with this context and msgid? */
 extern boolean i18n_known(const char *, const char *);
 /* bytes of the article a phrase starts with, 0 if none */
