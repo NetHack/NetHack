@@ -18682,7 +18682,8 @@ msgstr "Una colonna di fuoco si abbatte tutt'intorno a te!"
 msgid "A bolt of lightning strikes down at you from above!"
 msgstr "Un fulmine si abbatte su di te dall'alto!"
 
-#: src/mcastu.c:615
+#. poisontell()
+#: src/mcastu.c:615 src/attrib.c
 msgid "Your brain is on fire!"
 msgstr "Il tuo cervello è in fiamme!"
 
@@ -32016,10 +32017,14 @@ msgid "You dream that you feel tired."
 msgstr "Sogni di sentirti senza forze."
 
 #. %1$s = Yname2(obj)
-#: src/trap.c:4504
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c:4504 src/trap.c
 #, c-format
 msgid "%s catches fire and burns."
-msgstr "%s prend%{1:e|e|ono|ono} fuoco e bruci%{1:a|a|ano|ano}."
+msgstr ""
+"%1$s %{1:prende|prende|prendono|prendono} fuoco e "
+"%{1:brucia|brucia|bruciano|bruciano}."
 
 #: src/trap.c:4507
 msgid "Its contents fall out."
@@ -35221,6 +35226,2424 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulders!"
+msgstr ""
+"%{^your}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulder!"
+msgstr ""
+"%{^your}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulders further!"
+msgstr ""
+"%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulder further!"
+msgstr ""
+"%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulders completely!"
+msgstr ""
+"%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulder completely!"
+msgstr ""
+"%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulders away!"
+msgstr ""
+"%{^your}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s smoulder away!"
+msgstr ""
+"%{^your}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s looks completely burnt."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s look completely burnt."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feels completely burnt."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feel completely burnt."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s is not affected by heat."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} del "
+"calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s are not affected by heat."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} del "
+"calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s is not affected by the heat."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s are not affected by the heat."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s rusts!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s rust!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s rusts further!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s rust further!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s rusts completely!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s rust completely!"
+msgstr ""
+"%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s rusts away!"
+msgstr ""
+"%{^your}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per "
+"la ruggine!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s rust away!"
+msgstr ""
+"%{^your}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per "
+"la ruggine!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s looks completely rusted."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s look completely rusted."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feels completely rusted."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feel completely rusted."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s is not affected by oxidation."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} "
+"dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s are not affected by oxidation."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} "
+"dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s is not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s are not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s rots!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s rot!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s rots further!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s rot further!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s rots completely!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s rot completely!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s rots away!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s rot away!"
+msgstr ""
+"%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s looks completely rotten."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s look completely rotten."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feels completely rotten."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feel completely rotten."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s is not affected by decay."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della "
+"decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s are not affected by decay."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della "
+"decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s is not affected by the decay."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s are not affected by the decay."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s corrodes!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s corrode!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s corrodes further!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s corrode further!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s corrodes completely!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s corrode completely!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s corrodes away!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s corrode away!"
+msgstr ""
+"%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s looks completely corroded."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s look completely corroded."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feels completely corroded."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feel completely corroded."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s is not affected by corrosion."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della "
+"corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s are not affected by corrosion."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della "
+"corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s is not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s are not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s cracks!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "Your %s crack!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s cracks further!"
+msgstr ""
+"%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "Your %s crack further!"
+msgstr ""
+"%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s cracks completely!"
+msgstr ""
+"%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "Your %s crack completely!"
+msgstr ""
+"%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "Your %s shatters!"
+msgstr "%{^your}1$s %{1:va|va|vanno|vanno} in frantumi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s looks completely cracked."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "Your %s look completely cracked."
+msgstr ""
+"%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feels completely cracked."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FEELS
+#: src/trap.c
+#, c-format
+msgid "Your %s feel completely cracked."
+msgstr ""
+"Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s is not affected by impact."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} "
+"dell'urto."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "Your %s are not affected by impact."
+msgstr ""
+"%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} "
+"dell'urto."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s is not affected by the impact."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, your %s are not affected by the impact."
+msgstr ""
+"In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulders!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulder!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulders further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulder further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulders completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulder completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulders away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s smoulder away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s looks completely burnt."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s look completely burnt."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s is not affected by heat."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s are not affected by heat."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s is not affected by the heat."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} del calore."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s are not affected by the heat."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} del calore."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s rusts!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s rust!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s rusts further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s rust further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s rusts completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono} completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s rust completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si "
+"arrugginiscono|si arrugginiscono} completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s rusts away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si sbriciola|si sbriciola|si sbriciolano|si "
+"sbriciolano} per la ruggine!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s rust away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si sbriciola|si sbriciola|si sbriciolano|si "
+"sbriciolano} per la ruggine!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s looks completely rusted."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s look completely rusted."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s is not affected by oxidation."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s are not affected by oxidation."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s is not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} dell'ossidazione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s are not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} dell'ossidazione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s rots!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s rot!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s rots further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s rot further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s rots completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s rot completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s rots away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s rot away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s looks completely rotten."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:marcio|marcia|marci|marce}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s look completely rotten."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:marcio|marcia|marci|marce}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s is not affected by decay."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s are not affected by decay."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s is not affected by the decay."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} della decomposizione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s are not affected by the decay."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} della decomposizione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s corrodes!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s corrode!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s corrodes further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s corrode further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s corrodes completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s corrode completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s corrodes away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"fino a sbriciolarsi!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s corrode away!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} "
+"fino a sbriciolarsi!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s looks completely corroded."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s look completely corroded."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s is not affected by corrosion."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s are not affected by corrosion."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s is not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} della corrosione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s are not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} della corrosione."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s cracks!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "%s %s crack!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s cracks further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "%s %s crack further!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s cracks completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "%s %s crack completely!"
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "%s %s shatters!"
+msgstr "%{^the}2$s %{:di}1$s %{2:va|va|vanno|vanno} in frantumi!"
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s looks completely cracked."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "%s %s look completely cracked."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente "
+"%{2:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s is not affected by impact."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_PROOF
+#: src/trap.c
+#, c-format
+msgid "%s %s are not affected by impact."
+msgstr ""
+"%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s is not affected by the impact."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} dell'urto."
+
+#. %1$s = possessive of the monster, from s_suffix(); %2$s = the object's name [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, %s %s are not affected by the impact."
+msgstr ""
+"In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non "
+"risentono|non risentono} dell'urto."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s smoulders!"
+msgstr ""
+"%{^the}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s smoulder!"
+msgstr ""
+"%{^the}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si "
+"bruciacchiano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s smoulders further!"
+msgstr ""
+"%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s smoulder further!"
+msgstr ""
+"%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s smoulders completely!"
+msgstr ""
+"%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s smoulder completely!"
+msgstr ""
+"%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s smoulders away!"
+msgstr ""
+"%{^the}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s smoulder away!"
+msgstr ""
+"%{^the}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si "
+"inceneriscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s looks completely burnt."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s look completely burnt."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:bruciato|bruciata|bruciati|bruciate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s is not affected by the heat."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s are not affected by the heat."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} del calore."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s rusts!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s rust!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s rusts further!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s rust further!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s rusts completely!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s rust completely!"
+msgstr ""
+"%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si "
+"arrugginiscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s rusts away!"
+msgstr ""
+"%{^the}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per "
+"la ruggine!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s rust away!"
+msgstr ""
+"%{^the}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per "
+"la ruggine!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s looks completely rusted."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s look completely rusted."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s is not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s are not affected by the oxidation."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'ossidazione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s rots!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s rot!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s rots further!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s rot further!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s rots completely!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s rot completely!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s rots away!"
+msgstr ""
+"%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s rot away!"
+msgstr ""
+"%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s looks completely rotten."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s look completely rotten."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:marcio|marcia|marci|marce}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s is not affected by the decay."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s are not affected by the decay."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della decomposizione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s corrodes!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s corrode!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s corrodes further!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s corrode further!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s corrodes completely!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s corrode completely!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s corrodes away!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s corrode away!"
+msgstr ""
+"%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a "
+"sbriciolarsi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s looks completely corroded."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s look completely corroded."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:corroso|corrosa|corrosi|corrose}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s is not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s are not affected by the corrosion."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} della corrosione."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s cracks!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_ONCE
+#: src/trap.c
+#, c-format
+msgid "The %s crack!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s cracks further!"
+msgstr ""
+"%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FURTHER
+#: src/trap.c
+#, c-format
+msgid "The %s crack further!"
+msgstr ""
+"%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"ulteriormente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s cracks completely!"
+msgstr ""
+"%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_FULLY
+#: src/trap.c
+#, c-format
+msgid "The %s crack completely!"
+msgstr ""
+"%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} "
+"completamente!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_AWAY
+#: src/trap.c
+#, c-format
+msgid "The %s shatters!"
+msgstr "%{^the}1$s %{1:va|va|vanno|vanno} in frantumi!"
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s looks completely cracked."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_LOOKS
+#: src/trap.c
+#, c-format
+msgid "The %s look completely cracked."
+msgstr ""
+"%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente "
+"%{1:incrinato|incrinata|incrinati|incrinate}."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s is not affected by the impact."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = the object's name (cxname) [noun]
+#. erode_obj(): EM_SOMEHOW
+#: src/trap.c
+#, c-format
+msgid "Somehow, the %s are not affected by the impact."
+msgstr ""
+"In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non "
+"risentono} dell'urto."
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s freezes and shatters!"
+msgstr ""
+"%1$s %{1:si congela|si congela|si congelano|si congelano} e "
+"%{1:va|va|vanno|vanno} in frantumi!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): One of %s
+#: src/zap.c
+#, c-format
+msgid "One of %s freezes and shatters!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s si congela e va in frantumi!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Some of %s
+#: src/zap.c
+#, c-format
+msgid "Some of %s freeze and shatter!"
+msgstr ""
+"%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s si congelano e vanno in frantumi!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Both of %s
+#: src/zap.c
+#, c-format
+msgid "Both of %s freeze and shatter!"
+msgstr ""
+"%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s si congelano e vanno in "
+"frantumi!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): All of %s
+#: src/zap.c
+#, c-format
+msgid "All of %s freeze and shatter!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s si congelano e vanno in frantumi!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s boils and explodes!"
+msgstr ""
+"%1$s %{1:bolle|bolle|bollono|bollono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): One of %s
+#: src/zap.c
+#, c-format
+msgid "One of %s boils and explodes!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s bolle ed esplode!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Some of %s
+#: src/zap.c
+#, c-format
+msgid "Some of %s boil and explode!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s bollono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Both of %s
+#: src/zap.c
+#, c-format
+msgid "Both of %s boil and explode!"
+msgstr "%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s bollono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): All of %s
+#: src/zap.c
+#, c-format
+msgid "All of %s boil and explode!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s bollono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s ignites and explodes!"
+msgstr ""
+"%1$s %{1:si accende|si accende|si accendono|si accendono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): One of %s
+#: src/zap.c
+#, c-format
+msgid "One of %s ignites and explodes!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s si accende ed esplode!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Some of %s
+#: src/zap.c
+#, c-format
+msgid "Some of %s ignite and explode!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s si accendono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Both of %s
+#: src/zap.c
+#, c-format
+msgid "Both of %s ignite and explode!"
+msgstr ""
+"%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s si accendono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): All of %s
+#: src/zap.c
+#, c-format
+msgid "All of %s ignite and explode!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s si accendono ed esplodono!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s catches fire and burns!"
+msgstr ""
+"%1$s %{1:prende|prende|prendono|prendono} fuoco e "
+"%{1:brucia|brucia|bruciano|bruciano}!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): One of %s
+#: src/zap.c
+#, c-format
+msgid "One of %s catches fire and burns!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s prende fuoco e brucia!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Some of %s
+#: src/zap.c
+#, c-format
+msgid "Some of %s catch fire and burn!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s prendono fuoco e bruciano!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): Both of %s
+#: src/zap.c
+#, c-format
+msgid "Both of %s catch fire and burn!"
+msgstr ""
+"%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s prendono fuoco e bruciano!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): All of %s
+#: src/zap.c
+#, c-format
+msgid "All of %s catch fire and burn!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s prendono fuoco e bruciano!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s turns to dust and vanishes!"
+msgstr ""
+"%1$s %{1:si riduce|si riduce|si riducono|si riducono} in polvere e "
+"%{1:svanisce|svanisce|svaniscono|svaniscono}!"
+
+#. %1$s = the owner's name for the items, Yname2() or yname() [noun]
+#. maybe_destroy_item(): %s
+#: src/zap.c
+#, c-format
+msgid "%s breaks apart and explodes!"
+msgstr ""
+"%1$s %{1:si spezza|si spezza|si spezzano|si spezzano} ed "
+"%{1:esplode|esplode|esplodono|esplodono}!"
+
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c
+#, c-format
+msgid "%s boils and explodes."
+msgstr ""
+"%1$s %{1:bolle|bolle|bollono|bollono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}."
+
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c
+#, c-format
+msgid "%s boil and explode."
+msgstr ""
+"%1$s %{1:bolle|bolle|bollono|bollono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}."
+
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c
+#, c-format
+msgid "%s ignites and explodes."
+msgstr ""
+"%1$s %{1:si accende|si accende|si accendono|si accendono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}."
+
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c
+#, c-format
+msgid "%s ignite and explode."
+msgstr ""
+"%1$s %{1:si accende|si accende|si accendono|si accendono} ed "
+"%{1:esplode|esplode|esplodono|esplodono}."
+
+#. %1$s = Yname2(obj) [noun]
+#. fire_damage()
+#: src/trap.c
+#, c-format
+msgid "%s catch fire and burn."
+msgstr ""
+"%1$s %{1:prende|prende|prendono|prendono} fuoco e "
+"%{1:brucia|brucia|bruciano|bruciano}."
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel weak!"
+msgstr "Ti senti debole!"
+
+#: src/attrib.c
+msgid "You feel very weak!"
+msgstr "Ti senti molto debole!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel stupid!"
+msgstr "Ti senti stupid%{u:o|a}!"
+
+#: src/attrib.c
+msgid "You feel very stupid!"
+msgstr "Ti senti molto stupid%{u:o|a}!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel foolish!"
+msgstr "Ti senti sciocc%{u:o|a}!"
+
+#: src/attrib.c
+msgid "You feel very foolish!"
+msgstr "Ti senti molto sciocc%{u:o|a}!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel clumsy!"
+msgstr "Ti senti goff%{u:o|a}!"
+
+#: src/attrib.c
+msgid "You feel very clumsy!"
+msgstr "Ti senti molto goff%{u:o|a}!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel fragile!"
+msgstr "Ti senti fragile!"
+
+#: src/attrib.c
+msgid "You feel very fragile!"
+msgstr "Ti senti molto fragile!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel repulsive!"
+msgstr "Ti senti ripugnante!"
+
+#: src/attrib.c
+msgid "You feel very repulsive!"
+msgstr "Ti senti molto ripugnante!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel strong!"
+msgstr "Ti senti forte!"
+
+#: src/attrib.c
+msgid "You feel very strong!"
+msgstr "Ti senti molto forte!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel smart!"
+msgstr "Ti senti intelligente!"
+
+#: src/attrib.c
+msgid "You feel very smart!"
+msgstr "Ti senti molto intelligente!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel wise!"
+msgstr "Ti senti saggi%{u:o|a}!"
+
+#: src/attrib.c
+msgid "You feel very wise!"
+msgstr "Ti senti molto saggi%{u:o|a}!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel agile!"
+msgstr "Ti senti agile!"
+
+#: src/attrib.c
+msgid "You feel very agile!"
+msgstr "Ti senti molto agile!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel tough!"
+msgstr "Ti senti resistente!"
+
+#: src/attrib.c
+msgid "You feel very tough!"
+msgstr "Ti senti molto resistente!"
+
+#. You_feel() adds the first words; the hero's gender
+#: src/attrib.c
+msgid "You feel charismatic!"
+msgstr "Ti senti carismatic%{u:o|a}!"
+
+#: src/attrib.c
+msgid "You feel very charismatic!"
+msgstr "Ti senti molto carismatic%{u:o|a}!"
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as weak as you can get."
+msgstr "Non puoi essere più debole di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as weak as you can get."
+msgstr "Al momento non puoi essere più debole di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as stupid as you can get."
+msgstr "Non puoi essere più stupid%{u:o|a} di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as stupid as you can get."
+msgstr "Al momento non puoi essere più stupid%{u:o|a} di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as foolish as you can get."
+msgstr "Non puoi essere più sciocc%{u:o|a} di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as foolish as you can get."
+msgstr "Al momento non puoi essere più sciocc%{u:o|a} di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as clumsy as you can get."
+msgstr "Non puoi essere più goff%{u:o|a} di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as clumsy as you can get."
+msgstr "Al momento non puoi essere più goff%{u:o|a} di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as fragile as you can get."
+msgstr "Non puoi essere più fragile di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as fragile as you can get."
+msgstr "Al momento non puoi essere più fragile di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as repulsive as you can get."
+msgstr "Non puoi essere più ripugnante di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as repulsive as you can get."
+msgstr "Al momento non puoi essere più ripugnante di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as strong as you can get."
+msgstr "Non puoi essere più forte di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as strong as you can get."
+msgstr "Al momento non puoi essere più forte di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as smart as you can get."
+msgstr "Non puoi essere più intelligente di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as smart as you can get."
+msgstr "Al momento non puoi essere più intelligente di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as wise as you can get."
+msgstr "Non puoi essere più saggi%{u:o|a} di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as wise as you can get."
+msgstr "Al momento non puoi essere più saggi%{u:o|a} di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as agile as you can get."
+msgstr "Non puoi essere più agile di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as agile as you can get."
+msgstr "Al momento non puoi essere più agile di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as tough as you can get."
+msgstr "Non puoi essere più resistente di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as tough as you can get."
+msgstr "Al momento non puoi essere più resistente di così."
+
+#. adjattrib(): at the limit
+#: src/attrib.c
+msgid "You're already as charismatic as you can get."
+msgstr "Non puoi essere più carismatic%{u:o|a} di così."
+
+#. adjattrib(): the bonus is in the way
+#: src/attrib.c
+msgid "You're currently as charismatic as you can get."
+msgstr "Al momento non puoi essere più carismatic%{u:o|a} di così."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate strength has declined."
+msgstr "La tua forza innata è peggiorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate strength has improved."
+msgstr "La tua forza innata è migliorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate intelligence has declined."
+msgstr "La tua intelligenza innata è peggiorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate intelligence has improved."
+msgstr "La tua intelligenza innata è migliorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate wisdom has declined."
+msgstr "La tua saggezza innata è peggiorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate wisdom has improved."
+msgstr "La tua saggezza innata è migliorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate dexterity has declined."
+msgstr "La tua destrezza innata è peggiorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate dexterity has improved."
+msgstr "La tua destrezza innata è migliorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate constitution has declined."
+msgstr "La tua costituzione innata è peggiorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate constitution has improved."
+msgstr "La tua costituzione innata è migliorata."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate charisma has declined."
+msgstr "Il tuo carisma innato è peggiorato."
+
+#. adjattrib()
+#: src/attrib.c
+msgid "Your innate charisma has improved."
+msgstr "Il tuo carisma innato è migliorato."
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel weaker!"
+msgstr "Ti senti più debole!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel weaker."
+msgstr "Ti senti più debole."
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel innately weaker!"
+msgstr "Ti senti più debole nel profondo!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel innately weaker."
+msgstr "Ti senti più debole nel profondo."
+
+#. poisontell()
+#: src/attrib.c
+msgid "Your brain is on fire."
+msgstr "Il tuo cervello è in fiamme."
+
+#. poisontell()
+#: src/attrib.c
+msgid "Your judgement is impaired!"
+msgstr "Il tuo giudizio è compromesso!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "Your judgement is impaired."
+msgstr "Il tuo giudizio è compromesso."
+
+#. poisontell()
+#: src/attrib.c
+msgid "Your muscles won't obey you!"
+msgstr "I tuoi muscoli non ti obbediscono!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "Your muscles won't obey you."
+msgstr "I tuoi muscoli non ti obbediscono."
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel very sick!"
+msgstr "Ti senti molto male!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel very sick."
+msgstr "Ti senti molto male."
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel sick inside!"
+msgstr "Ti senti male dentro!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "You feel sick inside."
+msgstr "Ti senti male dentro."
+
+#. poisontell()
+#: src/attrib.c
+msgid "You break out in hives!"
+msgstr "Ti viene l'orticaria!"
+
+#. poisontell()
+#: src/attrib.c
+msgid "You break out in hives."
+msgstr "Ti viene l'orticaria."
+
+#. poisoned(): the subject is known
+#: src/attrib.c
+msgid "The dart was poisoned!"
+msgstr "Il dardo era avvelenato!"
+
+#. poisoned(): the subject is known
+#: src/attrib.c
+msgid "The spikes were poisoned!"
+msgstr "Le punte erano avvelenate!"
+
+#. poisoned(): the subject is known
+#: src/attrib.c
+msgid "The needle was poisoned!"
+msgstr "L'ago era avvelenato!"
+
+#. poisoned(): the subject is known
+#: src/attrib.c
+msgid "The gas cloud was poisoned!"
+msgstr "La nube di gas era velenosa!"
+
+#. %1$s = the name of what hurt (xname) [noun]
+#. poisoned()
+#: src/attrib.c
+#, c-format
+msgid "The %s was poisoned!"
+msgstr ""
+"%{^the}1$s %{1:era|era|erano|erano} "
+"%{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
+
+#. %1$s = the name of what hurt (xname) [noun]
+#. poisoned()
+#: src/attrib.c
+#, c-format
+msgid "The %s were poisoned!"
+msgstr ""
+"%{^the}1$s %{1:era|era|erano|erano} "
+"%{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
 
 # --- shop types: context "shop", key = shtypes[].name
 msgctxt "shop"
