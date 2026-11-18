@@ -6366,18 +6366,18 @@ kokushu
 daimyo
 kuge
 shogun
-	Samurai ranks
-	  title            level
-	Hatamoto          1 to 2
-	Ronin             3 to 5
+	Gradi del samurai
+	  titolo                livello
+	Hatamoto                  1-2
+	Ronin                     3-5
 	Ninja,
-	 Kunoichi         6 to 9
-	Joshu            10 to 13
-	Ryoshu           14 to 17
-	Kokushu          18 to 21
-	Daimyo           22 to 25
-	Kuge             26 to 29
-	Shogun              30
+	 Kunoichi                 6-9
+	Joshu                   10-13
+	Ryoshu                  14-17
+	Kokushu                 18-21
+	Daimyo                  22-25
+	Kuge                    26-29
+	Shogun                     30
 tou* ranks
 tourist
 rambler
@@ -6389,18 +6389,23 @@ journeyer
 voyager
 explorer
 adventurer
-	Tourist ranks
-	  title            level
-	Rambler           1 to 2
-	Sightseer         3 to 5
-	Excursionist      6 to 9
-	Peregrinator,
-	 Peregrinatrix   10 to 13
-	Traveler         14 to 17
-	Journeyer        18 to 21
-	Voyager          22 to 25
-	Explorer         26 to 29
-	Adventurer          30
+	Gradi del turista
+	  titolo                livello
+	Gitante                   1-2
+	Visitatore,
+	 Visitatrice              3-5
+	Escursionista             6-9
+	Pellegrino,
+	 Pellegrina             10-13
+	Viaggiatore,
+	 Viaggiatrice           14-17
+	Girovago,
+	 Girovaga               18-21
+	Navigante               22-25
+	Esploratore,
+	 Esploratrice           26-29
+	Avventuriero,
+	 Avventuriera              30
 val* ranks
 valkyrie
 stripling
@@ -6414,20 +6419,24 @@ heroine
 champion
 lord
 lady
-	Valkyrie ranks
-	  title            level
-	Stripling         1 to 2
-	Skirmisher        3 to 5
-	Fighter           6 to 9
-	Man-at-arms,
-	 Woman-at-arms   10 to 13
-	Warrior          14 to 17
-	Swashbuckler     18 to 21
-	Hero,
-	 Heroine         22 to 25
-	Champion         26 to 29
-	Lord,
-	 Lady               30
+	Gradi della valchiria
+	  titolo                livello
+	Recluta                   1-2
+	Scaramucciatore,
+	 Scaramucciatrice         3-5
+	Combattente               6-9
+	Uomo d'armi,
+	 Donna d'armi           10-13
+	Guerriero,
+	 Guerriera              14-17
+	Spadaccino,
+	 Spadaccina             18-21
+	Eroe,
+	 Eroina                 22-25
+	Campione,
+	 Campionessa            26-29
+	Signore,
+	 Signora                   30
 wiz* ranks
 wizard
 evoker
@@ -6440,19 +6449,24 @@ sorcerer
 sorceress
 necromancer
 mage
-	Wizard ranks
-	  title            level
-	Evoker            1 to 2
-	Conjurer          3 to 5
-	Thaumaturge       6 to 9
-	Magician         10 to 13
-	Enchanter,
-	 Enchantress     14 to 17
-	Sorcerer,
-	 Sorceress       18 to 21
-	Necromancer      22 to 25
-	Wizard           26 to 29
-	Mage                30
+	Gradi del mago
+	  titolo                livello
+	Evocatore,
+	 Evocatrice               1-2
+	Incantatore,
+	 Incantatrice             3-5
+	Taumaturgo,
+	 Taumaturga               6-9
+	Illusionista            10-13
+	Ammaliatore,
+	 Ammaliatrice           14-17
+	Stregone,
+	 Strega                 18-21
+	Negromante              22-25
+	Mago,
+	 Maga                   26-29
+	Arcimago,
+	 Arcimaga                  30
 ##
 # list the titles for all the Discworld novels (3.6 tribute);
 # the extra leading spaces are intentional--tty displays the whole list
@@ -6462,10 +6476,10 @@ mage
 novel
 paperback book
 discworld novel*
-	  Discworld novel titles
-	    by Sir Terry Pratchett
-	  The Colour of Magic
-	  The Light Fantastic
+	  Titoli dei romanzi del Mondo Disco
+	    di Sir Terry Pratchett
+	  Il Colore della Magia
+	  La luce fantastica
 	  Equal Rites
 	  Mort
 	  Sourcery
@@ -6482,15 +6496,15 @@ discworld novel*
 	  Soul Music
 	  Interesting Times
 	  Maskerade
-	  Feet of Clay
+	  Piedi d'argilla
 	  Hogfather
 	  Jingo
-	  The Last Continent
+	  L'ultimo continente
 	  Carpe Jugulum
 	  The Fifth Elephant
 	  The Truth
 	  Thief of Time
-	  The Last Hero
+	  L'ultimo eroe
 	  The Amazing Maurice and His Educated Rodents
 	  Night Watch
 	  The Wee Free Men
