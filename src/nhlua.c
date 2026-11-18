@@ -103,6 +103,15 @@ staticfn int nhl_dfeature(lua_State *);
 staticfn int nhl_setmon(lua_State *);
 staticfn int nhl_shoptypes(lua_State *);
 staticfn int nhl_shop(lua_State *);
+#ifdef DUMPLOG_CORE
+staticfn void nhl_add_msgs(lua_State *, int, unsigned *);
+#endif
+staticfn void nhl_push_msgs(lua_State *, unsigned);
+staticfn int nhl_erode_test(lua_State *);
+staticfn int nhl_destroy_test(lua_State *);
+staticfn int nhl_attr_test(lua_State *);
+staticfn int nhl_poison_test(lua_State *);
+staticfn int nhl_poisontell_test(lua_State *);
 staticfn boolean nhl_popbool(lua_State *);
 staticfn int nhl_currency(lua_State *);
 staticfn int nhl_rn2(lua_State *);
@@ -2087,6 +2096,235 @@ nhl_shop(lua_State *L)
     return 4;
 }
 
+#ifdef DUMPLOG_CORE
+/* append the messages given since gs.saved_pline_index was *since to the
+   table at stack index 'tbl', and note where we are now; the test hooks
+   below read them back because tools/nhtest.py hides them (MSGTYPE) so
+   that a loop of messages does not stop at --More-- */
+staticfn void
+nhl_add_msgs(lua_State *L, int tbl, unsigned *since)
+{
+    unsigned i, n = (gs.saved_pline_index + DUMPLOG_MSG_COUNT - *since)
+                    % DUMPLOG_MSG_COUNT;
+
+    for (i = 0; i < n; i++) {
+        const char *s = gs.saved_plines[(*since + i) % DUMPLOG_MSG_COUNT];
+
+        lua_pushstring(L, s ? s : "");
+        lua_rawseti(L, tbl, (int) lua_rawlen(L, tbl) + 1);
+    }
+    *since = gs.saved_pline_index;
+}
+#else
+#define nhl_add_msgs(L, tbl, since) nhUse(*(since))
+#endif
+
+/* push the table of messages given since 'since' */
+staticfn void
+nhl_push_msgs(lua_State *L, unsigned since)
+{
+    lua_newtable(L);
+    nhl_add_msgs(L, lua_gettop(L), &since);
+}
+
+/* Test hook for test/test_verbs.lua: erode_test("long sword", "you", 1,
+   EF_VERBOSE, { erosion = 1, proof = true, known = true, blind = true,
+   ostr = "boots" }) makes the object, gives it to "you", to a monster
+   ("mon") or leaves it on the floor, calls erode_obj() with that type and
+   flags and returns the result and a table of the messages */
+staticfn int
+nhl_erode_test(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *owner = luaL_checkstring(L, 2), *ostr = (const char *) 0;
+    int type = (int) luaL_checkinteger(L, 3),
+        ef_flags = (int) luaL_checkinteger(L, 4), res, erosion = 0;
+    boolean proof = FALSE, known = FALSE, blind = FALSE;
+    struct obj *otmp;
+    struct monst *mtmp = (struct monst *) 0;
+    unsigned since = gs.saved_pline_index;
+    long oblinded = HBlinded;
+
+    Sprintf(buf, "%s", luaL_checkstring(L, 1));
+    if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
+        nhl_error(L, "erode_test: no such object");
+    if (lua_istable(L, 5)) {
+        lua_getfield(L, 5, "erosion");
+        erosion = (int) lua_tointeger(L, -1);
+        lua_getfield(L, 5, "ostr");
+        ostr = lua_tostring(L, -1);
+        lua_getfield(L, 5, "proof");
+        proof = lua_toboolean(L, -1);
+        lua_getfield(L, 5, "known");
+        known = lua_toboolean(L, -1);
+        lua_getfield(L, 5, "blind");
+        blind = lua_toboolean(L, -1);
+    }
+    otmp->oeroded = otmp->oeroded2 = 0;
+    if (type == ERODE_ROT || type == ERODE_CORRODE)
+        otmp->oeroded2 = erosion;
+    else
+        otmp->oeroded = erosion;
+    otmp->oerodeproof = proof;
+    otmp->rknown = known;
+    otmp->greased = 0;
+    otmp->blessed = otmp->cursed = 0;
+    if (!strcmp(owner, "you")) {
+        otmp = addinv(otmp);
+    } else if (!strcmp(owner, "mon")) {
+        mtmp = makemon(&mons[PM_NEWT], u.ux, u.uy, MM_NOMSG);
+        if (!mtmp || !canseemon(mtmp))
+            nhl_error(L, "erode_test: no visible monster");
+        (void) mpickobj(mtmp, otmp);
+    } else {
+        place_object(otmp, u.ux, u.uy);
+        gb.bhitpos.x = u.ux, gb.bhitpos.y = u.uy;
+    }
+    if (blind)
+        HBlinded = 1L;
+    res = erode_obj(otmp, ostr, type, ef_flags);
+    HBlinded = oblinded;
+    if (mtmp)
+        mongone(mtmp);
+    else if (res != ER_DESTROYED && !strcmp(owner, "you"))
+        useupall(otmp);
+    else if (res != ER_DESTROYED)
+        delobj(otmp);
+    lua_pushinteger(L, res);
+    nhl_push_msgs(L, since);
+    return 2;
+}
+
+/* Test hook for test/test_verbs.lua: destroy_test("potion of water",
+   "you", AD_FIRE, 50) gives the hero (or a monster, "mon") that many of
+   the object one after another, subjects each to destroy_items(), and
+   returns a table of all the messages; "floor" sets fire to the object
+   lying on the floor instead, with fire_damage() */
+staticfn int
+nhl_destroy_test(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *owner = luaL_checkstring(L, 2);
+    int dmgtyp = (int) luaL_checkinteger(L, 3),
+        tries = (int) luaL_checkinteger(L, 4), i;
+    unsigned since = gs.saved_pline_index;
+    boolean floor = !strcmp(owner, "floor");
+    struct monst *mtmp = (struct monst *) 0;
+    struct obj *otmp;
+
+    lua_newtable(L);
+    for (i = 0; i < tries; i++) {
+        Sprintf(buf, "%s", luaL_checkstring(L, 1));
+        if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
+            nhl_error(L, "destroy_test: no such object");
+        otmp->blessed = otmp->cursed = 0;
+        otmp->dknown = 1;
+        objects[otmp->otyp].oc_name_known = 1; /* no "Call it" prompt */
+        u.uhp = u.uhpmax = 10000;
+        if (floor) {
+            place_object(otmp, u.ux, u.uy);
+            if (!fire_damage(otmp, TRUE, u.ux, u.uy))
+                delobj(otmp);
+        } else if (!strcmp(owner, "mon")) {
+            /* a new one each time: it must be in sight for the messages */
+            mtmp = makemon(&mons[PM_NEWT], u.ux, u.uy, MM_NOMSG);
+            if (!mtmp || !canseemon(mtmp))
+                nhl_error(L, "destroy_test: no visible monster");
+            (void) mpickobj(mtmp, otmp);
+            (void) destroy_items(mtmp, dmgtyp, 100);
+            mongone(mtmp);
+        } else {
+            (void) addinv(otmp);
+            (void) destroy_items(&gy.youmonst, dmgtyp, 100);
+            while (gi.invent)
+                useupall(gi.invent);
+        }
+        nhl_add_msgs(L, lua_gettop(L), &since);
+    }
+    return 1;
+}
+
+/* Test hook for test/test_verbs.lua: attr_test(ndx, incr, msgflg, mode)
+   gives adjattrib() an attribute that is in the middle of its range (mode
+   0), at its limit (1), at its limit with the bonus opposing the change
+   (2) or with a bonus that hides the change (3); returns the result and a
+   table of the messages; the attributes are put back */
+staticfn int
+nhl_attr_test(lua_State *L)
+{
+    int ndx = (int) luaL_checkinteger(L, 1),
+        incr = (int) luaL_checkinteger(L, 2),
+        msgflg = (int) luaL_checkinteger(L, 3),
+        mode = (int) luaL_checkinteger(L, 4);
+    struct attribs oacurr = u.acurr, oamax = u.amax, oabon = u.abon,
+                   oaexe = u.aexe;
+    unsigned since = gs.saved_pline_index;
+    int lim = (incr > 0) ? ATTRMAX(ndx) : ATTRMIN(ndx);
+    boolean res;
+
+    ABON(ndx) = 0;
+    switch (mode) {
+    case 0:
+        ABASE(ndx) = AMAX(ndx) = lim - ((incr > 0) ? 6 : -6);
+        break;
+    case 1:
+    case 2:
+        ABASE(ndx) = AMAX(ndx) = lim;
+        if (mode == 2)
+            ABON(ndx) = (incr > 0) ? -1 : 1;
+        break;
+    default:
+        ABASE(ndx) = AMAX(ndx) = lim - ((incr > 0) ? 1 : -1);
+        ABON(ndx) = (incr > 0) ? 20 : -20;
+        break;
+    }
+    res = adjattrib(ndx, incr, msgflg);
+    u.acurr = oacurr, u.amax = oamax, u.abon = oabon, u.aexe = oaexe;
+    lua_pushboolean(L, res);
+    nhl_push_msgs(L, since);
+    return 2;
+}
+
+/* Test hook for test/test_verbs.lua: poison_test("dart", A_CON) calls
+   poisoned() for a hero who resists poison, so that only the message
+   about the subject and the one about the resistance come out; returns
+   a table of them */
+staticfn int
+nhl_poison_test(lua_State *L)
+{
+    long ohp = HPoison_resistance;
+    unsigned since = gs.saved_pline_index;
+
+    HPoison_resistance |= FROMOUTSIDE;
+    poisoned(luaL_checkstring(L, 1), (int) luaL_checkinteger(L, 2),
+             "test killer", 0, FALSE);
+    HPoison_resistance = ohp;
+    nhl_push_msgs(L, since);
+    return 1;
+}
+
+/* Test hook for test/test_verbs.lua: poisontell_test(ndx, exclaim, mode)
+   calls poisontell() with the attribute at an ordinary value (mode 0) or
+   forced to its highest (1); returns a table of the messages */
+staticfn int
+nhl_poisontell_test(lua_State *L)
+{
+    int ndx = (int) luaL_checkinteger(L, 1);
+    struct attribs oacurr = u.acurr, oabon = u.abon;
+    unsigned since = gs.saved_pline_index;
+
+    ABASE(ndx) = ATTRMAX(ndx) - 6;
+    ABON(ndx) = 0;
+    if (luaL_checkinteger(L, 3)) {
+        ABASE(ndx) = ATTRMAX(ndx);
+        ABON(ndx) = 10;
+    }
+    poisontell(ndx, lua_toboolean(L, 2));
+    u.acurr = oacurr, u.abon = oabon;
+    nhl_push_msgs(L, since);
+    return 1;
+}
+
 /* rn2(10) */
 staticfn int
 nhl_rn2(lua_State *L)
@@ -3085,6 +3323,11 @@ static const struct luaL_Reg nhl_functions[] = {
     { "setmon", nhl_setmon },
     { "shoptypes", nhl_shoptypes },
     { "shop", nhl_shop },
+    { "erode_test", nhl_erode_test },
+    { "destroy_test", nhl_destroy_test },
+    { "attr_test", nhl_attr_test },
+    { "poison_test", nhl_poison_test },
+    { "poisontell_test", nhl_poisontell_test },
     { "currency", nhl_currency },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
