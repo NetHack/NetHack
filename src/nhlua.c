@@ -115,6 +115,9 @@ staticfn void nhl_add_msgs(lua_State *, int, unsigned *);
 #define nhl_msgindex() 0U
 #endif
 staticfn void nhl_push_msgs(lua_State *, unsigned);
+staticfn int nhl_msgmark(lua_State *);
+staticfn int nhl_msgsince(lua_State *);
+staticfn int nhl_keyflush(lua_State *);
 staticfn int nhl_erode_test(lua_State *);
 staticfn int nhl_destroy_test(lua_State *);
 staticfn int nhl_attr_test(lua_State *);
@@ -2231,6 +2234,33 @@ nhl_push_msgs(lua_State *L, unsigned since)
     nhl_add_msgs(L, lua_gettop(L), &since);
 }
 
+/* Test hooks for test/test_qbuf.lua: msgmark() says where the message
+   history stands, msgsince(mark) returns the messages given since (the
+   prompts a canned answer went to are in the history with the key),
+   keyflush() throws away the canned keys nothing has read */
+staticfn int
+nhl_msgmark(lua_State *L)
+{
+    lua_pushinteger(L, (lua_Integer) gs.saved_pline_index);
+    return 1;
+}
+
+staticfn int
+nhl_msgsince(lua_State *L)
+{
+    unsigned since = (unsigned) luaL_checkinteger(L, 1);
+
+    nhl_push_msgs(L, since);
+    return 1;
+}
+
+staticfn int
+nhl_keyflush(lua_State *L UNUSED)
+{
+    cmdq_clear(CQ_CANNED);
+    return 0;
+}
+
 /* Test hook for test/test_verbs.lua: erode_test("long sword", "you", 1,
    EF_VERBOSE, { erosion = 1, proof = true, known = true, blind = true,
    ostr = "boots" }) makes the object, gives it to "you", to a monster
@@ -3448,6 +3478,9 @@ static const struct luaL_Reg nhl_functions[] = {
     { "setmon", nhl_setmon },
     { "shoptypes", nhl_shoptypes },
     { "shop", nhl_shop },
+    { "msgmark", nhl_msgmark },
+    { "msgsince", nhl_msgsince },
+    { "keyflush", nhl_keyflush },
     { "erode_test", nhl_erode_test },
     { "destroy_test", nhl_destroy_test },
     { "attr_test", nhl_attr_test },

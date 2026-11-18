@@ -31,6 +31,7 @@ staticfn int l_obj_name(lua_State *, char *(*)(struct obj *));
 staticfn int l_obj_xname(lua_State *);
 staticfn int l_obj_doname(lua_State *);
 staticfn int l_obj_namefn(lua_State *);
+staticfn int l_obj_setknown(lua_State *);
 staticfn struct _lua_obj *l_obj_push(lua_State *, struct obj *);
 
 #define lobj_is_ok(lo) ((lo) && (lo)->obj && (lo)->obj->where != OBJ_LUAFREE)
@@ -738,6 +739,40 @@ l_obj_namefn(lua_State *L)
     return 1;
 }
 
+/* for tests of the prompts that name an object: set what the hero knows
+   about it and a few of its states, o:setknown({ bknown = true,
+   tknown = true, lknown = true, cknown = true, dknown = true,
+   rknown = true, trapped = true, locked = true, cursed = true }) */
+staticfn int
+l_obj_setknown(lua_State *L)
+{
+    struct _lua_obj *lo = l_obj_check(L, 1);
+    struct obj *otmp;
+
+    if (!lobj_is_ok(lo))
+        nhl_error(L, "Obj is null");
+    luaL_checktype(L, 2, LUA_TTABLE);
+    otmp = lo->obj;
+#define NHL_OSET(key, field)                \
+    do {                                    \
+        lua_getfield(L, 2, key);            \
+        if (!lua_isnil(L, -1))              \
+            otmp->field = lua_toboolean(L, -1); \
+        lua_pop(L, 1);                      \
+    } while (0)
+    NHL_OSET("bknown", bknown);
+    NHL_OSET("tknown", tknown);
+    NHL_OSET("lknown", lknown);
+    NHL_OSET("cknown", cknown);
+    NHL_OSET("dknown", dknown);
+    NHL_OSET("rknown", rknown);
+    NHL_OSET("trapped", otrapped);
+    NHL_OSET("locked", olocked);
+    NHL_OSET("cursed", cursed);
+#undef NHL_OSET
+    return 0;
+}
+
 static const struct luaL_Reg l_obj_methods[] = {
     { "new", l_obj_new_readobjnam },
     { "isnull", l_obj_isnull },
@@ -757,6 +792,7 @@ static const struct luaL_Reg l_obj_methods[] = {
     { "xname", l_obj_xname },
     { "doname", l_obj_doname },
     { "namefn", l_obj_namefn },
+    { "setknown", l_obj_setknown },
     { NULL, NULL }
 };
 
