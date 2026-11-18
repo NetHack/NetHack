@@ -57,8 +57,11 @@ staticfn boolean blocked_boulder(int, int);
  */
 static const char *const Moloch = "Moloch";
 
+/* whole formats, so a language gets the verb with the sentence; the
+   second %s is the god's words, quotes included, or "" */
 static const char *const godvoices[] = {
-    "booms out", "thunders", "rings out", "booms",
+    "The voice of %s booms out: %s", "The voice of %s thunders: %s",
+    "The voice of %s rings out: %s", "The voice of %s booms: %s",
 };
 
 #define PIOUS 20
@@ -679,7 +682,7 @@ god_zaps_you(aligntyp resp_god)
             monstunseesu(M_SEEN_DISINT);
         } else {
             You("bask in its %s glow for a minute...", NH_BLACK);
-            godvoice(resp_god, "I believe it not!");
+            godvoice(resp_god, "\"I believe it not!\"");
             monstseesu(M_SEEN_DISINT);
         }
         if (Is_astralevel(&u.uz) || Is_sanctum(&u.uz)) {
@@ -737,11 +740,19 @@ angrygods(aligntyp resp_god)
     case 2:
     case 3:
         godvoice(resp_god, (char *) 0);
-        pline("\"Thou %s, %s.\"",
-              (ugod_is_angry() && resp_god == u.ualign.type)
-                  ? "hast strayed from the path"
-                  : "art arrogant",
-              gy.youmonst.data->mlet == S_HUMAN ? "mortal" : "creature");
+        {
+            /* whole sentences, by the god's mood and the hero's kind */
+            static const char *const thou[2][2] = {
+                { "\"Thou art arrogant, mortal.\"",
+                  "\"Thou art arrogant, creature.\"" },
+                { "\"Thou hast strayed from the path, mortal.\"",
+                  "\"Thou hast strayed from the path, creature.\"" }
+            };
+
+            pline("%s", thou[(ugod_is_angry()
+                              && resp_god == u.ualign.type) ? 1 : 0]
+                           [gy.youmonst.data->mlet == S_HUMAN ? 0 : 1]);
+        }
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
         verbalize("Thou must relearn thy lessons!");
         (void) adjattrib(A_WIS, -1, FALSE);
@@ -767,13 +778,15 @@ angrygods(aligntyp resp_god)
     case 8:
         godvoice(resp_god, (char *) 0);
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
-        verbalize("Thou durst %s me?",
-                  (on_altar() && (a_align(u.ux, u.uy) != resp_god))
-                      ? "scorn"
-                      : "call upon");
+        if (on_altar() && (a_align(u.ux, u.uy) != resp_god))
+            verbalize("Thou durst scorn me?");
+        else
+            verbalize("Thou durst call upon me?");
         /* [why isn't this using verbalize()?] */
-        pline("\"Then die, %s!\"",
-              (gy.youmonst.data->mlet == S_HUMAN) ? "mortal" : "creature");
+        if (gy.youmonst.data->mlet == S_HUMAN)
+            pline("\"Then die, mortal!\"");
+        else
+            pline("\"Then die, creature!\"");
         summon_minion(resp_god, FALSE);
         break;
 
@@ -868,7 +881,10 @@ gcrownu(void)
                 ? "take lives"
                 : "steal souls");
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
-        verbalize("Thou art chosen to %s for My Glory!", what);
+        if (!strcmp(what, "take lives"))
+            verbalize("Thou art chosen to take lives for My Glory!");
+        else
+            verbalize("Thou art chosen to steal souls for My Glory!");
         livelog_printf(LL_DIVINEGIFT, "was chosen to %s for the Glory of %s",
                        what, u_gname());
         break;
@@ -1325,7 +1341,7 @@ pleased(aligntyp g_align)
                 "\"and thus I grant thee the gift of %s!\"";
 
             godvoice(u.ualign.type,
-                     "Thou hast pleased me with thy progress,");
+                     "\"Thou hast pleased me with thy progress,\"");
             if (!(HTelepat & INTRINSIC)) {
                 HTelepat |= FROMOUTSIDE;
                 pline(msg, "Telepathy");
@@ -1424,24 +1440,24 @@ water_prayer(boolean bless_water)
     return (boolean) (changed > 0L);
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 staticfn void
 godvoice(aligntyp g_align, const char *words)
 {
-    const char *quot = "";
+    const char *fmt = ROLL_FROM(godvoices);
 
-    if (words)
-        quot = "\"";
-    else
-        words = "";
-
-    pline_The("voice of %s %s: %s%s%s", align_gname(g_align),
-              ROLL_FROM(godvoices), quot, words, quot);
+    /* the words are catalog entries of their own, quotes included */
+    words = words ? i18n_gettext(words) : "";
+    pline(fmt, align_gname(g_align), words);
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 staticfn void
 gods_angry(aligntyp g_align)
 {
-    godvoice(g_align, "Thou hast angered me.");
+    godvoice(g_align, "\"Thou hast angered me.\"");
 }
 
 /* The g_align god is upset with you. */
@@ -1513,8 +1529,6 @@ offer_too_soon(aligntyp altaralign)
 void
 desecrate_altar(boolean highaltar, aligntyp altaralign)
 {
-    char gvbuf[BUFSZ];
-
     /*
      * REAL BAD NEWS!!! High altars cannot be converted.  Even an attempt
      * gets the god who owns it truly pissed off.  The same effect for
@@ -1528,9 +1542,9 @@ desecrate_altar(boolean highaltar, aligntyp altaralign)
     You_feel("the air around you grow charged...");
     pline("Suddenly, you realize that %s has noticed you...",
           align_gname(altaralign));
-    Sprintf(gvbuf, "So, mortal!  You dare desecrate my %s!",
-            highaltar ? "High Temple" : "altar");
-    godvoice(altaralign, gvbuf);
+    godvoice(altaralign,
+             highaltar ? "\"So, mortal!  You dare desecrate my High Temple!\""
+                       : "\"So, mortal!  You dare desecrate my altar!\"");
     /* Throw everything we have at the player */
     god_zaps_you(altaralign);
 }
@@ -1588,7 +1602,7 @@ offer_real_amulet(struct obj *otmp, aligntyp altaralign)
         u.uevent.ascended = 1;
         adjalign(10);
         pline("An invisible choir sings, and you are bathed in radiance...");
-        godvoice(altaralign, "Mortal, thou hast done well!");
+        godvoice(altaralign, "\"Mortal, thou hast done well!\"");
         display_nhwindow(WIN_MESSAGE, FALSE);
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
         verbalize(
@@ -1662,7 +1676,7 @@ offer_different_alignment_altar(
             u.ugangr += 3;
             adjalign(-5);
             pline("%s rejects your sacrifice!", a_gname());
-            godvoice(altaralign, "Suffer, infidel!");
+            godvoice(altaralign, "\"Suffer, infidel!\"");
             change_luck(-5);
             (void) adjattrib(A_WIS, -2, TRUE);
             if (!Inhell)
@@ -1827,7 +1841,7 @@ bestow_artifact(uchar max_giftvalue)
                         bare_artifactname(otmp));
             at_your_feet(upstart(buf));
             dropy(otmp);
-            godvoice(u.ualign.type, "Use my gift wisely!");
+            godvoice(u.ualign.type, "\"Use my gift wisely!\"");
             u.ugifts++;
             u.ublesscnt = rnz(300 + (50 * nartifacts));
             exercise(A_WIS, TRUE);
@@ -2307,8 +2321,8 @@ prayer_done(void) /* M. Stephenson (1.0.3b) */
         /* praying while poly'd into an undead creature while non-chaotic */
         godvoice(alignment,
                  (alignment == A_LAWFUL)
-                    ? "Vile creature, thou durst call upon me?"
-                    : "Walk no more, perversion of nature!");
+                    ? "\"Vile creature, thou durst call upon me?\""
+                    : "\"Walk no more, perversion of nature!\"");
         You_feel("like you are falling apart.");
         /* KMH -- Gods have mastery over unchanging */
         rehumanize();
@@ -2667,7 +2681,7 @@ altar_wrath(coordxy x, coordxy y)
     aligntyp altaralign = a_align(x, y);
 
     if (u.ualign.type == altaralign && u.ualign.record > -rn2(4)) {
-        godvoice(altaralign, "How darest thou desecrate my altar!");
+        godvoice(altaralign, "\"How darest thou desecrate my altar!\"");
         (void) adjattrib(A_WIS, -1, FALSE);
         u.ualign.record--;
     } else {
