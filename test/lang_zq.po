@@ -1,0 +1,399 @@
+# Test catalog for test/test_qbuf.lua: the grammar rules of lang_zv.po, the
+# nouns the test names and a frozen copy of the Italian batch for the
+# questions of safe_qbuf_fmt() (drafts/tr-qbuf/batch-01.po in the container
+# repository), so the test does not change when dat/lang_it.po does.  Copied
+# into the playground by tools/nhtest.py, never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo di+i_tuoi=dei_tuoi "
+"di+le_tue=delle_tue"
+
+# --- nouns
+
+msgctxt "object"
+msgid "large box"
+msgid_plural "large boxs"
+msgstr[0] "{f}cassa grande"
+msgstr[1] "casse grandi"
+
+msgctxt "object"
+msgid "dagger"
+msgid_plural "daggers"
+msgstr[0] "{m}pugnale"
+msgstr[1] "pugnali"
+
+msgctxt "object"
+msgid "sack"
+msgid_plural "sacks"
+msgstr[0] "{m}sacco"
+msgstr[1] "sacchi"
+
+msgctxt "object"
+msgid "heavy iron ball"
+msgid_plural "heavy iron balls"
+msgstr[0] "{f}palla di ferro pesante"
+msgstr[1] "palle di ferro pesanti"
+
+msgctxt "object"
+msgid "cream pie"
+msgid_plural "cream pies"
+msgstr[0] "{f}torta alla crema"
+msgstr[1] "torte alla crema"
+
+msgctxt "object"
+msgid "tin opener"
+msgid_plural "tin openers"
+msgstr[0] "{m}apriscatole"
+msgstr[1] "apriscatole"
+
+msgctxt "object"
+msgid "key"
+msgid_plural "keys"
+msgstr[0] "{f}chiave"
+msgstr[1] "chiavi"
+
+msgctxt "object"
+msgid "long sword"
+msgid_plural "long swords"
+msgstr[0] "{f}spada lunga"
+msgstr[1] "spade lunghe"
+
+msgctxt "object"
+msgid "mace"
+msgid_plural "maces"
+msgstr[0] "{f}mazza"
+msgstr[1] "mazze"
+
+msgctxt "object"
+msgid "candle"
+msgid_plural "candles"
+msgstr[0] "{f}candela"
+msgstr[1] "candele"
+
+msgctxt "object"
+msgid "Candelabrum of Invocation"
+msgid_plural "Candelabra of Invocation"
+msgstr[0] "{m}Candelabro dell'Invocazione"
+msgstr[1] "Candelabri dell'Invocazione"
+
+msgctxt "object"
+msgid "candelabrum"
+msgid_plural "candelabra"
+msgstr[0] "{m}candelabro"
+msgstr[1] "candelabri"
+
+msgctxt "object"
+msgid "bag"
+msgid_plural "bags"
+msgstr[0] "{m}sacchetto"
+msgstr[1] "sacchetti"
+
+msgctxt "currency"
+msgid "zorkmid"
+msgid_plural "zorkmids"
+msgstr[0] "{m}zorkmid"
+msgstr[1] "zorkmid"
+
+msgctxt "currency"
+msgid "gold piece"
+msgid_plural "gold pieces"
+msgstr[0] "{f}moneta d'oro"
+msgstr[1] "monete d'oro"
+
+msgctxt "terrain"
+msgid "floor"
+msgstr "{m}pavimento"
+
+# --- the batch
+
+#, c-format
+msgid "Are you really sure you want to break %s?"
+msgstr "Vuoi davvero spezzare %s?"
+
+#, c-format
+msgid "What do you want to name this %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
+
+#, c-format
+msgid "What do you want to name these %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
+
+#, c-format
+msgid "Call %s:"
+msgstr "Dai un nome %{the:a}1$s:"
+
+#, c-format
+msgid "Check %s for a trap?"
+msgstr "Cerchi trappole %{:in}1$s?"
+
+#, c-format
+msgid "Unlock it with %s?"
+msgstr "Vuoi sbloccare usando %s?"
+
+#, c-format
+msgid "Lock it with %s?"
+msgstr "Vuoi bloccare usando %s?"
+
+#, c-format
+msgid "There is %s here; fix its lock?"
+msgstr "Qui c'è %1$s; vuoi riparare la serratura?"
+
+#, c-format
+msgid "There is %s here; lock it?"
+msgstr "Qui c'è %1$s; vuoi chiuder%{1:lo|la|li|le} a chiave?"
+
+#, c-format
+msgid "There is %s here; unlock it?"
+msgstr "Qui c'è %1$s; vuoi sbloccar%{1:lo|la|li|le}?"
+
+#, c-format
+msgid "There is %s here; pick its lock?"
+msgstr "Qui c'è %1$s; vuoi scassinare la serratura?"
+
+#, c-format
+msgid "There is %s here; force its lock?"
+msgstr "Qui c'è %1$s; vuoi forzare la serratura?"
+
+#, c-format
+msgid "Disarm this %s"
+msgstr "Disinnescare %{this}1$s"
+
+#, c-format
+msgid "There is %s here.  Check it for traps?"
+msgstr "Qui c'è %1$s.  Vuoi cercare trappole?"
+
+#, c-format
+msgid "Attach %s to %s?"
+msgstr "Vuoi attaccare %1$s %{the:a}2$s?"
+
+#, c-format
+msgid "Pick up %s?"
+msgstr "Raccogli %s?"
+
+#, c-format
+msgid "You have a little trouble lifting %s.  Continue?"
+msgstr "Fai un po' di fatica a sollevare %s.  Continui?"
+
+#, c-format
+msgid "You have a little trouble removing %s.  Continue?"
+msgstr "Fai un po' di fatica a togliere %s.  Continui?"
+
+#, c-format
+msgid "You have trouble lifting %s.  Continue?"
+msgstr "Fai fatica a sollevare %s.  Continui?"
+
+#, c-format
+msgid "You have trouble removing %s.  Continue?"
+msgstr "Fai fatica a togliere %s.  Continui?"
+
+#, c-format
+msgid "You have much trouble lifting %s.  Continue?"
+msgstr "Fai molta fatica a sollevare %s.  Continui?"
+
+#, c-format
+msgid "You have much trouble removing %s.  Continue?"
+msgstr "Fai molta fatica a togliere %s.  Continui?"
+
+#, c-format
+msgid "You have extreme difficulty lifting %s.  Continue?"
+msgstr "Fai una fatica estrema a sollevare %s.  Continui?"
+
+#, c-format
+msgid "You have extreme difficulty removing %s.  Continue?"
+msgstr "Fai una fatica estrema a togliere %s.  Continui?"
+
+#, c-format
+msgid "%s is empty.  Do what with it?"
+msgstr "%1$s è vuot%{1:o|a|i|e}.  Che cosa vuoi farne?"
+
+#, c-format
+msgid "Do what with %s?"
+msgstr "Che cosa vuoi fare con %s?"
+
+#, c-format
+msgid "There is %s here, tip it onto the %s?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le} %{the:su}2$s?"
+
+#, c-format
+msgid "There is %s here, tip it?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le}?"
+
+#, c-format
+msgid "Really wield %s?"
+msgstr "Vuoi davvero impugnare %s?"
+
+#, c-format
+msgid "There is %s here; eat it?"
+msgstr "Qui c'è %1$s; vuoi mangiar%{1:lo|la|li|le}?"
+
+#, c-format
+msgid "There are %s here; eat one?"
+msgstr "Qui ci sono %1$s; vuoi mangiarne %{1:uno|una|uno|una}?"
+
+#, c-format
+msgid "There is %s here; sacrifice it?"
+msgstr "Qui c'è %1$s; vuoi sacrificar%{1:lo|la|li|le}?"
+
+#, c-format
+msgid "There are %s here; sacrifice one?"
+msgstr "Qui ci sono %1$s; vuoi sacrificarne %{1:uno|una|uno|una}?"
+
+#, c-format
+msgid "There is %s here; tin it?"
+msgstr "Qui c'è %1$s; vuoi inscatolar%{1:lo|la|li|le}?"
+
+#, c-format
+msgid "There are %s here; tin one?"
+msgstr "Qui ci sono %1$s; vuoi inscatolarne %{1:uno|una|uno|una}?"
+
+#, c-format
+msgid "\"That %s looks pretty.  May I have it?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Posso averl%{1:o|a|i|e}?\""
+
+#, c-format
+msgid "\"That %s looks pretty.  Would you wear it for me?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Lo indosseresti per me?\""
+
+#, c-format
+msgid "Take out: %s?"
+msgstr "Estrai: %s?"
+
+#, c-format
+msgid "Put in: %s?"
+msgstr "Inserisci: %s?"
+
+#, c-format
+msgid "Contents of %s:"
+msgstr "Contenuto %{the:di}1$s:"
+
+#, c-format
+msgid "%s for %ld %s.  Pay?"
+msgstr "%1$s per %2$ld %3$s.  Paghi?"
+
+#, c-format
+msgid "Will you accept %ld %s in credit for %s?"
+msgstr "Accetti %1$ld %2$s di credito per %3$s?"
+
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell it?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#, c-format
+msgid "%s offers %ld %s for your %s and item inside.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers %ld %s for your %s and items inside.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers %ld %s for your %s and its contents.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers %ld %s for your item in your %s.  Sell it?"
+msgstr "%1$s ti offre %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi venderlo?"
+
+#, c-format
+msgid "%s offers %ld %s for your items in your %s.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers %ld %s for your item in the %s.  Sell it?"
+msgstr "%1$s ti offre %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi venderlo?"
+
+#, c-format
+msgid "%s offers %ld %s for your items in the %s.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell it?"
+msgstr "%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#, c-format
+msgid "%s offers only %ld %s for your %s and item inside.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers only %ld %s for your %s and items inside.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers only %ld %s for your %s and its contents.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers only %ld %s for your item in your %s.  Sell it?"
+msgstr "%1$s ti offre solo %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi venderlo?"
+
+#, c-format
+msgid "%s offers only %ld %s for your items in your %s.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi venderli?"
+
+#, c-format
+msgid "%s offers only %ld %s for your item in the %s.  Sell it?"
+msgstr "%1$s ti offre solo %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi venderlo?"
+
+#, c-format
+msgid "%s offers only %ld %s for your items in the %s.  Sell them?"
+msgstr "%1$s ti offre solo %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi venderli?"
+

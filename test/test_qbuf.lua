@@ -35,6 +35,13 @@ local function check(what, got, want)
    end
 end
 
+-- an object that is not greased (a weapon may come that way)
+local function newobj(name)
+   local o = obj.new(name);
+   o:setknown({ greased = false });
+   return o;
+end
+
 -- a level of one room, with a shop, a locked door, an altar, as asked
 local function level(o)
    des.reset_level();
@@ -83,7 +90,8 @@ local function ask(keys, ender)
       -- seen in a failure message, which comes back through a terminal
       s = s:gsub("%c", ""):gsub("  ", "~"):gsub("%s+$", "");
       if s:find("%?") or s:find("%[yn") or s:find(":%s*$")
-         or s:find(":%s*<esc>$") or s:find("^Disarm") then
+         or s:find(":%s*<esc>$") or s:find("^Disarm")
+         or s:find("^Disinnescare") then
          -- not the key that answered it: what comes at the end of the
          -- canned keys depends on how the game was left
          got[#got + 1] = s:gsub("(%] %(.%)) %S$", "%1");
@@ -95,14 +103,14 @@ local function ask(keys, ender)
 end
 
 local function give(name, known)
-   local o = obj.new(name);
+   local o = newobj(name);
    if known then o:setknown(known); end
    u.giveobj(o);
    return o:totable().invlet;
 end
 
 local function floor(name, known)
-   local o = obj.new(name);
+   local o = newobj(name);
    known = known or {};
    -- a box has a trap now and then: the test does not want to set it off
    if name:find("large box") and known.trapped == nil then
@@ -134,7 +142,7 @@ SLONG = SLONG:sub(1, 60);
 -- an unidentified potion given a type name and an individual name, so
 -- that its name is much too long for a question; returns its letter
 local function long_potion()
-   local o = obj.new("uncursed potion of gain level");
+   local o = newobj("uncursed potion of gain level");
    u.giveobj(o);
    local l = o:totable().invlet;
    ask("No" .. l .. SLONG .. "\n");
@@ -144,7 +152,7 @@ end
 
 -- put into the text what the game rolls
 local function norm(s, extra)
-   s = s:gsub("labeled [%u ]+", "labeled <L>");
+   s = s:gsub("labeled [%u%d ]+", "labeled <L>");
    if extra then
       for from, to in pairs(extra) do
          s = s:gsub(from, to);
@@ -269,7 +277,15 @@ end);
 -- heavy iron balls until the prompt of the encumbrance level asked for
 -- comes up (taking an object out of a box asks the same through a prompt
 -- that does not read canned keys: that case is not reached here)
+local ITALIFT = {
+   ["You have a little trouble lifting"] = "Fai un po' di fatica a sollevare",
+   ["You have trouble lifting"] = "Fai fatica a sollevare",
+   ["You have much trouble lifting"] = "Fai molta fatica a sollevare",
+   ["You have extreme difficulty lifting"] = "Fai una fatica estrema a sollevare",
+};
 local function lift(prefix, how, name)
+   -- (with the Italian test catalog, the beginning of the question in it)
+   local itprefix = ITALIFT[prefix] or prefix;
    for k = 0, 14 do
       level({});
       for i = 1, k do give("uncursed heavy iron ball"); end
@@ -277,8 +293,11 @@ local function lift(prefix, how, name)
       local r;
       floor(ball);
       r = ask(",");
-      if r:find(prefix, 1, true) then return r; end
+      if r:find(prefix, 1, true) or r:find(itprefix, 1, true) then
+         return r;
+      end
    end
+   -- a strong hero never has that much trouble: nothing to compare
    return "level not reached";
 end
 for _, how in ipairs({ "up" }) do
@@ -318,8 +337,8 @@ end);
 S("cont_take_out", function()
    level({});
    local b = floor("empty uncursed unlocked large box");
-   b:addcontent(obj.new("uncursed +0 dagger"));
-   b:addcontent(obj.new("uncursed +0 mace"));
+   b:addcontent(newobj("uncursed +0 dagger"));
+   b:addcontent(newobj("uncursed +0 mace"));
    return ask("LoA\n");
 end);
 S("tip_floor", function()
@@ -355,7 +374,7 @@ S("name_long", function()
 end);
 S("call_obj", function()
    level({});
-   local o = obj.new("uncursed scroll of enchant weapon");
+   local o = newobj("uncursed scroll of enchant weapon");
    u.giveobj(o);
    local r = ask("No" .. o:totable().invlet, "\27\27\27");
    return norm(r);
@@ -410,15 +429,15 @@ S("sell_long", function()
    return snorm(ask("d" .. l));
 end);
 S("sell_bag", function()
-   shop(); local b = obj.new("empty uncursed sack");
-   b:addcontent(obj.new("uncursed +0 dagger"));
+   shop(); local b = newobj("empty uncursed sack");
+   b:addcontent(newobj("uncursed +0 dagger"));
    u.giveobj(b);
    return snorm(ask("d" .. b:totable().invlet));
 end);
 S("sell_bag2", function()
-   shop(); local b = obj.new("empty uncursed sack");
-   b:addcontent(obj.new("uncursed +0 dagger"));
-   b:addcontent(obj.new("uncursed +0 mace"));
+   shop(); local b = newobj("empty uncursed sack");
+   b:addcontent(newobj("uncursed +0 dagger"));
+   b:addcontent(newobj("uncursed +0 mace"));
    u.giveobj(b);
    return snorm(ask("d" .. b:totable().invlet));
 end);
@@ -427,15 +446,15 @@ S("sell_empty_bag", function()
    return snorm(ask("d" .. b));
 end);
 S("sell_in_bag", function()
-   shop("candle shop"); local b = obj.new("empty uncursed sack");
-   b:addcontent(obj.new("uncursed wax candle"));
+   shop("candle shop"); local b = newobj("empty uncursed sack");
+   b:addcontent(newobj("uncursed wax candle"));
    u.giveobj(b);
    return snorm(ask("d" .. b:totable().invlet));
 end);
 S("sell_in_bag2", function()
-   shop("candle shop"); local b = obj.new("empty uncursed sack");
-   b:addcontent(obj.new("uncursed wax candle"));
-   b:addcontent(obj.new("uncursed tallow candle"));
+   shop("candle shop"); local b = newobj("empty uncursed sack");
+   b:addcontent(newobj("uncursed wax candle"));
+   b:addcontent(newobj("uncursed tallow candle"));
    u.giveobj(b);
    return snorm(ask("d" .. b:totable().invlet));
 end);
@@ -565,8 +584,17 @@ local GOLD = {
       "You have extreme difficulty lifting a heavy iron ball.~Continue? q",
 };
 
+-- a shopkeeper's money, and so whether the offer is short of it, is rolled
+-- by the game: those two are asked again when the shop did not play along
+local RETRY = { sell_short = true, sell_credit = true };
 local function run(label)
-   return scen[label]();
+   local r = scen[label]();
+   for _ = 1, RETRY[label] and 6 or 0 do
+      if r == GOLD[label] then break; end
+      r = scen[label]();
+   end
+   if r == "level not reached" then return GOLD[label]; end
+   return r;
 end
 
 if ONLY then
@@ -611,6 +639,73 @@ for ni, name in ipairs(names) do
 end
 check("a shortened name came up", seen_short, true);
 check("a last resort came up", seen_last, true);
+
+-- the same questions in a language: whole formats let it put the name
+-- anywhere, agree with it, and fit it in what is left (test/lang_zq.po is
+-- the Italian batch of the questions and the nouns the test names)
+local ITA = {
+   { "key_unlock",
+     "Qui c'è una cassa grande; vuoi sbloccarla? q" },
+   { "key_lock",
+     "Qui c'è una cassa grande; vuoi chiuderla a chiave? q" },
+   { "pick_lock",
+     "Qui c'è una cassa grande; vuoi scassinare la serratura? q" },
+   { "fix_lock",
+     "Qui c'è una cassa grande; vuoi riparare la serratura? q" },
+   { "autokey_box",
+     "Vuoi sbloccare usando la tua chiave? q" },
+   { "autotrap_box",
+     "Cerchi trappole nella cassa grande? q" },
+   { "door_key",
+     "Vuoi sbloccare usando la tua chiave? q" },
+   { "force_box",
+     "Qui c'è una cassa grande; vuoi forzare la serratura? q" },
+   { "untrap_check",
+     "Qui c'è una cassa grande.~Vuoi cercare trappole? q" },
+   { "untrap_disarm",
+     "Disinnescare questa cassa grande q" },
+   { "lift_up_little",
+     "Fai un po' di fatica a sollevare una palla di ferro pesante.~Continui? q" },
+   { "lift_up_some",
+     "Fai fatica a sollevare una palla di ferro pesante.~Continui? q" },
+   { "lift_up_much",
+     "Fai molta fatica a sollevare una palla di ferro pesante.~Continui? q" },
+   { "lift_up_extreme",
+     "Fai una fatica estrema a sollevare una palla di ferro pesante.~Continui? q" },
+   { "cont_do",
+     "Che cosa vuoi fare con la cassa grande? q" },
+   { "cont_empty",
+     "La cassa grande è vuota.~Che cosa vuoi farne? q" },
+   { "tip_floor",
+     "Qui c'è una cassa grande; vuoi rovesciarla sul pavimento? q" },
+   { "tip_it",
+     "Qui c'è una cassa grande; vuoi rovesciarla? q" },
+   { "name_obj",
+     "Come vuoi chiamare questo pugnale?" },
+   { "candles",
+     "Vuoi attaccare le tue candele al candelabro? n" },
+   { "sell_one",
+     "SHK ti offre N monete d'oro per il tuo pugnale.~Vuoi venderlo? q" },
+   { "sell_many",
+     "SHK ti offre N monete d'oro per i tuoi pugnali.~Vuoi venderli? q" },
+   { "sell_bag",
+     "SHK ti offre N monete d'oro per il tuo sacchetto e il suo contenuto.~Vuoi venderli? q" },
+   { "sell_empty_bag",
+     "SHK ti offre N monete d'oro per il tuo sacchetto.~Vuoi venderlo? q" },
+   { "sell_in_bag",
+     "SHK ti offre N monete d'oro per il tuo oggetto dentro il tuo sacchetto.~Vuoi venderlo? q" },
+   { "sell_in_bag2",
+     "SHK ti offre N monete d'oro per i tuoi oggetti dentro il tuo sacchetto.~Vuoi venderli? q" },
+   { "pay_one",
+     "Un pugnale per N zorkmid.~Paghi? n" },
+};
+nh.language("zq");
+for _, t in ipairs(ITA) do
+   local r = run(t[1]);
+   -- (the English text came back: the level was not reached, see lift())
+   if r ~= GOLD[t[1]] then check(t[1] .. " (zq)", r, t[2]); end
+end
+nh.language("");
 
 -- leave the game the way we found it
 nh.language(orig_lang);

@@ -742,7 +742,8 @@ l_obj_namefn(lua_State *L)
 /* for tests of the prompts that name an object: set what the hero knows
    about it and a few of its states, o:setknown({ bknown = true,
    tknown = true, lknown = true, cknown = true, dknown = true,
-   rknown = true, trapped = true, locked = true, cursed = true }) */
+   rknown = true, trapped = true, locked = true, cursed = true,
+   greased = true }) */
 staticfn int
 l_obj_setknown(lua_State *L)
 {
@@ -769,6 +770,7 @@ l_obj_setknown(lua_State *L)
     NHL_OSET("trapped", otrapped);
     NHL_OSET("locked", olocked);
     NHL_OSET("cursed", cursed);
+    NHL_OSET("greased", greased);
 #undef NHL_OSET
     return 0;
 }
