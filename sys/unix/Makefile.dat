@@ -10,10 +10,11 @@ NHSROOT=..
 # UUDECODE=uudecode
 
 # compiled translated data files: rumors.it from rumors.tru.it and
-# rumors.fal.it, oracles.it from oracles.txt.it, and so on; there may be
-# a language with some of them and not others.  bogusmon stays English.
-# (editor and patch leftovers are not data)
+# rumors.fal.it, oracles.it from oracles.txt.it, data.it from data.base.it
+# and so on; there may be a language with some of them and not others.
+# bogusmon stays English.  Editor and patch leftovers are not data.
 LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
+	$(patsubst data.base.%,data.%,$(wildcard data.base.*)) \
 	$(patsubst rumors.tru.%,rumors.%,$(wildcard rumors.tru.*)) \
 	$(patsubst oracles.txt.%,oracles.%,$(wildcard oracles.txt.*)) \
 	$(patsubst engrave.txt.%,engrave.%,$(wildcard engrave.txt.*)) \
@@ -117,6 +118,9 @@ bogusmon:	bogusmon.txt ../util/makedefs
 
 # the language code is the stem: makedefs -r it reads rumors.tru.it and
 # rumors.fal.it and writes rumors.it
+data.%:	data.base.% ../util/makedefs
+	../util/makedefs -d $*
+
 rumors.%:	rumors.tru.% rumors.fal.% ../util/makedefs
 	../util/makedefs -r $*
 

@@ -1303,12 +1303,14 @@ do_data(void)
     Strcat(filename, file_prefix);
 #endif
     Sprintf(eos(filename), DATA_TEMPLATE, DATA_FILE);
+    add_lang(filename); /* data.it */
     Sprintf(infile, DATA_IN_TEMPLATE, DATA_FILE);
 #ifdef SHORT_FILENAMES
     Strcat(infile, ".bas");
 #else
     Strcat(infile, ".base");
 #endif
+    add_lang(infile); /* data.base.it */
     if (!(ifp = fopen(infile, RDTMODE))) { /* data.base */
         perror(infile);
         makedefs_exit(EXIT_FAILURE);
@@ -1333,7 +1335,8 @@ do_data(void)
     Fprintf(ofp, "%s%08lx\n", Dont_Edit_Data, 0L);
 
     entry_cnt = line_cnt = 0;
-    set_fgetline_context(infile, TRUE, TRUE);
+    /* the ASCII filter would turn the accents of a translation into '#' */
+    set_fgetline_context(infile, !*md_lang, TRUE);
     /* read through the input file and split it into two sections */
     while ((line = fgetline(ifp)) != 0) {
         if (d_filter(line)) {

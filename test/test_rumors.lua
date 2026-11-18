@@ -2,7 +2,7 @@
 -- Copyright (c) Gabriele Brosulo, 2026.
 -- NetHack may be freely redistributed.  See license for details.
 
--- The compiled data files (rumors, oracles, engrave, epitaph) come from
+-- The compiled data files (rumors, oracles, engrave, epitaph, data) come from
 -- name.<lang> when a language is set and that file exists: the offsets the
 -- reader uses must be those of the file it opened.  bogusmon stays English.
 -- nh.randtext(kind[, arg]) returns one random entry:
@@ -81,7 +81,7 @@ check("oracles, it", nh.datafile("oracles"), "oracles.it");
 check("engrave, it", nh.datafile("engrave"), "engrave.it");
 check("epitaph, it", nh.datafile("epitaph"), "epitaph.it");
 check("bogusmon, it", nh.datafile("bogusmon"), "bogusmon");
-check("data, it", nh.datafile("data"), "data");
+check("data, it", nh.datafile("data"), "data.it");
 
 -- entries come out of the Italian files
 for _, k in ipairs({ { "rumor", 1 }, { "rumor", -1 }, { "oracle", false } }) do
@@ -159,6 +159,7 @@ end
 -- a language without the files, and back to English
 nh.language("zz");
 check("rumors, zz", nh.datafile("rumors"), "rumors");
+check("data, zz", nh.datafile("data"), "data");
 do
    local full, ital = sample("rumor", 0, N);
    check("rumor non-empty, zz", full, N);

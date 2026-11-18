@@ -107,7 +107,9 @@ LANG_DAT = $(filter-out %~ %.orig %.rej,$(patsubst dat/%,%,$(wildcard \
 	optmenu usagehlp wizhelp)))))
 # the compiled ones (rumors.it, oracles.it...) do not exist before they are
 # built, so they are named after their sources, as dat/Makefile does
-LANG_VARDAT = $(filter-out %~ %.orig %.rej,$(patsubst dat/rumors.tru.%,rumors.%,\
+LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
+	$(patsubst dat/data.base.%,data.%,$(wildcard dat/data.base.*)) \
+	$(patsubst dat/rumors.tru.%,rumors.%,\
 	$(wildcard dat/rumors.tru.*)) \
 	$(patsubst dat/oracles.txt.%,oracles.%,$(wildcard dat/oracles.txt.*)) \
 	$(patsubst dat/engrave.txt.%,engrave.%,$(wildcard dat/engrave.txt.*)) \
@@ -217,7 +219,7 @@ distrib:
 	( cd doc ; $(MAKE) distrib )
 
 data: $(GAME)
-	( cd dat ; $(MAKE) data )
+	( cd dat ; $(MAKE) data $(filter data.%,$(LANG_VARDAT)) )
 
 engrave: $(GAME)
 	( cd dat ; $(MAKE) engrave $(filter engrave.%,$(LANG_VARDAT)) )

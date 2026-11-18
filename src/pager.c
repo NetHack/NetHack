@@ -951,7 +951,7 @@ checkfile(
     char *supplemental_name)
 {
     dlb *fp;
-    char buf[BUFSZ], newstr[BUFSZ], givenname[BUFSZ];
+    char buf[BUFSZ], newstr[BUFSZ], givenname[BUFSZ], fnbuf[BUFSZ];
     char *ep, *dbase_str;
     boolean user_typed_name = (chkflags & chkfilUsrTyped) != 0,
             without_asking = (chkflags & chkfilDontAsk) != 0,
@@ -960,7 +960,8 @@ checkfile(
     winid datawin = WIN_ERR;
     boolean res = FALSE;
 
-    fp = dlb_fopen(DATAFILE, "r");
+    /* the entries of 'data.<lang>' have the same keys as those of 'data' */
+    fp = dlb_fopen(i18n_datafile(DATAFILE, fnbuf, sizeof fnbuf), "r");
     if (!fp) {
         pline("Cannot open 'data' file!");
         return res;

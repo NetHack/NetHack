@@ -34,3 +34,5 @@ engrave.*
 !engrave.txt.*
 epitaph.*
 !epitaph.txt.*
+data.*
+!data.base.*
