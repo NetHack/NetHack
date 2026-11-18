@@ -10,6 +10,8 @@ extern const char *const destroy_strings[][3]; /* from zap.c */
 staticfn void mk_trap_statue(coordxy, coordxy);
 staticfn int dng_bottom(d_level *lev);
 staticfn void hole_destination(d_level *);
+staticfn void erode_msg(int, int, int, const char *, struct monst *);
+staticfn void burn_msg(int, struct obj *);
 staticfn boolean keep_saddle_with_steedcorpse(unsigned, struct obj *,
                                             struct obj *);
 staticfn boolean mu_maybe_destroy_web(struct monst *, boolean, struct trap *);
@@ -158,6 +160,314 @@ burnarmor(struct monst *victim)
     return FALSE;
 }
 
+/*
+ * Complete formats for the messages of erode_obj(), so that a translation
+ * can write each sentence whole: "Your sword rusts further!", "Somehow,
+ * your sword is not affected by the oxidation."  Indexed by who has the
+ * object (EO_*), the erosion type (ERODE_*), the message (EM_*) and the
+ * number of the object's name, 0 for one object and 1 for several, as
+ * vtense() takes it.  A monster's object has the monster's possessive
+ * from s_suffix() as the first argument.  0 is a message never given.
+ */
+#define EO_YOU 0 /* the hero's object */
+#define EO_MON 1 /* a monster's object */
+#define EO_OBJ 2 /* an object lying around */
+#define EM_ONCE 0    /* the first time */
+#define EM_FURTHER 1 /* the second time */
+#define EM_FULLY 2   /* the third time */
+#define EM_AWAY 3    /* destroyed */
+#define EM_LOOKS 4   /* already as bad as it gets */
+#define EM_FEELS 5   /* the same, felt by a blind hero */
+#define EM_PROOF 6   /* it can't be eroded this way */
+#define EM_SOMEHOW 7 /* it is protected, whether it can be or not */
+static const char *const erode_msgs[3][5][8][2] = {
+    { /* the hero's */
+      { /* ERODE_BURN */
+        { "Your %s smoulders!",
+          "Your %s smoulder!" },
+        { "Your %s smoulders further!",
+          "Your %s smoulder further!" },
+        { "Your %s smoulders completely!",
+          "Your %s smoulder completely!" },
+        { "Your %s smoulders away!",
+          "Your %s smoulder away!" },
+        { "Your %s looks completely burnt.",
+          "Your %s look completely burnt." },
+        { "Your %s feels completely burnt.",
+          "Your %s feel completely burnt." },
+        { "Your %s is not affected by heat.",
+          "Your %s are not affected by heat." },
+        { "Somehow, your %s is not affected by the heat.",
+          "Somehow, your %s are not affected by the heat." },
+      },
+      { /* ERODE_RUST */
+        { "Your %s rusts!",
+          "Your %s rust!" },
+        { "Your %s rusts further!",
+          "Your %s rust further!" },
+        { "Your %s rusts completely!",
+          "Your %s rust completely!" },
+        { "Your %s rusts away!",
+          "Your %s rust away!" },
+        { "Your %s looks completely rusted.",
+          "Your %s look completely rusted." },
+        { "Your %s feels completely rusted.",
+          "Your %s feel completely rusted." },
+        { "Your %s is not affected by oxidation.",
+          "Your %s are not affected by oxidation." },
+        { "Somehow, your %s is not affected by the oxidation.",
+          "Somehow, your %s are not affected by the oxidation." },
+      },
+      { /* ERODE_ROT */
+        { "Your %s rots!",
+          "Your %s rot!" },
+        { "Your %s rots further!",
+          "Your %s rot further!" },
+        { "Your %s rots completely!",
+          "Your %s rot completely!" },
+        { "Your %s rots away!",
+          "Your %s rot away!" },
+        { "Your %s looks completely rotten.",
+          "Your %s look completely rotten." },
+        { "Your %s feels completely rotten.",
+          "Your %s feel completely rotten." },
+        { "Your %s is not affected by decay.",
+          "Your %s are not affected by decay." },
+        { "Somehow, your %s is not affected by the decay.",
+          "Somehow, your %s are not affected by the decay." },
+      },
+      { /* ERODE_CORRODE */
+        { "Your %s corrodes!",
+          "Your %s corrode!" },
+        { "Your %s corrodes further!",
+          "Your %s corrode further!" },
+        { "Your %s corrodes completely!",
+          "Your %s corrode completely!" },
+        { "Your %s corrodes away!",
+          "Your %s corrode away!" },
+        { "Your %s looks completely corroded.",
+          "Your %s look completely corroded." },
+        { "Your %s feels completely corroded.",
+          "Your %s feel completely corroded." },
+        { "Your %s is not affected by corrosion.",
+          "Your %s are not affected by corrosion." },
+        { "Somehow, your %s is not affected by the corrosion.",
+          "Somehow, your %s are not affected by the corrosion." },
+      },
+      { /* ERODE_CRACK */
+        { "Your %s cracks!",
+          "Your %s crack!" },
+        { "Your %s cracks further!",
+          "Your %s crack further!" },
+        { "Your %s cracks completely!",
+          "Your %s crack completely!" },
+        { "Your %s shatters!",
+          "Your %s shatters!" },
+        { "Your %s looks completely cracked.",
+          "Your %s look completely cracked." },
+        { "Your %s feels completely cracked.",
+          "Your %s feel completely cracked." },
+        { "Your %s is not affected by impact.",
+          "Your %s are not affected by impact." },
+        { "Somehow, your %s is not affected by the impact.",
+          "Somehow, your %s are not affected by the impact." },
+      },
+    },
+    { /* a monster's */
+      { /* ERODE_BURN */
+        { "%s %s smoulders!",
+          "%s %s smoulder!" },
+        { "%s %s smoulders further!",
+          "%s %s smoulder further!" },
+        { "%s %s smoulders completely!",
+          "%s %s smoulder completely!" },
+        { "%s %s smoulders away!",
+          "%s %s smoulder away!" },
+        { "%s %s looks completely burnt.",
+          "%s %s look completely burnt." },
+        { 0, 0 },
+        { "%s %s is not affected by heat.",
+          "%s %s are not affected by heat." },
+        { "Somehow, %s %s is not affected by the heat.",
+          "Somehow, %s %s are not affected by the heat." },
+      },
+      { /* ERODE_RUST */
+        { "%s %s rusts!",
+          "%s %s rust!" },
+        { "%s %s rusts further!",
+          "%s %s rust further!" },
+        { "%s %s rusts completely!",
+          "%s %s rust completely!" },
+        { "%s %s rusts away!",
+          "%s %s rust away!" },
+        { "%s %s looks completely rusted.",
+          "%s %s look completely rusted." },
+        { 0, 0 },
+        { "%s %s is not affected by oxidation.",
+          "%s %s are not affected by oxidation." },
+        { "Somehow, %s %s is not affected by the oxidation.",
+          "Somehow, %s %s are not affected by the oxidation." },
+      },
+      { /* ERODE_ROT */
+        { "%s %s rots!",
+          "%s %s rot!" },
+        { "%s %s rots further!",
+          "%s %s rot further!" },
+        { "%s %s rots completely!",
+          "%s %s rot completely!" },
+        { "%s %s rots away!",
+          "%s %s rot away!" },
+        { "%s %s looks completely rotten.",
+          "%s %s look completely rotten." },
+        { 0, 0 },
+        { "%s %s is not affected by decay.",
+          "%s %s are not affected by decay." },
+        { "Somehow, %s %s is not affected by the decay.",
+          "Somehow, %s %s are not affected by the decay." },
+      },
+      { /* ERODE_CORRODE */
+        { "%s %s corrodes!",
+          "%s %s corrode!" },
+        { "%s %s corrodes further!",
+          "%s %s corrode further!" },
+        { "%s %s corrodes completely!",
+          "%s %s corrode completely!" },
+        { "%s %s corrodes away!",
+          "%s %s corrode away!" },
+        { "%s %s looks completely corroded.",
+          "%s %s look completely corroded." },
+        { 0, 0 },
+        { "%s %s is not affected by corrosion.",
+          "%s %s are not affected by corrosion." },
+        { "Somehow, %s %s is not affected by the corrosion.",
+          "Somehow, %s %s are not affected by the corrosion." },
+      },
+      { /* ERODE_CRACK */
+        { "%s %s cracks!",
+          "%s %s crack!" },
+        { "%s %s cracks further!",
+          "%s %s crack further!" },
+        { "%s %s cracks completely!",
+          "%s %s crack completely!" },
+        { "%s %s shatters!",
+          "%s %s shatters!" },
+        { "%s %s looks completely cracked.",
+          "%s %s look completely cracked." },
+        { 0, 0 },
+        { "%s %s is not affected by impact.",
+          "%s %s are not affected by impact." },
+        { "Somehow, %s %s is not affected by the impact.",
+          "Somehow, %s %s are not affected by the impact." },
+      },
+    },
+    { /* an object's lying around */
+      { /* ERODE_BURN */
+        { "The %s smoulders!",
+          "The %s smoulder!" },
+        { "The %s smoulders further!",
+          "The %s smoulder further!" },
+        { "The %s smoulders completely!",
+          "The %s smoulder completely!" },
+        { "The %s smoulders away!",
+          "The %s smoulder away!" },
+        { "The %s looks completely burnt.",
+          "The %s look completely burnt." },
+        { 0, 0 },
+        { 0, 0 },
+        { "Somehow, the %s is not affected by the heat.",
+          "Somehow, the %s are not affected by the heat." },
+      },
+      { /* ERODE_RUST */
+        { "The %s rusts!",
+          "The %s rust!" },
+        { "The %s rusts further!",
+          "The %s rust further!" },
+        { "The %s rusts completely!",
+          "The %s rust completely!" },
+        { "The %s rusts away!",
+          "The %s rust away!" },
+        { "The %s looks completely rusted.",
+          "The %s look completely rusted." },
+        { 0, 0 },
+        { 0, 0 },
+        { "Somehow, the %s is not affected by the oxidation.",
+          "Somehow, the %s are not affected by the oxidation." },
+      },
+      { /* ERODE_ROT */
+        { "The %s rots!",
+          "The %s rot!" },
+        { "The %s rots further!",
+          "The %s rot further!" },
+        { "The %s rots completely!",
+          "The %s rot completely!" },
+        { "The %s rots away!",
+          "The %s rot away!" },
+        { "The %s looks completely rotten.",
+          "The %s look completely rotten." },
+        { 0, 0 },
+        { 0, 0 },
+        { "Somehow, the %s is not affected by the decay.",
+          "Somehow, the %s are not affected by the decay." },
+      },
+      { /* ERODE_CORRODE */
+        { "The %s corrodes!",
+          "The %s corrode!" },
+        { "The %s corrodes further!",
+          "The %s corrode further!" },
+        { "The %s corrodes completely!",
+          "The %s corrode completely!" },
+        { "The %s corrodes away!",
+          "The %s corrode away!" },
+        { "The %s looks completely corroded.",
+          "The %s look completely corroded." },
+        { 0, 0 },
+        { 0, 0 },
+        { "Somehow, the %s is not affected by the corrosion.",
+          "Somehow, the %s are not affected by the corrosion." },
+      },
+      { /* ERODE_CRACK */
+        { "The %s cracks!",
+          "The %s crack!" },
+        { "The %s cracks further!",
+          "The %s crack further!" },
+        { "The %s cracks completely!",
+          "The %s crack completely!" },
+        { "The %s shatters!",
+          "The %s shatters!" },
+        { "The %s looks completely cracked.",
+          "The %s look completely cracked." },
+        { 0, 0 },
+        { 0, 0 },
+        { "Somehow, the %s is not affected by the impact.",
+          "Somehow, the %s are not affected by the impact." },
+      },
+    },
+};
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* give one of the erode_obj() messages; 'victim' has the object when it
+   is a monster */
+staticfn void
+erode_msg(
+    int owner,
+    int type,
+    int kind,
+    const char *ostr,
+    struct monst *victim)
+{
+    boolean one = !strcmp(vtense(ostr, "are"), "is");
+    const char *fmt = erode_msgs[owner][type][kind][one ? 0 : 1];
+
+    if (owner == EO_MON)
+        pline(fmt, s_suffix(kind == EM_SOMEHOW ? mon_nam(victim)
+                                               : Monnam(victim)), ostr);
+    else
+        pline(fmt, ostr);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 /* Generic erode-item function.
  * "ostr", if non-null, is an alternate string to print instead of the
  *   object's name.
@@ -173,17 +483,11 @@ erode_obj(
     int type,
     int ef_flags)
 {
-    static NEARDATA const char
-        *const action[] = { "smoulder", "rust", "rot", "corrode", "crack" },
-        *const msg[] = { "burnt", "rusted", "rotten", "corroded", "cracked" },
-        *const bythe[] = { "heat", "oxidation", "decay", "corrosion",
-                           "impact" }; /* this could use improvement... */
     boolean vulnerable = FALSE, is_primary = TRUE,
             check_grease = (ef_flags & EF_GREASE) ? TRUE : FALSE,
             print = (ef_flags & EF_VERBOSE) ? TRUE : FALSE,
-            crackers = FALSE, /* True: different feedback if otmp destroyed */
             uvictim, vismon, visobj;
-    int erosion, cost_type;
+    int erosion, cost_type, owner;
     struct monst *victim;
 
     if (!otmp)
@@ -227,7 +531,6 @@ erode_obj(
     case ERODE_CRACK: /* crystal armor */
         vulnerable = is_crackable(otmp);
         is_primary = TRUE;
-        crackers = TRUE;
         cost_type = COST_CRACK;
         break;
     default:
@@ -241,6 +544,7 @@ erode_obj(
     /* 'visobj' messages insert "the"; probably ought to switch to the() */
     if (visobj && !(uvictim || vismon) && !strncmpi(ostr, "the ", 4))
         ostr += 4;
+    owner = uvictim ? EO_YOU : vismon ? EO_MON : EO_OBJ;
 
     if (check_grease && otmp->greased) {
         grease_protect(otmp, ostr, victim);
@@ -249,18 +553,12 @@ erode_obj(
         return ER_NOTHING;
     } else if (!vulnerable || (otmp->oerodeproof && otmp->rknown)) {
         if (flags.verbose && print && (uvictim || vismon))
-            pline("%s %s %s not affected by %s.",
-                  uvictim ? "Your" : s_suffix(Monnam(victim)),
-                  ostr, vtense(ostr, "are"), bythe[type]);
+            erode_msg(owner, type, EM_PROOF, ostr, victim);
         return ER_NOTHING;
     } else if (otmp->oerodeproof || (otmp->blessed && !rnl(4))) {
         if (flags.verbose && (print || otmp->oerodeproof)
             && (uvictim || vismon || visobj))
-            pline("Somehow, %s %s %s not affected by the %s.",
-                  uvictim ? "your"
-                  : !vismon ? "the" /* visobj */
-                    : s_suffix(mon_nam(victim)),
-                  ostr, vtense(ostr, "are"), bythe[type]);
+            erode_msg(owner, type, EM_SOMEHOW, ostr, victim);
         /* We assume here that if the object is protected because it
          * is blessed, it still shows some minor signs of wear, and
          * the hero can distinguish this from an object that is
@@ -274,16 +572,10 @@ erode_obj(
 
         return ER_NOTHING;
     } else if (erosion < MAX_ERODE) {
-        const char *adverb = (erosion + 1 == MAX_ERODE) ? " completely"
-                             : erosion ? " further"
-                               : "";
-
         if (uvictim || vismon || visobj)
-            pline("%s %s %s%s!",
-                  uvictim ? "Your"
-                  : !vismon ? "The" /* visobj */
-                    : s_suffix(Monnam(victim)),
-                  ostr, vtense(ostr, action[type]), adverb);
+            erode_msg(owner, type,
+                      (erosion + 1 == MAX_ERODE) ? EM_FULLY
+                      : erosion ? EM_FURTHER : EM_ONCE, ostr, victim);
 
         if (ef_flags & EF_PAY)
             costly_alteration(otmp, cost_type);
@@ -299,19 +591,8 @@ erode_obj(
         return ER_DAMAGED;
     } else if (ef_flags & EF_DESTROY) {
         otmp->in_use = 1; /* in case of hangup during message w/ --More-- */
-        if (uvictim || vismon || visobj) {
-            char actbuf[BUFSZ];
-
-            if (!crackers)
-                Sprintf(actbuf, "%s away", vtense(ostr, action[type]));
-            else
-                Sprintf(actbuf, "shatters");
-            pline("%s %s %s!",
-                  uvictim ? "Your"
-                  : !vismon ? "The" /* visobj */
-                    : s_suffix(Monnam(victim)),
-                  ostr, actbuf);
-        }
+        if (uvictim || vismon || visobj)
+            erode_msg(owner, type, EM_AWAY, ostr, victim);
         if (ef_flags & EF_PAY)
             costly_alteration(otmp, cost_type);
 
@@ -341,12 +622,10 @@ erode_obj(
     } else {
         if (flags.verbose && print) {
             if (uvictim)
-                Your("%s %s completely %s.",
-                     ostr, vtense(ostr, Blind ? "feel" : "look"), msg[type]);
+                erode_msg(owner, type, Blind ? EM_FEELS : EM_LOOKS, ostr,
+                          victim);
             else if (vismon || visobj)
-                pline("%s %s %s completely %s.",
-                      !vismon ? "The" : s_suffix(Monnam(victim)),
-                      ostr, vtense(ostr, "look"), msg[type]);
+                erode_msg(owner, type, EM_LOOKS, ostr, victim);
         }
         return ER_NOTHING;
     }
@@ -4496,6 +4775,36 @@ domagictrap(void)
     }
 }
 
+/*
+ * Complete formats for what fire_damage() says about a scroll, book or
+ * potion, by the index of destroy_strings[] in zap.c and the number of
+ * items; 0 where that can't happen (books don't stack).
+ */
+static const char *const burn_msgs[][2] = {
+    { 0, 0 }, /* freezing, not by fire */
+    { "%s boils and explodes.", "%s boil and explode." },
+    { "%s ignites and explodes.", "%s ignite and explode." },
+    { "%s catches fire and burns.", "%s catch fire and burn." },
+    { "%s catches fire and burns.", 0 },
+};
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* say what happened to an item that was set on fire */
+staticfn void
+burn_msg(int dindx, struct obj *obj)
+{
+    boolean several = (obj->quan > 1L);
+    const char *fmt = burn_msgs[dindx][several ? 1 : 0];
+
+    if (fmt)
+        pline(fmt, Yname2(obj));
+    else
+        pline("%s %s.", Yname2(obj), destroy_strings[dindx][several]);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 /* Set an item on fire.  Return whether the object was destroyed. */
 boolean
 fire_damage(
@@ -4567,16 +4876,14 @@ fire_damage(
         }
         dindx = (obj->oclass == SCROLL_CLASS) ? 3 : 4;
         if (in_sight)
-            pline("%s %s.", Yname2(obj),
-                  destroy_strings[dindx][(obj->quan > 1L)]);
+            burn_msg(dindx, obj);
         setnotworn(obj);
         delobj(obj);
         return TRUE;
     } else if (obj->oclass == POTION_CLASS) {
         dindx = (obj->otyp != POT_OIL) ? 1 : 2;
         if (in_sight)
-            pline("%s %s.", Yname2(obj),
-                  destroy_strings[dindx][(obj->quan > 1L)]);
+            burn_msg(dindx, obj);
         setnotworn(obj);
         delobj(obj);
         return TRUE;

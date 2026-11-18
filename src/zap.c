@@ -37,6 +37,7 @@ staticfn int zap_ok(struct obj *) NO_NNARGS;
 staticfn void boxlock_invent(struct obj *) NONNULLARG1;
 staticfn int spell_hit_bonus(int);
 staticfn int maybe_destroy_item(struct monst *, struct obj *, int) NONNULLPTRS;
+staticfn void destroy_msg(int, int, struct obj *);
 staticfn boolean destroyable(struct obj *, int);
 
 staticfn void wishcmdassist(int);
@@ -5886,6 +5887,60 @@ const char *const destroy_strings[][3] = {
     { "breaks apart and explodes", "", "exploding wand" },
 };
 
+/*
+ * destroy_msgs[dindx][form]: the messages of maybe_destroy_item() as
+ * complete formats, with the owner's name for the items as their only
+ * argument ("your potions"); form 0 is for the only item ("Your potion
+ * boils and explodes!"), 1 for one of several, 2 for some of them, 3 for
+ * both of two, 4 for all of them.  0 where it can't happen (books, rings
+ * and wands don't stack), and destroy_strings[] words the message.
+ */
+static const char *const destroy_msgs[][5] = {
+    { "%s freezes and shatters!",
+      "One of %s freezes and shatters!",
+      "Some of %s freeze and shatter!",
+      "Both of %s freeze and shatter!",
+      "All of %s freeze and shatter!" },
+    { "%s boils and explodes!",
+      "One of %s boils and explodes!",
+      "Some of %s boil and explode!",
+      "Both of %s boil and explode!",
+      "All of %s boil and explode!" },
+    { "%s ignites and explodes!",
+      "One of %s ignites and explodes!",
+      "Some of %s ignite and explode!",
+      "Both of %s ignite and explode!",
+      "All of %s ignite and explode!" },
+    { "%s catches fire and burns!",
+      "One of %s catches fire and burns!",
+      "Some of %s catch fire and burn!",
+      "Both of %s catch fire and burn!",
+      "All of %s catch fire and burn!" },
+    { "%s catches fire and burns!", 0, 0, 0, 0 },
+    { "%s turns to dust and vanishes!", 0, 0, 0, 0 },
+    { "%s breaks apart and explodes!", 0, 0, 0, 0 },
+};
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* the message that items were destroyed; 'form' as in destroy_msgs[] */
+staticfn void
+destroy_msg(int dindx, int form, struct obj *obj)
+{
+    static const char *const mults[] = { "", "One of ", "Some of ",
+                                         "Both of ", "All of " };
+    const char *fmt = destroy_msgs[dindx][form],
+               *what = form ? yname(obj) : Yname2(obj);
+
+    if (fmt)
+        pline(fmt, what);
+    else
+        pline("%s%s %s!", mults[form], what,
+              destroy_strings[dindx][form > 1]);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 /* guts of destroy_items();
    caller must decide whether obj is eligible, though there's one case (Book
    of the Dead) in which an eligible item shouldn't be destroyed (it prints a
@@ -5902,7 +5957,6 @@ maybe_destroy_item(
 {
     long i, cnt, quan;
     int dmg, xresist, skip, dindx;
-    const char *mult;
     boolean u_carry = (carrier == &gy.youmonst);
     boolean vis = !u_carry && canseemon(carrier);
     boolean chargeit = FALSE;
@@ -6001,14 +6055,12 @@ maybe_destroy_item(
             return 0;
 
         if (u_carry || vis) {
-            mult = (cnt == 1L) ? ((quan == 1L) ? "" /* 1 of 1 */
-                                  : "One of ")      /* 1 of N */
-                   : ((cnt < quan) ? "Some of "     /* n of N */
-                      : (quan == 2L) ? "Both of "   /* 2 of 2 */
-                        : "All of ");               /* N of N */
-            pline("%s%s %s!", mult,
-                  (cnt == 1L && quan == 1L) ? Yname2(obj) : yname(obj),
-                  destroy_strings[dindx][(cnt > 1L)]);
+            destroy_msg(dindx, (cnt == 1L) ? ((quan == 1L) ? 0 /* 1 of 1 */
+                                              : 1)          /* 1 of N */
+                                : ((cnt < quan) ? 2         /* n of N */
+                                   : (quan == 2L) ? 3       /* 2 of 2 */
+                                     : 4),                  /* N of N */
+                        obj);
         }
         if (u_carry) { /* effects that happen only to the player */
             if (osym == POTION_CLASS && dmgtyp != AD_COLD
