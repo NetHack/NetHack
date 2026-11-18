@@ -1,0 +1,162 @@
+-- The compiled data files (rumors, oracles, engrave, epitaph) come from
+-- name.<lang> when a language is set and that file exists: the offsets the
+-- reader uses must be those of the file it opened.  bogusmon stays English.
+-- nh.randtext(kind[, arg]) returns one random entry:
+--   "rumor", truth (1 true, -1 false, 0 either)
+--   "oracle", special (true: the cheapskate text, made by makedefs)
+--   "engrave", "epitaph", "bogusmon"
+
+local orig_lang = nh.language();
+
+local function check(what, got, want)
+   if got ~= want then
+      error(what .. ": got \"" .. tostring(got) .. "\", wanted \""
+            .. tostring(want) .. "\"", 2);
+   end
+end
+
+-- crude but enough: an Italian entry has an accented letter or one of
+-- these words; an English one has neither
+local words = { "che", "non", "di", "un", "una", "il", "gli", "nel", "sei",
+                "ti", "tuo", "tua", "della", "dei", "nella", "sono", "hai",
+                "puoi", "lo", "alla", "dal", "dalla", "nei", "sul" };
+local function italian(s)
+   if s:find("\195[\160\168\169\172\178\185]") then
+      return true;
+   end
+   for w in s:gmatch("%a+") do
+      for _, it in ipairs(words) do
+         if w:lower() == it then return true; end
+      end
+   end
+   return false;
+end
+
+-- how many of n entries of one kind are non-empty and look Italian
+local function sample(kind, arg, n)
+   local full, ital = 0, 0;
+   for i = 1, n do
+      local s = nh.randtext(kind, arg);
+      -- makedefs turns what it takes for non-ASCII into '#'
+      if s:find("##", 1, true) then
+         error(kind .. " has a mangled entry: " .. s);
+      end
+      if #s > 0 then full = full + 1; end
+      if italian(s) then ital = ital + 1; end
+   end
+   return full, ital;
+end
+
+local N = 80;
+
+-- English: untouched, whatever files exist
+nh.language("en");
+for _, k in ipairs({ { "rumor", 1 }, { "rumor", -1 }, { "oracle", false },
+                     { "epitaph" }, { "engrave" }, { "bogusmon" } }) do
+   local full, ital = sample(k[1], k[2], N);
+   check(k[1] .. " non-empty, en", full, N);
+   if ital > N / 10 then
+      error(k[1] .. " in English looks Italian: " .. ital .. "/" .. N);
+   end
+end
+
+-- the file names chosen in Italian
+nh.language("it");
+check("rumors, it", nh.datafile("rumors"), "rumors.it");
+check("oracles, it", nh.datafile("oracles"), "oracles.it");
+check("engrave, it", nh.datafile("engrave"), "engrave.it");
+check("epitaph, it", nh.datafile("epitaph"), "epitaph.it");
+check("bogusmon, it", nh.datafile("bogusmon"), "bogusmon");
+check("data, it", nh.datafile("data"), "data");
+
+-- entries come out of the Italian files
+for _, k in ipairs({ { "rumor", 1 }, { "rumor", -1 }, { "oracle", false } }) do
+   local full, ital = sample(k[1], k[2], N);
+   check(k[1] .. " non-empty, it", full, N);
+   if ital < N * 0.9 then
+      error(k[1] .. " in Italian looks English: " .. ital .. "/" .. N);
+   end
+end
+
+-- engravings and epitaphs keep a few entries (Elbereth, R.I.P.), so look
+-- for particular ones: some Italian entries turn up, no English twin does
+local function seen(kind, n)
+   local got = {};
+   for i = 1, n do got[nh.randtext(kind)] = true; end
+   return got;
+end
+local function count(got, list)
+   local c = 0;
+   for _, e in ipairs(list) do
+      if got[e] then c = c + 1; end
+   end
+   return c;
+end
+local engr = {
+   { "Due pollici in su!", "Two thumbs up!" },
+   { "Hai posta!", "You've got mail!" },
+   { "La torta \195\168 una bugia", "The cake is a lie" },
+   { "Ma figurati!", "As if!" },
+   { "Frodo vive", "Frodo lives" },
+   { "Non date da mangiare agli animali.", "Please don't feed the animals." },
+};
+local epit = {
+   { "Riposa in pace", "Rest in peace" },
+   { "Riposa In Pezzi", "Rest In Pieces" },
+   { "Ops!", "Oops!" },
+   { "Fuori a pranzo", "Out to Lunch" },
+   { "VENDUTO", "SOLD" },
+   { "Tornerò!", "I'll be back!" },
+   { "Ci vediamo in Paradiso", "Meet me in Heaven" },
+   { "Dov'\195\168 il mio rimborso?", "Where's my refund?" },
+};
+for _, t in ipairs({ { "engrave", engr, 600 }, { "epitaph", epit, 1500 } }) do
+   local kind, pairs_, n = t[1], t[2], t[3];
+   local it, en = {}, {};
+   for _, p in ipairs(pairs_) do
+      it[#it + 1] = p[1]; en[#en + 1] = p[2];
+   end
+   local got = seen(kind, n);
+   if count(got, it) == 0 then
+      error(kind .. " in Italian: none of the Italian entries came out");
+   end
+   if count(got, en) > 0 then
+      error(kind .. " in Italian: an English entry came out");
+   end
+   nh.language("en");
+   got = seen(kind, n);
+   if count(got, en) == 0 then
+      error(kind .. " in English: none of the English entries came out");
+   end
+   if count(got, it) > 0 then
+      error(kind .. " in English: an Italian entry came out");
+   end
+   nh.language("it");
+end
+-- hallucinatory monsters are English in every language
+do
+   local _, ital = sample("bogusmon", nil, N);
+   if ital > N / 10 then
+      error("bogusmon in Italian looks Italian: " .. ital .. "/" .. N);
+   end
+end
+
+-- a language without the files, and back to English
+nh.language("zz");
+check("rumors, zz", nh.datafile("rumors"), "rumors");
+do
+   local full, ital = sample("rumor", 0, N);
+   check("rumor non-empty, zz", full, N);
+   if ital > N / 10 then error("rumor in zz looks Italian"); end
+end
+nh.language("en");
+do
+   local full, ital = sample("oracle", false, N);
+   check("oracle non-empty, en again", full, N);
+   if ital > N / 10 then error("oracle in English again looks Italian"); end
+   full, ital = sample("rumor", 1, N);
+   check("rumor non-empty, en again", full, N);
+   if ital > N / 10 then error("rumor in English again looks Italian"); end
+end
+
+nh.language(orig_lang);
