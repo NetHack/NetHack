@@ -2959,11 +2959,14 @@ prinv(const char *prefix, struct obj *obj, long quan)
 
     if (!prefix)
         prefix = "";
+    /* the prefix is a whole phrase of its own in a language */
+    else if (*prefix)
+        prefix = i18n_gettext(prefix);
 
     totalbuf[0] = '\0';
     if (total_of)
-        Snprintf(totalbuf, sizeof totalbuf,
-                 " (%ld in total).", obj->quan);
+        (void) i18n_snprintf_fit(totalbuf, sizeof totalbuf,
+                                 " (%ld in total).", obj->quan);
     pline("%s%s%s%s", prefix, *prefix ? " " : "",
           xprname(obj, (char *) 0, obj_to_let(obj), !total_of, 0L, quan),
           flags.verbose ? totalbuf : "");
@@ -3223,7 +3226,7 @@ display_pickinv(
         ++n;
 
     if (n == 0) {
-        pline("%s.", not_carrying_anything);
+        pline("Not carrying anything.");
         return 0;
     }
 
