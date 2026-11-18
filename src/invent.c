@@ -1679,6 +1679,15 @@ taking_off(const char *action)
     return !strcmp(action, "take off") || !strcmp(action, "remove");
 }
 
+/* format a getobj() sentence around its verb ("eat", "put on") in the
+   language: one entry for each verb in context "getobj", and the whole
+   sentence stays English if the verb has none (it may carry an object's
+   name, as "dip %s into" does) */
+#define getobj_text(buf, siz, fmt, word) \
+    (i18n_known("getobj", word)                                         \
+     ? (void) i18n_snprintf(buf, siz, fmt, i18n_pgettext("getobj", word)) \
+     : (void) Snprintf(buf, siz, fmt, word))
+
 staticfn void
 mime_action(const char *word)
 {
@@ -1915,7 +1924,10 @@ getobj(
     *ap = '\0';
 
     if (suggested == 0 && !forceprompt && !allownone) {
-        You("don't have anything %sto %s.", inaccess ? "else " : "", word);
+        getobj_text(qbuf, sizeof qbuf,
+                    inaccess ? "You don't have anything else to %s."
+                             : "You don't have anything to %s.", word);
+        pline1(qbuf);
         return (struct obj *) 0;
     }
     /* when stashing into a container, name it in the prompt */
@@ -1930,7 +1942,7 @@ getobj(
         if (*contbuf)
             Strcpy(qbuf, contbuf);
         else
-            Sprintf(qbuf, "What do you want to %s?", word);
+            getobj_text(qbuf, sizeof qbuf, "What do you want to %s?", word);
         if (gi.in_doagain) {
             ilet = readchar();
         } else if (iflags.force_invmenu) {
@@ -1945,7 +1957,8 @@ getobj(
             if (!buf[0])
                 Strcat(qbuf, " [*]");
             else
-                Sprintf(eos(qbuf), " [%s or ?*]", buf);
+                i18n_snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
+                              " [%s or ?*]", buf);
             ilet = yn_function(qbuf, (char *) 0, '\0', FALSE);
         }
         if (digit(ilet)) {
@@ -1988,8 +2001,8 @@ getobj(
                 if (*contbuf)
                     Strcpy(menuquery, contbuf);
                 else
-                    Snprintf(menuquery, sizeof menuquery,
-                             "What do you want to %s?", word);
+                    getobj_text(menuquery, sizeof menuquery,
+                                "What do you want to %s?", word);
             }
             if (!allowed_choices || *allowed_choices == HANDS_SYM
                 || *buf == HANDS_SYM)
@@ -4659,21 +4672,17 @@ doprgold(void)
     long hmoney = hidden_gold(FALSE);
 
     if (flags.verbose) {
-        char buf[BUFSZ];
-
-        if (!umoney) {
-            Strcpy(buf, "Your wallet is empty");
-        } else {
-            Sprintf(buf, "Your wallet contains %ld %s",
-                    umoney, currency(umoney));
-        }
-        if (hmoney) {
-            Sprintf(eos(buf),
-                    ", %s you have %ld %s stashed away in your pack",
-                    umoney ? "and" : "but", hmoney,
-                    umoney ? "more" : currency(hmoney));
-        }
-        pline("%s.", buf);
+        if (!umoney && !hmoney)
+            pline("Your wallet is empty.");
+        else if (!umoney)
+            pline("Your wallet is empty, but you have %ld %s stashed away"
+                  " in your pack.", hmoney, currency(hmoney));
+        else if (!hmoney)
+            pline("Your wallet contains %ld %s.", umoney, currency(umoney));
+        else
+            pline("Your wallet contains %ld %s, and you have %ld more"
+                  " stashed away in your pack.", umoney, currency(umoney),
+                  hmoney);
     } else {
         long total = umoney + hmoney;
         if (total)
