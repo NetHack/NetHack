@@ -72,6 +72,7 @@ staticfn int nhl_ngettext(lua_State *);
 staticfn boolean nhl_i18n_check_args(lua_State *, int, const char *);
 staticfn int nhl_language(lua_State *);
 staticfn int nhl_datafile(lua_State *);
+staticfn int nhl_randtext(lua_State *);
 staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
@@ -1220,6 +1221,41 @@ nhl_datafile(lua_State *L)
     char buf[BUFSZ];
 
     lua_pushstring(L, i18n_datafile(luaL_checkstring(L, 1), buf, sizeof buf));
+    return 1;
+}
+
+/* Test hook for test/test_rumors.lua: randtext("rumor", truth) is a rumor
+   (1 true, -1 false, 0 either), randtext("oracle", special) a consultation
+   text with newlines between its lines, and "engrave", "epitaph" and
+   "bogusmon" an entry of that file; each from the file of the language */
+staticfn int
+nhl_randtext(lua_State *L)
+{
+    static const char *const kinds[] = { "rumor", "oracle", "engrave",
+                                         "epitaph", "bogusmon", NULL };
+    char buf[BUFSZ * 4];
+    int which = luaL_checkoption(L, 1, NULL, kinds);
+
+    buf[0] = '\0';
+    switch (which) {
+    case 0:
+        gt.true_rumor_size = 0L; /* offsets belong to the file read */
+        (void) getrumor((int) luaL_optinteger(L, 2, 0), buf, TRUE);
+        break;
+    case 1:
+        (void) oracle_text(lua_toboolean(L, 2), buf, sizeof buf);
+        break;
+    case 2:
+        (void) get_rnd_text(ENGRAVEFILE, buf, rn2, MD_PAD_RUMORS);
+        break;
+    case 3:
+        (void) get_rnd_text(EPITAPHFILE, buf, rn2, MD_PAD_RUMORS);
+        break;
+    default:
+        (void) get_rnd_text(BOGUSMONFILE, buf, rn2, MD_PAD_BOGONS);
+        break;
+    }
+    lua_pushstring(L, buf);
     return 1;
 }
 
@@ -3295,6 +3331,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
     { "datafile", nhl_datafile },
+    { "randtext", nhl_randtext },
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },

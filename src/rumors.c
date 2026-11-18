@@ -43,6 +43,7 @@
 
 #ifndef SFCTOOL
 staticfn void unpadline(char *);
+staticfn dlb *open_datafile(const char *);
 staticfn void init_rumors(dlb *);
 staticfn char *get_rnd_line(dlb *, char *, unsigned, int (*)(int),
                           long, long, unsigned);
@@ -77,6 +78,18 @@ unpadline(char *line)
         --p;
 
     *p = '\0';
+}
+
+/* open data file 'name' read-only, in the current language's version of it
+   if there is one (see i18n_datafile()); the offsets the callers keep were
+   made by makedefs for the file they get here, so open it every time
+   through this routine */
+staticfn dlb *
+open_datafile(const char *name)
+{
+    char buf[BUFSZ];
+
+    return dlb_fopen(i18n_datafile(name, buf, sizeof buf), "r");
 }
 
 DISABLE_WARNING_FORMAT_NONLITERAL
@@ -129,7 +142,7 @@ getrumor(
     if (gt.true_rumor_size < 0L) /* a previous try failed to open RUMORFILE */
         return rumor_buf;
 
-    rumors = dlb_fopen(RUMORFILE, "r");
+    rumors = open_datafile(RUMORFILE);
     if (rumors) {
         int count = 0;
         int adjtruth;
@@ -199,7 +212,7 @@ rumor_check(void)
     winid tmpwin = WIN_ERR;
     char *endp, line[BUFSZ], xbuf[BUFSZ], rumor_buf[BUFSZ];
 
-    rumors = (gt.true_rumor_size >= 0) ? dlb_fopen(RUMORFILE, "r") : 0;
+    rumors = (gt.true_rumor_size >= 0) ? open_datafile(RUMORFILE) : 0;
     if (rumors) {
         long ftell_rumor_start = 0L;
 
@@ -316,7 +329,7 @@ others_check(
     winid tmpwin = *winptr;
     int entrycount = 0;
 
-    fh = dlb_fopen(fname, "r");
+    fh = open_datafile(fname);
     if (fh) {
         if (tmpwin == WIN_ERR) {
             *winptr = tmpwin = create_nhwindow(NHW_TEXT);
@@ -502,7 +515,7 @@ get_rnd_text(
     int (*rng)(int),
     unsigned padlength)
 {
-    dlb *fh = dlb_fopen(fname, "r");
+    dlb *fh = open_datafile(fname);
 
     buf[0] = '\0';
     if (fh) {
@@ -650,7 +663,7 @@ outoracle(boolean special, boolean delphi)
     if (go.oracle_flg < 0 || (go.oracle_flg > 0 && svo.oracle_cnt == 0))
         return;
 
-    oracles = dlb_fopen(ORACLEFILE, "r");
+    oracles = open_datafile(ORACLEFILE);
 
     if (oracles) {
         if (go.oracle_flg == 0) { /* if this is the first outoracle() */
@@ -691,6 +704,44 @@ outoracle(boolean special, boolean delphi)
         couldnt_open_file(ORACLEFILE);
         go.oracle_flg = -1; /* don't try to open it again */
     }
+}
+
+/* test hook for nh.randtext(): one oracle record as text, lines joined
+   with newlines, without using it up or touching the Oracle's saved state;
+   the offsets are read afresh so that a change of language is honored */
+char *
+oracle_text(boolean special, char *buf, size_t siz)
+{
+    dlb *fp = open_datafile(ORACLEFILE);
+    char line[COLNO], xbuf[BUFSZ];
+    unsigned long loc[BUFSZ];
+    int i, cnt = 0;
+
+    buf[0] = '\0';
+    if (!fp)
+        return buf;
+    (void) dlb_fgets(line, sizeof line, fp); /* skip "don't edit" comment */
+    (void) dlb_fgets(line, sizeof line, fp);
+    if (sscanf(line, "%5d\n", &cnt) != 1 || cnt < 2 || cnt >= BUFSZ) {
+        (void) dlb_fclose(fp);
+        return buf;
+    }
+    for (i = 0; i < cnt; i++) {
+        (void) dlb_fgets(line, sizeof line, fp);
+        (void) sscanf(line, "%5lx\n", &loc[i]);
+    }
+    (void) dlb_fseek(fp, (long) loc[special ? 0 : rnd(cnt - 1)], SEEK_SET);
+    while (dlb_fgets(line, COLNO, fp) && strcmp(line, "---\n")) {
+        char *endp = strchr(line, '\n');
+
+        if (endp)
+            *endp = '\0';
+        if (*buf)
+            (void) strncat(buf, "\n", siz - strlen(buf) - 1);
+        (void) strncat(buf, xcrypt(line, xbuf), siz - strlen(buf) - 1);
+    }
+    (void) dlb_fclose(fp);
+    return buf;
 }
 
 int

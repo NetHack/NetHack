@@ -105,10 +105,17 @@ LANG_PO = lang_*.po
 LANG_DAT = $(filter-out %~ %.orig %.rej,$(patsubst dat/%,%,$(wildcard \
 	$(addprefix dat/,$(addsuffix .*,help hh keyhelp history opthelp \
 	optmenu usagehlp wizhelp)))))
+# the compiled ones (rumors.it, oracles.it...) do not exist before they are
+# built, so they are named after their sources, as dat/Makefile does
+LANG_VARDAT = $(patsubst dat/rumors.tru.%,rumors.%,\
+	$(wildcard dat/rumors.tru.*)) \
+	$(patsubst dat/oracles.txt.%,oracles.%,$(wildcard dat/oracles.txt.*)) \
+	$(patsubst dat/engrave.txt.%,engrave.%,$(wildcard dat/engrave.txt.*)) \
+	$(patsubst dat/epitaph.txt.%,epitaph.%,$(wildcard dat/epitaph.txt.*))
 
 DATNODLB = $(VARDATND) license symbols
 DATDLB = $(DATHELP) dungeon.lua tribute $(SPEC_LEVS) $(QUEST_LEVS) \
-	$(LANG_PO) $(LANG_DAT) $(VARDATD)
+	$(LANG_PO) $(LANG_DAT) $(VARDATD) $(LANG_VARDAT)
 DAT = $(DATNODLB) $(DATDLB)
 
 # These get set only if they weren't already set above or in a hints file
@@ -213,19 +220,19 @@ data: $(GAME)
 	( cd dat ; $(MAKE) data )
 
 engrave: $(GAME)
-	( cd dat ; $(MAKE) engrave )
+	( cd dat ; $(MAKE) engrave $(filter engrave.%,$(LANG_VARDAT)) )
 
 bogusmon: $(GAME)
 	( cd dat ; $(MAKE) bogusmon )
 
 epitaph: $(GAME)
-	( cd dat ; $(MAKE) epitaph )
+	( cd dat ; $(MAKE) epitaph $(filter epitaph.%,$(LANG_VARDAT)) )
 
 rumors: $(GAME)
-	( cd dat ; $(MAKE) rumors )
+	( cd dat ; $(MAKE) rumors $(filter rumors.%,$(LANG_VARDAT)) )
 
 oracles: $(GAME)
-	( cd dat ; $(MAKE) oracles )
+	( cd dat ; $(MAKE) oracles $(filter oracles.%,$(LANG_VARDAT)) )
 
 #	Note: options should have already been made with make, but...
 options: $(GAME)
