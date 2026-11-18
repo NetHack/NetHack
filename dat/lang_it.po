@@ -11444,6 +11444,11 @@ msgstr "Caricare il file bones?"
 msgid "Unlink bones?"
 msgstr "Eliminare il file bones?"
 
+#. menu
+#: src/botl.c:745
+msgid "armor"
+msgstr "armature"
+
 #. a whole sentence made with i18n_pformat()
 #. %1$s = name, %2$s = titl
 #. status line title: %1$s = name, %2$s = rank title or the monster's name
@@ -13051,6 +13056,35 @@ msgstr "Sogni di sentire l'anello rimbalzare lungo il tubo di scarico."
 msgid "The sink backs up, leaving %s."
 msgstr "Il lavello trabocca, lasciando %s."
 
+# do.c canletgo
+#: src/do.c:669
+msgid "You cannot drop something you are wearing."
+msgstr "Non puoi lasciare cadere qualcosa che indossi."
+
+#: src/do.c:669
+msgid "You cannot throw something you are wearing."
+msgstr "Non puoi lanciare qualcosa che indossi."
+
+#. %1$s = hand
+#: src/do.c:682
+#, c-format
+msgid "You cannot drop something welded to your %s."
+msgstr "Non puoi lasciare cadere qualcosa di saldato %{your:a}1$s."
+
+#. %1$s = hand
+#: src/do.c:682
+#, c-format
+msgid "You cannot throw something welded to your %s."
+msgstr "Non puoi lanciare qualcosa di saldato %{your:a}1$s."
+
+#: src/do.c:710
+msgid "You cannot drop something you are sitting on."
+msgstr "Non puoi lasciare cadere qualcosa su cui sei in sella."
+
+#: src/do.c:710
+msgid "You cannot throw something you are sitting on."
+msgstr "Non puoi lanciare qualcosa su cui sei in sella."
+
 #. %1$s = doname(obj)
 #. %1$s = doname(goldob)
 #: src/do.c:767 src/do.c:775 src/pickup.c:2428
@@ -13297,6 +13331,21 @@ msgstr "Senti calare la pressione."
 #: src/do.c:2310
 msgid "You dream that you feel less hassled."
 msgstr "Sogni di sentire calare la pressione."
+
+# do.c dowipe
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/do.c:2432
+#, c-format
+msgid "Your %s is already clean."
+msgstr "%{^your}1$s %{1:è|è|sono|sono} già pulit%{1:o|a|i|e}."
+
+# do.c heal_legs
+#. FRAGMENT?
+#. %1$s = legs, %2$s = vtense(legs, "feel")
+#: src/do.c:2498
+#, c-format
+msgid "Your %s %s better."
+msgstr "%{^your}1$s %{1:sta|sta|stanno|stanno} meglio."
 
 #: src/do_name.c:208
 msgid "You would never recognize it anyway."
@@ -14041,6 +14090,19 @@ msgstr "{m}creosoto"
 msgid "You were wearing %s."
 msgstr "Non indossi più %s."
 
+#. %1$s = named, %2$s = body_part(HEAD) [body part: noun]
+#: src/do_wear.c:95
+#, c-format
+msgid "You are now wearing %s around your %s."
+msgstr "Ora indossi %1$s attorno %{the:a}2$s."
+
+# do_wear.c
+#. %1$s = named
+#: src/do_wear.c:98
+#, c-format
+msgid "You are now wearing %s."
+msgstr "Ora indossi %s."
+
 #: src/do_wear.c:125
 msgid "You move very quietly."
 msgstr "Ti muovi in assoluto silenzio."
@@ -14293,6 +14355,13 @@ msgstr "Un'improvvisa vergogna ti assale e cambi idea."
 msgid "You cannot make the ring stick to your body."
 msgstr "Non riesci a far restare l'anello attaccato al tuo corpo."
 
+#. buffer
+#. %1$s = humanoid(gy.youmonst.data) ? "ring-" : "", %2$s = body_part(FINGER) [body part: noun]
+#: src/do_wear.c:2275
+#, c-format
+msgid "Which %s%s, Right or Left?"
+msgstr "Su quale mano: destra (r) o sinistra (l)?"
+
 #. %1$s = ansimpleoname(obj)
 #: src/do_wear.c:2325
 #, c-format
@@ -14318,6 +14387,16 @@ msgstr "L'anello è bloccato."
 #: src/do_wear.c:2835
 msgid "You are no longer wielding either weapon."
 msgstr "Non impugni più nessuna delle due armi."
+
+# wield.c, hack.c
+#. %1$s = i18n_gettext(empty_handed())
+#. %1$s = i18n_gettext(predicament)
+#. %1$s = an(pmname(&mons[u.umonnum], Ugender))
+#: src/do_wear.c:2842 src/hack.c:1572 src/hack.c:1600 src/hack.c:1615
+#: src/hack.c:4207 src/invent.c:4670 src/wield.c:178
+#, c-format
+msgid "You are %s."
+msgstr "Sei %s."
 
 #: src/do_wear.c:2846
 msgid "You no longer have ammunition readied."
@@ -15268,6 +15347,31 @@ msgstr "Teletrasporto di livello verso:"
 #, c-format
 msgid "%s: levels %d to %d"
 msgstr "%1$s: livelli da %2$d a %3$d"
+
+# dungeon.c print_mapseen
+#. buffer
+#: src/dungeon.c:3624
+#, c-format
+msgid "Level %d:"
+msgstr "Livello %d:"
+
+#. FRAGMENT?
+#. text
+#: src/dungeon.c:3638
+msgid " <- You are here."
+msgstr " <- Sei qui."
+
+#. FRAGMENT?
+#. text
+#: src/dungeon.c:3638
+msgid " <- You left from here."
+msgstr " <- Da qui hai lasciato il dungeon."
+
+#. FRAGMENT?
+#. text
+#: src/dungeon.c:3638
+msgid " <- You were here."
+msgstr " <- Eri qui."
 
 #: src/eat.c:253
 msgid "You feel like a glutton!"
@@ -16272,6 +16376,17 @@ msgstr "Senti la tua esperienza crescere."
 msgid "You dream that you feel more experienced."
 msgstr "Sogni di sentire la tua esperienza crescere."
 
+# exper.c
+#: src/exper.c:350
+#, c-format
+msgid "Welcome to experience level %d."
+msgstr "Hai raggiunto il livello di esperienza %d."
+
+#: src/exper.c:350
+#, c-format
+msgid "Welcome back to experience level %d."
+msgstr "Hai riguadagnato il livello di esperienza %d."
+
 #: src/explode.c:462
 msgid "You hear a blast."
 msgstr "Senti un'esplosione."
@@ -16785,6 +16900,13 @@ msgstr "Oppure inserisci un simbolo dello sfondo (es. '<')."
 msgid "Type Space or Escape when you're done."
 msgstr "Quando hai finito, premi Spazio o Esc."
 
+# getpos.c
+#. %1$s = visctrl(gc.Cmd.spkeys[NHKF_GETPOS_HELP])
+#: src/getpos.c:844
+#, c-format
+msgid "(For instructions type a '%s')"
+msgstr "(Per le istruzioni premi '%s')"
+
 #: src/getpos.c:1114
 #, c-format
 msgid "Can't find dungeon feature '%c'."
@@ -17076,6 +17198,41 @@ msgstr "Ti senti in colpa per aver perso così il tuo animale."
 msgid "You dream that you feel guilty about losing your pet like this."
 msgstr "Sogni di sentirti in colpa per aver perso così il tuo animale."
 
+#. text
+#: src/hack.c:2255 src/hack.c:2310
+msgid "an unknown obstacle"
+msgstr "un ostacolo sconosciuto"
+
+#. text
+#: src/hack.c:2316
+msgid "thin air"
+msgstr "l'aria"
+
+# hack.c domove_fight_empty
+#. %1$s = buf
+#: src/hack.c:2321
+#, c-format
+msgid "You attack %s."
+msgstr "Attacchi %s."
+
+#. %1$s = buf
+#: src/hack.c:2321
+#, c-format
+msgid "You harmlessly attack %s."
+msgstr "Attacchi %s senza alcun effetto."
+
+#. %1$s = buf
+#: src/hack.c:2324
+#, c-format
+msgid "You explode at %s."
+msgstr "Esplodi contro %s."
+
+#. %1$s = buf
+#: src/hack.c:2324
+#, c-format
+msgid "You futilely explode at %s."
+msgstr "Esplodi inutilmente contro %s."
+
 #: src/hack.c:2347 src/sit.c:418
 msgid "You tumble in place."
 msgstr "Ruzzoli sul posto."
@@ -17091,6 +17248,21 @@ msgstr "È difficile camminare nel vuoto."
 #: src/hack.c:2387
 msgid "You are carrying too much to climb out of the water."
 msgstr "Porti troppo peso per uscire dall'acqua."
+
+# hack.c paranoid trap confirmation
+#. buffer
+#. %1$s = u_locomotion("step"), %2$s = trapname(traptype, TRUE) [trap: noun]
+#: src/hack.c:2573
+#, c-format
+msgid "Really %s into that %s?"
+msgstr "Vuoi davvero andare %{the:in}2$s?"
+
+#. buffer
+#. %1$s = u_locomotion("step"), %2$s = trapname(traptype, TRUE) [trap: noun]
+#: src/hack.c:2573
+#, c-format
+msgid "Really %s onto that %s?"
+msgstr "Vuoi davvero andare %{the:su}2$s?"
 
 #: src/hack.c:2626
 msgid "You don't have enough stamina to move."
@@ -17988,6 +18160,14 @@ msgstr[1] "zorkmid"
 msgid "No count allowed with this command."
 msgstr "Con questo comando non è ammessa una quantità."
 
+#. FRAGMENT?
+#. buffer
+#. %1$s = buf
+#: src/invent.c:1951
+#, c-format
+msgid " [%s or ?*]"
+msgstr " [%s o ?*]"
+
 # JOKE: LRS (tax agency) interested
 #: src/invent.c:2023
 msgid "The LRS would be very interested to know you have that much."
@@ -18192,6 +18372,21 @@ msgstr "Tasti per capire cosa c'è sopra."
 msgid "But you can't reach it!"
 msgstr "Ma non ci arrivi!"
 
+# invent.c look_here
+#: src/invent.c:4294
+msgid "You try to feel what is floating here."
+msgstr "Cerchi di sentire al tatto cosa fluttua qui."
+
+#: src/invent.c:4296
+msgid "You try to feel what is lying beneath you."
+msgstr "Cerchi di sentire al tatto cosa c'è sotto di te."
+
+#. %1$s = surf
+#: src/invent.c:4298
+#, c-format
+msgid "You try to feel what is lying here on the %s."
+msgstr "Cerchi di sentire al tatto cosa c'è %{the:su}1$s."
+
 #: src/invent.c:4311
 msgid "There is another object here."
 msgstr "C'è un altro oggetto qui."
@@ -18279,6 +18474,30 @@ msgstr "Non hai denaro."
 #: src/invent.c:4633
 msgid "You are not wearing any armor."
 msgstr "Non indossi alcuna armatura."
+
+# invent.c doprgold
+#: src/invent.c:4636
+msgid "Your wallet is empty."
+msgstr "Il tuo portafoglio è vuoto."
+
+#. %1$d = hmoney, %2$s = currency(hmoney) [currency: noun]
+#: src/invent.c:4638
+#, c-format
+msgid "Your wallet is empty, but you have %ld %s stashed away in your pack."
+msgstr "Il tuo portafoglio è vuoto, ma nello zaino hai %ld %s."
+
+#. %1$d = umoney, %2$s = currency(umoney) [currency: noun]
+#: src/invent.c:4641
+#, c-format
+msgid "Your wallet contains %ld %s."
+msgstr "Il tuo portafoglio contiene %ld %s."
+
+#. %1$d = umoney, %2$s = currency(umoney) [currency: noun], %3$d = hmoney
+#: src/invent.c:4643
+#, c-format
+msgid ""
+"Your wallet contains %ld %s, and you have %ld more stashed away in your pack."
+msgstr "Il tuo portafoglio contiene %ld %s, e nello zaino ne hai %ld in più."
 
 #: src/invent.c:4697
 msgid "You are not wearing any rings."
@@ -18510,6 +18729,23 @@ msgstr "\"Niente assegni, niente credito, nessun problema.\""
 msgid "I don't think %s would appreciate that."
 msgstr "Non credo che %s lo apprezzerebbe."
 
+#: src/lock.c:588
+msgid "You see no lock on the drawbridge."
+msgstr "Sul ponte levatoio non vedi nessuna serratura."
+
+#: src/lock.c:588
+msgid "You feel no lock on the drawbridge."
+msgstr "Sul ponte levatoio non senti nessuna serratura."
+
+# lock.c
+#: src/lock.c:591 src/lock.c:859 src/lock.c:1021 src/trap.c:6414
+msgid "You see no door there."
+msgstr "Lì non vedi nessuna porta."
+
+#: src/lock.c:591 src/lock.c:859 src/lock.c:1021 src/trap.c:6414
+msgid "You feel no door there."
+msgstr "Lì non senti nessuna porta."
+
 #. prompt
 #: src/lock.c:606
 msgid "Check this door for a trap?"
@@ -18522,6 +18758,26 @@ msgstr "Non puoi chiudere a chiave una porta con una carta di credito."
 #: src/lock.c:693
 msgid "You can't force anything from inside here."
 msgstr "Da qui dentro non puoi forzare nulla."
+
+#: src/lock.c:701
+msgid "You can't force anything when not wielding a weapon."
+msgstr "Non puoi forzare nulla senza impugnare un'arma."
+
+#: src/lock.c:703
+msgid "You can't force anything without a proper weapon."
+msgstr "Non puoi forzare nulla senza un'arma adatta."
+
+#: src/lock.c:703
+msgid "You can't force anything without proper weapons."
+msgstr "Non puoi forzare nulla senza armi adatte."
+
+#: src/lock.c:706
+msgid "You can't force anything with that weapon."
+msgstr "Non puoi forzare nulla con quell'arma."
+
+#: src/lock.c:706
+msgid "You can't force anything with those weapons."
+msgstr "Non puoi forzare nulla con quelle armi."
 
 #: src/lock.c:714
 msgid "You resume your attempt to force the lock."
@@ -18555,6 +18811,15 @@ msgstr "Non c'è un modo ovvio per aprire il ponte levatoio."
 #: src/lock.c:851
 msgid "The drawbridge is already open."
 msgstr "Il ponte levatoio è già aperto."
+
+# lock.c doopen (the broken and doorway ones exist)
+#: src/lock.c:875
+msgid "This door is already open."
+msgstr "Questa porta è già aperta."
+
+#: src/lock.c:878
+msgid "This door is locked."
+msgstr "Questa porta è chiusa a chiave."
 
 #. prompt
 #: src/lock.c:891
@@ -23212,6 +23477,24 @@ msgstr "Cosa vuoi specificare? (scrivi la parola)"
 msgid "I've never heard of such things."
 msgstr "Non ho mai sentito parlare di cose simili."
 
+#. %1$s = i18n_gettext(what_is_a_location)
+#: src/pager.c:2066
+#, c-format
+msgid "Please move the cursor to %s."
+msgstr "Sposta il cursore su %s."
+
+# pager.c farlook
+#. text
+#: src/pager.c:2067 src/pager.c:2069
+msgid "a monster, object or location"
+msgstr "un mostro, un oggetto o un luogo"
+
+#. %1$s = i18n_gettext(what_is_a_location)
+#: src/pager.c:2069
+#, c-format
+msgid "Pick %s."
+msgstr "Scegli %s."
+
 #: src/pager.c:2387
 msgid "I can't see a trap there."
 msgstr "Lì non vedo nessuna trappola."
@@ -23482,9 +23765,45 @@ msgstr "Quali contenitori vuoi frugare?"
 msgid "You need to dig up the grave to effectively loot it..."
 msgstr "Devi dissotterrare la tomba per frugarla davvero..."
 
+#. %1$s = ceiling(cc.x, cc.y) [terrain: noun]
+#: src/pickup.c:2327
+#, c-format
+msgid "You don't find anything to loot on the %s."
+msgstr "Non trovi nulla da frugare lassù."
+
 #: src/pickup.c:2339
 msgid "You have to be at a container to loot it."
 msgstr "Devi essere presso un contenitore per frugarlo."
+
+#. %1$s = mon_nam(mtmp)
+#: src/pickup.c:2350
+#, c-format
+msgid "You can't loot anything there with %s in the way."
+msgstr "Non puoi frugare lì con %s di mezzo."
+
+#. %1$s = mon_nam(mtmp)
+#: src/pickup.c:2350
+#, c-format
+msgid "You can't loot anything else there with %s in the way."
+msgstr "Non puoi frugare nient'altro lì con %s di mezzo."
+
+#: src/pickup.c:2360
+msgid "You don't find anything else here to loot."
+msgstr "Qui non trovi nient'altro da frugare."
+
+#: src/pickup.c:2360
+msgid "You don't find anything else there to loot."
+msgstr "Lì non trovi nient'altro da frugare."
+
+# --- sweep part 2
+# pickup.c loot
+#: src/pickup.c:2363 src/pickup.c:2369
+msgid "You don't find anything here to loot."
+msgstr "Qui non trovi nulla da frugare."
+
+#: src/pickup.c:2363 src/pickup.c:2369
+msgid "You don't find anything there to loot."
+msgstr "Lì non trovi nulla da frugare."
 
 #: src/pickup.c:2394
 msgid "Ok, now there is loot here."
@@ -25661,6 +25980,32 @@ msgstr "\"Non puoi sfuggire alla mia ira, mortale!\""
 msgid "\"Destroy %s, my servants!\""
 msgstr "\"Distruggetel%{u:o|a}, miei servitori!\""
 
+#. %1$s = align_gname(resp_god)
+#: src/pray.c:733
+#, c-format
+msgid "You feel that %s is displeased."
+msgstr "Senti il disappunto di %s."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(resp_god)
+#: src/pray.c:733
+#, c-format
+msgid "You dream that you feel that %s is displeased."
+msgstr "Sogni di sentire il disappunto di %s."
+
+#. %1$s = align_gname(resp_god)
+#: src/pray.c:733
+#, c-format
+msgid "You feel that %s is bummed."
+msgstr "Senti che a %s gira storto."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(resp_god)
+#: src/pray.c:733
+#, c-format
+msgid "You dream that you feel that %s is bummed."
+msgstr "Sogni di sentire che a %s gira storto."
+
 #: src/pray.c:740
 msgid "\"Thou must relearn thy lessons!\""
 msgstr "\"Devi reimparare le tue lezioni!\""
@@ -25698,6 +26043,84 @@ msgstr "Avverti la tua indegnità."
 #: src/pray.c:988 src/sit.c:329
 msgid "You dream that you feel unworthy."
 msgstr "Sogni di avvertire la tua indegnità."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1084
+#, c-format
+msgid "You feel that %s is well-pleased."
+msgstr "Senti la piena approvazione di %s."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1084
+#, c-format
+msgid "You dream that you feel that %s is well-pleased."
+msgstr "Sogni di sentire la piena approvazione di %s."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1084
+#, c-format
+msgid "You feel that %s is pleased as punch."
+msgstr "Senti che %s è al settimo cielo."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1084
+#, c-format
+msgid "You dream that you feel that %s is pleased as punch."
+msgstr "Sogni di sentire che %s è al settimo cielo."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1088
+#, c-format
+msgid "You feel that %s is pleased."
+msgstr "Senti l'approvazione di %s."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1088
+#, c-format
+msgid "You dream that you feel that %s is pleased."
+msgstr "Sogni di sentire l'approvazione di %s."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1088
+#, c-format
+msgid "You feel that %s is ticklish."
+msgstr "Senti che %s soffre il solletico."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1088
+#, c-format
+msgid "You dream that you feel that %s is ticklish."
+msgstr "Sogni di sentire che %s soffre il solletico."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1092
+#, c-format
+msgid "You feel that %s is satisfied."
+msgstr "Senti la soddisfazione di %s."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1092
+#, c-format
+msgid "You dream that you feel that %s is satisfied."
+msgstr "Sogni di sentire la soddisfazione di %s."
+
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1092
+#, c-format
+msgid "You feel that %s is full."
+msgstr "Senti che %s ha la pancia piena."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = align_gname(g_align)
+#: src/pray.c:1092
+#, c-format
+msgid "You dream that you feel that %s is full."
+msgstr "Sogni di sentire che %s ha la pancia piena."
 
 #. %1$s = u_gname(), %2$s = yname(uwep)
 #: src/pray.c:1186
@@ -25968,6 +26391,15 @@ msgstr ""
 #: src/pray.c:1865
 msgid "You are too impaired to perform the rite."
 msgstr "Le tue condizioni ti impediscono di compiere il rito."
+
+# pray.c
+#: src/pray.c:1874
+msgid "You are not on an altar."
+msgstr "Non sei su un altare."
+
+#: src/pray.c:1874
+msgid "You are not over an altar."
+msgstr "Non sei sopra un altare."
 
 #: src/pray.c:1938
 msgid "You feel you are thoroughly on the right path."
@@ -30567,6 +30999,15 @@ msgstr "Rinfrescare comunque la memoria?"
 msgid "The spellbook crumbles to dust!"
 msgstr "Il libro di incantesimi si sbriciola in polvere!"
 
+# spell.c
+#: src/spell.c:632
+msgid "You begin to recite the runes."
+msgstr "Inizi a recitare le rune."
+
+#: src/spell.c:632
+msgid "You begin to memorize the runes."
+msgstr "Inizi a memorizzare le rune."
+
 #: src/spell.c:691
 msgid "You are too impaired to cast a spell."
 msgstr "Le tue condizioni ti impediscono di lanciare un incantesimo."
@@ -30819,6 +31260,8 @@ msgstr "%s verso %s"
 msgid "Your purse feels lighter."
 msgstr "La tua borsa sembra più leggera."
 
+#. buffer
+#. %1$s = what
 #. %1$s = armor_simple_name(obj) [garment: noun]
 #: src/steal.c:158
 #, c-format
@@ -33271,6 +33714,31 @@ msgstr "Non hai modo di attaccare i mostri fisicamente."
 msgid "You begin bashing monsters with %s."
 msgstr "Cominci a colpire i mostri con %s."
 
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/uhitm.c:551
+#, c-format
+msgid "You begin striking monsters with your bare %s."
+msgstr "Inizi a colpire i mostri a mani nude."
+
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/uhitm.c:551
+#, c-format
+msgid "You begin striking monsters with your gloved %s."
+msgstr "Inizi a colpire i mostri con le mani guantate."
+
+# uhitm.c
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/uhitm.c:555
+#, c-format
+msgid "You begin bashing monsters with your bare %s."
+msgstr "Inizi a malmenare i mostri a mani nude."
+
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/uhitm.c:555
+#, c-format
+msgid "You begin bashing monsters with your gloved %s."
+msgstr "Inizi a malmenare i mostri con le mani guantate."
+
 #: src/uhitm.c:561
 msgid "You miss wildly and stumble forwards."
 msgstr "Manchi di molto il bersaglio e inciampi in avanti."
@@ -34262,6 +34730,19 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano} "
 "del tutto."
 
+# weapon.c
+#. %1$s = P_NAME(skill)
+#: src/weapon.c:1206
+#, c-format
+msgid "You are now more skilled in %s."
+msgstr "Ora sei più abile in %s."
+
+#. %1$s = P_NAME(skill)
+#: src/weapon.c:1206
+#, c-format
+msgid "You are now most skilled in %s."
+msgstr "Ora sei al massimo dell'abilità in %s."
+
 #. menu
 #: src/weapon.c:1219
 msgid "Fighting Skills"
@@ -34295,6 +34776,18 @@ msgstr "Senti di poter rappresentare una minaccia maggiore!"
 msgid "You dream that you feel you could be more dangerous!"
 msgstr "Sogni di sentire di poter rappresentare una minaccia maggiore!"
 
+#. %1$s = P_NAME(skill)
+#: src/weapon.c:1517
+#, c-format
+msgid "You forget some of your training in %s."
+msgstr "Dimentichi parte del tuo addestramento in %s."
+
+#. %1$s = P_NAME(skill)
+#: src/weapon.c:1517
+#, c-format
+msgid "You forget your training in %s."
+msgstr "Dimentichi il tuo addestramento in %s."
+
 #. FRAGMENT?
 #. %1$s = The(xname(obj)), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun], %4$s = otense(obj, "stop")
 #: src/weapon.c:1821
@@ -34315,6 +34808,12 @@ msgstr "Sogni di sentire svanire ogni impurità."
 #: src/were.c:224
 msgid "Remain in beast form?"
 msgstr "Restare in forma animale?"
+
+#. %1$s = i18n_gettext(empty_handed())
+#: src/wield.c:182
+#, c-format
+msgid "You are already %s."
+msgstr "Sei già %s."
 
 #: src/wield.c:188
 msgid "You cannot wield a two-handed sword while wearing a shield."
@@ -34367,6 +34866,12 @@ msgstr "Non puoi preparare solo una parte del tuo oro."
 #: src/wield.c:568
 msgid "That ammunition is already readied!"
 msgstr "Quelle munizioni sono già pronte!"
+
+#. %1$s = i18n_gettext(empty_handed())
+#: src/wield.c:680
+#, c-format
+msgid "You are now %s."
+msgstr "Ora sei %s."
 
 #: src/wield.c:720
 msgid "You can't do that."
@@ -35606,6 +36111,503 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+# --- item questions
+msgid "What do you want to %s?"
+msgstr "Cosa vuoi %s?"
+
+msgid "You don't have anything to %s."
+msgstr "Non hai nulla da %s."
+
+msgid "You don't have anything else to %s."
+msgstr "Non hai nient'altro da %s."
+
+msgctxt "getobj"
+msgid "adjust"
+msgstr "riordinare"
+
+msgctxt "getobj"
+msgid "call"
+msgstr "chiamare"
+
+msgctxt "getobj"
+msgid "charge"
+msgstr "ricaricare"
+
+msgctxt "getobj"
+msgid "destroy"
+msgstr "distruggere"
+
+msgctxt "getobj"
+msgid "dip"
+msgstr "immergere"
+
+msgctxt "getobj"
+msgid "drink"
+msgstr "bere"
+
+msgctxt "getobj"
+msgid "drop"
+msgstr "lasciare cadere"
+
+msgctxt "getobj"
+msgid "eat"
+msgstr "mangiare"
+
+msgctxt "getobj"
+msgid "fire"
+msgstr "scagliare"
+
+msgctxt "getobj"
+msgid "ready"
+msgstr "mettere nella faretra"
+
+msgctxt "getobj"
+msgid "rub on the stone"
+msgstr "strofinare sulla pietra"
+
+msgctxt "getobj"
+msgid "rub on the stones"
+msgstr "strofinare sulle pietre"
+
+msgctxt "getobj"
+msgid "tin"
+msgstr "inscatolare"
+
+msgctxt "getobj"
+msgid "grease"
+msgstr "ungere"
+
+msgctxt "getobj"
+msgid "identify"
+msgstr "identificare"
+
+msgctxt "getobj"
+msgid "invoke"
+msgstr "invocare"
+
+msgctxt "getobj"
+msgid "name"
+msgstr "battezzare"
+
+msgctxt "getobj"
+msgid "open"
+msgstr "aprire"
+
+msgctxt "getobj"
+msgid "put on"
+msgstr "indossare"
+
+msgctxt "getobj"
+msgid "read"
+msgstr "leggere"
+
+msgctxt "getobj"
+msgid "remove"
+msgstr "togliere"
+
+msgctxt "getobj"
+msgid "rub"
+msgstr "strofinare"
+
+msgctxt "getobj"
+msgid "rub the royal jelly on"
+msgstr "cospargere di pappa reale"
+
+msgctxt "getobj"
+msgid "sacrifice"
+msgstr "sacrificare"
+
+msgctxt "getobj"
+msgid "split"
+msgstr "dividere"
+
+msgctxt "getobj"
+msgid "stash"
+msgstr "riporre"
+
+msgctxt "getobj"
+msgid "take off"
+msgstr "togliere"
+
+msgctxt "getobj"
+msgid "throw"
+msgstr "lanciare"
+
+msgctxt "getobj"
+msgid "tip"
+msgstr "rovesciare"
+
+msgctxt "getobj"
+msgid "untrap with"
+msgstr "usare per disinnescare"
+
+msgctxt "getobj"
+msgid "use or apply"
+msgstr "usare"
+
+msgctxt "getobj"
+msgid "wear"
+msgstr "indossare"
+
+msgctxt "getobj"
+msgid "wield"
+msgstr "impugnare"
+
+msgctxt "getobj"
+msgid "write on"
+msgstr "scriverci sopra"
+
+msgctxt "getobj"
+msgid "write with"
+msgstr "usare per scrivere"
+
+msgctxt "getobj"
+msgid "zap"
+msgstr "usare"
+
+# --- window port
+msgid "(end) "
+msgstr "(fine) "
+
+msgid "(%d of %d)"
+msgstr "(%d di %d)"
+
+msgid "(%d of %d) "
+msgstr "(%d di %d) "
+
+# --- plain strings of the engine
+msgid "Never mind."
+msgstr "Lascia perdere."
+
+msgid "Pick a skill to advance:"
+msgstr "Scegli un'abilità da migliorare:"
+
+msgid "Current skills:"
+msgstr "Abilità attuali:"
+
+# weapon.c skill names and levels
+msgctxt "skill"
+msgid "dagger"
+msgstr "pugnale"
+
+msgctxt "skill"
+msgid "knife"
+msgstr "coltello"
+
+msgctxt "skill"
+msgid "axe"
+msgstr "ascia"
+
+msgctxt "skill"
+msgid "pick-axe"
+msgstr "piccone"
+
+msgctxt "skill"
+msgid "short sword"
+msgstr "spada corta"
+
+msgctxt "skill"
+msgid "broadsword"
+msgstr "spada larga"
+
+msgctxt "skill"
+msgid "long sword"
+msgstr "spada lunga"
+
+msgctxt "skill"
+msgid "two-handed sword"
+msgstr "spada a due mani"
+
+msgctxt "skill"
+msgid "saber"
+msgstr "sciabola"
+
+msgctxt "skill"
+msgid "club"
+msgstr "clava"
+
+msgctxt "skill"
+msgid "mace"
+msgstr "mazza"
+
+msgctxt "skill"
+msgid "morning star"
+msgstr "mazza ferrata"
+
+msgctxt "skill"
+msgid "flail"
+msgstr "correggiato"
+
+msgctxt "skill"
+msgid "hammer"
+msgstr "martello"
+
+msgctxt "skill"
+msgid "quarterstaff"
+msgstr "bastone ferrato"
+
+msgctxt "skill"
+msgid "polearms"
+msgstr "armi inastate"
+
+msgctxt "skill"
+msgid "spear"
+msgstr "lancia"
+
+msgctxt "skill"
+msgid "trident"
+msgstr "tridente"
+
+msgctxt "skill"
+msgid "lance"
+msgstr "lancia da giostra"
+
+msgctxt "skill"
+msgid "bow"
+msgstr "arco"
+
+msgctxt "skill"
+msgid "sling"
+msgstr "fionda"
+
+msgctxt "skill"
+msgid "crossbow"
+msgstr "balestra"
+
+msgctxt "skill"
+msgid "dart"
+msgstr "dardo"
+
+msgctxt "skill"
+msgid "shuriken"
+msgstr "shuriken"
+
+msgctxt "skill"
+msgid "boomerang"
+msgstr "boomerang"
+
+msgctxt "skill"
+msgid "whip"
+msgstr "frusta"
+
+msgctxt "skill"
+msgid "unicorn horn"
+msgstr "corno di unicorno"
+
+msgctxt "skill"
+msgid "attack spells"
+msgstr "incantesimi d'attacco"
+
+msgctxt "skill"
+msgid "healing spells"
+msgstr "incantesimi curativi"
+
+msgctxt "skill"
+msgid "divination spells"
+msgstr "incantesimi di divinazione"
+
+msgctxt "skill"
+msgid "enchantment spells"
+msgstr "incantesimi di ammaliamento"
+
+msgctxt "skill"
+msgid "clerical spells"
+msgstr "incantesimi clericali"
+
+msgctxt "skill"
+msgid "escape spells"
+msgstr "incantesimi di fuga"
+
+msgctxt "skill"
+msgid "matter spells"
+msgstr "incantesimi della materia"
+
+msgctxt "skill"
+msgid "bare handed combat"
+msgstr "combattimento a mani nude"
+
+msgctxt "skill"
+msgid "martial arts"
+msgstr "arti marziali"
+
+msgctxt "skill"
+msgid "two weapon combat"
+msgstr "combattimento con due armi"
+
+msgctxt "skill"
+msgid "riding"
+msgstr "equitazione"
+
+msgctxt "skill"
+msgid "Unskilled"
+msgstr "Principiante"
+
+msgctxt "skill"
+msgid "Basic"
+msgstr "Base"
+
+msgctxt "skill"
+msgid "Skilled"
+msgstr "Abile"
+
+msgctxt "skill"
+msgid "Expert"
+msgstr "Esperto"
+
+msgctxt "skill"
+msgid "Master"
+msgstr "Maestro"
+
+msgctxt "skill"
+msgid "Grand Master"
+msgstr "Gran Maestro"
+
+# sounds.c
+msgid "Talk to whom? (in what direction)"
+msgstr "Con chi vuoi parlare? (in che direzione)"
+
+# do_name.c
+msgid "Call %s:"
+msgstr "Come vuoi chiamare %s:"
+
+# pickup.c
+msgid "Contents of %s:"
+msgstr "Contenuto %{:di}1$s:"
+
+# pickup.c
+msgid "Items you just picked up"
+msgstr "Oggetti appena raccolti"
+
+msgid "bare handed"
+msgstr "a mani nude"
+
+msgid "empty handed"
+msgstr "a mani vuote"
+
+msgid "not wielding anything"
+msgstr "senza nulla in mano"
+
+msgid "caught in a bear trap"
+msgstr "con il piede in una tagliola"
+
+msgid "stuck to the web"
+msgstr "in trappola nella ragnatela"
+
+msgid "stuck in the lava"
+msgstr "in trappola nella lava"
+
+# pickup.c, an argument of get_adjacent_loc()
+msgid "Loot in what direction?"
+msgstr "In che direzione vuoi frugare?"
+
+# uhitm.c
+msgid "Wait!"
+msgstr "Aspetta!"
+
+msgid "There's something there you can't see!"
+msgstr "C'è qualcosa lì che non riesci a vedere!"
+
+# gn.nomovemsg
+msgid "You finish your dressing maneuver."
+msgstr "Finisci di vestirti."
+
+msgid "You finish your prayer."
+msgstr "Finisci la tua preghiera."
+
+msgid "You can move again."
+msgstr "Riesci di nuovo a muoverti."
+
+msgid "You wake up."
+msgstr "Ti svegli."
+
+msgid "You survived that attempt on your life."
+msgstr "Quel tentativo di ucciderti è fallito."
+
+msgid "You pull free."
+msgstr "Ti liberi."
+
+msgid "Aggravated, you are jolted into full consciousness."
+msgstr "Una scossa di irritazione ti riporta alla piena coscienza."
+
+msgid "The combat suddenly awakens you."
+msgstr "Il combattimento ti sveglia di colpo."
+
+msgid "You regain your composure."
+msgstr "Riacquisti la calma."
+
+msgid "You are conscious again."
+msgstr "Riprendi conoscenza."
+
+msgid "You regain consciousness."
+msgstr "Riprendi conoscenza."
+
+msgid "You're finally finished."
+msgstr "Finalmente hai finito."
+
+msgid "You awake with a headache."
+msgstr "Ti svegli con il mal di testa."
+
+msgid "The explosion awakens you!"
+msgstr "L'esplosione ti sveglia!"
+
+msgid "Nothing happens."
+msgstr "Non succede nulla."
+
+# end.c disclose
+msgid "Do you want your possessions identified?"
+msgstr "Vuoi identificare tutti i tuoi oggetti?"
+
+msgid "Do you want to see your conduct?"
+msgstr "Vuoi vedere le tue sfide?"
+
+# object classes of the discoveries menu
+msgid "weapons"
+msgstr "armi"
+
+msgid "rings"
+msgstr "anelli"
+
+msgid "amulets"
+msgstr "amuleti"
+
+msgid "tools"
+msgstr "attrezzi"
+
+msgid "comestibles"
+msgstr "commestibili"
+
+msgid "potions"
+msgstr "pozioni"
+
+msgid "scrolls"
+msgstr "pergamene"
+
+msgid "spellbooks"
+msgstr "libri di incantesimi"
+
+msgid "wands"
+msgstr "bacchette"
+
+# getpos tip, dat/nhcore.lua
+msgid "Tip: Farlooking or selecting a map location"
+msgstr "Suggerimento: osservare o scegliere un punto della mappa"
+
+msgid "You are now in a \"farlook\" mode - the movement keys move the cursor,"
+msgstr "Sei in modalità \"osserva\": i tasti di movimento spostano il cursore,"
+
+msgid "not your character.  Game time does not advance.  This mode is used"
+msgstr ""
+"non il tuo personaggio.  Il tempo di gioco non avanza.  Questa modalità"
+
+msgid "to look around the map, or to select a location on it."
+msgstr "serve a guardare la mappa o a scegliere un punto su di essa."
+
+msgid "When in this mode, you can press ESC to return to normal game mode,"
+msgstr "In questa modalità puoi premere ESC per tornare al gioco normale,"
+
+msgid "and pressing ? will show the key help."
+msgstr "e premendo ? vedrai l'aiuto sui tasti."
 
 #. %1$s = the object's name (cxname) [noun]
 #. erode_obj(): EM_ONCE
