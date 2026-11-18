@@ -5950,7 +5950,7 @@ msgstr[1] "scudi lisci"
 #: include/objects.h:686
 msgctxt "object"
 msgid "pair of leather gloves"
-msgid_plural "pairs of leather gloves"
+msgid_plural "pair of leather gloves"
 msgstr[0] "{m}paio di guanti di cuoio"
 msgstr[1] "{f}paia di guanti di cuoio"
 
@@ -23502,7 +23502,7 @@ msgstr "{m+}stivali"
 #: src/objnam.c:5793
 msgctxt "object"
 msgid "pair of gloves"
-msgid_plural "pairs of gloves"
+msgid_plural "pair of gloves"
 msgstr[0] "{m}paio di guanti"
 msgstr[1] "{f}paia di guanti"
 
@@ -23522,7 +23522,7 @@ msgstr "{m}scudo liscio"
 #: src/objnam.c:5812
 msgctxt "object"
 msgid "pair of boots"
-msgid_plural "pairs of boots"
+msgid_plural "pair of boots"
 msgstr[0] "{m}paio di stivali"
 msgstr[1] "{f}paia di stivali"
 
