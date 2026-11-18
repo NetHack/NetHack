@@ -130,6 +130,11 @@ static struct version_info version;
 
 static char filename[MAXFNAMELEN];
 
+/* translated data files: "makedefs -rhs it" (or -r, -h, -1, -2) reads
+   rumors.tru.it, oracles.txt.it, epitaph.txt.it and engrave.txt.it and
+   writes rumors.it, oracles.it, epitaph.it and engrave.it */
+static const char *md_lang = "";
+
 #ifdef FILE_PREFIX
 /* if defined, a first argument not starting with - is
  * taken as a text string to be prepended to any
@@ -169,6 +174,7 @@ static char *padline(char *, unsigned);
 static unsigned long read_rumors_file(const char *, int *,
                                       long *, unsigned long, unsigned);
 static void rafile(int);
+static char *add_lang(char *);
 static void do_rnd_access_file(const char *, const char *,
                                const char *, unsigned);
 static boolean d_filter(char *);
@@ -265,9 +271,9 @@ int
 main(int argc, char *argv[])
 {
     if ((argc == 1) ||
-        ((argc != 2)
+        ((argc != 2) && (argc != 3)
 #ifdef FILE_PREFIX
-        && (argc != 3)
+        && (argc != 4)
 #endif
         && !(argv[1][0] == '-' && argv[1][1] == '-'))) {
         Fprintf(stderr, "Bad arg count (%d).\n", argc - 1);
@@ -287,6 +293,19 @@ main(int argc, char *argv[])
     if (argv[1][0] == '-' && argv[1][1] == '-') {
         do_ext_makedefs(argc, argv);
     } else {
+        /* language code after the options */
+        if (argc == 3) {
+            const char *p;
+
+            for (p = md_lang = argv[2]; *p; ++p)
+                if (!(*p >= 'a' && *p <= 'z') && *p != '_')
+                    break;
+            if (p == argv[2] || *p || (p - argv[2]) > 16) {
+                Fprintf(stderr, "Bad language \"%s\".\n", argv[2]);
+                makedefs_exit(EXIT_FAILURE);
+                /*NOTREACHED*/
+            }
+        }
         do_makedefs(&argv[1][1]);
     }
     makedefs_exit(EXIT_SUCCESS);
@@ -408,6 +427,15 @@ oldfunctionality(char sought)
 }
 #endif /* !OLD_MAKEDEFS_OPTIONS */
 
+/* names of the translated version of a data file: "name" -> "name.it" */
+static char *
+add_lang(char *name)
+{
+    if (*md_lang)
+        Sprintf(eos(name), ".%s", md_lang);
+    return name;
+}
+
 static void
 rafile(int whichone)
 {
@@ -432,6 +460,8 @@ rafile(int whichone)
                                MD_PAD_RUMORS); /* '_RUMORS' used here too */
             break;
     case '3':
+            if (*md_lang) /* hallucinatory names stay English */
+                break;
             do_rnd_access_file(BOGUSMONFILE, "bogusmon",
                 /* default bogusmon:  iconic monster that isn't in nethack */
                                "grue", MD_PAD_BOGONS);
@@ -1046,11 +1076,13 @@ read_rumors_file(
 
     Sprintf(infile, DATA_IN_TEMPLATE, RUMOR_FILE);
     Strcat(infile, file_ext);
+    add_lang(infile);
     if (!(ifp = fopen(infile, RDTMODE))) {
         perror(infile);
         return 0L;
     }
-    set_fgetline_context(infile, TRUE, FALSE);
+    /* the ASCII filter would turn the accents of a translation into '#' */
+    set_fgetline_context(infile, !*md_lang, FALSE);
 
     /* copy the rumors */
     while ((line = fgetline(ifp)) != 0) {
@@ -1090,7 +1122,7 @@ do_rnd_access_file(
     Sprintf(greptmp, "grep-%.3s.tmp", basefname);
     Sprintf(filename, DATA_IN_TEMPLATE, fname);
     Strcat(filename, ".txt");
-    if (!(ifp = fopen(filename, RDTMODE))) {
+    if (!(ifp = fopen(add_lang(filename), RDTMODE))) {
         perror(filename);
         makedefs_exit(EXIT_FAILURE);
         /*NOTREACHED*/
@@ -1100,6 +1132,7 @@ do_rnd_access_file(
     Strcat(filename, file_prefix);
 #endif
     Sprintf(eos(filename), DATA_TEMPLATE, fname);
+    add_lang(filename);
     if (!(ofp = fopen(filename, WRTMODE))) {
         perror(filename);
         makedefs_exit(EXIT_FAILURE);
@@ -1109,11 +1142,15 @@ do_rnd_access_file(
     /* write out the default content entry unconditionally instead of
        waiting to see whether there are no regular output lines; if it
        matches a regular entry (bogusmon "grue"), that entry will become
-       more likely to be picked than normal but it's nothing to worry about */
-    Strcpy(buf, deflt_content);
-    if (!strchr(buf, '\n')) /* lines from the file include trailing newline +*/
-        Strcat(buf, "\n"); /* so make sure that the default one does too    */
-    (void) fputs(xcrypt(padline(buf, padlength), xbuf), ofp);
+       more likely to be picked than normal but it's nothing to worry about;
+       a translation brings its own entries, and the English default
+       would be the one line in the wrong language */
+    if (!*md_lang) {
+        Strcpy(buf, deflt_content);
+        if (!strchr(buf, '\n')) /* lines from the file include newline +*/
+            Strcat(buf, "\n"); /* so make sure that the default one does too */
+        (void) fputs(xcrypt(padline(buf, padlength), xbuf), ofp);
+    }
 
     tfp = getfp(DATA_TEMPLATE, greptmp, WRTMODE, FLG_TEMPFILE);
     grep0(ifp, tfp, FLG_TEMPFILE);
@@ -1159,6 +1196,7 @@ do_rumors(void)
     Strcat(filename, file_prefix);
 #endif
     Sprintf(eos(filename), DATA_TEMPLATE, RUMOR_FILE);
+    add_lang(filename);
     if (!(ofp = fopen(filename, WRTMODE))) {
         perror(filename);
         makedefs_exit(EXIT_FAILURE);
@@ -1436,8 +1474,10 @@ do_oracles(void)
     Strcat(filename, file_prefix);
 #endif
     Sprintf(eos(filename), DATA_TEMPLATE, ORACLE_FILE);
+    add_lang(filename);
     Sprintf(infile, DATA_IN_TEMPLATE, ORACLE_FILE);
     Strcat(infile, ".txt");
+    add_lang(infile);
     if (!(ifp = fopen(infile, RDTMODE))) {
         perror(infile);
         makedefs_exit(EXIT_FAILURE);
@@ -1477,7 +1517,7 @@ do_oracles(void)
     Fprintf(ofp, "%05lx\n", offset); /* start pos of first oracle */
     in_oracle = FALSE;
 
-    set_fgetline_context(infile, TRUE, FALSE);
+    set_fgetline_context(infile, !*md_lang, FALSE);
     while ((line = fgetline(ifp)) != 0) {
         SpinCursor(3);
 

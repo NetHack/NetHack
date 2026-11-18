@@ -9,7 +9,15 @@ NHSROOT=..
 # SHELL=E:/GEMINI2/MUPFEL.TTP
 # UUDECODE=uudecode
 
-VARDAT = bogusmon data engrave epitaph rumors oracles
+# compiled translated data files: rumors.it from rumors.tru.it and
+# rumors.fal.it, oracles.it from oracles.txt.it, and so on; there may be
+# a language with some of them and not others.  bogusmon stays English.
+LANG_VARDAT = $(patsubst rumors.tru.%,rumors.%,$(wildcard rumors.tru.*)) \
+	$(patsubst oracles.txt.%,oracles.%,$(wildcard oracles.txt.*)) \
+	$(patsubst engrave.txt.%,engrave.%,$(wildcard engrave.txt.*)) \
+	$(patsubst epitaph.txt.%,epitaph.%,$(wildcard epitaph.txt.*))
+
+VARDAT = bogusmon data engrave epitaph rumors oracles $(LANG_VARDAT)
 
 all:	$(VARDAT) spec_levs quest_levs
 
@@ -104,6 +112,20 @@ epitaph:	epitaph.txt ../util/makedefs
 
 bogusmon:	bogusmon.txt ../util/makedefs
 	../util/makedefs -3
+
+# the language code is the stem: makedefs -r it reads rumors.tru.it and
+# rumors.fal.it and writes rumors.it
+rumors.%:	rumors.tru.% rumors.fal.% ../util/makedefs
+	../util/makedefs -r $*
+
+oracles.%:	oracles.txt.% ../util/makedefs
+	../util/makedefs -h $*
+
+engrave.%:	engrave.txt.% ../util/makedefs
+	../util/makedefs -2 $*
+
+epitaph.%:	epitaph.txt.% ../util/makedefs
+	../util/makedefs -1 $*
 
 options:	../util/makedefs
 	../util/makedefs -v
