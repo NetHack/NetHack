@@ -868,34 +868,32 @@ doopen_indir(coordxy x, coordxy y)
         else if (portcullis || door->typ == DRAWBRIDGE_DOWN)
             pline_The("drawbridge is already open.");
         else if (container_at(cc.x, cc.y, TRUE))
-            pline("%s like something lootable over there.",
-                  Blind ? "Feels" : "Seems");
+            pline(Blind ? "Feels like something lootable over there."
+                        : "Seems like something lootable over there.");
         else
-            You("%s no door there.", Blind ? "feel" : "see");
+            You(Blind ? "feel no door there." : "see no door there.");
         return res;
     }
 
     if (!(door->doormask & D_CLOSED)) {
-        const char *mesg;
         boolean locked = FALSE;
 
+        set_msg_xy(cc.x, cc.y);
         switch (door->doormask) {
         case D_BROKEN:
-            mesg = " is broken";
+            pline("This door is broken.");
             break;
         case D_NODOOR:
-            mesg = "way has no door";
+            pline("This doorway has no door.");
             break;
         case D_ISOPEN:
-            mesg = " is already open";
+            pline("This door is already open.");
             break;
         default:
-            mesg = " is locked";
+            pline("This door is locked.");
             locked = TRUE;
             break;
         }
-        set_msg_xy(cc.x, cc.y);
-        pline("This door%s.", mesg);
         if (locked && flags.autounlock) {
             struct obj *unlocktool;
 
@@ -1035,7 +1033,7 @@ doclose(void)
             There("is no obvious way to close the drawbridge.");
         else {
  nodoor:
-            You("%s no door there.", Blind ? "feel" : "see");
+            You(Blind ? "feel no door there." : "see no door there.");
         }
         return res;
     }

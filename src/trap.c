@@ -6421,7 +6421,7 @@ untrap(
 
     switch (levl[x][y].doormask) {
     case D_NODOOR:
-        You("%s no door there.", Blind ? "feel" : "see");
+        You(Blind ? "feel no door there." : "see no door there.");
         return 0;
     case D_ISOPEN:
         pline("This door is safely open.");
