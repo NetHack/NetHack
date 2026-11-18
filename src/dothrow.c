@@ -1700,9 +1700,13 @@ throwit(
     } else {
         if (toss_type == hand_tossed_ammo) {
             if (obj->oclass != GEM_CLASS) {
+                /* a language names the skill without an article */
                 pline("You aren't wielding %s, so you throw your %s by %s.",
-                      an(skill_name(weapon_type(obj))), weapon_descr(obj),
-                      body_part(HAND));
+                      i18n_names()
+                        ? i18n_pgettext("skill",
+                                        skill_name(weapon_type(obj)))
+                        : an(skill_name(weapon_type(obj))),
+                      weapon_descr(obj), body_part(HAND));
             }
         }
         calc_othrow_ranges(obj, toss_type,

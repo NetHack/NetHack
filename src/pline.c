@@ -461,6 +461,17 @@ You_hear(const char *line, ...)
     if ((Deaf && !Unaware) || !flags.acoustics)
         return;
     va_start(the_args, line);
+    if (!strcmp(line, "%s")) {
+        /* You_hear1(text): the whole sentence is the catalog's key */
+        const char *text = va_arg(the_args, const char *);
+
+        if (!strchr(text, '%'))
+            line = text;
+        else { /* not plain text; format it as before */
+            va_end(the_args);
+            va_start(the_args, line);
+        }
+    }
     if (Underwater)
         YouPrefix(tmp, "You barely hear ", line);
     else if (Unaware)

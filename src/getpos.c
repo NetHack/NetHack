@@ -858,7 +858,9 @@ getpos(coord *ccp, boolean force, const char *goal)
     lock_mouse_buttons(TRUE);
     for (;;) {
         if (show_goal_msg) {
-            pline("Move cursor to %s:", goal);
+            /* the goal is a phrase of its own in a language (context
+               "goal"), with its preposition */
+            pline("Move cursor to %s:", i18n_term("goal", goal, 1L));
             curs(WIN_MAP, cx, cy);
             flush_screen(0);
             show_goal_msg = FALSE;

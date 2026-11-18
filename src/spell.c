@@ -2061,8 +2061,9 @@ dovspell(void)
                 if (spellsortmenu())
                     sortspells();
             } else {
-                Sprintf(qbuf, "Reordering spells; swap '%c' with",
-                        spellet(splnum));
+                (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                         "Reordering spells; swap '%c' with",
+                                         spellet(splnum));
                 if (!dospellmenu(qbuf, splnum, &othnum))
                     break;
 

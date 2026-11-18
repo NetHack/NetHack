@@ -95,7 +95,8 @@ make_confused(long xtime, boolean talk)
 
     if (!xtime && old) {
         if (talk)
-            You_feel("less %s now.", Hallucination ? "trippy" : "confused");
+            You_feel(Hallucination ? "less trippy now."
+                                   : "less confused now.");
     }
     if ((xtime && !old) || (!xtime && old))
         disp.botl = TRUE;
