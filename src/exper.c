@@ -347,8 +347,8 @@ pluslvl(
             u.uexp = newuexp(u.ulevel);
         }
         ++u.ulevel;
-        pline("Welcome %sto experience level %d.",
-              (u.ulevelmax < u.ulevel) ? "" : "back ",
+        pline((u.ulevelmax < u.ulevel) ? "Welcome to experience level %d."
+                                       : "Welcome back to experience level %d.",
               u.ulevel);
         if (u.ulevelmax < u.ulevel)
             u.ulevelmax = u.ulevel;

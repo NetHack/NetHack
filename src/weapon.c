@@ -60,12 +60,14 @@ static NEARDATA const char *const barehands_or_martial[] = {
     "bare handed combat", "martial arts"
 };
 
-#define P_NAME(type)                                    \
+#define P_RAWNAME(type)                                 \
     ((skill_names_indices[type] > 0)                    \
          ? OBJ_NAME(objects[skill_names_indices[type]]) \
          : (type == P_BARE_HANDED_COMBAT)               \
                ? barehands_or_martial[martial_bonus()]  \
                : odd_skill_names[-skill_names_indices[type]])
+/* what the #enhance menu shows: the name in the language */
+#define P_NAME(type) i18n_pgettext("skill", P_RAWNAME(type))
 
 /* targets that provide attacker with small to-hit bonus when using a spear */
 static NEARDATA const char kebabable[] = {
@@ -90,7 +92,7 @@ const char *
 weapon_descr(struct obj *obj)
 {
     int skill = weapon_type(obj);
-    const char *descr = P_NAME(skill);
+    const char *descr = P_RAWNAME(skill);
 
     /* assorted special cases */
     switch (skill) {
@@ -1124,7 +1126,7 @@ skill_level_name(int skill, char *buf)
 const char *
 skill_name(int skill)
 {
-    return P_NAME(skill);
+    return P_RAWNAME(skill);
 }
 
 /* return the # of slots required to advance the skill */
@@ -1201,8 +1203,8 @@ skill_advance(int skill)
     P_SKILL(skill)++;
     u.skill_record[u.skills_advanced++] = skill;
     /* subtly change the advance message to indicate no more advancement */
-    You("are now %s skilled in %s.",
-        P_SKILL(skill) >= P_MAX_SKILL(skill) ? "most" : "more",
+    You(P_SKILL(skill) >= P_MAX_SKILL(skill)
+        ? "are now most skilled in %s." : "are now more skilled in %s.",
         P_NAME(skill));
 
     /* wizards discover spellbook IDs depending on spell 'school' skill limits;
@@ -1231,7 +1233,7 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
     int pass, i, len, longest;
     anything any;
     char buf[BUFSZ], sklnambuf[BUFSZ];
-    const char *prefix;
+    const char *prefix, *sklname;
     int clr = NO_COLOR;
 
     /* Find the longest skill name. */
@@ -1274,26 +1276,27 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
             else
                 prefix = "    ";
             (void) skill_level_name(i, sklnambuf);
+            sklname = i18n_pgettext("skill", sklnambuf);
             if (wizard) {
                 if (!iflags.menu_tab_sep)
                     Snprintf(buf, sizeof buf,
                              " %s%-*s %-12s %5d(%4d)", prefix,
-                             longest, P_NAME(i), sklnambuf, P_ADVANCE(i),
+                             longest, P_NAME(i), sklname, P_ADVANCE(i),
                              practice_needed_to_advance(P_SKILL(i)));
                 else
                     Snprintf(buf, sizeof buf,
                              " %s%s\t%s\t%5d(%4d)", prefix, P_NAME(i),
-                             sklnambuf, P_ADVANCE(i),
+                             sklname, P_ADVANCE(i),
                              practice_needed_to_advance(P_SKILL(i)));
             } else {
                 if (!iflags.menu_tab_sep)
                     Snprintf(buf, sizeof buf,
                              " %s %-*s [%s]", prefix, longest,
-                             P_NAME(i), sklnambuf);
+                             P_NAME(i), sklname);
                 else
                     Snprintf(buf, sizeof buf,
                              " %s%s\t[%s]", prefix, P_NAME(i),
-                             sklnambuf);
+                             sklname);
             }
             any.a_int = selectable && can_advance(i, speedy) ? i + 1 : 0;
             add_menu(win, &nul_glyphinfo, &any, 0, 0,
@@ -1508,8 +1511,9 @@ drain_weapon_skill(int n) /* number of skills to drain */
 
     for (skill = 0; skill < P_NUM_SKILLS; skill++)
         if (tmpskills[skill]) {
-            You("forget %syour training in %s.",
-                P_SKILL(skill) >= P_BASIC ? "some of " : "", P_NAME(skill));
+            You(P_SKILL(skill) >= P_BASIC
+                ? "forget some of your training in %s."
+                : "forget your training in %s.", P_NAME(skill));
         }
 }
 
