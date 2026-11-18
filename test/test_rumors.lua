@@ -16,10 +16,20 @@ local function check(what, got, want)
 end
 
 -- crude but enough: an Italian entry has an accented letter or one of
--- these words; an English one has neither
+-- these words; an English one has neither.  Measured on the source files
+-- (2026-11-18): 5 of 787 Italian rumors and 3 of 787 English ones are
+-- misjudged.  The first 24 words alone missed 1 Italian rumor in 18, and
+-- 80 draws then fell under the 90% bar in about one run in five.
+-- No "i", "ad" or "all": English "I", Latin "ad aerarium", English "all".
 local words = { "che", "non", "di", "un", "una", "il", "gli", "nel", "sei",
                 "ti", "tuo", "tua", "della", "dei", "nella", "sono", "hai",
-                "puoi", "lo", "alla", "dal", "dalla", "nei", "sul" };
+                "puoi", "lo", "alla", "dal", "dalla", "nei", "sul",
+                "le", "la", "per", "con", "si", "da", "dagli", "degli",
+                "delle", "alle", "sulle", "sulla", "nell", "dell", "sull",
+                "quel", "quella", "questo", "questa", "potrebbe",
+                "potrebbero", "solo", "ha", "fa", "fanno", "hanno", "essere",
+                "sempre", "mai", "tutto", "vuoi", "stai", "se", "e",
+                "qualcosa", "quando", "tanto" };
 local function italian(s)
    if s:find("\195[\160\168\169\172\178\185]") then
       return true;
@@ -74,7 +84,8 @@ for _, k in ipairs({ { "rumor", 1 }, { "rumor", -1 }, { "oracle", false } }) do
    local full, ital = sample(k[1], k[2], N);
    check(k[1] .. " non-empty, it", full, N);
    if ital < N * 0.9 then
-      error(k[1] .. " in Italian looks English: " .. ital .. "/" .. N);
+      error(k[1] .. " in Italian looks English: only " .. ital .. "/" .. N
+            .. " look Italian");
    end
 end
 
