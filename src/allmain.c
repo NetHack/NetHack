@@ -712,9 +712,10 @@ stop_occupation(void)
             /* an occupation text is a word of its own in a language
                (context "occupation"); those with an object inside keep
                the object as the argument of a whole sentence */
-            if (!strncmp(go.occtxt, "eating ", 7))
+            if (go.occtxt && !strncmp(go.occtxt, "eating ", 7))
                 You("stop eating %s.", go.occtxt + 7);
-            else if (!strncmp(go.occtxt, "wiping off your ", 16))
+            else if (go.occtxt
+                     && !strncmp(go.occtxt, "wiping off your ", 16))
                 You("stop wiping off your %s.", go.occtxt + 16);
             else
                 You("stop %s.", i18n_term("occupation", go.occtxt, 1L));
