@@ -1151,7 +1151,14 @@ use_pick_axe(struct obj *obj)
         *dsp++ = dirch;
     }
     *dsp = 0;
-    Sprintf(qbuf, "In what direction do you want to %s? [%s]", verb, dirsyms);
+    if (ispick)
+        i18n_snprintf_fit(qbuf, sizeof qbuf,
+                          "In what direction do you want to dig? [%s]",
+                          dirsyms);
+    else
+        i18n_snprintf_fit(qbuf, sizeof qbuf,
+                          "In what direction do you want to chop? [%s]",
+                          dirsyms);
     if (!getdir(qbuf))
         return (res|ECMD_CANCEL);
 
@@ -1305,10 +1312,15 @@ use_pick_axe2(struct obj *obj)
                 assign_level(&svc.context.digging.level, &u.uz);
                 svc.context.digging.effort = 0;
                 if (!svc.context.digging.quiet)
-                    You("start %s.", d_action[dig_target]);
+                    You("start %s.",
+                        i18n_term("occupation", d_action[dig_target], 1L));
             } else {
-                You("%s %s.", svc.context.digging.chew ? "begin" : "continue",
-                    d_action[dig_target]);
+                if (svc.context.digging.chew)
+                    You("begin %s.",
+                        i18n_term("occupation", d_action[dig_target], 1L));
+                else
+                    You("continue %s.",
+                        i18n_term("occupation", d_action[dig_target], 1L));
                 svc.context.digging.chew = FALSE;
             }
             set_occupation(dig, verbing, 0);
@@ -1348,13 +1360,14 @@ use_pick_axe2(struct obj *obj)
             svc.context.digging.pos.y = u.uy;
             assign_level(&svc.context.digging.level, &u.uz);
             svc.context.digging.effort = 0;
-            You("start %s downward.", verbing);
+            You("start %s downward.", i18n_term("occupation", verbing, 1L));
             if (*u.ushops) {
                 shopdig(0);
                 add_damage(u.ux, u.uy, SHOP_PIT_COST);
             }
         } else
-            You("continue %s downward.", verbing);
+            You("continue %s downward.",
+                i18n_term("occupation", verbing, 1L));
         gd.did_dig_msg = FALSE;
         set_occupation(dig, verbing, 0);
     }
