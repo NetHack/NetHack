@@ -708,8 +708,17 @@ void
 stop_occupation(void)
 {
     if (go.occupation) {
-        if (!maybe_finished_meal(TRUE))
-            You("stop %s.", go.occtxt);
+        if (!maybe_finished_meal(TRUE)) {
+            /* an occupation text is a word of its own in a language
+               (context "occupation"); those with an object inside keep
+               the object as the argument of a whole sentence */
+            if (!strncmp(go.occtxt, "eating ", 7))
+                You("stop eating %s.", go.occtxt + 7);
+            else if (!strncmp(go.occtxt, "wiping off your ", 16))
+                You("stop wiping off your %s.", go.occtxt + 16);
+            else
+                You("stop %s.", i18n_term("occupation", go.occtxt, 1L));
+        }
         go.occupation = (int (*)(void)) 0;
         disp.botl = TRUE; /* in case u.uhs changed */
         nomul(0);

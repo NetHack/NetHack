@@ -90,7 +90,8 @@ picklock(void)
     }
 
     if (gx.xlock.usedtime++ >= 50 || nohands(gy.youmonst.data)) {
-        You("give up your attempt at %s.", lock_action());
+        You("give up your attempt at %s.",
+            i18n_term("occupation", lock_action(), 1L));
         exercise(A_DEX, TRUE); /* even if you don't succeed */
         return ((gx.xlock.usedtime = 0));
     }
@@ -129,7 +130,7 @@ picklock(void)
                 what, alreadyunlocked ? "un" : "");
             exercise(A_WIS, TRUE);
         } else {
-            You("stop %s.", lock_action());
+            You("stop %s.", i18n_term("occupation", lock_action(), 1L));
             exercise(A_WIS, FALSE);
         }
         return ((gx.xlock.usedtime = 0));

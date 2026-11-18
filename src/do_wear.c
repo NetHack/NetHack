@@ -2929,7 +2929,7 @@ take_off(void)
     doff->delay = 0;
 
     if (doff->what == 0L) {
-        You("finish %s.", doff->disrobing);
+        You("finish %s.", i18n_term("occupation", doff->disrobing, 1L));
         return 0;
     } else if (doff->what == W_WEP) {
         doff->delay = 1;
@@ -3029,7 +3029,8 @@ doddoremarm(void)
     int result = 0;
 
     if (svc.context.takeoff.what || svc.context.takeoff.mask) {
-        You("continue %s.", svc.context.takeoff.disrobing);
+        You("continue %s.",
+            i18n_term("occupation", svc.context.takeoff.disrobing, 1L));
         set_occupation(take_off, svc.context.takeoff.disrobing, 0);
         return ECMD_OK;
     } else if (!uwep && !uswapwep && !uquiver && !uamul && !ublindf
