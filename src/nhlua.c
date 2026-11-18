@@ -119,6 +119,7 @@ staticfn int nhl_msgmark(lua_State *);
 staticfn int nhl_msgsince(lua_State *);
 staticfn int nhl_keyflush(lua_State *);
 staticfn int nhl_qbuf_test(lua_State *);
+staticfn int nhl_questtext(lua_State *);
 staticfn int nhl_erode_test(lua_State *);
 staticfn int nhl_destroy_test(lua_State *);
 staticfn int nhl_attr_test(lua_State *);
@@ -2296,6 +2297,32 @@ nhl_qbuf_test(lua_State *L)
     return 4;
 }
 
+/* Test hook for test/test_quest.lua: questtext(section, msgid [, which
+   [, godfemale]]) is the text of a quest message as the game would show it
+   in the current language, its lines joined by newlines, or nil if there is
+   no such message.  which: 0 (default) the text, -1 the synopsis, n > 0 the
+   nth string of a message that is a list to choose from at random.
+   godfemale (boolean) sets the gender of the hero's god for the call. */
+staticfn int
+nhl_questtext(lua_State *L)
+{
+    const char *section = luaL_checkstring(L, 1),
+               *msgid = luaL_checkstring(L, 2);
+    int which = (int) luaL_optinteger(L, 3, 0L);
+    int savedgod = (int) svq.quest_status.godgend;
+    char *res;
+
+    if (lua_isboolean(L, 4))
+        svq.quest_status.godgend = lua_toboolean(L, 4) ? 1 : 0;
+    res = quest_probe(section, msgid, which);
+    svq.quest_status.godgend = savedgod;
+    if (!res)
+        return 0;
+    lua_pushstring(L, res);
+    free((genericptr_t) res);
+    return 1;
+}
+
 /* Test hook for test/test_verbs.lua: erode_test("long sword", "you", 1,
    EF_VERBOSE, { erosion = 1, proof = true, known = true, blind = true,
    ostr = "boots" }) makes the object, gives it to "you", to a monster
@@ -3517,6 +3544,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "msgsince", nhl_msgsince },
     { "keyflush", nhl_keyflush },
     { "qbuf_test", nhl_qbuf_test },
+    { "questtext", nhl_questtext },
     { "erode_test", nhl_erode_test },
     { "destroy_test", nhl_destroy_test },
     { "attr_test", nhl_attr_test },

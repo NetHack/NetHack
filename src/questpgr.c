@@ -26,8 +26,15 @@ staticfn void deliver_by_pline(const char *);
 staticfn void deliver_by_window(const char *, int);
 staticfn boolean skip_pager(boolean);
 staticfn boolean com_pager_core(const char *, const char *, boolean, char **);
+staticfn char *quest_convert_text(const char *);
 
 static lua_State *questlua; /* cached interpreter for quest/cuss text */
+
+/* test hook, see quest_probe(): when set, com_pager_core() hands back the
+   converted text in qprobe_out instead of showing it */
+static boolean qprobe_on;
+static int qprobe_which;
+static char *qprobe_out;
 
 short
 quest_info(int typ)
@@ -457,6 +464,52 @@ deliver_by_window(const char *msg, int how)
     destroy_nhwindow(datawin);
 }
 
+/* the text as deliver_by_pline() would show it, lines joined by newlines;
+   newly allocated */
+staticfn char *
+quest_convert_text(const char *str)
+{
+    char in_line[BUFSZ], out_line[BUFSZ], *res, *rp;
+    const char *msgp = str, *msgend = eos((char *) str), *p;
+    size_t nlines = 1;
+
+    for (p = str; *p; ++p)
+        if (*p == '\n')
+            ++nlines;
+    res = rp = (char *) alloc((unsigned) (nlines * BUFSZ + 1));
+    *rp = '\0';
+    while (msgp < msgend) {
+        copynchars(in_line, msgp, (int) sizeof in_line - 1);
+        msgp += strlen(in_line) + 1;
+        convert_line(in_line, out_line);
+        if (rp != res)
+            *rp++ = '\n';
+        Strcpy(rp, out_line);
+        rp += strlen(out_line);
+    }
+    return res;
+}
+
+/* test hook for nh.questtext(): the text of quest message 'msgid' of
+   'section' ("common" or a role's filecode) as it would be shown, lines
+   joined by newlines, or Null if there is no such message.  'which' is 0
+   for the text, -1 for the synopsis and n > 0 for the nth string of a
+   message that is a list to choose from at random.  Caller frees. */
+char *
+quest_probe(const char *section, const char *msgid, int which)
+{
+    char *res;
+
+    qprobe_on = TRUE;
+    qprobe_which = which;
+    qprobe_out = (char *) 0;
+    (void) com_pager_core(section, msgid, FALSE, (char **) 0);
+    qprobe_on = FALSE;
+    res = qprobe_out;
+    qprobe_out = (char *) 0;
+    return res;
+}
+
 staticfn boolean
 skip_pager(boolean common UNUSED)
 {
@@ -570,10 +623,23 @@ com_pager_core(
                            QTEXT_FILE);
             goto compagerdone;
         }
-        nelems = rn2(nelems) + 1;
+        if (qprobe_on && qprobe_which > 0) {
+            if (qprobe_which > nelems)
+                goto compagerdone;
+            nelems = qprobe_which;
+        } else
+            nelems = rn2(nelems) + 1;
         lua_pushinteger(L, nelems);
         lua_gettable(L, -2);
         text = dupstr(luaL_checkstring(L, -1));
+    }
+
+    if (qprobe_on) {
+        if (qprobe_which < 0 ? synopsis != NULL : text != NULL)
+            qprobe_out = quest_convert_text(qprobe_which < 0 ? synopsis
+                                                             : text);
+        res = (qprobe_out != NULL);
+        goto compagerdone;
     }
 
     /* switch from by_pline to by_window if line has multiple segments or

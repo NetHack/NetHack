@@ -2691,6 +2691,7 @@ extern void qt_pager(const char *);
 extern struct permonst *qt_montype(void);
 extern void deliver_splev_message(void);
 extern void free_questpager(void);
+extern char *quest_probe(const char *, const char *, int);
 
 /* ### random.c ### */
 
