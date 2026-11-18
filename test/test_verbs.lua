@@ -650,4 +650,107 @@ for i, l in ipairs(lines) do
    check("case " .. i, l, want[i]);
 end
 
+-- with a language: test/lang_zv.po, a frozen copy of the Italian batch,
+-- gives each sentence in its own words and agreement.  The hero of
+-- tools/nhtest.py is a female human Valkyrie.
+local lang, nbad = nh.language("zv");
+check("language(zv)", lang, "zv");
+check("entries dropped at load", nbad, 0);
+
+local function first(m) return m[1]; end
+local function it(what, got, want) check("zv " .. what, got, want); end
+local function erode(desc, owner, type, flags, o)
+   local _, m = nh.erode_test(desc, owner, type, flags, o);
+   return first(m);
+end
+it("erosion, the hero's, first", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 0 }), "La tua spada lunga si arrugginisce!");
+it("erosion, further", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 1 }), "La tua spada lunga si arrugginisce ulteriormente!");
+it("erosion, completely", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 2 }), "La tua spada lunga si arrugginisce completamente!");
+it("erosion, as bad as it gets", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 3 }), "La tua spada lunga sembra completamente arrugginita.");
+it("erosion, felt", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 3, blind = true }),
+   "Al tatto, la tua spada lunga sembra completamente arrugginita.");
+it("erosion, destroyed", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE + EF_DESTROY, { erosion = 3 }),
+   "La tua spada lunga si sbriciola per la ruggine!");
+it("erosion, burnt, elided article", erode("uncursed leather armor", "you",
+   ERODE_BURN, EF_VERBOSE, { erosion = 1 }),
+   "La tua armatura di cuoio si brucia ulteriormente!");
+it("erosion, cracked", erode("uncursed crystal plate mail", "you", ERODE_CRACK,
+   EF_VERBOSE + EF_DESTROY, { erosion = 3 }),
+   "La tua armatura a piastre di cristallo va in frantumi!");
+it("erosion, not vulnerable", erode("uncursed leather armor", "you",
+   ERODE_RUST, EF_VERBOSE, {}), "La tua armatura di cuoio non risente dell'ossidazione.");
+it("erosion, protected", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { proof = true }),
+   "In qualche modo, la tua spada lunga non risente dell'ossidazione.");
+it("erosion, several", erode("3 uncursed daggers", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 1 }), "I tuoi pugnali si arrugginiscono ulteriormente!");
+it("erosion, a monster's", erode("uncursed long sword", "mon", ERODE_RUST,
+   EF_VERBOSE, { erosion = 0 }), "La spada lunga del tritone si arrugginisce!");
+it("erosion, a monster's, protected", erode("uncursed long sword", "mon",
+   ERODE_RUST, EF_VERBOSE, { proof = true }),
+   "In qualche modo, la spada lunga del tritone non risente dell'ossidazione.");
+it("erosion, on the floor", erode("uncursed long sword", "floor", ERODE_RUST,
+   EF_VERBOSE, { erosion = 0 }), "La spada lunga si arrugginisce!");
+it("erosion, on the floor, elided", erode("uncursed leather armor", "floor",
+   ERODE_ROT, EF_VERBOSE, { erosion = 3 }),
+   "L'armatura di cuoio sembra completamente marcia.");
+
+-- destruction: the messages that come out in many tries, as a sorted set
+local function set(desc, owner, dmg, tries)
+   local m = unique(nh.destroy_test(desc, owner, dmg, tries));
+   return table.concat(m, " | ");
+end
+it("destroyed, one", set("uncursed potion of water", "you", AD_COLD, 60),
+   "La tua pozione d'acqua si congela e va in frantumi!");
+it("destroyed, some of several",
+   set("uncursed 3 potions of water", "you", AD_FIRE, 600),
+   "Alcune delle tue pozioni d'acqua bollono ed esplodono! | "
+   .. "Tutte le tue pozioni d'acqua bollono ed esplodono! | "
+   .. "Una delle tue pozioni d'acqua bolle ed esplode!");
+it("destroyed, both of two",
+   set("uncursed 2 scrolls of light", "you", AD_FIRE, 300),
+   "Entrambe le tue pergamene di luce prendono fuoco e bruciano! | "
+   .. "Una delle tue pergamene di luce prende fuoco e brucia!");
+it("destroyed, masculine", set("uncursed ring of teleportation", "you", AD_ELEC, 60),
+   "Il tuo anello di teletrasporto si riduce in polvere e svanisce!");
+it("burnt on the floor", first(nh.destroy_test("uncursed 2 scrolls of light",
+   "floor", AD_FIRE, 1)), "Le pergamene di luce prendono fuoco e bruciano.");
+
+-- the words of an attribute
+local function attr(ndx, incr, mode) local _, m = nh.attr_test(ndx, incr, 0, mode); return first(m); end
+it("attribute, gain", attr(0, 1, 0), "Ti senti forte!");
+it("attribute, big gain", attr(0, 2, 0), "Ti senti molto forte!");
+it("attribute, gain, the hero's gender", attr(2, 1, 0), "Ti senti saggia!");
+it("attribute, loss", attr(1, -1, 0), "Ti senti stupida!");
+it("attribute, limit", attr(3, 1, 1), "Non puoi essere pi\u{f9} agile di cos\u{ec}.");
+it("attribute, limit, bonus", attr(5, -1, 2),
+   "Al momento non puoi essere pi\u{f9} ripugnante di cos\u{ec}.");
+it("attribute, innate, a feminine word", attr(0, 1, 3),
+   "La tua forza innata \u{e8} migliorata.");
+it("attribute, innate, a masculine word", attr(5, -1, 3),
+   "Il tuo carisma innato \u{e8} peggiorato.");
+
+-- poison
+local function poison(reason) return nh.poison_test(reason, 0)[1]; end
+it("poison, a dart", poison("dart"), "Il dardo era avvelenato!");
+it("poison, spikes", poison("spikes"), "Le punte erano avvelenate!");
+it("poison, a name from xname", poison(obj.new("arrow"):xname(true)),
+   "La freccia era avvelenata!");
+it("poison, a name that is not known", poison("The soldier ant's sting"),
+   "The soldier ant's sting was poisoned!");
+it("poisontell", nh.poisontell_test(4, true, 0)[1], "Ti senti molto male!");
+it("poisontell, with a stop", nh.poisontell_test(1, false, 0)[1],
+   "Il tuo cervello \u{e8} in fiamme.");
+it("poisontell, the highest", nh.poisontell_test(0, true, 1)[1],
+   "Ti senti pi\u{f9} debole nel profondo!");
+
+nh.language("");
+check("English again", erode("uncursed long sword", "you", ERODE_RUST,
+   EF_VERBOSE, { erosion = 1 }), "Your long sword rusts further!");
 nh.language(orig_lang);

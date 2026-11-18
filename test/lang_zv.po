@@ -1,0 +1,1307 @@
+# Test catalog for test/test_verbs.lua: the grammar rules of lang_zr.po, the
+# nouns the test names and a frozen copy of the Italian batch for the tables
+# of whole formats (erosion, destruction, attributes, poison), so the test
+# does not change when dat/lang_it.po does.  Copied into the playground by
+# tools/nhtest.py, never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo di+i_tuoi=dei_tuoi "
+"di+le_tue=delle_tue"
+
+# --- nouns
+
+msgctxt "object"
+msgid "long sword"
+msgid_plural "long swords"
+msgstr[0] "{f}spada lunga"
+msgstr[1] "spade lunghe"
+
+msgctxt "object"
+msgid "dagger"
+msgid_plural "daggers"
+msgstr[0] "{m}pugnale"
+msgstr[1] "pugnali"
+
+msgctxt "object"
+msgid "leather armor"
+msgid_plural "leather armors"
+msgstr[0] "{f}armatura di cuoio"
+msgstr[1] "armature di cuoio"
+
+msgctxt "object"
+msgid "crystal plate mail"
+msgid_plural "crystal plate mails"
+msgstr[0] "{f}armatura a piastre di cristallo"
+msgstr[1] "armature a piastre di cristallo"
+
+msgctxt "object"
+msgid "arrow"
+msgid_plural "arrows"
+msgstr[0] "{f}freccia"
+msgstr[1] "frecce"
+
+msgctxt "object"
+msgid "potion of water"
+msgid_plural "potions of water"
+msgstr[0] "{f}pozione d'acqua"
+msgstr[1] "pozioni d'acqua"
+
+msgctxt "object"
+msgid "scroll of light"
+msgid_plural "scrolls of light"
+msgstr[0] "{f}pergamena di luce"
+msgstr[1] "pergamene di luce"
+
+msgctxt "object"
+msgid "ring of teleportation"
+msgid_plural "rings of teleportation"
+msgstr[0] "{m}anello di teletrasporto"
+msgstr[1] "anelli di teletrasporto"
+
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{m}tritone"
+msgstr[1] "{m}tritoni"
+
+# --- the batch (drafts/tr-verbs/batch-01.po in the container repository)
+
+#, c-format
+msgid "Your %s smoulders!"
+msgstr "%{^your}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "Your %s smoulder!"
+msgstr "%{^your}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "Your %s smoulders further!"
+msgstr "%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "Your %s smoulder further!"
+msgstr "%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "Your %s smoulders completely!"
+msgstr "%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "Your %s smoulder completely!"
+msgstr "%{^your}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "Your %s smoulders away!"
+msgstr "%{^your}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "Your %s smoulder away!"
+msgstr "%{^your}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "Your %s looks completely burnt."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "Your %s look completely burnt."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "Your %s feels completely burnt."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "Your %s feel completely burnt."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "Your %s is not affected by heat."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Your %s are not affected by heat."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Somehow, your %s is not affected by the heat."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Somehow, your %s are not affected by the heat."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Your %s rusts!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "Your %s rust!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "Your %s rusts further!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "Your %s rust further!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "Your %s rusts completely!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "Your %s rust completely!"
+msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "Your %s rusts away!"
+msgstr "%{^your}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "Your %s rust away!"
+msgstr "%{^your}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "Your %s looks completely rusted."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "Your %s look completely rusted."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "Your %s feels completely rusted."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "Your %s feel completely rusted."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "Your %s is not affected by oxidation."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Your %s are not affected by oxidation."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Somehow, your %s is not affected by the oxidation."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Somehow, your %s are not affected by the oxidation."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Your %s rots!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "Your %s rot!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "Your %s rots further!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "Your %s rot further!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "Your %s rots completely!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "Your %s rot completely!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "Your %s rots away!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "Your %s rot away!"
+msgstr "%{^your}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "Your %s looks completely rotten."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "Your %s look completely rotten."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "Your %s feels completely rotten."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "Your %s feel completely rotten."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "Your %s is not affected by decay."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Your %s are not affected by decay."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Somehow, your %s is not affected by the decay."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Somehow, your %s are not affected by the decay."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Your %s corrodes!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "Your %s corrode!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "Your %s corrodes further!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "Your %s corrode further!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "Your %s corrodes completely!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "Your %s corrode completely!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "Your %s corrodes away!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "Your %s corrode away!"
+msgstr "%{^your}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "Your %s looks completely corroded."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "Your %s look completely corroded."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "Your %s feels completely corroded."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "Your %s feel completely corroded."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "Your %s is not affected by corrosion."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Your %s are not affected by corrosion."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Somehow, your %s is not affected by the corrosion."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Somehow, your %s are not affected by the corrosion."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Your %s cracks!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "Your %s crack!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "Your %s cracks further!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "Your %s crack further!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "Your %s cracks completely!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "Your %s crack completely!"
+msgstr "%{^your}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "Your %s shatters!"
+msgstr "%{^your}1$s %{1:va|va|vanno|vanno} in frantumi!"
+
+#, c-format
+msgid "Your %s looks completely cracked."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "Your %s look completely cracked."
+msgstr "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "Your %s feels completely cracked."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "Your %s feel completely cracked."
+msgstr "Al tatto, %{your}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "Your %s is not affected by impact."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Your %s are not affected by impact."
+msgstr "%{^your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Somehow, your %s is not affected by the impact."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Somehow, your %s are not affected by the impact."
+msgstr "In qualche modo, %{your}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "%s %s smoulders!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "%s %s smoulder!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "%s %s smoulders further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "%s %s smoulder further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "%s %s smoulders completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "%s %s smoulder completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "%s %s smoulders away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "%s %s smoulder away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "%s %s looks completely burnt."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "%s %s look completely burnt."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "%s %s is not affected by heat."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "%s %s are not affected by heat."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Somehow, %s %s is not affected by the heat."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Somehow, %s %s are not affected by the heat."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "%s %s rusts!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "%s %s rust!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "%s %s rusts further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "%s %s rust further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "%s %s rusts completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "%s %s rust completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "%s %s rusts away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "%s %s rust away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "%s %s looks completely rusted."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "%s %s look completely rusted."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "%s %s is not affected by oxidation."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "%s %s are not affected by oxidation."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Somehow, %s %s is not affected by the oxidation."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Somehow, %s %s are not affected by the oxidation."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "%s %s rots!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "%s %s rot!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "%s %s rots further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "%s %s rot further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "%s %s rots completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "%s %s rot completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "%s %s rots away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "%s %s rot away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "%s %s looks completely rotten."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "%s %s look completely rotten."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "%s %s is not affected by decay."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "%s %s are not affected by decay."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Somehow, %s %s is not affected by the decay."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Somehow, %s %s are not affected by the decay."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "%s %s corrodes!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "%s %s corrode!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "%s %s corrodes further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "%s %s corrode further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "%s %s corrodes completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "%s %s corrode completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "%s %s corrodes away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "%s %s corrode away!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "%s %s looks completely corroded."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "%s %s look completely corroded."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "%s %s is not affected by corrosion."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "%s %s are not affected by corrosion."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Somehow, %s %s is not affected by the corrosion."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Somehow, %s %s are not affected by the corrosion."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "%s %s cracks!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "%s %s crack!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "%s %s cracks further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "%s %s crack further!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "%s %s cracks completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "%s %s crack completely!"
+msgstr "%{^the}2$s %{:di}1$s %{2:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "%s %s shatters!"
+msgstr "%{^the}2$s %{:di}1$s %{2:va|va|vanno|vanno} in frantumi!"
+
+#, c-format
+msgid "%s %s looks completely cracked."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "%s %s look completely cracked."
+msgstr "%{^the}2$s %{:di}1$s %{2:sembra|sembra|sembrano|sembrano} completamente %{2:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "%s %s is not affected by impact."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "%s %s are not affected by impact."
+msgstr "%{^the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Somehow, %s %s is not affected by the impact."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Somehow, %s %s are not affected by the impact."
+msgstr "In qualche modo, %{the}2$s %{:di}1$s %{2:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "The %s smoulders!"
+msgstr "%{^the}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "The %s smoulder!"
+msgstr "%{^the}1$s %{1:si bruciacchia|si bruciacchia|si bruciacchiano|si bruciacchiano}!"
+
+#, c-format
+msgid "The %s smoulders further!"
+msgstr "%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "The %s smoulder further!"
+msgstr "%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} ulteriormente!"
+
+#, c-format
+msgid "The %s smoulders completely!"
+msgstr "%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "The %s smoulder completely!"
+msgstr "%{^the}1$s %{1:si brucia|si brucia|si bruciano|si bruciano} completamente!"
+
+#, c-format
+msgid "The %s smoulders away!"
+msgstr "%{^the}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "The %s smoulder away!"
+msgstr "%{^the}1$s %{1:si incenerisce|si incenerisce|si inceneriscono|si inceneriscono}!"
+
+#, c-format
+msgid "The %s looks completely burnt."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "The %s look completely burnt."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:bruciato|bruciata|bruciati|bruciate}."
+
+#, c-format
+msgid "Somehow, the %s is not affected by the heat."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "Somehow, the %s are not affected by the heat."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} del calore."
+
+#, c-format
+msgid "The %s rusts!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "The %s rust!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
+
+#, c-format
+msgid "The %s rusts further!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "The %s rust further!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+
+#, c-format
+msgid "The %s rusts completely!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "The %s rust completely!"
+msgstr "%{^the}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} completamente!"
+
+#, c-format
+msgid "The %s rusts away!"
+msgstr "%{^the}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "The %s rust away!"
+msgstr "%{^the}1$s %{1:si sbriciola|si sbriciola|si sbriciolano|si sbriciolano} per la ruggine!"
+
+#, c-format
+msgid "The %s looks completely rusted."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "The %s look completely rusted."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:arrugginito|arrugginita|arrugginiti|arrugginite}."
+
+#, c-format
+msgid "Somehow, the %s is not affected by the oxidation."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "Somehow, the %s are not affected by the oxidation."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} dell'ossidazione."
+
+#, c-format
+msgid "The %s rots!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "The %s rot!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono}!"
+
+#, c-format
+msgid "The %s rots further!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "The %s rot further!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} ulteriormente!"
+
+#, c-format
+msgid "The %s rots completely!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "The %s rot completely!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} completamente!"
+
+#, c-format
+msgid "The %s rots away!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "The %s rot away!"
+msgstr "%{^the}1$s %{1:marcisce|marcisce|marciscono|marciscono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "The %s looks completely rotten."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "The %s look completely rotten."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:marcio|marcia|marci|marce}."
+
+#, c-format
+msgid "Somehow, the %s is not affected by the decay."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "Somehow, the %s are not affected by the decay."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} della decomposizione."
+
+#, c-format
+msgid "The %s corrodes!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "The %s corrode!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono}!"
+
+#, c-format
+msgid "The %s corrodes further!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "The %s corrode further!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} ulteriormente!"
+
+#, c-format
+msgid "The %s corrodes completely!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "The %s corrode completely!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} completamente!"
+
+#, c-format
+msgid "The %s corrodes away!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "The %s corrode away!"
+msgstr "%{^the}1$s %{1:si corrode|si corrode|si corrodono|si corrodono} fino a sbriciolarsi!"
+
+#, c-format
+msgid "The %s looks completely corroded."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "The %s look completely corroded."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:corroso|corrosa|corrosi|corrose}."
+
+#, c-format
+msgid "Somehow, the %s is not affected by the corrosion."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "Somehow, the %s are not affected by the corrosion."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} della corrosione."
+
+#, c-format
+msgid "The %s cracks!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "The %s crack!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano}!"
+
+#, c-format
+msgid "The %s cracks further!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "The %s crack further!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} ulteriormente!"
+
+#, c-format
+msgid "The %s cracks completely!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "The %s crack completely!"
+msgstr "%{^the}1$s %{1:si incrina|si incrina|si incrinano|si incrinano} completamente!"
+
+#, c-format
+msgid "The %s shatters!"
+msgstr "%{^the}1$s %{1:va|va|vanno|vanno} in frantumi!"
+
+#, c-format
+msgid "The %s looks completely cracked."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "The %s look completely cracked."
+msgstr "%{^the}1$s %{1:sembra|sembra|sembrano|sembrano} completamente %{1:incrinato|incrinata|incrinati|incrinate}."
+
+#, c-format
+msgid "Somehow, the %s is not affected by the impact."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "Somehow, the %s are not affected by the impact."
+msgstr "In qualche modo, %{the}1$s %{1:non risente|non risente|non risentono|non risentono} dell'urto."
+
+#, c-format
+msgid "%s freezes and shatters!"
+msgstr "%1$s %{1:si congela|si congela|si congelano|si congelano} e %{1:va|va|vanno|vanno} in frantumi!"
+
+#, c-format
+msgid "One of %s freezes and shatters!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s si congela e va in frantumi!"
+
+#, c-format
+msgid "Some of %s freeze and shatter!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s si congelano e vanno in frantumi!"
+
+#, c-format
+msgid "Both of %s freeze and shatter!"
+msgstr "%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s si congelano e vanno in frantumi!"
+
+#, c-format
+msgid "All of %s freeze and shatter!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s si congelano e vanno in frantumi!"
+
+#, c-format
+msgid "%s boils and explodes!"
+msgstr "%1$s %{1:bolle|bolle|bollono|bollono} ed %{1:esplode|esplode|esplodono|esplodono}!"
+
+#, c-format
+msgid "One of %s boils and explodes!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s bolle ed esplode!"
+
+#, c-format
+msgid "Some of %s boil and explode!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s bollono ed esplodono!"
+
+#, c-format
+msgid "Both of %s boil and explode!"
+msgstr "%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s bollono ed esplodono!"
+
+#, c-format
+msgid "All of %s boil and explode!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s bollono ed esplodono!"
+
+#, c-format
+msgid "%s ignites and explodes!"
+msgstr "%1$s %{1:si accende|si accende|si accendono|si accendono} ed %{1:esplode|esplode|esplodono|esplodono}!"
+
+#, c-format
+msgid "One of %s ignites and explodes!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s si accende ed esplode!"
+
+#, c-format
+msgid "Some of %s ignite and explode!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s si accendono ed esplodono!"
+
+#, c-format
+msgid "Both of %s ignite and explode!"
+msgstr "%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s si accendono ed esplodono!"
+
+#, c-format
+msgid "All of %s ignite and explode!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s si accendono ed esplodono!"
+
+#, c-format
+msgid "%s catches fire and burns!"
+msgstr "%1$s %{1:prende|prende|prendono|prendono} fuoco e %{1:brucia|brucia|bruciano|bruciano}!"
+
+#, c-format
+msgid "One of %s catches fire and burns!"
+msgstr "%{1:Uno|Una|Uno|Una} %{:di}1$s prende fuoco e brucia!"
+
+#, c-format
+msgid "Some of %s catch fire and burn!"
+msgstr "%{1:Alcuni|Alcune|Alcuni|Alcune} %{:di}1$s prendono fuoco e bruciano!"
+
+#, c-format
+msgid "Both of %s catch fire and burn!"
+msgstr "%{1:Entrambi|Entrambe|Entrambi|Entrambe} %1$s prendono fuoco e bruciano!"
+
+#, c-format
+msgid "All of %s catch fire and burn!"
+msgstr "%{1:Tutti|Tutte|Tutti|Tutte} %1$s prendono fuoco e bruciano!"
+
+#, c-format
+msgid "%s turns to dust and vanishes!"
+msgstr "%1$s %{1:si riduce|si riduce|si riducono|si riducono} in polvere e %{1:svanisce|svanisce|svaniscono|svaniscono}!"
+
+#, c-format
+msgid "%s breaks apart and explodes!"
+msgstr "%1$s %{1:si spezza|si spezza|si spezzano|si spezzano} ed %{1:esplode|esplode|esplodono|esplodono}!"
+
+#, c-format
+msgid "%s boils and explodes."
+msgstr "%1$s %{1:bolle|bolle|bollono|bollono} ed %{1:esplode|esplode|esplodono|esplodono}."
+
+#, c-format
+msgid "%s boil and explode."
+msgstr "%1$s %{1:bolle|bolle|bollono|bollono} ed %{1:esplode|esplode|esplodono|esplodono}."
+
+#, c-format
+msgid "%s ignites and explodes."
+msgstr "%1$s %{1:si accende|si accende|si accendono|si accendono} ed %{1:esplode|esplode|esplodono|esplodono}."
+
+#, c-format
+msgid "%s ignite and explode."
+msgstr "%1$s %{1:si accende|si accende|si accendono|si accendono} ed %{1:esplode|esplode|esplodono|esplodono}."
+
+#, c-format
+msgid "%s catches fire and burns."
+msgstr "%1$s %{1:prende|prende|prendono|prendono} fuoco e %{1:brucia|brucia|bruciano|bruciano}."
+
+#, c-format
+msgid "%s catch fire and burn."
+msgstr "%1$s %{1:prende|prende|prendono|prendono} fuoco e %{1:brucia|brucia|bruciano|bruciano}."
+
+msgid "You feel weak!"
+msgstr "Ti senti debole!"
+
+msgid "You feel very weak!"
+msgstr "Ti senti molto debole!"
+
+msgid "You feel stupid!"
+msgstr "Ti senti stupid%{u:o|a}!"
+
+msgid "You feel very stupid!"
+msgstr "Ti senti molto stupid%{u:o|a}!"
+
+msgid "You feel foolish!"
+msgstr "Ti senti sciocc%{u:o|a}!"
+
+msgid "You feel very foolish!"
+msgstr "Ti senti molto sciocc%{u:o|a}!"
+
+msgid "You feel clumsy!"
+msgstr "Ti senti goff%{u:o|a}!"
+
+msgid "You feel very clumsy!"
+msgstr "Ti senti molto goff%{u:o|a}!"
+
+msgid "You feel fragile!"
+msgstr "Ti senti fragile!"
+
+msgid "You feel very fragile!"
+msgstr "Ti senti molto fragile!"
+
+msgid "You feel repulsive!"
+msgstr "Ti senti ripugnante!"
+
+msgid "You feel very repulsive!"
+msgstr "Ti senti molto ripugnante!"
+
+msgid "You feel strong!"
+msgstr "Ti senti forte!"
+
+msgid "You feel very strong!"
+msgstr "Ti senti molto forte!"
+
+msgid "You feel smart!"
+msgstr "Ti senti intelligente!"
+
+msgid "You feel very smart!"
+msgstr "Ti senti molto intelligente!"
+
+msgid "You feel wise!"
+msgstr "Ti senti saggi%{u:o|a}!"
+
+msgid "You feel very wise!"
+msgstr "Ti senti molto saggi%{u:o|a}!"
+
+msgid "You feel agile!"
+msgstr "Ti senti agile!"
+
+msgid "You feel very agile!"
+msgstr "Ti senti molto agile!"
+
+msgid "You feel tough!"
+msgstr "Ti senti resistente!"
+
+msgid "You feel very tough!"
+msgstr "Ti senti molto resistente!"
+
+msgid "You feel charismatic!"
+msgstr "Ti senti carismatic%{u:o|a}!"
+
+msgid "You feel very charismatic!"
+msgstr "Ti senti molto carismatic%{u:o|a}!"
+
+msgid "You're already as weak as you can get."
+msgstr "Non puoi essere più debole di così."
+
+msgid "You're currently as weak as you can get."
+msgstr "Al momento non puoi essere più debole di così."
+
+msgid "You're already as stupid as you can get."
+msgstr "Non puoi essere più stupid%{u:o|a} di così."
+
+msgid "You're currently as stupid as you can get."
+msgstr "Al momento non puoi essere più stupid%{u:o|a} di così."
+
+msgid "You're already as foolish as you can get."
+msgstr "Non puoi essere più sciocc%{u:o|a} di così."
+
+msgid "You're currently as foolish as you can get."
+msgstr "Al momento non puoi essere più sciocc%{u:o|a} di così."
+
+msgid "You're already as clumsy as you can get."
+msgstr "Non puoi essere più goff%{u:o|a} di così."
+
+msgid "You're currently as clumsy as you can get."
+msgstr "Al momento non puoi essere più goff%{u:o|a} di così."
+
+msgid "You're already as fragile as you can get."
+msgstr "Non puoi essere più fragile di così."
+
+msgid "You're currently as fragile as you can get."
+msgstr "Al momento non puoi essere più fragile di così."
+
+msgid "You're already as repulsive as you can get."
+msgstr "Non puoi essere più ripugnante di così."
+
+msgid "You're currently as repulsive as you can get."
+msgstr "Al momento non puoi essere più ripugnante di così."
+
+msgid "You're already as strong as you can get."
+msgstr "Non puoi essere più forte di così."
+
+msgid "You're currently as strong as you can get."
+msgstr "Al momento non puoi essere più forte di così."
+
+msgid "You're already as smart as you can get."
+msgstr "Non puoi essere più intelligente di così."
+
+msgid "You're currently as smart as you can get."
+msgstr "Al momento non puoi essere più intelligente di così."
+
+msgid "You're already as wise as you can get."
+msgstr "Non puoi essere più saggi%{u:o|a} di così."
+
+msgid "You're currently as wise as you can get."
+msgstr "Al momento non puoi essere più saggi%{u:o|a} di così."
+
+msgid "You're already as agile as you can get."
+msgstr "Non puoi essere più agile di così."
+
+msgid "You're currently as agile as you can get."
+msgstr "Al momento non puoi essere più agile di così."
+
+msgid "You're already as tough as you can get."
+msgstr "Non puoi essere più resistente di così."
+
+msgid "You're currently as tough as you can get."
+msgstr "Al momento non puoi essere più resistente di così."
+
+msgid "You're already as charismatic as you can get."
+msgstr "Non puoi essere più carismatic%{u:o|a} di così."
+
+msgid "You're currently as charismatic as you can get."
+msgstr "Al momento non puoi essere più carismatic%{u:o|a} di così."
+
+msgid "Your innate strength has declined."
+msgstr "La tua forza innata è peggiorata."
+
+msgid "Your innate strength has improved."
+msgstr "La tua forza innata è migliorata."
+
+msgid "Your innate intelligence has declined."
+msgstr "La tua intelligenza innata è peggiorata."
+
+msgid "Your innate intelligence has improved."
+msgstr "La tua intelligenza innata è migliorata."
+
+msgid "Your innate wisdom has declined."
+msgstr "La tua saggezza innata è peggiorata."
+
+msgid "Your innate wisdom has improved."
+msgstr "La tua saggezza innata è migliorata."
+
+msgid "Your innate dexterity has declined."
+msgstr "La tua destrezza innata è peggiorata."
+
+msgid "Your innate dexterity has improved."
+msgstr "La tua destrezza innata è migliorata."
+
+msgid "Your innate constitution has declined."
+msgstr "La tua costituzione innata è peggiorata."
+
+msgid "Your innate constitution has improved."
+msgstr "La tua costituzione innata è migliorata."
+
+msgid "Your innate charisma has declined."
+msgstr "Il tuo carisma innato è peggiorato."
+
+msgid "Your innate charisma has improved."
+msgstr "Il tuo carisma innato è migliorato."
+
+msgid "You feel weaker!"
+msgstr "Ti senti più debole!"
+
+msgid "You feel weaker."
+msgstr "Ti senti più debole."
+
+msgid "You feel innately weaker!"
+msgstr "Ti senti più debole nel profondo!"
+
+msgid "You feel innately weaker."
+msgstr "Ti senti più debole nel profondo."
+
+msgid "Your brain is on fire!"
+msgstr "Il tuo cervello è in fiamme!"
+
+msgid "Your brain is on fire."
+msgstr "Il tuo cervello è in fiamme."
+
+msgid "Your judgement is impaired!"
+msgstr "Il tuo giudizio è compromesso!"
+
+msgid "Your judgement is impaired."
+msgstr "Il tuo giudizio è compromesso."
+
+msgid "Your muscles won't obey you!"
+msgstr "I tuoi muscoli non ti obbediscono!"
+
+msgid "Your muscles won't obey you."
+msgstr "I tuoi muscoli non ti obbediscono."
+
+msgid "You feel very sick!"
+msgstr "Ti senti molto male!"
+
+msgid "You feel very sick."
+msgstr "Ti senti molto male."
+
+msgid "You feel sick inside!"
+msgstr "Ti senti male dentro!"
+
+msgid "You feel sick inside."
+msgstr "Ti senti male dentro."
+
+msgid "You break out in hives!"
+msgstr "Ti viene l'orticaria!"
+
+msgid "You break out in hives."
+msgstr "Ti viene l'orticaria."
+
+msgid "The dart was poisoned!"
+msgstr "Il dardo era avvelenato!"
+
+msgid "The spikes were poisoned!"
+msgstr "Le punte erano avvelenate!"
+
+msgid "The needle was poisoned!"
+msgstr "L'ago era avvelenato!"
+
+msgid "The gas cloud was poisoned!"
+msgstr "La nube di gas era velenosa!"
+
+#, c-format
+msgid "The %s was poisoned!"
+msgstr "%{^the}1$s %{1:era|era|erano|erano} %{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
+
+#, c-format
+msgid "The %s were poisoned!"
+msgstr "%{^the}1$s %{1:era|era|erano|erano} %{1:avvelenato|avvelenata|avvelenati|avvelenate}!"
+
