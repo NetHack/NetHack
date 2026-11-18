@@ -1,0 +1,2051 @@
+# Test catalog for test/test_sweep2.lua: the grammar rules of lang_zr.po and a
+# frozen copy of the Italian of the second frequency sweep (god, spells,
+# occupations, enlightenment, #overview, loot menu, priests), so the test
+# does not change when dat/lang_it.po does.  Copied into the playground by
+# tools/nhtest.py, never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo di+i_tuoi=dei_tuoi "
+"di+le_tue=delle_tue"
+
+msgctxt "monster"
+msgid "priest"
+msgid_plural "priests"
+msgstr[0] "{m}sacerdote"
+msgstr[1] "{m}sacerdoti"
+
+msgctxt "monster"
+msgid "priestess"
+msgid_plural "priestesses"
+msgstr[0] "{f}sacerdotessa"
+msgstr[1] "{f}sacerdotesse"
+
+# --- the batches of the second sweep
+
+# pray.c godvoice(): one format for each verb
+msgid "The voice of %s booms out: %s"
+msgstr "La voce di %s tuona: %s"
+
+msgid "The voice of %s thunders: %s"
+msgstr "La voce di %s rimbomba: %s"
+
+msgid "The voice of %s rings out: %s"
+msgstr "La voce di %s risuona: %s"
+
+msgid "The voice of %s booms: %s"
+msgstr "La voce di %s echeggia: %s"
+
+msgid "\"Thou hast angered me.\""
+msgstr "\"Mi hai fatto adirare.\""
+
+msgid "\"I believe it not!\""
+msgstr "\"Stento a crederlo!\""
+
+msgid "\"Mortal, thou hast done well!\""
+msgstr "\"Mortale, hai fatto bene!\""
+
+msgid "\"Suffer, infidel!\""
+msgstr "\"Soffri, infedele!\""
+
+msgid "\"Use my gift wisely!\""
+msgstr "\"Usa con saggezza il mio dono!\""
+
+msgid "\"How darest thou desecrate my altar!\""
+msgstr "\"Come osi profanare il mio altare!\""
+
+msgid "\"So, mortal!  You dare desecrate my altar!\""
+msgstr "\"Dunque, mortale!  Osi profanare il mio altare!\""
+
+msgid "\"So, mortal!  You dare desecrate my High Temple!\""
+msgstr "\"Dunque, mortale!  Osi profanare il mio Grande Tempio!\""
+
+msgid "\"Thou hast pleased me with thy progress,\""
+msgstr "\"I tuoi progressi mi hanno compiaciuto,\""
+
+msgid "\"Vile creature, thou durst call upon me?\""
+msgstr "\"Vile creatura, osi invocarmi?\""
+
+msgid "\"Walk no more, perversion of nature!\""
+msgstr "\"Non camminare più, aberrazione della natura!\""
+
+msgid "\"Thou art arrogant, mortal.\""
+msgstr "\"Sei arrogante, mortale.\""
+
+msgid "\"Thou art arrogant, creature.\""
+msgstr "\"Sei arrogante, creatura.\""
+
+msgid "\"Thou hast strayed from the path, mortal.\""
+msgstr "\"Ti sei allontanat%{u:o|a} dalla retta via, mortale.\""
+
+msgid "\"Thou hast strayed from the path, creature.\""
+msgstr "\"Ti sei allontanat%{u:o|a} dalla retta via, creatura.\""
+
+msgid "\"Thou durst scorn me?\""
+msgstr "\"Osi disprezzarmi?\""
+
+msgid "\"Thou durst call upon me?\""
+msgstr "\"Osi invocarmi?\""
+
+msgid "\"Then die, mortal!\""
+msgstr "\"Allora muori, mortale!\""
+
+msgid "\"Then die, creature!\""
+msgstr "\"Allora muori, creatura!\""
+
+msgid "\"Thou art chosen to take lives for My Glory!\""
+msgstr "\"Sei scelt%{u:o|a} per mietere vite a Mia gloria!\""
+
+msgid "\"Thou art chosen to steal souls for My Glory!\""
+msgstr "\"Sei scelt%{u:o|a} per rubare anime a Mia gloria!\""
+
+# spell.c learn()
+msgid "Your knowledge of \"%s\" is keener."
+msgstr "La tua conoscenza di \"%s\" si fa più salda."
+
+msgid "Your knowledge of \"%s\" is restored."
+msgstr "La tua conoscenza di \"%s\" è ripristinata."
+
+msgid "Your knowledge of the \"%s\" spell is keener."
+msgstr "La tua conoscenza dell'incantesimo \"%s\" si fa più salda."
+
+msgid "Your knowledge of the \"%s\" spell is restored."
+msgstr "La tua conoscenza dell'incantesimo \"%s\" è ripristinata."
+
+msgid "You learn \"%s\"."
+msgstr "Impari \"%s\"."
+
+msgid "You learn the \"%s\" spell."
+msgstr "Impari l'incantesimo \"%s\"."
+
+msgid "You add \"%s\" to your repertoire, as '%c'."
+msgstr "Aggiungi \"%1$s\" al tuo repertorio, con la lettera '%2$c'."
+
+msgid "You add the \"%s\" spell to your repertoire, as '%c'."
+msgstr "Aggiungi l'incantesimo \"%1$s\" al tuo repertorio, con la lettera '%2$c'."
+
+msgid "You know \"%s\" quite well already."
+msgstr "Conosci già molto bene \"%s\"."
+
+msgid "You continue your efforts to read the novel."
+msgstr "Continui a sforzarti di leggere il romanzo."
+
+msgid "You continue your efforts to memorize the spell."
+msgstr "Continui a sforzarti di memorizzare l'incantesimo."
+
+# apply.c ink of a spellbook
+msgid "The ink in this spellbook is fresh."
+msgstr "L'inchiostro di questo libro di incantesimi è fresco."
+
+msgid "The ink in this spellbook is slightly faded."
+msgstr "L'inchiostro di questo libro di incantesimi è leggermente sbiadito."
+
+msgid "The ink in this spellbook is very faded."
+msgstr "L'inchiostro di questo libro di incantesimi è molto sbiadito."
+
+msgid "The ink in this spellbook is extremely faded."
+msgstr "L'inchiostro di questo libro di incantesimi è estremamente sbiadito."
+
+msgid "The ink in this spellbook is barely visible."
+msgstr "L'inchiostro di questo libro di incantesimi è appena visibile."
+
+msgid "The magical ink in this spellbook is fresh."
+msgstr "L'inchiostro magico di questo libro di incantesimi è fresco."
+
+msgid "The magical ink in this spellbook is slightly faded."
+msgstr "L'inchiostro magico di questo libro di incantesimi è leggermente sbiadito."
+
+msgid "The magical ink in this spellbook is very faded."
+msgstr "L'inchiostro magico di questo libro di incantesimi è molto sbiadito."
+
+msgid "The magical ink in this spellbook is extremely faded."
+msgstr "L'inchiostro magico di questo libro di incantesimi è estremamente sbiadito."
+
+msgid "The magical ink in this spellbook is barely visible."
+msgstr "L'inchiostro magico di questo libro di incantesimi è appena visibile."
+
+msgid "Reordering spells; swap '%c' with"
+msgstr "Riordino degli incantesimi; scambia '%c' con"
+
+# spell names: the part of the spellbook name after "di"
+msgctxt "spell"
+msgid "dig"
+msgstr "scavo"
+
+msgctxt "spell"
+msgid "magic missile"
+msgstr "dardo magico"
+
+msgctxt "spell"
+msgid "fireball"
+msgstr "palla di fuoco"
+
+msgctxt "spell"
+msgid "cone of cold"
+msgstr "cono di freddo"
+
+msgctxt "spell"
+msgid "sleep"
+msgstr "sonno"
+
+msgctxt "spell"
+msgid "finger of death"
+msgstr "dito della morte"
+
+msgctxt "spell"
+msgid "light"
+msgstr "luce"
+
+msgctxt "spell"
+msgid "detect monsters"
+msgstr "individuazione dei mostri"
+
+msgctxt "spell"
+msgid "healing"
+msgstr "guarigione"
+
+msgctxt "spell"
+msgid "knock"
+msgstr "apertura"
+
+msgctxt "spell"
+msgid "force bolt"
+msgstr "colpo di forza"
+
+msgctxt "spell"
+msgid "confuse monster"
+msgstr "confusione dei mostri"
+
+msgctxt "spell"
+msgid "cure blindness"
+msgstr "cura della cecità"
+
+msgctxt "spell"
+msgid "drain life"
+msgstr "risucchio vitale"
+
+msgctxt "spell"
+msgid "slow monster"
+msgstr "rallentamento dei mostri"
+
+msgctxt "spell"
+msgid "wizard lock"
+msgstr "serratura magica"
+
+msgctxt "spell"
+msgid "create monster"
+msgstr "creazione di mostri"
+
+msgctxt "spell"
+msgid "detect food"
+msgstr "individuazione del cibo"
+
+msgctxt "spell"
+msgid "cause fear"
+msgstr "paura"
+
+msgctxt "spell"
+msgid "clairvoyance"
+msgstr "chiaroveggenza"
+
+msgctxt "spell"
+msgid "cure sickness"
+msgstr "cura delle malattie"
+
+msgctxt "spell"
+msgid "charm monster"
+msgstr "ammaliamento dei mostri"
+
+msgctxt "spell"
+msgid "haste self"
+msgstr "accelerazione"
+
+msgctxt "spell"
+msgid "detect unseen"
+msgstr "individuazione dell'invisibile"
+
+msgctxt "spell"
+msgid "levitation"
+msgstr "levitazione"
+
+msgctxt "spell"
+msgid "extra healing"
+msgstr "guarigione superiore"
+
+msgctxt "spell"
+msgid "restore ability"
+msgstr "ripristino delle caratteristiche"
+
+msgctxt "spell"
+msgid "invisibility"
+msgstr "invisibilità"
+
+msgctxt "spell"
+msgid "detect treasure"
+msgstr "individuazione dei tesori"
+
+msgctxt "spell"
+msgid "remove curse"
+msgstr "rimozione delle maledizioni"
+
+msgctxt "spell"
+msgid "magic mapping"
+msgstr "mappatura magica"
+
+msgctxt "spell"
+msgid "identify"
+msgstr "identificazione"
+
+msgctxt "spell"
+msgid "turn undead"
+msgstr "scacciare i non morti"
+
+msgctxt "spell"
+msgid "polymorph"
+msgstr "trasformazione"
+
+msgctxt "spell"
+msgid "teleport away"
+msgstr "teletrasporto lontano"
+
+msgctxt "spell"
+msgid "create familiar"
+msgstr "creazione del famiglio"
+
+msgctxt "spell"
+msgid "cancellation"
+msgstr "cancellazione"
+
+msgctxt "spell"
+msgid "protection"
+msgstr "protezione"
+
+msgctxt "spell"
+msgid "jumping"
+msgstr "salto"
+
+msgctxt "spell"
+msgid "stone to flesh"
+msgstr "pietra in carne"
+
+msgctxt "spell"
+msgid "chain lightning"
+msgstr "fulmine a catena"
+
+msgctxt "spell"
+msgid "blank paper"
+msgstr "carta bianca"
+
+# spell menu: heading words (padded to 20, 5, 12, 4 and 9 columns), categories
+msgctxt "spellmenu"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "spellmenu"
+msgid "Level"
+msgstr "Liv."
+
+msgctxt "spellmenu"
+msgid "Category"
+msgstr "Categoria"
+
+msgctxt "spellmenu"
+msgid "Fail"
+msgstr "Fall"
+
+msgctxt "spellmenu"
+msgid "Retention"
+msgstr "Memoria"
+
+msgctxt "spellmenu"
+msgid "turns"
+msgstr "turni"
+
+msgctxt "spellmenu"
+msgid "(gone)"
+msgstr "(perso)"
+
+msgctxt "spellmenu"
+msgid "attack"
+msgstr "attacco"
+
+msgctxt "spellmenu"
+msgid "healing"
+msgstr "cura"
+
+msgctxt "spellmenu"
+msgid "divination"
+msgstr "divinazione"
+
+msgctxt "spellmenu"
+msgid "enchantment"
+msgstr "ammaliamento"
+
+msgctxt "spellmenu"
+msgid "clerical"
+msgstr "clericale"
+
+msgctxt "spellmenu"
+msgid "escape"
+msgstr "fuga"
+
+msgctxt "spellmenu"
+msgid "matter"
+msgstr "materia"
+
+# occupation words: infinitives for "Smetti di", "Finisci di", "Continui a"
+msgctxt "occupation"
+msgid "searching"
+msgstr "cercare"
+
+msgctxt "occupation"
+msgid "waiting"
+msgstr "aspettare"
+
+msgctxt "occupation"
+msgid "digging"
+msgstr "scavare"
+
+msgctxt "occupation"
+msgid "chopping"
+msgstr "tagliare"
+
+msgctxt "occupation"
+msgid "swinging"
+msgstr "brandire l'attrezzo"
+
+msgctxt "occupation"
+msgid "chipping the statue"
+msgstr "scheggiare la statua"
+
+msgctxt "occupation"
+msgid "hitting the boulder"
+msgstr "colpire il masso"
+
+msgctxt "occupation"
+msgid "chopping at the door"
+msgstr "colpire la porta"
+
+msgctxt "occupation"
+msgid "cutting the tree"
+msgstr "tagliare l'albero"
+
+msgctxt "occupation"
+msgid "setting the trap"
+msgstr "armare la trappola"
+
+msgctxt "occupation"
+msgid "disrobing"
+msgstr "spogliarti"
+
+msgctxt "occupation"
+msgid "disarming"
+msgstr "disarmarti"
+
+msgctxt "occupation"
+msgid "opening the tin"
+msgstr "aprire la scatoletta"
+
+msgctxt "occupation"
+msgid "eating non-food"
+msgstr "mangiare ciò che non è cibo"
+
+msgctxt "occupation"
+msgid "forcing the lock"
+msgstr "forzare la serratura"
+
+msgctxt "occupation"
+msgid "locking the door"
+msgstr "chiudere a chiave la porta"
+
+msgctxt "occupation"
+msgid "locking the chest"
+msgstr "chiudere a chiave il baule"
+
+msgctxt "occupation"
+msgid "locking the box"
+msgstr "chiudere a chiave la cassa"
+
+msgctxt "occupation"
+msgid "unlocking the door"
+msgstr "sbloccare la porta"
+
+msgctxt "occupation"
+msgid "unlocking the chest"
+msgstr "sbloccare il baule"
+
+msgctxt "occupation"
+msgid "unlocking the box"
+msgstr "sbloccare la cassa"
+
+msgctxt "occupation"
+msgid "picking the lock"
+msgstr "scassinare la serratura"
+
+msgctxt "occupation"
+msgid "engraving"
+msgstr "incidere"
+
+msgctxt "occupation"
+msgid "studying"
+msgstr "studiare"
+
+# allmain.c, lock.c
+msgid "You stop %s."
+msgstr "Smetti di %s."
+
+msgid "You stop eating %s."
+msgstr "Smetti di mangiare %s."
+
+msgid "You stop wiping off your %s."
+msgstr "Smetti di pulirti %{the}1$s."
+
+msgid "You finish %s."
+msgstr "Finisci di %s."
+
+msgid "You continue %s."
+msgstr "Continui a %s."
+
+msgid "You begin %s."
+msgstr "Inizi a %s."
+
+msgid "You start %s."
+msgstr "Inizi a %s."
+
+msgid "You start %s downward."
+msgstr "Inizi a %s verso il basso."
+
+msgid "You continue %s downward."
+msgstr "Continui a %s verso il basso."
+
+msgid "You give up your attempt at %s."
+msgstr "Rinunci al tentativo di %s."
+
+msgid "In what direction do you want to dig? [%s]"
+msgstr "In che direzione vuoi scavare? [%s]"
+
+msgid "In what direction do you want to chop? [%s]"
+msgstr "In che direzione vuoi tagliare? [%s]"
+
+msgid "%s is welded to your %s!"
+msgstr "%1$s è saldat%{1:o|a|i|e} %{your:a}2$s!"
+
+msgid "%s are welded to your %s!"
+msgstr "%1$s sono saldat%{1:o|a|i|e} %{your:a}2$s!"
+
+msgid "It is welded to your %s!"
+msgstr "È saldato %{your:a}1$s!"
+
+msgid "It is welded to your %s."
+msgstr "È saldato %{your:a}1$s."
+
+msgid "They are welded to your %s!"
+msgstr "Sono saldati %{your:a}1$s!"
+
+msgid "They are welded to your %s."
+msgstr "Sono saldati %{your:a}1$s."
+
+msgid "You feel a malignant aura surround you."
+msgstr "Senti un'aura maligna avvolgerti."
+
+msgid "You feel a malignant aura surround the magic-absorbing blade."
+msgstr "Senti un'aura maligna avvolgere la lama che assorbe la magia."
+
+msgid "You fry to a crisp!"
+msgstr "Sei fritt%{u:o|a} a puntino!"
+
+msgid "You disintegrate into a pile of dust!"
+msgstr "Ti disintegri in un mucchietto di polvere!"
+
+msgid "Not carrying anything."
+msgstr "Non porti nulla."
+
+msgid "You feel less confused now."
+msgstr "Ti senti meno confus%{u:o|a}."
+
+msgid "You feel less trippy now."
+msgstr "Ti senti meno fuori di testa."
+
+msgid "The %s bounces!"
+msgstr "%{^the}1$s rimbalza!"
+
+msgid "For what do you wish?"
+msgstr "Cosa desideri?"
+
+msgid "You aren't wielding %s, so you throw your %s by %s."
+msgstr "Non stai impugnando l'arma adatta (%1$s), quindi lanci a mano."
+
+msgid "Move cursor to %s:"
+msgstr "Sposta il cursore %s:"
+
+# getpos goals: the phrase with its preposition ("Sposta il cursore %s:")
+msgctxt "goal"
+msgid "the desired destination"
+msgstr "sulla destinazione desiderata"
+
+msgctxt "goal"
+msgid "the desired position"
+msgstr "sulla posizione desiderata"
+
+msgctxt "goal"
+msgid "the spot to hit"
+msgstr "sul punto da colpire"
+
+msgctxt "goal"
+msgid "the monster you want to name"
+msgstr "sul mostro da battezzare"
+
+msgctxt "goal"
+msgid "the creature you want to pay"
+msgstr "sulla creatura da pagare"
+
+msgctxt "goal"
+msgid "a monster"
+msgstr "su un mostro"
+
+msgctxt "goal"
+msgid "a monster, object or location"
+msgstr "su un mostro, un oggetto o un punto"
+
+msgctxt "goal"
+msgid "desired location"
+msgstr "sul punto desiderato"
+
+# names of rays (a noun with its gender), for "The %s bounces!"
+msgctxt "zap"
+msgid "magic missile"
+msgstr "{m}dardo magico"
+
+msgctxt "zap"
+msgid "bolt of fire"
+msgstr "{m}dardo di fuoco"
+
+msgctxt "zap"
+msgid "bolt of cold"
+msgstr "{m}dardo di gelo"
+
+msgctxt "zap"
+msgid "sleep ray"
+msgstr "{m}raggio del sonno"
+
+msgctxt "zap"
+msgid "death ray"
+msgstr "{m}raggio della morte"
+
+msgctxt "zap"
+msgid "bolt of lightning"
+msgstr "{m}fulmine"
+
+msgctxt "zap"
+msgid "fireball"
+msgstr "{f}palla di fuoco"
+
+msgctxt "zap"
+msgid "cone of cold"
+msgstr "{m}cono di gelo"
+
+msgctxt "zap"
+msgid "finger of death"
+msgstr "{m}dito della morte"
+
+msgctxt "zap"
+msgid "blast of missiles"
+msgstr "{m}getto di dardi"
+
+msgctxt "zap"
+msgid "blast of fire"
+msgstr "{m}soffio di fuoco"
+
+msgctxt "zap"
+msgid "blast of frost"
+msgstr "{m}soffio di gelo"
+
+msgctxt "zap"
+msgid "blast of sleep gas"
+msgstr "{m}soffio di gas soporifero"
+
+msgctxt "zap"
+msgid "blast of disintegration"
+msgstr "{m}soffio di disintegrazione"
+
+msgctxt "zap"
+msgid "blast of lightning"
+msgstr "{m}soffio di fulmini"
+
+# sounds.c: You_hear1() tables, the three prefixes of You_hear()
+msgid "You hear the tones of courtly conversation."
+msgstr "Senti il tono di una conversazione di corte."
+
+msgid "You dream that you hear the tones of courtly conversation."
+msgstr "Sogni di sentire il tono di una conversazione di corte."
+
+msgid "You barely hear the tones of courtly conversation."
+msgstr "Senti a malapena il tono di una conversazione di corte."
+
+msgid "You hear a sceptre pounded in judgment."
+msgstr "Senti uno scettro battere per emettere un giudizio."
+
+msgid "You dream that you hear a sceptre pounded in judgment."
+msgstr "Sogni di sentire uno scettro battere per emettere un giudizio."
+
+msgid "You barely hear a sceptre pounded in judgment."
+msgstr "Senti a malapena uno scettro battere per emettere un giudizio."
+
+msgid "You hear Queen Beruthiel's cats!"
+msgstr "Senti i gatti della regina Beruthiel!"
+
+msgid "You dream that you hear Queen Beruthiel's cats!"
+msgstr "Sogni di sentire i gatti della regina Beruthiel!"
+
+msgid "You barely hear Queen Beruthiel's cats!"
+msgstr "Senti a malapena i gatti della regina Beruthiel!"
+
+msgid "You hear a sound reminiscent of an elephant stepping on a peanut."
+msgstr "Senti un suono che ricorda un elefante che schiaccia un'arachide."
+
+msgid "You dream that you hear a sound reminiscent of an elephant stepping on a peanut."
+msgstr "Sogni di sentire un suono che ricorda un elefante che schiaccia un'arachide."
+
+msgid "You barely hear a sound reminiscent of an elephant stepping on a peanut."
+msgstr "Senti a malapena un suono che ricorda un elefante che schiaccia un'arachide."
+
+msgid "You hear a sound reminiscent of a seal barking."
+msgstr "Senti un suono che ricorda l'abbaiare di una foca."
+
+msgid "You dream that you hear a sound reminiscent of a seal barking."
+msgstr "Sogni di sentire un suono che ricorda l'abbaiare di una foca."
+
+msgid "You barely hear a sound reminiscent of a seal barking."
+msgstr "Senti a malapena un suono che ricorda l'abbaiare di una foca."
+
+msgid "You hear Doctor Dolittle!"
+msgstr "Senti il dottor Dolittle!"
+
+msgid "You dream that you hear Doctor Dolittle!"
+msgstr "Sogni di sentire il dottor Dolittle!"
+
+msgid "You barely hear Doctor Dolittle!"
+msgstr "Senti a malapena il dottor Dolittle!"
+
+msgid "You hear someone praising %s."
+msgstr "Senti qualcuno che loda %s."
+
+msgid "You dream that you hear someone praising %s."
+msgstr "Sogni di sentire qualcuno che loda %s."
+
+msgid "You barely hear someone praising %s."
+msgstr "Senti a malapena qualcuno che loda %s."
+
+msgid "You hear someone beseeching %s."
+msgstr "Senti qualcuno che implora %s."
+
+msgid "You dream that you hear someone beseeching %s."
+msgstr "Sogni di sentire qualcuno che implora %s."
+
+msgid "You barely hear someone beseeching %s."
+msgstr "Senti a malapena qualcuno che implora %s."
+
+msgid "You hear an animal carcass being offered in sacrifice."
+msgstr "Senti una carcassa di animale offerta in sacrificio."
+
+msgid "You dream that you hear an animal carcass being offered in sacrifice."
+msgstr "Sogni di sentire una carcassa di animale offerta in sacrificio."
+
+msgid "You barely hear an animal carcass being offered in sacrifice."
+msgstr "Senti a malapena una carcassa di animale offerta in sacrificio."
+
+msgid "You hear a strident plea for donations."
+msgstr "Senti una stridula richiesta di offerte."
+
+msgid "You dream that you hear a strident plea for donations."
+msgstr "Sogni di sentire una stridula richiesta di offerte."
+
+msgid "You barely hear a strident plea for donations."
+msgstr "Senti a malapena una stridula richiesta di offerte."
+
+msgid "You hear a strange wind."
+msgstr "Senti uno strano vento."
+
+msgid "You dream that you hear a strange wind."
+msgstr "Sogni di sentire uno strano vento."
+
+msgid "You barely hear a strange wind."
+msgstr "Senti a malapena uno strano vento."
+
+msgid "You hear convulsive ravings."
+msgstr "Senti deliri convulsi."
+
+msgid "You dream that you hear convulsive ravings."
+msgstr "Sogni di sentire deliri convulsi."
+
+msgid "You barely hear convulsive ravings."
+msgstr "Senti a malapena deliri convulsi."
+
+msgid "You hear snoring snakes."
+msgstr "Senti serpenti che russano."
+
+msgid "You dream that you hear snoring snakes."
+msgstr "Sogni di sentire serpenti che russano."
+
+msgid "You barely hear snoring snakes."
+msgstr "Senti a malapena serpenti che russano."
+
+msgid "You hear someone say \"No more woodchucks!\""
+msgstr "Senti qualcuno dire \"Basta marmotte!\""
+
+msgid "You dream that you hear someone say \"No more woodchucks!\""
+msgstr "Sogni di sentire qualcuno dire \"Basta marmotte!\""
+
+msgid "You barely hear someone say \"No more woodchucks!\""
+msgstr "Senti a malapena qualcuno dire \"Basta marmotte!\""
+
+msgid "You hear a loud ZOT!"
+msgstr "Senti un forte ZOT!"
+
+msgid "You dream that you hear a loud ZOT!"
+msgstr "Sogni di sentire un forte ZOT!"
+
+msgid "You barely hear a loud ZOT!"
+msgstr "Senti a malapena un forte ZOT!"
+
+msgid "You hear bubbling water."
+msgstr "Senti un gorgoglio d'acqua."
+
+msgid "You dream that you hear bubbling water."
+msgstr "Sogni di sentire un gorgoglio d'acqua."
+
+msgid "You barely hear bubbling water."
+msgstr "Senti a malapena un gorgoglio d'acqua."
+
+msgid "You hear water falling on coins."
+msgstr "Senti acqua che cade su delle monete."
+
+msgid "You dream that you hear water falling on coins."
+msgstr "Sogni di sentire acqua che cade su delle monete."
+
+msgid "You barely hear water falling on coins."
+msgstr "Senti a malapena acqua che cade su delle monete."
+
+msgid "You hear the splashing of a naiad."
+msgstr "Senti lo sciacquio di una naiade."
+
+msgid "You dream that you hear the splashing of a naiad."
+msgstr "Sogni di sentire lo sciacquio di una naiade."
+
+msgid "You barely hear the splashing of a naiad."
+msgstr "Senti a malapena lo sciacquio di una naiade."
+
+msgid "You hear a soda fountain!"
+msgstr "Senti una fontanella di gassosa!"
+
+msgid "You dream that you hear a soda fountain!"
+msgstr "Sogni di sentire una fontanella di gassosa!"
+
+msgid "You barely hear a soda fountain!"
+msgstr "Senti a malapena una fontanella di gassosa!"
+
+msgid "You hear a slow drip."
+msgstr "Senti un lento gocciolio."
+
+msgid "You dream that you hear a slow drip."
+msgstr "Sogni di sentire un lento gocciolio."
+
+msgid "You barely hear a slow drip."
+msgstr "Senti a malapena un lento gocciolio."
+
+msgid "You hear a gurgling noise."
+msgstr "Senti un gorgoglio."
+
+msgid "You dream that you hear a gurgling noise."
+msgstr "Sogni di sentire un gorgoglio."
+
+msgid "You barely hear a gurgling noise."
+msgstr "Senti a malapena un gorgoglio."
+
+msgid "You hear dishes being washed!"
+msgstr "Senti dei piatti lavati!"
+
+msgid "You dream that you hear dishes being washed!"
+msgstr "Sogni di sentire dei piatti lavati!"
+
+msgid "You barely hear dishes being washed!"
+msgstr "Senti a malapena dei piatti lavati!"
+
+msgid "You hear blades being honed."
+msgstr "Senti lame affilate."
+
+msgid "You dream that you hear blades being honed."
+msgstr "Sogni di sentire lame affilate."
+
+msgid "You barely hear blades being honed."
+msgstr "Senti a malapena lame affilate."
+
+msgid "You hear loud snoring."
+msgstr "Senti un forte russare."
+
+msgid "You dream that you hear loud snoring."
+msgstr "Sogni di sentire un forte russare."
+
+msgid "You barely hear loud snoring."
+msgstr "Senti a malapena un forte russare."
+
+msgid "You hear dice being thrown."
+msgstr "Senti dadi lanciati."
+
+msgid "You dream that you hear dice being thrown."
+msgstr "Sogni di sentire dadi lanciati."
+
+msgid "You barely hear dice being thrown."
+msgstr "Senti a malapena dadi lanciati."
+
+msgid "You hear General MacArthur!"
+msgstr "Senti il generale MacArthur!"
+
+msgid "You dream that you hear General MacArthur!"
+msgstr "Sogni di sentire il generale MacArthur!"
+
+msgid "You barely hear General MacArthur!"
+msgstr "Senti a malapena il generale MacArthur!"
+
+msgid "You hear someone cursing shoplifters."
+msgstr "Senti qualcuno imprecare contro i taccheggiatori."
+
+msgid "You dream that you hear someone cursing shoplifters."
+msgstr "Sogni di sentire qualcuno imprecare contro i taccheggiatori."
+
+msgid "You barely hear someone cursing shoplifters."
+msgstr "Senti a malapena qualcuno imprecare contro i taccheggiatori."
+
+msgid "You hear the chime of a cash register."
+msgstr "Senti il tintinnio di una cassa."
+
+msgid "You dream that you hear the chime of a cash register."
+msgstr "Sogni di sentire il tintinnio di una cassa."
+
+msgid "You barely hear the chime of a cash register."
+msgstr "Senti a malapena il tintinnio di una cassa."
+
+msgid "You hear Neiman and Marcus arguing!"
+msgstr "Senti Neiman e Marcus litigare!"
+
+msgid "You dream that you hear Neiman and Marcus arguing!"
+msgstr "Sogni di sentire Neiman e Marcus litigare!"
+
+msgid "You barely hear Neiman and Marcus arguing!"
+msgstr "Senti a malapena Neiman e Marcus litigare!"
+
+msgid " You are right-handed."
+msgstr " Sei destrimane."
+
+msgid " You are left-handed."
+msgstr " Sei mancin%{u:o|a}."
+
+msgid " You are normally right-handed."
+msgstr " Di solito sei destrimane."
+
+msgid " You are normally left-handed."
+msgstr " Di solito sei mancin%{u:o|a}."
+
+msgid " You are in the Dungeons of Doom, on level %s."
+msgstr " Ti trovi nei Dungeons of Doom, al livello %s."
+
+msgid " You are in the Dungeons of Doom, on level %s, a very big room."
+msgstr " Ti trovi nei Dungeons of Doom, al livello %s, una sala molto grande."
+
+msgid " You are in the Gnomish Mines, on level %s."
+msgstr " Ti trovi nelle Gnomish Mines, al livello %s."
+
+msgid " You are in Sokoban, on level %s."
+msgstr " Ti trovi a Sokoban, al livello %s."
+
+msgid " You are in the Quest, on level %s."
+msgstr " Ti trovi nella Quest, al livello %s."
+
+msgid " You are in Fort Ludios, on level %s."
+msgstr " Ti trovi a Fort Ludios, al livello %s."
+
+msgid " You are in Gehennom, on level %s."
+msgstr " Ti trovi a Gehennom, al livello %s."
+
+msgid " You are in Vlad's Tower, on level %s."
+msgstr " Ti trovi nella Vlad's Tower, al livello %s."
+
+msgid " You are in the Elemental Planes, on level %s."
+msgstr " Ti trovi nei Piani Elementali, al livello %s."
+
+msgid " You are in the Dungeons of Doom, on level %s, a primitive area."
+msgstr " Ti trovi nei Dungeons of Doom, al livello %s, una zona primitiva."
+
+msgid " You are on the Fort Ludios level."
+msgstr " Sei al livello di Fort Ludios."
+
+msgid " You entered the dungeon %s turns ago."
+msgstr " Sei nel dungeon da %s turni."
+
+msgid " You entered the dungeon %s turn ago."
+msgstr " Sei nel dungeon da %s turno."
+
+msgid " You have just started your adventure."
+msgstr " La tua avventura è appena cominciata."
+
+msgid " You have %s experience points."
+msgstr " Hai %s punti esperienza."
+
+msgid " You have %s experience point."
+msgstr " Hai %s punto esperienza."
+
+msgid " You have all %s hit points."
+msgstr " Hai tutti i tuoi %s punti ferita."
+
+msgid " You have %s out of %s hit points."
+msgstr " Hai %s punti ferita su %s."
+
+msgid " You have %s out of %s hit point."
+msgstr " Hai %s punti ferita su %s."
+
+msgid " You have both energy points (spell power)."
+msgstr " Hai entrambi i tuoi punti energia (potere magico)."
+
+msgid " You have no energy points (spell power)."
+msgstr " Non hai punti energia (potere magico)."
+
+msgid " You have all %s energy points (spell power)."
+msgstr " Hai tutti i tuoi %s punti energia (potere magico)."
+
+msgid " You have %s out of %s energy points (spell power)."
+msgstr " Hai %s punti energia su %s (potere magico)."
+
+msgid " Your armor class is %s."
+msgstr " La tua classe armatura è %s."
+
+msgid " Your armor class is %s, the best possible."
+msgstr " La tua classe armatura è %s, la migliore possibile."
+
+msgid " Your armor class is %s, the worst possible."
+msgstr " La tua classe armatura è %s, la peggiore possibile."
+
+msgid " Your wallet is empty."
+msgstr " Il tuo portafoglio è vuoto."
+
+msgid " Your wallet contains %s zorkmids."
+msgstr " Il tuo portafoglio contiene %s monete d'oro."
+
+msgid " Your wallet contains %s zorkmid."
+msgstr " Il tuo portafoglio contiene %s moneta d'oro."
+
+msgid " Your wallet is empty, but you have %s zorkmids stashed away in your pack."
+msgstr " Il tuo portafoglio è vuoto, ma hai %s monete d'oro nello zaino."
+
+msgid " Your wallet contains %s zorkmids, and you have %s more zorkmids stashed away in your pack."
+msgstr " Il tuo portafoglio contiene %s monete d'oro, e ne hai altre %s nello zaino."
+
+msgid " Autopickup is off."
+msgstr " La raccolta automatica è disattivata."
+
+msgid " Autopickup is on for all types."
+msgstr " La raccolta automatica è attiva per tutti i tipi."
+
+msgid " Autopickup is on for '$'."
+msgstr " La raccolta automatica è attiva per '$'."
+
+msgid " Your strength is %s."
+msgstr " La tua forza è %s."
+
+msgid " Your strength is %s (current; peak:%s)."
+msgstr " La tua forza è %s (attuale; massimo: %s)."
+
+msgid " Your strength is %s (current; base:%s)."
+msgstr " La tua forza è %s (attuale; base: %s)."
+
+msgid " Your strength is %s (current; limit:%s)."
+msgstr " La tua forza è %s (attuale; limite: %s)."
+
+msgid " Your strength is %s (current; innate limit:%s)."
+msgstr " La tua forza è %s (attuale; limite innato: %s)."
+
+msgid " Your strength is %s (current; base:%s, peak:%s)."
+msgstr " La tua forza è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your strength is %s (current; base:%s, limit:%s)."
+msgstr " La tua forza è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your strength is %s (current; peak:%s, limit:%s)."
+msgstr " La tua forza è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your strength is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " La tua forza è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+msgid " Your dexterity is %s."
+msgstr " La tua destrezza è %s."
+
+msgid " Your dexterity is %s (current; peak:%s)."
+msgstr " La tua destrezza è %s (attuale; massimo: %s)."
+
+msgid " Your dexterity is %s (current; base:%s)."
+msgstr " La tua destrezza è %s (attuale; base: %s)."
+
+msgid " Your dexterity is %s (current; limit:%s)."
+msgstr " La tua destrezza è %s (attuale; limite: %s)."
+
+msgid " Your dexterity is %s (current; innate limit:%s)."
+msgstr " La tua destrezza è %s (attuale; limite innato: %s)."
+
+msgid " Your dexterity is %s (current; base:%s, peak:%s)."
+msgstr " La tua destrezza è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your dexterity is %s (current; base:%s, limit:%s)."
+msgstr " La tua destrezza è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your dexterity is %s (current; peak:%s, limit:%s)."
+msgstr " La tua destrezza è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your dexterity is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " La tua destrezza è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+msgid " Your constitution is %s."
+msgstr " La tua costituzione è %s."
+
+msgid " Your constitution is %s (current; peak:%s)."
+msgstr " La tua costituzione è %s (attuale; massimo: %s)."
+
+msgid " Your constitution is %s (current; base:%s)."
+msgstr " La tua costituzione è %s (attuale; base: %s)."
+
+msgid " Your constitution is %s (current; limit:%s)."
+msgstr " La tua costituzione è %s (attuale; limite: %s)."
+
+msgid " Your constitution is %s (current; innate limit:%s)."
+msgstr " La tua costituzione è %s (attuale; limite innato: %s)."
+
+msgid " Your constitution is %s (current; base:%s, peak:%s)."
+msgstr " La tua costituzione è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your constitution is %s (current; base:%s, limit:%s)."
+msgstr " La tua costituzione è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your constitution is %s (current; peak:%s, limit:%s)."
+msgstr " La tua costituzione è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your constitution is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " La tua costituzione è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+msgid " Your intelligence is %s."
+msgstr " La tua intelligenza è %s."
+
+msgid " Your intelligence is %s (current; peak:%s)."
+msgstr " La tua intelligenza è %s (attuale; massimo: %s)."
+
+msgid " Your intelligence is %s (current; base:%s)."
+msgstr " La tua intelligenza è %s (attuale; base: %s)."
+
+msgid " Your intelligence is %s (current; limit:%s)."
+msgstr " La tua intelligenza è %s (attuale; limite: %s)."
+
+msgid " Your intelligence is %s (current; innate limit:%s)."
+msgstr " La tua intelligenza è %s (attuale; limite innato: %s)."
+
+msgid " Your intelligence is %s (current; base:%s, peak:%s)."
+msgstr " La tua intelligenza è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your intelligence is %s (current; base:%s, limit:%s)."
+msgstr " La tua intelligenza è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your intelligence is %s (current; peak:%s, limit:%s)."
+msgstr " La tua intelligenza è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your intelligence is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " La tua intelligenza è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+msgid " Your wisdom is %s."
+msgstr " La tua saggezza è %s."
+
+msgid " Your wisdom is %s (current; peak:%s)."
+msgstr " La tua saggezza è %s (attuale; massimo: %s)."
+
+msgid " Your wisdom is %s (current; base:%s)."
+msgstr " La tua saggezza è %s (attuale; base: %s)."
+
+msgid " Your wisdom is %s (current; limit:%s)."
+msgstr " La tua saggezza è %s (attuale; limite: %s)."
+
+msgid " Your wisdom is %s (current; innate limit:%s)."
+msgstr " La tua saggezza è %s (attuale; limite innato: %s)."
+
+msgid " Your wisdom is %s (current; base:%s, peak:%s)."
+msgstr " La tua saggezza è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your wisdom is %s (current; base:%s, limit:%s)."
+msgstr " La tua saggezza è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your wisdom is %s (current; peak:%s, limit:%s)."
+msgstr " La tua saggezza è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your wisdom is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " La tua saggezza è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+msgid " Your charisma is %s."
+msgstr " Il tuo carisma è %s."
+
+msgid " Your charisma is %s (current; peak:%s)."
+msgstr " Il tuo carisma è %s (attuale; massimo: %s)."
+
+msgid " Your charisma is %s (current; base:%s)."
+msgstr " Il tuo carisma è %s (attuale; base: %s)."
+
+msgid " Your charisma is %s (current; limit:%s)."
+msgstr " Il tuo carisma è %s (attuale; limite: %s)."
+
+msgid " Your charisma is %s (current; innate limit:%s)."
+msgstr " Il tuo carisma è %s (attuale; limite innato: %s)."
+
+msgid " Your charisma is %s (current; base:%s, peak:%s)."
+msgstr " Il tuo carisma è %s (attuale; base: %s, massimo: %s)."
+
+msgid " Your charisma is %s (current; base:%s, limit:%s)."
+msgstr " Il tuo carisma è %s (attuale; base: %s, limite: %s)."
+
+msgid " Your charisma is %s (current; peak:%s, limit:%s)."
+msgstr " Il tuo carisma è %s (attuale; massimo: %s, limite: %s)."
+
+msgid " Your charisma is %s (current; base:%s, peak:%s, limit:%s)."
+msgstr " Il tuo carisma è %s (attuale; base: %s, massimo: %s, limite: %s)."
+
+# ^X section headings
+msgid "Background:"
+msgstr "Profilo:"
+
+msgid "Basics:"
+msgstr "Dati di base:"
+
+msgid "Characteristics:"
+msgstr "Caratteristiche:"
+
+msgid "Final Characteristics:"
+msgstr "Caratteristiche finali:"
+
+msgid "Status:"
+msgstr "Stato:"
+
+msgid "Final Status:"
+msgstr "Stato finale:"
+
+msgid "Attributes:"
+msgstr "Attributi:"
+
+msgid "Final Attributes:"
+msgstr "Attributi finali:"
+
+msgid "Miscellaneous:"
+msgstr "Varie:"
+
+msgid " You are running in explore mode."
+msgstr " Stai giocando in modalità esplorazione."
+
+msgid " You are running in debug mode."
+msgstr " Stai giocando in modalità debug."
+
+msgid " You haven't encountered any bones levels."
+msgstr " Non hai incontrato nessun livello bones."
+
+msgid " You have encountered %s bones level."
+msgstr " Hai incontrato %s livello bones."
+
+msgid " You have encountered %s bones levels."
+msgstr " Hai incontrato %s livelli bones."
+
+msgid " You have disabled loading of bones levels."
+msgstr " Hai disattivato il caricamento dei livelli bones."
+
+msgid " Total elapsed playing time is %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s secondi."
+
+msgid " Total elapsed playing time is %s second."
+msgstr " Il tempo di gioco trascorso è di %s secondo."
+
+msgid " Total elapsed playing time is %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s minuti e %s secondi."
+
+msgid " Total elapsed playing time is %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s minuto e %s secondi."
+
+msgid " Total elapsed playing time is %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è di %s minuti e %s secondo."
+
+msgid " Total elapsed playing time is %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è di %s minuto e %s secondo."
+
+msgid " Total elapsed playing time is %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s minuti."
+
+msgid " Total elapsed playing time is %s minute."
+msgstr " Il tempo di gioco trascorso è di %s minuto."
+
+msgid " Total elapsed playing time is %s hours, %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ore, %s minuti e %s secondi."
+
+msgid " Total elapsed playing time is %s hour, %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ora, %s minuti e %s secondi."
+
+msgid " Total elapsed playing time is %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s ore e %s minuti."
+
+msgid " Total elapsed playing time is %s hours."
+msgstr " Il tempo di gioco trascorso è di %s ore."
+
+msgid " You are unencumbered."
+msgstr " Non sei appesantit%{u:o|a}."
+
+msgid " You are burdened; movement is slightly slowed."
+msgstr " Sei sovraccaric%{u:o|a}; i movimenti sono leggermente rallentati."
+
+msgid " You are stressed; movement is moderately slowed."
+msgstr " Sei affaticat%{u:o|a}; i movimenti sono moderatamente rallentati."
+
+msgid " You are strained; movement is very slowed."
+msgstr " Sei sotto sforzo; i movimenti sono molto rallentati."
+
+msgid " You are overtaxed; movement is extremely slowed."
+msgstr " Sei allo stremo; i movimenti sono estremamente rallentati."
+
+msgid " You are overloaded; movement is not possible."
+msgstr " Sei sopraffatt%{u:o|a} dal peso; non puoi muoverti."
+
+msgid " You aren't hungry."
+msgstr " Non hai fame."
+
+msgid " You are hungry."
+msgstr " Hai fame."
+
+msgid " You are weak from severe hunger."
+msgstr " Sei debole per la fame."
+
+msgid " You are faint due to starvation."
+msgstr " Stai per svenire per la fame."
+
+msgid " You are satiated."
+msgstr " Sei sazi%{u:o|a}."
+
+msgid " You aren't wearing any armor."
+msgstr " Non indossi nessuna armatura."
+
+msgid " You are bare handed."
+msgstr " Sei a mani nude."
+
+msgid " You are empty handed."
+msgstr " Sei a mani vuote."
+
+msgid " You are stunned."
+msgstr " Sei stordit%{u:o|a}."
+
+msgid " You are confused."
+msgstr " Sei confus%{u:o|a}."
+
+msgid " You are hallucinating."
+msgstr " Hai le allucinazioni."
+
+msgid " You are nauseated."
+msgstr " Hai la nausea."
+
+msgid " You are levitating."
+msgstr " Sei in levitazione."
+
+msgid " You are levitating, at will."
+msgstr " Sei in levitazione, a volontà."
+
+msgid " You are flying."
+msgstr " Stai volando."
+
+msgid " You are underwater."
+msgstr " Sei sott'acqua."
+
+msgid " You are swimming."
+msgstr " Stai nuotando."
+
+msgid " You are buried."
+msgstr " Sei sepolt%{u:o|a}."
+
+msgid " You are punished."
+msgstr " Sei punit%{u:o|a}."
+
+msgid " You are temporarily blind."
+msgstr " Sei %{u:cieco|cieca} temporaneamente."
+
+msgid " You are permanently blind."
+msgstr " Sei %{u:cieco|cieca} per sempre."
+
+msgid " You are deliberately blind."
+msgstr " Sei %{u:cieco|cieca} di tua volontà."
+
+msgid " You are innately blind."
+msgstr " Sei %{u:cieco|cieca} per natura."
+
+msgid " You are deaf."
+msgstr " Sei %{u:sordo|sorda}."
+
+msgid " You are trapped in a pit."
+msgstr " Sei in trappola in una fossa."
+
+msgid " You are hiding."
+msgstr " Ti stai nascondendo."
+
+msgid " You are lucky."
+msgstr " Sei fortunat%{u:o|a}."
+
+msgid " You are very lucky."
+msgstr " Sei molto fortunat%{u:o|a}."
+
+msgid " You are extremely lucky."
+msgstr " Sei straordinariamente fortunat%{u:o|a}."
+
+msgid " You are unlucky."
+msgstr " Sei sfortunat%{u:o|a}."
+
+msgid " You are very unlucky."
+msgstr " Sei molto sfortunat%{u:o|a}."
+
+msgid " You are extremely unlucky."
+msgstr " Sei estremamente sfortunat%{u:o|a}."
+
+msgid " You have extra luck."
+msgstr " Hai fortuna extra."
+
+msgid " You have reduced luck."
+msgstr " Hai fortuna ridotta."
+
+msgid " You are piously aligned."
+msgstr " Sei allineat%{u:o|a} con grande pietà."
+
+msgid " You are devoutly aligned."
+msgstr " Sei allineat%{u:o|a} con devozione."
+
+msgid " You are fervently aligned."
+msgstr " Sei allineat%{u:o|a} con fervore."
+
+msgid " You are stridently aligned."
+msgstr " Sei allineat%{u:o|a} con veemenza."
+
+msgid " You are aligned."
+msgstr " Sei allineat%{u:o|a}."
+
+msgid " You are haltingly aligned."
+msgstr " Sei allineat%{u:o|a} con esitazione."
+
+msgid " You are nominally aligned."
+msgstr " Sei allineat%{u:o|a} solo di nome."
+
+msgid " You have strayed."
+msgstr " Ti sei allontanat%{u:o|a} dalla retta via."
+
+msgid " You have sinned."
+msgstr " Hai peccato."
+
+msgid " You have transgressed."
+msgstr " Hai trasgredito."
+
+# insight.c: whole format, the god's name is the argument
+msgid " %s is angry with you."
+msgstr " %s è in collera con te."
+
+msgid " %s is very angry with you."
+msgstr " %s è molto in collera con te."
+
+msgid " %s is extremely angry with you."
+msgstr " %s è in preda all'ira contro di te."
+
+msgid " You can't safely pray."
+msgstr " Non puoi pregare in sicurezza."
+
+msgid " You can safely pray."
+msgstr " Puoi pregare in sicurezza."
+
+msgid " You are warded."
+msgstr " Sei sotto una protezione leggera."
+
+msgid " You are guarded."
+msgstr " Sei sotto una protezione media."
+
+msgid " You are protected."
+msgstr " Sei sotto una protezione forte."
+
+msgid " You have automatic searching."
+msgstr " Hai la ricerca automatica."
+
+# insight.c enl_skill_i18n(): whole sentences for the wielded weapon
+msgid " You have no skill with %s."
+msgstr " Abilità (%1$s): nessuna."
+
+msgid " You have no skill with %s and can enhance that."
+msgstr " Abilità (%1$s): nessuna, puoi migliorarla."
+
+msgid " You are unskilled in %s."
+msgstr " Abilità (%1$s): principiante."
+
+msgid " You are unskilled in %s and can enhance that."
+msgstr " Abilità (%1$s): principiante, puoi migliorarla."
+
+msgid " You have basic skill with %s."
+msgstr " Abilità (%1$s): base."
+
+msgid " You have basic skill with %s and can enhance that."
+msgstr " Abilità (%1$s): base, puoi migliorarla."
+
+msgid " You are skilled in %s."
+msgstr " Abilità (%1$s): abile."
+
+msgid " You are skilled in %s and can enhance that."
+msgstr " Abilità (%1$s): abile, puoi migliorarla."
+
+msgid " You have expert skill with %s."
+msgstr " Abilità (%1$s): esperto."
+
+msgid " You have expert skill with %s and can enhance that."
+msgstr " Abilità (%1$s): esperto, puoi migliorarla."
+
+msgid " You have master skill with %s."
+msgstr " Abilità (%1$s): maestro."
+
+msgid " You have master skill with %s and can enhance that."
+msgstr " Abilità (%1$s): maestro, puoi migliorarla."
+
+msgid " You have grand master skill with %s."
+msgstr " Abilità (%1$s): gran maestro."
+
+msgid " You have grand master skill with %s and can enhance that."
+msgstr " Abilità (%1$s): gran maestro, puoi migliorarla."
+
+msgid " You are invulnerable."
+msgstr " Sei invulnerabile."
+
+msgid " You are magic-protected."
+msgstr " Sei protett%{u:o|a} dalla magia."
+
+msgid " You are fire resistant."
+msgstr " Sei resistente al fuoco."
+
+msgid " You are cold resistant."
+msgstr " Sei resistente al freddo."
+
+msgid " You are sleep resistant."
+msgstr " Sei resistente al sonno."
+
+msgid " You are disintegration resistant."
+msgstr " Sei resistente alla disintegrazione."
+
+msgid " You are shock resistant."
+msgstr " Sei resistente alle scariche elettriche."
+
+msgid " You are poison resistant."
+msgstr " Sei resistente al veleno."
+
+msgid " You are acid resistant."
+msgstr " Sei resistente all'acido."
+
+msgid " You are level-drain resistant."
+msgstr " Sei resistente al risucchio di livelli."
+
+msgid " You are immune to sickness."
+msgstr " Sei immune alle malattie."
+
+msgid " You are petrification resistant."
+msgstr " Sei resistente alla pietrificazione."
+
+msgid " You are telepathic."
+msgstr " Sei telepatic%{u:o|a}."
+
+msgid " You are warned."
+msgstr " Sei avvertit%{u:o|a} dei pericoli."
+
+msgid " You are warned of undead."
+msgstr " Sei avvertit%{u:o|a} dei non morti."
+
+msgid " You are clairvoyant."
+msgstr " Sei chiaroveggente."
+
+msgid " You are invisible."
+msgstr " Sei invisibile."
+
+msgid " You are invisible to others."
+msgstr " Sei invisibile agli altri."
+
+msgid " You are displaced."
+msgstr " Sei dislocat%{u:o|a}."
+
+msgid " You are stealthy."
+msgstr " Sei furtiv%{u:o|a}."
+
+msgid " You are fast."
+msgstr " Sei veloce."
+
+msgid " You are very fast."
+msgstr " Sei molto veloce."
+
+msgid " You are harmed by silver."
+msgstr " Sei danneggiat%{u:o|a} dall'argento."
+
+msgid " You are protected from shape changers."
+msgstr " Sei protett%{u:o|a} dai mutaforma."
+
+msgid " You are polymorphing periodically."
+msgstr " Sei soggett%{u:o|a} a trasformazioni periodiche."
+
+msgid " You are in beast form."
+msgstr " Sei in forma animale."
+
+msgid " You are not subject to light-induced blindness."
+msgstr " Sei immune alla cecità da luce."
+
+msgid " You have infravision."
+msgstr " Hai l'infravisione."
+
+msgid " You have reflection."
+msgstr " Hai la riflessione."
+
+msgid " You have free action."
+msgstr " Hai l'azione libera."
+
+msgid " You have fixed abilities."
+msgstr " Hai le caratteristiche bloccate."
+
+msgid " You have teleport control."
+msgstr " Hai il controllo del teletrasporto."
+
+msgid " You have polymorph control."
+msgstr " Hai il controllo della trasformazione."
+
+msgid " You have slower digestion."
+msgstr " Hai la digestione lenta."
+
+msgid " You can jump."
+msgstr " Puoi saltare."
+
+msgid " You can teleport."
+msgstr " Puoi teletrasportarti."
+
+msgid " You can swim."
+msgstr " Puoi nuotare."
+
+msgid " You can walk on water."
+msgstr " Puoi camminare sull'acqua."
+
+msgid " You can survive without air."
+msgstr " Puoi sopravvivere senza aria."
+
+msgid " You can breathe water."
+msgstr " Puoi respirare sott'acqua."
+
+msgid " You can walk through walls."
+msgstr " Puoi attraversare i muri."
+
+msgid " You can cling to the ceiling."
+msgstr " Puoi aggrapparti al soffitto."
+
+msgid " You can lay eggs."
+msgstr " Puoi deporre uova."
+
+msgid " You can recognize detrimental food."
+msgstr " Puoi riconoscere il cibo dannoso."
+
+msgid " You can see."
+msgstr " Puoi vedere."
+
+msgid " You can't change from your current form."
+msgstr " Non puoi cambiare dalla tua forma attuale."
+
+msgid " You see invisible."
+msgstr " Vedi l'invisibile."
+
+msgid " You resist hallucinations."
+msgstr " Resisti alle allucinazioni."
+
+msgid " You regenerate."
+msgstr " Ti rigeneri."
+
+msgid " You will confuse monsters when hitting them."
+msgstr " Confonderai i mostri quando li colpisci."
+
+msgid " You will confuse monsters when hitting them (next hit only)."
+msgstr " Confonderai i mostri quando li colpisci (solo il prossimo colpo)."
+
+msgid " Your life will be saved."
+msgstr " La tua vita sarà salvata."
+
+msgid " Your spell casting is enhanced by wearing a robe."
+msgstr " Il tuo lancio di incantesimi è potenziato dall'indossare una tonaca."
+
+msgid " Your spell casting is impaired by metallic armor."
+msgstr " Il tuo lancio di incantesimi è ostacolato dall'armatura metallica."
+
+msgid " Your spell casting is impaired by metallic armor, mitigated by your robe."
+msgstr " Il tuo lancio di incantesimi è ostacolato dall'armatura metallica, ma la tonaca attenua l'effetto."
+
+msgid " Character rerolling was not enabled."
+msgstr " Il reroll del personaggio non era attivo."
+
+msgid " Your character was not rerolled."
+msgstr " Il tuo personaggio non è stato rigenerato."
+
+msgid " You have been blind from birth."
+msgstr " Sei %{u:cieco|cieca} dalla nascita."
+
+msgid " You have been deaf from birth."
+msgstr " Sei %{u:sordo|sorda} dalla nascita."
+
+msgid " You started out without possessions."
+msgstr " Sei partit%{u:o|a} senza possedimenti."
+
+msgid " You have been faithfully nudist."
+msgstr " Sei stat%{u:o|a} fedelmente nudista."
+
+msgid " You have gone without food."
+msgstr " Hai fatto a meno del cibo."
+
+msgid " You have followed a strict vegan diet."
+msgstr " Hai seguito una rigorosa dieta vegana."
+
+msgid " You have been vegetarian."
+msgstr " Sei stat%{u:o|a} vegetarian%{u:o|a}."
+
+msgid " You have been an atheist."
+msgstr " Sei stat%{u:o|a} %{u:ateo|atea}."
+
+msgid " You have never hit with a wielded weapon."
+msgstr " Non hai mai colpito con un'arma impugnata."
+
+msgid " You have been a pacifist."
+msgstr " Sei stat%{u:o|a} pacifista."
+
+msgid " You have been illiterate."
+msgstr " Sei stat%{u:o|a} analfabeta."
+
+msgid " You have never had a pet."
+msgstr " Non hai mai avuto un animale domestico."
+
+msgid " You have never genocided any monsters."
+msgstr " Non hai mai compiuto un genocidio."
+
+msgid " You have never polymorphed an object."
+msgstr " Non hai mai trasformato un oggetto."
+
+msgid " You have never changed form."
+msgstr " Non hai mai cambiato forma."
+
+msgid " You have used no wishes."
+msgstr " Non hai usato nessun desiderio."
+
+msgid " You have used %s wish."
+msgstr " Hai usato %s desiderio."
+
+msgid " You have used %s wishes."
+msgstr " Hai usato %s desideri."
+
+msgid " You have not wished for any artifacts."
+msgstr " Non hai desiderato nessun artefatto."
+
+# dungeon.c print_mapseen(): the lines start with the six blanks of PREFIX
+msgid "      Final resting place for"
+msgstr "      Ultima dimora di"
+
+msgid "      Oracle of Delphi."
+msgstr "      Oracolo di Delfi."
+
+msgid "      Solved."
+msgstr "      Risolto."
+
+msgid "      Unsolved."
+msgstr "      Non risolto."
+
+msgid "      A very big room."
+msgstr "      Una sala molto grande."
+
+msgid "      A primitive area."
+msgstr "      Una zona primitiva."
+
+msgid "      Home."
+msgstr "      Casa."
+
+msgid "      Home (no way back...)."
+msgstr "      Casa (senza via del ritorno...)."
+
+msgid "      Fort Ludios."
+msgstr "      Fort Ludios."
+
+msgid "      The castle."
+msgstr "      Il castello."
+
+msgid "      Valley of the Dead."
+msgstr "      Valle dei Morti."
+
+msgid "      Gateway to Moloch's Sanctum."
+msgstr "      Passaggio al Santuario di Moloch."
+
+msgid "      Moloch's Sanctum."
+msgstr "      Santuario di Moloch."
+
+# dungeon.c: the altar's god, after "an altar"
+msgid " to %s"
+msgstr " dedicato a %s"
+
+# overview feature lists, composed in dungeon.c by ADDNTOBUF()
+msgid "a shop"
+msgstr "un negozio"
+
+msgid "some shops"
+msgstr "alcuni negozi"
+
+msgid "many shops"
+msgstr "molti negozi"
+
+msgid "a temple"
+msgstr "un tempio"
+
+msgid "some temples"
+msgstr "alcuni templi"
+
+msgid "many temples"
+msgstr "molti templi"
+
+msgid "an altar"
+msgstr "un altare"
+
+msgid "some altars"
+msgstr "alcuni altari"
+
+msgid "many altars"
+msgstr "molti altari"
+
+msgid "a throne"
+msgstr "un trono"
+
+msgid "some thrones"
+msgstr "alcuni troni"
+
+msgid "many thrones"
+msgstr "molti troni"
+
+msgid "a fountain"
+msgstr "una fontana"
+
+msgid "some fountains"
+msgstr "alcune fontane"
+
+msgid "many fountains"
+msgstr "molte fontane"
+
+msgid "a sink"
+msgstr "un lavello"
+
+msgid "some sinks"
+msgstr "alcuni lavelli"
+
+msgid "many sinks"
+msgstr "molti lavelli"
+
+msgid "a grave"
+msgstr "una tomba"
+
+msgid "some graves"
+msgstr "alcune tombe"
+
+msgid "many graves"
+msgstr "molte tombe"
+
+msgid "a tree"
+msgstr "un albero"
+
+msgid "some trees"
+msgstr "alcuni alberi"
+
+msgid "many trees"
+msgstr "molti alberi"
+
+msgid "a temple and an altar"
+msgstr "un tempio e un altare"
+
+msgid "a temple and some altars"
+msgstr "un tempio e alcuni altari"
+
+msgid "a temple and many altars"
+msgstr "un tempio e molti altari"
+
+msgid "some temples and an altar"
+msgstr "alcuni templi e un altare"
+
+msgid "some temples and some altars"
+msgstr "alcuni templi e alcuni altari"
+
+msgid "some temples and many altars"
+msgstr "alcuni templi e molti altari"
+
+msgid "many temples and an altar"
+msgstr "molti templi e un altare"
+
+msgid "many temples and some altars"
+msgstr "molti templi e alcuni altari"
+
+msgid "many temples and many altars"
+msgstr "molti templi e molti altari"
+
+# object classes of #knownclass: oclass_to_name() lower-cases them
+msgid "coins"
+msgstr "monete"
+
+msgid "gems/stones"
+msgstr "gemme/pietre"
+
+msgid "boulders/statues"
+msgstr "massi/statue"
+
+msgid "iron balls"
+msgstr "palle di ferro"
+
+msgid "chains"
+msgstr "catene"
+
+msgid "venoms"
+msgstr "veleni"
+
+msgid "illegal objects"
+msgstr "oggetti illegali"
+
+msgid "bagged/boxed items"
+msgstr "oggetti in contenitori"
+
+# pickup.c menu_loot()
+msgid "Look inside %s"
+msgstr "Guarda dentro %s"
+
+msgid "take something out"
+msgstr "tira fuori qualcosa"
+
+msgid "put something in"
+msgstr "metti dentro qualcosa"
+
+msgid "both; take out, then put in"
+msgstr "entrambi; tira fuori, poi rimetti dentro"
+
+msgid "take out, then put in"
+msgstr "tira fuori, poi rimetti dentro"
+
+msgid "both reversed; put in, then take out"
+msgstr "entrambi al contrario; metti dentro, poi tira fuori"
+
+msgid "put in, then take out"
+msgstr "metti dentro, poi tira fuori"
+
+msgid "stash one item into %s"
+msgstr "riponi un oggetto dentro %s"
+
+msgid "done"
+msgstr "fatto"
+
+msgid "do nothing"
+msgstr "non fare nulla"
+
+# pickup.c
+msgid "Just picked up: %s"
+msgstr "Appena raccolto: %s"
+
+# invent.c prinv()
+msgid " (%ld in total)."
+msgstr " (%ld in totale)."
+
+# prinv() prefixes
+msgid "You ready:"
+msgstr "Metti in faretra:"
+
+msgid "You have a little trouble lifting"
+msgstr "Hai qualche difficoltà a sollevare"
+
+msgid "You have trouble lifting"
+msgstr "Hai difficoltà a sollevare"
+
+msgid "You have much trouble lifting"
+msgstr "Hai molta difficoltà a sollevare"
+
+msgid "You have extreme difficulty lifting"
+msgstr "Hai estrema difficoltà a sollevare"
+
+msgid "You have a little trouble removing"
+msgstr "Hai qualche difficoltà a estrarre"
+
+msgid "You have trouble removing"
+msgstr "Hai difficoltà a estrarre"
+
+msgid "You have much trouble removing"
+msgstr "Hai molta difficoltà a estrarre"
+
+msgid "You have extreme difficulty removing"
+msgstr "Hai estrema difficoltà a estrarre"
+
+# the High Priest(ess)
+msgctxt "monnam"
+msgid "high %s"
+msgstr "%{1:sommo|somma|sommi|somme} %s"
+
+msgctxt "monnam"
+msgid "renegade %s"
+msgstr "%s rinnegat%{1:o|a|i|e}"
+
+# a tame Angel
+msgctxt "monnam"
+msgid "guardian %s"
+msgstr "%s custode"
+
+# a priest or minion and its god
+msgctxt "monnam"
+msgid "%s of %s"
+msgstr "%1$s di %2$s"
+
+msgctxt "monnam"
+msgid "invisible %s"
+msgstr "%s invisibile"
