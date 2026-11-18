@@ -1081,7 +1081,10 @@ weldmsg(struct obj *obj)
     obj->owornmask = 0L; /* suppress doname()'s "(weapon in hand)";
                           * Yobjnam2() doesn't actually need this because
                           * it is based on xname() rather than doname() */
-    pline("%s welded to your %s!", Yobjnam2(obj, "are"), hand);
+    /* whole formats; the subject has no verb */
+    pline(is_plural(obj) ? "%s are welded to your %s!"
+                         : "%s is welded to your %s!",
+          Yobjnam2(obj, (const char *) 0), hand);
     obj->owornmask = savewornmask;
 }
 
