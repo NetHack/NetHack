@@ -1117,9 +1117,10 @@ do_rnd_access_file(
     unsigned padlength)
 {
     char *line, buf[BUFSZ], xbuf[BUFSZ],
-         greptmp[8 + 1 + 3 + 1];
+         greptmp[8 + 1 + 3 + 1 + 1 + 16];
 
     Sprintf(greptmp, "grep-%.3s.tmp", basefname);
+    add_lang(greptmp);
     Sprintf(filename, DATA_IN_TEMPLATE, fname);
     Strcat(filename, ".txt");
     if (!(ifp = fopen(add_lang(filename), RDTMODE))) {
@@ -1191,6 +1192,7 @@ do_rumors(void)
     unsigned long true_rumor_offset, false_rumor_offset, eof_offset;
 
     Sprintf(tempfile, DATA_TEMPLATE, "rumors.tmp");
+    add_lang(tempfile); /* make -j builds rumors and rumors.it at once */
     filename[0] = '\0';
 #ifdef FILE_PREFIX
     Strcat(filename, file_prefix);
@@ -1291,6 +1293,7 @@ do_data(void)
     char *line;
 
     Sprintf(tempfile, DATA_TEMPLATE, "database.tmp");
+    add_lang(tempfile);
     filename[0] = '\0';
 #ifdef FILE_PREFIX
     Strcat(filename, file_prefix);
@@ -1469,6 +1472,7 @@ do_oracles(void)
     char *line;
 
     Sprintf(tempfile, DATA_TEMPLATE, "oracles.tmp");
+    add_lang(tempfile);
     filename[0] = '\0';
 #ifdef FILE_PREFIX
     Strcat(filename, file_prefix);
