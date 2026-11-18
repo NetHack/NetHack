@@ -1593,8 +1593,8 @@ process_menu_window(winid window, struct WinDesc *cw)
                     }
             }
             if (cw->npages > 1)
-                Sprintf(cw->morestr, "(%d of %d)", curr_page + 1,
-                        (int) cw->npages);
+                i18n_snprintf(cw->morestr, QBUFSZ, "(%d of %d)",
+                              curr_page + 1, (int) cw->npages);
             else if (msave)
                 Strcpy(cw->morestr, msave);
             else
@@ -2937,11 +2937,12 @@ tty_end_menu(
     if (cw->npages > 1) {
         char buf[QBUFSZ];
         /* produce the largest demo string */
-        Sprintf(buf, "(%ld of %ld) ", cw->npages, cw->npages);
+        i18n_snprintf(buf, sizeof buf, "(%d of %d) ", (int) cw->npages,
+                      (int) cw->npages);
         len = utf8_width(buf);
         cw->morestr = dupstr("");
     } else {
-        cw->morestr = dupstr("(end) ");
+        cw->morestr = dupstr(i18n_gettext("(end) "));
         len = utf8_width(cw->morestr);
     }
 
