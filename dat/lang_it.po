@@ -20,6 +20,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# getpos tip, dat/nhcore.lua
+#. text
+#: dat/nhcore.lua:110
+msgid "Tip: Farlooking or selecting a map location"
+msgstr "Suggerimento: osservare o scegliere un punto della mappa"
+
+#. text
+#: dat/nhcore.lua:112
+msgid "You are now in a \"farlook\" mode - the movement keys move the cursor,"
+msgstr "Sei in modalità \"osserva\": i tasti di movimento spostano il cursore,"
+
+#. text
+#: dat/nhcore.lua:113
+msgid "not your character.  Game time does not advance.  This mode is used"
+msgstr ""
+"non il tuo personaggio.  Il tempo di gioco non avanza.  Questa modalità"
+
+#. text
+#: dat/nhcore.lua:114
+msgid "to look around the map, or to select a location on it."
+msgstr "serve a guardare la mappa o a scegliere un punto su di essa."
+
+#. text
+#: dat/nhcore.lua:116
+msgid "When in this mode, you can press ESC to return to normal game mode,"
+msgstr "In questa modalità puoi premere ESC per tornare al gioco normale,"
+
+#. text
+#: dat/nhcore.lua:117
+msgid "and pressing ? will show the key help."
+msgstr "e premendo ? vedrai l'aiuto sui tasti."
+
 #. glow of an artifact
 #: include/artilist.h:83 include/artilist.h:88 include/artilist.h:96
 #: include/artilist.h:112 include/artilist.h:116 include/artilist.h:147
@@ -4168,6 +4200,12 @@ msgid_plural "darts"
 msgstr[0] "{m}dardo"
 msgstr[1] "dardi"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:160
+msgctxt "skill"
+msgid "dart"
+msgstr "dardo"
+
 #. identified name
 #: include/objects.h:163
 msgctxt "object"
@@ -4184,6 +4222,12 @@ msgid_plural "throwing stars"
 msgstr[0] "{f}stella da lancio"
 msgstr[1] "stelle da lancio"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:163
+msgctxt "skill"
+msgid "shuriken"
+msgstr "shuriken"
+
 #. identified name
 #: include/objects.h:166
 msgctxt "object"
@@ -4191,6 +4235,12 @@ msgid "boomerang"
 msgid_plural "boomerangs"
 msgstr[0] "{m}boomerang"
 msgstr[1] "boomerang"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:166
+msgctxt "skill"
+msgid "boomerang"
+msgstr "boomerang"
 
 # ---- Object names: msgid is xname() of a single, plain object ----
 # The first form starts with the gender tag; a plural form may carry its
@@ -4202,6 +4252,12 @@ msgid "spear"
 msgid_plural "spears"
 msgstr[0] "{f}lancia"
 msgstr[1] "lance"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:174
+msgctxt "skill"
+msgid "spear"
+msgstr "lancia"
 
 #. identified name
 #: include/objects.h:177
@@ -4283,6 +4339,12 @@ msgid_plural "tridents"
 msgstr[0] "{m}tridente"
 msgstr[1] "tridenti"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:194
+msgctxt "skill"
+msgid "trident"
+msgstr "tridente"
+
 #. identified name
 #: include/objects.h:200
 msgctxt "object"
@@ -4290,6 +4352,13 @@ msgid "dagger"
 msgid_plural "daggers"
 msgstr[0] "{m}pugnale"
 msgstr[1] "pugnali"
+
+# weapon.c skill names and levels
+#. the name of a skill or of a skill level
+#: include/objects.h:200
+msgctxt "skill"
+msgid "dagger"
+msgstr "pugnale"
 
 #. identified name
 #: include/objects.h:203
@@ -4363,6 +4432,12 @@ msgid_plural "shito"
 msgstr[0] "{m}shito"
 msgstr[1] "shito"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:218
+msgctxt "skill"
+msgid "knife"
+msgstr "coltello"
+
 #. identified name
 #: include/objects.h:221
 msgctxt "object"
@@ -4395,6 +4470,12 @@ msgid_plural "axes"
 msgstr[0] "{f}ascia"
 msgstr[1] "asce"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:236
+msgctxt "skill"
+msgid "axe"
+msgstr "ascia"
+
 #. identified name
 #: include/objects.h:239
 msgctxt "object"
@@ -4426,6 +4507,12 @@ msgid "short sword"
 msgid_plural "short swords"
 msgstr[0] "{f}spada corta"
 msgstr[1] "spade corte"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:244
+msgctxt "skill"
+msgid "short sword"
+msgstr "spada corta"
 
 #. identified name
 #: include/objects.h:247
@@ -4515,6 +4602,12 @@ msgid_plural "ninja-tos"
 msgstr[0] "{m}ninja-to"
 msgstr[1] "ninja-to"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:262
+msgctxt "skill"
+msgid "broadsword"
+msgstr "spada larga"
+
 #. identified name
 #: include/objects.h:266
 msgctxt "object"
@@ -4539,6 +4632,12 @@ msgid_plural "long swords"
 msgstr[0] "{f}spada lunga"
 msgstr[1] "spade lunghe"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:270
+msgctxt "skill"
+msgid "long sword"
+msgstr "spada lunga"
+
 #. identified name
 #: include/objects.h:273
 msgctxt "object"
@@ -4546,6 +4645,12 @@ msgid "two-handed sword"
 msgid_plural "two-handed swords"
 msgstr[0] "{f}spada a due mani"
 msgstr[1] "spade a due mani"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:273
+msgctxt "skill"
+msgid "two-handed sword"
+msgstr "spada a due mani"
 
 #. identified name
 #: include/objects.h:278
@@ -4811,6 +4916,12 @@ msgid_plural "lances"
 msgstr[0] "{f}lancia da giostra"
 msgstr[1] "lance da giostra"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:348
+msgctxt "skill"
+msgid "lance"
+msgstr "lancia da giostra"
+
 #. identified name
 #: include/objects.h:355
 msgctxt "object"
@@ -4818,6 +4929,12 @@ msgid "mace"
 msgid_plural "maces"
 msgstr[0] "{f}mazza"
 msgstr[1] "mazze"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:355
+msgctxt "skill"
+msgid "mace"
+msgstr "mazza"
 
 #. identified name
 #: include/objects.h:359
@@ -4835,6 +4952,12 @@ msgid_plural "morning stars"
 msgstr[0] "{f}mazza ferrata"
 msgstr[1] "mazze ferrate"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:363
+msgctxt "skill"
+msgid "morning star"
+msgstr "mazza ferrata"
+
 #. identified name
 #: include/objects.h:367
 msgctxt "object"
@@ -4850,6 +4973,12 @@ msgid "club"
 msgid_plural "clubs"
 msgstr[0] "{f}clava"
 msgstr[1] "clave"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:371
+msgctxt "skill"
+msgid "club"
+msgstr "clava"
 
 #. identified name
 #: include/objects.h:374
@@ -4874,6 +5003,12 @@ msgid "staff"
 msgid_plural "staves"
 msgstr[0] "{m}bastone"
 msgstr[1] "bastoni"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:377
+msgctxt "skill"
+msgid "quarterstaff"
+msgstr "bastone ferrato"
 
 #. identified name
 #: include/objects.h:381
@@ -4907,6 +5042,12 @@ msgid_plural "nunchakus"
 msgstr[0] "{m}nunchaku"
 msgstr[1] "nunchaku"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:384
+msgctxt "skill"
+msgid "flail"
+msgstr "correggiato"
+
 #. identified name
 #: include/objects.h:390
 msgctxt "object"
@@ -4922,6 +5063,12 @@ msgid "bow"
 msgid_plural "bows"
 msgstr[0] "{m}arco"
 msgstr[1] "archi"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:395
+msgctxt "skill"
+msgid "bow"
+msgstr "arco"
 
 #. identified name
 #: include/objects.h:397
@@ -4979,6 +5126,12 @@ msgid_plural "slings"
 msgstr[0] "{f}fionda"
 msgstr[1] "fionde"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:403
+msgctxt "skill"
+msgid "sling"
+msgstr "fionda"
+
 #. identified name
 #: include/objects.h:405
 msgctxt "object"
@@ -4986,6 +5139,12 @@ msgid "crossbow"
 msgid_plural "crossbows"
 msgstr[0] "{f}balestra"
 msgstr[1] "balestre"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:405
+msgctxt "skill"
+msgid "crossbow"
+msgstr "balestra"
 
 #. identified name
 #: include/objects.h:445
@@ -7150,6 +7309,12 @@ msgid_plural "pick-axes"
 msgstr[0] "{m}piccone"
 msgstr[1] "picconi"
 
+#. the name of a skill or of a skill level
+#: include/objects.h:1007
+msgctxt "skill"
+msgid "pick-axe"
+msgstr "piccone"
+
 #. identified name
 #: include/objects.h:1010
 msgctxt "object"
@@ -7165,6 +7330,12 @@ msgid "unicorn horn"
 msgid_plural "unicorn horns"
 msgstr[0] "{m}corno di unicorno"
 msgstr[1] "corni di unicorno"
+
+#. the name of a skill or of a skill level
+#: include/objects.h:1013
+msgctxt "skill"
+msgid "unicorn horn"
+msgstr "corno di unicorno"
 
 #. identified name
 #: include/objects.h:1021
@@ -10212,6 +10383,18 @@ msgstr ""
 msgid "Using your camera underwater would void the warranty."
 msgstr "Usare la fotocamera sott'acqua farebbe decadere la garanzia."
 
+#. whole message given to pline1()
+#. whole message given as the argument of "%s"
+#: src/apply.c:89 src/apply.c:1267 src/apply.c:1296 src/apply.c:1312
+#: src/apply.c:1846 src/apply.c:1852 src/apply.c:2342 src/apply.c:3658
+#: src/apply.c:3884 src/artifact.c:2147 src/makemon.c:2565 src/makemon.c:2597
+#: src/mhitm.c:1212 src/mkobj.c:2872 src/pickup.c:3731 src/potion.c:2483
+#: src/pray.c:1907 src/pray.c:2025 src/read.c:656 src/read.c:866 src/read.c:953
+#: src/read.c:3019 src/sounds.c:1535 src/spell.c:1586 src/zap.c:2660
+#: src/zap.c:3373 src/zap.c:3384
+msgid "Nothing happens."
+msgstr "Non succede nulla."
+
 #: src/apply.c:120
 msgid "You cannot use it while you're wearing it!"
 msgstr "Non puoi usarlo mentre lo indossi!"
@@ -10523,6 +10706,12 @@ msgstr "\"Questo si aggiunge al prezzo della pozione, naturalmente.\""
 msgid "You aren't able to rub anything without hands."
 msgstr "Senza mani non puoi strofinare nulla."
 
+#. a verb of the item questions
+#: src/apply.c:1804
+msgctxt "getobj"
+msgid "rub"
+msgstr "strofinare"
+
 #: src/apply.c:1805 src/apply.c:4417
 msgid "Sorry, I don't know how to use that."
 msgstr "Spiacente, non so come usarlo."
@@ -10709,6 +10898,12 @@ msgstr "Non puoi far stare la statuetta sul masso."
 msgid "You cover %s with a thick layer of grease."
 msgstr "Ricopri %s con un denso strato di grasso."
 
+#. a verb of the item questions
+#: src/apply.c:2639
+msgctxt "getobj"
+msgid "grease"
+msgstr "ungere"
+
 #. %1$s = Tobjnam(obj, "are")
 #: src/apply.c:2651 src/zap.c:2252
 #, c-format
@@ -10726,6 +10921,18 @@ msgstr "%{}1$s sembr%{1:a|a|ano|ano} vuot%{1:o|a|i|e}."
 #, c-format
 msgid "You can't rub %s on itself."
 msgstr "Non puoi strofinare %s su se stess%{1:o|a|i|e}."
+
+#. a verb of the item questions
+#: src/apply.c:2711
+msgctxt "getobj"
+msgid "rub on the stone"
+msgstr "strofinare sulla pietra"
+
+#. a verb of the item questions
+#: src/apply.c:2711
+msgctxt "getobj"
+msgid "rub on the stones"
+msgstr "strofinare sulle pietre"
 
 #: src/apply.c:2714
 msgid "You feel something shatter."
@@ -10857,6 +11064,12 @@ msgstr "Ti fai una maschera di bellezza."
 msgid "You smear royal jelly all over %s."
 msgstr "Cospargi %s di pappa reale."
 
+#. a verb of the item questions
+#: src/apply.c:3644
+msgctxt "getobj"
+msgid "rub the royal jelly on"
+msgstr "cospargere di pappa reale"
+
 #. FRAGMENT?
 #. %1$s = xname(eobj), %2$s = otense(eobj, "quiver")
 #. %1$s = xname(obj), %2$s = otense(obj, "quiver"), not needed
@@ -10910,6 +11123,12 @@ msgstr "Un muro di forza si abbatte intorno a te!"
 #: src/apply.c:4221
 msgid "You aren't able to use or apply tools in your current form."
 msgstr "Nella tua forma attuale non puoi usare né applicare attrezzi."
+
+#. a verb of the item questions
+#: src/apply.c:4240
+msgctxt "getobj"
+msgid "use or apply"
+msgstr "usare"
 
 #: src/apply.c:4260
 msgid "You are already covered by a towel."
@@ -11098,6 +11317,12 @@ msgstr "In qualche modo %s sbaglia completamente il colpo."
 msgid "Good job Henry, but that wasn't Anne."
 msgstr "Bel lavoro, Enrico, ma quella non era Anna Bolena."
 
+#. a verb of the item questions
+#: src/artifact.c:1755
+msgctxt "getobj"
+msgid "invoke"
+msgstr "invocare"
+
 #: src/artifact.c:1765
 msgid "You feel a surge of power, but nothing seems to happen."
 msgstr "Senti un'ondata di potere, ma sembra che non accada nulla."
@@ -11125,6 +11350,12 @@ msgstr "Senti l'energia ritornare in te."
 msgid "You dream that you feel re-energized."
 msgstr "Sogni di sentire l'energia ritornare in te."
 
+#. a verb of the item questions
+#: src/artifact.c:1853 src/read.c:1829
+msgctxt "getobj"
+msgid "charge"
+msgstr "ricaricare"
+
 #. menu
 #: src/artifact.c:1890
 msgid "Open a portal to which dungeon?"
@@ -11151,6 +11382,17 @@ msgstr "Per un attimo ti senti senza peso."
 #: src/artifact.c:1927
 msgid "You dream that you feel weightless for a moment."
 msgstr "Sogni di sentirti senza peso per un attimo."
+
+# --- plain strings of the engine
+#. whole message given as the argument of "%s"
+#. whole message given to pline1()
+#: src/artifact.c:2034 src/artifact.c:2083 src/cmd.c:3950 src/detect.c:1304
+#: src/engrave.c:1159 src/engrave.c:1243 src/invent.c:1969 src/invent.c:2008
+#: src/invent.c:5145 src/invent.c:5164 src/invent.c:5281 src/music.c:897
+#: src/polyself.c:571 src/read.c:3097 src/sit.c:55 src/spell.c:768
+#: src/steed.c:47 src/wizcmds.c:523 src/wizcmds.c:546
+msgid "Never mind."
+msgstr "Lascia perdere."
 
 #. %1$s = the(xname(obj)), %2$s = otense(obj, "are")
 #: src/artifact.c:2115 src/artifact.c:2188
@@ -12724,6 +12966,11 @@ msgstr ""
 msgid "Clang!"
 msgstr "Clang!"
 
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/dig.c:1222
+msgid "You pull free."
+msgstr "Ti liberi."
+
 # onomatopoeia kept as is
 #: src/dig.c:1225 src/dig.c:1227 src/do.c:279 src/dothrow.c:1890
 #: src/dothrow.c:2742 src/mthrowu.c:956 src/uhitm.c:1274 src/uhitm.c:1301
@@ -12853,6 +13100,12 @@ msgstr "Nessun oggetto seppellito."
 #, c-format
 msgid "%d object%s buried."
 msgstr "Oggetti sepolti: %1$d."
+
+#. a verb of the item questions
+#: src/do.c:35 src/do.c:941 src/do.c:1032
+msgctxt "getobj"
+msgid "drop"
+msgstr "lasciare cadere"
 
 #: src/do.c:106
 msgid "Now you can cross it!"
@@ -13398,6 +13651,18 @@ msgstr "registra una nota per il livello attuale"
 #: src/do_name.c:550
 msgid "What do you want to name?"
 msgstr "A cosa vuoi dare un nome?"
+
+#. a verb of the item questions
+#: src/do_name.c:567
+msgctxt "getobj"
+msgid "name"
+msgstr "battezzare"
+
+#. a verb of the item questions
+#: src/do_name.c:572
+msgctxt "getobj"
+msgid "call"
+msgstr "chiamare"
 
 #: src/do_name.c:580
 msgid "You would never recognize another one."
@@ -14305,9 +14570,21 @@ msgstr "L'armatura di scaglie di drago si fonde con la tua pelle!"
 msgid "Not wearing any armor or accessories."
 msgstr "Non indossi armature né accessori."
 
+#. a verb of the item questions
+#: src/do_wear.c:1852 src/do_wear.c:3043 src/do_wear.c:3121
+msgctxt "getobj"
+msgid "take off"
+msgstr "togliere"
+
 #: src/do_wear.c:1880
 msgid "Not wearing any accessories or armor."
 msgstr "Non indossi accessori né armature."
+
+#. a verb of the item questions
+#: src/do_wear.c:1886
+msgctxt "getobj"
+msgid "remove"
+msgstr "togliere"
 
 #: src/do_wear.c:1913
 msgid "You can't.  They are cursed."
@@ -14372,6 +14649,12 @@ msgstr "Non hai una testa su cui indossare %s."
 msgid "You can't wear that!"
 msgstr "Non puoi indossare quell'oggetto!"
 
+# gn.nomovemsg
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/do_wear.c:2404
+msgid "You finish your dressing maneuver."
+msgstr "Finisci di vestirti."
+
 #: src/do_wear.c:2439
 msgid "Don't even bother."
 msgstr "Non ci provare nemmeno."
@@ -14379,6 +14662,18 @@ msgstr "Non ci provare nemmeno."
 #: src/do_wear.c:2445
 msgid "You are already wearing a full complement of armor."
 msgstr "Indossi già un'armatura completa."
+
+#. a verb of the item questions
+#: src/do_wear.c:2453
+msgctxt "getobj"
+msgid "wear"
+msgstr "indossare"
+
+#. a verb of the item questions
+#: src/do_wear.c:2472
+msgctxt "getobj"
+msgid "put on"
+msgstr "indossare"
 
 #: src/do_wear.c:2710
 msgid "The ring is stuck."
@@ -14397,6 +14692,24 @@ msgstr "Non impugni più nessuna delle due armi."
 #, c-format
 msgid "You are %s."
 msgstr "Sei %s."
+
+#. text
+#: src/do_wear.c:2842 src/invent.c:4673 src/wield.c:178 src/wield.c:182
+#: src/wield.c:680
+msgid "bare handed"
+msgstr "a mani nude"
+
+#. text
+#: src/do_wear.c:2842 src/invent.c:4673 src/wield.c:178 src/wield.c:182
+#: src/wield.c:680
+msgid "empty handed"
+msgstr "a mani vuote"
+
+#. text
+#: src/do_wear.c:2842 src/invent.c:4673 src/wield.c:178 src/wield.c:182
+#: src/wield.c:680
+msgid "not wielding anything"
+msgstr "senza nulla in mano"
 
 #: src/do_wear.c:2846
 msgid "You no longer have ammunition readied."
@@ -14994,6 +15307,12 @@ msgstr "Fisicamente non sei in grado di lanciare né di tirare nulla."
 #: src/dothrow.c:306
 msgid "You can't throw or shoot without hands."
 msgstr "Non puoi lanciare né tirare senza mani."
+
+#. a verb of the item questions
+#: src/dothrow.c:371
+msgctxt "getobj"
+msgid "throw"
+msgstr "lanciare"
 
 #: src/dothrow.c:527
 msgid "You have no ammunition readied."
@@ -15711,6 +16030,11 @@ msgstr "Sogni di sentirti in pieno trip."
 msgid "Everything suddenly goes dark."
 msgstr "All'improvviso tutto diventa buio."
 
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/eat.c:1850
+msgid "You are conscious again."
+msgstr "Riprendi conoscenza."
+
 #: src/eat.c:1913
 msgid "It doesn't seem at all sickening, though..."
 msgstr "Però non sembra farti ammalare per niente..."
@@ -15955,9 +16279,20 @@ msgstr "Cominci a mangiare %s."
 msgid "You have no tin to open."
 msgstr "Non hai nessuna scatoletta da aprire."
 
+#. a verb of the item questions
+#: src/eat.c:3134
+msgctxt "getobj"
+msgid "open"
+msgstr "aprire"
+
 #: src/eat.c:3322
 msgid "You're having a hard time getting all of it down."
 msgstr "Fai fatica a mandarlo giù tutto."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/eat.c:3328
+msgid "You're finally finished."
+msgstr "Finalmente hai finito."
 
 #. prompt
 #: src/eat.c:3332
@@ -15967,6 +16302,11 @@ msgstr "Vuoi continuare a mangiare?"
 #: src/eat.c:3430
 msgid "You faint from lack of food."
 msgstr "Svieni per la mancanza di cibo."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/eat.c:3440
+msgid "You regain consciousness."
+msgstr "Riprendi conoscenza."
 
 #: src/eat.c:3449
 msgid "You die from starvation."
@@ -16016,6 +16356,24 @@ msgstr "Cominci a sentirti debole."
 msgid "You die from hunger and exhaustion."
 msgstr "Muori di fame e di sfinimento."
 
+#. a verb of the item questions
+#: src/eat.c:3733 src/eat.c:3737
+msgctxt "getobj"
+msgid "eat"
+msgstr "mangiare"
+
+#. a verb of the item questions
+#: src/eat.c:3735 src/eat.c:3737
+msgctxt "getobj"
+msgid "sacrifice"
+msgstr "sacrificare"
+
+#. a verb of the item questions
+#: src/eat.c:3737
+msgctxt "getobj"
+msgid "tin"
+msgstr "inscatolare"
+
 #: src/eat.c:3751
 msgid "Your jaw gapes convulsively."
 msgstr "La tua mascella si spalanca convulsamente."
@@ -16023,6 +16381,13 @@ msgstr "La tua mascella si spalanca convulsamente."
 #: src/eat.c:3779
 msgid "You breathe acid on yourself..."
 msgstr "Ti soffi addosso dell'acido..."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/eat.c:3783 src/hack.c:4198 src/potion.c:903 src/potion.c:2059
+#: src/potion.c:2070 src/pray.c:2498 src/timeout.c:167 src/timeout.c:971
+#: src/trap.c:6828 src/uhitm.c:3505 src/uhitm.c:6151
+msgid "You can move again."
+msgstr "Riesci di nuovo a muoverti."
 
 #. prompt
 #: src/end.c:95
@@ -16063,15 +16428,31 @@ msgstr "Ultimi messaggi:"
 msgid "Inventory:"
 msgstr "Inventario:"
 
+# end.c disclose
+#. prompt
+#: src/end.c:636
+msgid "Do you want your possessions identified?"
+msgstr "Vuoi identificare tutti i tuoi oggetti?"
+
 #. prompt
 #: src/end.c:650
 msgid "Do you want to see your attributes?"
 msgstr "Vuoi vedere i tuoi attributi?"
 
+#. prompt: disclosure question, the %s is " and achievements" or nothing
+#: src/end.c:675
+msgid "Do you want to see your conduct?"
+msgstr "Vuoi vedere le tue sfide?"
+
 #. prompt
 #: src/end.c:695
 msgid "Do you want to see the dungeon overview?"
 msgstr "Vuoi vedere la panoramica del dungeon?"
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/end.c:730
+msgid "You survived that attempt on your life."
+msgstr "Quel tentativo di ucciderti è fallito."
 
 #. %1$s = Monnam(u.ustuck)
 #: src/end.c:756
@@ -16288,6 +16669,12 @@ msgstr "%s non %{1:può|può|possono|possono} cancellare questa incisione."
 #: src/engrave.c:889
 msgid "Writing a poison pen letter?"
 msgstr "Scrivi una lettera avvelenata?"
+
+#. a verb of the item questions
+#: src/engrave.c:997
+msgctxt "getobj"
+msgid "write with"
+msgstr "usare per scrivere"
 
 #. %1$s = body_part(HAND) [body part: noun]
 #: src/engrave.c:1000
@@ -17094,13 +17481,28 @@ msgstr "Un masso ti blocca la strada."
 msgid "You stop, unsure which way to go."
 msgstr "Ti fermi, senza sapere quale strada prendere."
 
+#. text
+#: src/hack.c:1572
+msgid "caught in a bear trap"
+msgstr "con il piede in una tagliola"
+
 #: src/hack.c:1591
 msgid "Sting cuts through the web!"
 msgstr "Sting taglia la ragnatela!"
 
+#. text
+#: src/hack.c:1600
+msgid "stuck to the web"
+msgstr "in trappola nella ragnatela"
+
 #: src/hack.c:1606
 msgid "You disentangle yourself."
 msgstr "Ti districhi."
+
+#. text
+#: src/hack.c:1615
+msgid "stuck in the lava"
+msgstr "in trappola nella lava"
 
 #: src/hack.c:1647
 msgid "You move within the chain's reach."
@@ -18156,6 +18558,28 @@ msgid_plural "zorkmids"
 msgstr[0] "{m}zorkmid"
 msgstr[1] "zorkmid"
 
+#. buffer
+#. %1$s = word
+#: src/invent.c:1927
+#, c-format
+msgid "You don't have anything to %s."
+msgstr "Non hai nulla da %s."
+
+#. buffer
+#. %1$s = word
+#: src/invent.c:1927
+#, c-format
+msgid "You don't have anything else to %s."
+msgstr "Non hai nient'altro da %s."
+
+# --- item questions
+#. buffer
+#. %1$s = word
+#: src/invent.c:1935 src/invent.c:1992
+#, c-format
+msgid "What do you want to %s?"
+msgstr "Cosa vuoi %s?"
+
 #: src/invent.c:1941
 msgid "No count allowed with this command."
 msgstr "Con questo comando non è ammessa una quantità."
@@ -18234,6 +18658,12 @@ msgstr "Hai già identificato tutti i tuoi oggetti."
 #: src/invent.c:2760
 msgid "You have already identified the rest of your possessions."
 msgstr "Hai già identificato il resto dei tuoi oggetti."
+
+#. a verb of the item questions
+#: src/invent.c:2798
+msgctxt "getobj"
+msgid "identify"
+msgstr "identificare"
 
 #: src/invent.c:2882
 msgid "Persistent inventory ('perm_invent' option) is not presently enabled."
@@ -18601,6 +19031,52 @@ msgstr "Veleni"
 msgid "Bagged/Boxed items"
 msgstr "Oggetti in contenitori"
 
+# object classes of the discoveries menu
+#. menu
+#: src/invent.c:4910
+msgid "weapons"
+msgstr "armi"
+
+#. menu
+#: src/invent.c:4910
+msgid "rings"
+msgstr "anelli"
+
+#. menu
+#: src/invent.c:4910
+msgid "amulets"
+msgstr "amuleti"
+
+#. menu
+#: src/invent.c:4910
+msgid "tools"
+msgstr "attrezzi"
+
+#. menu
+#: src/invent.c:4911
+msgid "comestibles"
+msgstr "commestibili"
+
+#. menu
+#: src/invent.c:4911
+msgid "potions"
+msgstr "pozioni"
+
+#. menu
+#: src/invent.c:4911
+msgid "scrolls"
+msgstr "pergamene"
+
+#. menu
+#: src/invent.c:4911
+msgid "spellbooks"
+msgstr "libri di incantesimi"
+
+#. menu
+#: src/invent.c:4911
+msgid "wands"
+msgstr "bacchette"
+
 #: src/invent.c:5057
 msgid "You aren't carrying anything to adjust."
 msgstr "Non hai nulla da sistemare."
@@ -18613,6 +19089,18 @@ msgstr "Non hai nulla di sistemabile."
 #: src/invent.c:5075
 msgid "Split off how many?"
 msgstr "Quanti ne vuoi separare?"
+
+#. a verb of the item questions
+#: src/invent.c:5121
+msgctxt "getobj"
+msgid "adjust"
+msgstr "riordinare"
+
+#. a verb of the item questions
+#: src/invent.c:5135
+msgctxt "getobj"
+msgid "split"
+msgstr "dividere"
 
 #: src/invent.c:5228
 msgid "Select an inventory slot letter."
@@ -19812,6 +20300,11 @@ msgstr "Qualcosa ti disturba!"
 #, c-format
 msgid "%s starts to attack you, but pulls back."
 msgstr "%s sta per attaccarti, ma si ritira."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/mhitu.c:992
+msgid "The combat suddenly awakens you."
+msgstr "Il combattimento ti sveglia di colpo."
 
 #. %1$s = Monnam(mtmp)
 #: src/mhitu.c:995
@@ -21654,6 +22147,11 @@ msgstr "Ti senti irritat%{u:o|a} con %s."
 #, c-format
 msgid "You dream that you feel aggravated at %s."
 msgstr "Sogni di sentirti irritat%{u:o|a} con %s."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/muse.c:2649
+msgid "Aggravated, you are jolted into full consciousness."
+msgstr "Una scossa di irritazione ti riporta alla piena coscienza."
 
 #. %1$s = Monnam(mon)
 #: src/muse.c:2878
@@ -23685,6 +24183,12 @@ msgstr "Oggetti noti come non maledetti"
 msgid "Items of unknown Bless/Curse status"
 msgstr "Oggetti di stato benedetto/maledetto sconosciuto"
 
+# pickup.c
+#. menu
+#: src/pickup.c:1464
+msgid "Items you just picked up"
+msgstr "Oggetti appena raccolti"
+
 #. prompt
 #: src/pickup.c:1469
 msgid "Really autoselect All?"
@@ -23770,6 +24274,12 @@ msgstr "Devi dissotterrare la tomba per frugarla davvero..."
 #, c-format
 msgid "You don't find anything to loot on the %s."
 msgstr "Non trovi nulla da frugare lassù."
+
+# pickup.c, an argument of get_adjacent_loc()
+#. prompt
+#: src/pickup.c:2329
+msgid "Loot in what direction?"
+msgstr "In che direzione vuoi frugare?"
 
 #: src/pickup.c:2339
 msgid "You have to be at a container to loot it."
@@ -23870,6 +24380,12 @@ msgstr "Per sbloccare, devi prima posare il contenitore."
 msgid "You open %s..."
 msgstr "Apri %s..."
 
+#. a verb of the item questions
+#: src/pickup.c:3213
+msgctxt "getobj"
+msgid "stash"
+msgstr "riporre"
+
 #. menu
 #: src/pickup.c:3463
 msgid "loot next container"
@@ -23884,6 +24400,12 @@ msgstr "rovescia qualcosa che stai portando"
 #: src/pickup.c:3546
 msgid "Tip which container?"
 msgstr "Quale contenitore vuoi rovesciare?"
+
+#. a verb of the item questions
+#: src/pickup.c:3680
+msgctxt "getobj"
+msgid "tip"
+msgstr "rovesciare"
 
 #: src/pickup.c:3698
 msgid "Nothing interesting happens."
@@ -25382,6 +25904,11 @@ msgstr "Quando apri la bottiglia, ne esce qualcosa."
 msgid "You are frightened to death, and unable to move."
 msgstr "Una paura mortale ti impedisce di muoverti."
 
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/potion.c:507 src/priest.c:538
+msgid "You regain your composure."
+msgstr "Riacquisti la calma."
+
 #: src/potion.c:531
 msgid "If you can't breathe air, how can you drink liquid?"
 msgstr "Se non puoi respirare l'aria, come fai a bere un liquido?"
@@ -25404,6 +25931,12 @@ msgstr "Bere l'acqua intorno a te?"
 #: src/potion.c:564
 msgid "Do you know what lives in this water?"
 msgstr "Sai cosa vive in quest'acqua?"
+
+#. a verb of the item questions
+#: src/potion.c:579
+msgctxt "getobj"
+msgid "drink"
+msgstr "bere"
 
 #: src/potion.c:650
 msgid "Ulch!  This makes you feel mediocre!"
@@ -25459,6 +25992,11 @@ msgstr "Sogni di provare una profonda angoscia."
 #: src/potion.c:788
 msgid "You pass out."
 msgstr "Perdi i sensi."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/potion.c:798
+msgid "You awake with a headache."
+msgstr "Ti svegli con il mal di testa."
 
 #: src/potion.c:799
 msgid "You have an uneasy feeling..."
@@ -25714,6 +26252,12 @@ msgstr "Le tue ginocchia sembrano più flessibili ora."
 #: src/potion.c:2074
 msgid "It suddenly gets dark."
 msgstr "All'improvviso si fa buio."
+
+#. a verb of the item questions
+#: src/potion.c:2291 src/potion.c:2404
+msgctxt "getobj"
+msgid "dip"
+msgstr "immergere"
 
 #: src/potion.c:2419
 #, c-format
@@ -26479,6 +27023,11 @@ msgstr "Costringere gli dei a essere soddisfatti?"
 msgid "You are surrounded by a shimmering light."
 msgstr "Una luce scintillante ti circonda."
 
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/pray.c:2275
+msgid "You finish your prayer."
+msgstr "Finisci la tua preghiera."
+
 #: src/pray.c:2290
 msgid "Nothing else happens."
 msgstr "Non succede altro."
@@ -26679,6 +27228,12 @@ msgstr "%s parla:"
 msgid "\"I'm finally free!\""
 msgstr "\"La libertà, finalmente!\""
 
+#. a verb of the item questions
+#: src/read.c:359
+msgctxt "getobj"
+msgid "read"
+msgstr "leggere"
+
 #: src/read.c:368
 msgid "You break up the cookie and throw away the pieces."
 msgstr "Spezzi il biscotto e getti via i pezzi."
@@ -26808,6 +27363,12 @@ msgstr ""
 msgid "%s suddenly vibrates unexpectedly."
 msgstr ""
 "%{^}1$s %{1:vibra|vibra|vibrano|vibrano} all'improvviso, inaspettatamente."
+
+#. a verb of the item questions
+#: src/read.c:1381
+msgctxt "getobj"
+msgid "destroy"
+msgstr "distruggere"
 
 #: src/read.c:1411
 msgid "You feel confused."
@@ -30840,6 +31401,12 @@ msgstr "Là fuori non ti sentiranno."
 msgid "Your speech is unintelligible underwater."
 msgstr "Sott'acqua le tue parole sono incomprensibili."
 
+# sounds.c
+#. prompt
+#: src/sounds.c:1294
+msgid "Talk to whom? (in what direction)"
+msgstr "Con chi vuoi parlare? (in che direzione)"
+
 #. %1$s = Monnam(u.usteed)
 #. %1$s = Monnam(mtmp)
 #: src/sounds.c:1301 src/sounds.c:1386 src/sounds.c:1501
@@ -31798,6 +32365,11 @@ msgstr "Tossisci."
 msgid "You make a lot of noise!"
 msgstr "Fai molto rumore!"
 
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/timeout.c:971
+msgid "You wake up."
+msgstr "Ti svegli."
+
 #: src/timeout.c:1283
 msgid "You lose your balance."
 msgstr "Perdi l'equilibrio."
@@ -32456,6 +33028,11 @@ msgstr "Clic!  %s fa scattare qualcosa."
 #, c-format
 msgid "%s triggers something."
 msgstr "%s fa scattare qualcosa."
+
+#. assigned to gn.nomovemsg, shown when the hero can move again
+#: src/trap.c:2957
+msgid "The explosion awakens you!"
+msgstr "L'esplosione ti sveglia!"
 
 #. %1$s = trapname(ttype, FALSE) [trap: noun]
 #: src/trap.c:3074
@@ -33155,6 +33732,12 @@ msgstr "Non trovi trappole %{:su}1$s."
 msgid "The perils lurking there are beyond your grasp."
 msgstr "I pericoli in agguato laggiù sono fuori dalla tua portata."
 
+#. a verb of the item questions
+#: src/trap.c:5990
+msgctxt "getobj"
+msgid "untrap with"
+msgstr "usare per disinnescare"
+
 #: src/trap.c:5996
 msgid "You are already on the edge of the pit."
 msgstr "Sei già sul bordo della fossa."
@@ -33661,6 +34244,13 @@ msgstr "{f}trappola solare"
 #: src/uhitm.c:92
 msgid "You avoid harm."
 msgstr "Eviti ogni danno."
+
+# uhitm.c
+#. %1$s = something
+#: src/uhitm.c:233
+#, c-format
+msgid "Wait!  There's %s there you can't see!"
+msgstr "Aspetta!  C'è qualcosa lì che non riesci a vedere!"
 
 #: src/uhitm.c:287
 #, c-format
@@ -34682,6 +35272,96 @@ msgstr "I tuoi %ld %s finiscono nel Caveau della Memoria Magica."
 msgid "%s remits your gold to the vault."
 msgstr "%s versa il tuo oro nel caveau."
 
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "saber"
+msgstr "sciabola"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "hammer"
+msgstr "martello"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "polearms"
+msgstr "armi inastate"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "whip"
+msgstr "frusta"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "two weapon combat"
+msgstr "combattimento con due armi"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:54
+msgctxt "skill"
+msgid "riding"
+msgstr "equitazione"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:55
+msgctxt "skill"
+msgid "attack spells"
+msgstr "incantesimi d'attacco"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:55
+msgctxt "skill"
+msgid "healing spells"
+msgstr "incantesimi curativi"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:55
+msgctxt "skill"
+msgid "divination spells"
+msgstr "incantesimi di divinazione"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:56
+msgctxt "skill"
+msgid "enchantment spells"
+msgstr "incantesimi di ammaliamento"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:56
+msgctxt "skill"
+msgid "clerical spells"
+msgstr "incantesimi clericali"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:56
+msgctxt "skill"
+msgid "escape spells"
+msgstr "incantesimi di fuga"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:56
+msgctxt "skill"
+msgid "matter spells"
+msgstr "incantesimi della materia"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:60
+msgctxt "skill"
+msgid "bare handed combat"
+msgstr "combattimento a mani nude"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:60
+msgctxt "skill"
+msgid "martial arts"
+msgstr "arti marziali"
+
 #. %1$s = mon_nam(mon), %2$s = xname(obj)
 #: src/weapon.c:874
 #, c-format
@@ -34730,6 +35410,42 @@ msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano} "
 "del tutto."
 
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Unskilled"
+msgstr "Principiante"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Basic"
+msgstr "Base"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Skilled"
+msgstr "Abile"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Expert"
+msgstr "Esperto"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Master"
+msgstr "Maestro"
+
+#. the name of a skill or of a skill level
+#: src/weapon.c:1122
+msgctxt "skill"
+msgid "Grand Master"
+msgstr "Gran Maestro"
+
 # weapon.c
 #. %1$s = P_NAME(skill)
 #: src/weapon.c:1206
@@ -34766,6 +35482,16 @@ msgstr "Abilità:"
 #: src/weapon.c:1340
 msgid "Advance skills without practice?"
 msgstr "Avanzare le abilità senza pratica?"
+
+#. menu
+#: src/weapon.c:1394
+msgid "Pick a skill to advance:"
+msgstr "Scegli un'abilità da migliorare:"
+
+#. menu
+#: src/weapon.c:1394
+msgid "Current skills:"
+msgstr "Abilità attuali:"
 
 #: src/weapon.c:1399
 msgid "You feel you could be more dangerous!"
@@ -34835,6 +35561,12 @@ msgstr "Fissi la cordicella."
 msgid "Don't be ridiculous!"
 msgstr "Non dire assurdità!"
 
+#. a verb of the item questions
+#: src/wield.c:381
+msgctxt "getobj"
+msgid "wield"
+msgstr "impugnare"
+
 #: src/wield.c:383
 msgid "You are already wielding that!"
 msgstr "Stai già impugnando quell'oggetto!"
@@ -34850,6 +35582,18 @@ msgstr "Non hai un'arma secondaria pronta."
 #: src/wield.c:530
 msgid "You have nothing to ready for firing."
 msgstr "Non hai nulla da preparare per il tiro."
+
+#. a verb of the item questions
+#: src/wield.c:540
+msgctxt "getobj"
+msgid "fire"
+msgstr "scagliare"
+
+#. a verb of the item questions
+#: src/wield.c:540
+msgctxt "getobj"
+msgid "ready"
+msgstr "mettere nella faretra"
 
 #: src/wield.c:545
 msgid "You now have no ammunition readied."
@@ -35275,6 +36019,12 @@ msgstr "La sella %{the:di}1$s cade."
 msgid "You need hands to be able to write!"
 msgstr "Ti servono le mani per poter scrivere!"
 
+#. a verb of the item questions
+#: src/write.c:99
+msgctxt "getobj"
+msgid "write on"
+msgstr "scriverci sopra"
+
 #. %1$s = upstart(ysimple_name(pen))
 #: src/write.c:113
 #, c-format
@@ -35477,6 +36227,12 @@ msgstr "%{^the}1$s esplod%{1:e|e|ono|ono} all'improvviso!"
 #: src/zap.c:2647
 msgid "You aren't able to zap anything in your current form."
 msgstr "Nella tua forma attuale non sei in grado di usare bacchette."
+
+#. a verb of the item questions
+#: src/zap.c:2652
+msgctxt "getobj"
+msgid "zap"
+msgstr "usare"
 
 #. %1$s = The(xname(obj))
 #: src/zap.c:2669
@@ -36112,499 +36868,352 @@ msgstr "Puoi desiderare un oggetto."
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
 
-# --- item questions
-msgid "What do you want to %s?"
-msgstr "Cosa vuoi %s?"
-
-msgid "You don't have anything to %s."
-msgstr "Non hai nulla da %s."
-
-msgid "You don't have anything else to %s."
-msgstr "Non hai nient'altro da %s."
-
-msgctxt "getobj"
-msgid "adjust"
-msgstr "riordinare"
-
-msgctxt "getobj"
-msgid "call"
-msgstr "chiamare"
-
-msgctxt "getobj"
-msgid "charge"
-msgstr "ricaricare"
-
-msgctxt "getobj"
-msgid "destroy"
-msgstr "distruggere"
-
-msgctxt "getobj"
-msgid "dip"
-msgstr "immergere"
-
-msgctxt "getobj"
-msgid "drink"
-msgstr "bere"
-
-msgctxt "getobj"
-msgid "drop"
-msgstr "lasciare cadere"
-
-msgctxt "getobj"
-msgid "eat"
-msgstr "mangiare"
-
-msgctxt "getobj"
-msgid "fire"
-msgstr "scagliare"
-
-msgctxt "getobj"
-msgid "ready"
-msgstr "mettere nella faretra"
-
-msgctxt "getobj"
-msgid "rub on the stone"
-msgstr "strofinare sulla pietra"
-
-msgctxt "getobj"
-msgid "rub on the stones"
-msgstr "strofinare sulle pietre"
-
-msgctxt "getobj"
-msgid "tin"
-msgstr "inscatolare"
-
-msgctxt "getobj"
-msgid "grease"
-msgstr "ungere"
-
-msgctxt "getobj"
-msgid "identify"
-msgstr "identificare"
-
-msgctxt "getobj"
-msgid "invoke"
-msgstr "invocare"
-
-msgctxt "getobj"
-msgid "name"
-msgstr "battezzare"
-
-msgctxt "getobj"
-msgid "open"
-msgstr "aprire"
-
-msgctxt "getobj"
-msgid "put on"
-msgstr "indossare"
-
-msgctxt "getobj"
-msgid "read"
-msgstr "leggere"
-
-msgctxt "getobj"
-msgid "remove"
-msgstr "togliere"
-
-msgctxt "getobj"
-msgid "rub"
-msgstr "strofinare"
-
-msgctxt "getobj"
-msgid "rub the royal jelly on"
-msgstr "cospargere di pappa reale"
-
-msgctxt "getobj"
-msgid "sacrifice"
-msgstr "sacrificare"
-
-msgctxt "getobj"
-msgid "split"
-msgstr "dividere"
-
-msgctxt "getobj"
-msgid "stash"
-msgstr "riporre"
-
-msgctxt "getobj"
-msgid "take off"
-msgstr "togliere"
-
-msgctxt "getobj"
-msgid "throw"
-msgstr "lanciare"
-
-msgctxt "getobj"
-msgid "tip"
-msgstr "rovesciare"
-
-msgctxt "getobj"
-msgid "untrap with"
-msgstr "usare per disinnescare"
-
-msgctxt "getobj"
-msgid "use or apply"
-msgstr "usare"
-
-msgctxt "getobj"
-msgid "wear"
-msgstr "indossare"
-
-msgctxt "getobj"
-msgid "wield"
-msgstr "impugnare"
-
-msgctxt "getobj"
-msgid "write on"
-msgstr "scriverci sopra"
-
-msgctxt "getobj"
-msgid "write with"
-msgstr "usare per scrivere"
-
-msgctxt "getobj"
-msgid "zap"
-msgstr "usare"
-
-# --- window port
-msgid "(end) "
-msgstr "(fine) "
-
+#. buffer
+#: win/tty/wintty.c:1553
+#, c-format
 msgid "(%d of %d)"
 msgstr "(%d di %d)"
 
+#. FRAGMENT?
+#. buffer
+#: win/tty/wintty.c:2822
+#, c-format
 msgid "(%d of %d) "
 msgstr "(%d di %d) "
 
-# --- plain strings of the engine
-msgid "Never mind."
-msgstr "Lascia perdere."
+# --- window port
+#. FRAGMENT?
+#. text
+#: win/tty/wintty.c:2827
+msgid "(end) "
+msgstr "(fine) "
 
-msgid "Pick a skill to advance:"
-msgstr "Scegli un'abilità da migliorare:"
+#. %s = yname(wand)
+#, c-format
+msgid "Are you really sure you want to break %s?"
+msgstr "Vuoi davvero spezzare %s?"
 
-msgid "Current skills:"
-msgstr "Abilità attuali:"
+#. %1$s = xname(obj), no article, singular
+#, c-format
+msgid "What do you want to name this %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
 
-# weapon.c skill names and levels
-msgctxt "skill"
-msgid "dagger"
-msgstr "pugnale"
+#. %1$s = xname(obj), no article, plural: the article of 'this' agrees in number
+#, c-format
+msgid "What do you want to name these %s?"
+msgstr "Come vuoi chiamare %{this}1$s?"
 
-msgctxt "skill"
-msgid "knife"
-msgstr "coltello"
-
-msgctxt "skill"
-msgid "axe"
-msgstr "ascia"
-
-msgctxt "skill"
-msgid "pick-axe"
-msgstr "piccone"
-
-msgctxt "skill"
-msgid "short sword"
-msgstr "spada corta"
-
-msgctxt "skill"
-msgid "broadsword"
-msgstr "spada larga"
-
-msgctxt "skill"
-msgid "long sword"
-msgstr "spada lunga"
-
-msgctxt "skill"
-msgid "two-handed sword"
-msgstr "spada a due mani"
-
-msgctxt "skill"
-msgid "saber"
-msgstr "sciabola"
-
-msgctxt "skill"
-msgid "club"
-msgstr "clava"
-
-msgctxt "skill"
-msgid "mace"
-msgstr "mazza"
-
-msgctxt "skill"
-msgid "morning star"
-msgstr "mazza ferrata"
-
-msgctxt "skill"
-msgid "flail"
-msgstr "correggiato"
-
-msgctxt "skill"
-msgid "hammer"
-msgstr "martello"
-
-msgctxt "skill"
-msgid "quarterstaff"
-msgstr "bastone ferrato"
-
-msgctxt "skill"
-msgid "polearms"
-msgstr "armi inastate"
-
-msgctxt "skill"
-msgid "spear"
-msgstr "lancia"
-
-msgctxt "skill"
-msgid "trident"
-msgstr "tridente"
-
-msgctxt "skill"
-msgid "lance"
-msgstr "lancia da giostra"
-
-msgctxt "skill"
-msgid "bow"
-msgstr "arco"
-
-msgctxt "skill"
-msgid "sling"
-msgstr "fionda"
-
-msgctxt "skill"
-msgid "crossbow"
-msgstr "balestra"
-
-msgctxt "skill"
-msgid "dart"
-msgstr "dardo"
-
-msgctxt "skill"
-msgid "shuriken"
-msgstr "shuriken"
-
-msgctxt "skill"
-msgid "boomerang"
-msgstr "boomerang"
-
-msgctxt "skill"
-msgid "whip"
-msgstr "frusta"
-
-msgctxt "skill"
-msgid "unicorn horn"
-msgstr "corno di unicorno"
-
-msgctxt "skill"
-msgid "attack spells"
-msgstr "incantesimi d'attacco"
-
-msgctxt "skill"
-msgid "healing spells"
-msgstr "incantesimi curativi"
-
-msgctxt "skill"
-msgid "divination spells"
-msgstr "incantesimi di divinazione"
-
-msgctxt "skill"
-msgid "enchantment spells"
-msgstr "incantesimi di ammaliamento"
-
-msgctxt "skill"
-msgid "clerical spells"
-msgstr "incantesimi clericali"
-
-msgctxt "skill"
-msgid "escape spells"
-msgstr "incantesimi di fuga"
-
-msgctxt "skill"
-msgid "matter spells"
-msgstr "incantesimi della materia"
-
-msgctxt "skill"
-msgid "bare handed combat"
-msgstr "combattimento a mani nude"
-
-msgctxt "skill"
-msgid "martial arts"
-msgstr "arti marziali"
-
-msgctxt "skill"
-msgid "two weapon combat"
-msgstr "combattimento con due armi"
-
-msgctxt "skill"
-msgid "riding"
-msgstr "equitazione"
-
-msgctxt "skill"
-msgid "Unskilled"
-msgstr "Principiante"
-
-msgctxt "skill"
-msgid "Basic"
-msgstr "Base"
-
-msgctxt "skill"
-msgid "Skilled"
-msgstr "Abile"
-
-msgctxt "skill"
-msgid "Expert"
-msgstr "Esperto"
-
-msgctxt "skill"
-msgid "Master"
-msgstr "Maestro"
-
-msgctxt "skill"
-msgid "Grand Master"
-msgstr "Gran Maestro"
-
-# sounds.c
-msgid "Talk to whom? (in what direction)"
-msgstr "Con chi vuoi parlare? (in che direzione)"
-
-# do_name.c
+#. %1$s = the type of the object, no article ('scroll labeled XYZZY')
+#, c-format
 msgid "Call %s:"
-msgstr "Come vuoi chiamare %s:"
+msgstr "Dai un nome %{the:a}1$s:"
 
-# pickup.c
+#. %1$s = yname(box), with its article
+#, c-format
+msgid "Check %s for a trap?"
+msgstr "Cerchi trappole %{:in}1$s?"
+
+#. %1$s = yname(key)
+#, c-format
+msgid "Unlock it with %s?"
+msgstr "Vuoi sbloccare usando %s?"
+
+#. %1$s = yname(key)
+#, c-format
+msgid "Lock it with %s?"
+msgstr "Vuoi bloccare usando %s?"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here; fix its lock?"
+msgstr "Qui c'è %1$s; vuoi riparare la serratura?"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here; lock it?"
+msgstr "Qui c'è %1$s; vuoi chiuder%{1:lo|la|li|le} a chiave?"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here; unlock it?"
+msgstr "Qui c'è %1$s; vuoi sbloccar%{1:lo|la|li|le}?"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here; pick its lock?"
+msgstr "Qui c'è %1$s; vuoi scassinare la serratura?"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here; force its lock?"
+msgstr "Qui c'è %1$s; vuoi forzare la serratura?"
+
+#. %1$s = xname(box), no article; no question mark, as in English
+#, c-format
+msgid "Disarm this %s"
+msgstr "Disinnescare %{this}1$s"
+
+#. %1$s = doname(box)
+#, c-format
+msgid "There is %s here.  Check it for traps?"
+msgstr "Qui c'è %1$s.  Vuoi cercare trappole?"
+
+#. %1$s = yname(candles), fitted; %2$s = yname(candelabrum), the object: the second conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "Attach %s to %s?"
+msgstr "Vuoi attaccare %1$s %{the:a}2$s?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "Pick up %s?"
+msgstr "Raccogli %s?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "You have a little trouble lifting %s.  Continue?"
+msgstr "Fai un po' di fatica a sollevare %s.  Continui?"
+
+#. %s = doname(obj), taken out of a container
+#, c-format
+msgid "You have a little trouble removing %s.  Continue?"
+msgstr "Fai un po' di fatica a togliere %s.  Continui?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "You have trouble lifting %s.  Continue?"
+msgstr "Fai fatica a sollevare %s.  Continui?"
+
+#. %s = doname(obj), taken out of a container
+#, c-format
+msgid "You have trouble removing %s.  Continue?"
+msgstr "Fai fatica a togliere %s.  Continui?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "You have much trouble lifting %s.  Continue?"
+msgstr "Fai molta fatica a sollevare %s.  Continui?"
+
+#. %s = doname(obj), taken out of a container
+#, c-format
+msgid "You have much trouble removing %s.  Continue?"
+msgstr "Fai molta fatica a togliere %s.  Continui?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "You have extreme difficulty lifting %s.  Continue?"
+msgstr "Fai una fatica estrema a sollevare %s.  Continui?"
+
+#. %s = doname(obj), taken out of a container
+#, c-format
+msgid "You have extreme difficulty removing %s.  Continue?"
+msgstr "Fai una fatica estrema a togliere %s.  Continui?"
+
+#. %1$s = Yname2(container), capitalized
+#, c-format
+msgid "%s is empty.  Do what with it?"
+msgstr "%1$s è vuot%{1:o|a|i|e}.  Che cosa vuoi farne?"
+
+#. %s = yname(container)
+#, c-format
+msgid "Do what with %s?"
+msgstr "Che cosa vuoi fare con %s?"
+
+#. %1$s = doname(container), %2$s = surface() ('floor')
+#, c-format
+msgid "There is %s here, tip it onto the %s?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le} %{the:su}2$s?"
+
+#. %1$s = doname(container)
+#, c-format
+msgid "There is %s here, tip it?"
+msgstr "Qui c'è %1$s; vuoi rovesciar%{1:lo|la|li|le}?"
+
+#. %s = doname(obj)
+#, c-format
+msgid "Really wield %s?"
+msgstr "Vuoi davvero impugnare %s?"
+
+#. %1$s = doname(obj), one object
+#, c-format
+msgid "There is %s here; eat it?"
+msgstr "Qui c'è %1$s; vuoi mangiar%{1:lo|la|li|le}?"
+
+#. %1$s = doname(obj), several
+#, c-format
+msgid "There are %s here; eat one?"
+msgstr "Qui ci sono %1$s; vuoi mangiarne %{1:uno|una|uno|una}?"
+
+#. %1$s = doname(obj), one object
+#, c-format
+msgid "There is %s here; sacrifice it?"
+msgstr "Qui c'è %1$s; vuoi sacrificar%{1:lo|la|li|le}?"
+
+#. %1$s = doname(obj), several
+#, c-format
+msgid "There are %s here; sacrifice one?"
+msgstr "Qui ci sono %1$s; vuoi sacrificarne %{1:uno|una|uno|una}?"
+
+#. %1$s = doname(obj), one object
+#, c-format
+msgid "There is %s here; tin it?"
+msgstr "Qui c'è %1$s; vuoi inscatolar%{1:lo|la|li|le}?"
+
+#. %1$s = doname(obj), several
+#, c-format
+msgid "There are %s here; tin one?"
+msgstr "Qui ci sono %1$s; vuoi inscatolarne %{1:uno|una|uno|una}?"
+
+#. %1$s = xname(ring), no article
+#, c-format
+msgid "\"That %s looks pretty.  May I have it?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Posso averl%{1:o|a|i|e}?\""
+
+#. %1$s = xname(ring), no article; a ring is always masculine
+#, c-format
+msgid "\"That %s looks pretty.  Would you wear it for me?\""
+msgstr "\"%{^the}1$s è proprio bell%{1:o|a|i|e}.  Lo indosseresti per me?\""
+
+#. %s = the line of the object: 'a - a dagger'
+#, c-format
+msgid "Take out: %s?"
+msgstr "Estrai: %s?"
+
+#. %s = the line of the object: 'a - a dagger'
+#, c-format
+msgid "Put in: %s?"
+msgstr "Inserisci: %s?"
+
+#. %1$s = doname(container) with 'trapped'
+#, c-format
 msgid "Contents of %s:"
-msgstr "Contenuto %{:di}1$s:"
+msgstr "Contenuto %{the:di}1$s:"
 
-# pickup.c
-msgid "Items you just picked up"
-msgstr "Oggetti appena raccolti"
+#. %1$s = Doname2/doname(obj), %2$ld = price, %3$s = currency(price)
+#, c-format
+msgid "%s for %ld %s.  Pay?"
+msgstr "%1$s per %2$ld %3$s.  Paghi?"
 
-msgid "bare handed"
-msgstr "a mani nude"
+#. %1$ld = credit, %2$s = currency(credit), %3$s = doname(obj): the object is the third conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "Will you accept %ld %s in credit for %s?"
+msgstr "Accetti %1$ld %2$s di credito per %3$s?"
 
-msgid "empty handed"
-msgstr "a mani vuote"
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell it?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
 
-msgid "not wielding anything"
-msgstr "senza nulla in mano"
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your %s.  Sell them?"
+msgstr "%1$s ti offre %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
 
-msgid "caught in a bear trap"
-msgstr "con il piede in una tagliola"
-
-msgid "stuck to the web"
-msgstr "in trappola nella ragnatela"
-
-msgid "stuck in the lava"
-msgstr "in trappola nella lava"
-
-# pickup.c, an argument of get_adjacent_loc()
-msgid "Loot in what direction?"
-msgstr "In che direzione vuoi frugare?"
-
-# uhitm.c
-msgid "Wait!  There's %s there you can't see!"
-msgstr "Aspetta!  C'è qualcosa lì che non riesci a vedere!"
-
-# gn.nomovemsg
-msgid "You finish your dressing maneuver."
-msgstr "Finisci di vestirti."
-
-msgid "You finish your prayer."
-msgstr "Finisci la tua preghiera."
-
-msgid "You can move again."
-msgstr "Riesci di nuovo a muoverti."
-
-msgid "You wake up."
-msgstr "Ti svegli."
-
-msgid "You survived that attempt on your life."
-msgstr "Quel tentativo di ucciderti è fallito."
-
-msgid "You pull free."
-msgstr "Ti liberi."
-
-msgid "Aggravated, you are jolted into full consciousness."
-msgstr "Una scossa di irritazione ti riporta alla piena coscienza."
-
-msgid "The combat suddenly awakens you."
-msgstr "Il combattimento ti sveglia di colpo."
-
-msgid "You regain your composure."
-msgstr "Riacquisti la calma."
-
-msgid "You are conscious again."
-msgstr "Riprendi conoscenza."
-
-msgid "You regain consciousness."
-msgstr "Riprendi conoscenza."
-
-msgid "You're finally finished."
-msgstr "Finalmente hai finito."
-
-msgid "You awake with a headache."
-msgstr "Ti svegli con il mal di testa."
-
-msgid "The explosion awakens you!"
-msgstr "L'esplosione ti sveglia!"
-
-msgid "Nothing happens."
-msgstr "Non succede nulla."
-
-# end.c disclose
-msgid "Do you want your possessions identified?"
-msgstr "Vuoi identificare tutti i tuoi oggetti?"
-
-msgid "Do you want to see your conduct?"
-msgstr "Vuoi vedere le tue sfide?"
-
-# object classes of the discoveries menu
-msgid "weapons"
-msgstr "armi"
-
-msgid "rings"
-msgstr "anelli"
-
-msgid "amulets"
-msgstr "amuleti"
-
-msgid "tools"
-msgstr "attrezzi"
-
-msgid "comestibles"
-msgstr "commestibili"
-
-msgid "potions"
-msgstr "pozioni"
-
-msgid "scrolls"
-msgstr "pergamene"
-
-msgid "spellbooks"
-msgstr "libri di incantesimi"
-
-msgid "wands"
-msgstr "bacchette"
-
-# getpos tip, dat/nhcore.lua
-msgid "Tip: Farlooking or selecting a map location"
-msgstr "Suggerimento: osservare o scegliere un punto della mappa"
-
-msgid "You are now in a \"farlook\" mode - the movement keys move the cursor,"
-msgstr "Sei in modalità \"osserva\": i tasti di movimento spostano il cursore,"
-
-msgid "not your character.  Game time does not advance.  This mode is used"
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your %s and item inside.  Sell them?"
 msgstr ""
-"non il tuo personaggio.  Il tempo di gioco non avanza.  Questa modalità"
+"%1$s ti offre %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  Vuoi "
+"venderli?"
 
-msgid "to look around the map, or to select a location on it."
-msgstr "serve a guardare la mappa o a scegliere un punto su di essa."
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your %s and items inside.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  Vuoi "
+"venderli?"
 
-msgid "When in this mode, you can press ESC to return to normal game mode,"
-msgstr "In questa modalità puoi premere ESC per tornare al gioco normale,"
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your %s and its contents.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi venderli?"
 
-msgid "and pressing ? will show the key help."
-msgstr "e premendo ? vedrai l'aiuto sui tasti."
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your item in your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
+"venderlo?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your items in your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
+"venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your item in the %s.  Sell it?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi venderlo?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers %ld %s for your items in the %s.  Sell them?"
+msgstr ""
+"%1$s ti offre %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s.  Vuoi vender%{4:lo|la|li|le}?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your %s and item inside.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e l'oggetto al suo interno.  "
+"Vuoi venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your %s and items inside.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e gli oggetti al suo interno.  "
+"Vuoi venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your %s and its contents.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per %{your}4$s e il suo contenuto.  Vuoi "
+"venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your item in your %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per il tuo oggetto dentro %{your}4$s.  Vuoi "
+"venderlo?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your items in your %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti dentro %{your}4$s.  Vuoi "
+"venderli?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your item in the %s.  Sell it?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per il tuo oggetto %{the:in}4$s.  Vuoi "
+"venderlo?"
+
+#. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
+#, c-format
+msgid "%s offers only %ld %s for your items in the %s.  Sell them?"
+msgstr ""
+"%1$s ti offre solo %2$ld %3$s per i tuoi oggetti %{the:in}4$s.  Vuoi "
+"venderli?"
 
 #. %1$s = the object's name (cxname) [noun]
 #. erode_obj(): EM_ONCE
