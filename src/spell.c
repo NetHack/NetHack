@@ -639,8 +639,8 @@ study_book(struct obj *spellbook)
         }
         spellbook->in_use = FALSE;
 
-        You("begin to %s the runes.",
-            spellbook->otyp == SPE_BOOK_OF_THE_DEAD ? "recite" : "memorize");
+        You(spellbook->otyp == SPE_BOOK_OF_THE_DEAD
+            ? "begin to recite the runes." : "begin to memorize the runes.");
     }
 
     svc.context.spbook.book = spellbook;
