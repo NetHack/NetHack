@@ -18,7 +18,7 @@ staticfn void phaze_dialogue(void);
 staticfn void region_dialogue(void);
 staticfn void done_timeout(int, int);
 staticfn void slip_or_trip(void);
-staticfn void see_lamp_flicker(struct obj *, const char *) NONNULLPTRS;
+staticfn void see_lamp_flicker(struct obj *, boolean) NONNULLPTRS;
 staticfn void lantern_message(struct obj *) NONNULLARG1;
 staticfn void cleanup_burn(ANY_P *, long) NONNULLARG1;
 
@@ -495,19 +495,16 @@ slimed_to_death(struct kinfo *kptr)
     /* life-saved; even so, hero still has turned into green slime;
        player may have genocided green slimes after being infected */
     if ((svm.mvitals[PM_GREEN_SLIME].mvflags & G_GENOD) != 0) {
-        char slimebuf[BUFSZ];
-
         svk.killer.format = KILLED_BY;
         Strcpy(svk.killer.name, "slimicide");
         /* vary the message depending upon whether life-save was due to
            amulet or due to declining to die in explore or wizard mode */
-        Strcpy(slimebuf, "green slime has been genocided...");
         if (iflags.last_msg == PLNMSG_OK_DONT_DIE)
             /* follows "OK, so you don't die." and arg is second sentence */
-            urgent_pline("Yes, you do.  %s", upstart(slimebuf));
+            urgent_pline("Yes, you do.  Green slime has been genocided...");
         else
             /* follows "The medallion crumbles to dust." */
-            urgent_pline("Unfortunately, %s", slimebuf);
+            urgent_pline("Unfortunately, green slime has been genocided...");
         /* die again; no possibility of amulet this time */
         done(GENOCIDED); /* [should it be done_timeout(GENOCIDED, SLIMED)?] */
         /* could be life-saved again (only in explore or wizard mode)
@@ -654,8 +651,10 @@ nh_timeout(void)
             u.uspellprot--;
             find_ac();
             if (!Blind)
-                Norep("The %s haze around you %s.", hcolor(NH_GOLDEN),
-                      u.uspellprot ? "becomes less dense" : "disappears");
+                Norep(u.uspellprot
+                      ? "The %s haze around you becomes less dense."
+                      : "The %s haze around you disappears.",
+                      hcolor(NH_GOLDEN));
         }
     }
 
@@ -722,8 +721,8 @@ nh_timeout(void)
                 break;
             case FAST:
                 if (!Very_fast)
-                    You_feel("yourself slow down%s.",
-                             Fast ? " a bit" : "");
+                    You_feel(Fast ? "yourself slow down a bit."
+                                  : "yourself slow down.");
                 break;
             case CONFUSION:
                 /* So make_confused works properly */
@@ -874,8 +873,8 @@ nh_timeout(void)
                     if (stuck_in_wall())
                         You_feel("hemmed in again.");
                     else
-                        pline("You're back to your %s self again.",
-                              !Upolyd ? "normal" : "unusual");
+                        pline(!Upolyd ? "You're back to your normal self again."
+                                      : "You're back to your unusual self again.");
                 }
                 break;
             case MAGICAL_BREATHING:
@@ -1261,17 +1260,26 @@ slip_or_trip(void)
         /* is fumbling from ice alone? */
         boolean ice_only = !(EFumbling || (HFumbling & ~FROMOUTSIDE));
 
-        pline("%s %s %s the ice.",
-              u.usteed ? upstart(x_monnam(u.usteed, ARTICLE_THE, (char *) 0,
-                                          SUPPRESS_SADDLE, FALSE))
-                       : "You",
-              /* "steed": arbitrary value that will use third person verb
-                 regardless of what u.usteed might be named, as opposed to
-                 "you" (second person, which won't have final 's' added) */
-              vtense(u.usteed ? "steed" : "you", rn2(2) ? "slip" : "slide"),
-              /* sometimes slipping due to ice occurs during turn that hero
-                 has just moved off the ice; phrase things differently then */
-              is_ice(u.ux, u.uy) ? "on" : "off");
+        boolean slip = rn2(2);
+
+        /* sometimes slipping due to ice occurs during turn that hero
+           has just moved off the ice; phrase things differently then */
+        if (u.usteed) {
+            const char *steed = upstart(x_monnam(u.usteed, ARTICLE_THE,
+                                                 (char *) 0,
+                                                 SUPPRESS_SADDLE, FALSE));
+
+            if (is_ice(u.ux, u.uy))
+                pline(slip ? "%s slips on the ice." : "%s slides on the ice.",
+                      steed);
+            else
+                pline(slip ? "%s slips off the ice."
+                           : "%s slides off the ice.", steed);
+        } else if (is_ice(u.ux, u.uy)) {
+            pline(slip ? "You slip on the ice." : "You slide on the ice.");
+        } else {
+            pline(slip ? "You slip off the ice." : "You slide off the ice.");
+        }
         /* fumbling outside of ice while mounted always causes the hero to
            fall from the saddle (unless it is cursed), so to avoid a
            counterintuitive effect where ice makes riding _less_ hazardous,
@@ -1299,12 +1307,15 @@ slip_or_trip(void)
         if (on_foot) {
             switch (rn2(4)) {
             case 1:
-                You("trip over your own %s.",
-                    Hallucination ? "elbow" : makeplural(body_part(FOOT)));
+                if (Hallucination)
+                    You("trip over your own elbow.");
+                else
+                    You("trip over your own %s.",
+                        makeplural(body_part(FOOT)));
                 break;
             case 2:
-                You("slip %s.",
-                    Hallucination ? "on a banana peel" : "and nearly fall");
+                You(Hallucination ? "slip on a banana peel."
+                                  : "slip and nearly fall.");
                 break;
             case 3:
                 You("flounder.");
@@ -1338,17 +1349,20 @@ slip_or_trip(void)
     }
 }
 
-/* Print a lamp flicker message with tailer.  Only called if seen. */
+/* Print a lamp flicker message, "considerably" or not.  Only called if
+   seen. */
 staticfn void
-see_lamp_flicker(struct obj *obj, const char *tailer)
+see_lamp_flicker(struct obj *obj, boolean considerably)
 {
     switch (obj->where) {
     case OBJ_INVENT:
     case OBJ_MINVENT:
-        pline("%s flickers%s.", Yname2(obj), tailer);
+        pline(considerably ? "%s flickers considerably." : "%s flickers.",
+              Yname2(obj));
         break;
     case OBJ_FLOOR:
-        You_see("%s flicker%s.", an(xname(obj)), tailer);
+        You_see(considerably ? "%s flicker considerably." : "%s flicker.",
+                an(xname(obj)));
         break;
     }
 }
@@ -1447,7 +1461,10 @@ burn_object(anything *arg, long timeout)
                 FALLTHROUGH;
                 /*FALLTHRU*/
             case OBJ_MINVENT:
-                pline("%spotion of oil has burnt away.", whose);
+                if (!strcmp(whose, "Your "))
+                    pline("Your potion of oil has burnt away.");
+                else
+                    pline("%spotion of oil has burnt away.", whose);
                 break;
             case OBJ_FLOOR:
                 You_see("a burning potion of oil go out.");
@@ -1479,8 +1496,7 @@ burn_object(anything *arg, long timeout)
                 if (obj->otyp == BRASS_LANTERN)
                     lantern_message(obj);
                 else
-                    see_lamp_flicker(obj,
-                                     obj->age == 50L ? " considerably" : "");
+                    see_lamp_flicker(obj, obj->age == 50L);
             }
             break;
 
@@ -1511,7 +1527,9 @@ burn_object(anything *arg, long timeout)
                     FALLTHROUGH;
                     /*FALLTHRU*/
                 case OBJ_MINVENT:
-                    if (obj->otyp == BRASS_LANTERN)
+                    if (obj->otyp == BRASS_LANTERN && !strcmp(whose, "Your "))
+                        pline("Your lantern has run out of power.");
+                    else if (obj->otyp == BRASS_LANTERN)
                         pline("%slantern has run out of power.", whose);
                     else
                         pline("%s has gone out.", Yname2(obj));
