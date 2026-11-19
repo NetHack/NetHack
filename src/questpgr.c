@@ -313,7 +313,12 @@ quest_word(char c)
     case 'x':
         return i18n_qword("questword", Blind ? "sense" : "see", FALSE);
     case 'Z':
-        return i18n_qword("questword", svd.dungeons[0].dname, FALSE);
+        /* the dungeon's name with the language's article, as the rest of
+           the game says it (context "dungeon") */
+        word = dungeon_name(0);
+        if (word == svd.dungeons[0].dname)
+            return (const char *) 0;
+        return i18n_the(art, sizeof art, word, TRUE) ? art : word;
     default:
         break;
     }
