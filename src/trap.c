@@ -43,6 +43,8 @@ staticfn int trapeffect_vibrating_square(struct monst *, struct trap *,
                                            unsigned);
 staticfn int trapeffect_selector(struct monst *, struct trap *, unsigned);
 staticfn char *trapnote(struct trap *, boolean);
+staticfn void selftouch_msg(const char *, struct obj *);
+staticfn void statue_msg(int, boolean, int, const char *);
 staticfn int choose_trapnote(struct trap *);
 staticfn int steedintrap(struct trap *, struct obj *);
 staticfn void launch_drop_spot(struct obj *, coordxy, coordxy);
@@ -76,8 +78,6 @@ staticfn boolean thitm(int, struct monst *, struct obj *, int,
                                                          boolean) NONNULLARG2;
 staticfn void maybe_finish_sokoban(void);
 
-static const char *const a_your[2] = { "a", "your" };
-static const char *const A_Your[2] = { "A", "Your" };
 static const char tower_of_flame[] = "tower of flame";
 static const char *const blindgas[6] = { "humid",   "odorless",
                                          "pungent", "chilling",
@@ -964,11 +964,15 @@ fall_through(
             dtmp.dlevel = newlevel;
         }
         dist = depth(&dtmp) - depth(&u.uz);
-        if (dist > 1)
-            You("%s down a %s%sshaft!",
-                controlled_flight ? "fly" : "fall",
-                dist > 3 ? "very " : "",
-                dist > 2 ? "deep " : "");
+        if (dist > 3)
+            You(controlled_flight ? "fly down a very deep shaft!"
+                                  : "fall down a very deep shaft!");
+        else if (dist > 2)
+            You(controlled_flight ? "fly down a deep shaft!"
+                                  : "fall down a deep shaft!");
+        else if (dist > 1)
+            You(controlled_flight ? "fly down a shaft!"
+                                  : "fall down a shaft!");
     }
     if (!td)
         Sprintf(msgbuf, "The hole in the %s above you closes up.",
@@ -976,6 +980,42 @@ fall_through(
 
     schedule_goto(&dtmp, !Flying ? UTOTYPE_FALLING : UTOTYPE_NONE, (char *) 0,
                   !td ? msgbuf : (char *) 0);
+}
+
+#define STATUE_NAMED 0 /* the statue is named by an argument */
+#define STATUE_THE 1   /* it is "the statue" */
+#define STATUE_A 2     /* it is "a statue" */
+
+/* what happens to a statue: how is 0 it disappears, 1 it turns into flesh,
+   2 it moves, 3 it comes to life; "the statue" and "a statue" are part of
+   the format, any other name is the argument */
+staticfn void
+statue_msg(int how, boolean shatter, int kind, const char *name)
+{
+    if (!shatter) {
+        if (kind == STATUE_THE)
+            pline(how == 0 ? "The statue disappears!"
+                  : how == 1 ? "The statue turns into flesh!"
+                    : how == 2 ? "The statue moves!"
+                      : "The statue comes to life!");
+        else
+            pline(how == 0 ? "%s disappears!"
+                  : how == 1 ? "%s turns into flesh!"
+                    : how == 2 ? "%s moves!"
+                      : "%s comes to life!", name);
+    } else if (kind == STATUE_A) {
+        pline(how == 0 ? "Instead of shattering, a statue suddenly disappears!"
+              : how == 1
+                ? "Instead of shattering, a statue suddenly turns into flesh!"
+                : how == 2 ? "Instead of shattering, a statue suddenly moves!"
+                  : "Instead of shattering, a statue suddenly comes to life!");
+    } else {
+        pline(how == 0 ? "Instead of shattering, %s suddenly disappears!"
+              : how == 1
+                ? "Instead of shattering, %s suddenly turns into flesh!"
+                : how == 2 ? "Instead of shattering, %s suddenly moves!"
+                  : "Instead of shattering, %s suddenly comes to life!", name);
+    }
 }
 
 /*
@@ -1013,8 +1053,6 @@ animate_statue(
     int cause,
     int *fail_reason)
 {
-    static const char
-        historic_statue_is_gone[] = "that the historic statue is now gone";
     int mnum = statue->corpsenm;
     struct permonst *mptr = &mons[mnum];
     struct monst *mon = 0, *shkp;
@@ -1023,7 +1061,7 @@ animate_statue(
     boolean historic = (Role_if(PM_ARCHEOLOGIST)
                         && (statue->spe & CORPSTAT_HISTORIC) != 0),
             golem_xform = FALSE, use_saved_traits;
-    const char *comes_to_life;
+    int comes_to_life;
     char statuename[BUFSZ], tmpbuf[BUFSZ];
 
     if (cant_revive(&mnum, TRUE, statue)) {
@@ -1097,34 +1135,41 @@ animate_statue(
         set_malign(mon);
     }
 
-    comes_to_life = !canspotmon(mon) ? "disappears"
-                    : golem_xform ? "turns into flesh"
+    /* 0 disappears, 1 turns into flesh, 2 moves, 3 comes to life */
+    comes_to_life = !canspotmon(mon) ? 0
+                    : golem_xform ? 1
                       : (nonliving(mon->data) || is_vampshifter(mon))
-                        ? "moves"
-                        : "comes to life";
+                        ? 2
+                        : 3;
     if (u_at(x, y) || cause == ANIMATE_SPELL) {
         /* "the|your|Manlobbi's statue [of a wombat]" */
         shkp = shop_keeper(*in_rooms(mon->mx, mon->my, SHOPBASE));
-        Sprintf(statuename, "%s%s", shk_your(tmpbuf, statue),
-                (cause == ANIMATE_SPELL
-                 /* avoid "of a shopkeeper" if it's Manlobbi himself
-                    (if carried, it can't be unpaid--hence won't be
-                    described as "Manlobbi's statue"--because there
-                    wasn't any living shk when statue was picked up) */
-                 && (mon != shkp || carried(statue)))
-                   ? xname(statue)
-                   : "statue");
-        pline("%s %s!", upstart(statuename), comes_to_life);
+        if (cause == ANIMATE_SPELL
+            /* avoid "of a shopkeeper" if it's Manlobbi himself
+               (if carried, it can't be unpaid--hence won't be
+               described as "Manlobbi's statue"--because there
+               wasn't any living shk when statue was picked up) */
+            && (mon != shkp || carried(statue))) {
+            /* yname() is shk_your() and xname() in one, in the language */
+            statue_msg(comes_to_life, FALSE, STATUE_NAMED,
+                       upstart(yname(statue)));
+        } else {
+            (void) shk_your(tmpbuf, statue);
+            if (!strcmp(tmpbuf, "the ")) {
+                statue_msg(comes_to_life, FALSE, STATUE_THE, "");
+            } else {
+                Snprintf(statuename, sizeof statuename, "%sstatue", tmpbuf);
+                statue_msg(comes_to_life, FALSE, STATUE_NAMED,
+                           upstart(statuename));
+            }
+        }
     } else if (Hallucination) { /* They don't know it's a statue */
         pline_The("%s suddenly seems more animated.", rndmonnam((char *) 0));
     } else if (cause == ANIMATE_SHATTER) {
         if (cansee(x, y))
-            Sprintf(statuename, "%s%s", shk_your(tmpbuf, statue),
-                    xname(statue));
+            statue_msg(comes_to_life, TRUE, STATUE_NAMED, yname(statue));
         else
-            Strcpy(statuename, "a statue");
-        pline("Instead of shattering, %s suddenly %s!", statuename,
-              comes_to_life);
+            statue_msg(comes_to_life, TRUE, STATUE_A, "");
     } else { /* cause == ANIMATE_NORMAL */
         set_msg_xy(x, y);
         You("find %s posing as a statue.",
@@ -1151,12 +1196,12 @@ animate_statue(
                                 FALSE);
 
         if (historic) {
-            You_feel("guilty %s.", historic_statue_is_gone);
+            You_feel("guilty that the historic statue is now gone.");
             adjalign(-1);
         }
     } else {
         if (historic && cansee(x, y))
-            You_feel("regret %s.", historic_statue_is_gone);
+            You_feel("regret that the historic statue is now gone.");
         /* no alignment penalty */
     }
 
@@ -1268,14 +1313,19 @@ mu_maybe_destroy_web(
         if (flaming(mptr) || acidic(mptr)) {
             if (domsg) {
                 if (isyou)
-                    You("%s %s spider web!",
-                        (flaming(mptr)) ? "burn" : "dissolve",
-                        a_your[trap->madeby_u]);
+                    You(flaming(mptr)
+                        ? (trap->madeby_u ? "burn your spider web!"
+                                          : "burn a spider web!")
+                        : (trap->madeby_u ? "dissolve your spider web!"
+                                          : "dissolve a spider web!"));
                 else
                     pline_mon(mtmp,
-                          "%s %s %s spider web!", Monnam(mtmp),
-                          (flaming(mptr)) ? "burns" : "dissolves",
-                          a_your[trap->madeby_u]);
+                          flaming(mptr)
+                          ? (trap->madeby_u ? "%s burns your spider web!"
+                                            : "%s burns a spider web!")
+                          : (trap->madeby_u ? "%s dissolves your spider web!"
+                                            : "%s dissolves a spider web!"),
+                          Monnam(mtmp));
             }
             deltrap(trap);
             newsym(x, y);
@@ -1283,11 +1333,13 @@ mu_maybe_destroy_web(
         }
         if (domsg) {
             if (isyou) {
-                You("flow through %s spider web.", a_your[trap->madeby_u]);
+                You(trap->madeby_u ? "flow through your spider web."
+                                   : "flow through a spider web.");
             } else {
                 pline_mon(mtmp,
-                      "%s flows through %s spider web.", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                      trap->madeby_u ? "%s flows through your spider web."
+                                     : "%s flows through a spider web.",
+                      Monnam(mtmp));
                 seetrap(trap);
             }
         }
@@ -1717,10 +1769,11 @@ trapeffect_sqky_board(
             if (IndexOk(trap->tnote, tsnds)) {
                 Soundeffect(tsnds[trap->tnote], 50);
             }
-            pline("A board beneath you %s%s%s.",
-                  Deaf ? "vibrates" : "squeaks ",
-                  Deaf ? "" : trapnote(trap, FALSE),
-                  Deaf ? "" : " loudly");
+            if (Deaf)
+                pline("A board beneath you vibrates.");
+            else
+                pline("A board beneath you squeaks %s loudly.",
+                      trapnote(trap, FALSE));
             wake_nearby(FALSE);
         }
     } else {
@@ -1753,9 +1806,9 @@ trapeffect_sqky_board(
                              ((mdistu(mtmp) <= range * range)
                                 ? 40 : 20));
             }
-            You_hear("%s squeak %s.", trapnote(trap, FALSE),
-                     (mdistu(mtmp) <= range * range)
-                        ? "nearby" : "in the distance");
+            You_hear((mdistu(mtmp) <= range * range)
+                     ? "%s squeak nearby." : "%s squeak in the distance.",
+                     trapnote(trap, FALSE));
         }
         /* wake up nearby monsters */
         wake_nearto(mtmp->mx, mtmp->my, 40);
@@ -1782,23 +1835,27 @@ trapeffect_bear_trap(
         feeltrap(trap);
         if (amorphous(gy.youmonst.data) || is_whirly(gy.youmonst.data)
             || unsolid(gy.youmonst.data)) {
-            pline("%s bear trap closes harmlessly through you.",
-                  A_Your[trap->madeby_u]);
+            pline(trap->madeby_u
+                  ? "Your bear trap closes harmlessly through you."
+                  : "A bear trap closes harmlessly through you.");
             return Trap_Effect_Finished;
         }
         if (!u.usteed && gy.youmonst.data->msize <= MZ_SMALL) {
-            pline("%s bear trap closes harmlessly over you.",
-                  A_Your[trap->madeby_u]);
+            pline(trap->madeby_u
+                  ? "Your bear trap closes harmlessly over you."
+                  : "A bear trap closes harmlessly over you.");
             return Trap_Effect_Finished;
         }
         set_utrap((unsigned) rn1(4, 4), TT_BEARTRAP);
         if (u.usteed) {
-            pline("%s bear trap closes on %s %s!", A_Your[trap->madeby_u],
+            pline(trap->madeby_u ? "Your bear trap closes on %s %s!"
+                                 : "A bear trap closes on %s %s!",
                   s_suffix(mon_nam(u.usteed)), mbodypart(u.usteed, FOOT));
             if (thitm(0, u.usteed, (struct obj *) 0, dmg, FALSE))
                 reset_utrap(TRUE); /* steed died, hero not trapped */
         } else {
-            pline("%s bear trap closes on your %s!", A_Your[trap->madeby_u],
+            pline(trap->madeby_u ? "Your bear trap closes on your %s!"
+                                 : "A bear trap closes on your %s!",
                   body_part(FOOT));
             if (u.umonnum == PM_OWLBEAR || u.umonnum == PM_BUGBEAR)
                 You("howl in anger!");
@@ -1820,8 +1877,9 @@ trapeffect_bear_trap(
             mtmp->mtrapped = 1;
             if (in_sight) {
                 pline_mon(mtmp,
-                      "%s is caught in %s bear trap!", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                      trap->madeby_u ? "%s is caught in your bear trap!"
+                                     : "%s is caught in a bear trap!",
+                      Monnam(mtmp));
                 seetrap(trap);
             } else {
                 if (mptr == &mons[PM_OWLBEAR]
@@ -1833,8 +1891,9 @@ trapeffect_bear_trap(
         } else if (forcetrap) {
             if (in_sight) {
                 pline_mon(mtmp,
-                      "%s evades %s bear trap!", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                      trap->madeby_u ? "%s evades your bear trap!"
+                                     : "%s evades a bear trap!",
+                      Monnam(mtmp));
                 seetrap(trap);
             }
         }
@@ -2034,11 +2093,11 @@ trapeffect_fire_trap(
 
         if (in_sight)
             pline_mon(mtmp,
-                 "A %s erupts from the %s under %s!", tower_of_flame,
+                 "A tower of flame erupts from the %s under %s!",
                   surface(mtmp->mx, mtmp->my), mon_nam(mtmp));
         else if (see_it) { /* evidently `mtmp' is invisible */
             set_msg_xy(mtmp->mx, mtmp->my);
-            You_see("a %s erupt from the %s!", tower_of_flame,
+            You_see("a tower of flame erupt from the %s!",
                     surface(mtmp->mx, mtmp->my));
         }
         if (resists_fire(mtmp)) {
@@ -2141,37 +2200,50 @@ trapeffect_pit(
         feeltrap(trap);
         if (!Sokoban && is_clinger(gy.youmonst.data) && !plunged) {
             if (already_known) {
-                You_see("%s %spit below you.", a_your[trap->madeby_u],
-                        ttype == SPIKED_PIT ? "spiked " : "");
+                if (ttype == SPIKED_PIT)
+                    You_see(trap->madeby_u ? "your spiked pit below you."
+                                           : "a spiked pit below you.");
+                else
+                    You_see(trap->madeby_u ? "your pit below you."
+                                           : "a pit below you.");
             } else {
-                pline("%s pit %sopens up under you!", A_Your[trap->madeby_u],
-                      ttype == SPIKED_PIT ? "full of spikes " : "");
+                if (ttype == SPIKED_PIT)
+                    pline(trap->madeby_u
+                          ? "Your pit full of spikes opens up under you!"
+                          : "A pit full of spikes opens up under you!");
+                else
+                    pline(trap->madeby_u ? "Your pit opens up under you!"
+                                         : "A pit opens up under you!");
                 You("don't fall in!");
             }
             return Trap_Effect_Finished;
         }
         if (!Sokoban) {
-            char verbbuf[BUFSZ];
-
-            *verbbuf = '\0';
             if (u.usteed) {
                 if ((trflags & RECURSIVETRAP) != 0)
-                    Sprintf(verbbuf, "and %s fall",
-                            x_monnam(u.usteed, steed_article, (char *) 0,
-                                     SUPPRESS_SADDLE, FALSE));
+                    You(trap->madeby_u ? "and %s fall into your pit!"
+                                       : "and %s fall into a pit!",
+                        x_monnam(u.usteed, steed_article, (char *) 0,
+                                 SUPPRESS_SADDLE, FALSE));
                 else
-                    Sprintf(verbbuf, "lead %s",
-                            x_monnam(u.usteed, steed_article, "poor",
-                                     SUPPRESS_SADDLE, FALSE));
+                    You(trap->madeby_u ? "lead %s into your pit!"
+                                       : "lead %s into a pit!",
+                        x_monnam(u.usteed, steed_article, "poor",
+                                 SUPPRESS_SADDLE, FALSE));
             } else if (iflags.menu_requested && already_known) {
-                You("carefully %s into the pit.",
-                    u_locomotion("lower yourself"));
+                if (!strcmp(u_locomotion("lower yourself"), "lower yourself"))
+                    You("carefully lower yourself into the pit.");
+                else
+                    You("carefully %s into the pit.",
+                        u_locomotion("lower yourself"));
                 deliberate = TRUE;
             } else if (conj_pit) {
                 You("move into an adjacent pit.");
             } else if (adj_pit) {
-                You("stumble over debris%s.",
-                    !rn2(5) ? " between the pits" : "");
+                if (!rn2(5))
+                    You("stumble over debris between the pits.");
+                else
+                    You("stumble over debris.");
             } else if (!plunged) {
                 You(trap->madeby_u ? "fall into your pit!"
                                    : "fall into a pit!");
@@ -2182,9 +2254,6 @@ trapeffect_pit(
                 You(trap->madeby_u ? "plunge into your pit!"
                                    : "plunge into a pit!");
             }
-            /* steed: the verb phrase is made above */
-            if (*verbbuf)
-                You("%s into %s pit!", verbbuf, a_your[trap->madeby_u]);
         }
         /* wumpus reference */
         if (Role_if(PM_RANGER) && !trap->madeby_u && !trap->once
@@ -2198,15 +2267,15 @@ trapeffect_pit(
             pline("%s protects you from the sharp iron spikes.", Yname2(uarmf));
             relevant_spikes = FALSE;
         } else if (relevant_spikes) {
-            const char *predicament = "on a set of sharp iron spikes";
-
             if (u.usteed) {
-                pline("%s %s %s!",
+                pline(conj_pit
+                      ? "%s steps on a set of sharp iron spikes!"
+                      : "%s lands on a set of sharp iron spikes!",
                       upstart(x_monnam(u.usteed, steed_article, "poor",
-                                       SUPPRESS_SADDLE, FALSE)),
-                      conj_pit ? "steps" : "lands", predicament);
+                                       SUPPRESS_SADDLE, FALSE)));
             } else
-                You("%s %s!", conj_pit ? "step" : "land", predicament);
+                You(conj_pit ? "step on a set of sharp iron spikes!"
+                             : "land on a set of sharp iron spikes!");
         }
         /* FIXME:
          * if hero gets killed here, setting u.utrap in advance will
@@ -2432,18 +2501,22 @@ trapeffect_web(
             return Trap_Effect_Finished;
         }
         if (webmsgok) {
-            char verbbuf[BUFSZ];
-
             if (forcetrap || viasitting) {
-                Strcpy(verbbuf, "are caught by");
+                You(trap->madeby_u ? "are caught by your spider web!"
+                                   : "are caught by a spider web!");
             } else if (u.usteed) {
-                Sprintf(verbbuf, "lead %s into",
-                        x_monnam(u.usteed, steed_article, "poor",
-                                 SUPPRESS_SADDLE, FALSE));
+                You(trap->madeby_u ? "lead %s into your spider web!"
+                                   : "lead %s into a spider web!",
+                    x_monnam(u.usteed, steed_article, "poor",
+                             SUPPRESS_SADDLE, FALSE));
+            } else if (!strcmp(u_locomotion("stumble"), "stumble")) {
+                You(trap->madeby_u ? "stumble into your spider web!"
+                                   : "stumble into a spider web!");
             } else {
-                Sprintf(verbbuf, "%s into", u_locomotion("stumble"));
+                You(trap->madeby_u ? "%s into your spider web!"
+                                   : "%s into a spider web!",
+                    u_locomotion("stumble"));
             }
-            You("%s %s spider web!", verbbuf, a_your[trap->madeby_u]);
         }
 
         /* time will be adjusted below */
@@ -2497,7 +2570,8 @@ trapeffect_web(
             else {
                 tim = 0;
                 if (webmsgok)
-                    You("tear through %s web!", a_your[trap->madeby_u]);
+                    You(trap->madeby_u ? "tear through your web!"
+                                       : "tear through a web!");
                 deltrap(trap);
                 newsym(u.ux, u.uy); /* get rid of trap symbol */
             }
@@ -2534,8 +2608,9 @@ trapeffect_web(
                 tear_web = TRUE;
             } else if (in_sight) {
                 pline_mon(mtmp,
-                      "%s is caught in %s spider web.", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                      trap->madeby_u ? "%s is caught in your spider web."
+                                     : "%s is caught in a spider web.",
+                      Monnam(mtmp));
                 seetrap(trap);
             }
             mtmp->mtrapped = tear_web ? 0 : 1;
@@ -2560,15 +2635,17 @@ trapeffect_web(
         if (tear_web) {
             if (in_sight)
                 pline_mon(mtmp,
-                     "%s tears through %s spider web!", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                     trap->madeby_u ? "%s tears through your spider web!"
+                                    : "%s tears through a spider web!",
+                      Monnam(mtmp));
             deltrap(trap);
             newsym(mtmp->mx, mtmp->my);
         } else if (forcetrap && !mtmp->mtrapped) {
             if (in_sight) {
                 pline_mon(mtmp,
-                      "%s avoids %s spider web!", Monnam(mtmp),
-                      a_your[trap->madeby_u]);
+                      trap->madeby_u ? "%s avoids your spider web!"
+                                     : "%s avoids a spider web!",
+                      Monnam(mtmp));
                 seetrap(trap);
             }
         }
@@ -2768,7 +2845,6 @@ trapeffect_poly_trap(
     if (mtmp == &gy.youmonst) {
         boolean viasitting = (trflags & VIASITTING) != 0;
         int steed_article = ARTICLE_THE;
-        char verbbuf[BUFSZ];
 
         /* suppress article in various steed messages when using its
            name (which won't occur when hallucinating) */
@@ -2777,14 +2853,15 @@ trapeffect_poly_trap(
 
         seetrap(trap);
         if (viasitting)
-            Strcpy(verbbuf, "trigger"); /* follows "You sit down." */
+            You("trigger a polymorph trap!"); /* follows "You sit down." */
         else if (u.usteed)
-            Sprintf(verbbuf, "lead %s onto",
-                    x_monnam(u.usteed, steed_article, (char *) 0,
-                             SUPPRESS_SADDLE, FALSE));
+            You("lead %s onto a polymorph trap!",
+                x_monnam(u.usteed, steed_article, (char *) 0,
+                         SUPPRESS_SADDLE, FALSE));
+        else if (!strcmp(u_locomotion("step"), "step"))
+            You("step onto a polymorph trap!");
         else
-            Sprintf(verbbuf, "%s onto", u_locomotion("step"));
-        You("%s a polymorph trap!", verbbuf);
+            You("%s onto a polymorph trap!", u_locomotion("step"));
         if (wearing_iron_shoes(mtmp)) {
             deltrap(trap);
             pline("%s warps strangely.", Yname2(uarmf));
@@ -2859,17 +2936,34 @@ trapeffect_landmine(
             if (!already_seen && rn2(3))
                 return Trap_Effect_Finished;
             feeltrap(trap);
-            pline("%s %s in a pile of soil below you.",
-                  already_seen ? "There is" : "You discover",
-                  trap->madeby_u ? "the trigger of your mine" : "a trigger");
+            if (already_seen)
+                pline(trap->madeby_u
+                      ? "There is the trigger of your mine"
+                        " in a pile of soil below you."
+                      : "There is a trigger in a pile of soil below you.");
+            else
+                pline(trap->madeby_u
+                      ? "You discover the trigger of your mine"
+                        " in a pile of soil below you."
+                      : "You discover a trigger in a pile of soil below you.");
             if (already_seen && rn2(3))
                 return Trap_Effect_Finished;
             Soundeffect(se_kaablamm_of_mine, 80);
-            pline("KAABLAMM!!!  %s %s%s off!",
-                  forcebungle ? "Your inept attempt sets"
-                  : "The air currents set",
-                  already_seen ? a_your[trap->madeby_u] : "",
-                  already_seen ? " land mine" : "it");
+            if (forcebungle)
+                pline(!already_seen
+                      ? "KAABLAMM!!!  Your inept attempt sets it off!"
+                      : trap->madeby_u
+                        ? "KAABLAMM!!!  Your inept attempt sets"
+                          " your land mine off!"
+                        : "KAABLAMM!!!  Your inept attempt sets"
+                          " a land mine off!");
+            else
+                pline(!already_seen
+                      ? "KAABLAMM!!!  The air currents set it off!"
+                      : trap->madeby_u
+                        ? "KAABLAMM!!!  The air currents set"
+                          " your land mine off!"
+                        : "KAABLAMM!!!  The air currents set a land mine off!");
         } else {
             /* prevent landmine from killing steed, throwing you to
              * the ground, and then that same landmine affecting you
@@ -2880,8 +2974,9 @@ trapeffect_landmine(
             if (recursive_mine)
                 return Trap_Effect_Finished;
             feeltrap(trap);
-            pline("KAABLAMM!!!  You triggered %s land mine!",
-                  a_your[trap->madeby_u]);
+            pline(trap->madeby_u
+                  ? "KAABLAMM!!!  You triggered your land mine!"
+                  : "KAABLAMM!!!  You triggered a land mine!");
             if (u.usteed)
                 steed_mid = u.usteed->m_id;
             recursive_mine = TRUE;
@@ -2933,19 +3028,21 @@ trapeffect_landmine(
                 return Trap_Effect_Finished;
             if (in_sight) {
                 newsym(mtmp->mx, mtmp->my);
-                pline_The("air currents set %s off!",
-                          already_seen ? "a land mine" : "it");
+                pline(already_seen ? "The air currents set a land mine off!"
+                                   : "The air currents set it off!");
             }
         } else if (in_sight) {
             newsym(mtmp->mx, mtmp->my);
             pline_mon(mtmp,
-                  "%s%s triggers %s land mine!",
-                  !Deaf ? "KAABLAMM!!!  " : "", Monnam(mtmp),
-                  a_your[trap->madeby_u]);
+                  !Deaf ? (trap->madeby_u
+                           ? "KAABLAMM!!!  %s triggers your land mine!"
+                           : "KAABLAMM!!!  %s triggers a land mine!")
+                        : (trap->madeby_u ? "%s triggers your land mine!"
+                                          : "%s triggers a land mine!"),
+                  Monnam(mtmp));
         }
         if (!in_sight && !Deaf)
-            pline("Kaablamm!  %s an explosion in the distance!",
-                  "You hear");  /* Deaf-aware */
+            pline("Kaablamm!  You hear an explosion in the distance!");
         blow_up_landmine(trap);
         /* explosion might have destroyed a drawbridge; don't
            dish out more damage if monster is already dead */
@@ -3060,25 +3157,24 @@ trapeffect_vibrating_square(
         if (see_it && !Blind) {
             seetrap(trap); /* before messages */
             if (in_sight) {
-                char buf[BUFSZ], *p, *monnm = mon_nam(mtmp);
+                char buf[BUFSZ], *monnm = mon_nam(mtmp);
 
                 if (nolimbs(mtmp->data) || m_in_air(mtmp)) {
                     /* just "beneath <mon>" */
-                    Strcpy(buf, monnm);
+                    You_see("a strange vibration beneath %s.", monnm);
                 } else {
-                    Strcpy(buf, s_suffix(monnm));
-                    p = eos(strcat(buf, " "));
-                    Strcpy(p, makeplural(mbodypart(mtmp, FOOT)));
+                    Strcpy(buf, makeplural(mbodypart(mtmp, FOOT)));
                     /* avoid "beneath 'rear paws'" or 'rear hooves' */
-                    (void) strsubst(p, "rear ", "");
+                    (void) strsubst(buf, "rear ", "");
+                    You_see("a strange vibration beneath %s %s.",
+                            s_suffix(monnm), buf);
                 }
-                You_see("a strange vibration beneath %s.", buf);
             } else {
                 /* notice something (hearing uses a larger threshold
                    for 'nearby') */
-                You_see("the ground vibrate %s.",
-                        (mdistu(mtmp) <= 2 * 2)
-                           ? "nearby" : "in the distance");
+                You_see((mdistu(mtmp) <= 2 * 2)
+                        ? "the ground vibrate nearby."
+                        : "the ground vibrate in the distance.");
             }
         }
     }
@@ -3340,17 +3436,29 @@ dotrap(struct trap *trap, unsigned trflags)
          * reason why the player cannot escape the trap with a dexterity
          * check, clinging to the ceiling, etc.
          */
-        pline("Air currents pull you down into %s %s!",
-              a_your[trap->madeby_u],
-              trapname(ttype, TRUE)); /* do force "pit" while hallucinating */
+        /* do force "pit" while hallucinating */
+        pline(trap->madeby_u ? "Air currents pull you down into your %s!"
+                             : "Air currents pull you down into a %s!",
+              trapname(ttype, TRUE));
         /* then proceed to normal trap effect */
     } else if (!forcetrap) {
         if (floor_trigger(ttype) && check_in_air(&gy.youmonst, trflags)) {
             if (already_seen) {
-                You("%s over %s %s.", u_locomotion("step"),
-                    (ttype == ARROW_TRAP && !trap->madeby_u)
-                    ? "an" : a_your[trap->madeby_u],
-                    trapname(ttype, FALSE));
+                if (!strcmp(u_locomotion("step"), "step")) {
+                    if (trap->madeby_u)
+                        You("step over your %s.", trapname(ttype, FALSE));
+                    else if (ttype == ARROW_TRAP)
+                        You("step over an %s.", trapname(ttype, FALSE));
+                    else
+                        You("step over a %s.", trapname(ttype, FALSE));
+                } else if (trap->madeby_u) {
+                    You("%s over your %s.", u_locomotion("step"),
+                        trapname(ttype, FALSE));
+                } else {
+                    You((ttype == ARROW_TRAP) ? "%s over an %s."
+                                              : "%s over a %s.",
+                        u_locomotion("step"), trapname(ttype, FALSE));
+                }
             }
             return;
         }
@@ -3649,8 +3757,8 @@ launch_obj(
                 You_hear("someone bowling.");
             } else {
                 Soundeffect(se_rumbling, 60);
-                You_hear("rumbling %s.", (distu(x1, y1) <= 4 * 4) ? "nearby"
-                                           : "in the distance");
+                You_hear((distu(x1, y1) <= 4 * 4)
+                         ? "rumbling nearby." : "rumbling in the distance.");
             }
         }
         style &= ~LAUNCH_UNSEEN;
@@ -3763,10 +3871,11 @@ launch_obj(
                     if (rn2(10) > 2) {
                         if (cansee(x, y))
                             set_msg_xy(x, y);
-                        pline("KAABLAMM!!!%s",
-                              cansee(x, y)
-                               ? "  The rolling boulder triggers a land mine."
-                               : "");
+                        if (cansee(x, y))
+                            pline("KAABLAMM!!!  The rolling boulder"
+                                  " triggers a land mine.");
+                        else
+                            pline("KAABLAMM!!!");
                         deltrap(t);
                         del_engr_at(x, y);
                         place_object(singleobj, x, y);
@@ -3837,14 +3946,20 @@ launch_obj(
                 break;
             }
             if (otyp == BOULDER && (otmp2 = sobj_at(BOULDER, x, y)) != 0) {
-                const char *bmsg = " as one boulder sets another in motion";
+                boolean sets_off = TRUE;
                 coordxy fx = x + dx, fy = y + dy;
 
                 if (!isok(fx, fy) || !dist || IS_OBSTRUCTED(levl[fx][fy].typ))
-                    bmsg = " as one boulder hits another";
+                    sets_off = FALSE;
 
                 Soundeffect(se_loud_crash, 80);
-                You_hear("a loud crash%s!", cansee(x, y) ? bmsg : "");
+                if (!cansee(x, y))
+                    You_hear("a loud crash!");
+                else if (sets_off)
+                    You_hear("a loud crash as one boulder sets"
+                             " another in motion!");
+                else
+                    You_hear("a loud crash as one boulder hits another!");
                 obj_extract_self(otmp2);
                 /* pass off the otrapped flag to the next boulder */
                 otmp2->otrapped = singleobj->otrapped;
@@ -4087,8 +4202,9 @@ mintrap(struct monst *mtmp, unsigned mintrapflags)
                 if (canseemon(mtmp)) {
                     set_msg_xy(mtmp->mx, mtmp->my);
                     if (is_pit(trap->ttyp))
-                        pline("%s climbs %sout of the pit.", Monnam(mtmp),
-                              m_easy_escape_pit(mtmp) ? "easily " : "");
+                        pline(m_easy_escape_pit(mtmp)
+                              ? "%s climbs easily out of the pit."
+                              : "%s climbs out of the pit.", Monnam(mtmp));
                     else if (trap->ttyp == BEAR_TRAP || trap->ttyp == WEB)
                         pline("%s pulls free of the %s.", Monnam(mtmp),
                               trapname(trap->ttyp, FALSE));
@@ -4204,6 +4320,31 @@ minstapetrify(struct monst *mon, boolean byplayer)
         monstone(mon);
 }
 
+/* "<arg> touch the <monster> corpse."; the callers give the opening
+   clause, and each one known is a whole format of its own */
+staticfn void
+selftouch_msg(const char *arg, struct obj *corpse)
+{
+    const char *what = corpse_xname(corpse, (const char *) 0, CXN_PFX_THE);
+
+    if (!strcmp(arg, "You"))
+        pline("You touch %s.", what);
+    else if (!strcmp(arg, "Falling, you"))
+        pline("Falling, you touch %s.", what);
+    else if (!strcmp(arg, "Falling down, you"))
+        pline("Falling down, you touch %s.", what);
+    else if (!strcmp(arg, "Shaken, you"))
+        pline("Shaken, you touch %s.", what);
+    else if (!strcmp(arg, "As you fall, you"))
+        pline("As you fall, you touch %s.", what);
+    else if (!strcmp(arg, "After losing your gloves, you"))
+        pline("After losing your gloves, you touch %s.", what);
+    else if (!strcmp(arg, "No longer petrify-resistant, you"))
+        pline("No longer petrify-resistant, you touch %s.", what);
+    else
+        pline("%s touch %s.", arg, what);
+}
+
 void
 selftouch(const char *arg)
 {
@@ -4213,7 +4354,7 @@ selftouch(const char *arg)
     if (uwep && uwep->otyp == CORPSE && touch_petrifies(&mons[uwep->corpsenm])
         && !Stone_resistance) {
         corpse_pmname = obj_pmname(uwep);
-        pline("%s touch the %s corpse.", arg, corpse_pmname);
+        selftouch_msg(arg, uwep);
         Sprintf(kbuf, "%s corpse", an(corpse_pmname));
         instapetrify(kbuf);
         /* life-saved; unwield the corpse if we can't handle it */
@@ -4225,7 +4366,7 @@ selftouch(const char *arg)
     if (u.twoweap && uswapwep && uswapwep->otyp == CORPSE
         && touch_petrifies(&mons[uswapwep->corpsenm]) && !Stone_resistance) {
         corpse_pmname = obj_pmname(uswapwep);
-        pline("%s touch the %s corpse.", arg, corpse_pmname);
+        selftouch_msg(arg, uswapwep);
         Sprintf(kbuf, "%s corpse", an(corpse_pmname));
         instapetrify(kbuf);
         /* life-saved; unwield the corpse */
@@ -4527,7 +4668,12 @@ climb_pit(void)
     } else if ((Flying || is_clinger(gy.youmonst.data)) && !Sokoban) {
         /* eg fell in pit, then poly'd to a flying monster;
            or used '>' to deliberately enter it */
-        You("%s from the %s.", u_locomotion("climb"), pitname);
+        if (!strcmp(u_locomotion("climb"), "climb"))
+            You("climb from the %s.", pitname);
+        else if (!strcmp(u_locomotion("climb"), "fly"))
+            You("fly from the %s.", pitname);
+        else
+            You("%s from the %s.", u_locomotion("climb"), pitname);
         reset_utrap(FALSE);
         fill_pit(u.ux, u.uy);
         gv.vision_full_recalc = 1; /* vision limits change */
@@ -4575,7 +4721,8 @@ dofiretrap(
             losehp(rnd(3), "boiling water", KILLED_BY);
         return;
     }
-    pline("A %s %s from %s!", tower_of_flame, box ? "bursts" : "erupts",
+    pline(box ? "A tower of flame bursts from %s!"
+              : "A tower of flame erupts from %s!",
           the(box ? xname(box) : surface(u.ux, u.uy)));
     if (Fire_resistance) {
         shieldeff(u.ux, u.uy);
