@@ -45,6 +45,7 @@ staticfn boolean arti_invoke_cost(struct obj *) NONNULLARG1;
 staticfn int arti_invoke(struct obj *);
 staticfn boolean Mb_hit(struct monst * magr, struct monst *mdef,
                       struct obj *, int *, int, boolean, char *);
+staticfn void mb_hit_msg(int, boolean, const char *);
 staticfn unsigned long abil_to_spfx(long *) NONNULLARG1;
 staticfn uchar abil_to_adtyp(long *) NONNULLARG1;
 staticfn int glow_strength(int);
@@ -1241,10 +1242,70 @@ enum mb_effect_indices {
 };
 
 #define MB_MAX_DIEROLL 8 /* rolls above this aren't magical */
-static const char *const mb_verb[2][NUM_MB_INDICES] = {
-    { "probe", "stun", "scare", "cancel" },
-    { "prod", "amaze", "tickle", "purge" },
-};
+
+/* the message of Magicbane hitting: one whole format for each verb (probe,
+   stun, scare, cancel; prod, amaze, tickle, purge for a hallucinating hero)
+   and for hitting you or something else; hittee is the name of what it
+   hits, "you" or mon_nam(mdef) */
+staticfn void
+mb_hit_msg(int attack_indx, boolean youdefend, const char *hittee)
+{
+    if (!Hallucination) {
+        switch (attack_indx) {
+        case MB_INDEX_PROBE:
+            if (youdefend)
+                pline_The("magic-absorbing blade probes you!");
+            else
+                pline_The("magic-absorbing blade probes %s!", hittee);
+            break;
+        case MB_INDEX_STUN:
+            if (youdefend)
+                pline_The("magic-absorbing blade stuns you!");
+            else
+                pline_The("magic-absorbing blade stuns %s!", hittee);
+            break;
+        case MB_INDEX_SCARE:
+            if (youdefend)
+                pline_The("magic-absorbing blade scares you!");
+            else
+                pline_The("magic-absorbing blade scares %s!", hittee);
+            break;
+        default: /* MB_INDEX_CANCEL */
+            if (youdefend)
+                pline_The("magic-absorbing blade cancels you!");
+            else
+                pline_The("magic-absorbing blade cancels %s!", hittee);
+            break;
+        }
+    } else {
+        switch (attack_indx) {
+        case MB_INDEX_PROBE:
+            if (youdefend)
+                pline_The("magic-absorbing blade prods you!");
+            else
+                pline_The("magic-absorbing blade prods %s!", hittee);
+            break;
+        case MB_INDEX_STUN:
+            if (youdefend)
+                pline_The("magic-absorbing blade amazes you!");
+            else
+                pline_The("magic-absorbing blade amazes %s!", hittee);
+            break;
+        case MB_INDEX_SCARE:
+            if (youdefend)
+                pline_The("magic-absorbing blade tickles you!");
+            else
+                pline_The("magic-absorbing blade tickles %s!", hittee);
+            break;
+        default: /* MB_INDEX_CANCEL */
+            if (youdefend)
+                pline_The("magic-absorbing blade purges you!");
+            else
+                pline_The("magic-absorbing blade purges %s!", hittee);
+            break;
+        }
+    }
+}
 
 /* called when someone is being hit by Magicbane */
 staticfn boolean
@@ -1257,11 +1318,10 @@ Mb_hit(struct monst *magr, /* attacker */
        char *hittee)       /* target's name: "you" or mon_nam(mdef) */
 {
     struct permonst *old_mdat;
-    const char *verb;
     boolean youattack = (magr == &gy.youmonst),
             youdefend = (mdef == &gy.youmonst),
             resisted = FALSE, do_stun, do_confuse, result;
-    int attack_indx, fakeidx, scare_dieroll = MB_MAX_DIEROLL / 2;
+    int attack_indx, scare_dieroll = MB_MAX_DIEROLL / 2;
 
     result = FALSE; /* no message given yet */
     /* the most severe effects are less likely at higher enchantment */
@@ -1301,11 +1361,9 @@ Mb_hit(struct monst *magr, /* attacker */
     }
 
     /* give the hit message prior to inflicting the effects */
-    verb = mb_verb[!!Hallucination][attack_indx];
     if (youattack || youdefend || vis) {
         result = TRUE;
-        pline_The("magic-absorbing blade %s %s!",
-                  vtense((const char *) 0, verb), hittee);
+        mb_hit_msg(attack_indx, youdefend, hittee);
         /* assume probing has some sort of noticeable feedback
            even if it is being done by one monster to another */
         if (attack_indx == MB_INDEX_PROBE && !canspotmon(mdef))
@@ -1382,7 +1440,8 @@ Mb_hit(struct monst *magr, /* attacker */
 
     case MB_INDEX_PROBE:
         if (youattack && (mb->spe == 0 || !rn2(3 * abs(mb->spe)))) {
-            pline_The("%s is insightful.", verb);
+            pline_The(Hallucination ? "prod is insightful."
+                                    : "probe is insightful.");
             /* pre-damage status */
             probe_monster(mdef);
         }
@@ -1394,7 +1453,7 @@ Mb_hit(struct monst *magr, /* attacker */
             make_stunned(((HStun & TIMEOUT) + 3L), FALSE);
         else
             mdef->mstun = 1;
-        /* avoid extra stun message below if we used mb_verb["stun"] above */
+        /* avoid extra stun message below if we said "stuns" above */
         if (attack_indx == MB_INDEX_STUN)
             do_stun = FALSE;
     }
@@ -1407,28 +1466,32 @@ Mb_hit(struct monst *magr, /* attacker */
             mdef->mconf = 1;
     }
 
-    /* now give message(s) describing side-effects; Use fakename
-       so vtense() won't be fooled by assigned name ending in 's' */
-    fakeidx = youdefend ? 1 : 0;
+    /* now give message(s) describing side-effects */
     if (youattack || youdefend || vis) {
         (void) upstart(hittee); /* capitalize */
         if (resisted) {
-            pline("%s %s!", hittee, vtense(fakename[fakeidx], "resist"));
+            if (youdefend)
+                pline("You resist!");
+            else
+                pline("%s resists!", hittee);
             shieldeff(youdefend ? u.ux : mdef->mx,
                       youdefend ? u.uy : mdef->my);
         }
         if ((do_stun || do_confuse) && flags.verbose) {
-            char buf[BUFSZ];
-
-            buf[0] = '\0';
-            if (do_stun)
-                Strcat(buf, "stunned");
-            if (do_stun && do_confuse)
-                Strcat(buf, " and ");
-            if (do_confuse)
-                Strcat(buf, "confused");
-            pline("%s %s %s%c", hittee, vtense(fakename[fakeidx], "are"), buf,
-                  (do_stun && do_confuse) ? '!' : '.');
+            if (youdefend) {
+                if (do_stun && do_confuse)
+                    pline("You are stunned and confused!");
+                else if (do_stun)
+                    pline("You are stunned.");
+                else
+                    pline("You are confused.");
+            } else if (do_stun && do_confuse) {
+                pline("%s is stunned and confused!", hittee);
+            } else if (do_stun) {
+                pline("%s is stunned.", hittee);
+            } else {
+                pline("%s is confused.", hittee);
+            }
         }
     }
 
@@ -1482,14 +1545,18 @@ artifact_hit(
 
     /* the four basic attacks: fire, cold, shock and missiles */
     if (attacks(AD_FIRE, otmp)) {
-        if (realizes_damage)
-            pline_The("fiery blade %s %s%c",
-                      !gs.spec_dbon_applies
-                          ? "hits"
-                          : (mdef->data == &mons[PM_WATER_ELEMENTAL])
-                                ? "vaporizes part of"
-                                : "burns",
-                      hittee, !gs.spec_dbon_applies ? '.' : '!');
+        if (realizes_damage) {
+            if (!gs.spec_dbon_applies)
+                pline_The(youdefend ? "fiery blade hits you."
+                                    : "fiery blade hits %s.", hittee);
+            else if (mdef->data == &mons[PM_WATER_ELEMENTAL])
+                pline_The(youdefend ? "fiery blade vaporizes part of you!"
+                                    : "fiery blade vaporizes part of %s!",
+                          hittee);
+            else
+                pline_The(youdefend ? "fiery blade burns you!"
+                                    : "fiery blade burns %s!", hittee);
+        }
         if (!rn2(4)) {
             int itemdmg = destroy_items(mdef, AD_FIRE, *dmgptr);
             if (!youdefend)
@@ -1501,10 +1568,14 @@ artifact_hit(
         return realizes_damage;
     }
     if (attacks(AD_COLD, otmp)) {
-        if (realizes_damage)
-            pline_The("ice-cold blade %s %s%c",
-                      !gs.spec_dbon_applies ? "hits" : "freezes", hittee,
-                      !gs.spec_dbon_applies ? '.' : '!');
+        if (realizes_damage) {
+            if (!gs.spec_dbon_applies)
+                pline_The(youdefend ? "ice-cold blade hits you."
+                                    : "ice-cold blade hits %s.", hittee);
+            else
+                pline_The(youdefend ? "ice-cold blade freezes you!"
+                                    : "ice-cold blade freezes %s!", hittee);
+        }
         if (!rn2(4)) {
             int itemdmg = destroy_items(mdef, AD_COLD, *dmgptr);
             if (!youdefend)
@@ -1513,10 +1584,16 @@ artifact_hit(
         return realizes_damage;
     }
     if (attacks(AD_ELEC, otmp)) {
-        if (realizes_damage)
-            pline_The("massive hammer hits%s %s%c",
-                      !gs.spec_dbon_applies ? "" : "!  Lightning strikes",
-                      hittee, !gs.spec_dbon_applies ? '.' : '!');
+        if (realizes_damage) {
+            if (!gs.spec_dbon_applies)
+                pline_The(youdefend ? "massive hammer hits you."
+                                    : "massive hammer hits %s.", hittee);
+            else
+                pline_The(youdefend
+                          ? "massive hammer hits!  Lightning strikes you!"
+                          : "massive hammer hits!  Lightning strikes %s!",
+                          hittee);
+        }
         if (gs.spec_dbon_applies)
             wake_nearto(mdef->mx, mdef->my, 4 * 4);
         if (!rn2(5)) {
@@ -1527,12 +1604,17 @@ artifact_hit(
         return realizes_damage;
     }
     if (attacks(AD_MAGM, otmp)) {
-        if (realizes_damage)
-            pline_The("imaginary widget hits%s %s%c",
-                      !gs.spec_dbon_applies
-                          ? ""
-                          : "!  A hail of magic missiles strikes",
-                      hittee, !gs.spec_dbon_applies ? '.' : '!');
+        if (realizes_damage) {
+            if (!gs.spec_dbon_applies)
+                pline_The(youdefend ? "imaginary widget hits you."
+                                    : "imaginary widget hits %s.", hittee);
+            else
+                pline_The(youdefend
+                          ? "imaginary widget hits!  A hail of magic missiles"
+                            " strikes you!"
+                          : "imaginary widget hits!  A hail of magic missiles"
+                            " strikes %s!", hittee);
+        }
         return realizes_damage;
     }
 
@@ -1573,13 +1655,15 @@ artifact_hit(
                     return TRUE;
                 }
                 *dmgptr = 2 * mdef->mhp + FATAL_DAMAGE_MODIFIER;
-                pline("%s cuts %s in half!", wepdesc, mon_nam(mdef));
+                pline("The razor-sharp blade cuts %s in half!", mon_nam(mdef));
                 observe_object(otmp);
                 return TRUE;
             } else {
                 if (bigmonst(gy.youmonst.data)) {
-                    pline("%s cuts deeply into you!",
-                          magr ? Monnam(magr) : wepdesc);
+                    if (magr)
+                        pline("%s cuts deeply into you!", Monnam(magr));
+                    else
+                        pline("The razor-sharp blade cuts deeply into you!");
                     *dmgptr *= 2;
                     return TRUE;
                 }
@@ -1590,14 +1674,13 @@ artifact_hit(
                  * damage does not prevent death.
                  */
                 *dmgptr = 2 * (Upolyd ? u.mh : u.uhp) + FATAL_DAMAGE_MODIFIER;
-                pline("%s cuts you in half!", wepdesc);
+                pline("The razor-sharp blade cuts you in half!");
                 observe_object(otmp);
                 return TRUE;
             }
         } else if (is_art(otmp, ART_VORPAL_BLADE)
                    && (dieroll == 1 || mdef->data == &mons[PM_JABBERWOCK])) {
-            static const char *const behead_msg[2] = { "%s beheads %s!",
-                                                       "%s decapitates %s!" };
+            boolean decapitates;
 
             if (youattack && engulfing_u(mdef))
                 return FALSE;
@@ -1617,8 +1700,9 @@ artifact_hit(
                     return TRUE;
                 }
                 *dmgptr = 2 * mdef->mhp + FATAL_DAMAGE_MODIFIER;
-                pline(ROLL_FROM(behead_msg), wepdesc,
-                      mon_nam(mdef));
+                decapitates = (rn2(2) != 0);
+                pline(decapitates ? "%s decapitates %s!" : "%s beheads %s!",
+                      wepdesc, mon_nam(mdef));
                 if (Hallucination && !flags.female)
                     pline("Good job Henry, but that wasn't Anne.");
                 observe_object(otmp);
@@ -1637,7 +1721,9 @@ artifact_hit(
                     return TRUE;
                 }
                 *dmgptr = 2 * (Upolyd ? u.mh : u.uhp) + FATAL_DAMAGE_MODIFIER;
-                pline(ROLL_FROM(behead_msg), wepdesc, "you");
+                decapitates = (rn2(2) != 0);
+                pline(decapitates ? "%s decapitates you!"
+                                  : "%s beheads you!", wepdesc);
                 observe_object(otmp);
                 /* Should amulets fall off? */
                 return TRUE;
@@ -1647,7 +1733,6 @@ artifact_hit(
     if (spec_ability(otmp, SPFX_DRLI)) {
         /* some non-living creatures (golems, vortices) are vulnerable to
            life drain effects so can get "<Arti> draws the <life>" feedback */
-        const char *life = nonliving(mdef->data) ? "animating force" : "life";
 
         if (!youdefend) {
             int m_lev = (int) mdef->m_lev, /* will be 0 for 1d4 mon */
@@ -1666,11 +1751,15 @@ artifact_hit(
                 char *otmpname = distant_name(otmp, xname);
 
                 if (is_art(otmp, ART_STORMBRINGER))
-                    pline_The("%s blade draws the %s from %s!",
-                              hcolor(NH_BLACK), life, mon_nam(mdef));
+                    pline_The(nonliving(mdef->data)
+                              ? "%s blade draws the animating force from %s!"
+                              : "%s blade draws the life from %s!",
+                              hcolor(NH_BLACK), mon_nam(mdef));
                 else
-                    pline("%s draws the %s from %s!",
-                          The(otmpname), life, mon_nam(mdef));
+                    pline(nonliving(mdef->data)
+                          ? "%s draws the animating force from %s!"
+                          : "%s draws the life from %s!",
+                          The(otmpname), mon_nam(mdef));
             }
             if (mdef->m_lev == 0) {
                 /* losing a level when at 0 is fatal */
@@ -1696,21 +1785,28 @@ artifact_hit(
             int oldhpmax = u.uhpmax;
 
             if (Blind) {
-                You_feel("an %s drain your %s!",
-                         is_art(otmp, ART_STORMBRINGER)
-                            ? "unholy blade"
-                            : "object",
-                         life);
+                if (is_art(otmp, ART_STORMBRINGER))
+                    You_feel(nonliving(mdef->data)
+                             ? "an unholy blade drain your animating force!"
+                             : "an unholy blade drain your life!");
+                else
+                    You_feel(nonliving(mdef->data)
+                             ? "an object drain your animating force!"
+                             : "an object drain your life!");
             } else {
                 /* call distant_name() for possible side-effects even if
                    the result won't be printed */
                 char *otmpname = distant_name(otmp, xname);
 
                 if (is_art(otmp, ART_STORMBRINGER))
-                    pline_The("%s blade drains your %s!",
-                              hcolor(NH_BLACK), life);
+                    pline_The(nonliving(mdef->data)
+                              ? "%s blade drains your animating force!"
+                              : "%s blade drains your life!",
+                              hcolor(NH_BLACK));
                 else
-                    pline("%s drains your %s!", The(otmpname), life);
+                    pline(nonliving(mdef->data)
+                          ? "%s drains your animating force!"
+                          : "%s drains your life!", The(otmpname));
             }
             losexp("life drainage");
             if (magr && magr->mhp < magr->mhpmax) {
@@ -1789,13 +1885,13 @@ invoke_healing(struct obj *obj)
     if (healamt || Sick || Slimed || Blinded > creamed)
         You_feel("better.");
     if (healamt || Sick || Slimed || BlindedTimeout > creamed)
-        You_feel("%sbetter.",
-                 (!healamt && !Sick && !Slimed
+        You_feel((!healamt && !Sick && !Slimed
                   /* when healing temporary blindness (aside from
                      goop covering face), might still be blind
                      due to PermaBlind or eyeless polymorph;
                      vary the message in that situation */
-                  && (HBlinded & ~TIMEOUT) != 0L) ? "slightly " : "");
+                  && (HBlinded & ~TIMEOUT) != 0L) ? "slightly better."
+                                                  : "better.");
     else {
         nothing_special(obj);
         return ECMD_TIME;
@@ -2006,16 +2102,16 @@ invoke_banish(struct obj *obj UNUSED)
     }
 
     if (nvanished) {
-        char subject[] = "demons";
-
-        if (nvanished == 1)
-            *(eos(subject) - 1) = '\0'; /* remove 's' */
-        pline("%s %s %s in a cloud of brimstone!",
-              nstayed ? ((nvanished > nstayed)
-                         ? "Most of the"
-                         : "Some of the")
-              : "The",
-              subject, vtense(subject, "disappear"));
+        if (!nstayed)
+            pline(nvanished == 1
+                  ? "The demon disappears in a cloud of brimstone!"
+                  : "The demons disappear in a cloud of brimstone!");
+        else if (nvanished > nstayed)
+            pline("Most of the demons disappear in a cloud of brimstone!");
+        else
+            pline(nvanished == 1
+                  ? "Some of the demon disappears in a cloud of brimstone!"
+                  : "Some of the demons disappear in a cloud of brimstone!");
     }
     return ECMD_TIME;
 }
@@ -2222,8 +2318,8 @@ arti_invoke(struct obj *obj)
             }
             newsym(u.ux, u.uy);
             if (on)
-                Your("body takes on a %s transparency...",
-                     Hallucination ? "normal" : "strange");
+                Your(Hallucination ? "body takes on a normal transparency..."
+                                   : "body takes on a strange transparency...");
             else
                 Your("body seems to unfade...");
             break;
@@ -2291,7 +2387,8 @@ arti_speak(struct obj *obj)
     line = getrumor(bcsign(obj), buf, TRUE);
     if (!*line)
         line = "NetHack rumors file closed for renovation.";
-    pline("%s:", Tobjnam(obj, "whisper"));
+    pline(is_plural(obj) ? "%s whisper:" : "%s whispers:",
+          Tobjnam(obj, (char *) 0));
     SetVoice((struct monst *) 0, 0, 80, voice_talking_artifact);
     verbalize1(line);
     return ECMD_TIME;
@@ -2478,8 +2575,20 @@ Sting_effects(
         if (orc_count == -1 && gw.warn_obj_cnt > 0) {
             /* -1 means that blindness has just been toggled; give a
                'continue' message that eventual 'stop' message will match */
-            pline("%s is %s.", bare_artifactname(uwep),
-                  glow_verb(Blind ? 0 : gw.warn_obj_cnt, TRUE));
+            switch (glow_strength(Blind ? 0 : gw.warn_obj_cnt)) {
+            case 0:
+                pline("%s is quivering.", bare_artifactname(uwep));
+                break;
+            case 1:
+                pline("%s is flickering.", bare_artifactname(uwep));
+                break;
+            case 2:
+                pline("%s is glimmering.", bare_artifactname(uwep));
+                break;
+            default:
+                pline("%s is gleaming.", bare_artifactname(uwep));
+                break;
+            }
         } else if (newstr > 0 && newstr != oldstr) {
             /* goto_level() -> docrt() -> see_monsters() -> Sting_effects();
                if "you materialize on a different level" is pending, give
@@ -2487,18 +2596,42 @@ Sting_effects(
             maybe_lvltport_feedback(); /* usually called by goto_level() */
 
             /* 'start' message */
-            if (!Blind)
-                pline("%s %s %s%c", bare_artifactname(uwep),
-                      otense(uwep, glow_verb(orc_count, FALSE)),
-                      glow_color(uwep->oartifact),
-                      (newstr > oldstr) ? '!' : '.');
-            else if (oldstr == 0) /* quivers */
-                pline("%s %s slightly.", bare_artifactname(uwep),
-                      otense(uwep, glow_verb(0, FALSE)));
+            if (!Blind) {
+                /* newstr is 1..3 here: flickers, glimmers or gleams */
+                if (newstr == 1)
+                    pline(newstr > oldstr ? "%s flickers %s!"
+                                          : "%s flickers %s.",
+                          bare_artifactname(uwep),
+                          glow_color(uwep->oartifact));
+                else if (newstr == 2)
+                    pline(newstr > oldstr ? "%s glimmers %s!"
+                                          : "%s glimmers %s.",
+                          bare_artifactname(uwep),
+                          glow_color(uwep->oartifact));
+                else
+                    pline(newstr > oldstr ? "%s gleams %s!"
+                                          : "%s gleams %s.",
+                          bare_artifactname(uwep),
+                          glow_color(uwep->oartifact));
+            } else if (oldstr == 0) { /* quivers */
+                pline("%s quivers slightly.", bare_artifactname(uwep));
+            }
         } else if (orc_count == 0 && gw.warn_obj_cnt > 0) {
             /* 'stop' message */
-            pline("%s stops %s.", bare_artifactname(uwep),
-                  glow_verb(Blind ? 0 : gw.warn_obj_cnt, TRUE));
+            switch (glow_strength(Blind ? 0 : gw.warn_obj_cnt)) {
+            case 0:
+                pline("%s stops quivering.", bare_artifactname(uwep));
+                break;
+            case 1:
+                pline("%s stops flickering.", bare_artifactname(uwep));
+                break;
+            case 2:
+                pline("%s stops glimmering.", bare_artifactname(uwep));
+                break;
+            default:
+                pline("%s stops gleaming.", bare_artifactname(uwep));
+                break;
+            }
         }
     }
 }
@@ -2531,8 +2664,10 @@ retouch_object(
 
         /* hero can't handle this object, but didn't get touch_artifact()'s
            "<obj> evades your grasp|control" message; give an alternate one */
-        You_cant("handle %s%s!", yname(obj),
-                 obj->owornmask ? " anymore" : "");
+        if (obj->owornmask)
+            You_cant("handle %s anymore!", yname(obj));
+        else
+            You_cant("handle %s!", yname(obj));
         /* also inflict damage unless touch_artifact() already did so */
         if (!touch_blasted) {
             const char *what = killer_xname(obj);
@@ -2754,17 +2889,36 @@ count_surround_traps(coordxy x, coordxy y)
 void
 mkot_trap_warn(void)
 {
-    static const char *const heat[7] = {
-        "cool", "slightly warm", "warm", "very warm",
-        "hot", "very hot", "like fire"
-    };
+    static const int max_heat = 6; /* cool .. like fire */
 
     if (!uarmg && u_wield_art(ART_MASTER_KEY_OF_THIEVERY)) {
         int idx, ntraps = count_surround_traps(u.ux, u.uy);
 
         if (ntraps != gm.mkot_trap_warn_count) {
-            idx = min(ntraps, SIZE(heat) - 1);
-            pline_The("Key feels %s%c", heat[idx], (ntraps > 3) ? '!' : '.');
+            idx = min(ntraps, max_heat);
+            switch (idx) {
+            case 0:
+                pline_The("Key feels cool.");
+                break;
+            case 1:
+                pline_The("Key feels slightly warm.");
+                break;
+            case 2:
+                pline_The("Key feels warm.");
+                break;
+            case 3:
+                pline_The("Key feels very warm.");
+                break;
+            case 4:
+                pline_The("Key feels hot!");
+                break;
+            case 5:
+                pline_The("Key feels very hot!");
+                break;
+            default:
+                pline_The("Key feels like fire!");
+                break;
+            }
         }
         gm.mkot_trap_warn_count = ntraps;
     } else
