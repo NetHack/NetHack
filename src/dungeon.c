@@ -80,7 +80,7 @@ staticfn boolean interest_mapseen(mapseen *);
 staticfn void count_feat_lastseentyp(mapseen *, coordxy, coordxy);
 staticfn void traverse_mapseenchn(int, winid, int, int, int *);
 staticfn const char *seen_string(xint16, const char *) NONNULL NONNULLARG2;
-staticfn const char *br_string2(branch *) NONNULL NONNULLARG1;
+staticfn const char *br_string2(branch *, boolean) NONNULL NONNULLARG1;
 staticfn const char *shop_string(int) NONNULL;
 staticfn char *tunesuffix(mapseen *, char *, size_t) NONNULL NONNULLPTRS;
 
@@ -295,6 +295,15 @@ dname_to_dnum(const char *s)
 }
 
 RESTORE_WARNING_UNREACHABLE_CODE
+
+/* the name of dungeon 'dnum' as the player reads it: the language's word,
+   if it has one (context "dungeon", the English name is the key), else
+   dname.  Code that compares or files a name keeps using dname */
+const char *
+dungeon_name(int dnum)
+{
+    return i18n_term("dungeon", svd.dungeons[dnum].dname, 1L);
+}
 
 s_level *
 find_level(const char *s)
@@ -3443,9 +3452,11 @@ seen_string(xint16 x, const char *obj)
     return "(unknown)";
 }
 
-/* better br_string */
+/* better br_string; a whole format for the #overview line of a branch,
+   with the name of the dungeon it leads to and, if 'lev', the level it
+   leads to */
 staticfn const char *
-br_string2(branch *br)
+br_string2(branch *br, boolean lev)
 {
     /* Special case: quest portal says closed if kicked from quest */
     boolean closed_portal = (br->end2.dnum == quest_dnum
@@ -3453,16 +3464,25 @@ br_string2(branch *br)
 
     switch (br->type) {
     case BR_PORTAL:
-        return closed_portal ? "Sealed portal" : "Portal";
+        return closed_portal
+               ? (lev ? "Sealed portal to %s, level %d."
+                      : "Sealed portal to %s.")
+               : (lev ? "Portal to %s, level %d." : "Portal to %s.");
     case BR_NO_END1:
-        return "Connection";
+        return lev ? "Connection to %s, level %d." : "Connection to %s.";
     case BR_NO_END2:
-        return br->end1_up ? "One way stairs up" : "One way stairs down";
+        if (br->end1_up)
+            return lev ? "One way stairs up to %s, level %d."
+                       : "One way stairs up to %s.";
+        return lev ? "One way stairs down to %s, level %d."
+                   : "One way stairs down to %s.";
     case BR_STAIR:
-        return br->end1_up ? "Stairs up" : "Stairs down";
+        if (br->end1_up)
+            return lev ? "Stairs up to %s, level %d." : "Stairs up to %s.";
+        return lev ? "Stairs down to %s, level %d." : "Stairs down to %s.";
     }
 
-    return "(unknown)";
+    return lev ? "(unknown) to %s, level %d." : "(unknown) to %s.";
 }
 
 /* get the name of an endgame level; topten.c does something similar */
@@ -3616,15 +3636,16 @@ print_mapseen(
         if (svd.dungeons[dnum].dunlev_ureached == svd.dungeons[dnum].entry_lev
             /* suppress the negative numbers in the endgame */
             || In_endgame(&mptr->lev))
-            Sprintf(buf, "%s:", svd.dungeons[dnum].dname);
+            Sprintf(buf, "%s:", dungeon_name(dnum));
         else if (builds_up(&mptr->lev))
-            Sprintf(buf, "%s: levels %d up to %d",
-                    svd.dungeons[dnum].dname,
-                    depthstart + svd.dungeons[dnum].entry_lev - 1,
-                    depthstart + svd.dungeons[dnum].dunlev_ureached - 1);
+            i18n_snprintf_fit(buf, sizeof buf, "%s: levels %d up to %d",
+                              dungeon_name(dnum),
+                              depthstart + svd.dungeons[dnum].entry_lev - 1,
+                              depthstart
+                              + svd.dungeons[dnum].dunlev_ureached - 1);
         else
             i18n_snprintf_fit(buf, sizeof buf, "%s: levels %d to %d",
-                              svd.dungeons[dnum].dname, depthstart,
+                              dungeon_name(dnum), depthstart,
                               depthstart
                               + svd.dungeons[dnum].dunlev_ureached - 1);
 
@@ -3635,7 +3656,7 @@ print_mapseen(
     i = depthstart + mptr->lev.dlevel - 1;
     if (In_endgame(&mptr->lev))
         Sprintf(buf, "%s%s:", (final != -1) ? TAB : "",
-                endgamelevelname(tmpbuf, i));
+                i18n_term("dungeon", endgamelevelname(tmpbuf, i), 1L));
     else {
         Strcpy(buf, (final != -1) ? TAB : "");
         i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf), "Level %d:", i);
@@ -3762,16 +3783,17 @@ print_mapseen(
 
     /* print out branches */
     if (mptr->br) {
-        Sprintf(buf, "%s%s to %s", PREFIX, br_string2(mptr->br),
-                svd.dungeons[mptr->br->end2.dnum].dname);
-
         /* Since mapseen objects are printed out in increasing order
          * of dlevel, clarify which level this branch is going to
          * if the branch goes upwards.  Unless it's the end game.
          */
-        if (mptr->br->end1_up && !In_endgame(&(mptr->br->end2)))
-            Sprintf(eos(buf), ", level %d", depth(&(mptr->br->end2)));
-        Strcat(buf, ".");
+        Strcpy(buf, PREFIX);
+        i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf),
+                          br_string2(mptr->br,
+                                     (mptr->br->end1_up
+                                      && !In_endgame(&(mptr->br->end2)))),
+                          dungeon_name(mptr->br->end2.dnum),
+                          depth(&(mptr->br->end2)));
         add_menu_str(win, buf);
     }
 

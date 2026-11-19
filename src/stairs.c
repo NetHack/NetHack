@@ -240,7 +240,7 @@ stairs_description(
         Strcpy(outbuf, featname(key));
         Strcpy(key, outbuf);
         /* dungeons[].dname is capitalized; undo that for "The <Branch>" */
-        Strcpy(dname, svd.dungeons[tolev.dnum].dname);
+        Strcpy(dname, dungeon_name(tolev.dnum));
         (void) strsubst(dname, "The ", "the ");
         i18n_snprintf_fit(outbuf, BUFSZ, "%s to %s", key, dname);
     }
