@@ -16,6 +16,7 @@ staticfn boolean danger_uprops(void);
 staticfn int wipeoff(void);
 staticfn int menu_drop(int);
 staticfn boolean u_stuck_cannot_go(const char *);
+staticfn void climbed_up_msg(boolean);
 staticfn NHFILE *currentlevel_rewrite(void);
 staticfn void familiar_level_msg(void);
 staticfn void final_level(void);
@@ -100,8 +101,15 @@ boulder_hits_pool(
                 Strcpy(whobuf, "you");
                 if (u.usteed)
                     Strcpy(whobuf, y_monnam(u.usteed));
-                pline("%s %s %s into the %s.", upstart(whobuf),
-                      vtense(whobuf, "push"), the(xname(otmp)), what);
+                if (!u.usteed)
+                    pline("You push %s into the %s.", the(xname(otmp)),
+                          what);
+                else if (!strcmp(vtense(whobuf, "push"), "push"))
+                    pline("%s push %s into the %s.", upstart(whobuf),
+                          the(xname(otmp)), what);
+                else
+                    pline("%s pushes %s into the %s.", upstart(whobuf),
+                          the(xname(otmp)), what);
                 if (flags.verbose && !Blind)
                     pline("Now you can cross it!");
                 /* no splashing in this case */
@@ -110,16 +118,19 @@ boulder_hits_pool(
         if (!fills_up || !pushing) { /* splashing occurs */
             if (!u.uinwater) {
                 if (pushing ? !Blind : cansee(rx, ry)) {
-                    There("is a large splash as %s %s the %s.",
-                          the(xname(otmp)), fills_up ? "fills" : "falls into",
-                          what);
+                    if (fills_up)
+                        There("is a large splash as %s fills the %s.",
+                              the(xname(otmp)), what);
+                    else
+                        There("is a large splash as %s falls into the %s.",
+                              the(xname(otmp)), what);
                 } else if (!Deaf) {
                     if (lava) {
                         Soundeffect(se_sizzling, 100);
                     } else {
                         Soundeffect(se_splash, 100);
                     }
-                    You_hear("a%s splash.", lava ? " sizzling" : "");
+                    You_hear(lava ? "a sizzling splash." : "a splash.");
                 }
                 wake_nearto(rx, ry, 40);
             }
@@ -132,8 +143,9 @@ boulder_hits_pool(
             } else if (lava && next2u(rx, ry)) {
                 int dmg;
 
-                You("are hit by molten %s%c",
-                    hliquid("lava"), Fire_resistance ? '.' : '!');
+                You(Fire_resistance ? "are hit by molten %s."
+                                    : "are hit by molten %s!",
+                    hliquid("lava"));
                 burn_away_slime();
                 dmg = d((Fire_resistance ? 1 : 3), 6);
                 losehp(
@@ -242,14 +254,24 @@ flooreffects(
                 Soundeffect(se_crashing_boulder, 100);
                 You_hear("a CRASH! beneath you.");
             } else if (!Blind && cansee(x, y)) {
-                pline_The("boulder %s%s.",
-                          (ttyp == TRAPDOOR && !tseen) ? "triggers and " : "",
-                          (ttyp == TRAPDOOR) ? "plugs a trap door"
-                          : (ttyp == HOLE) ? "plugs a hole"
-                            : "fills a pit");
+                if (ttyp == TRAPDOOR)
+                    pline_The(!tseen ? "boulder triggers and plugs a trap door."
+                                     : "boulder plugs a trap door.");
+                else
+                    pline_The((ttyp == HOLE) ? "boulder plugs a hole."
+                                             : "boulder fills a pit.");
             } else {
                 Soundeffect(se_boulder_drop, 100);
-                You_hear("a boulder %s.", verb);
+                if (!strcmp(verb, "fall"))
+                    You_hear("a boulder fall.");
+                else if (!strcmp(verb, "drop"))
+                    You_hear("a boulder drop.");
+                else if (!strcmp(verb, "land"))
+                    You_hear("a boulder land.");
+                else if (!strcmp(verb, "settle"))
+                    You_hear("a boulder settle.");
+                else
+                    You_hear("a boulder %s.", verb);
             }
         }
         /*
@@ -293,8 +315,15 @@ flooreffects(
                 Soundeffect(se_item_tumble_downwards, 50);
                 You_hear("%s tumble downwards.", the(xname(obj)));
             } else {
-                pline("%s into %s pit.", Tobjnam(obj, "tumble"),
-                      the_your[t->madeby_u]);
+                /* Tobjnam() with no verb gives "The <obj>" */
+                if (is_plural(obj))
+                    pline(t->madeby_u ? "%s tumble into your pit."
+                                      : "%s tumble into the pit.",
+                          Tobjnam(obj, (char *) 0));
+                else
+                    pline(t->madeby_u ? "%s tumbles into your pit."
+                                      : "%s tumbles into the pit.",
+                          Tobjnam(obj, (char *) 0));
             }
         } else if (ship_object(obj, x, y, FALSE)) {
             /* ship_object will print an appropriate "the item falls
@@ -333,8 +362,9 @@ flooreffects(
         if (cansee(x,y)) {
             /* unconditional "ground" is safe as this only runs for
                room and corridor tiles */
-            pline("%s up as %s the hot ground.", Tobjnam(obj, "heat"),
-                  is_plural(obj) ? "they hit" : "it hits");
+            pline(is_plural(obj) ? "%s heat up as they hit the hot ground."
+                                 : "%s heats up as it hits the hot ground.",
+                  Tobjnam(obj, (char *) 0));
         }
 
         int survival_chance = obj->blessed ? 70 : 50;
@@ -345,8 +375,8 @@ flooreffects(
 
         if (!obj_resists(obj, survival_chance, 100)) {
             if (cansee(x,y)) {
-                pline("%s from the heat!",
-                      is_plural(obj) ? "They shatter" : "It shatters");
+                pline(is_plural(obj) ? "They shatter from the heat!"
+                                     : "It shatters from the heat!");
             } else {
                 You_hear("a shattering noise.");
             }
@@ -522,8 +552,11 @@ dosinkring(struct obj *obj)
         You("smell rotten %s.", makeplural(fruitname(FALSE)));
         break;
     case RIN_AGGRAVATE_MONSTER:
-        pline("Several %s buzz angrily around the sink.",
-              Hallucination ? makeplural(rndmonnam(NULL)) : "flies");
+        if (Hallucination)
+            pline("Several %s buzz angrily around the sink.",
+                  makeplural(rndmonnam(NULL)));
+        else
+            pline("Several flies buzz angrily around the sink.");
         break;
     case RIN_SHOCK_RESISTANCE:
         pline("Static electricity surrounds the sink.");
@@ -536,23 +569,23 @@ dosinkring(struct obj *obj)
         pline_The("%s flow seems fixed.", hliquid("water"));
         break;
     case RIN_GAIN_STRENGTH:
-        pline_The("%s flow seems %ser now.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "weak" : "strong");
+        pline_The((obj->spe < 0) ? "%s flow seems weaker now."
+                                 : "%s flow seems stronger now.",
+                  hliquid("water"));
         break;
     case RIN_GAIN_CONSTITUTION:
-        pline_The("%s flow seems %ser now.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "less" : "great");
+        pline_The((obj->spe < 0) ? "%s flow seems lesser now."
+                                 : "%s flow seems greater now.",
+                  hliquid("water"));
         break;
     case RIN_INCREASE_ACCURACY: /* KMH */
-        pline_The("%s flow %s the drain.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "misses" : "hits");
+        pline_The((obj->spe < 0) ? "%s flow misses the drain."
+                                 : "%s flow hits the drain.",
+                  hliquid("water"));
         break;
     case RIN_INCREASE_DAMAGE:
-        pline_The("water's force seems %ser now.",
-                  (obj->spe < 0) ? "small" : "great");
+        pline_The((obj->spe < 0) ? "water's force seems smaller now."
+                                 : "water's force seems greater now.");
         break;
     case RIN_HUNGER:
         ideed = FALSE;
@@ -747,13 +780,16 @@ drop(struct obj *obj)
             mnam_p = mon_nam(u.ustuck);
             /* doname can call s_suffix, reusing its buffer */
             if (digests(u.ustuck->data)) {
-                Sprintf(monbuf, "%s %s", s_suffix(mnam_p),
-                        mbodypart(u.ustuck, STOMACH));
+                Strcpy(monbuf, s_suffix(mnam_p));
                 mnam_p = monbuf;
             }
             onam_p = is_unpaid(obj) ? yobjnam(obj, (char *) 0) : doname(obj);
 
-            You("drop %s into %s.", onam_p, mnam_p);
+            if (digests(u.ustuck->data))
+                You("drop %s into %s %s.", onam_p, mnam_p,
+                    mbodypart(u.ustuck, STOMACH));
+            else
+                You("drop %s into %s.", onam_p, mnam_p);
         }
     } else {
         if ((obj->oclass == RING_CLASS || obj->otyp == MEAT_RING)
@@ -1112,15 +1148,61 @@ menu_drop(int retry)
     return (n_dropped ? ECMD_TIME : ECMD_OK);
 }
 
+/* "You climb up the stairs." and its variants: each locomotion the hero
+   usually has, the stairs or the ladder, with or without great effort, is a
+   whole format; any other locomotion word is put in a shared one */
+staticfn void
+climbed_up_msg(boolean great_effort)
+{
+    const char *how = u_locomotion("climb");
+    boolean onladder = ga.at_ladder, along = (Flying && onladder);
+
+    if (!strcmp(how, "climb")) {
+        if (great_effort)
+            pline(onladder ? "With great effort, you climb up the ladder."
+                         : "With great effort, you climb up the stairs.");
+        else
+            pline(onladder ? "You climb up the ladder."
+                         : "You climb up the stairs.");
+    } else if (!strcmp(how, "fly")) {
+        if (great_effort)
+            pline(onladder ? "With great effort, you fly up along the ladder."
+                         : "With great effort, you fly up the stairs.");
+        else
+            pline(onladder ? "You fly up along the ladder."
+                         : "You fly up the stairs.");
+    } else if (!strcmp(how, "float")) {
+        if (great_effort)
+            pline(!onladder ? "With great effort, you float up the stairs."
+                  : along ? "With great effort, you float up along the ladder."
+                    : "With great effort, you float up the ladder.");
+        else
+            pline(!onladder ? "You float up the stairs."
+                  : along ? "You float up along the ladder."
+                    : "You float up the ladder.");
+    } else {
+        pline("%s %s up%s the %s.",
+              great_effort ? "With great effort, you" : "You", how,
+              along ? " along" : "", onladder ? "ladder" : "stairs");
+    }
+}
+
 staticfn boolean
 u_stuck_cannot_go(const char *updn)
 {
     if (u.ustuck) {
         if (u.uswallow || !sticks(gy.youmonst.data)) {
-            You("are %s, and cannot go %s.",
-                !u.uswallow ? "being held"
-                : digests(u.ustuck->data) ? "swallowed"
-                : "engulfed", updn);
+            boolean up = !strcmp(updn, "up");
+
+            if (!u.uswallow)
+                You(up ? "are being held, and cannot go up."
+                       : "are being held, and cannot go down.");
+            else if (digests(u.ustuck->data))
+                You(up ? "are swallowed, and cannot go up."
+                       : "are swallowed, and cannot go down.");
+            else
+                You(up ? "are engulfed, and cannot go up."
+                       : "are engulfed, and cannot go down.");
             return TRUE;
         } else {
             struct monst *mtmp = u.ustuck;
@@ -1263,25 +1345,37 @@ dodown(void)
         const char *actn = u_locomotion("jump");
 
         if (gy.youmonst.data->msize >= MZ_HUGE) {
-            char qbuf[QBUFSZ];
-
-            You("don't fit %s easily.", down_or_thru);
-            Sprintf(qbuf, "Try to squeeze %s?", down_or_thru);
-            if (y_n(qbuf) == 'y') {
+            if (trap->ttyp == HOLE)
+                You("don't fit down easily.");
+            else
+                You("don't fit through easily.");
+            if (y_n(trap->ttyp == HOLE ? "Try to squeeze down?"
+                                       : "Try to squeeze through?") == 'y') {
                 if (!rn2(3)) {
                     actn = "manage to squeeze";
                     losehp(Maybe_Adjust_Phys(rnd(4), STRANGE_OBJECT),
                            "contusion from a small passage", KILLED_BY);
                 } else {
-                    You("were unable to fit %s.", down_or_thru);
+                    if (trap->ttyp == HOLE)
+                        You("were unable to fit down.");
+                    else
+                        You("were unable to fit through.");
                     return ECMD_OK;
                 }
             } else {
                 return ECMD_OK;
             }
         }
-        You("%s %s the %s.", actn, down_or_thru,
-            trap->ttyp == HOLE ? "hole" : "trap door");
+        if (!strcmp(actn, "jump"))
+            You(trap->ttyp == HOLE ? "jump down the hole."
+                                   : "jump through the trap door.");
+        else if (!strcmp(actn, "manage to squeeze"))
+            You(trap->ttyp == HOLE
+                ? "manage to squeeze down the hole."
+                : "manage to squeeze through the trap door.");
+        else
+            You("%s %s the %s.", actn, down_or_thru,
+                trap->ttyp == HOLE ? "hole" : "trap door");
     }
     if (trap && Is_stronghold(&u.uz)) {
         goto_hell(FALSE, TRUE);
@@ -1781,11 +1875,7 @@ goto_level(
                fly up the stairs; fly up along the ladder */
             great_effort = (Punished && !Levitation);
             if (flags.verbose || great_effort)
-                pline("%s %s up%s the %s.",
-                      great_effort ? "With great effort, you" : "You",
-                      u_locomotion("climb"),
-                      (Flying && ga.at_ladder) ? " along" : "",
-                      ga.at_ladder ? "ladder" : "stairs");
+                climbed_up_msg(great_effort);
         } else { /* down */
             stairway *stway = stairway_find_from(&u.uz0, ga.at_ladder);
             if (stway) {
@@ -2044,9 +2134,8 @@ temperature_change_msg(schar prev_temperature)
         if (svl.level.flags.temperature)
             hellish_smoke_mesg();
         else if (prev_temperature > 0)
-            pline_The("heat %s gone.",
-                      In_hell(&u.uz0)
-                      ? "and smoke are" : "is");
+            pline_The(In_hell(&u.uz0) ? "heat and smoke are gone."
+                                      : "heat is gone.");
         else if (prev_temperature < 0)
             You("are out of the cold.");
     }
@@ -2185,22 +2274,32 @@ revive_corpse(struct obj *corpse)
 
         case OBJ_FLOOR:
             if (cansee(corpsex, corpsey) || canseemon(mtmp)) {
-                const char *effect = "";
-
-                if (mtmp->data == &mons[PM_DEATH])
-                    effect = " in a whirl of spectral skulls";
-                else if (mtmp->data == &mons[PM_PESTILENCE])
-                    effect = " in a churning pillar of flies";
-                else if (mtmp->data == &mons[PM_FAMINE])
-                    effect = " in a ring of withered crops";
-
                 if (canseemon(mtmp)) {
-                    pline("%s rises from the dead%s!",
-                          chewed ? Adjmonnam(mtmp, "bite-covered")
-                                 : Monnam(mtmp),
-                          effect);
+                    const char *who = chewed ? Adjmonnam(mtmp, "bite-covered")
+                                             : Monnam(mtmp);
+
+                    if (mtmp->data == &mons[PM_DEATH])
+                        pline("%s rises from the dead in a whirl of spectral"
+                              " skulls!", who);
+                    else if (mtmp->data == &mons[PM_PESTILENCE])
+                        pline("%s rises from the dead in a churning pillar of"
+                              " flies!", who);
+                    else if (mtmp->data == &mons[PM_FAMINE])
+                        pline("%s rises from the dead in a ring of withered"
+                              " crops!", who);
+                    else
+                        pline("%s rises from the dead!", who);
+                } else if (mtmp->data == &mons[PM_DEATH]) {
+                    pline("%s disappears in a whirl of spectral skulls!",
+                          The(cname));
+                } else if (mtmp->data == &mons[PM_PESTILENCE]) {
+                    pline("%s disappears in a churning pillar of flies!",
+                          The(cname));
+                } else if (mtmp->data == &mons[PM_FAMINE]) {
+                    pline("%s disappears in a ring of withered crops!",
+                          The(cname));
                 } else {
-                    pline("%s disappears%s!", The(cname), effect);
+                    pline("%s disappears!", The(cname));
                 }
             }
             (void) maybe_set_terrain_effects(mtmp, 0);
@@ -2209,9 +2308,10 @@ revive_corpse(struct obj *corpse)
         case OBJ_MINVENT: /* probably a nymph's */
             if (cansee(mtmp->mx, mtmp->my)) {
                 if (mcarry && canseemon(mcarry))
-                    pline("Startled, %s drops %s as it %s!",
-                          mon_nam(mcarry), an(cname),
-                          canspotmon(mtmp) ? "revives" : "disappears");
+                    pline(canspotmon(mtmp)
+                          ? "Startled, %s drops %s as it revives!"
+                          : "Startled, %s drops %s as it disappears!",
+                          mon_nam(mcarry), an(cname));
                 else if (canspotmon(mtmp))
                     pline("%s suddenly appears!",
                           chewed ? Adjmonnam(mtmp, "bite-covered")
@@ -2368,7 +2468,12 @@ cmd_safety_prevention(const char *ucverb, const char *cmddesc,
             Norep("%s%s", act, buf);
             return TRUE;
         } else if (danger_uprops()) {
-            Norep("%s doesn't feel like a good idea right now.", ucverb);
+            if (!strcmp(ucverb, "Waiting"))
+                Norep("Waiting doesn't feel like a good idea right now.");
+            else if (!strcmp(ucverb, "Searching"))
+                Norep("Searching doesn't feel like a good idea right now.");
+            else
+                Norep("%s doesn't feel like a good idea right now.", ucverb);
             return TRUE;
         }
     }
