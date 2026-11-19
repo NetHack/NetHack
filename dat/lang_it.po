@@ -34493,21 +34493,6 @@ msgstr "Sogni di sentirti meno attraente."
 msgid "Someone shouts \"Off with %s head!\""
 msgstr "Qualcuno grida \"Tagliat%{u:egli|ele} la testa!\""
 
-# fragment completing "You hear ..." (Senti ...)
-#: src/sounds.c:52
-msgid "the tones of courtly conversation."
-msgstr "il tono di una conversazione di corte."
-
-# fragment completing "You hear ..." (Senti ...)
-#: src/sounds.c:52
-msgid "a sceptre pounded in judgment."
-msgstr "uno scettro battuto in segno di giudizio."
-
-# fragment completing "You hear ..." (Senti ...)
-#: src/sounds.c:52
-msgid "Queen Beruthiel's cats!"
-msgstr "i gatti della regina Beruthiel!"
-
 #: src/sounds.c:75
 msgid "You hear an angry drone."
 msgstr "Senti un ronzio irato."
