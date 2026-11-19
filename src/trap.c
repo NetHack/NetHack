@@ -3042,6 +3042,7 @@ trapeffect_landmine(
                   Monnam(mtmp));
         }
         if (!in_sight && !Deaf)
+            /* Deaf-aware */
             pline("Kaablamm!  You hear an explosion in the distance!");
         blow_up_landmine(trap);
         /* explosion might have destroyed a drawbridge; don't
