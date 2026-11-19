@@ -393,7 +393,7 @@ msgstr "Nome"
 
 msgctxt "spellmenu"
 msgid "Level"
-msgstr "Liv."
+msgstr "Liv"
 
 msgctxt "spellmenu"
 msgid "Category"
@@ -1815,9 +1815,6 @@ msgstr "      Casa."
 
 msgid "      Home (no way back...)."
 msgstr "      Casa (senza via del ritorno...)."
-
-msgid "      Fort Ludios."
-msgstr "      Fort Ludios."
 
 msgid "      The castle."
 msgstr "      Il castello."
