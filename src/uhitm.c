@@ -912,9 +912,9 @@ hmon_hitmon_weapon_ranged(
         && rnl(4) == 4 - 1) {
         boolean more_than_1 = (obj->quan > 1L);
 
-        pline("As you hit %s, %s%s breaks into splinters.",
-              mon_nam(mon), more_than_1 ? "one of " : "",
-              yname(obj));
+        pline(more_than_1 ? "As you hit %s, one of %s breaks into splinters."
+                          : "As you hit %s, %s breaks into splinters.",
+              mon_nam(mon), yname(obj));
         if (!more_than_1)
             uwepgone(); /* set gu.unweapon */
         useup(obj);
@@ -1243,8 +1243,8 @@ hmon_hitmon_misc_obj(
             You("hit %s with %s egg%s.", mon_nam(mon), eggp,
                 plur(cnt));
             if (touch_petrifies(hmd->mdat) && !stale_egg(obj)) {
-                pline_The("egg%s %s alive any more...", plur(cnt),
-                          (cnt == 1L) ? "isn't" : "aren't");
+                pline_The((cnt == 1L) ? "egg isn't alive any more..."
+                                      : "eggs aren't alive any more...");
                 if (obj->timed)
                     obj_stop_timers(obj);
                 obj->otyp = ROCK;
@@ -1655,13 +1655,13 @@ hmon_hitmon_splitmon(
             && !(is_ammo(obj) || is_missile(obj)))
         && hmd->hand_to_hand) {
         struct monst *mclone;
-        char withwhat[BUFSZ];
 
         if ((mclone = clone_mon(mon, 0, 0)) != 0) {
-            withwhat[0] = '\0';
             if (u.twoweap && flags.verbose)
-                Sprintf(withwhat, " with %s", yname(obj));
-            pline("%s divides as you hit it%s!", Monnam(mon), withwhat);
+                pline("%s divides as you hit it with %s!", Monnam(mon),
+                      yname(obj));
+            else
+                pline("%s divides as you hit it!", Monnam(mon));
             hmd->hittxt = TRUE;
             (void) mintrap(mclone, NO_TRAP_FLAGS);
         }
@@ -2607,9 +2607,9 @@ mhitm_ad_fire(
                                         : "%s is totally engulfed in flames!",
                       Monnam(mdef));
             else
-                You("smell burning%s.",
-                    (pd == &mons[PM_PAPER_GOLEM]) ? " paper"
-                      : (pd == &mons[PM_STRAW_GOLEM]) ? " straw" : "");
+                You((pd == &mons[PM_PAPER_GOLEM]) ? "smell burning paper."
+                    : (pd == &mons[PM_STRAW_GOLEM]) ? "smell burning straw."
+                      : "smell burning.");
             xkilled(mdef, XKILL_NOMSG | XKILL_NOCORPSE);
             mhm->damage = 0;
             return;
@@ -2956,9 +2956,9 @@ mhitm_ad_tlpt(
             You("are not affected.");
         } else {
             if (flags.verbose)
-                Your("position suddenly seems %suncertain!",
-                     (Teleport_control && !Stunned && !unconscious()) ? ""
-                     : "very ");
+                Your((Teleport_control && !Stunned && !unconscious())
+                     ? "position suddenly seems uncertain!"
+                     : "position suddenly seems very uncertain!");
             tele();
             /* As of 3.6.2:  make sure damage isn't fatal; previously, it
                was possible to be teleported and then drop dead at
@@ -3416,8 +3416,8 @@ mhitm_ad_wrap(
                 if (m_slips_free(mdef, mattk)) {
                     mhm->damage = 0;
                 } else {
-                    You("%s yourself around %s!",
-                        coil ? "coil" : "swing", mon_nam(mdef));
+                    You(coil ? "coil yourself around %s!"
+                             : "swing yourself around %s!", mon_nam(mdef));
                     set_ustuck(mdef);
                 }
             } else if (u.ustuck == mdef && !tailmiss) {
@@ -3432,9 +3432,12 @@ mhitm_ad_wrap(
                 if (flags.verbose) {
                     if (coil && !tailmiss)
                         You("brush against %s.", mon_nam(mdef));
+                    else if (tailmiss)
+                        You("brush against %s tail.",
+                            s_suffix(mon_nam(mdef)));
                     else
                         You("brush against %s %s.", s_suffix(mon_nam(mdef)),
-                            tailmiss ? "tail" : mbodypart(mdef, LEG));
+                            mbodypart(mdef, LEG));
                 }
             }
         } else
@@ -3447,9 +3450,9 @@ mhitm_ad_wrap(
                     mhm->damage = 0;
                 } else {
                     set_ustuck(magr); /* before message, for botl update */
-                    urgent_pline("%s %s itself around you!",
-                                 Some_Monnam(magr),
-                                 coil ? "coils" : "swings");
+                    urgent_pline(coil ? "%s coils itself around you!"
+                                      : "%s swings itself around you!",
+                                 Some_Monnam(magr));
                 }
             } else if (u.ustuck == magr) {
                 if (is_pool(magr->mx, magr->my) && !Swimming && !Amphibious
@@ -4100,8 +4103,8 @@ mhitm_ad_phys(
                 }
             } else if (u.ustuck == magr) {
                 exercise(A_STR, FALSE);
-                You("are being %s.",
-                    (pa == &mons[PM_ROPE_GOLEM]) ? "choked" : "crushed");
+                You((pa == &mons[PM_ROPE_GOLEM]) ? "are being choked."
+                                                 : "are being crushed.");
             }
         } else { /* hand to hand weapon */
             struct obj *otmp = MON_WEP(magr);
@@ -4115,9 +4118,9 @@ mhitm_ad_phys(
                 if (otmp->otyp == CORPSE
                     && touch_petrifies(&mons[otmp->corpsenm])) {
                     mhm->damage = 1;
-                    pline_mon(magr, "%s hits you with the %s corpse.",
-                              Monnam(magr),
-                              mons[otmp->corpsenm].pmnames[NEUTRAL]);
+                    pline_mon(magr, "%s hits you with %s.", Monnam(magr),
+                              corpse_xname(otmp, (const char *) 0,
+                                           CXN_PFX_THE));
                     if (!Stoned) {
                         if (do_stone_u(magr)) {
                             mhm->hitflags = M_ATTK_HIT;
@@ -4508,37 +4511,45 @@ mhitm_ad_legs(
     } else if (mdef == &gy.youmonst) {
         /* mhitu */
         long side = rn2(2) ? RIGHT_SIDE : LEFT_SIDE;
-        const char *sidestr = (side == RIGHT_SIDE) ? "right" : "left",
-                   *Monst_name = Monnam(magr), *leg = body_part(LEG);
+        boolean rightside = (side == RIGHT_SIDE);
+        const char *Monst_name = Monnam(magr), *leg = body_part(LEG);
 
         /* This case is too obvious to ignore, but Nethack is not in
          * general very good at considering height--most short monsters
          * still _can_ attack you when you're flying or mounted.
          */
         if ((u.usteed || Levitation || Flying) && !is_flyer(magr->data)) {
-            pline("%s tries to reach your %s %s!", Monst_name, sidestr, leg);
+            pline(rightside ? "%s tries to reach your right %s!"
+                            : "%s tries to reach your left %s!",
+                  Monst_name, leg);
             mhm->damage = 0;
         } else if (magr->mcan) {
-            pline_mon(magr, "%s nuzzles against your %s %s!", Monnam(magr),
-                  sidestr, leg);
+            pline_mon(magr, rightside ? "%s nuzzles against your right %s!"
+                                      : "%s nuzzles against your left %s!",
+                      Monnam(magr), leg);
             mhm->damage = 0;
         } else {
             if (uarmf) {
                 if (rn2(2) && (uarmf->otyp == LOW_BOOTS
                                || uarmf->otyp == IRON_SHOES)) {
-                    pline("%s pricks the exposed part of your %s %s!",
-                          Monst_name, sidestr, leg);
+                    pline(rightside
+                          ? "%s pricks the exposed part of your right %s!"
+                          : "%s pricks the exposed part of your left %s!",
+                          Monst_name, leg);
                 } else if (!rn2(5)) {
-                    pline("%s pricks through your %s boot!", Monst_name,
-                          sidestr);
+                    pline(rightside ? "%s pricks through your right boot!"
+                                    : "%s pricks through your left boot!",
+                          Monst_name);
                 } else {
-                    pline("%s scratches your %s boot!", Monst_name,
-                          sidestr);
+                    pline(rightside ? "%s scratches your right boot!"
+                                    : "%s scratches your left boot!",
+                          Monst_name);
                     mhm->damage = 0;
                     return;
                 }
             } else
-                pline("%s pricks your %s %s!", Monst_name, sidestr, leg);
+                pline(rightside ? "%s pricks your right %s!"
+                                : "%s pricks your left %s!", Monst_name, leg);
 
             set_wounded_legs(side, rnd(60 - ACURR(A_DEX)));
             exercise(A_STR, FALSE);
@@ -4726,10 +4737,10 @@ mhitm_ad_sedu(
             return;
         } else if (magr->mcan) {
             if (!Blind)
-                pline("%s tries to %s you, but you seem %s.",
-                      Adjmonnam(magr, "plain"),
-                      flags.female ? "charm" : "seduce",
-                      flags.female ? "unaffected" : "uninterested");
+                pline(flags.female
+                      ? "%s tries to charm you, but you seem unaffected."
+                      : "%s tries to seduce you, but you seem uninterested.",
+                      Adjmonnam(magr, "plain"));
             if (rn2(3)) {
                 if (!tele_restrict(magr))
                     (void) rloc(magr, RLOC_MSG);
@@ -4751,10 +4762,15 @@ mhitm_ad_sedu(
             if (!is_animal(magr->data) && !tele_restrict(magr))
                 (void) rloc(magr, RLOC_MSG);
             if (is_animal(magr->data) && *buf) {
-                if (canseemon(magr))
-                    pline_mon(magr, "%s tries to %s away with %s.",
-                              Monnam(magr),
-                              locomotion(magr->data, "run"), buf);
+                if (canseemon(magr)) {
+                    if (!strcmp(locomotion(magr->data, "run"), "run"))
+                        pline_mon(magr, "%s tries to run away with %s.",
+                                  Monnam(magr), buf);
+                    else
+                        pline_mon(magr, "%s tries to %s away with %s.",
+                                  Monnam(magr),
+                                  locomotion(magr->data, "run"), buf);
+                }
             }
             monflee(magr, 0, FALSE, FALSE);
             mhm->hitflags = M_ATTK_AGR_DONE; /* return 3??? */
@@ -5038,9 +5054,6 @@ gulpum(struct monst *mdef, struct attack *mattk)
             u_enfold = enfolds(gy.youmonst.data);
     struct obj *otmp;
     struct permonst *pd = mdef->data;
-    const char *expel_verb = u_digest ? "regurgitate"
-                             : u_enfold ? "release"
-                               : "expel";
 
     /* Not totally the same as for real monsters.  Specifically, these
      * don't take multiple moves.  (It's just too hard, for too little
@@ -5063,9 +5076,12 @@ gulpum(struct monst *mdef, struct attack *mattk)
            vampire form now instead of dealing with that when it dies */
         if (is_vampshifter(mdef)
             && newcham(mdef, &mons[mdef->cham], NO_NC_FLAGS)) {
-            You("%s it, then %s it.",
-                u_digest ? "swallow" : u_enfold ? "enclose" : "engulf",
-                expel_verb);
+            if (u_digest)
+                You("swallow it, then regurgitate it.");
+            else if (u_enfold)
+                You("enclose it, then release it.");
+            else
+                You("engulf it, then expel it.");
             if (canspotmon(mdef)) {
                 /* Avoiding a_monnam here: if the target is named, it gives us
                    a sequence like "You bite Dracula.  You swallow it, then
@@ -5423,11 +5439,10 @@ mhitm_knockback(
     /* steadfast defender cannot be pushed around */
     if (m_is_steadfast(mdef)) {
         if (u_def || (u.usteed && mdef == u.usteed)) {
-            mdefbuf[0] = '\0';
             if (u.usteed)
-                Snprintf(mdefbuf, sizeof mdefbuf, "and %s ",
-                         y_monnam(u.usteed));
-            You("%sdon't budge.", mdefbuf);
+                You("and %s don't budge.", y_monnam(u.usteed));
+            else
+                You("don't budge.");
         } else if (canseemon(mdef)) {
             pline("%s doesn't budge.", Monnam(mdef));
         }
@@ -5456,7 +5471,13 @@ mhitm_knockback(
               rn2(2) ? "forceful" : "powerful", rn2(2) ? "blow" : "strike");
     } else if (u_agr) {
         /* hero knocks unseen foe back; noticed by touch */
-        You_feel("%s be knocked %s!", some_mon_nam(mdef), knockedhow);
+        if (dismount)
+            You_feel("%s be knocked out of your saddle!",
+                     some_mon_nam(mdef));
+        else if (!strcmp(knockedhow, "backward"))
+            You_feel("%s be knocked backward!", some_mon_nam(mdef));
+        else
+            You_feel("%s be knocked back!", some_mon_nam(mdef));
     }
 
     if (u.ustuck && (u_def || u_agr))
