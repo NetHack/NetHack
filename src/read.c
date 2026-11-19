@@ -391,7 +391,8 @@ doread(void)
             return ECMD_OK;
         }
         if (otyp == HAWAIIAN_SHIRT) {
-            pline("%s features %s.", flags.verbose ? "The design" : "It",
+            pline(flags.verbose ? "The design features %s."
+                                : "It features %s.",
                   hawaiian_design(scroll, buf));
             return ECMD_TIME;
         }
@@ -435,8 +436,8 @@ doread(void)
                      simpleonames(scroll));
             return ECMD_OK;
         }
-        pline("%s on the %s.  It reads:  %s.",
-              !Blind ? "There is writing" : "You feel lettering",
+        pline(!Blind ? "There is writing on the %s.  It reads:  %s."
+                     : "You feel lettering on the %s.  It reads:  %s.",
               simpleonames(scroll), cap_text);
         if (!u.uconduct.literate++)
             livelog_printf(LL_CONDUCT, "became literate by reading %s",
@@ -571,7 +572,13 @@ doread(void)
         else if (!scroll->dknown)
             what = "formula on the scroll";
         if (what) {
-            pline("Being blind, you cannot read the %s.", what);
+            if (otyp == SPE_NOVEL)
+                pline("Being blind, you cannot read the words.");
+            else if (scroll->oclass == SPBOOK_CLASS)
+                pline("Being blind, you cannot read the mystic runes.");
+            else
+                pline("Being blind, you cannot read the formula on the "
+                      "scroll.");
             return ECMD_OK;
         }
     }
@@ -617,20 +624,26 @@ doread(void)
            to the scroll itself, so avoid "it disappears" for those */
         nodisappear = (otyp == SCR_FIRE
                        || (otyp == SCR_REMOVE_CURSE && scroll->cursed));
-        if (Blind)
-            pline(nodisappear
-                      ? "You %s the formula on the scroll."
-                      : "As you %s the formula on it, the scroll disappears.",
-                  silently ? "cogitate" : "pronounce");
-        else
+        if (Blind) {
+            if (nodisappear)
+                pline(silently ? "You cogitate the formula on the scroll."
+                               : "You pronounce the formula on the scroll.");
+            else
+                pline(silently
+                      ? "As you cogitate the formula on it, "
+                        "the scroll disappears."
+                      : "As you pronounce the formula on it, "
+                        "the scroll disappears.");
+        } else
             pline(nodisappear ? "You read the scroll."
                               : "As you read the scroll, it disappears.");
         if (confused) {
             if (Hallucination)
                 pline("Being so trippy, you screw up...");
             else
-                pline("Being confused, you %s the magic words...",
-                      silently ? "misunderstand" : "mispronounce");
+                pline(silently
+                      ? "Being confused, you misunderstand the magic words..."
+                      : "Being confused, you mispronounce the magic words...");
         }
     }
     if (!seffects(scroll)) {
@@ -673,16 +686,28 @@ p_glow1(struct obj *otmp)
 staticfn void
 p_glow2(struct obj *otmp, const char *color)
 {
-    pline("%s%s%s for a moment.", Yobjnam2(otmp, Blind ? "vibrate" : "glow"),
-          Blind ? "" : " ", Blind ? "" : hcolor(color));
+    /* Yobjnam2() with no verb gives "Your <obj>" */
+    if (Blind)
+        pline(is_plural(otmp) ? "%s vibrate for a moment."
+                              : "%s vibrates for a moment.",
+              Yobjnam2(otmp, (char *) 0));
+    else
+        pline(is_plural(otmp) ? "%s glow %s for a moment."
+                              : "%s glows %s for a moment.",
+              Yobjnam2(otmp, (char *) 0), hcolor(color));
 }
 
 staticfn void
 p_glow3(struct obj *otmp, const char *color)
 {
-    pline("%s feebly%s%s for a moment.",
-          Yobjnam2(otmp, Blind ? "vibrate" : "glow"),
-          Blind ? "" : " ", Blind ? "" : hcolor(color));
+    if (Blind)
+        pline(is_plural(otmp) ? "%s feebly vibrate for a moment."
+                              : "%s feebly vibrates for a moment.",
+              Yobjnam2(otmp, (char *) 0));
+    else
+        pline(is_plural(otmp) ? "%s feebly glow %s for a moment."
+                              : "%s feebly glows %s for a moment.",
+              Yobjnam2(otmp, (char *) 0), hcolor(color));
 }
 
 /* getobj callback for object to charge */
@@ -819,8 +844,8 @@ recharge(struct obj *obj, int curse_bless)
         } else {
             long mask = is_on ? (obj == uleft ? LEFT_RING : RIGHT_RING) : 0L;
 
-            pline("%s spins %sclockwise for a moment.", Yname2(obj),
-                  s < 0 ? "counter" : "");
+            pline(s < 0 ? "%s spins counterclockwise for a moment."
+                        : "%s spins clockwise for a moment.", Yname2(obj));
             if (s < 0)
                 costly_alteration(obj, COST_DECHNT);
             /* cause attributes and/or properties to be updated */
@@ -1146,11 +1171,21 @@ seffect_enchant_armor(struct obj **sobjp)
             pline("%s warm for a moment.", Yobjnam2(otmp, "feel"));
         } else {
             otmp->rknown = TRUE;
-            pline("%s covered by a %s %s %s!", Yobjnam2(otmp, "are"),
-                  scursed ? "mottled" : "shimmering",
-                  hcolor(scursed ? NH_BLACK : NH_GOLDEN),
-                  scursed ? "glow"
-                  : (is_shield(otmp) ? "layer" : "shield"));
+            /* Yobjnam2() with no verb gives "Your <obj>" */
+            if (scursed)
+                pline(is_plural(otmp) ? "%s are covered by a mottled %s glow!"
+                                      : "%s is covered by a mottled %s glow!",
+                      Yobjnam2(otmp, (char *) 0), hcolor(NH_BLACK));
+            else if (is_shield(otmp))
+                pline(is_plural(otmp)
+                      ? "%s are covered by a shimmering %s layer!"
+                      : "%s is covered by a shimmering %s layer!",
+                      Yobjnam2(otmp, (char *) 0), hcolor(NH_GOLDEN));
+            else
+                pline(is_plural(otmp)
+                      ? "%s are covered by a shimmering %s shield!"
+                      : "%s is covered by a shimmering %s shield!",
+                      Yobjnam2(otmp, (char *) 0), hcolor(NH_GOLDEN));
         }
         if (new_erodeproof && (otmp->oeroded || otmp->oeroded2)) {
             otmp->oeroded = otmp->oeroded2 = 0;
@@ -1419,14 +1454,17 @@ seffect_confuse_monster(struct obj **sobjp)
         make_confused(HConfusion + rnd(100), FALSE);
     } else if (confused) {
         if (!sblessed) {
-            Your("%s begin to %s%s.", hands,
-                 altfeedback ? "tingle" : "glow ",
-                 altfeedback ? "" : hcolor(NH_PURPLE));
+            if (altfeedback)
+                Your("%s begin to tingle.", hands);
+            else
+                Your("%s begin to glow %s.", hands, hcolor(NH_PURPLE));
             make_confused(HConfusion + rnd(100), FALSE);
         } else {
-            pline("A %s%s surrounds your %s.",
-                  altfeedback ? "" : hcolor(NH_RED),
-                  altfeedback ? "faint buzz" : " glow", body_part(HEAD));
+            if (altfeedback)
+                pline("A faint buzz surrounds your %s.", body_part(HEAD));
+            else
+                pline("A %s glow surrounds your %s.", hcolor(NH_RED),
+                      body_part(HEAD));
             make_confused(0L, TRUE);
         }
     } else {
@@ -1435,7 +1473,7 @@ seffect_confuse_monster(struct obj **sobjp)
 
         if (!sblessed) {
             if (altfeedback)
-                Your("%s tingle%s.", hands, u.umconf ? " even more" : "");
+                Your(u.umconf ? "%s tingle even more." : "%s tingle.", hands);
             else if (!u.umconf)
                 Your("%s begin to glow %s.", hands, hcolor(NH_RED));
             else
@@ -1444,11 +1482,12 @@ seffect_confuse_monster(struct obj **sobjp)
             incr += rnd(2);
         } else {
             if (altfeedback)
-                Your("%s tingle %s sharply.", hands,
-                     u.umconf ? "even more" : "very");
+                Your(u.umconf ? "%s tingle even more sharply."
+                              : "%s tingle very sharply.", hands);
             else
-                Your("%s glow %s brilliant %s.", hands,
-                     u.umconf ? "an even more" : "a", hcolor(NH_RED));
+                Your(u.umconf ? "%s glow an even more brilliant %s."
+                              : "%s glow a brilliant %s.",
+                     hands, hcolor(NH_RED));
             incr += rn1(8, 2);
         }
         /* after a while, repeated uses become less effective */
@@ -1715,12 +1754,15 @@ seffect_taming(struct obj **sobjp)
             }
     }
     if (!results) {
-        pline("Nothing interesting %s.",
-              !candidates ? "happens" : "seems to happen");
+        pline(!candidates ? "Nothing interesting happens."
+                          : "Nothing interesting seems to happen.");
     } else {
-        pline_The("neighborhood %s %sfriendlier.",
-                  vis_results ? "is" : "seems",
-                  (results < 0) ? "un" : "");
+        if (vis_results)
+            pline_The((results < 0) ? "neighborhood is unfriendlier."
+                                    : "neighborhood is friendlier.");
+        else
+            pline_The((results < 0) ? "neighborhood seems unfriendlier."
+                                    : "neighborhood seems friendlier.");
         if (vis_results > 0)
             gk.known = TRUE;
     }
@@ -1942,17 +1984,14 @@ seffect_earth(struct obj **sobjp)
             You_hear("rumbling.");
         } else {
             if (!avoid_ceiling(&u.uz)) {
-                pline_The("%s rumbles %s you!", ceiling(u.ux, u.uy),
-                          sblessed ? "around" : "above");
+                pline_The(sblessed ? "%s rumbles around you!"
+                                   : "%s rumbles above you!",
+                          ceiling(u.ux, u.uy));
             } else {
-                char matbuf[BUFSZ];
-                const char *const avalanche = "avalanche";
-
-                Sprintf(matbuf, "%s",
-                        sblessed ? makeplural(avalanche) : an(avalanche));
-                pline("%s of boulders %s %s you!",
-                      upstart(matbuf), vtense(matbuf, "materialize"),
-                      sblessed ? "around" : "above");
+                if (sblessed)
+                    pline("Avalanches of boulders materialize around you!");
+                else
+                    pline("An avalanche of boulders materializes above you!");
             }
         }
         gk.known = 1;
@@ -2101,8 +2140,8 @@ seffect_identify(struct obj **sobjp)
     } else {
         /* spell cast with inventory empty or scroll read when it's
            the only item leaving empty inventory after being used up */
-        pline("You're not carrying anything%s to be identified.",
-              (is_scroll) ? " else" : "");
+        pline(is_scroll ? "You're not carrying anything else to be identified."
+                        : "You're not carrying anything to be identified.");
     }
 }
 
@@ -2171,16 +2210,16 @@ seffect_mail(struct obj **sobjp)
     switch (sobj->spe) {
     case 2:
         /* "stamped scroll" created via magic marker--without a stamp */
-        pline("This scroll is marked \"%s\".",
-              odd ? "Postage Due" : "Return to Sender");
+        pline(odd ? "This scroll is marked \"Postage Due\"."
+                  : "This scroll is marked \"Return to Sender\".");
         break;
     case 1:
         /* scroll of mail obtained from bones file or from wishing;
            note to the puzzled: the game Larn actually sends you junk
            mail if you win! */
-        pline("This seems to be %s.",
-              odd ? "a chain letter threatening your luck"
-              : "junk mail addressed to the finder of the Eye of Larn");
+        pline(odd ? "This seems to be a chain letter threatening your luck."
+                  : "This seems to be junk mail addressed to the finder of the"
+                    " Eye of Larn.");
         break;
     default:
 #ifdef MAIL
@@ -2422,7 +2461,7 @@ drop_boulder_on_monster(coordxy x, coordxy y, boolean confused, boolean byu)
 void
 wand_explode(struct obj *obj, int chg /* recharging */)
 {
-    const char *expl = !chg ? "suddenly" : "vibrates violently and";
+    boolean suddenly = !chg;
     int dmg, n, k;
 
     /* number of damage dice */
@@ -2458,7 +2497,8 @@ wand_explode(struct obj *obj, int chg /* recharging */)
     /* inflict damage and destroy the wand */
     dmg = d(n, k);
     obj->in_use = TRUE; /* in case losehp() is fatal (or --More--^C) */
-    pline("%s %s explodes!", Yname2(obj), expl);
+    pline(suddenly ? "%s suddenly explodes!"
+                     : "%s vibrates violently and explodes!", Yname2(obj));
     losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "exploding wand",
            KILLED_BY_AN);
     useup(obj);
@@ -2572,7 +2612,8 @@ litroom(
                 pline("%s glistens.", Monnam(u.ustuck));
         } else if (!Blind && (!Is_rogue_level(&u.uz)
                               || levl[u.ux][u.uy].typ != CORR)) {
-            pline("A lit field %ssurrounds you!", no_op ? "briefly " : "");
+            pline(no_op ? "A lit field briefly surrounds you!"
+                        : "A lit field surrounds you!");
         }
     }
 
@@ -2726,8 +2767,9 @@ do_class_genocide(void)
                 pline("Eliminated %d monster%s.", gonecnt, plur(gonecnt));
                 return;
             } else
-                pline("That %s does not represent any monster.",
-                      strlen(buf) == 1 ? "symbol" : "response");
+                pline(strlen(buf) == 1
+                      ? "That symbol does not represent any monster."
+                      : "That response does not represent any monster.");
             continue;
         }
 
@@ -2899,8 +2941,9 @@ do_genocide(
 
             mndx = name_to_mon(buf, (int *) 0);
             if (mndx == NON_PM || (svm.mvitals[mndx].mvflags & G_GENOD)) {
-                pline("Such creatures %s exist in this world.",
-                      (mndx == NON_PM) ? "do not" : "no longer");
+                pline((mndx == NON_PM)
+                      ? "Such creatures do not exist in this world."
+                      : "Such creatures no longer exist in this world.");
                 continue;
             }
             ptr = &mons[mndx];
@@ -3093,8 +3136,8 @@ do_stinking_cloud(struct obj *sobj, boolean mention_stinking)
 {
     coord cc;
 
-    pline("Where do you want to center the %scloud?",
-          mention_stinking ? "stinking " : "");
+    pline(mention_stinking ? "Where do you want to center the stinking cloud?"
+                           : "Where do you want to center the cloud?");
     cc.x = u.ux;
     cc.y = u.uy;
     getpos_sethilite(display_stinking_cloud_positions, can_center_cloud);
@@ -3105,9 +3148,9 @@ do_stinking_cloud(struct obj *sobj, boolean mention_stinking)
         if (Hallucination)
             pline("Ugh... someone cut the cheese.");
         else
-            pline("%s a whiff of rotten eggs.",
-                  sobj->oclass == SCROLL_CLASS ? "The scroll crumbles with"
-                                               : "You smell");
+            pline(sobj->oclass == SCROLL_CLASS
+                  ? "The scroll crumbles with a whiff of rotten eggs."
+                  : "You smell a whiff of rotten eggs.");
         return;
     }
     (void) create_gas_cloud(cc.x, cc.y, 15 + 10 * bcsign(sobj),
