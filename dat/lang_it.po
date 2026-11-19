@@ -49764,7 +49764,7 @@ msgctxt "quest"
 msgid ""
 "\"Do you know where I could find some nice postcards of The Gnomish Mines?\""
 msgstr ""
-"\"Sai dove potrei trovare delle belle cartoline delle Miniere dei Gnomi?\""
+"\"Sai dove potrei trovare delle belle cartoline delle Miniere degli Gnomi?\""
 
 #. one of the lines of Wiz.guardtalk_before, picked at random
 #. Wiz guardtalk_before 3
