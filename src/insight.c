@@ -16,6 +16,7 @@
 #include "hack.h"
 
 staticfn const char *enl_i18n(const char *, char *, size_t);
+staticfn void enl_name(const char *, const char *);
 staticfn void enlght_out(const char *);
 staticfn void enlght_line(const char *, const char *, const char *,
                           const char *);
@@ -120,29 +121,62 @@ static struct ll_achieve_msg achieve_msg [] = {
 #define you_have_X(something) \
     enl_msg(You_, have, (const char *) "", (something), "")
 
+/* the name of a dungeon or a plane that the next line of enlightenment
+   has in it, as it is written there; enl_i18n() looks it up as a word of
+   the language, context "dungeon" and key 'key', instead of leaving it in
+   the catalog key: " You are in %s, on level %s." */
+static struct enl_named {
+    char text[QBUFSZ], key[QBUFSZ];
+} enl_named;
+
+staticfn void
+enl_name(const char *text, const char *key)
+{
+    Snprintf(enl_named.text, sizeof enl_named.text, "%s", text);
+    Snprintf(enl_named.key, sizeof enl_named.key, "%s", key);
+}
+
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* a line of enlightenment in the language.  The lines are composed of
    pieces ("You are" + "blind" + "."), so the catalog is looked up with the
    finished English line; a line with numbers is looked up with each
    number replaced by %s ("Your strength is %s.") and the numbers are put
-   back by the formatter, so one entry serves every value.  A line the
-   catalog lacks comes out in English as before. */
+   back by the formatter, so one entry serves every value; so is the name
+   given to enl_name().  A line the catalog lacks comes out in English as
+   before. */
 staticfn const char *
 enl_i18n(const char *line, char *out, size_t siz)
 {
     char key[BUFSZ], tok[6][24];
+    const char *arg[6], *np = (const char *) 0, *name = (const char *) 0;
     const char *p = line;
     char *k = key;
-    int n = 0, len;
+    int n = 0, len, nlen = 0;
 
+    if (*enl_named.text) {
+        if (i18n_names() && (np = strstr(line, enl_named.text)) != 0) {
+            nlen = (int) strlen(enl_named.text);
+            name = i18n_term("dungeon", enl_named.key, 1L);
+            if (name == enl_named.key)
+                np = (const char *) 0; /* no word for it: stays English */
+        }
+        enl_named.text[0] = '\0';
+    }
     if (!i18n_names() || strchr(line, '%') || strlen(line) >= sizeof key / 2)
         return line;
     while (*p) {
-        if ((*p >= '0' && *p <= '9')
-            /* a minus sign that starts a word is the number's (AC -3) */
-            || (*p == '-' && p[1] >= '0' && p[1] <= '9'
-                && (p == line || p[-1] == ' '))) {
+        if (p == np) {
+            if (n >= 6)
+                return line;
+            arg[n++] = name;
+            *k++ = '%';
+            *k++ = 's';
+            p += nlen;
+        } else if ((*p >= '0' && *p <= '9')
+                   /* a minus sign that starts a word is the number's (AC -3) */
+                   || (*p == '-' && p[1] >= '0' && p[1] <= '9'
+                       && (p == line || p[-1] == ' '))) {
             const char *q = (*p == '-') ? p + 1 : p;
 
             while (*q >= '0' && *q <= '9')
@@ -158,7 +192,9 @@ enl_i18n(const char *line, char *out, size_t siz)
             if (n >= 6 || len >= (int) sizeof tok[0])
                 return line;
             (void) memcpy(tok[n], p, (size_t) len);
-            tok[n++][len] = '\0';
+            tok[n][len] = '\0';
+            arg[n] = tok[n];
+            ++n;
             *k++ = '%';
             *k++ = 's';
             p = q;
@@ -171,25 +207,25 @@ enl_i18n(const char *line, char *out, size_t siz)
         return line; /* a plain line: the window's own lookup finds it */
     switch (n) {
     case 1:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0]);
         break;
     case 2:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0], arg[1]);
         break;
     case 3:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0], arg[1], arg[2]);
         break;
     case 4:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
-                                 tok[3]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0], arg[1], arg[2],
+                                 arg[3]);
         break;
     case 5:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
-                                 tok[3], tok[4]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0], arg[1], arg[2],
+                                 arg[3], arg[4]);
         break;
     default:
-        (void) i18n_snprintf_fit(out, siz, key, tok[0], tok[1], tok[2],
-                                 tok[3], tok[4], tok[5]);
+        (void) i18n_snprintf_fit(out, siz, key, arg[0], arg[1], arg[2],
+                                 arg[3], arg[4], arg[5]);
         break;
     }
     return out;
@@ -788,9 +824,12 @@ background_enlightenment(int unused_mode UNUSED, int final)
         (void) endgamelevelname(tmpbuf, egdepth);
         Snprintf(buf, sizeof(buf), "in the endgame, on the %s%s",
                  !strncmp(tmpbuf, "Plane", 5) ? "Elemental " : "", tmpbuf);
+        enl_name(tmpbuf, tmpbuf);
     } else if (Is_knox(&u.uz)) {
         /* this gives away the fact that the knox branch is only 1 level */
         Sprintf(buf, "on the %s level", svd.dungeons[u.uz.dnum].dname);
+        enl_name(svd.dungeons[u.uz.dnum].dname,
+                 svd.dungeons[u.uz.dnum].dname);
         /* TODO? maybe phrase it differently when actually inside the fort,
            if we're able to determine that (not trivial) */
     } else {
@@ -808,6 +847,7 @@ background_enlightenment(int unused_mode UNUSED, int final)
         else if (Is_bigroom(&u.uz) && !Blind)
             Strcat(tmpbuf, ", a very big room");
         Snprintf(buf, sizeof(buf), "in %s, on %s", dgnbuf, tmpbuf);
+        enl_name(dgnbuf, svd.dungeons[u.uz.dnum].dname);
     }
     you_are(buf, "");
 
@@ -2538,6 +2578,7 @@ show_achievements(
             enl_msg(You_, "have gone", "went", " without any armor", "");
             break;
         case ACH_MINE:
+            enl_name("the Gnomish Mines", "The Gnomish Mines");
             you_have_X("entered the Gnomish Mines");
             break;
         case ACH_TOWN:
@@ -2556,12 +2597,15 @@ show_achievements(
             you_have_X("read from a Discworld novel");
             break;
         case ACH_SOKO:
+            enl_name("Sokoban", "Sokoban");
             you_have_X("entered Sokoban");
             break;
         case ACH_SOKO_PRIZE: /* hard to reach guaranteed bag or amulet */
+            enl_name("Sokoban", "Sokoban");
             you_have_X("completed Sokoban");
             break;
         case ACH_MINE_PRIZE: /* hidden guaranteed luckstone */
+            enl_name("the Gnomish Mines", "The Gnomish Mines");
             you_have_X("completed the Gnomish Mines");
             break;
         case ACH_BGRM:
@@ -2583,6 +2627,7 @@ show_achievements(
                     " the Bell of Opening", "");
             break;
         case ACH_HELL:
+            enl_name("Gehennom", "Gehennom");
             enl_msg(You_, "have ", "", "entered Gehennom", "");
             break;
         case ACH_CNDL:
@@ -2614,6 +2659,7 @@ show_achievements(
            be redundant and ascending makes both be redundant, but
            we display all that apply */
         case ACH_ENDG:
+            enl_name("the Elemental Planes", "The Elemental Planes");
             you_have_X("reached the Elemental Planes");
             break;
         case ACH_ASTR:
