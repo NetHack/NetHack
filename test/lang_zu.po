@@ -105,9 +105,9 @@ msgctxt "questword"
 msgid "the Shrine of Destiny"
 msgstr "il Santuario del Destino"
 
-msgctxt "questword"
+msgctxt "dungeon"
 msgid "The Dungeons of Doom"
-msgstr "I Sotterranei del Destino"
+msgstr "{m+}Sotterranei del Destino"
 
 # a selector by the hero's gender, a name from the monster layer
 msgctxt "quest"

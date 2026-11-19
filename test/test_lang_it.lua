@@ -105,7 +105,34 @@ check("message, preposition on a capitalized name",
 check("message, a name", msg("%s gets angry!", "kitten",
                              { tame = true, name = "Tom" }, "Monnam"),
       "Tom si arrabbia!");
+-- dungeon names: a word of context "dungeon", the English name is the key;
+-- one format takes any of them
+local function dng(name) return nh.i18n_term("dungeon", name, 1); end
+check("dungeon, plural noun", nh.i18n_format(" You are in %s, on level %s.",
+                                             dng("The Dungeons of Doom"), "3"),
+      " Ti trovi nei Dungeon della Rovina, al livello 3.");
+check("dungeon, feminine plural", nh.i18n_format(" You are in %s, on level %s.",
+                                                 dng("The Gnomish Mines"), "4"),
+      " Ti trovi nelle Miniere degli Gnomi, al livello 4.");
+check("dungeon, singular noun", nh.i18n_format(" You are in %s, on level %s.",
+                                               dng("Vlad's Tower"), "40"),
+      " Ti trovi nella Torre di Vlad, al livello 40.");
+check("dungeon, a name", nh.i18n_format(" You are in %s, on level %s.",
+                                        dng("Sokoban"), "6"),
+      " Ti trovi in Sokoban, al livello 6.");
+check("dungeon, branch line", nh.i18n_format("Stairs up to %s, level %d.",
+                                             dng("Sokoban"), 6),
+      "Scale in salita verso Sokoban, livello 6.");
+check("dungeon, branch stairs", nh.i18n_format("%s to %s",
+                                               "branch staircase down",
+                                               dng("The Gnomish Mines")),
+      "branch staircase down verso le Miniere degli Gnomi");
+check("dungeon, a plane", nh.i18n_format(
+        " You are in the endgame, on the Elemental %s.",
+        dng("Plane of Earth")),
+      " Sei nella fase finale, sul Piano della Terra.");
 nh.language("");
+check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("English again", obj.new("blessed +2 long sword"):doname(true),
       "a blessed +2 long sword");
 nh.language(orig_lang);

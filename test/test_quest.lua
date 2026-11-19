@@ -1058,7 +1058,7 @@ local function words(tag, female)
    check(tag .. ": neutral", w(20), "neutrale");
    check(tag .. ": lawful", w(21), "legale");
    check(tag .. ": see", w(22), "vedi");
-   check(tag .. ": dungeon", w(23), "I Sotterranei del Destino");
+   check(tag .. ": dungeon", w(23), "i Sotterranei del Destino");
    check(tag .. ": percent", w(24), "%");
    -- the English text around the codes is as it was
    check(tag .. ": plain text", t[25], " a suffix:\treturn an(root);");
