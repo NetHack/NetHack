@@ -20,11 +20,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#. the name of the first dungeon
+# --- dungeon names: batch-01.po
+#. dungeon name: dat/dungeon.lua, dungeons[].dname; also the quest's %Z
 #: dat/dungeon.lua:8
-msgctxt "questword"
+msgctxt "dungeon"
 msgid "The Dungeons of Doom"
-msgstr "i Dungeon della Rovina"
+msgstr "{m+}Dungeon della Rovina"
+
+#. dungeon name, a proper name: dat/dungeon.lua
+#: dat/dungeon.lua:89
+msgctxt "dungeon"
+msgid "Gehennom"
+msgstr "Gehennom"
+
+#. dungeon name: dat/dungeon.lua
+#: dat/dungeon.lua:170
+msgctxt "dungeon"
+msgid "The Gnomish Mines"
+msgstr "{f+}Miniere degli Gnomi"
+
+#. dungeon name: dat/dungeon.lua
+#: dat/dungeon.lua:196
+msgctxt "dungeon"
+msgid "The Quest"
+msgstr "{f}Missione"
+
+#. dungeon name, a proper name: dat/dungeon.lua
+#: dat/dungeon.lua:219
+msgctxt "dungeon"
+msgid "Sokoban"
+msgstr "Sokoban"
+
+#. dungeon name, a proper name: dat/dungeon.lua
+#: dat/dungeon.lua:248
+msgctxt "dungeon"
+msgid "Fort Ludios"
+msgstr "Fort Ludios"
+
+#. dungeon name: dat/dungeon.lua
+#: dat/dungeon.lua:262
+msgctxt "dungeon"
+msgid "Vlad's Tower"
+msgstr "{f}Torre di Vlad"
+
+#. dungeon name: dat/dungeon.lua
+#: dat/dungeon.lua:285
+msgctxt "dungeon"
+msgid "The Elemental Planes"
+msgstr "{m+}Piani Elementali"
+
+#. dungeon name: dat/dungeon.lua
+#: dat/dungeon.lua:319
+msgctxt "dungeon"
+msgid "The Tutorial"
+msgstr "{m}Tutorial"
 
 # getpos tip, dat/nhcore.lua
 #. text
@@ -15052,7 +15101,7 @@ msgstr "Non puoi scendere da qui."
 
 #: src/do.c:1243
 msgid "You are standing at the gate to Gehennom."
-msgstr "Ti trovi davanti alla porta del Gehennom."
+msgstr "Ti trovi davanti alla porta di Gehennom."
 
 #: src/do.c:1244
 msgid "Unspeakable cruelty and harm lurk down there."
@@ -17671,6 +17720,7 @@ msgid "      Moloch's Sanctum."
 msgstr "      Santuario di Moloch."
 
 #. buffer
+#. %1$s = dungeon_name(dnum), %2$d = depthstart, %3$d = depthstart + svd.dungeons[dnum].dunlev_ureached - 1
 #. %1$s = svd.dungeons[dnum].dname, %2$d = depthstart, %3$d = depthstart + svd.dungeons[dnum].dunlev_ureached - 1
 #. menu
 #: src/dungeon.c:3584
@@ -17684,6 +17734,15 @@ msgstr "%1$s: livelli da %2$d a %3$d"
 #, c-format
 msgid "Level %d:"
 msgstr "Livello %d:"
+
+# #overview headings and branch lines, dungeon.c print_mapseen()
+#. buffer
+#. %1$s = dungeon_name(dnum), %2$d = depthstart + svd.dungeons[dnum].entry_lev - 1, %3$d = depthstart + svd.dungeons[dnum].dunlev_ureached - 1
+#. %1$s = a dungeon name [dungeon], %2$d = first level, %3$d = last level (the dungeon builds up)
+#: src/dungeon.c:3634
+#, c-format
+msgid "%s: levels %d up to %d"
+msgstr "%1$s: livelli da %2$d a %3$d (in salita)"
 
 #. FRAGMENT?
 #. text
@@ -21518,38 +21577,10 @@ msgstr " Hai usato %s desiderio."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
-#: src/insight.c:66
-#, c-format
-msgid " You are in Gehennom, on level %s."
-msgstr " Ti trovi a Gehennom, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:71
-#, c-format
-msgid " You are in the Elemental Planes, on level %s."
-msgstr " Ti trovi nei Piani Elementali, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:79
-#, c-format
-msgid " You are in Sokoban, on level %s."
-msgstr " Ti trovi a Sokoban, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
 #: src/insight.c:83
 #, c-format
 msgid " Your armor class is %s."
 msgstr " La tua classe armatura è %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:85
-#, c-format
-msgid " You are in the Gnomish Mines, on level %s."
-msgstr " Ti trovi nelle Gnomish Mines, al livello %s."
 
 #. FRAGMENT?
 #. characteristic line, present tense
@@ -21643,47 +21674,6 @@ msgstr " Sei %{u:cieco|cieca} di tua volontà."
 #: src/insight.c:354
 msgid " You have not wished for any artifacts."
 msgstr " Non hai desiderato nessun artefatto."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-#, c-format
-msgid " You are in the Dungeons of Doom, on level %s."
-msgstr " Ti trovi nei Dungeons of Doom, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-#, c-format
-msgid " You are in the Dungeons of Doom, on level %s, a very big room."
-msgstr " Ti trovi nei Dungeons of Doom, al livello %s, una sala molto grande."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-#, c-format
-msgid " You are in the Quest, on level %s."
-msgstr " Ti trovi nella Quest, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-#, c-format
-msgid " You are in Fort Ludios, on level %s."
-msgstr " Ti trovi a Fort Ludios, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-#, c-format
-msgid " You are in Vlad's Tower, on level %s."
-msgstr " Ti trovi nella Vlad's Tower, al livello %s."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:402
-msgid " You are on the Fort Ludios level."
-msgstr " Sei al livello di Fort Ludios."
 
 # --- plain texts (menus, prompts, sentences with real English formats)
 #. buffer
@@ -22064,13 +22054,6 @@ msgstr " Di solito sei destrimane."
 #: src/insight.c:758
 msgid " You are normally left-handed."
 msgstr " Di solito sei mancin%{u:o|a}."
-
-#. FRAGMENT?
-#. enlightenment line no Flow follows
-#: src/insight.c:792
-#, c-format
-msgid " You are in the Dungeons of Doom, on level %s, a primitive area."
-msgstr " Ti trovi nei Dungeons of Doom, al livello %s, una zona primitiva."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -39520,13 +39503,15 @@ msgstr "%s verso i Piani Elementali"
 msgid "%s to the end game"
 msgstr "%s verso la fase finale"
 
+# stairs.c stairs_description(); replaces the entry that gave the name as a plain string
 #. FRAGMENT?
 #. buffer
 #. %1$s = key, %2$s = dname
+#. %1$s = key (a branch staircase), %2$s = the dungeon it leads to [dungeon]
 #: src/stairs.c:266
 #, c-format
 msgid "%s to %s"
-msgstr "%s verso %s"
+msgstr "%1$s verso %{the}2$s"
 
 #: src/steal.c:110
 msgid "Your purse feels lighter."
@@ -46630,6 +46615,144 @@ msgstr "(%d di %d) "
 #: win/tty/wintty.c:2827
 msgid "(end) "
 msgstr "(fine) "
+
+#. endgame level name: endgamelevelname()
+#: src/dungeon.c
+msgctxt "dungeon"
+msgid "Astral Plane"
+msgstr "{m}Piano Astrale"
+
+#. endgame level name: endgamelevelname()
+#: src/dungeon.c
+msgctxt "dungeon"
+msgid "Plane of Water"
+msgstr "{m}Piano dell'Acqua"
+
+#. endgame level name: endgamelevelname()
+#: src/dungeon.c
+msgctxt "dungeon"
+msgid "Plane of Fire"
+msgstr "{m}Piano del Fuoco"
+
+#. endgame level name: endgamelevelname()
+#: src/dungeon.c
+msgctxt "dungeon"
+msgid "Plane of Air"
+msgstr "{m}Piano dell'Aria"
+
+#. endgame level name: endgamelevelname()
+#: src/dungeon.c
+msgctxt "dungeon"
+msgid "Plane of Earth"
+msgstr "{m}Piano della Terra"
+
+# ^X location line, composed in insight.c; the name is enl_name()'s
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+msgid " You are in %s, on level %s."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s."
+
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+msgid " You are in %s, on level %s, a very big room."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una sala molto grande."
+
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+msgid " You are in %s, on level %s, a primitive area."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una zona primitiva."
+
+#. %1$s = a dungeon name [dungeon]
+msgid " You are on the %s level."
+msgstr " Sei al livello %{:di}1$s."
+
+#. %1$s = an endgame level name [dungeon]; "Elemental" is dropped: "Piano della Terra"
+msgid " You are in the endgame, on the Elemental %s."
+msgstr " Sei nella fase finale, %{the:su}1$s."
+
+#. %1$s = an endgame level name [dungeon]
+msgid " You are in the endgame, on the %s."
+msgstr " Sei nella fase finale, %{the:su}1$s."
+
+# ^X achievements that name a dungeon
+#. %1$s = a dungeon name [dungeon]
+msgid " You have entered %s."
+msgstr " Sei entrat%{u:o|a} %{the:in}1$s."
+
+#. %1$s = a dungeon name [dungeon]
+msgid " You have completed %s."
+msgstr " Hai completato %{the}1$s."
+
+#. %1$s = a dungeon name [dungeon]
+msgid " You have reached %s."
+msgstr " Hai raggiunto %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "Portal to %s."
+msgstr "Portale verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "Portal to %s, level %d."
+msgstr "Portale verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "Sealed portal to %s."
+msgstr "Portale sigillato verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "Sealed portal to %s, level %d."
+msgstr "Portale sigillato verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "Connection to %s."
+msgstr "Collegamento verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "Connection to %s, level %d."
+msgstr "Collegamento verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "One way stairs up to %s."
+msgstr "Scale in salita, a senso unico, verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "One way stairs up to %s, level %d."
+msgstr "Scale in salita, a senso unico, verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "One way stairs down to %s."
+msgstr "Scale in discesa, a senso unico, verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "One way stairs down to %s, level %d."
+msgstr "Scale in discesa, a senso unico, verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "Stairs up to %s."
+msgstr "Scale in salita verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "Stairs up to %s, level %d."
+msgstr "Scale in salita verso %{the}1$s, livello %2$d."
+
+#. %1$s = the dungeon the branch leads to [dungeon]
+#, c-format
+msgid "Stairs down to %s."
+msgstr "Scale in discesa verso %{the}1$s."
+
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#, c-format
+msgid "Stairs down to %s, level %d."
+msgstr "Scale in discesa verso %{the}1$s, livello %2$d."
 
 #. synopsis of Bar.assignquest
 #. Bar assignquest synopsis
