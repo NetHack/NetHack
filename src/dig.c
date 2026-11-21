@@ -97,8 +97,9 @@ mkcavearea(boolean rockit)
         Soundeffect(se_crashing_rock, 100);
         pline("Crash!  The ceiling collapses around you!");
     } else {
-        pline("A mysterious force %s cave around you!",
-              (levl[u.ux][u.uy].typ == CORR) ? "creates a" : "extends the");
+        pline((levl[u.ux][u.uy].typ == CORR)
+              ? "A mysterious force creates a cave around you!"
+              : "A mysterious force extends the cave around you!");
     }
     display_nhwindow(WIN_MESSAGE, TRUE);
 
@@ -748,8 +749,9 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
         } else if (mtmp) {
             if (is_flyer(mtmp->data) || is_floater(mtmp->data)) {
                 if (canseemon(mtmp))
-                    pline("%s %s over the pit.", Monnam(mtmp),
-                          (is_flyer(mtmp->data)) ? "flies" : "floats");
+                    pline(is_flyer(mtmp->data) ? "%s flies over the pit."
+                                               : "%s floats over the pit.",
+                          Monnam(mtmp));
             } else if (mtmp != madeby)
                 (void) mintrap(mtmp, NO_TRAP_FLAGS);
         }
@@ -916,8 +918,9 @@ dighole(boolean pit_only, boolean by_magic, coord *cc)
     if ((ttmp && (undestroyable_trap(ttmp->ttyp) || nohole))
         || (IS_OBSTRUCTED(old_typ) && old_typ != SDOOR
             && (lev->wall_info & W_NONDIGGABLE) != 0)) {
-        pline_The("%s %shere is too hard to dig in.", surface(dig_x, dig_y),
-                  (dig_x != u.ux || dig_y != u.uy) ? "t" : "");
+        pline_The((dig_x != u.ux || dig_y != u.uy)
+                  ? "%s there is too hard to dig in."
+                  : "%s here is too hard to dig in.", surface(dig_x, dig_y));
     } else if (ttmp && is_magical_trap(ttmp->ttyp)) {
         explode(dig_x, dig_y, 0, 20 + d(3, 6), TRAP_EXPLODE, EXPL_MAGICAL);
         deltrap(ttmp);
@@ -945,8 +948,9 @@ dighole(boolean pit_only, boolean by_magic, coord *cc)
     } else if ((boulder_here = sobj_at(BOULDER, dig_x, dig_y)) != 0) {
         if (ttmp && is_pit(ttmp->ttyp)
             && rn2(2)) {
-            pline_The("boulder settles into the %spit.",
-                      (dig_x != u.ux || dig_y != u.uy) ? "adjacent " : "");
+            pline_The((dig_x != u.ux || dig_y != u.uy)
+                      ? "boulder settles into the adjacent pit."
+                      : "boulder settles into the pit.");
             ttmp->ttyp = PIT; /* crush spikes */
         } else {
             /*
@@ -1244,14 +1248,18 @@ use_pick_axe2(struct obj *obj)
                        || sobj_at(STATUE, rx, ry)) {
                 /* if both boulders and statues are present, the topmost
                    boulder will be shown on the map so treat it as target */
-                const char *what = boulder ? "boulder" : "statue";
-
                 if (!ispick) {
                     boolean vibrate = !rn2(3);
 
-                    pline("Sparks fly as you whack the %s.%s", what,
-                          vibrate ? "  The axe-handle vibrates violently!"
-                                  : "");
+                    if (boulder)
+                        pline(vibrate ? "Sparks fly as you whack the boulder."
+                                        "  The axe-handle vibrates violently!"
+                                      : "Sparks fly as you whack the"
+                                        " boulder.");
+                    else
+                        pline(vibrate ? "Sparks fly as you whack the statue."
+                                        "  The axe-handle vibrates violently!"
+                                      : "Sparks fly as you whack the statue.");
                     if (vibrate)
                         losehp(Maybe_Adjust_Phys(2, STRANGE_OBJECT), "axing a hard object",
                                KILLED_BY);
@@ -1260,7 +1268,8 @@ use_pick_axe2(struct obj *obj)
                     /* using a pick but dig_target is DIGTYPE_UNDIGGABLE
                        and there is at least one boulder or statue or both
                        present; pick_can_reach() returned false */
-                    You_cant("reach the %s.", what);
+                    You_cant(boulder ? "reach the boulder."
+                                     : "reach the statue.");
                 }
             } else if (u.utrap && u.utraptype == TT_PIT && trap
                        && (trap_with_u = t_at(u.ux, u.uy))
@@ -1332,8 +1341,8 @@ use_pick_axe2(struct obj *obj)
         cant_reach_floor(u.ux, u.uy, FALSE, FALSE, FALSE);
     } else if (is_pool_or_lava(u.ux, u.uy)) {
         /* Monsters which swim also happen not to be able to dig */
-        You("cannot stay under%s long enough.",
-            is_pool(u.ux, u.uy) ? "water" : " the lava");
+        You(is_pool(u.ux, u.uy) ? "cannot stay underwater long enough."
+                                : "cannot stay under the lava long enough.");
     } else if ((trap = t_at(u.ux, u.uy)) != 0
                && (uteetering_at_seen_pit(trap) || uescaped_shaft(trap))) {
         dotrap(trap, FORCEBUNGLE);
@@ -1603,9 +1612,12 @@ zap_dig(void)
                 int dmg;
                 if (On_stairs(u.ux, u.uy)) {
                     stairway *stway = stairway_at(u.ux, u.uy);
-                    pline_The("beam bounces off the %s and hits the %s.",
-                              stway->isladder ? "ladder" : "stairs",
-                              ceiling(u.ux, u.uy));
+                    if (stway->isladder)
+                        pline_The("beam bounces off the ladder and hits the"
+                                  " %s.", ceiling(u.ux, u.uy));
+                    else
+                        pline_The("beam bounces off the stairs and hits the"
+                                  " %s.", ceiling(u.ux, u.uy));
                 }
                 You("loosen a rock from the %s.", ceiling(u.ux, u.uy));
                 pline("It falls on your %s!", body_part(HEAD));
