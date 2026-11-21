@@ -157,5 +157,6 @@ extern boolean i18n_monnam(struct monst *, int, const char *, boolean,
                            unsigned, char *, size_t);
 extern boolean i18n_reflexive(char *, size_t);
 extern void i18n_shkname(struct monst *, const char *);
+extern void i18n_godname(const char *, boolean);
 
 #endif /* I18N_H */

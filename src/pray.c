@@ -2065,15 +2065,15 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
             u.ugangr = 0;
         if (u.ugangr != saved_anger) {
             if (u.ugangr) {
-                pline("%s seems %s.", u_gname(),
-                      Hallucination ? "groovy" : "slightly mollified");
+                pline(Hallucination ? "%s seems groovy."
+                                    : "%s seems slightly mollified.",
+                      u_gname());
 
                 if ((int) u.uluck < 0)
                     change_luck(1);
             } else {
-                pline("%s seems %s.", u_gname(),
-                      Hallucination ? "cosmic (not a new fact)"
-                                    : "mollified");
+                pline(Hallucination ? "%s seems cosmic (not a new fact)."
+                                    : "%s seems mollified.", u_gname());
 
                 if ((int) u.uluck < 0)
                     u.uluck = 0;
@@ -2578,8 +2578,12 @@ align_gname(aligntyp alignment)
         gnam = "someone";
         break;
     }
-    if (*gnam == '_')
+    if (*gnam == '_') {
         ++gnam;
+        i18n_godname(gnam, TRUE); /* a goddess */
+    } else {
+        i18n_godname(gnam, FALSE);
+    }
     return gnam;
 }
 
@@ -2647,8 +2651,12 @@ halu_gname(aligntyp alignment)
         impossible("No random god name?");
         gnam = "your Friend the Computer"; /* Paranoia */
     }
-    if (*gnam == '_')
+    if (*gnam == '_') {
         ++gnam;
+        i18n_godname(gnam, TRUE); /* a goddess */
+    } else {
+        i18n_godname(gnam, FALSE);
+    }
     return gnam;
 }
 

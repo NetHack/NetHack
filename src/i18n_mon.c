@@ -291,6 +291,21 @@ i18n_shkname(struct monst *mtmp, const char *name)
     i18n_note(name, &m);
 }
 
+/* remember a god's name, as align_gname() gives it, as a name: it takes no
+   article, so a translation can put a preposition before it and drop the 's
+   that s_suffix() glues on ("la voce di Anhur").  A name that the role
+   tables mark with a leading underscore is a goddess */
+void
+i18n_godname(const char *name, boolean female)
+{
+    struct i18n_noun m;
+
+    if (!i18n_names())
+        return;
+    m.gender = female ? 1 : 0, m.number = 0, m.artlen = 0, m.fixed = 1;
+    i18n_note(name, &m);
+}
+
 /* "himself", "herself", "itself" or "themselves" in the language, in
    place; FALSE (and unchanged) if the catalog has no word for it */
 boolean
