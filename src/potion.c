@@ -114,15 +114,19 @@ make_stunned(long xtime, boolean talk)
 
     if (!xtime && old) {
         if (talk)
-            You_feel("%s now.",
-                     Hallucination ? "less wobbly" : "a bit steadier");
+            You_feel(Hallucination ? "less wobbly now."
+                                   : "a bit steadier now.");
     }
     if (xtime && !old) {
         if (talk) {
             if (u.usteed)
                 You("wobble in the saddle.");
             else
-                You("%s...", stagger(gy.youmonst.data, "stagger"));
+                /* other locomotion words keep the composed sentence */
+                if (!strcmp(stagger(gy.youmonst.data, "stagger"), "stagger"))
+                    You("stagger...");
+                else
+                    You("%s...", stagger(gy.youmonst.data, "stagger"));
         }
     }
     if ((!xtime && old) || (xtime && !old))
@@ -156,7 +160,7 @@ make_sick(long xtime,
         } else {
             /* already sick */
             if (talk)
-                You_feel("%s worse.", xtime <= Sick / 2L ? "much" : "even");
+                You_feel(xtime <= Sick / 2L ? "much worse." : "even worse.");
         }
         set_itimeout(&Sick, xtime);
         u.usick_type |= type;
@@ -255,7 +259,6 @@ make_vomiting(long xtime, boolean talk)
             You_feel("much less nauseated now.");
 }
 
-static const char vismsg[] = "vision seems to %s for a moment but is %s now.";
 
 void
 make_blinded(long xtime, boolean talk)
@@ -295,7 +298,11 @@ make_blinded(long xtime, boolean talk)
                          ? "%s momentarily itch." : "%s momentarily itches.",
                      eyes);
             } else { /* Eyes of the Overworld */
-                Your(vismsg, "brighten", Hallucination ? "sadder" : "normal");
+                Your(Hallucination
+                     ? "vision seems to brighten for a moment but is sadder"
+                       " now."
+                     : "vision seems to brighten for a moment but is normal"
+                       " now.");
             }
         }
     }
@@ -325,7 +332,9 @@ make_blinded(long xtime, boolean talk)
                          : "%s momentarily twitches.",
                      eyes);
             } else { /* Eyes of the Overworld */
-                Your(vismsg, "dim", Hallucination ? "happier" : "normal");
+                Your(Hallucination
+                     ? "vision seems to dim for a moment but is happier now."
+                     : "vision seems to dim for a moment but is normal now.");
             }
         }
     }
@@ -415,7 +424,8 @@ make_hallucinated(
                          ? "%s momentarily itch." : "%s momentarily itches.",
                      eyes);
             } else { /* Grayswandir */
-                Your(vismsg, "flatten", "normal");
+                Your("vision seems to flatten for a moment but is normal"
+                     " now.");
             }
         }
     }
@@ -664,10 +674,10 @@ peffect_restore_ability(struct obj *otmp)
         /* unlike unicorn horn, overrides Fixed_abil;
            does not recover temporary strength loss due to hunger
            or temporary dexterity loss due to wounded legs */
-        pline("Wow!  This makes you feel %s!",
-              (!otmp->blessed) ? "good"
-              : unfixable_trouble_count(FALSE) ? "better"
-                : "great");
+        pline((!otmp->blessed) ? "Wow!  This makes you feel good!"
+              : unfixable_trouble_count(FALSE)
+                ? "Wow!  This makes you feel better!"
+                : "Wow!  This makes you feel great!");
         i = rn2(A_MAX); /* start at a random point */
         for (ii = 0; ii < A_MAX; ii++) {
             int lim = AMAX(i);
@@ -739,7 +749,7 @@ peffect_water(struct obj *otmp)
             exercise(A_CON, FALSE);
             if (ismnum(u.ulycn)) {
                 Your("affinity to %s disappears!",
-                     makeplural(mons[u.ulycn].pmnames[NEUTRAL]));
+                     i18n_species(mons[u.ulycn].pmnames[NEUTRAL], TRUE));
                 if (gy.youmonst.data == &mons[u.ulycn])
                     you_unwere(FALSE);
                 set_ulycn(NON_PM); /* cure lycanthropy */
@@ -782,9 +792,14 @@ staticfn void
 peffect_booze(struct obj *otmp)
 {
     gp.potion_unkn++;
-    pline("Ooph!  This tastes like %s%s!",
-          otmp->odiluted ? "watered down " : "",
-          Hallucination ? "dandelion wine" : "liquid fire");
+    if (otmp->odiluted)
+        pline(Hallucination ? "Ooph!  This tastes like watered down dandelion"
+                              " wine!"
+                            : "Ooph!  This tastes like watered down liquid"
+                              " fire!");
+    else
+        pline(Hallucination ? "Ooph!  This tastes like dandelion wine!"
+                            : "Ooph!  This tastes like liquid fire!");
     if (!otmp->blessed) {
         /* booze hits harder if drinking on an empty stomach */
         make_confused(itimeout_incr(HConfusion, d(2 + u.uhs, 8)), FALSE);
@@ -856,14 +871,17 @@ peffect_see_invisible(struct obj *otmp)
 
     gp.potion_unkn++;
     if (otmp->cursed)
-        pline("Yecch!  This tastes %s.",
-              Hallucination ? "overripe" : "rotten");
+        pline(Hallucination ? "Yecch!  This tastes overripe."
+                            : "Yecch!  This tastes rotten.");
+    else if (otmp->odiluted)
+        pline(Hallucination
+              ? "This tastes like 10%% real reconstituted %s all-natural"
+                " beverage."
+              : "This tastes like reconstituted %s.", fruitname(TRUE));
     else
-        pline(
-              Hallucination
-              ? "This tastes like 10%% real %s%s all-natural beverage."
-              : "This tastes like %s%s.",
-              otmp->odiluted ? "reconstituted " : "", fruitname(TRUE));
+        pline(Hallucination
+              ? "This tastes like 10%% real %s all-natural beverage."
+              : "This tastes like %s.", fruitname(TRUE));
     if (otmp->otyp == POT_FRUIT_JUICE) {
         u.uhunger += (otmp->odiluted ? 5 : 10) * (2 + bcsign(otmp));
         newuhs(FALSE);
@@ -1310,13 +1328,13 @@ peffect_acid(struct obj *otmp)
 {
     if (Acid_resistance) {
         /* Not necessarily a creature who _likes_ acid */
-        pline("This tastes %s.", Hallucination ? "tangy" : "sour");
+        pline(Hallucination ? "This tastes tangy." : "This tastes sour.");
     } else {
         int dmg;
 
-        pline("This burns%s!",
-              otmp->blessed ? " a little" : otmp->cursed ? " a lot"
-                                                         : " like acid");
+        pline(otmp->blessed ? "This burns a little!"
+              : otmp->cursed ? "This burns a lot!"
+                : "This burns like acid!");
         dmg = d(otmp->cursed ? 2 : 1, otmp->blessed ? 4 : 8);
         losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "potion of acid",
                KILLED_BY_AN);
@@ -1330,7 +1348,7 @@ peffect_acid(struct obj *otmp)
 staticfn void
 peffect_polymorph(struct obj *otmp)
 {
-    You_feel("a little %s.", Hallucination ? "normal" : "strange");
+    You_feel(Hallucination ? "a little normal." : "a little strange.");
     if (!Unchanging) {
         if (!otmp->blessed || (u.umonnum != u.umonster))
             polyself(POLY_NOFLAGS);
@@ -1700,7 +1718,7 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 explode_oil(obj, u.ux, u.uy);
             break;
         case POT_POLYMORPH:
-            You_feel("a little %s.", Hallucination ? "normal" : "strange");
+            You_feel(Hallucination ? "a little normal." : "a little strange.");
             if (!Unchanging && !Antimagic)
                 polyself(POLY_NOFLAGS);
             break;
@@ -1708,9 +1726,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             if (!Acid_resistance) {
                 int dmg;
 
-                pline("This burns%s!",
-                      obj->blessed ? " a little"
-                                   : obj->cursed ? " a lot" : "");
+                pline(obj->blessed ? "This burns a little!"
+                      : obj->cursed ? "This burns a lot!"
+                        : "This burns!");
                 dmg = d(obj->cursed ? 2 : 1, obj->blessed ? 4 : 8);
                 losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT),
                        "potion of acid", KILLED_BY_AN);
@@ -2051,9 +2069,9 @@ potionbreathe(struct obj *obj)
     case POT_INVISIBILITY:
         if (!Blind && !Invis) {
             kn++;
-            pline("For an instant you %s!",
-                  See_invisible ? "could see right through yourself"
-                                : "couldn't see yourself");
+            pline(See_invisible
+                  ? "For an instant you could see right through yourself!"
+                  : "For an instant you couldn't see yourself!");
         }
         break;
     case POT_PARALYSIS:
@@ -2591,15 +2609,16 @@ potion_dip(struct obj *obj, struct obj *potion)
                 break;
             default:
                 useupall(obj);
-                pline_The("mixture %sevaporates.",
-                          !Blind ? "glows brightly and " : "");
+                pline_The(!Blind ? "mixture glows brightly and evaporates."
+                                 : "mixture evaporates.");
                 return ECMD_TIME;
             }
         }
         obj->odiluted = (obj->otyp != POT_WATER);
 
         if (obj->otyp == POT_WATER && !Hallucination) {
-            pline_The("mixture bubbles%s.", Blind ? "" : ", then clears");
+            pline_The(Blind ? "mixture bubbles."
+                            : "mixture bubbles, then clears.");
         } else if (!Blind) {
             pline_The("mixture looks %s.",
                       hcolor(OBJ_DESCR(objects[obj->otyp])));
@@ -2945,7 +2964,8 @@ void
 speed_up(long duration)
 {
    if (!Very_fast)
-       You("are suddenly moving %sfaster.", Fast ? "" : "much ");
+       You(Fast ? "are suddenly moving faster."
+                : "are suddenly moving much faster.");
    else
        Your("%s get new energy.", makeplural(body_part(LEG)));
 
