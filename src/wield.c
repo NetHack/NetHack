@@ -418,8 +418,9 @@ dowield(void)
         /* offer to split stack if multiple are quivered */
         if (uquiver->quan > 1L && inv_cnt(FALSE) < invlet_basic
                                     && splittable(uquiver)) {
-            Sprintf(qbuf, "You have %ld %s readied.  Wield one?",
-                    uquiver->quan, simpleonames(uquiver));
+            (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                     "You have %ld %s readied.  Wield one?",
+                                     uquiver->quan, simpleonames(uquiver));
             switch (ynq(qbuf)) {
             case 'q':
                 return ECMD_OK;
@@ -435,9 +436,9 @@ dowield(void)
         } else {
             boolean use_plural = (is_plural(uquiver) || pair_of(uquiver));
 
-            Sprintf(qbuf, "You have %s readied.  Wield %s instead?",
-                    !use_plural ? "that" : "those",
-                    !use_plural ? "it" : "them");
+            Strcpy(qbuf, !use_plural
+                         ? "You have that readied.  Wield it instead?"
+                         : "You have those readied.  Wield them instead?");
         }
         /* require confirmation to wield the quivered weapon */
         if (ynq(qbuf) != 'y') {
@@ -584,8 +585,9 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         /* offer to split stack if wielding more than 1 */
         if (uwep->quan > 1L && inv_cnt(FALSE) < invlet_basic
                                     && splittable(uwep)) {
-            Sprintf(qbuf, "You are wielding %ld %s.  Ready %ld of them?",
-                    uwep->quan, simpleonames(uwep), uwep->quan - 1L);
+            (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                           "You are wielding %ld %s.  Ready %ld of them?",
+                           uwep->quan, simpleonames(uwep), uwep->quan - 1L);
             switch (ynq(qbuf)) {
             case 'q':
                 return ECMD_OK;
@@ -601,9 +603,9 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         } else {
             boolean use_plural = (is_plural(uwep) || pair_of(uwep));
 
-            Sprintf(qbuf, "You are wielding %s.  Ready %s instead?",
-                    !use_plural ? "that" : "those",
-                    !use_plural ? "it" : "them");
+            Strcpy(qbuf, !use_plural
+                         ? "You are wielding that.  Ready it instead?"
+                         : "You are wielding those.  Ready them instead?");
         }
         /* require confirmation to ready the main weapon */
         if (ynq(qbuf) != 'y') {
@@ -619,11 +621,12 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
     } else if (newquiver == uswapwep) {
         if (uswapwep->quan > 1L && inv_cnt(FALSE) < invlet_basic
             && splittable(uswapwep)) {
-            Sprintf(qbuf, "%s %ld %s.  Ready %ld of them?",
-                    u.twoweap ? "You are dual wielding"
-                              : "Your alternate weapon is",
-                    uswapwep->quan, simpleonames(uswapwep),
-                    uswapwep->quan - 1L);
+            (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                           u.twoweap
+                             ? "You are dual wielding %ld %s.  Ready %ld of them?"
+                             : "Your alternate weapon is %ld %s.  Ready %ld of them?",
+                           uswapwep->quan, simpleonames(uswapwep),
+                           uswapwep->quan - 1L);
             switch (ynq(qbuf)) {
             case 'q':
                 return ECMD_OK;
@@ -639,10 +642,14 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         } else {
             boolean use_plural = (is_plural(uswapwep) || pair_of(uswapwep));
 
-            Sprintf(qbuf, "%s your %s weapon.  Ready %s instead?",
-                    !use_plural ? "That is" : "Those are",
-                    u.twoweap ? "second" : "alternate",
-                    !use_plural ? "it" : "them");
+            Strcpy(qbuf,
+                   !use_plural
+                     ? (u.twoweap
+                        ? "That is your second weapon.  Ready it instead?"
+                        : "That is your alternate weapon.  Ready it instead?")
+                     : (u.twoweap
+                        ? "Those are your second weapon.  Ready them instead?"
+                        : "Those are your alternate weapon.  Ready them instead?"));
         }
         /* require confirmation to ready the alternate weapon */
         if (ynq(qbuf) != 'y') {
