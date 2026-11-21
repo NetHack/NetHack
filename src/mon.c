@@ -1657,8 +1657,8 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
         if (cansee(mtmp->mx, mtmp->my) && flags.verbose && buf[0])
             pline1(buf);
         else if (flags.verbose)
-            You_hear("%s slurping sound%s.",
-                     (ecount == 1) ? "a" : "several", plur(ecount));
+            You_hear((ecount == 1) ? "a slurping sound."
+                                   : "several slurping sounds.");
     }
     return (count > 0 || ecount > 0) ? 1 : 0;
 }
@@ -1850,8 +1850,9 @@ mpickgold(struct monst *mtmp)
         add_to_minv(mtmp, gold);
         if (cansee(mtmp->mx, mtmp->my)) {
             if (flags.verbose && !mtmp->isgd)
-                pline_mon(mtmp, "%s picks up some %s.", Monnam(mtmp),
-                         mat_idx == GOLD ? "gold" : "money");
+                pline_mon(mtmp, mat_idx == GOLD ? "%s picks up some gold."
+                                                : "%s picks up some money.",
+                          Monnam(mtmp));
             newsym(mtmp->mx, mtmp->my);
         }
     }
@@ -2962,18 +2963,16 @@ vamprises(struct monst *mtmp)
         /* revived vampire is in normal shape, so can't be amorphous; if on
            a closed door spot, destroy the door and if trapped, blow it up */
         if (closed_door(x, y)) {
-            static const char
-                door_smashed[] = "a door being smashed",
-                door_go_boom[] = "a door exploding";
             struct rm *door = &levl[x][y];
             boolean trapped = (door->doormask & D_TRAPPED) != 0,
                     seeit = cansee(x, y);
 
             set_msg_xy(x, y); /* You()/pline() will reset this */
             if (!seeit)
-                You_hear("%s.", trapped ? "an explosion" : door_smashed);
+                You_hear(trapped ? "an explosion." : "a door being smashed.");
             else if (!canspotmon(mtmp))
-                You_see("%s.", trapped ? door_go_boom : door_smashed);
+                You_see(trapped ? "a door exploding."
+                                : "a door being smashed.");
             else if (!Unaware)
                 pline_The(trapped ? "door is smashed and it explodes!"
                                   : "door is smashed.");
@@ -3381,9 +3380,17 @@ monstone(struct monst *mdef)
         wasinside = TRUE;
     mondead(mdef);
     if (wasinside) {
-        if (digests(mdef->data))
-            You("%s through an opening in the new %s.",
-                u_locomotion("jump"), xname(otmp));
+        if (digests(mdef->data)) {
+            if (!strcmp(u_locomotion("jump"), "jump"))
+                You("jump through an opening in the new %s.", xname(otmp));
+            else if (!strcmp(u_locomotion("jump"), "float"))
+                You("float through an opening in the new %s.", xname(otmp));
+            else if (!strcmp(u_locomotion("jump"), "fly"))
+                You("fly through an opening in the new %s.", xname(otmp));
+            else
+                You("%s through an opening in the new %s.",
+                    u_locomotion("jump"), xname(otmp));
+        }
     }
     return;
 }
@@ -3399,9 +3406,14 @@ monkilled(
 
     if (fltxt && (mdef->wormno ? worm_known(mdef)
                                : cansee(mdef->mx, mdef->my)))
-        pline_mon(mdef, "%s is %s%s%s!", Monnam(mdef),
-              nonliving(mptr) ? "destroyed" : "killed",
-              *fltxt ? " by the " : "", fltxt);
+        if (*fltxt)
+            pline_mon(mdef, nonliving(mptr) ? "%s is destroyed by the %s!"
+                                            : "%s is killed by the %s!",
+                      Monnam(mdef), fltxt);
+        else
+            pline_mon(mdef, nonliving(mptr) ? "%s is destroyed!"
+                                            : "%s is killed!",
+                      Monnam(mdef));
     else
         /* sad feeling is deferred until after potential life-saving */
         iflags.sad_feeling = mdef->mtame ? TRUE : FALSE;
@@ -3427,8 +3439,14 @@ monkilled(
                           : (how == AD_RUST && completelyrusts(mptr)) ? "rust"
                             : (how == AD_DCAY && completelyrots(mptr)) ? "rot"
                               :  0;
-        if (rxt)
-            pline("May %s %s in peace.", noit_mon_nam(mdef), rxt);
+        if (rxt) {
+            if (!strcmp(rxt, "roast"))
+                pline("May %s roast in peace.", noit_mon_nam(mdef));
+            else if (!strcmp(rxt, "rust"))
+                pline("May %s rust in peace.", noit_mon_nam(mdef));
+            else
+                pline("May %s rot in peace.", noit_mon_nam(mdef));
+        }
     }
     return;
 }
@@ -3697,8 +3715,8 @@ xkilled(
         adjalign(-(u.ualign.record + (int) ALIGNLIM / 2));
         u.ugangr += 7; /* instantly become "extremely" angry */
         change_luck(-20);
-        pline("That was %sa bad idea...",
-              u.uevent.qcompleted ? "probably " : "");
+        pline(u.uevent.qcompleted ? "That was probably a bad idea..."
+                                  : "That was a bad idea...");
         if (!svc.context.mon_moving)
             iter_mons(anger_quest_guardians);
     } else if (mdat->msound == MS_NEMESIS) { /* Real good! */
@@ -4170,12 +4188,13 @@ qst_guardians_respond(void)
         }
     }
     if (got_mad && !Hallucination) {
-        const char *who = q_guardian->pmnames[NEUTRAL];
+        /* the guardians' names are singular and end in no 's', and their
+           plurals end in 's', so vtense() gives "appear" for got_mad > 1 */
+        const char *who = i18n_species(q_guardian->pmnames[NEUTRAL],
+                                       got_mad > 1);
 
-        if (got_mad > 1)
-            who = makeplural(who);
-        pline_The("%s %s to be angry too...",
-                  who, vtense(who, "appear"));
+        pline_The(got_mad > 1 ? "%s appear to be angry too..."
+                              : "%s appears to be angry too...", who);
     }
 }
 
@@ -4819,7 +4838,13 @@ hideunder(struct monst *mtmp)
             if (!locomo)
                 locomo = locomotion(mtmp->data, "hide");
             set_msg_xy(mtmp->mx, mtmp->my); /* pline() will reset this */
-            You_see("%s %s under %s.", seenmon, locomo, seenobj);
+            /* "dive" goes with seenobj "the water" */
+            if (!strcmp(locomo, "dive"))
+                You_see("%s dive under the water.", seenmon);
+            else if (!strcmp(locomo, "hide"))
+                You_see("%s hide under %s.", seenmon, seenobj);
+            else
+                You_see("%s %s under %s.", seenmon, locomo, seenobj);
             iflags.last_msg = PLNMSG_HIDE_UNDER;
             gl.last_hider = mtmp->m_id;
         }
@@ -5442,21 +5467,20 @@ newcham(
                 /* Does mdat care? */
                 if (!noncorporeal(mdat) && !is_whirly(mdat)
                     && !(amorphous(mdat) || mdat->mlet == S_LIGHT)) {
-                    char msgtrail[BUFSZ];
-
-                    if (is_vampshifter(mtmp)) {
-                        Sprintf(msgtrail, " which was a shapeshifted %s",
-                                noname_monnam(mtmp, ARTICLE_NONE));
-                    } else if (digests(mdat)) {
-                        Strcpy(msgtrail, "'s stomach");
-                    } else {
-                        msgtrail[0] = '\0';
-                    }
                     /* Do this even if msg is FALSE */
-                    You("%s %s%s!",
-                        (amorphous(olddata) || is_whirly(olddata))
-                            ? "emerge from" : "break out of",
-                        l_oldname, msgtrail);
+                    if (is_vampshifter(mtmp))
+                        You((amorphous(olddata) || is_whirly(olddata))
+                            ? "emerge from %s which was a shapeshifted %s!"
+                            : "break out of %s which was a shapeshifted %s!",
+                            l_oldname, noname_monnam(mtmp, ARTICLE_NONE));
+                    else if (digests(mdat))
+                        You((amorphous(olddata) || is_whirly(olddata))
+                            ? "emerge from %s's stomach!"
+                            : "break out of %s's stomach!", l_oldname);
+                    else
+                        You((amorphous(olddata) || is_whirly(olddata))
+                            ? "emerge from %s!" : "break out of %s!",
+                            l_oldname);
                     msg = FALSE; /* message has been given */
                     mtmp->mhp = 1; /* almost dead */
                 }
@@ -5828,25 +5852,22 @@ angry_guards(boolean silent)
     }
     if (ct) {
         if (!silent) { /* do we want pline msgs? */
-            char buf[BUFSZ];
-
             if (slct) { /* sleeping guard(s) */
-                Sprintf(buf, "guard%s", plur(slct));
-                pline_The("%s %s up.", buf, vtense(buf, "wake"));
+                pline_The((slct == 1) ? "guard wakes up."
+                                      : "guards wake up.");
             }
 
             if (nct) { /* seen/sensed adjacent guard(s) */
-                Sprintf(buf, "guard%s", plur(nct));
-                pline_The("%s %s angry!", buf, vtense(buf, "get"));
+                pline_The((nct == 1) ? "guard gets angry!"
+                                     : "guards get angry!");
             } else if (sct) { /* seen/sensed non-adjacent guard(s) */
-                Sprintf(buf, "guard%s", plur(sct));
-                pline("%s %s %s approaching!",
-                      (sct == 1) ? "An angry" : "Angry",
-                      buf, vtense(buf, "are"));
+                pline((sct == 1) ? "An angry guard is approaching!"
+                                 : "Angry guards are approaching!");
             } else {
-                Strcpy(buf, (ct == 1) ? "a guard's" : "guards'");
                 Soundeffect(se_shrill_whistle, 100);
-                You_hear("the shrill sound of %s whistle%s.", buf, plur(ct));
+                You_hear((ct == 1)
+                         ? "the shrill sound of a guard's whistle."
+                         : "the shrill sound of guards' whistles.");
             }
         }
         return TRUE;
@@ -5977,8 +5998,9 @@ usmellmon(struct permonst *mdat)
                 msg_given = TRUE;
                 break;
             case S_UNICORN:
-                You("detect a%s odor reminiscent of a stable.",
-                    (mndx == PM_PONY) ? "n" : " strong");
+                You((mndx == PM_PONY)
+                    ? "detect an odor reminiscent of a stable."
+                    : "detect a strong odor reminiscent of a stable.");
                 msg_given = TRUE;
                 break;
             case S_ZOMBIE:
