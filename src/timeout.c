@@ -865,7 +865,7 @@ nh_timeout(void)
                     svc.context.warntype.speciesidx = NON_PM;
                     if (wptr)
                         You("are no longer warned about %s.",
-                            makeplural(wptr->pmnames[NEUTRAL]));
+                            i18n_species(wptr->pmnames[NEUTRAL], TRUE));
                 }
                 break;
             case PASSES_WALLS:
