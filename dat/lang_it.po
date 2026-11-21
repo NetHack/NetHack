@@ -20869,10 +20869,189 @@ msgstr "Inventario:"
 msgid "Do you want your possessions identified?"
 msgstr "Vuoi identificare tutti i tuoi oggetti?"
 
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "died"
+msgstr "{m}sei morto|{f}sei morta"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "choked"
+msgstr "{m}sei soffocato|{f}sei soffocata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "were poisoned"
+msgstr "{m}sei stato avvelenato|{f}sei stata avvelenata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "starved"
+msgstr "{m}sei morto di fame|{f}sei morta di fame"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "drowned"
+msgstr "{m}sei annegato|{f}sei annegata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "burned"
+msgstr "{m}sei bruciato|{f}sei bruciata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "dissolved in the lava"
+msgstr "{m}ti sei sciolto nella lava|{f}ti sei sciolta nella lava"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "were crushed"
+msgstr "{m}sei stato schiacciato|{f}sei stata schiacciata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "turned to stone"
+msgstr "{m}ti sei trasformato in pietra|{f}ti sei trasformata in pietra"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "turned into slime"
+msgstr "{m}ti sei trasformato in melma|{f}ti sei trasformata in melma"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "were genocided"
+msgstr ""
+"{m}sei stato cancellato dal genocidio|{f}sei stata cancellata dal genocidio"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "panicked"
+msgstr "{m}sei andato nel panico|{f}sei andata nel panico"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "were tricked"
+msgstr "{m}sei stato ingannato|{f}sei stata ingannata"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "quit"
+msgstr "{m}hai abbandonato|{f}hai abbandonato"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "escaped"
+msgstr "{m}sei fuggito|{f}sei fuggita"
+
+#. looked up directly
+#: src/end.c:642 src/end.c:690
+msgctxt "role"
+msgid "ascended"
+msgstr "{m}sei asceso|{f}sei ascesa"
+
+#. looked up directly
+#: src/end.c:643
+msgctxt "role"
+msgid "passed away"
+msgstr "{m}sei passato a miglior vita|{f}sei passata a miglior vita"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$d = u.urexp
+#: src/end.c:647
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s beyond the confines of the dungeon with %ld points,"
+msgstr "%s oltre i confini del dungeon con %ld punti,"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$d = u.urexp
+#: src/end.c:647
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s beyond the confines of the dungeon with %ld point,"
+msgstr "%s oltre i confini del dungeon con %ld punto,"
+
 #. prompt
 #: src/end.c:650
 msgid "Do you want to see your attributes?"
 msgstr "Vuoi vedere i tuoi attributi?"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$s = where, %3$d = In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz), %4$d = u.urexp
+#: src/end.c:655
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s in %s on dungeon level %d with %ld points,"
+msgstr "%1$s %{the:in}2$s al livello %3$d con %4$ld punti,"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$s = where, %3$d = In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz), %4$d = u.urexp
+#: src/end.c:655
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s in %s on dungeon level %d with %ld point,"
+msgstr "%1$s %{the:in}2$s al livello %3$d con %4$ld punto,"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$s = where, %3$d = u.urexp
+#: src/end.c:660
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s in %s with %ld points,"
+msgstr "%1$s %{the:in}2$s con %3$ld punti,"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = verb, %2$s = where, %3$d = u.urexp
+#: src/end.c:660
+#, c-format
+msgctxt "rolefmt"
+msgid "You %s in %s with %ld point,"
+msgstr "%1$s %{the:in}2$s con %3$ld punto,"
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:671
+#, c-format
+msgctxt "rolefmt"
+msgid "and %ld pieces of gold, after %ld moves."
+msgstr "e %ld monete d'oro, dopo %ld mosse."
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:671
+#, c-format
+msgctxt "rolefmt"
+msgid "and %ld pieces of gold, after %ld move."
+msgstr "e %ld monete d'oro, dopo %ld mossa."
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:671
+#, c-format
+msgctxt "rolefmt"
+msgid "and %ld piece of gold, after %ld moves."
+msgstr "e %ld moneta d'oro, dopo %ld mosse."
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:671
+#, c-format
+msgctxt "rolefmt"
+msgid "and %ld piece of gold, after %ld move."
+msgstr "e %ld moneta d'oro, dopo %ld mossa."
 
 #. prompt: disclosure question, the %s is " and achievements" or nothing
 #: src/end.c:675
@@ -20884,10 +21063,64 @@ msgstr "Vuoi vedere le tue sfide e i tuoi traguardi?"
 msgid "Do you want to see your conduct?"
 msgstr "Vuoi vedere le tue sfide?"
 
+#. a whole sentence made with i18n_pformat()
+#. %1$d = u.ulevel, %2$d = u.uhpmax, %3$s = i18n_sexterm("role", ends[how], flags.female)
+#: src/end.c:685
+#, c-format
+msgctxt "rolefmt"
+msgid "You were level %d with a maximum of %d hit points when you %s."
+msgstr "Eri al livello %d con un massimo di %d punti ferita quando %s."
+
+#. a whole sentence made with i18n_pformat()
+#. %1$d = u.ulevel, %2$d = u.uhpmax, %3$s = i18n_sexterm("role", ends[how], flags.female)
+#: src/end.c:685
+#, c-format
+msgctxt "rolefmt"
+msgid "You were level %d with a maximum of %d hit point when you %s."
+msgstr "Eri al livello %d con un massimo di %d punto ferita quando %s."
+
 #. prompt
 #: src/end.c:695
 msgid "Do you want to see the dungeon overview?"
 msgstr "Vuoi vedere la panoramica del dungeon?"
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:698
+#, c-format
+msgctxt "rolefmt"
+msgid "You went to your reward with %ld points,"
+msgstr "Sei andat%{u:o|a} incontro alla tua ricompensa con %ld punti,"
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:698
+#, c-format
+msgctxt "rolefmt"
+msgid "You went to your reward with %ld point,"
+msgstr "Sei andat%{u:o|a} incontro alla tua ricompensa con %ld punto,"
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:703
+#, c-format
+msgctxt "rolefmt"
+msgid "You escaped from the dungeon with %ld points,"
+msgstr "Sei fuggit%{u:o|a} dal dungeon con %ld punti,"
+
+#. a whole sentence made with i18n_pformat()
+#: src/end.c:703
+#, c-format
+msgctxt "rolefmt"
+msgid "You escaped from the dungeon with %ld point,"
+msgstr "Sei fuggit%{u:o|a} dal dungeon con %ld punto,"
+
+#. prompt
+#: src/end.c:726
+msgid "Do you want to see what you had when you quit?"
+msgstr "Vuoi vedere cosa avevi quando hai abbandonato?"
+
+#. prompt
+#: src/end.c:726
+msgid "Do you want to see what you had when you died?"
+msgstr "Vuoi vedere cosa avevi quando sei mort%{u:o|a}?"
 
 #. assigned to gn.nomovemsg, shown when the hero can move again
 #: src/end.c:730
@@ -20956,6 +21189,14 @@ msgstr "{m}Semidio"
 msgid "%s %s the %s..."
 msgstr "%1$s %2$s, %{the}3$s..."
 
+#: src/end.c:1179
+msgid "Your medallion begins to glow!"
+msgstr "Il tuo medaglione inizia a brillare!"
+
+#: src/end.c:1181
+msgid "Your medallion feels warm!"
+msgstr "Il tuo medaglione diventa caldo!"
+
 # JOKE
 #. %1$s = currency(200L) [currency: noun]
 #: src/end.c:1190
@@ -20963,10 +21204,30 @@ msgstr "%1$s %2$s, %{the}3$s..."
 msgid "Do not pass Go.  Do not collect 200 %s."
 msgstr "Non passare dal Via!  Non ritirare 200 %s."
 
+#: src/end.c:1210
+msgid "OK, so you don't choke."
+msgstr "Va bene, allora non soffochi."
+
+#: src/end.c:1212
+msgid "OK, so you don't die."
+msgstr "Va bene, allora non muori."
+
 #. prompt
 #: src/end.c:1367
 msgid "Save bones?"
 msgstr "Salvare il file bones?"
+
+#. %1$s = an(pmname(&mons[u.ugrave_arise], Ugender))
+#: src/end.c:1470
+#, c-format
+msgid "Your body rises from the dead as %s..."
+msgstr "Il tuo corpo si rialza dai morti come %s..."
+
+#. %1$s = an(pmname(&mons[u.ugrave_arise], Ugender))
+#: src/end.c:1470
+#, c-format
+msgid "Your revenant persists as %s..."
+msgstr "Il tuo revenant persiste come %s..."
 
 #. %1$s = upstart(thesimpleoname(box))
 #: src/end.c:1677 src/pickup.c:4142
@@ -25575,6 +25836,38 @@ msgstr " Abilità (%1$s): gran maestro, potevi migliorarla."
 msgid " You are wielding two weapons at once."
 msgstr " Impugni due armi contemporaneamente."
 
+#. a whole sentence made with i18n_pformat()
+#. %1$s = noun
+#: src/insight.c:1552
+#, c-format
+msgctxt "rolefmt"
+msgid "You are wielding %s."
+msgstr "Impugni %{a}1$s."
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = noun
+#: src/insight.c:1552
+#, c-format
+msgctxt "rolefmt"
+msgid "You were wielding %s."
+msgstr "Impugnavi %{a}1$s."
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = noun
+#: src/insight.c:1552
+#, c-format
+msgctxt "rolefmt"
+msgid "You are wielding several %s."
+msgstr "Impugni %1$s."
+
+#. a whole sentence made with i18n_pformat()
+#. %1$s = noun
+#: src/insight.c:1552
+#, c-format
+msgctxt "rolefmt"
+msgid "You were wielding several %s."
+msgstr "Impugnavi %1$s."
+
 #. text
 #: src/insight.c:1711
 msgid "Attributes:"
@@ -26606,6 +26899,16 @@ msgstr "Vuoi un resoconto delle creature sconfitte?"
 msgid "Vanquished creatures:"
 msgstr "Creature sconfitte:"
 
+#. putstr
+#: src/insight.c:2887
+msgid "Major events:"
+msgstr "Eventi principali:"
+
+#. putstr
+#: src/insight.c:2887
+msgid "Logged events:"
+msgstr "Eventi registrati:"
+
 #: src/insight.c:2944
 msgid "No creatures have been vanquished."
 msgstr "Finora nessuna creatura è stata sconfitta."
@@ -26639,10 +26942,47 @@ msgid ""
 msgstr ""
 " Il tuo portafoglio contiene %s monete d'oro, e ne hai altre %s nello zaino."
 
+#. an adverb of the attributes display
+#: src/insight.c:3106
+msgctxt "enl"
+msgid "once"
+msgstr "una volta"
+
+#. an adverb of the attributes display
+#: src/insight.c:3107
+msgctxt "enl"
+msgid "twice"
+msgstr "due volte"
+
+#. an adverb of the attributes display
+#: src/insight.c:3108
+msgctxt "enl"
+msgid "thrice"
+msgstr "tre volte"
+
+#. a whole sentence made with i18n_pformat()
+#: src/insight.c:3109
+#, c-format
+msgctxt "rolefmt"
+msgid "%ld times"
+msgstr "%ld volte"
+
 #. putstr
 #: src/insight.c:3129
 msgid "No species were genocided or became extinct."
 msgstr "Nessuna specie è stata sterminata o si è estinta."
+
+#. looked up directly
+#: src/insight.c:3233
+msgctxt "symbol"
+msgid "Rider"
+msgstr "{m}Cavaliere dell'Apocalisse"
+
+#. buffer
+#: src/insight.c:3292
+#, c-format
+msgid "%ld creatures vanquished."
+msgstr "%ld creature sconfitte."
 
 #. aligns[].adj: adjective
 #. looked up directly
@@ -26678,6 +27018,42 @@ msgctxt "align"
 msgid "unknown"
 msgstr "sconosciuto|sconosciuta|sconosciuti|sconosciute"
 
+#. prompt
+#: src/insight.c:3406
+msgid "Do you want a list of species genocided?"
+msgstr "Vuoi un elenco delle specie sterminate?"
+
+#. prompt
+#: src/insight.c:3406
+msgid "Do you want a list of extinct species?"
+msgstr "Vuoi un elenco delle specie estinte?"
+
+#. prompt
+#: src/insight.c:3406
+msgid "Do you want a list of species genocided and extinct?"
+msgstr "Vuoi un elenco delle specie sterminate ed estinte?"
+
+#. putstr
+#: src/insight.c:3439
+msgid "Genocided species:"
+msgstr "Specie sterminate:"
+
+#. putstr
+#: src/insight.c:3439
+msgid "Extinct species:"
+msgstr "Specie estinte:"
+
+#. putstr
+#: src/insight.c:3439
+msgid "Genocided or extinct species:"
+msgstr "Specie sterminate o estinte:"
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:3471
+msgid " (extinct)"
+msgstr " (estinti)"
+
 #. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:3471
@@ -26696,11 +27072,23 @@ msgstr " Sei allineat%{u:o|a} con fervore."
 msgid " You are stridently aligned."
 msgstr " Sei allineat%{u:o|a} con veemenza."
 
+#. buffer
+#: src/insight.c:3478
+#, c-format
+msgid "%d species genocided."
+msgstr "Specie sterminate: %d."
+
 #. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:3479
 msgid " You are haltingly aligned."
 msgstr " Sei allineat%{u:o|a} con esitazione."
+
+#. buffer
+#: src/insight.c:3483
+#, c-format
+msgid "%d species extinct."
+msgstr "Specie estinte: %d."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
@@ -26719,6 +27107,14 @@ msgstr " Hai peccato."
 #: src/insight.c:3489
 msgid " You have transgressed."
 msgstr " Hai trasgredito."
+
+#: src/insight.c:3495
+msgid "No creatures have been genocided yet."
+msgstr "Nessuna creatura è stata ancora sterminata."
+
+#: src/insight.c:3495
+msgid "No creatures have been genocided."
+msgstr "Nessuna creatura è stata sterminata."
 
 #. menu
 #: src/invent.c:63
@@ -51273,6 +51669,12 @@ msgstr "(%d di %d) "
 #: win/tty/wintty.c:2827
 msgid "(end) "
 msgstr "(fine) "
+
+msgid "Achievement:"
+msgstr "Traguardo:"
+
+msgid "Achievements:"
+msgstr "Traguardi:"
 
 msgid " You took half unknown damage."
 msgstr " Subivi metà dei danni sconosciuti."
