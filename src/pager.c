@@ -2274,9 +2274,11 @@ look_all(
     if (count)
         display_nhwindow(win, TRUE);
     else
-        pline("No %s are currently shown %s.",
-              do_mons ? "monsters" : "objects",
-              nearby ? "nearby" : "on the map");
+        pline(do_mons
+                ? (nearby ? "No monsters are currently shown nearby."
+                          : "No monsters are currently shown on the map.")
+                : (nearby ? "No objects are currently shown nearby."
+                          : "No objects are currently shown on the map."));
     destroy_nhwindow(win);
 }
 
@@ -2343,7 +2345,8 @@ look_traps(boolean nearby)
     if (count)
         display_nhwindow(win, TRUE);
     else
-        pline("No traps seen or remembered%s.", nearby ? " nearby" : "");
+        pline(nearby ? "No traps seen or remembered nearby."
+                     : "No traps seen or remembered.");
     destroy_nhwindow(win);
 }
 
@@ -2436,7 +2439,8 @@ look_engrs(boolean nearby)
     if (count)
         display_nhwindow(win, TRUE);
     else
-        pline("No engravings seen or remembered%s.", nearby ? " nearby" : "");
+        pline(nearby ? "No engravings seen or remembered nearby."
+                     : "No engravings seen or remembered.");
     destroy_nhwindow(win);
 }
 
@@ -2568,7 +2572,8 @@ doidtrap(void)
         boolean chesttrap = trapped_chest_at(tt, x, y);
 
         if (chesttrap || trapped_door_at(tt, x, y)) {
-            pline("That is a trapped %s.", chesttrap ? "chest" : "door");
+            pline(chesttrap ? "That is a trapped chest."
+                            : "That is a trapped door.");
             return ECMD_OK; /* trap ID'd, but no time elapses */
         }
     }
@@ -2582,19 +2587,17 @@ doidtrap(void)
                 if (u.dz < 0 ? is_hole(tt) : tt == ROCKTRAP)
                     break;
             }
-            pline("That is %s%s%s.",
-                  an(trapname(tt, FALSE)),
-                  !trap->madeby_u
-                     ? ""
+            pline(!trap->madeby_u
+                     ? "That is %s."
                      : (tt == WEB)
-                        ? " woven"
+                        ? "That is %s woven by you."
                         /* trap doors & spiked pits can't be made by
                            player, and should be considered at least
                            as much "set" as "dug" anyway */
                         : (tt == HOLE || tt == PIT)
-                           ? " dug"
-                           : " set",
-                  !trap->madeby_u ? "" : " by you");
+                           ? "That is %s dug by you."
+                           : "That is %s set by you.",
+                  an(trapname(tt, FALSE)));
             return ECMD_OK;
         }
     pline("I can't see a trap there.");
