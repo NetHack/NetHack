@@ -422,8 +422,9 @@ e_died(
             /* So, you didn't die */
             if (!e_survives_at(etmp, etmp->ex, etmp->ey)) {
                 if (enexto(&xy, etmp->ex, etmp->ey, etmp->edata)) {
-                    pline("A %s force teleports you away...",
-                          Hallucination ? "normal" : "strange");
+                    pline(Hallucination
+                          ? "A normal force teleports you away..."
+                          : "A strange force teleports you away...");
                     teleds(xy.x, xy.y, TELEDS_NO_FLAGS);
                 }
                 /* otherwise on top of the drawbridge is the
@@ -568,17 +569,25 @@ do_entity(struct entity *etmp)
     crm = &levl[oldx][oldy];
 
     if (automiss(etmp) && e_survives_at(etmp, oldx, oldy)) {
-        if (e_inview && (at_portcullis || IS_DRAWBRIDGE(crm->typ)))
-            pline_The("%s passes through %s!",
-                      at_portcullis ? "portcullis" : "drawbridge",
-                      e_nam(etmp));
+        if (e_inview && (at_portcullis || IS_DRAWBRIDGE(crm->typ))) {
+            if (is_u(etmp))
+                pline_The(at_portcullis ? "portcullis passes through you!"
+                                        : "drawbridge passes through you!");
+            else
+                pline_The(at_portcullis ? "portcullis passes through %s!"
+                                        : "drawbridge passes through %s!",
+                          e_nam(etmp));
+        }
         if (is_u(etmp))
             spoteffects(FALSE);
         return;
     }
     if (e_missed(etmp, FALSE)) {
         if (at_portcullis) {
-            pline_The("portcullis misses %s!", e_nam(etmp));
+            if (is_u(etmp))
+                pline_The("portcullis misses you!");
+            else
+                pline_The("portcullis misses %s!", e_nam(etmp));
         } else {
             debugpline1("The drawbridge misses %s!", e_nam(etmp));
         }
@@ -598,8 +607,11 @@ do_entity(struct entity *etmp)
                 Strcpy(svk.killer.name,
                        "crushed to death underneath a drawbridge");
             }
-            pline("%s crushed underneath the drawbridge.",
-                  E_phrase(etmp, "are"));             /* no jump */
+            if (is_u(etmp))
+                pline("You are crushed underneath the drawbridge.");
+            else
+                pline("%s is crushed underneath the drawbridge.",
+                      Monnam(etmp->emon));            /* no jump */
             e_died(etmp,
                    XKILL_NOCORPSE | (e_inview ? XKILL_GIVEMSG : XKILL_NOMSG),
                    CRUSHING); /* no corpse */
@@ -614,8 +626,11 @@ do_entity(struct entity *etmp)
                 debugpline0("Jump succeeds!");
             } else {
                 if (e_inview) {
-                    pline("%s crushed by the falling portcullis!",
-                          E_phrase(etmp, "are"));
+                    if (is_u(etmp))
+                        pline("You are crushed by the falling portcullis!");
+                    else
+                        pline("%s is crushed by the falling portcullis!",
+                              Monnam(etmp->emon));
                 } else if (!Deaf) {
                     Soundeffect(se_crushing_sound, 100);
                     You_hear("a crushing sound.");
@@ -722,8 +737,8 @@ do_entity(struct entity *etmp)
                 else
                     pline_The("drawbridge closes in...");
             } else
-                pline("%s behind the drawbridge.",
-                      E_phrase(etmp, "disappear"));
+                pline("%s disappears behind the drawbridge.",
+                      Monnam(etmp->emon));
         }
         if (!e_survives_at(etmp, etmp->ex, etmp->ey)) {
             svk.killer.format = KILLED_BY_AN;
@@ -741,8 +756,12 @@ do_entity(struct entity *etmp)
             }
         if (e_survives_at(etmp, etmp->ex, etmp->ey)) {
             if (e_inview && !is_flyer(etmp->edata)
-                && !is_floater(etmp->edata))
-                pline("%s from the bridge.", E_phrase(etmp, "fall"));
+                && !is_floater(etmp->edata)) {
+                if (is_u(etmp))
+                    pline("You fall from the bridge.");
+                else
+                    pline("%s falls from the bridge.", Monnam(etmp->emon));
+            }
             return;
         }
         debugpline1("%s cannot survive on the drawbridge square",
@@ -753,11 +772,14 @@ do_entity(struct entity *etmp)
                 boolean lava = is_lava(etmp->ex, etmp->ey);
 
                 if (Hallucination)
-                    pline("%s the %s and disappears.",
-                          E_phrase(etmp, "drink"), lava ? "lava" : "moat");
+                    pline(lava ? "%s drinks the lava and disappears."
+                               : "%s drinks the moat and disappears.",
+                          Monnam(etmp->emon));
+                else if (lava)
+                    pline("%s falls into the %s.", Monnam(etmp->emon),
+                          hliquid("lava"));
                 else
-                    pline("%s into the %s.", E_phrase(etmp, "fall"),
-                          lava ? hliquid("lava") : "moat");
+                    pline("%s falls into the moat.", Monnam(etmp->emon));
             }
         svk.killer.format = NO_KILLER_PREFIX;
         Strcpy(svk.killer.name, "fell from a drawbridge");
@@ -797,11 +819,10 @@ close_drawbridge(coordxy x, coordxy y)
     y2 = y;
     get_wall_for_db(&x2, &y2);
     if (cansee(x, y) || cansee(x2, y2)) {
-        You_see("a drawbridge %s up!",
-                (((u.ux == x || u.uy == y) && !Underwater)
+        You_see((((u.ux == x || u.uy == y) && !Underwater)
                  || distu(x2, y2) < distu(x, y))
-                    ? "coming"
-                    : "going");
+                    ? "a drawbridge coming up!"
+                    : "a drawbridge going up!");
     } else { /* "5 gears turn" for castle drawbridge tune */
         Soundeffect(se_chains_rattling_gears_turning, 75);
         You_hear("chains rattling and gears turning.");
@@ -862,8 +883,8 @@ open_drawbridge(coordxy x, coordxy y)
     y2 = y;
     get_wall_for_db(&x2, &y2);
     if (cansee(x, y) || cansee(x2, y2)) {
-        You_see("a drawbridge %s down!",
-                (distu(x2, y2) < distu(x, y)) ? "going" : "coming");
+        You_see((distu(x2, y2) < distu(x, y)) ? "a drawbridge going down!"
+                                              : "a drawbridge coming down!");
     } else { /* "5 gears turn" for castle drawbridge tune */
         Soundeffect(se_gears_turning_chains_rattling, 100);
         You_hear("gears turning and chains rattling.");
@@ -922,14 +943,21 @@ destroy_drawbridge(coordxy x, coordxy y)
         Soundeffect(se_loud_splash, 100);  /* Deaf-aware */
         if (lev1->typ == DRAWBRIDGE_UP) {
             if (cansee(x2, y2) || u_at(x2, y2))
-                pline_The("portcullis of the drawbridge falls into the %s!",
-                          lava ? hliquid("lava") : "moat");
+                if (lava)
+                    pline_The("portcullis of the drawbridge falls into the "
+                              "%s!", hliquid("lava"));
+                else
+                    pline_The("portcullis of the drawbridge falls into the "
+                              "moat!");
             else
                 You_hear("a loud *SPLASH*!");  /* Deaf-aware */
         } else {
             if (cansee(x, y) || u_at(x, y))
-                pline_The("drawbridge collapses into the %s!",
-                          lava ? hliquid("lava") : "moat");
+                if (lava)
+                    pline_The("drawbridge collapses into the %s!",
+                              hliquid("lava"));
+                else
+                    pline_The("drawbridge collapses into the moat!");
             else
                 You_hear("a loud *SPLASH*!");  /* Deaf-aware */
         }
@@ -980,9 +1008,13 @@ destroy_drawbridge(coordxy x, coordxy y)
     if (etmp2->edata) {
         e_inview = e_canseemon(etmp2);
         if (!automiss(etmp2)) {
-            if (e_inview)
-                pline("%s blown apart by flying debris.",
-                      E_phrase(etmp2, "are"));
+            if (e_inview) {
+                if (is_u(etmp2))
+                    pline("You are blown apart by flying debris.");
+                else
+                    pline("%s is blown apart by flying debris.",
+                          Monnam(etmp2->emon));
+            }
             svk.killer.format = KILLED_BY_AN;
             Strcpy(svk.killer.name, "exploding drawbridge");
             e_died(etmp2,
@@ -1003,11 +1035,13 @@ destroy_drawbridge(coordxy x, coordxy y)
         } else {
             if (e_inview) {
                 if (!is_u(etmp1) && Hallucination)
-                    pline("%s into some heavy metal!",
-                          E_phrase(etmp1, "get"));
+                    pline("%s gets into some heavy metal!",
+                          Monnam(etmp1->emon));
+                else if (is_u(etmp1))
+                    pline("You are hit by a huge chunk of metal!");
                 else
-                    pline("%s hit by a huge chunk of metal!",
-                          E_phrase(etmp1, "are"));
+                    pline("%s is hit by a huge chunk of metal!",
+                          Monnam(etmp1->emon));
             } else {
                 if (!Deaf && !is_u(etmp1) && !is_pool(x, y)) {
                     Soundeffect(se_crushing_sound, 75);
