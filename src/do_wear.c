@@ -5,7 +5,6 @@
 
 #include "hack.h"
 
-static NEARDATA const char see_yourself[] = "see yourself";
 static NEARDATA const char unknown_type[] = "Unknown type of %s (%d)";
 static NEARDATA const char c_armor[] = "armor", c_suit[] = "suit",
                            c_shirt[] = "shirt", c_cloak[] = "cloak",
@@ -352,8 +351,8 @@ Cloak_on(void)
         /* Note: it's already being worn, so we have to cheat here. */
         if ((HInvis || EInvis) && !Blind) {
             newsym(u.ux, u.uy);
-            You("can %s!", See_invisible ? "no longer see through yourself"
-                                         : see_yourself);
+            You(See_invisible ? "can no longer see through yourself!"
+                              : "can see yourself!");
         }
         break;
     case CLOAK_OF_INVISIBILITY:
@@ -362,8 +361,8 @@ Cloak_on(void)
         if (!oldprop && !HInvis && !Blind) {
             makeknown(uarmc->otyp);
             newsym(u.ux, u.uy);
-            pline("Suddenly you can%s yourself.",
-                  See_invisible ? " see through" : "not see");
+            pline(See_invisible ? "Suddenly you can see through yourself."
+                                : "Suddenly you cannot see yourself.");
         }
         break;
     case OILSKIN_CLOAK:
@@ -411,17 +410,17 @@ Cloak_off(void)
     case MUMMY_WRAPPING:
         if (Invis && !Blind) {
             newsym(u.ux, u.uy);
-            You("can %s.", See_invisible ? "see through yourself"
-                                         : "no longer see yourself");
+            You(See_invisible ? "can see through yourself."
+                              : "can no longer see yourself.");
         }
         break;
     case CLOAK_OF_INVISIBILITY:
         if (!oldprop && !HInvis && !Blind) {
             makeknown(CLOAK_OF_INVISIBILITY);
             newsym(u.ux, u.uy);
-            pline("Suddenly you can %s.",
-                  See_invisible ? "no longer see through yourself"
-                                : see_yourself);
+            pline(See_invisible
+                  ? "Suddenly you can no longer see through yourself."
+                  : "Suddenly you can see yourself.");
         }
         break;
     /* Alchemy smock gives poison _and_ acid resistance */
@@ -2066,8 +2065,8 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
 
     if (welded(uwep) && bimanual(uwep) && (is_suit(otmp) || is_shirt(otmp))) {
         if (noisy)
-            You("cannot do that while holding your %s.",
-                is_sword(uwep) ? c_sword : c_weapon);
+            You(is_sword(uwep) ? "cannot do that while holding your sword."
+                               : "cannot do that while holding your weapon.");
         return 0;
     }
 
@@ -2079,9 +2078,10 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
         } else if (Upolyd && has_horns(gy.youmonst.data) && !is_flimsy(otmp)) {
             /* (flimsy exception matches polyself handling) */
             if (noisy)
-                pline_The("%s won't fit over your horn%s.",
-                          helm_simple_name(otmp),
-                          plur(num_horns(gy.youmonst.data)));
+                pline_The(num_horns(gy.youmonst.data) == 1
+                          ? "%s won't fit over your horn."
+                          : "%s won't fit over your horns.",
+                          helm_simple_name(otmp));
             err++;
         } else
             *mask = W_ARMH;
@@ -2092,10 +2092,14 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
             err++;
         } else if (uwep && bimanual(uwep)) {
             if (noisy)
-                You("cannot wear a shield while wielding a two-handed %s.",
-                    is_sword(uwep) ? c_sword : (uwep->otyp == BATTLE_AXE)
-                                                   ? c_axe
-                                                   : c_weapon);
+                You(is_sword(uwep)
+                    ? "cannot wear a shield while wielding a two-handed"
+                      " sword."
+                    : (uwep->otyp == BATTLE_AXE)
+                      ? "cannot wear a shield while wielding a two-handed"
+                        " axe."
+                      : "cannot wear a shield while wielding a two-handed"
+                        " weapon.");
             err++;
         } else if (u.twoweap) {
             if (noisy)
@@ -2118,7 +2122,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                makeplural(body_part(FOOT)) would yield "rear hooves" here,
                which sounds odd, so use hard-coded "hooves" */
             if (noisy)
-                You("have too many hooves to wear %s.", c_boots);
+                You("have too many hooves to wear boots.");
             err++;
         } else if (u.utrap
                    && (u.utraptype == TT_BEARTRAP || u.utraptype == TT_INFLOOR
@@ -2146,8 +2150,8 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
             err++;
         } else if (welded(uwep)) {
             if (noisy)
-                You("cannot wear gloves over your %s.",
-                    is_sword(uwep) ? c_sword : c_weapon);
+                You(is_sword(uwep) ? "cannot wear gloves over your sword."
+                                   : "cannot wear gloves over your weapon.");
             err++;
         } else if (Glib) {
             /* prevent slippery bare fingers from transferring to
@@ -2260,9 +2264,12 @@ accessory_or_armor_on(struct obj *obj)
                 return ECMD_OK;
             }
             if (uleft && uright) {
-                There("are no more %s%s to fill.",
-                      humanoid(gy.youmonst.data) ? "ring-" : "",
-                      fingers_or_gloves(FALSE));
+                if (humanoid(gy.youmonst.data))
+                    There("are no more ring-%s to fill.",
+                          fingers_or_gloves(FALSE));
+                else
+                    There("are no more %s to fill.",
+                          fingers_or_gloves(FALSE));
                 return ECMD_OK;
             }
             if (uleft) {
@@ -2300,7 +2307,7 @@ accessory_or_armor_on(struct obj *obj)
             if (uarmg && uarmg->cursed) {
                 res = !uarmg->bknown;
                 set_bknown(uarmg, 1);
-                You("cannot remove your %s to put on the ring.", c_gloves);
+                You("cannot remove your gloves to put on the ring.");
                 /* uses move iff we learned gloves are cursed */
                 return res ? ECMD_TIME : ECMD_OK;
             }
@@ -2463,10 +2470,18 @@ doputon(void)
     if (uleft && uright && uamul && ublindf
         && uarm && uarmu && uarmc && uarmh && uarms && uarmg && uarmf) {
         /* 'P' message doesn't mention armor */
-        Your("%s%s are full, and you're already wearing an amulet and %s.",
-             humanoid(gy.youmonst.data) ? "ring-" : "",
-             fingers_or_gloves(FALSE),
-             (ublindf->otyp == LENSES) ? "some lenses" : "a blindfold");
+        if (humanoid(gy.youmonst.data))
+            Your((ublindf->otyp == LENSES)
+                 ? "ring-%s are full, and you're already wearing an amulet"
+                   " and some lenses."
+                 : "ring-%s are full, and you're already wearing an amulet"
+                   " and a blindfold.", fingers_or_gloves(FALSE));
+        else
+            Your((ublindf->otyp == LENSES)
+                 ? "%s are full, and you're already wearing an amulet and"
+                   " some lenses."
+                 : "%s are full, and you're already wearing an amulet and a"
+                   " blindfold.", fingers_or_gloves(FALSE));
         return ECMD_OK;
     }
     otmp = getobj("put on", puton_ok, GETOBJ_NOFLAGS);
@@ -2551,10 +2566,10 @@ glibr(void)
 
     if (!uarmg && (leftfall || rightfall) && !nolimbs(gy.youmonst.data)) {
         /* changed so cursed rings don't fall off, GAN 10/30/86 */
-        Your("%s off your %s.",
-             (leftfall && rightfall) ? "rings slip" : "ring slips",
-             (leftfall && rightfall) ? fingers_or_gloves(FALSE)
-                                     : body_part(FINGER));
+        if (leftfall && rightfall)
+            Your("rings slip off your %s.", fingers_or_gloves(FALSE));
+        else
+            Your("ring slips off your %s.", body_part(FINGER));
         xfl++;
         if (leftfall) {
             otmp = uleft;
@@ -2734,13 +2749,17 @@ select_off(struct obj *otmp)
     /* special glove checks */
     if (otmp == uarmg) {
         if (welded(uwep)) {
-            You("are unable to take off your %s while wielding that %s.",
-                c_gloves, is_sword(uwep) ? c_sword : c_weapon);
+            You(is_sword(uwep)
+                ? "are unable to take off your gloves while wielding that"
+                  " sword."
+                : "are unable to take off your gloves while wielding that"
+                  " weapon.");
             set_bknown(uwep, 1);
             return 0;
         } else if (Glib) {
-            pline("%s %s are too slippery to take off.",
-                  uarmg->unpaid ? "The" : "Your", /* simplified Shk_Your() */
+            /* simplified Shk_Your(); the names of gloves are plural */
+            pline(uarmg->unpaid ? "The %s are too slippery to take off."
+                                : "Your %s are too slippery to take off.",
                   gloves_simple_name(uarmg));
             return 0;
         }
@@ -2843,9 +2862,8 @@ do_takeoff(void)
         }
     } else if (doff->what == W_SWAPWEP) {
         setuswapwep((struct obj *) 0);
-        You("%sno longer %s.", was_twoweap ? "are " : "",
-            was_twoweap ? "wielding two weapons at once"
-                        : "have a second weapon readied");
+        You(was_twoweap ? "are no longer wielding two weapons at once."
+                        : "no longer have a second weapon readied.");
     } else if (doff->what == W_QUIVER) {
         setuqwep((struct obj *) 0);
         You("no longer have ammunition readied.");
