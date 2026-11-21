@@ -276,8 +276,9 @@ cannot_push(struct obj *otmp, coordxy sx, coordxy sy)
                           && autopick_testobj(otmp, TRUE));
 
         if (u.usteed && P_SKILL(P_RIDING) < P_BASIC) {
-            You("aren't skilled enough to %s %s from %s.",
-                willpickup ? "pick up" : "push aside",
+            You(willpickup
+                ? "aren't skilled enough to pick up %s from %s."
+                : "aren't skilled enough to push aside %s from %s.",
                 the(xname(otmp)), y_monnam(u.usteed));
         } else {
             /*
@@ -393,7 +394,14 @@ moverock_core(coordxy sx, coordxy sy)
                    spot without pushing it; hero is poly'd into a giant,
                    so exotic forms of locomotion are out, but might be
                    levitating (ring, potion, spell) or flying (amulet) */
-                You("%s over a boulder here.", u_locomotion("step"));
+                if (!strcmp(u_locomotion("step"), "step"))
+                    You("step over a boulder here.");
+                else if (!strcmp(u_locomotion("step"), "float"))
+                    You("float over a boulder here.");
+                else if (!strcmp(u_locomotion("step"), "fly"))
+                    You("fly over a boulder here.");
+                else
+                    You("%s over a boulder here.", u_locomotion("step"));
                 /* ["over" seems weird on air level but what else to say?] */
                 sokoban_guilt();
                 res = 0; /* move to <sx,sy> */
@@ -469,15 +477,19 @@ moverock_core(coordxy sx, coordxy sy)
                     map_invisible(rx, ry);
                 }
                 if (flags.verbose) {
-                    char you_or_steed[BUFSZ];
-
-                    Strcpy(you_or_steed,
-                           u.usteed ? y_monnam(u.usteed) : "you");
-                    pline("%s%s cannot move %s.",
-                          deliver_part1 ? "Perhaps that's why " : "",
-                          deliver_part1 ? you_or_steed
-                                        : upstart(you_or_steed),
-                          deliver_part1 ? "it" : the(xname(otmp)));
+                    if (deliver_part1) {
+                        if (u.usteed)
+                            pline("Perhaps that's why %s cannot move it.",
+                                  y_monnam(u.usteed));
+                        else
+                            pline("Perhaps that's why you cannot move it.");
+                    } else if (u.usteed) {
+                        pline("%s cannot move %s.",
+                              upstart(y_monnam(u.usteed)),
+                              the(xname(otmp)));
+                    } else {
+                        You("cannot move %s.", the(xname(otmp)));
+                    }
                 }
                 return cannot_push(otmp, sx, sy);
             }
@@ -507,18 +519,24 @@ moverock_core(coordxy sx, coordxy sy)
                         obj_extract_self(otmp);
                         place_object(otmp, rx, ry);
                         newsym(sx, sy);
-                        pline("%s!  %s %s land mine.",
-                              /* "kablam" is a variation of "ka-boom" or
-                                 "kablooey", rather cartoonish descriptions
-                                 of the sound of an explosion, but give it
-                                 even when deaf if hero sees the explosion */
-                              (!Deaf || !Blind) ? "KAABLAMM!!"
-                              /* use an alternate exclamation when feeling
-                                 the floor/ground/whatever shake (or maybe
-                                 a weak shockwave if levitating or flying) */
-                                                : "Gadzooks",
-                              Tobjnam(otmp, "trigger"),
-                              ttmp->madeby_u ? "your" : "a");
+                        /* "kablam" is a variation of "ka-boom" or
+                           "kablooey", rather cartoonish descriptions
+                           of the sound of an explosion, but give it
+                           even when deaf if hero sees the explosion;
+                           use an alternate exclamation when feeling
+                           the floor/ground/whatever shake (or maybe
+                           a weak shockwave if levitating or flying);
+                           a boulder is never plural */
+                        if (!Deaf || !Blind)
+                            pline(ttmp->madeby_u
+                                  ? "KAABLAMM!!!  %s triggers your land mine."
+                                  : "KAABLAMM!!!  %s triggers a land mine.",
+                                  Tobjnam(otmp, (char *) 0));
+                        else
+                            pline(ttmp->madeby_u
+                                  ? "Gadzooks!  %s triggers your land mine."
+                                  : "Gadzooks!  %s triggers a land mine.",
+                                  Tobjnam(otmp, (char *) 0));
                         blow_up_landmine(ttmp);
                         /* if the boulder remains, it should fill the pit */
                         fill_pit(u.ux, u.uy);
@@ -548,14 +566,11 @@ moverock_core(coordxy sx, coordxy sy)
                         pline("Kerplunk!  You no longer feel %s.",
                               the(xname(otmp)));
                     else
-                        pline("%s%s and %s a %s in the %s!",
-                              Tobjnam(otmp, (ttmp->ttyp == TRAPDOOR)
-                                                ? "trigger"
-                                                : "fall"),
-                              (ttmp->ttyp == TRAPDOOR) ? "" : " into",
-                              otense(otmp, "plug"),
-                              (ttmp->ttyp == TRAPDOOR) ? "trap door" : "hole",
-                              surface(rx, ry));
+                        /* a boulder is never plural */
+                        pline((ttmp->ttyp == TRAPDOOR)
+                              ? "%s triggers and plugs a trap door in the %s!"
+                              : "%s falls into and plugs a hole in the %s!",
+                              Tobjnam(otmp, (char *) 0), surface(rx, ry));
                     deltrap(ttmp);
                     useupf(otmp, 1L);
                     bury_objs(rx, ry);
@@ -658,12 +673,11 @@ still_chewing(coordxy x, coordxy y)
         && ((IS_OBSTRUCTED(lev->typ) && !may_dig(x, y))
             /* may_dig() checks W_NONDIGGABLE but doesn't handle iron bars */
             || (lev->typ == IRONBARS && (lev->wall_info & W_NONDIGGABLE)))) {
-        You("hurt your teeth on the %s.",
-            (lev->typ == IRONBARS)
-                ? "bars"
+        You((lev->typ == IRONBARS)
+                ? "hurt your teeth on the bars."
                 : IS_TREE(lev->typ)
-                    ? "tree"
-                    : "hard stone");
+                    ? "hurt your teeth on the tree."
+                    : "hurt your teeth on the hard stone.");
         nomul(0);
         return 1;
     } else if (lev->typ == IRONBARS
@@ -685,34 +699,30 @@ still_chewing(coordxy x, coordxy y)
         /* solid rock takes more work & time to dig through */
         svc.context.digging.effort =
             (IS_OBSTRUCTED(lev->typ) && !IS_TREE(lev->typ) ? 30 : 60) + u.udaminc;
-        You("start chewing %s %s.",
-            (boulder || IS_TREE(lev->typ) || lev->typ == IRONBARS)
-                ? "on a"
-                : "a hole in the",
-            boulder
-                ? "boulder"
+        You(boulder
+                ? "start chewing on a boulder."
                 : IS_TREE(lev->typ)
-                    ? "tree"
+                    ? "start chewing on a tree."
                     : IS_OBSTRUCTED(lev->typ)
-                        ? "rock"
+                        ? "start chewing a hole in the rock."
                         : (lev->typ == IRONBARS)
-                            ? "bar"
-                            : "door");
+                            ? "start chewing on a bar."
+                            : "start chewing a hole in the door.");
         watch_dig((struct monst *) 0, x, y, FALSE);
         return 1;
     } else if ((svc.context.digging.effort += (30 + u.udaminc)) <= 100) {
+        /* digging.chew is always set here (the test above would have
+           failed otherwise), so this is always "continue", never "begin" */
         if (flags.verbose)
-            You("%s chewing on the %s.",
-                svc.context.digging.chew ? "continue" : "begin",
-                boulder
-                    ? "boulder"
+            You(boulder
+                    ? "continue chewing on the boulder."
                     : IS_TREE(lev->typ)
-                        ? "tree"
+                        ? "continue chewing on the tree."
                         : IS_OBSTRUCTED(lev->typ)
-                            ? "rock"
+                            ? "continue chewing on the rock."
                             : (lev->typ == IRONBARS)
-                                ? "bars"
-                                : "door");
+                                ? "continue chewing on the bars."
+                                : "continue chewing on the door.");
         svc.context.digging.chew = TRUE;
         watch_dig((struct monst *) 0, x, y, FALSE);
         return 1;
@@ -1554,7 +1564,7 @@ trapmove(
     struct trap *desttrap) /* nonnull if another trap at <x,y> */
 {
     boolean anchored = FALSE;
-    const char *predicament, *culprit;
+    const char *predicament;
     char *steedname = !u.usteed ? (char *) 0 : y_monnam(u.usteed);
 
     if (!u.utrap)
@@ -1652,22 +1662,18 @@ trapmove(
         }
         if (--u.utrap) {
             if (flags.verbose) {
-                if (anchored) {
-                    predicament = "chained to the";
-                    culprit = "buried ball";
-                } else {
-                    predicament = "stuck in the";
-                    culprit = surface(u.ux, u.uy);
-                }
                 if (u.usteed) {
                     if (anchored)
-                        Norep("You and %s are %s %s.", steedname, predicament,
-                              culprit);
+                        Norep("You and %s are chained to the buried ball.",
+                              steedname);
                     else
-                        Norep("%s is %s %s.", upstart(steedname), predicament,
-                              culprit);
-                } else
-                    Norep("You are %s %s.", predicament, culprit);
+                        Norep("%s is stuck in the %s.", upstart(steedname),
+                              surface(u.ux, u.uy));
+                } else if (anchored) {
+                    Norep("You are chained to the buried ball.");
+                } else {
+                    Norep("You are stuck in the %s.", surface(u.ux, u.uy));
+                }
             }
         } else {
  wriggle_free:
@@ -1911,9 +1917,16 @@ swim_move_danger(coordxy x, coordxy y)
                 svc.context.tips |= (1 << TIP_SWIM);
                 return FALSE;
             } else if (ParanoidSwim || liquid_wall) {
-                You("avoid %s into the %s.",
-                    ing_suffix(u_locomotion("step")),
-                    waterbody_name(x, y));
+                if (!strcmp(u_locomotion("step"), "step"))
+                    You("avoid stepping into the %s.", waterbody_name(x, y));
+                else if (!strcmp(u_locomotion("step"), "float"))
+                    You("avoid floating into the %s.", waterbody_name(x, y));
+                else if (!strcmp(u_locomotion("step"), "fly"))
+                    You("avoid flying into the %s.", waterbody_name(x, y));
+                else
+                    You("avoid %s into the %s.",
+                        ing_suffix(u_locomotion("step")),
+                        waterbody_name(x, y));
                 (void) handle_tip(TIP_SWIM);
                 return TRUE;
             }
@@ -2069,8 +2082,10 @@ domove_fight_web(coordxy x, coordxy y)
                 scndstr = (uswapwep->quan == 1L) ? an(scndbuf)
                                                  : makeplural(scndbuf);
             }
-            You_cant("cut a web with %s%s%s!", uwepstr,
-                     !onewep ? " or " : "", !onewep ? scndstr : "");
+            if (onewep)
+                You_cant("cut a web with %s!", uwepstr);
+            else
+                You_cant("cut a web with %s or %s!", uwepstr, scndstr);
             return TRUE;
 
         /* weapon is ok; check whether hit is successful */
@@ -2151,7 +2166,16 @@ domove_swap_with_pet(
             feeltrap(trap); /* show on map once mtmp is out of the way */
             which = just_an(anbuf, what); /* "a " or "an " */
         }
-        You("stop.  %s can't move out of %s%s.", YMonnam(mtmp), which, what);
+        if (!strcmp(which, "that "))
+            You("stop.  %s can't move out of that %s.", YMonnam(mtmp),
+                what);
+        else if (!strcmp(which, "an "))
+            You("stop.  %s can't move out of an %s.", YMonnam(mtmp), what);
+        else if (!strcmp(which, "a "))
+            You("stop.  %s can't move out of a %s.", YMonnam(mtmp), what);
+        else
+            You("stop.  %s can't move out of %s%s.", YMonnam(mtmp), which,
+                what);
         (void) handle_tip(TIP_UNTRAP_MON);
         didnt_move = TRUE;
     } else if (mtmp->mpeaceful
@@ -2608,8 +2632,36 @@ move_out_of_bounds(coordxy x, coordxy y)
                 else if (isok(u.ux, y))
                     dy = 0;
             }
-            You("have already gone as far %s as possible.",
-                directionname(xytodir(dx, dy)));
+            switch (xytodir(dx, dy)) {
+            case DIR_W:
+                You("have already gone as far west as possible.");
+                break;
+            case DIR_NW:
+                You("have already gone as far northwest as possible.");
+                break;
+            case DIR_N:
+                You("have already gone as far north as possible.");
+                break;
+            case DIR_NE:
+                You("have already gone as far northeast as possible.");
+                break;
+            case DIR_E:
+                You("have already gone as far east as possible.");
+                break;
+            case DIR_SE:
+                You("have already gone as far southeast as possible.");
+                break;
+            case DIR_S:
+                You("have already gone as far south as possible.");
+                break;
+            case DIR_SW:
+                You("have already gone as far southwest as possible.");
+                break;
+            default:
+                You("have already gone as far %s as possible.",
+                    directionname(xytodir(dx, dy)));
+                break;
+            }
         }
         nomul(0);
         svc.context.move = 0;
@@ -3075,18 +3127,16 @@ invocation_message(void)
 {
     /* a special clue-msg when on the Invocation position */
     if (invocation_pos(u.ux, u.uy) && !On_stairs(u.ux, u.uy)) {
-        char buf[BUFSZ];
         struct obj *otmp = carrying(CANDELABRUM_OF_INVOCATION);
 
         nomul(0); /* stop running or travelling */
         if (u.usteed)
-            Sprintf(buf, "beneath %s", y_monnam(u.usteed));
+            You_feel("a strange vibration beneath %s.", y_monnam(u.usteed));
         else if (Levitation || Flying)
-            Strcpy(buf, "beneath you");
+            You_feel("a strange vibration beneath you.");
         else
-            Sprintf(buf, "under your %s", makeplural(body_part(FOOT)));
-
-        You_feel("a strange vibration %s.", buf);
+            You_feel("a strange vibration under your %s.",
+                     makeplural(body_part(FOOT)));
         u.uevent.uvibrated = 1;
         if (otmp && otmp->spe == 7 && otmp->lamplit)
             pline(Blind ? "%s throbs palpably!"
@@ -3726,7 +3776,14 @@ check_special_room(boolean newlev)
             if (midnight()) {
                 const char *run = u_locomotion("Run");
 
-                pline("%s away!  %s away!", run, run);
+                if (!strcmp(run, "Run"))
+                    pline("Run away!  Run away!");
+                else if (!strcmp(run, "Float"))
+                    pline("Float away!  Float away!");
+                else if (!strcmp(run, "Fly"))
+                    pline("Fly away!  Fly away!");
+                else
+                    pline("%s away!  %s away!", run, run);
             } else
                 You("have an uncanny feeling...");
             break;
@@ -3897,15 +3954,12 @@ pickup_checks(void)
         } else if (Blind) {
             You("cannot reach anything here.");
         } else {
-            const char *surf = surface(u.ux, u.uy);
-
-            if (traphere) {
-                if (traphere->ttyp == HOLE)
-                    surf = "edge of the hole";
-                else if (traphere->ttyp == TRAPDOOR)
-                    surf = "trap door";
-            }
-            You("cannot reach the %s.", surf);
+            if (traphere && traphere->ttyp == HOLE)
+                You("cannot reach the edge of the hole.");
+            else if (traphere && traphere->ttyp == TRAPDOOR)
+                You("cannot reach the trap door.");
+            else
+                You("cannot reach the %s.", surface(u.ux, u.uy));
         }
         return 0;
     }
@@ -4260,21 +4314,31 @@ maybe_wail(void)
 
     gw.wailmsg = svm.moves;
     if (Role_if(PM_WIZARD) || Race_if(PM_ELF) || Role_if(PM_VALKYRIE)) {
-        const char *who;
+        /* the role's name is the hero's own role, as the language shows it
+           (the same string as gu.urole.name.m in English); an elf who is
+           neither a wizard nor a valkyrie is just "Elf" */
+        boolean isrole = (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE));
         int i, powercnt;
 
-        who = (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE)) ? gu.urole.name.m
-                                                           : "Elf";
         if (u.uhp == 1) {
-            pline("%s is about to die.", who);
+            if (isrole)
+                pline("%s is about to die.", urole_shown(flags.female));
+            else
+                pline("Elf is about to die.");
         } else {
             for (i = 0, powercnt = 0; i < SIZE(powers); ++i)
                 if (u.uprops[powers[i]].intrinsic & INTRINSIC)
                     ++powercnt;
 
-            pline((powercnt >= 4) ? "%s, all your powers will be lost..."
-                                  : "%s, your life force is running out.",
-                  who);
+            if (isrole)
+                pline((powercnt >= 4)
+                      ? "%s, all your powers will be lost..."
+                      : "%s, your life force is running out.",
+                      urole_shown(flags.female));
+            else
+                pline((powercnt >= 4)
+                      ? "Elf, all your powers will be lost..."
+                      : "Elf, your life force is running out.");
         }
     } else {
         Soundeffect(se_wailing_of_the_banshee, 75);
