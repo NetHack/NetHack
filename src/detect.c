@@ -483,7 +483,6 @@ food_detect(struct obj *sobj)
     int ct = 0, ctu = 0;
     boolean confused = (Confusion || (sobj && sobj->cursed)), stale;
     char oclass = confused ? POTION_CLASS : FOOD_CLASS;
-    const char *what = confused ? something : "food";
 
     stale = clear_stale_map(oclass, 0);
     if (u.usteed) /* some situations leave steed with stale coordinates */
@@ -513,7 +512,8 @@ food_detect(struct obj *sobj)
         gk.known = stale && !confused;
         if (stale) {
             docrt();
-            You("sense a lack of %s nearby.", what);
+            You(confused ? "sense a lack of something nearby."
+                         : "sense a lack of food nearby.");
             if (sobj && sobj->blessed) {
                 if (!u.uedibility)
                     Your("%s starts to tingle.", body_part(NOSE));
@@ -539,7 +539,12 @@ food_detect(struct obj *sobj)
         return !stale;
     } else if (!ct) {
         gk.known = TRUE;
-        You("%s %s nearby.", sobj ? "smell" : "sense", what);
+        if (sobj)
+            You(confused ? "smell something nearby."
+                         : "smell food nearby.");
+        else
+            You(confused ? "sense something nearby."
+                         : "sense food nearby.");
         if (sobj && sobj->blessed) {
             if (!u.uedibility)
                 Your("%s starts to tingle.", body_part(NOSE));
@@ -577,13 +582,23 @@ food_detect(struct obj *sobj)
         }
         if (sobj) {
             if (sobj->blessed) {
-                Your("%s %s to tingle and you smell %s.", body_part(NOSE),
-                     u.uedibility ? "continues" : "starts", what);
+                if (u.uedibility)
+                    Your(confused
+                         ? "%s continues to tingle and you smell something."
+                         : "%s continues to tingle and you smell food.",
+                         body_part(NOSE));
+                else
+                    Your(confused
+                         ? "%s starts to tingle and you smell something."
+                         : "%s starts to tingle and you smell food.",
+                         body_part(NOSE));
                 u.uedibility = 1;
             } else
-                Your("%s tingles and you smell %s.", body_part(NOSE), what);
+                Your(confused ? "%s tingles and you smell something."
+                              : "%s tingles and you smell food.",
+                     body_part(NOSE));
         } else
-            You("sense %s.", what);
+            You(confused ? "sense something." : "sense food.");
         exercise(A_WIS, TRUE);
 
         browse_map(ter_typ, "food");
@@ -995,7 +1010,7 @@ display_trap_map(int cursed_src)
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON; /* for autodescribe at <u.ux,u.uy> */
     }
-    You_feel("%s.", cursed_src ? "very greedy" : "entrapped");
+    You_feel(cursed_src ? "very greedy." : "entrapped.");
 
     browse_map(ter_typ, cursed_src ? "gold" : "trap of interest");
 
@@ -1220,30 +1235,31 @@ use_crystal_ball(struct obj **optr)
 
         switch (rnd((obj->oartifact || obj->blessed) ? 4 : 5)) {
         case 1:
-            pline("%s too much to comprehend!", Tobjnam(obj, "are"));
+            /* a crystal ball is never plural */
+            pline("%s is too much to comprehend!", Tobjnam(obj, (char *) 0));
             break;
         case 2:
-            pline("%s you!", Tobjnam(obj, "confuse"));
+            pline("%s confuses you!", Tobjnam(obj, (char *) 0));
             make_confused((HConfusion & TIMEOUT) + impair, FALSE);
             break;
         case 3:
             if (!resists_blnd(&gy.youmonst)) {
-                pline("%s your vision!", Tobjnam(obj, "damage"));
+                pline("%s damages your vision!", Tobjnam(obj, (char *) 0));
                 make_blinded(BlindedTimeout + impair, FALSE);
                 if (!Blind)
                     Your1(vision_clears);
             } else {
-                pline("%s your vision.", Tobjnam(obj, "assault"));
+                pline("%s assaults your vision.", Tobjnam(obj, (char *) 0));
                 You("are unaffected!");
             }
             break;
         case 4:
-            pline("%s your mind!", Tobjnam(obj, "zap"));
+            pline("%s zaps your mind!", Tobjnam(obj, (char *) 0));
             (void) make_hallucinated((HHallucination & TIMEOUT) + impair,
                                      FALSE, 0L);
             break;
         case 5:
-            pline("%s!", Tobjnam(obj, "explode"));
+            pline("%s explodes!", Tobjnam(obj, (char *) 0));
             useup(obj);
             *optr = obj = 0; /* it's gone */
             /* physical damage cause by the shards and force */
@@ -1271,8 +1287,9 @@ use_crystal_ball(struct obj **optr)
                 You("grok some groovy globs of incandescent lava.");
                 break;
             case 2:
-                pline("Whoa!  Psychedelic colors, %s!",
-                      poly_gender() == 1 ? "babe" : "dude");
+                pline(poly_gender() == 1
+                      ? "Whoa!  Psychedelic colors, babe!"
+                      : "Whoa!  Psychedelic colors, dude!");
                 break;
             case 3:
                 pline_The("crystal pulses with sinister %s light!",
@@ -1319,7 +1336,7 @@ use_crystal_ball(struct obj **optr)
 
         if (obj->spe < 0) { /* destroy ball if used after being cancelled */
  implode:   /* no damage to hero but 'multi' has a small negative value */
-            pline("%s!", Tobjnam(obj, "implode"));
+            pline("%s implodes!", Tobjnam(obj, (char *) 0));
             useup(obj);
             *optr = obj = (struct obj *) 0; /* it's gone */
             return;
@@ -1758,9 +1775,9 @@ openone(coordxy zx, coordxy zy, genericptr_t num)
             if (distu(zx, zy) < 3)
                 b_trapped("door", NO_PART);
             else
-                Norep("You %s an explosion!",
-                      cansee(zx, zy) ? "see" : (!Deaf ? "hear"
-                                                      : "feel the shock of"));
+                Norep(cansee(zx, zy) ? "You see an explosion!"
+                      : (!Deaf ? "You hear an explosion!" /* Deaf-aware */
+                               : "You feel the shock of an explosion!"));
             wake_nearto(zx, zy, 11 * 11);
             levl[zx][zy].doormask = D_NODOOR;
         } else
@@ -1884,8 +1901,8 @@ findit(void)
     if (found.num_cleared_invis) {
         /* at least 1 "remembered, unseen monster" marker has been removed */
         if (!num)
-            You_feel("%sless paranoid.",
-                     found.num_kept_invis ? "somewhat " : "");
+            You_feel(found.num_kept_invis ? "somewhat less paranoid."
+                                          : "less paranoid.");
         num += found.num_cleared_invis;
     }
     /* note: num_kept_invis is not included in the final result */
@@ -1988,8 +2005,10 @@ mfind0(struct monst *mtmp, boolean via_warning)
                                   || mtmp->data->mlet == S_EEL)) {
             if (via_warning && found_something) {
                 set_msg_xy(x, y);
-                Your("danger sense causes you to take a second %s.",
-                     Blind ? "to check nearby" : "look close by");
+                Your(Blind ? "danger sense causes you to take a second to "
+                             "check nearby."
+                           : "danger sense causes you to take a second look "
+                             "close by.");
                 display_nhwindow(WIN_MESSAGE, FALSE); /* flush messages */
             }
             mtmp->mundetected = 0;
