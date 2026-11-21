@@ -13729,6 +13729,18 @@ msgid "(Suppress this message with !cmdassist in config file.)"
 msgstr "(Elimina questo messaggio con !cmdassist nel file di configurazione.)"
 
 #. menu
+#: src/cmd.c:4465 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Drink from the fountain"
+msgstr "Bevi dalla fontana"
+
+#. menu
+#: src/cmd.c:4465 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Drink from the sink"
+msgstr "Bevi dal lavello"
+
+#. menu
 #: src/cmd.c:4468
 msgid "Dip something into the fountain"
 msgstr "Immergi qualcosa nella fontana"
@@ -13742,6 +13754,70 @@ msgstr "Siediti sul trono"
 #: src/cmd.c:4472
 msgid "Sacrifice something on the altar"
 msgstr "Sacrifica qualcosa sull'altare"
+
+#. menu
+#: src/cmd.c:4477 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Go up the ladder"
+msgstr "Sali la scala a pioli"
+
+#. menu
+#: src/cmd.c:4477 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Go up the stairs"
+msgstr "Sali le scale"
+
+#. menu
+#: src/cmd.c:4482 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Go down the ladder"
+msgstr "Scendi la scala a pioli"
+
+#. menu
+#: src/cmd.c:4482 src/cmd.c:4488 src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516
+#: src/cmd.c:4521
+msgid "Go down the stairs"
+msgstr "Scendi le scale"
+
+#. buffer
+#. %1$s = x_monnam(u.usteed, ARTICLE_THE, (char *) 0, SUPPRESS_SADD...
+#: src/cmd.c:4485
+#, c-format
+msgid "Dismount %s"
+msgstr "Smonta %{:da}1$s"
+
+#. buffer
+#. %1$s = doname(otmp)
+#: src/cmd.c:4505
+#, c-format
+msgid "Pick up %s"
+msgstr "Raccogli %s"
+
+#. menu
+#: src/cmd.c:4507 src/cmd.c:4512 src/cmd.c:4516 src/cmd.c:4521
+msgid "Pick up items"
+msgstr "Raccogli gli oggetti"
+
+#. buffer
+#. %1$s = doname(otmp)
+#: src/cmd.c:4510
+#, c-format
+msgid "Loot %s"
+msgstr "Fruga %s"
+
+#. buffer
+#. %1$s = doname(otmp)
+#: src/cmd.c:4514
+#, c-format
+msgid "Tip %s"
+msgstr "Rovescia %s"
+
+#. buffer
+#. %1$s = doname(otmp)
+#: src/cmd.c:4519
+#, c-format
+msgid "Eat %s"
+msgstr "Mangia %s"
 
 #. menu
 #: src/cmd.c:4520
@@ -13814,6 +13890,18 @@ msgid "Search the door for a trap"
 msgstr "Cerca trappole sulla porta"
 
 #. menu
+#: src/cmd.c:4582 src/cmd.c:4618 src/cmd.c:4622 src/cmd.c:4628 src/cmd.c:4633
+#: src/cmd.c:4637 src/cmd.c:4643 src/cmd.c:4653
+msgid "Lock or unlock the door"
+msgstr "Blocca o sblocca la porta"
+
+#. menu
+#: src/cmd.c:4582 src/cmd.c:4618 src/cmd.c:4622 src/cmd.c:4628 src/cmd.c:4633
+#: src/cmd.c:4637 src/cmd.c:4643 src/cmd.c:4653
+msgid "Unlock the door"
+msgstr "Sblocca la porta"
+
+#. menu
 #: src/cmd.c:4582
 msgid "Kick the door"
 msgstr "Calcia la porta"
@@ -13843,10 +13931,71 @@ msgstr "Muoviti sulla trappola"
 msgid "Push the boulder"
 msgstr "Spingi il masso"
 
+#. buffer
+#. %1$s = mnam
+#: src/cmd.c:4617
+#, c-format
+msgid "Ride %s"
+msgstr "Cavalca %s"
+
+#. buffer
+#. %1$s = mnam
+#: src/cmd.c:4620
+#, c-format
+msgid "Remove saddle from %s"
+msgstr "Togli la sella %{:da}1$s"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4626
+#, c-format
+msgid "Put saddle on %s"
+msgstr "Metti la sella %{:a}1$s"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4631
+#, c-format
+msgid "Talk to %s"
+msgstr "Parla %{:a}1$s"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4635
+#, c-format
+msgid "Swap places with %s"
+msgstr "Scambia il posto con %s"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4640
+#, c-format
+msgid "Name %s"
+msgstr "Dai un nome %{:a}1$s"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4640
+#, c-format
+msgid "Rename %s"
+msgstr "Cambia il nome %{:di}1$s"
+
 #. menu
 #: src/cmd.c:4641
 msgid "Move here"
 msgstr "Muoviti qui"
+
+#. buffer
+#. %1$s = mon_nam(mtmp)
+#: src/cmd.c:4649
+#, c-format
+msgid "Attack %s"
+msgstr "Attacca %s"
+
+#. menu
+#: src/cmd.c:4653
+msgid "Attack unseen creature"
+msgstr "Attacca la creatura invisibile"
 
 #. menu
 #: src/cmd.c:4656
@@ -34028,9 +34177,73 @@ msgctxt "goal"
 msgid "a monster, object or location"
 msgstr "su un mostro, un oggetto o un punto"
 
+#: src/pager.c:2247
+msgid "No monsters are currently shown nearby."
+msgstr "Nessun mostro è visibile nelle vicinanze."
+
+#: src/pager.c:2247
+msgid "No monsters are currently shown on the map."
+msgstr "Nessun mostro è mostrato sulla mappa."
+
+#: src/pager.c:2247
+msgid "No objects are currently shown nearby."
+msgstr "Nessun oggetto è visibile nelle vicinanze."
+
+#: src/pager.c:2247
+msgid "No objects are currently shown on the map."
+msgstr "Nessun oggetto è mostrato sulla mappa."
+
+#: src/pager.c:2318
+msgid "No traps seen or remembered nearby."
+msgstr "Nessuna trappola vista o ricordata nelle vicinanze."
+
+#: src/pager.c:2318
+msgid "No traps seen or remembered."
+msgstr "Nessuna trappola vista o ricordata."
+
 #: src/pager.c:2387
 msgid "I can't see a trap there."
 msgstr "Lì non vedo nessuna trappola."
+
+#: src/pager.c:2412
+msgid "No engravings seen or remembered nearby."
+msgstr "Nessuna incisione vista o ricordata nelle vicinanze."
+
+#: src/pager.c:2412
+msgid "No engravings seen or remembered."
+msgstr "Nessuna incisione vista o ricordata."
+
+#: src/pager.c:2545
+msgid "That is a trapped chest."
+msgstr "È un baule con una trappola."
+
+#: src/pager.c:2545
+msgid "That is a trapped door."
+msgstr "È una porta con una trappola."
+
+#. %1$s = an(trapname(tt, FALSE)) [trap: noun]
+#: src/pager.c:2560
+#, c-format
+msgid "That is %s."
+msgstr "È %s."
+
+#. %1$s = an(trapname(tt, FALSE)) [trap: noun]
+#: src/pager.c:2560
+#, c-format
+msgid "That is %s woven by you."
+msgstr "È %s che hai tessuto."
+
+#. %1$s = an(trapname(tt, FALSE)) [trap: noun]
+#: src/pager.c:2560
+#, c-format
+msgid "That is %s dug by you."
+msgstr "È %s che hai scavato."
+
+#. %1$s = an(trapname(tt, FALSE)) [trap: noun]
+#: src/pager.c:2560
+#, c-format
+msgid "That is %s set by you."
+msgstr "È %s che hai preparato."
 
 #. %1$s = KEYHELP
 #: src/pager.c:2612
@@ -50064,10 +50277,27 @@ msgstr "impugnare"
 msgid "You are already wielding that!"
 msgstr "Stai già impugnando quell'oggetto!"
 
+#. buffer
+#. %1$d = uquiver->quan, %2$s = simpleonames(uquiver)
+#: src/wield.c:422
+#, c-format
+msgid "You have %ld %s readied.  Wield one?"
+msgstr "Hai %ld %s nella faretra.  Ne vuoi impugnare uno?"
+
 #. prompt
 #: src/wield.c:443
 msgid "Wield all of them instead?"
 msgstr "Vuoi impugnarli tutti, invece?"
+
+#. prompt
+#: src/wield.c:444
+msgid "You have that readied.  Wield it instead?"
+msgstr "Hai già questo oggetto nella faretra.  Vuoi impugnarlo, invece?"
+
+#. prompt
+#: src/wield.c:444
+msgid "You have those readied.  Wield them instead?"
+msgstr "Hai già questi oggetti nella faretra.  Vuoi impugnarli, invece?"
 
 #: src/wield.c:449
 msgid "You cannot wield that!"
@@ -50109,10 +50339,64 @@ msgstr "Non puoi preparare solo una parte del tuo oro."
 msgid "That ammunition is already readied!"
 msgstr "Quelle munizioni sono già pronte!"
 
+#. buffer
+#. %1$d = uwep->quan, %2$s = simpleonames(uwep), %3$d = uwep->quan - 1L
+#: src/wield.c:589
+#, c-format
+msgid "You are wielding %ld %s.  Ready %ld of them?"
+msgstr "Stai impugnando %ld %s.  Ne vuoi mettere %ld nella faretra?"
+
 #. prompt
 #: src/wield.c:609 src/wield.c:648
 msgid "Ready all of them instead?"
 msgstr "Vuoi metterli tutti nella faretra, invece?"
+
+#. prompt
+#: src/wield.c:611 src/wield.c:630 src/wield.c:655
+msgid "You are wielding that.  Ready it instead?"
+msgstr ""
+"Stai già impugnando questo oggetto.  Vuoi metterlo nella faretra, invece?"
+
+#. prompt
+#: src/wield.c:611 src/wield.c:630 src/wield.c:655
+msgid "You are wielding those.  Ready them instead?"
+msgstr ""
+"Stai già impugnando questi oggetti.  Vuoi metterli nella faretra, invece?"
+
+#. buffer
+#. %1$d = uswapwep->quan, %2$s = simpleonames(uswapwep), %3$d = uswapwep->quan - 1L
+#: src/wield.c:625
+#, c-format
+msgid "You are dual wielding %ld %s.  Ready %ld of them?"
+msgstr "Stai impugnando %ld %s a due armi.  Ne vuoi mettere %ld nella faretra?"
+
+#. buffer
+#. %1$d = uswapwep->quan, %2$s = simpleonames(uswapwep), %3$d = uswapwep->quan - 1L
+#: src/wield.c:625
+#, c-format
+msgid "Your alternate weapon is %ld %s.  Ready %ld of them?"
+msgstr "Come arma secondaria hai %ld %s.  Ne vuoi mettere %ld nella faretra?"
+
+#. prompt
+#: src/wield.c:655
+msgid "That is your second weapon.  Ready it instead?"
+msgstr "Questa è la tua seconda arma.  Vuoi metterla nella faretra, invece?"
+
+#. prompt
+#: src/wield.c:655
+msgid "Those are your second weapon.  Ready them instead?"
+msgstr "Queste sono le tue seconde armi.  Vuoi metterle nella faretra, invece?"
+
+#. prompt
+#: src/wield.c:655
+msgid "That is your alternate weapon.  Ready it instead?"
+msgstr "Questa è la tua arma secondaria.  Vuoi metterla nella faretra, invece?"
+
+#. prompt
+#: src/wield.c:655
+msgid "Those are your alternate weapon.  Ready them instead?"
+msgstr ""
+"Queste sono le tue armi secondarie.  Vuoi metterle nella faretra, invece?"
 
 #. %1$s = i18n_gettext(empty_handed())
 #: src/wield.c:680
