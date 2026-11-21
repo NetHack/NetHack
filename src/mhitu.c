@@ -913,9 +913,9 @@ mattacku(struct monst *mtmp)
                         if (is_whirly(mtmp->data)) {
                             Soundeffect(se_rushing_wind_noise, 60);
                         }
-                        You_hear("a %s nearby.",
-                                 is_whirly(mtmp->data) ? "rushing noise"
-                                                       : "splat");
+                        You_hear(is_whirly(mtmp->data)
+                                 ? "a rushing noise nearby."
+                                 : "a splat nearby.");
                     }
                 }
             }
@@ -1407,8 +1407,8 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
         reset_occupations(); /* behave as if you had moved */
 
         if (u.utrap) {
-            You("are released from the %s!",
-                (u.utraptype == TT_WEB) ? "web" : "trap");
+            You((u.utraptype == TT_WEB) ? "are released from the web!"
+                                        : "are released from the trap!");
             reset_utrap(FALSE);
         }
 
@@ -1508,13 +1508,14 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
     case AD_PHYS:
         physical_damage = TRUE;
         if (mtmp->data == &mons[PM_FOG_CLOUD]) {
-            You("are laden with moisture and %s",
-                flaming(gy.youmonst.data)
-                    ? "are smoldering out!"
-                    : Breathless ? "find it mildly uncomfortable."
-                                 : amphibious(gy.youmonst.data)
-                                       ? "feel comforted."
-                                       : "can barely breathe!");
+            You(flaming(gy.youmonst.data)
+                ? "are laden with moisture and are smoldering out!"
+                : Breathless
+                  ? "are laden with moisture and find it mildly"
+                    " uncomfortable."
+                  : amphibious(gy.youmonst.data)
+                    ? "are laden with moisture and feel comforted."
+                    : "are laden with moisture and can barely breathe!");
             if ((Amphibious || Breathless) && !flaming(gy.youmonst.data))
                 tmp = 0;
         } else {
@@ -1683,10 +1684,14 @@ explmu(
     not_affected = defended(mtmp, (int) mattk->adtyp);
 
     if (!ufound) {
-        pline("%s explodes at a spot in %s!",
-              canseemon(mtmp) ? Monnam(mtmp) : "It",
-              is_waterwall(mtmp->mux,mtmp->muy) ? "empty water"
-                                                : "thin air");
+        if (canseemon(mtmp))
+            pline(is_waterwall(mtmp->mux, mtmp->muy)
+                  ? "%s explodes at a spot in empty water!"
+                  : "%s explodes at a spot in thin air!", Monnam(mtmp));
+        else
+            pline(is_waterwall(mtmp->mux, mtmp->muy)
+                  ? "It explodes at a spot in empty water!"
+                  : "It explodes at a spot in thin air!");
     } else {
         hitmsg(mtmp, mattk);
     }
@@ -2223,8 +2228,8 @@ doseduce(struct monst *mon)
         if (!Deaf) {
             if (!(ld() && mon->female)) {
                 SetVoice(mon, 0, 80, 0);
-                verbalize("You're such a %s; I wish...",
-                          flags.female ? "sweet lady" : "nice guy");
+                verbalize(flags.female ? "You're such a sweet lady; I wish..."
+                                       : "You're such a nice guy; I wish...");
             } else {
                 struct obj *yourgloves = u_carried_gloves();
 
@@ -2547,11 +2552,12 @@ passiveum(
     switch (oldu_mattk->adtyp) {
     case AD_ACID:
         if (!rn2(2)) {
-            pline_mon(mtmp, "%s is splashed by %s%s!", Monnam(mtmp),
-                  /* temporary? hack for sequencing issue:  "your acid"
-                     looks strange coming immediately after player has
-                     been told that hero has reverted to normal form */
-                  !Upolyd ? "" : "your ", hliquid("acid"));
+            /* temporary? hack for sequencing issue:  "your acid"
+               looks strange coming immediately after player has
+               been told that hero has reverted to normal form */
+            pline_mon(mtmp, !Upolyd ? "%s is splashed by %s!"
+                                    : "%s is splashed by your %s!",
+                      Monnam(mtmp), hliquid("acid"));
             if (resists_acid(mtmp)) {
                 pline_mon(mtmp, "%s is not affected.", Monnam(mtmp));
                 tmp = 0;
