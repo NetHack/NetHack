@@ -63,21 +63,21 @@ staticfn void
 cursetxt(struct monst *mtmp, boolean undirected)
 {
     if (canseemon(mtmp) && couldsee(mtmp->mx, mtmp->my)) {
-        const char *point_msg; /* spellcasting monsters are impolite */
-
+        /* spellcasting monsters are impolite */
         if (undirected)
-            point_msg = "all around, then curses";
+            pline_mon(mtmp, "%s points all around, then curses.",
+                      Monnam(mtmp));
         else if ((Invis && !perceives(mtmp->data)
                   && (mtmp->mux != u.ux || mtmp->muy != u.uy))
                  || is_obj_mappear(&gy.youmonst, STRANGE_OBJECT)
                  || u.uundetected)
-            point_msg = "and curses in your general direction";
+            pline_mon(mtmp, "%s points and curses in your general"
+                            " direction.", Monnam(mtmp));
         else if (Displaced && (mtmp->mux != u.ux || mtmp->muy != u.uy))
-            point_msg = "and curses at your displaced image";
+            pline_mon(mtmp, "%s points and curses at your displaced image.",
+                      Monnam(mtmp));
         else
-            point_msg = "at you, then curses";
-
-        pline_mon(mtmp, "%s points %s.", Monnam(mtmp), point_msg);
+            pline_mon(mtmp, "%s points at you, then curses.", Monnam(mtmp));
     } else if ((!(svm.moves % 4) || !rn2(4))) {
         if (!Deaf)
             Norep("You hear a mumbled curse.");   /* Deaf-aware */
