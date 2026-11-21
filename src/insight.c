@@ -37,6 +37,7 @@ staticfn void one_characteristic(int, int, int);
 staticfn void status_enlightenment(int, int);
 staticfn void weapon_insight(int);
 staticfn boolean enl_skill_i18n(int, int, int);
+staticfn boolean enl_wield_i18n(const char *, long, int);
 staticfn void attributes_enlightenment(int, int);
 staticfn void show_achievements(int);
 staticfn int QSORTCALLBACK vanqsort_cmp(const genericptr, const genericptr);
@@ -1500,7 +1501,7 @@ DISABLE_WARNING_FORMAT_NONLITERAL
 staticfn boolean
 enl_skill_i18n(int sklvl, int wtype, int final)
 {
-    static const char *const fmts[2][8] = {
+    static const char *const fmts[4][8] = {
         { "You have no skill with %s.", "You are unskilled in %s.",
           "You have basic skill with %s.", "You are skilled in %s.",
           "You have expert skill with %s.", "You have master skill with %s.",
@@ -1512,14 +1513,29 @@ enl_skill_i18n(int sklvl, int wtype, int final)
           "You have expert skill with %s and can enhance that.",
           "You have master skill with %s and can enhance that.",
           "You have grand master skill with %s and can enhance that.",
+          (const char *) 0 },
+        /* game over */
+        { "You had no skill with %s.", "You were unskilled in %s.",
+          "You had basic skill with %s.", "You were skilled in %s.",
+          "You had expert skill with %s.", "You had master skill with %s.",
+          "You had grand master skill with %s.", (const char *) 0 },
+        { "You had no skill with %s and could have enhanced that.",
+          "You were unskilled in %s and could have enhanced that.",
+          "You had basic skill with %s and could have enhanced that.",
+          "You were skilled in %s and could have enhanced that.",
+          "You had expert skill with %s and could have enhanced that.",
+          "You had master skill with %s and could have enhanced that.",
+          "You had grand master skill with %s and could have enhanced that.",
           (const char *) 0 }
     };
     char buf[BUFSZ], line[BUFSZ];
     const char *fmt;
     int row = can_advance(wtype, FALSE) ? 1 : 0;
 
-    if (!i18n_names() || final)
+    if (!i18n_names())
         return FALSE;
+    if (final)
+        row += 2;
     switch (sklvl) {
     case P_UNSKILLED: fmt = fmts[row][1]; break;
     case P_BASIC: fmt = fmts[row][2]; break;
@@ -1538,6 +1554,35 @@ enl_skill_i18n(int sklvl, int wtype, int final)
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* "You are wielding a long sword." whole, in the language: the kind of
+   weapon is the noun of an object of that name (spear, long sword,
+   pick-axe...), and the quantity tells the number.  FALSE if there is no
+   language or no such noun (a skill that is no object, "polearm"; a class
+   name, "armor"), and the English line is shown then. */
+staticfn boolean
+enl_wield_i18n(const char *what, long quan, int final)
+{
+    char line[BUFSZ], tmp[BUFSZ];
+    const char *noun;
+
+    if (!i18n_names())
+        return FALSE;
+    noun = i18n_term("object", what, quan);
+    if (noun == what)
+        return FALSE;
+    if (i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                     (quan == 1L)
+                         ? (!final ? "You are wielding %s."
+                                   : "You were wielding %s.")
+                         : (!final ? "You are wielding several %s."
+                                   : "You were wielding several %s."),
+                     noun) < 0)
+        return FALSE;
+    Snprintf(line, sizeof line, " %s", tmp);
+    enlght_out(line);
+    return TRUE;
+}
 
 /* extracted from status_enlightenment() to reduce clutter there */
 staticfn void
@@ -1561,6 +1606,7 @@ weapon_insight(int final)
        are exceptions), or wielded non-weapon item by its object class */
     } else {
         const char *what = weapon_descr(uwep);
+        boolean shown = FALSE;
 
         /* [what about other silver items?] */
         if (uwep->otyp == SHIELD_OF_REFLECTION)
@@ -1568,14 +1614,17 @@ weapon_insight(int final)
         else if (is_wet_towel(uwep))
             what = /* (uwep->spe < 3) ? "moist towel" : */ "wet towel";
 
-        if (!strcmpi(what, "armor") || !strcmpi(what, "food")
+        if (enl_wield_i18n(what, uwep->quan, final))
+            shown = TRUE; /* a whole sentence in the language */
+        else if (!strcmpi(what, "armor") || !strcmpi(what, "food")
             || !strcmpi(what, "venom"))
             Sprintf(buf, "wielding some %s", what);
         else
             /* [maybe include known blessed?] */
             Sprintf(buf, "wielding %s",
                     (uwep->quan == 1L) ? an(what) : makeplural(what));
-        you_are(buf, "");
+        if (!shown)
+            you_are(buf, "");
     }
 
     /*
