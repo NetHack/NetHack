@@ -1610,9 +1610,14 @@ hmon_hitmon_stagger(
     /* VERY small chance of stunning opponent if unarmed. */
     if (rnd(100) < P_SKILL(P_BARE_HANDED_COMBAT) && !bigmonst(hmd->mdat)
         && !thick_skinned(hmd->mdat)) {
-        if (canspotmon(mon))
-            pline("%s %s from your powerful strike!", Monnam(mon),
-                  makeplural(stagger(mon->data, "stagger")));
+        if (canspotmon(mon)) {
+            /* other locomotion words keep the composed sentence */
+            if (!strcmp(stagger(mon->data, "stagger"), "stagger"))
+                pline("%s staggers from your powerful strike!", Monnam(mon));
+            else
+                pline("%s %s from your powerful strike!", Monnam(mon),
+                      makeplural(stagger(mon->data, "stagger")));
+        }
         if (mhurtle_to_doom(mon, hmd->dmg, &hmd->mdat))
             hmd->already_killed = TRUE;
         hmd->hittxt = TRUE;
