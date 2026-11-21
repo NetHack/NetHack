@@ -21,54 +21,67 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 # --- dungeon names: batch-01.po
+#. a dungeon of dat/dungeon.lua
 #. dungeon name: dat/dungeon.lua, dungeons[].dname; also the quest's %Z
 #: dat/dungeon.lua:8
 msgctxt "dungeon"
 msgid "The Dungeons of Doom"
 msgstr "{m+}Dungeon della Rovina"
 
+#. a dungeon of dat/dungeon.lua
+#. given to enl_name()
 #. dungeon name, a proper name: dat/dungeon.lua
 #: dat/dungeon.lua:89
 msgctxt "dungeon"
 msgid "Gehennom"
 msgstr "Gehennom"
 
+#. a dungeon of dat/dungeon.lua
+#. given to enl_name()
 #. dungeon name: dat/dungeon.lua
 #: dat/dungeon.lua:170
 msgctxt "dungeon"
 msgid "The Gnomish Mines"
 msgstr "{f+}Miniere degli Gnomi"
 
+#. a dungeon of dat/dungeon.lua
 #. dungeon name: dat/dungeon.lua
 #: dat/dungeon.lua:196
 msgctxt "dungeon"
 msgid "The Quest"
 msgstr "{f}Missione"
 
+#. a dungeon of dat/dungeon.lua
+#. given to enl_name()
 #. dungeon name, a proper name: dat/dungeon.lua
 #: dat/dungeon.lua:219
 msgctxt "dungeon"
 msgid "Sokoban"
 msgstr "Sokoban"
 
+#. a dungeon of dat/dungeon.lua
 #. dungeon name, a proper name: dat/dungeon.lua
 #: dat/dungeon.lua:248
 msgctxt "dungeon"
 msgid "Fort Ludios"
 msgstr "Fort Ludios"
 
+#. a dungeon of dat/dungeon.lua
 #. dungeon name: dat/dungeon.lua
 #: dat/dungeon.lua:262
 msgctxt "dungeon"
 msgid "Vlad's Tower"
 msgstr "{f}Torre di Vlad"
 
+#. a dungeon of dat/dungeon.lua
+#. given to enl_name()
 #. dungeon name: dat/dungeon.lua
 #: dat/dungeon.lua:285
 msgctxt "dungeon"
 msgid "The Elemental Planes"
 msgstr "{m+}Piani Elementali"
 
+#. a dungeon of dat/dungeon.lua
 #. dungeon name: dat/dungeon.lua
 #: dat/dungeon.lua:319
 msgctxt "dungeon"
@@ -10810,6 +10823,24 @@ msgstr "Usare la fotocamera sott'acqua farebbe decadere la garanzia."
 msgid "Nothing happens."
 msgstr "Non succede nulla."
 
+#. %1$s = s_suffix(mon_nam(u.ustuck)), %2$s = mbodypart(u.ustuck, STOMACH) [body part: noun]
+#: src/apply.c:97
+#, c-format
+msgid "You take a picture of %s %s."
+msgstr "Scatti una foto %{the:a}2$s %{:di}1$s."
+
+#. %1$s = (u.dz > 0) ? surface(u.ux, u.uy) : ceiling(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:100
+#, c-format
+msgid "You take a picture of the %s."
+msgstr "Scatti una foto %{the:di}1$s."
+
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/apply.c:117
+#, c-format
+msgid "You have no free %s!"
+msgstr "Non hai %{a}1$s liber%{1:o|a|i|e}!"
+
 #: src/apply.c:120
 msgid "You cannot use it while you're wearing it!"
 msgstr "Non puoi usarlo mentre lo indossi!"
@@ -10826,6 +10857,12 @@ msgstr "Le tue mani sono più sporche che mai!"
 msgid "Your %s get slimy!"
 msgstr "Le tue mani diventano viscide!"
 
+#. %1$s = !uarmg ? makeplural(body_part(HAND)) : gloves_simple_name... [body part: noun]
+#: src/apply.c:171
+#, c-format
+msgid "You wipe off your %s."
+msgstr "Ti pulisci %{the}1$s."
+
 #: src/apply.c:177 src/do.c:2393
 msgid "You've got the glop off."
 msgstr "Hai tolto via la poltiglia."
@@ -10837,6 +10874,12 @@ msgid "Your %s feels clean now."
 msgstr ""
 "%{^your}1$s %{1:sembra|sembra|sembrano|sembrano} pulit%{1:o|a|i|e} ora."
 
+#. %1$s = body_part(FACE) [body part: noun], %2$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/apply.c:193
+#, c-format
+msgid "Your %s and %s are already clean."
+msgstr "%{^your}1$s e %{your}2$s sono già pulit%{2:o|a|i|e}."
+
 #: src/apply.c:328 src/pickup.c:2203 src/pickup.c:2953
 msgid "You have no hands!"
 msgstr "Non hai mani!"
@@ -10844,6 +10887,18 @@ msgstr "Non hai mani!"
 #: src/apply.c:331
 msgid "You can't hear anything!"
 msgstr "Non senti nulla!"
+
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/apply.c:337 src/pickup.c:2987
+#, c-format
+msgid "You have no free %s."
+msgstr "Non hai %{a}1$s liber%{1:o|a|i|e}."
+
+#. %1$s = Monnam(u.ustuck)
+#: src/apply.c:350 src/apply.c:359
+#, c-format
+msgid "%s interferes."
+msgstr "%s interferisce."
 
 #: src/apply.c:362
 msgid "You hear faint splashing."
@@ -10873,6 +10928,12 @@ msgstr "Senti a malapena il crepitio del fuoco infernale."
 msgid "You dream that you hear the crackling of hellfire."
 msgstr "Sogni di sentire il crepitio del fuoco infernale."
 
+#. %1$s = surface(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:374
+#, c-format
+msgid "The %s seems healthy enough."
+msgstr "%{^the}1$s sembra abbastanza %{1:sano|sana|sani|sane}."
+
 #: src/apply.c:376
 msgid "You hear your heart beat."
 msgstr "Senti il battito del tuo cuore."
@@ -10901,6 +10962,18 @@ msgstr "Senti a malapena un debole ticchettio di tastiera."
 msgid "You dream that you hear a faint typing noise."
 msgstr "Sogni di sentire un debole ticchettio di tastiera."
 
+#. %1$s = mnm
+#: src/apply.c:407
+#, c-format
+msgid "There is %s hidden there."
+msgstr "Lì c'è %s nascost%{1:o|a|i|e}."
+
+#. %1$s = mnm
+#: src/apply.c:445
+#, c-format
+msgid "There is %s there."
+msgstr "Lì c'è %s."
+
 #: src/apply.c:451
 msgid "The invisible monster must have moved."
 msgstr "Il mostro invisibile deve essersi spostato."
@@ -10919,9 +10992,46 @@ msgstr "Non sei in grado di usare il fischietto."
 msgid "You blow bubbles through %s."
 msgstr "Soffi bolle attraverso %s."
 
+#. %1$s = body_part(NOSE) [body part: noun]
+#: src/apply.c:490
+#, c-format
+msgid "You feel rushing air tickle your %s."
+msgstr "Senti una folata d'aria che ti solletica %{the}1$s."
+
+#. You_feel variant, selected when Unaware
+#. %1$s = body_part(NOSE) [body part: noun]
+#: src/apply.c:490
+#, c-format
+msgid "You dream that you feel rushing air tickle your %s."
+msgstr "Sogni di sentire una folata d'aria che ti solletica %{the}1$s."
+
+#. %1$s = Monnam(mtmp), %2$s = mhis(mtmp)
+#: src/apply.c:738
+#, c-format
+msgid "%s pulls free of %s leash!"
+msgstr "%s si libera dal guinzaglio!"
+
 #: src/apply.c:738 src/mhitm.c:1004
 msgid "Your leash falls slack."
 msgstr "Il tuo guinzaglio si allenta."
+
+#. %1$s = noit_mon_nam(u.ustuck)
+#: src/apply.c:786
+#, c-format
+msgid "You can't leash %s from inside."
+msgstr "Non puoi mettere il guinzaglio %{:a}1$s dall'interno."
+
+#. %1$s = noit_mon_nam(u.ustuck)
+#: src/apply.c:786
+#, c-format
+msgid "You can't unleash %s from inside."
+msgstr "Non puoi togliere il guinzaglio %{:a}1$s dall'interno."
+
+#. %1$s = noit_mon_nam(u.ustuck)
+#: src/apply.c:786
+#, c-format
+msgid "You can't unleash anything from inside %s."
+msgstr "Non puoi slegare nulla dall'interno %{:di}1$s."
 
 #: src/apply.c:792
 msgid "You cannot leash any more pets."
@@ -10959,6 +11069,12 @@ msgstr "%s non è al guinzaglio!"
 msgid "The leash would just fall off."
 msgstr "Il guinzaglio cadrebbe subito."
 
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:848
+#, c-format
+msgid "%s has no extremities the leash would fit."
+msgstr "%s non ha estremità a cui fissare il guinzaglio."
+
 #: src/apply.c:867
 msgid "This leash is not attached to that creature."
 msgstr "Questo guinzaglio non è attaccato a quella creatura."
@@ -10985,9 +11101,33 @@ msgstr "Senti il guinzaglio allentarsi."
 msgid "You dream that you feel the leash go slack."
 msgstr "Sogni di sentire il guinzaglio allentarsi."
 
+#. %1$s = mon_nam(mtmp)
+#: src/apply.c:961
+#, c-format
+msgid "Your leash chokes %s to death!"
+msgstr "Il tuo guinzaglio strangola a morte %s!"
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:971
+#, c-format
+msgid "%s is choked by the leash!"
+msgstr "%s viene strangolat%{1:o|a|i|e} dal guinzaglio!"
+
 #: src/apply.c:978
 msgid "You pull on the leash."
 msgstr "Tiri il guinzaglio."
+
+#. %1$s = s_suffix(Monnam(mtmp))
+#: src/apply.c:979
+#, c-format
+msgid "%s leash snaps loose!"
+msgstr "Il guinzaglio %{:di}1$s si spezza!"
+
+#. %1$s = mirror
+#: src/apply.c:1041
+#, c-format
+msgid "The %s fogs up and doesn't reflect!"
+msgstr "%{^the}1$s si appanna e non riflette!"
 
 # --- second frequency sweep: batch-05.po
 # plain messages that the catalog lacked
@@ -11009,6 +11149,12 @@ msgstr "Per un attimo ti irrigidisci sotto il tuo stesso sguardo."
 msgid "Yikes!  You've frozen yourself!"
 msgstr "Accidenti!  Hai paralizzato te stesso!"
 
+#. %1$s = mirror
+#: src/apply.c:1055
+#, c-format
+msgid "Yow!  The %s stares back!"
+msgstr "Accipicchia!  %{^the}1$s ti fissa a sua volta!"
+
 #: src/apply.c:1062
 msgid "You don't have a reflection."
 msgstr "Non hai un riflesso."
@@ -11017,12 +11163,73 @@ msgstr "Non hai un riflesso."
 msgid "Huh?  That doesn't look like you!"
 msgstr "Eh?  Quello non sembri tu!"
 
+#. FRAGMENT?
+#. %1$s = s_suffix(mon_nam(u.ustuck)), %2$s = mbodypart(u.ustuck, STOMACH) [body part: noun]
+#: src/apply.c:1086
+#, c-format
+msgid "You reflect %s %s."
+msgstr "Rifletti %{the}2$s %{:di}1$s."
+
+#. %1$s = (u.dz > 0) ? surface(u.ux, u.uy) : ceiling(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:1099
+#, c-format
+msgid "You reflect the %s."
+msgstr "Rifletti %{the}1$s."
+
+#. %1$s = Monnam(mtmp), %2$s = mirror
+#: src/apply.c:1121
+#, c-format
+msgid "%s is too tired to look at your %s."
+msgstr "%1$s è troppo stanc%{1:o|a|i|e} per guardare %{your}2$s."
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:1125
+#, c-format
+msgid "%s can't see anything right now."
+msgstr "%s non riesce a vedere nulla in questo momento."
+
+#. %1$s = Monnam(mtmp), %2$s = mirror
+#: src/apply.c:1128
+#, c-format
+msgid "%s fails to notice your %s."
+msgstr "%1$s non nota %{your}2$s."
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:1138
+#, c-format
+msgid "%s doesn't have a reflection."
+msgstr "%s non ha un riflesso."
+
 #. %1$s = Monnam(mtmp)
 #. %1$s = Monnam(magr)
 #: src/apply.c:1143 src/mhitm.c:796 src/mhitu.c:1814
 #, c-format
 msgid "%s is turned to stone!"
 msgstr "%s è trasformat%{1:o|a|i|e} in pietra!"
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:1151
+#, c-format
+msgid "%s is frozen by its reflection."
+msgstr "%s è paralizzat%{1:o|a|i|e} dal proprio riflesso."
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:1157
+#, c-format
+msgid "%s confuses itself!"
+msgstr "%s si confonde!"
+
+#. %1$s = upstart(strcpy(buf, mhe(mtmp)))
+#: src/apply.c:1167
+#, c-format
+msgid "%s takes it!"
+msgstr "Lo prende!"
+
+#. %1$s = mirror
+#: src/apply.c:1169
+#, c-format
+msgid "It steals your %s!"
+msgstr "Ti ruba %{the}1$s!"
 
 #: src/apply.c:1181
 msgid "You feel a bit silly gesturing the mirror in that direction."
@@ -11034,6 +11241,31 @@ msgid ""
 "You dream that you feel a bit silly gesturing the mirror in that direction."
 msgstr ""
 "Sogni di trovare un po' sciocco agitare lo specchio in quella direzione."
+
+#. %1$s = mon_nam(mtmp)
+#: src/apply.c:1182
+#, c-format
+msgid "You discern no obvious reaction from %s."
+msgstr "Non noti alcuna reazione evidente %{:da}1$s."
+
+#. %1$s = Monnam(mtmp)
+#: src/apply.c:1190
+#, c-format
+msgid "%s is frightened by its reflection."
+msgstr "%s è spaventat%{1:o|a|i|e} dal proprio riflesso."
+
+#. %1$s = Monnam(mtmp), %2$s = mhis(mtmp)
+#: src/apply.c:1199
+#, c-format
+msgid "%s doesn't seem to notice %s reflection."
+msgstr "%s non sembra notare il proprio riflesso."
+
+#. FRAGMENT?
+#. %1$s = Monnam(mtmp), %2$s = mhis(mtmp)
+#: src/apply.c:1202
+#, c-format
+msgid "%s ignores %s reflection."
+msgstr "%s ignora il proprio riflesso."
 
 #. %1$s = the(xname(obj))
 #: src/apply.c:1216
@@ -11055,6 +11287,12 @@ msgstr "Ma non emette alcun suono."
 msgid "%s shattered!"
 msgstr "%{}1$s si %{1:è|è|sono|sono} frantumat%{1:o|a|i|e}!"
 
+#. %1$s = a_monnam(mtmp)
+#: src/apply.c:1238
+#, c-format
+msgid "You summon %s!"
+msgstr "Evochi %s!"
+
 #. %1$s = Tobjnam(obj, "issue")
 #: src/apply.c:1274
 #, c-format
@@ -11065,9 +11303,27 @@ msgstr "%{}1$s emett%{1:e|e|ono|ono} un suono acuto e inquietante..."
 msgid "Things open around you..."
 msgstr "Intorno a te le cose si aprono..."
 
+#. %1$s = xname(obj)
+#: src/apply.c:1344
+#, c-format
+msgid "To attach candles, apply them instead of the %s."
+msgstr "Per attaccare le candele, applicale invece %{the:di}1$s."
+
 #: src/apply.c:1345
 msgid "You cannot make fire under water."
 msgstr "Non puoi accendere un fuoco sott'acqua."
+
+#. %1$s = Tobjnam(obj, "radiate")
+#: src/apply.c:1384
+#, c-format
+msgid "%s a strange warmth!"
+msgstr "%{^}1$s %{1:emana|emana|emanano|emanano} uno strano calore!"
+
+#. %1$s = Tobjnam(obj, "glow")
+#: src/apply.c:1386
+#, c-format
+msgid "%s with a strange light!"
+msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} di una strana luce!"
 
 #: src/apply.c:1399 src/apply.c:1713
 msgid "You don't have enough elbow-room to maneuver."
@@ -11100,6 +11356,13 @@ msgstr "%{^}1$s ha ora sette candele accese."
 #, c-format
 msgid "%s now has seven candles attached."
 msgstr "%{^}1$s ha ora sette candele."
+
+#. FRAGMENT?
+#. %1$s = Yname2(obj), %2$s = otense(obj, "go")
+#: src/apply.c:1517
+#, c-format
+msgid "%s %s out!"
+msgstr "%{^}1$s %{1:si spegne|si spegne|si spengono|si spengono}!"
 
 #. FRAGMENT?
 #. %1$s = Yname2(obj), %2$s = otense(obj, "feel")
@@ -11138,6 +11401,20 @@ msgstr "La tua lanterna è scarica."
 #, c-format
 msgid "This %s has no oil."
 msgstr "%{^this}1$s non ha olio."
+
+#. %1$s = fingers_or_gloves(TRUE) [body part or garment: noun]
+#: src/apply.c:1682
+#, c-format
+msgid "The lamp spills and covers your %s with oil."
+msgstr "La lampada si rovescia e ti ricopre %{the}1$s d'olio."
+
+#. %1$s = Tobjnam(obj, "flicker"), %2$s = otense(obj, "die")
+#: src/apply.c:1686
+#, c-format
+msgid "%s for a moment, then %s."
+msgstr ""
+"%{^}1$s %{1:tremola|tremola|tremolano|tremolano} per un istante, poi %{1:si "
+"spegne|si spegne|si spengono|si spengono}."
 
 #: src/apply.c:1718
 msgid "You snuff the lit potion."
@@ -11236,6 +11513,12 @@ msgstr "Ti liberi %{:da}1$s."
 msgid "You flail around a little."
 msgstr "Ti dimeni un po'."
 
+#. %1$s = mon_nam(u.ustuck)
+#: src/apply.c:2043
+#, c-format
+msgid "You writhe a little in the grasp of %s!"
+msgstr "Ti dimeni un poco nella stretta %{:di}1$s!"
+
 #: src/apply.c:2045
 msgid "You don't have enough traction to jump."
 msgstr "Non hai abbastanza aderenza per saltare."
@@ -11259,12 +11542,24 @@ msgstr "Non hai la forza per saltare!"
 msgid "Where do you want to jump?"
 msgstr "Dove vuoi saltare?"
 
+#. %1$s = Monnam(u.usteed)
+#: src/apply.c:2065
+#, c-format
+msgid "%s is stuck in a trap."
+msgstr "%s è bloccat%{1:o|a|i|e} in una trappola."
+
 #. given to getpos()
 #: src/apply.c:2074 src/read.c:1947 src/read.c:3139 src/spell.c:1691
 #: src/teleport.c:892
 msgctxt "goal"
 msgid "the desired position"
 msgstr "sulla posizione desiderata"
+
+#. %1$s = YMonnam(u.usteed)
+#: src/apply.c:2079
+#, c-format
+msgid "%s isn't capable of jumping in place."
+msgstr "%s non è in grado di saltare sul posto."
 
 #: src/apply.c:2084
 msgid "You rip yourself free of the bear trap!  Ouch!"
@@ -11290,6 +11585,12 @@ msgctxt "liquid"
 msgid "lava"
 msgstr "{f}lava"
 
+#. %1$s = hliquid("lava") [liquid: noun]
+#: src/apply.c:2105
+#, c-format
+msgid "You pull yourself above the %s!"
+msgstr "Ti sollevi sopra %{the}1$s!"
+
 #: src/apply.c:2131
 msgid "You jump up and come back down."
 msgstr "Salti in alto e ricadi giù."
@@ -11309,6 +11610,12 @@ msgstr "Decidi di non saltare, dopotutto."
 #: src/apply.c:2189
 msgid "You seem to be out of tins."
 msgstr "Sembra che le scatolette siano finite."
+
+#. %1$s = corpse_name
+#: src/apply.c:2213
+#, c-format
+msgid "You tin %s without wearing gloves."
+msgstr "Inscatoli %s senza indossare guanti."
 
 # speaker: the Rider War (pun: tinning = preserving)
 #: src/apply.c:2215
@@ -11362,6 +11669,14 @@ msgstr "Non puoi mettere una statuina nella roccia solida!"
 msgid "You cannot fit the figurine on the boulder."
 msgstr "Non puoi far stare la statuetta sul masso."
 
+#. FRAGMENT?
+#. %1$s = Tobjnam(obj, "slip"), %2$s = fingers_or_gloves(FALSE) [body part or garment: noun]
+#. %1$s = Tobjnam(pen, "slip"), %2$s = fingers_or_gloves(FALSE) [body part or garment: noun]
+#: src/apply.c:2622 src/apply.c:2634 src/write.c:92
+#, c-format
+msgid "%s from your %s."
+msgstr "%{^}1$s ti %{1:scivola|scivola|scivolano|scivolano} %{the:da}2$s."
+
 #. %1$s = yname(otmp)
 #: src/apply.c:2638
 #, c-format
@@ -11380,11 +11695,23 @@ msgstr "ungere"
 msgid "%s empty."
 msgstr "%{}1$s %{1:è|è|sono|sono} vuot%{1:o|a|i|e}."
 
+#. %1$s = fingers_or_gloves(TRUE) [body part or garment: noun]
+#: src/apply.c:2652
+#, c-format
+msgid "Some of the grease gets all over your %s."
+msgstr "Un po' di grasso ti finisce %{the:su}1$s."
+
 #. %1$s = Tobjnam(obj, "seem")
 #: src/apply.c:2653
 #, c-format
 msgid "%s to be empty."
 msgstr "%{}1$s sembr%{1:a|a|ano|ano} vuot%{1:o|a|i|e}."
+
+#. %1$s = fingers_or_gloves(TRUE) [body part or garment: noun]
+#: src/apply.c:2657
+#, c-format
+msgid "You coat your %s with grease."
+msgstr "Ti ricopri %{the}1$s di grasso."
 
 #. %1$s = the(xname(obj))
 #: src/apply.c:2706
@@ -11442,15 +11769,47 @@ msgstr "Oh wow, fratello: frattali!"
 msgid "You must think this is a wetstone, do you?"
 msgstr "Ti sembra forse una pietra da bagnare, questa?"
 
+#. %1$s = Tobjnam(tstone, "look")
+#: src/apply.c:2779
+#, c-format
+msgid "%s a little more polished now."
+msgstr ""
+"%{^}1$s %{1:sembra|sembra|sembrano|sembrano} un po' più lucid%{1:o|a|i|e} "
+"ora."
+
+#. %1$s = Tobjnam(tstone, "are")
+#: src/apply.c:2785
+#, c-format
+msgid "%s a little wetter now."
+msgstr "%{^}1$s %{1:è|è|sono|sono} un po' più bagnat%{1:o|a|i|e} ora."
+
 #. given to set_occupation()
 #: src/apply.c:2878 src/apply.c:2924
 msgctxt "occupation"
 msgid "setting the trap"
 msgstr "armare la trappola"
 
+#. %1$s = mon_nam(u.usteed)
+#: src/apply.c:2900
+#, c-format
+msgid "You aren't very skilled at reaching from %s."
+msgstr "Non sei molto abile a sporgerti %{:da}1$s."
+
+#. %1$s = the(trapname(ttyp, FALSE)) [trap: noun]
+#: src/apply.c:2912
+#, c-format
+msgid "You drop %s!"
+msgstr "Lasci cadere %s!"
+
 #: src/apply.c:2950
 msgid "Your trap setting attempt fails."
 msgstr "Il tuo tentativo di armare la trappola fallisce."
+
+#. %1$s = the(trapname(ttyp, FALSE)) [trap: noun]
+#: src/apply.c:2954
+#, c-format
+msgid "You finish arming %s."
+msgstr "Finisci di armare %s."
 
 #: src/apply.c:2987
 msgid "You miss."
@@ -11468,15 +11827,45 @@ msgstr "C'è troppa resistenza per schioccare la frusta."
 msgid "You cause a small splash."
 msgstr "Provochi un piccolo spruzzo."
 
+#. %1$s = ceiling(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:3026
+#, c-format
+msgid "You flick a bug off of the %s."
+msgstr "Scacci un insetto %{the:da}1$s."
+
+#. %1$s = mon_nam(u.usteed)
+#: src/apply.c:3039
+#, c-format
+msgid "You whip %s!"
+msgstr "Frusti %s!"
+
 # JOKE: beat dead horse
 #: src/apply.c:3049
 msgid "Why beat a dead horse?"
 msgstr "Perché infierire su un cavallo morto?"
 
+#. %1$s = an(singular(otmp, xname)), %2$s = surface(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:3064
+#, c-format
+msgid "You wrap your bullwhip around %s on the %s."
+msgstr "Avvolgi la frusta attorno a %1$s %{the:su}2$s."
+
 #. whole message given to pline1()
 #: src/apply.c:3067 src/apply.c:3134 src/apply.c:3257
 msgid "The bullwhip slips free."
 msgstr "La frusta si libera."
+
+#. %1$s = body_part(FOOT) [body part: noun]
+#: src/apply.c:3074
+#, c-format
+msgid "You hit your %s with your bullwhip."
+msgstr "Ti colpisci %{the}1$s con la frusta."
+
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/apply.c:3080
+#, c-format
+msgid "The bullwhip slips out of your %s."
+msgstr "La frusta ti scivola %{the:da}1$s."
 
 #: src/apply.c:3115
 msgid "You yank yourself out of the pit!"
@@ -11487,11 +11876,23 @@ msgstr "Ti tiri fuori dalla fossa con uno strattone!"
 msgid "Snap!"
 msgstr "Schiocco!"
 
+#. %1$s = yname(otmp), %2$s = surface(u.ux, u.uy) [terrain: noun]
+#: src/apply.c:3196
+#, c-format
+msgid "You yank %s to the %s!"
+msgstr "Con uno strattone fai finire %1$s %{the:su}2$s!"
+
 #. %1$s = yname(otmp)
 #: src/apply.c:3212
 #, c-format
 msgid "You snatch %s!"
 msgstr "Afferri %s!"
+
+#. %1$s = mon_nam(mtmp)
+#: src/apply.c:3267
+#, c-format
+msgid "You flick your bullwhip towards %s."
+msgstr "Agiti la frusta verso %s."
 
 #: src/apply.c:3268
 msgid "You snap your whip through thin air."
@@ -11550,6 +11951,25 @@ msgstr "Manchi: lì non c'è nessuno da colpire."
 msgid "You give yourself a facial."
 msgstr "Ti fai una maschera di bellezza."
 
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/apply.c:3603
+#, c-format
+msgid "There's more sticky goop all over your %s."
+msgstr "C'è altra poltiglia appiccicosa %{your:su}1$s."
+
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/apply.c:3603
+#, c-format
+msgid "There's sticky goop all over your %s."
+msgstr "C'è poltiglia appiccicosa %{your:su}1$s."
+
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/apply.c:3607
+#, c-format
+msgid "You can't see through all the sticky goop on your %s."
+msgstr ""
+"Non riesci a vedere attraverso tutta la poltiglia appiccicosa %{your:su}1$s."
+
 #. %1$s = yname(eobj)
 #: src/apply.c:3644
 #, c-format
@@ -11588,9 +12008,33 @@ msgstr "un mostro"
 msgid "Aim for what?"
 msgstr "A cosa vuoi mirare?"
 
+#. %1$s = surface(cc.x, cc.y) [terrain: noun]
+#: src/apply.c:3833
+#, c-format
+msgid "You snag an object from the %s!"
+msgstr "Agganci un oggetto %{the:da}1$s!"
+
+#. %1$s = mon_nam(mtmp)
+#: src/apply.c:3852
+#, c-format
+msgid "You pull in %s!"
+msgstr "Tiri a te %s!"
+
 #: src/apply.c:3865
 msgid "You hook yourself!"
 msgstr "Hai agganciato te stesso!"
+
+#. %1$s = surface(cc.x, cc.y) [terrain: noun]
+#: src/apply.c:3868
+#, c-format
+msgid "The hook slices through the %s."
+msgstr "L'uncino fende %{the}1$s."
+
+#. %1$s = surface(cc.x, cc.y) [terrain: noun]
+#: src/apply.c:3870
+#, c-format
+msgid "You are yanked toward the %s!"
+msgstr "Vieni trascinat%{u:o|a} verso %{the}1$s!"
 
 #. %1$s = yname(obj)
 #: src/apply.c:3926
@@ -11603,6 +12047,12 @@ msgstr "Non puoi spezzare %s senza mani!"
 #, c-format
 msgid "You don't have the strength to break %s!"
 msgstr "Non hai la forza di spezzare %s!"
+
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/apply.c:3941
+#, c-format
+msgid "Your %s are occupied!"
+msgstr "%{^your}1$s sono occupat%{1:o|a|i|e}!"
 
 #. prompt
 #. %s = yname(wand)
@@ -11734,6 +12184,26 @@ msgstr "Questo libro di incantesimi è in bianco."
 msgid "This looks like it might be interesting to read."
 msgstr "Sembra che possa essere interessante da leggere."
 
+#. %1$s = hcolor(NH_RED) [color: adjective]
+#: src/apply.c:4509
+#, c-format
+msgid "You see the pages glow faintly %s."
+msgstr "Vedi le pagine brillare di una debole luce %{=fs}1$s."
+
+#. You_see variant, selected when Unaware
+#. %1$s = hcolor(NH_RED) [color: adjective]
+#: src/apply.c:4509
+#, c-format
+msgid "You dream that you see the pages glow faintly %s."
+msgstr "Sogni di vedere le pagine brillare di una debole luce %{=fs}1$s."
+
+#. You_see variant, selected when Blind (and not Unaware)
+#. %1$s = hcolor(NH_RED) [color: adjective]
+#: src/apply.c:4509
+#, c-format
+msgid "You sense the pages glow faintly %s."
+msgstr "Percepisci le pagine brillare di una debole luce %{=fs}1$s."
+
 #: src/apply.c:4535
 msgid "It tumbles away."
 msgstr "Rotola via."
@@ -11799,6 +12269,18 @@ msgstr "Wow, una moneta a doppia testa!"
 #: src/apply.c:4550
 msgid "The coin miraculously lands on its edge!"
 msgstr "La moneta cade miracolosamente sul bordo!"
+
+#. %1$s = an(singular(obj, xname))
+#: src/apply.c:4552
+#, c-format
+msgid "You flip %s."
+msgstr "Lanci %s."
+
+#. %1$s = fingers_or_gloves(FALSE) [body part or garment: noun]
+#: src/apply.c:4558
+#, c-format
+msgid "It slips between your %s."
+msgstr "Ti scivola tra %{the}1$s."
 
 #: src/apply.c:4560
 msgid "It comes up heads."
@@ -12979,6 +13461,11 @@ msgid "Search extended commands"
 msgstr "Cerca tra i comandi estesi"
 
 #. menu
+#: src/cmd.c:615 src/cmd.c:687
+msgid "Switch back from search"
+msgstr "Torna indietro dalla ricerca"
+
+#. menu
 #: src/cmd.c:620
 msgid "Switch to showing debugging commands in separate section"
 msgstr "Mostra i comandi di debug in una sezione separata"
@@ -12992,6 +13479,11 @@ msgstr "Mostra tutto in ordine alfabetico, inclusi i comandi di debug"
 #: src/cmd.c:694
 msgid "no matches"
 msgstr "nessuna corrispondenza"
+
+#. prompt
+#: src/cmd.c:729
+msgid "Extended command list search phrase?"
+msgstr "Frase da cercare nell'elenco dei comandi estesi?"
 
 #. prompt
 #: src/cmd.c:904
@@ -14093,6 +14585,12 @@ msgstr "Ti colpisci %{the:a}1$s."
 #, c-format
 msgid "You destroy the bear trap with %s."
 msgstr "Distruggi la tagliola con %s."
+
+#. %1$s = ttmp->tseen ? the(ttmpname) : an(ttmpname), %2$s = yobjnam(uwep, (const char *) 0)
+#: src/dig.c:420
+#, c-format
+msgid "You destroy %s with %s."
+msgstr "Distruggi %s con %s."
 
 #: src/dig.c:532
 msgid "The debris from your digging comes to life!"
@@ -15448,6 +15946,18 @@ msgstr "Cercare non sembra una buona idea in questo momento."
 msgid "Your %s %s better."
 msgstr "%{^your}1$s %{1:sta|sta|stanno|stanno} meglio."
 
+#. %1$s = upstart(monnambuf)
+#: src/do_name.c:182
+#, c-format
+msgid "%s is already called that."
+msgstr "%s ha già questo nome."
+
+#. %1$s = upstart(monnambuf), %2$s = usrbuf
+#: src/do_name.c:191
+#, c-format
+msgid "%s doesn't like being called %s."
+msgstr "%1$s non gradisce essere chiamat%{1:o|a|i|e} %2$s."
+
 #: src/do_name.c:208
 msgid "You would never recognize it anyway."
 msgstr "Tanto non lo riconosceresti mai."
@@ -15470,6 +15980,31 @@ msgstr "Lì non vedo nessun mostro."
 msgid "What do you want to call %s?"
 msgstr "Come vuoi chiamare %s?"
 
+#. %1$s = upstart(monnambuf)
+#: src/do_name.c:267
+#, c-format
+msgid "%s doesn't like being called names!"
+msgstr "%s non gradisce essere insultat%{1:o|a|i|e}!"
+
+#. FRAGMENT?
+#. %1$s = shkname(mtmp), %2$s = buf
+#: src/do_name.c:273
+#, c-format
+msgid "\"I'm %s, not %s.\""
+msgstr "\"Sono %s, non %s.\""
+
+#. %1$s = upstart(monnambuf), %2$s = buf
+#: src/do_name.c:278
+#, c-format
+msgid "%s will not accept the name %s."
+msgstr "%s non accetta il nome %s."
+
+#. %1$s = Ysimple_name2(obj)
+#: src/do_name.c:298
+#, c-format
+msgid "%s already has a published name."
+msgstr "%s ha già un nome pubblicato."
+
 #. prompt
 #. %1$s = xname(obj), no article, singular
 #: src/do_name.c:303
@@ -15489,6 +16024,12 @@ msgstr "Come vuoi chiamare %{this}1$s?"
 #, c-format
 msgid "While engraving, your %s slips."
 msgstr "Mentre incidi, %{the}1$s ti scivola."
+
+#. %1$s = buf
+#: src/do_name.c:353
+#, c-format
+msgid "You engrave: \"%s\"."
+msgstr "Incidi: \"%s\"."
 
 #. menu
 #: src/do_name.c:531
@@ -15542,6 +16083,18 @@ msgstr "Tanto non ne riconosceresti mai un altro."
 #, c-format
 msgid "Call %s:"
 msgstr "Dai un nome %{the:a}1$s:"
+
+#. given to getpos()
+#: src/do_name.c:694
+msgctxt "goal"
+msgid "object on map (or '.' for one over you)"
+msgstr "su un oggetto della mappa (o '.' per quello sopra di te)"
+
+#. given to getpos()
+#: src/do_name.c:694
+msgctxt "goal"
+msgid "object on map (or '.' for one under you)"
+msgstr "su un oggetto della mappa (o '.' per quello sotto di te)"
 
 #. hallucination
 #: src/do_name.c:1480
@@ -16381,6 +16934,12 @@ msgstr "Ti stringe la gola!"
 msgid "You are now in flight."
 msgstr "Ora sei in volo."
 
+#. %1$s = hliquid("water") [liquid: noun]
+#: src/do_wear.c:1126
+#, c-format
+msgid "You suddenly inhale an unhealthy amount of %s!"
+msgstr "Inali all'improvviso una quantità malsana di %s!"
+
 #: src/do_wear.c:1130
 msgid "You are breathing poison gas!"
 msgstr "Stai respirando gas velenoso!"
@@ -16388,6 +16947,12 @@ msgstr "Stai respirando gas velenoso!"
 #: src/do_wear.c:1145
 msgid "You can breathe more easily!"
 msgstr "Riesci a respirare meglio!"
+
+#. %1$s = body_part(NECK) [body part: noun]
+#: src/do_wear.c:1147
+#, c-format
+msgid "Your %s is no longer constricted!"
+msgstr "%{^your}1$s non è più compress%{1:o|a|i|e}!"
 
 #: src/do_wear.c:1170
 msgid "You stop flying."
@@ -16461,6 +17026,12 @@ msgctxt "getobj"
 msgid "remove"
 msgstr "togliere"
 
+#. %1$s = fingers_or_gloves(TRUE) [body part or garment: noun]
+#: src/do_wear.c:1911
+#, c-format
+msgid "Despite your slippery %s, you can't."
+msgstr "Nonostante %{your}1$s scivolos%{1:o|a|i|e}, non ci riesci."
+
 #: src/do_wear.c:1913
 msgid "You can't.  They are cursed."
 msgstr "Non puoi.  Sono maledetti."
@@ -16493,6 +17064,36 @@ msgstr "Non puoi indossare uno scudo mentre impugni due armi."
 msgid "You have no feet..."
 msgstr "Non hai piedi..."
 
+#. %1$s = body_part(FOOT) [body part: noun]
+#: src/do_wear.c:2129
+#, c-format
+msgid "Your %s is trapped!"
+msgstr "%{^your}1$s è intrappolat%{1:o|a|i|e}!"
+
+#. %1$s = makeplural(body_part(FOOT)) [body part: noun], %2$s = surface(u.ux, u.uy) [terrain: noun]
+#: src/do_wear.c:2132
+#, c-format
+msgid "Your %s are stuck in the %s!"
+msgstr "%{^your}1$s sono bloccat%{1:o|a|i|e} %{the:in}2$s!"
+
+#. %1$s = body_part(LEG) [body part: noun]
+#: src/do_wear.c:2136
+#, c-format
+msgid "Your %s is attached to the buried ball!"
+msgstr "%{^your}1$s è attaccat%{1:o|a|i|e} alla palla sepolta!"
+
+#. %1$s = fingers_or_gloves(FALSE) [body part or garment: noun], %2$s = gloves_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:2156
+#, c-format
+msgid "Your %s are too slippery to pull on %s."
+msgstr "%{^your}1$s sono troppo scivolos%{1:o|a|i|e} per infilare %{the}2$s."
+
+#. %1$s = cloak_simple_name(uarmc) [garment: noun]
+#: src/do_wear.c:2185
+#, c-format
+msgid "You cannot wear armor over a %s."
+msgstr "Non puoi indossare un'armatura sopra %{a}1$s."
+
 #: src/do_wear.c:2231
 msgid "You narrowly avoid losing all chance at your goal."
 msgstr ""
@@ -16514,11 +17115,25 @@ msgstr "Non riesci a far restare l'anello attaccato al tuo corpo."
 msgid "Which %s%s, Right or Left?"
 msgstr "Su quale mano: destra (r) o sinistra (l)?"
 
+#. %1$s = gloves_simple_name(uarmg) [garment: noun]
+#: src/do_wear.c:2296
+#, c-format
+msgid "Your %s are too slippery to remove, so you cannot put on the ring."
+msgstr ""
+"%{^your}1$s sono troppo scivolos%{1:o|a|i|e} per essere tolt%{1:o|a|i|e}, "
+"quindi non puoi indossare l'anello."
+
 #. %1$s = ansimpleoname(obj)
 #: src/do_wear.c:2325
 #, c-format
 msgid "You have no head to wear %s on."
 msgstr "Non hai una testa su cui indossare %s."
+
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/do_wear.c:2336
+#, c-format
+msgid "Your %s is already covered by a towel."
+msgstr "%{^your}1$s è già copert%{1:o|a|i|e} da un asciugamano."
 
 #: src/do_wear.c:2350
 msgid "You can't wear that!"
@@ -16553,6 +17168,18 @@ msgstr "indossare"
 #: src/do_wear.c:2710
 msgid "The ring is stuck."
 msgstr "L'anello è bloccato."
+
+#. %1$s = body_part(FOOT) [body part: noun]
+#: src/do_wear.c:2753
+#, c-format
+msgid "The bear trap prevents you from pulling your %s out."
+msgstr "La tagliola ti impedisce di liberare %{the}1$s."
+
+#. %1$s = surface(u.ux, u.uy) [terrain: noun], %2$s = makeplural(body_part(FOOT)) [body part: noun]
+#: src/do_wear.c:2757
+#, c-format
+msgid "You are stuck in the %s, and cannot pull your %s out."
+msgstr "Sei bloccat%{u:o|a} %{the:in}1$s e non riesci a liberare %{the}2$s."
 
 #: src/do_wear.c:2835
 msgid "You are no longer wielding either weapon."
@@ -16626,6 +17253,43 @@ msgstr "Cosa vuoi togliere?"
 #: src/do_wear.c:3135
 msgid "There is nothing else you can remove or unwield."
 msgstr "Non c'è altro che tu possa togliere o smettere di impugnare."
+
+#. %1$s = cloak_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3221
+#, c-format
+msgid "Your %s crumbles and turns to dust!"
+msgstr "%{^your}1$s si sbriciola e si riduce in polvere!"
+
+#. %1$s = shirt_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3238
+#, c-format
+msgid "Your %s crumbles into tiny threads and falls apart!"
+msgstr "%{^your}1$s si sfilaccia in fili minuscoli e si disfa!"
+
+#. %1$s = helm_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3241
+#, c-format
+msgid "Your %s turns to dust and is blown away!"
+msgstr "%{^your}1$s si riduce in polvere e viene spazzat%{1:o|a|i|e} via!"
+
+#. %1$s = gloves_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3244
+#, c-format
+msgid "Your %s vanish!"
+msgstr "%{^your}1$s %{1:svanisce|svanisce|svaniscono|svaniscono}!"
+
+#. %1$s = boots_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3247
+#, c-format
+msgid "Your %s disintegrate!"
+msgstr ""
+"%{^your}1$s %{1:si disintegra|si disintegra|si disintegrano|si disintegrano}!"
+
+#. %1$s = shield_simple_name(otmp) [garment: noun]
+#: src/do_wear.c:3249
+#, c-format
+msgid "Your %s crumbles away!"
+msgstr "%{^your}1$s si sbriciola!"
 
 #: src/dog.c:121
 msgid "... into a pile of dust."
@@ -17274,6 +17938,12 @@ msgstr "È troppo pesante."
 msgid "You cannot throw an object at yourself."
 msgstr "Non puoi lanciarti un oggetto addosso."
 
+#. %1$s = corpse_xname(obj, (const char *) 0, CXN_PFX_THE), %2$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/dothrow.c:141
+#, c-format
+msgid "You throw %s with your bare %s."
+msgstr "Lanci %s a mani nude."
+
 #. %1$d = multishot, %2$s = (multishot == 1) ? singular(obj, xname) : xname(obj)
 #: src/dothrow.c:245
 #, c-format
@@ -17357,6 +18027,18 @@ msgstr "Sbatti contro %{a}1$s.  Ahi!"
 msgid "You smack into something!"
 msgstr "Sbatti contro qualcosa!"
 
+#. %1$s = mnam, %2$s = noit_mhim(mon)
+#: src/dothrow.c:862
+#, c-format
+msgid "You find %s by bumping into %s."
+msgstr "Trovi %s andandoci a sbattere."
+
+#. %1$s = mnam
+#: src/dothrow.c:864
+#, c-format
+msgid "You bump into %s."
+msgstr "Sbatti contro %s."
+
 #: src/dothrow.c:890
 msgid "You come to an abrupt halt!"
 msgstr "Ti blocchi di colpo!"
@@ -17368,6 +18050,19 @@ msgstr "Passi sopra della lava."
 #: src/dothrow.c:951
 msgid "The ground vibrates as you pass it."
 msgstr "Il terreno vibra al tuo passaggio."
+
+#. %1$s = an(trapname(ttmp->ttyp, FALSE)) [trap: noun]
+#: src/dothrow.c:963
+#, c-format
+msgid "You pass right over %s."
+msgstr "Passi proprio sopra %s."
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = a_monnam(mtmp)
+#: src/dothrow.c:1028
+#, c-format
+msgid "%s bumps into %s."
+msgstr "%s sbatte contro %s."
 
 #. %1$s = Some_Monnam(mon)
 #: src/dothrow.c:1045
@@ -17382,6 +18077,31 @@ msgctxt "monnam"
 msgid "hurtling %s"
 msgstr "%s scagliat%{1:o|a|i|e}"
 
+#. %1$s = Monnam(mon)
+#: src/dothrow.c:1143
+#, c-format
+msgid "%s doesn't budge!"
+msgstr "%s non si sposta di un millimetro!"
+
+#. FRAGMENT?
+#. %1$s = Doname2(obj), %2$s = ceiling(u.ux, u.uy) [terrain: noun]
+#: src/dothrow.c:1268
+#, c-format
+msgid "%s hits the %s."
+msgstr "%{^}1$s %{1:colpisce|colpisce|colpiscono|colpiscono} %{the}2$s."
+
+#. %1$s = helm_simple_name(uarmh) [garment: noun]
+#: src/dothrow.c:1311
+#, c-format
+msgid "Your %s fails to protect you."
+msgstr "%{^your}1$s non riesce a proteggerti."
+
+#. %1$s = body_part(FACE) [body part: noun]
+#: src/dothrow.c:1318
+#, c-format
+msgid "You've got it all over your %s!"
+msgstr "Ti è finito dappertutto %{your:su}1$s!"
+
 #: src/dothrow.c:1322
 msgid "It blinds you!"
 msgstr "Ti acceca!"
@@ -17395,6 +18115,12 @@ msgstr "Non fa male."
 #, c-format
 msgid "Unfortunately, you are wearing %s."
 msgstr "Purtroppo indossi %s."
+
+#. %1$s = helm_simple_name(uarmh) [garment: noun]
+#: src/dothrow.c:1395
+#, c-format
+msgid "Your %s does not protect you."
+msgstr "%{^your}1$s non ti protegge."
 
 #: src/dothrow.c:1408 src/eat.c:810
 msgid "You turn to stone."
@@ -17416,11 +18142,25 @@ msgstr "%{}1$s ti sfugg%{1:e|e|ono|ono} di mano mentre l%{1:o|a|i|e} lanci!"
 msgid "You have so little stamina, %s drops from your grasp."
 msgstr "Hai così poca resistenza che %s ti cad%{1:e|e|ono|ono} di mano."
 
+#. %1$s = Tobjnam(obj, "hit"), %2$s = ceiling(u.ux, u.uy) [terrain: noun]
+#: src/dothrow.c:1670
+#, c-format
+msgid "%s the %s and returns to your hand!"
+msgstr ""
+"%{^}1$s %{1:colpisce|colpisce|colpiscono|colpiscono} %{the}2$s e "
+"%{1:torna|torna|tornano|tornano} nella tua mano!"
+
 #. %1$s = i18n_names() ? i18n_pgettext("skill", skill_name(weapon_t..., %2$s = weapon_descr(obj), %3$s = body_part(HAND) [body part: noun]
 #: src/dothrow.c:1701
 #, c-format
 msgid "You aren't wielding %s, so you throw your %s by %s."
 msgstr "Non stai impugnando l'arma adatta (%1$s), quindi lanci a mano."
+
+#. %1$s = body_part(ARM) [body part: noun]
+#: src/dothrow.c:1729 src/dothrow.c:1749 src/dothrow.c:1849
+#, c-format
+msgid "The tether comes off your %s."
+msgstr "Il legaccio si stacca %{your:da}1$s."
 
 #. %1$s = Tobjnam(obj, "return")
 #: src/dothrow.c:1766
@@ -17428,11 +18168,65 @@ msgstr "Non stai impugnando l'arma adatta (%1$s), quindi lanci a mano."
 msgid "%s to your hand!"
 msgstr "%{}1$s torn%{1:a|a|ano|ano} nella tua mano!"
 
+#. %1$s = simpleonames(obj), %2$s = body_part(ARM) [body part: noun]
+#: src/dothrow.c:1799
+#, c-format
+msgid "Your tethered %s snaps back but the tether slips from your %s."
+msgstr ""
+"%{^your}1$s legat%{1:o|a|i|e} %{1:schizza|schizza|schizzano|schizzano} "
+"indietro, ma il legaccio ti scivola %{the:da}2$s."
+
+#. %1$s = simpleonames(obj), %2$s = body_part(ARM) [body part: noun]
+#: src/dothrow.c:1813
+#, c-format
+msgid "Your tethered %s returns and hits your %s!"
+msgstr ""
+"%{^your}1$s legat%{1:o|a|i|e} %{1:ritorna|ritorna|ritornano|ritornano} e ti "
+"colpisce %{the}2$s!"
+
+#. FRAGMENT?
+#. %1$s = Tobjnam(obj, Blind ? "hit" : "fly"), %2$s = body_part(ARM) [body part: noun]
+#: src/dothrow.c:1817
+#, c-format
+msgid "%s your %s!"
+msgstr "%{^}1$s ti %{1:colpisce|colpisce|colpiscono|colpiscono} %{the}2$s!"
+
+#. %1$s = s_suffix(simpleonames(obj)), %2$s = body_part(ARM) [body part: noun]
+#: src/dothrow.c:1838
+#, c-format
+msgid "The %s tether comes off your %s."
+msgstr "Il legaccio %{the:di}1$s si stacca %{your:da}2$s."
+
 #. %1$s = Tobjnam(obj, "fail")
 #: src/dothrow.c:1860
 #, c-format
 msgid "%s to return!"
 msgstr "%{}1$s non riesc%{1:e|e|ono|ono} a tornare!"
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = the(xname(obj))
+#: src/dothrow.c:1904
+#, c-format
+msgid "%s snatches up %s."
+msgstr "%s afferra %s."
+
+#. %1$s = Monnam(mon), %2$s = the(xname(obj))
+#: src/dothrow.c:2186
+#, c-format
+msgid "%s catches and drops %s."
+msgstr "%s afferra e lascia cadere %s."
+
+#. %1$s = s_suffix(The(xname(obj)))
+#: src/dothrow.c:2217
+#, c-format
+msgid "\"%s part in this is finished.\""
+msgstr "\"La parte %{:di}1$s in tutto questo è finita.\""
+
+#. %1$s = align_gname(u.ualignbase[A_ORIGINAL])
+#: src/dothrow.c:2220
+#, c-format
+msgid "\"We will guard it in case it is ever needed again, %s forbid.\""
+msgstr "\"Lo custodiremo nel caso servisse ancora, che %s non voglia.\""
 
 #. %1$s = Hallucination ? An(rndmonnam(NULL)) : "The picture-painti...
 #. %1$s = Monnam(mdef)
@@ -17487,6 +18281,30 @@ msgstr "Che pasticcio!"
 #: src/dothrow.c:2754
 msgid "You cannot throw gold at yourself."
 msgstr "Non puoi lanciarti addosso dell'oro."
+
+#. %1$s = swallower
+#: src/dothrow.c:2776
+#, c-format
+msgid "The gold disappears into %s."
+msgstr "L'oro scompare %{:in}1$s."
+
+#. %1$s = ceiling(u.ux, u.uy) [terrain: noun], %2$s = body_part(HEAD) [body part: noun]
+#: src/dothrow.c:2784
+#, c-format
+msgid "The gold hits the %s, then falls back on top of your %s."
+msgstr "L'oro colpisce %{the}1$s, poi ti ricade %{the:su}2$s."
+
+#. %1$s = an(helm_simple_name(uarmh)) [garment: noun]
+#: src/dothrow.c:2788
+#, c-format
+msgid "Fortunately, you are wearing %s!"
+msgstr "Per fortuna indossi %s!"
+
+#. %1$s = surface(gb.bhitpos.x, gb.bhitpos.y) [terrain: noun]
+#: src/dothrow.c:2823
+#, c-format
+msgid "The gold hits the %s."
+msgstr "L'oro colpisce %{the}1$s."
 
 # --- second frequency sweep: batch-03.po
 # dungeon.c print_mapseen(): the lines start with the six blanks of PREFIX
@@ -17954,6 +18772,118 @@ msgstr "      Non risolto."
 #: src/dungeon.c:3726
 msgid "      Home."
 msgstr "      Casa."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "Portal to %s."
+msgstr "Portale verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "Portal to %s, level %d."
+msgstr "Portale verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "Sealed portal to %s."
+msgstr "Portale sigillato verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "Sealed portal to %s, level %d."
+msgstr "Portale sigillato verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "Connection to %s."
+msgstr "Collegamento verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "Connection to %s, level %d."
+msgstr "Collegamento verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "One way stairs up to %s."
+msgstr "Scale in salita, a senso unico, verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "One way stairs up to %s, level %d."
+msgstr "Scale in salita, a senso unico, verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "One way stairs down to %s."
+msgstr "Scale in discesa, a senso unico, verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "One way stairs down to %s, level %d."
+msgstr "Scale in discesa, a senso unico, verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "Stairs up to %s."
+msgstr "Scale in salita verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "Stairs up to %s, level %d."
+msgstr "Scale in salita verso %{the}1$s, livello %2$d."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum)
+#. %1$s = the dungeon the branch leads to [dungeon]
+#: src/dungeon.c:3785
+#, c-format
+msgid "Stairs down to %s."
+msgstr "Scale in discesa verso %{the}1$s."
+
+#. buffer
+#. %1$s = dungeon_name(mptr->br->end2.dnum), %2$d = depth(&(mptr->br->end2))
+#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
+#: src/dungeon.c:3785
+#, c-format
+msgid "Stairs down to %s, level %d."
+msgstr "Scale in discesa verso %{the}1$s, livello %2$d."
 
 #: src/eat.c:253
 msgid "You feel like a glutton!"
@@ -21741,6 +22671,7 @@ msgid " Your wisdom is %s (current; base:%s, peak:%s, limit:%s)."
 msgstr " La tua saggezza è %s (attuale; base: %s, massimo: %s, limite: %s)."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:485
 #, c-format
@@ -21748,6 +22679,7 @@ msgid " You entered the dungeon %s turns ago."
 msgstr " Sei nel dungeon da %s turni."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:485
 #, c-format
@@ -22020,12 +22952,14 @@ msgstr " Sei allineat%{u:o|a}."
 
 # --- second frequency sweep: batch-02.po
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:757
 msgid " You are right-handed."
 msgstr " Sei destrimane."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:757
 msgid " You are left-handed."
@@ -22044,12 +22978,14 @@ msgid " You are empty handed."
 msgstr " Sei a mani vuote."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:758
 msgid " You are normally right-handed."
 msgstr " Di solito sei destrimane."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:758
 msgid " You are normally left-handed."
@@ -22060,6 +22996,55 @@ msgstr " Di solito sei mancin%{u:o|a}."
 #: src/insight.c:801
 msgid " You have just started your adventure."
 msgstr " La tua avventura è appena cominciata."
+
+# ^X location line, composed in insight.c; the name is enl_name()'s
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+#: src/insight.c:837
+#, c-format
+msgid " You are in %s, on level %s."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+#: src/insight.c:837
+#, c-format
+msgid " You are in %s, on level %s, a very big room."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una sala molto grande."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon], %2$s = the level number
+#: src/insight.c:837
+#, c-format
+msgid " You are in %s, on level %s, a primitive area."
+msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una zona primitiva."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon]
+#: src/insight.c:837
+#, c-format
+msgid " You are on the %s level."
+msgstr " Sei al livello %{:di}1$s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = an endgame level name [dungeon]; "Elemental" is dropped: "Piano della Terra"
+#: src/insight.c:837
+#, c-format
+msgid " You are in the endgame, on the Elemental %s."
+msgstr " Sei nella fase finale, %{the:su}1$s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = an endgame level name [dungeon]
+#: src/insight.c:837
+#, c-format
+msgid " You are in the endgame, on the %s."
+msgstr " Sei nella fase finale, %{the:su}1$s."
 
 #. text
 #: src/insight.c:902
@@ -22142,6 +23127,7 @@ msgid ""
 msgstr " Il tuo portafoglio è vuoto, ma hai %s monete d'oro nello zaino."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:988
 msgid " Autopickup is off."
@@ -22474,6 +23460,7 @@ msgid " You are deaf."
 msgstr " Sei %{u:sordo|sorda}."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:1248
 msgid " You are punished."
@@ -22675,6 +23662,7 @@ msgid " You are fire resistant."
 msgstr " Sei resistente al fuoco."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:1737
 msgid " You are acid resistant."
@@ -22723,6 +23711,7 @@ msgid " You are immune to sickness."
 msgstr " Sei immune alle malattie."
 
 #. FRAGMENT?
+#. ^X or #conduct line
 #. enlightenment line no Flow follows
 #: src/insight.c:1767
 msgid " You are petrification resistant."
@@ -23196,11 +24185,28 @@ msgstr "Nessun evento registrato."
 msgid "Chronicle was turned off during compile-time."
 msgstr "La cronaca è stata disattivata in fase di compilazione."
 
+# ^X achievements that name a dungeon
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon]
+#: src/insight.c:2558 src/insight.c:2577 src/insight.c:2607
+#, c-format
+msgid " You have entered %s."
+msgstr " Sei entrat%{u:o|a} %{the:in}1$s."
+
 #. FRAGMENT?
 #. putstr
 #: src/insight.c:2579
 msgid " Turn"
 msgstr " Turno"
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon]
+#: src/insight.c:2581 src/insight.c:2585
+#, c-format
+msgid " You have completed %s."
+msgstr " Hai completato %{the}1$s."
 
 #. FRAGMENT?
 #. putstr
@@ -23247,6 +24253,14 @@ msgstr "per numero, dal più alto al più basso, a parità per indice interno"
 #: src/insight.c:2618
 msgid "by count, low to high, by internal index within tied count"
 msgstr "per numero, dal più basso al più alto, a parità per indice interno"
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#. %1$s = a dungeon name [dungeon]
+#: src/insight.c:2639
+#, c-format
+msgid " You have reached %s."
+msgstr " Hai raggiunto %{the}1$s."
 
 #. prompt
 #: src/insight.c:2843
@@ -46616,143 +47630,40 @@ msgstr "(%d di %d) "
 msgid "(end) "
 msgstr "(fine) "
 
+#. looked up directly
 #. endgame level name: endgamelevelname()
 #: src/dungeon.c
 msgctxt "dungeon"
 msgid "Astral Plane"
 msgstr "{m}Piano Astrale"
 
+#. looked up directly
 #. endgame level name: endgamelevelname()
 #: src/dungeon.c
 msgctxt "dungeon"
 msgid "Plane of Water"
 msgstr "{m}Piano dell'Acqua"
 
+#. looked up directly
 #. endgame level name: endgamelevelname()
 #: src/dungeon.c
 msgctxt "dungeon"
 msgid "Plane of Fire"
 msgstr "{m}Piano del Fuoco"
 
+#. looked up directly
 #. endgame level name: endgamelevelname()
 #: src/dungeon.c
 msgctxt "dungeon"
 msgid "Plane of Air"
 msgstr "{m}Piano dell'Aria"
 
+#. looked up directly
 #. endgame level name: endgamelevelname()
 #: src/dungeon.c
 msgctxt "dungeon"
 msgid "Plane of Earth"
 msgstr "{m}Piano della Terra"
-
-# ^X location line, composed in insight.c; the name is enl_name()'s
-#. %1$s = a dungeon name [dungeon], %2$s = the level number
-msgid " You are in %s, on level %s."
-msgstr " Ti trovi %{the:in}1$s, al livello %2$s."
-
-#. %1$s = a dungeon name [dungeon], %2$s = the level number
-msgid " You are in %s, on level %s, a very big room."
-msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una sala molto grande."
-
-#. %1$s = a dungeon name [dungeon], %2$s = the level number
-msgid " You are in %s, on level %s, a primitive area."
-msgstr " Ti trovi %{the:in}1$s, al livello %2$s, una zona primitiva."
-
-#. %1$s = a dungeon name [dungeon]
-msgid " You are on the %s level."
-msgstr " Sei al livello %{:di}1$s."
-
-#. %1$s = an endgame level name [dungeon]; "Elemental" is dropped: "Piano della Terra"
-msgid " You are in the endgame, on the Elemental %s."
-msgstr " Sei nella fase finale, %{the:su}1$s."
-
-#. %1$s = an endgame level name [dungeon]
-msgid " You are in the endgame, on the %s."
-msgstr " Sei nella fase finale, %{the:su}1$s."
-
-# ^X achievements that name a dungeon
-#. %1$s = a dungeon name [dungeon]
-msgid " You have entered %s."
-msgstr " Sei entrat%{u:o|a} %{the:in}1$s."
-
-#. %1$s = a dungeon name [dungeon]
-msgid " You have completed %s."
-msgstr " Hai completato %{the}1$s."
-
-#. %1$s = a dungeon name [dungeon]
-msgid " You have reached %s."
-msgstr " Hai raggiunto %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "Portal to %s."
-msgstr "Portale verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "Portal to %s, level %d."
-msgstr "Portale verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "Sealed portal to %s."
-msgstr "Portale sigillato verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "Sealed portal to %s, level %d."
-msgstr "Portale sigillato verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "Connection to %s."
-msgstr "Collegamento verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "Connection to %s, level %d."
-msgstr "Collegamento verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "One way stairs up to %s."
-msgstr "Scale in salita, a senso unico, verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "One way stairs up to %s, level %d."
-msgstr "Scale in salita, a senso unico, verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "One way stairs down to %s."
-msgstr "Scale in discesa, a senso unico, verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "One way stairs down to %s, level %d."
-msgstr "Scale in discesa, a senso unico, verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "Stairs up to %s."
-msgstr "Scale in salita verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "Stairs up to %s, level %d."
-msgstr "Scale in salita verso %{the}1$s, livello %2$d."
-
-#. %1$s = the dungeon the branch leads to [dungeon]
-#, c-format
-msgid "Stairs down to %s."
-msgstr "Scale in discesa verso %{the}1$s."
-
-#. %1$s = the dungeon the branch leads to [dungeon], %2$d = its level
-#, c-format
-msgid "Stairs down to %s, level %d."
-msgstr "Scale in discesa verso %{the}1$s, livello %2$d."
 
 #. synopsis of Bar.assignquest
 #. Bar assignquest synopsis
