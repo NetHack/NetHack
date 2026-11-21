@@ -2764,7 +2764,8 @@ do_class_genocide(void)
                     mongone(mtmp);
                     gonecnt++;
                 }
-                pline("Eliminated %d monster%s.", gonecnt, plur(gonecnt));
+                pline(gonecnt == 1 ? "Eliminated %d monster."
+                                   : "Eliminated %d monsters.", gonecnt);
                 return;
             } else
                 pline(strlen(buf) == 1
@@ -2777,7 +2778,8 @@ do_class_genocide(void)
             if (mons[i].mlet == class) {
                 char nam[BUFSZ];
 
-                Strcpy(nam, makeplural(mons[i].pmnames[NEUTRAL]));
+                /* makeplural() in English */
+                Strcpy(nam, i18n_species(mons[i].pmnames[NEUTRAL], TRUE));
                 /* Although "genus" is Latin for race, the hero benefits
                  * from both race and role; thus genocide affects either.
                  */
@@ -2832,7 +2834,10 @@ do_class_genocide(void)
                     }
                 } else if (svm.mvitals[i].mvflags & G_GENOD) {
                     if (!gameover)
-                        pline("%s are already nonexistent.", upstart(nam));
+                        /* a translation puts the name in a sentence of its
+                           own, with the capital letter on its article */
+                        pline("%s are already nonexistent.",
+                              i18n_names() ? nam : upstart(nam));
                 } else if (!gameover) {
                     /* suppress feedback about quest beings except
                        for those applicable to our own role */
@@ -2854,9 +2859,16 @@ do_class_genocide(void)
                         if (i == PM_HIGH_CLERIC)
                             uniq = FALSE;
 
-                        You("aren't permitted to genocide %s%s.",
-                            (uniq && !named) ? "the " : "",
-                            (uniq || named) ? mons[i].pmnames[NEUTRAL] : nam);
+                        if (uniq && !named)
+                            You("aren't permitted to genocide the %s.",
+                                i18n_species(mons[i].pmnames[NEUTRAL],
+                                             FALSE));
+                        else if (named)
+                            You("aren't permitted to genocide %s.",
+                                i18n_species(mons[i].pmnames[NEUTRAL],
+                                             FALSE));
+                        else
+                            You("aren't permitted to genocide %s.", nam);
                     }
                 }
             }
@@ -3015,8 +3027,12 @@ do_genocide(
 
         /* setting no-corpse affects wishing and random tin generation */
         svm.mvitals[mndx].mvflags |= (G_GENOD | G_NOCORPSE);
-        pline("Wiped out %s%s.", which,
-              (*which != 'a') ? buf : makeplural(buf));
+        if (*which == 'a') /* "all " */
+            pline("Wiped out all %s.", i18n_species(buf, TRUE));
+        else if (*which == 't') /* "the " */
+            pline("Wiped out the %s.", i18n_species(buf, FALSE));
+        else
+            pline("Wiped out %s.", i18n_species(buf, FALSE));
 
         if (killplayer) {
             u.uhp = -1;
@@ -3061,8 +3077,10 @@ do_genocide(
             /* accumulated 'cnt' doesn't take groups into account;
                assume bringing in new mon(s) didn't remove any old ones */
             cnt = monster_census(FALSE) - census;
-            pline("Sent in %s%s.", (cnt > 1) ? "some " : "",
-                  (cnt > 1) ? makeplural(buf) : an(buf));
+            if (cnt > 1)
+                pline("Sent in some %s.", i18n_species(buf, TRUE));
+            else
+                pline("Sent in %s.", an(i18n_species(buf, FALSE)));
         } else
             pline1(nothing_happens);
     }
