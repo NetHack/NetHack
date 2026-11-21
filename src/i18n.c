@@ -2155,6 +2155,39 @@ i18n_sexterm(const char *ctx, const char *key, boolean female)
     return bufs[g];
 }
 
+/* the name of a species ("newt", "student") for one or for several, for a
+   message about a kind of monster (genocide, a warning, the guardians of
+   a quest): the noun of context "monster" (msgstr[1] for several), in the
+   masculine form, remembered as a noun phrase.  Without a language or an
+   entry it is the English name or makeplural() of it */
+const char *
+i18n_species(const char *english, boolean plural)
+{
+    static char bufs[I18N_NTERM][I18N_SHORT];
+    static int next;
+    char tmp[I18N_SHORT];
+    const char *eng = plural ? makeplural(english) : english;
+    struct i18n_noun m;
+    struct i18n_reg *r;
+    int g;
+
+    if (!i18n_names() || !english || !*english
+        || strlen(english) >= I18N_SHORT
+        || !i18n_mnoun("monster", english, FALSE, plural ? 2L : 1L, tmp,
+                       sizeof tmp, &g)
+        || !*tmp)
+        return eng;
+    m.gender = g, m.number = plural ? 1 : 0, m.artlen = 0, m.fixed = 0;
+    Strcpy(bufs[next], tmp);
+    i18n_note_ex(bufs[next], &m, eng, (const char *) 0);
+    r = i18n_reg_last();
+    r->altg = -1;
+    Strcpy(r->ctx, "monster");
+    g = next;
+    next = (next + 1) % I18N_NTERM;
+    return bufs[g];
+}
+
 /* the gender and number that the target of an agreement, %{=target}s,
    names: the number of a string argument (what was registered for its
    text), u for the hero, or a class like fs */

@@ -91,6 +91,9 @@ extern const char *i18n_term(const char *, const char *, long);
 /* the same for a word with a form for each sex (a role, a rank title):
    the form for a female hero if asked, see src/i18n.c */
 extern const char *i18n_sexterm(const char *, const char *, boolean);
+/* the name of a species for one or several, for genocide, warnings and
+   the like; see src/i18n.c */
+extern const char *i18n_species(const char *, boolean);
 /* a monster noun, in the form for a female monster or not, and a pronoun
    for English it, someone, himself...; see src/i18n.c */
 extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,
