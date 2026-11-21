@@ -25458,6 +25458,118 @@ msgid " You have grand master skill with %s and can enhance that."
 msgstr " Abilità (%1$s): gran maestro, puoi migliorarla."
 
 #. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had no skill with %s."
+msgstr " Abilità (%1$s): nessuna."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had no skill with %s and could have enhanced that."
+msgstr " Abilità (%1$s): nessuna, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You were unskilled in %s."
+msgstr " Abilità (%1$s): principiante."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You were unskilled in %s and could have enhanced that."
+msgstr " Abilità (%1$s): principiante, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had basic skill with %s."
+msgstr " Abilità (%1$s): base."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had basic skill with %s and could have enhanced that."
+msgstr " Abilità (%1$s): base, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You were skilled in %s."
+msgstr " Abilità (%1$s): abile."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You were skilled in %s and could have enhanced that."
+msgstr " Abilità (%1$s): abile, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had expert skill with %s."
+msgstr " Abilità (%1$s): esperto."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had expert skill with %s and could have enhanced that."
+msgstr " Abilità (%1$s): esperto, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had master skill with %s."
+msgstr " Abilità (%1$s): maestro."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had master skill with %s and could have enhanced that."
+msgstr " Abilità (%1$s): maestro, potevi migliorarla."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had grand master skill with %s."
+msgstr " Abilità (%1$s): gran maestro."
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = i18n_pgettext("skill", skill_name(wtype))
+#: src/insight.c:1530
+#, c-format
+msgid " You had grand master skill with %s and could have enhanced that."
+msgstr " Abilità (%1$s): gran maestro, potevi migliorarla."
+
+#. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:1532
 msgid " You are wielding two weapons at once."
@@ -51161,6 +51273,1560 @@ msgstr "(%d di %d) "
 #: win/tty/wintty.c:2827
 msgid "(end) "
 msgstr "(fine) "
+
+msgid " You took half unknown damage."
+msgstr " Subivi metà dei danni sconosciuti."
+
+msgid " You took half spell damage."
+msgstr " Subivi metà dei danni da incantesimi."
+
+msgid " You took half physical damage."
+msgstr " Subivi metà dei danni fisici."
+
+msgid " You took reduced unknown damage."
+msgstr " Subivi danni sconosciuti ridotti."
+
+msgid " You took reduced spell damage."
+msgstr " Subivi danni da incantesimi ridotti."
+
+msgid " You took reduced physical damage."
+msgstr " Subivi danni fisici ridotti."
+
+msgid " You were running in debug mode."
+msgstr " Giocavi in modalità debug."
+
+msgid " You were running in explore mode."
+msgstr " Giocavi in modalità esplorazione."
+
+msgid " You disabled loading and storing of bones levels."
+msgstr " Hai disattivato il caricamento e il salvataggio dei livelli bones."
+
+msgid " You disabled loading of bones levels."
+msgstr " Hai disattivato il caricamento dei livelli bones."
+
+msgid " You didn't encounter any bones levels."
+msgstr " Non hai incontrato nessun livello bones."
+
+#, c-format
+msgid " You encountered %s bones level."
+msgstr " Hai incontrato %s livello bones."
+
+#, c-format
+msgid " You encountered %s bones levels."
+msgstr " Hai incontrato %s livelli bones."
+
+msgid " You were right-handed."
+msgstr " Eri destrimane."
+
+msgid " You were left-handed."
+msgstr " Eri mancin%{u:o|a}."
+
+msgid " You were normally right-handed."
+msgstr " Di solito eri destrimane."
+
+msgid " You were normally left-handed."
+msgstr " Di solito eri mancin%{u:o|a}."
+
+#, c-format
+msgid " You were in the endgame, on the Elemental %s."
+msgstr " Eri nella fase finale, %{the:su}1$s."
+
+#, c-format
+msgid " You were in the endgame, on the %s."
+msgstr " Eri nella fase finale, %{the:su}1$s."
+
+#, c-format
+msgid " You were on the %s level."
+msgstr " Eri al livello %{:di}1$s."
+
+#, c-format
+msgid " You were in %s, on level %s."
+msgstr " Ti trovavi %{the:in}1$s, al livello %2$s."
+
+#, c-format
+msgid " You were in %s, on level %s, a primitive area."
+msgstr " Ti trovavi %{the:in}1$s, al livello %2$s, una zona primitiva."
+
+#, c-format
+msgid " You were in %s, on level %s, a very big room."
+msgstr " Ti trovavi %{the:in}1$s, al livello %2$s, una sala molto grande."
+
+msgid " You had just started your adventure."
+msgstr " La tua avventura era appena cominciata."
+
+msgid " It was the midnight hour."
+msgstr " Era l'ora di mezzanotte."
+
+msgid " It was nighttime."
+msgstr " Era notte."
+
+msgid " There was a full moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era piena."
+
+msgid " There was a full moon in effect."
+msgstr " La luna era piena."
+
+msgid " There was a new moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era nuova."
+
+msgid " There was a new moon in effect."
+msgstr " La luna era nuova."
+
+msgid " There was a first quarter moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era in primo quarto."
+
+msgid " There was a first quarter moon in effect."
+msgstr " La luna era in primo quarto."
+
+msgid " There was a last quarter moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era in ultimo quarto."
+
+msgid " There was a last quarter moon in effect."
+msgstr " La luna era in ultimo quarto."
+
+#, c-format
+msgid " Your score was %s."
+msgstr " Il tuo punteggio era %s."
+
+#, c-format
+msgid " Your score was %s before end-of-game adjustments."
+msgstr " Il tuo punteggio era %s prima dei conteggi di fine partita."
+
+#, c-format
+msgid " You had all %s hit points."
+msgstr " Avevi tutti i tuoi %s punti ferita."
+
+#, c-format
+msgid " You had %s out of %s hit point."
+msgstr " Avevi %s punti ferita su %s."
+
+#, c-format
+msgid " You had %s out of %s hit points."
+msgstr " Avevi %s punti ferita su %s."
+
+msgid " You had no energy points (spell power)."
+msgstr " Non avevi punti energia (potere magico)."
+
+msgid " You had both energy points (spell power)."
+msgstr " Avevi entrambi i tuoi punti energia (potere magico)."
+
+#, c-format
+msgid " You had all %s energy points (spell power)."
+msgstr " Avevi tutti i tuoi %s punti energia (potere magico)."
+
+#, c-format
+msgid " You had %s out of %s energy points (spell power)."
+msgstr " Avevi %s punti energia su %s (potere magico)."
+
+#, c-format
+msgid " You had %s hit dice (actually %s)."
+msgstr " Avevi %s dadi vita (in realtà %s)."
+
+#, c-format
+msgid " You had %s hit die."
+msgstr " Avevi %s dado vita."
+
+#, c-format
+msgid " You had %s hit dice."
+msgstr " Avevi %s dadi vita."
+
+#, c-format
+msgid " you had %s more stashed away in your pack."
+msgstr " nello zaino ne avevi %s in più."
+
+msgid " Autopickup was off."
+msgstr " La raccolta automatica era disattivata."
+
+msgid " You were levitating, at will."
+msgstr " Levitavi, a volontà."
+
+msgid " You were underwater."
+msgstr " Eri sott'acqua."
+
+msgid " You were swimming."
+msgstr " Nuotavi."
+
+msgid " You were in water."
+msgstr " Eri in acqua."
+
+msgid " You were walking on water."
+msgstr " Camminavi sull'acqua."
+
+msgid " You were walking on lava."
+msgstr " Camminavi sulla lava."
+
+msgid " You were turning to stone."
+msgstr " Ti stavi trasformando in pietra."
+
+msgid " You were turning into slime."
+msgstr " Ti stavi trasformando in melma."
+
+msgid " You were buried."
+msgstr " Eri sepolt%{u:o|a}."
+
+msgid " You were terminally sick from illness."
+msgstr " Eri in fin di vita per una malattia."
+
+msgid " You were terminally sick from food poisoning."
+msgstr " Eri in fin di vita per un'intossicazione alimentare."
+
+msgid " You were nauseated."
+msgstr " Avevi la nausea."
+
+msgid " You were stunned."
+msgstr " Eri stordit%{u:o|a}."
+
+msgid " You were confused."
+msgstr " Eri confus%{u:o|a}."
+
+msgid " You were hallucinating."
+msgstr " Avevi le allucinazioni."
+
+msgid " You were deaf."
+msgstr " Eri %{u:sordo|sorda}."
+
+msgid " You were punished."
+msgstr " Eri punit%{u:o|a}."
+
+msgid " You fumbled."
+msgstr " Inciampavi continuamente."
+
+msgid " You hungered rapidly."
+msgstr " Ti veniva fame in fretta."
+
+msgid " You did not wear any armor."
+msgstr " Non indossavi nessuna armatura."
+
+msgid " You weren't wearing any armor."
+msgstr " Non indossavi nessuna armatura."
+
+msgid " You were wielding two weapons at once."
+msgstr " Impugnavi due armi contemporaneamente."
+
+msgid " You were the Hand of Elbereth."
+msgstr " Eri la Mano di Elbereth."
+
+msgid " You were the Envoy of Balance."
+msgstr " Eri l'Inviato dell'Equilibrio."
+
+msgid " You were the Glory of Arioch."
+msgstr " Eri la Gloria di Arioch."
+
+msgid " You were invulnerable."
+msgstr " Eri invulnerabile."
+
+msgid " You were magic-protected."
+msgstr " Eri protett%{u:o|a} dalla magia."
+
+msgid " You were fire resistant."
+msgstr " Eri resistente al fuoco."
+
+msgid " You were cold resistant."
+msgstr " Eri resistente al freddo."
+
+msgid " You were sleep resistant."
+msgstr " Eri resistente al sonno."
+
+msgid " You were disintegration resistant."
+msgstr " Eri resistente alla disintegrazione."
+
+msgid " You were shock resistant."
+msgstr " Eri resistente alle scariche elettriche."
+
+msgid " You were poison resistant."
+msgstr " Eri resistente al veleno."
+
+msgid " You were temporarily acid resistant."
+msgstr " Eri temporaneamente resistente all'acido."
+
+msgid " You were acid resistant."
+msgstr " Eri resistente all'acido."
+
+msgid " You were level-drain resistant."
+msgstr " Eri resistente al risucchio di livelli."
+
+msgid " You were immune to sickness."
+msgstr " Eri immune alle malattie."
+
+msgid " You were temporarily petrification resistant."
+msgstr " Eri temporaneamente resistente alla pietrificazione."
+
+msgid " You were petrification resistant."
+msgstr " Eri resistente alla pietrificazione."
+
+msgid " You resisted hallucinations."
+msgstr " Resistevi alle allucinazioni."
+
+msgid " You could recognize detrimental food."
+msgstr " Potevi riconoscere il cibo dannoso."
+
+msgid " You could see."
+msgstr " Potevi vedere."
+
+msgid " You weren't subject to light-induced blindness."
+msgstr " Non soffrivi di cecità da luce."
+
+msgid " You saw invisible."
+msgstr " Vedevi l'invisibile."
+
+msgid " You would have seen invisible when not blind."
+msgstr ""
+" Avresti visto l'invisibile se non fossi stat%{u:o|a} %{u:cieco|cieca}."
+
+msgid " You would have seen invisible if not blind."
+msgstr ""
+" Avresti visto l'invisibile se non fossi stat%{u:o|a} %{u:cieco|cieca}."
+
+msgid " You were telepathic."
+msgstr " Eri telepatic%{u:o|a}."
+
+msgid " You were warned."
+msgstr " Eri avvertit%{u:o|a} dei pericoli."
+
+msgid " You were aware of the presence of orcs."
+msgstr " Avvertivi la presenza di orchi."
+
+msgid " You were aware of the presence of elves."
+msgstr " Avvertivi la presenza di elfi."
+
+msgid " You were aware of the presence of demons."
+msgstr " Avvertivi la presenza di demoni."
+
+msgid " You were aware of the presence of humans and elves."
+msgstr " Avvertivi la presenza di umani ed elfi."
+
+msgid " You were aware of the presence of humans."
+msgstr " Avvertivi la presenza di umani."
+
+msgid " You were aware of the presence of certain monsters."
+msgstr " Avvertivi la presenza di certi mostri."
+
+msgid " You were warned of undead."
+msgstr " Eri avvertit%{u:o|a} dei non morti."
+
+msgid " You had automatic searching."
+msgstr " Avevi la ricerca automatica."
+
+msgid " You were clairvoyant."
+msgstr " Eri chiaroveggente."
+
+msgid " You had infravision."
+msgstr " Avevi l'infravisione."
+
+msgid " You were more charismatic."
+msgstr " Eri più carismatic%{u:o|a}."
+
+msgid " You were less charismatic."
+msgstr " Eri meno carismatic%{u:o|a}."
+
+msgid " You were charismatic."
+msgstr " Eri carismatic%{u:o|a}."
+
+msgid " You were invisible."
+msgstr " Eri invisibile."
+
+msgid " You were invisible to others."
+msgstr " Eri invisibile agli altri."
+
+msgid " You were visible."
+msgstr " Eri visibile."
+
+msgid " You were displaced."
+msgstr " Eri dislocat%{u:o|a}."
+
+msgid " You were stealthy."
+msgstr " Eri furtiv%{u:o|a}."
+
+msgid " You would have been stealthy if not mounted."
+msgstr ""
+" Saresti stat%{u:o|a} furtiv%{u:o|a} se non fossi stat%{u:o|a} in sella."
+
+msgid " You would have been stealthy."
+msgstr " Saresti stat%{u:o|a} furtiv%{u:o|a}."
+
+msgid " You aggravated monsters."
+msgstr " Irritavi i mostri."
+
+msgid " You caused conflict."
+msgstr " Provocavi conflitto."
+
+msgid " You could jump."
+msgstr " Potevi saltare."
+
+msgid " You could teleport."
+msgstr " Potevi teletrasportarti."
+
+msgid " You had teleport control."
+msgstr " Avevi il controllo del teletrasporto."
+
+msgid " You would have flown if you weren't levitating."
+msgstr " Avresti potuto volare se non fossi stat%{u:o|a} in levitazione."
+
+msgid " You would have flown if you weren't trapped."
+msgstr " Avresti potuto volare se non fossi stat%{u:o|a} in trappola."
+
+msgid " You would have flown if surroundings permitted."
+msgstr " Avresti potuto volare se l'ambiente lo avesse permesso."
+
+msgid " You would have flown if circumstances permitted."
+msgstr " Avresti potuto volare se le circostanze lo avessero permesso."
+
+msgid " You could cling to the ceiling."
+msgstr " Potevi aggrapparti al soffitto."
+
+msgid " You could walk on water."
+msgstr " Potevi camminare sull'acqua."
+
+msgid " You could swim."
+msgstr " Potevi nuotare."
+
+msgid " You could survive without air."
+msgstr " Potevi sopravvivere senza aria."
+
+msgid " You could breathe water."
+msgstr " Potevi respirare sott'acqua."
+
+msgid " You could walk through walls."
+msgstr " Potevi attraversare i muri."
+
+msgid " You regenerated."
+msgstr " Ti rigeneravi."
+
+msgid " You had slower digestion."
+msgstr " Avevi la digestione lenta."
+
+msgid " You were warded."
+msgstr " Eri sotto una protezione leggera."
+
+msgid " You were guarded."
+msgstr " Eri sotto una protezione media."
+
+msgid " You were protected."
+msgstr " Eri sotto una protezione forte."
+
+msgid " You took reduced poison gas damage."
+msgstr " Subivi danni ridotti da gas velenoso."
+
+msgid ""
+" Your spell casting was impaired by metallic armor, mitigated by your robe."
+msgstr ""
+" Il tuo lancio di incantesimi era ostacolato dall'armatura metallica, ma la "
+"tonaca attenuava l'effetto."
+
+msgid " Your spell casting was impaired by metallic armor."
+msgstr " Il tuo lancio di incantesimi era ostacolato dall'armatura metallica."
+
+msgid " Your spell casting was enhanced by wearing a robe."
+msgstr ""
+" Il tuo lancio di incantesimi era potenziato dall'indossare una tonaca."
+
+msgid " You were protected from shape changers."
+msgstr " Eri protett%{u:o|a} dai mutaforma."
+
+msgid " You couldn't change from your current form."
+msgstr " Non potevi cambiare dalla tua forma attuale."
+
+msgid " You were polymorphing periodically."
+msgstr " Eri soggett%{u:o|a} a trasformazioni periodiche."
+
+msgid " You had polymorph control."
+msgstr " Avevi il controllo della trasformazione."
+
+msgid " You could lay eggs."
+msgstr " Potevi deporre uova."
+
+msgid " You were harmed by silver."
+msgstr " Eri danneggiat%{u:o|a} dall'argento."
+
+msgid " You were very fast."
+msgstr " Eri molto veloce."
+
+msgid " You were fast."
+msgstr " Eri veloce."
+
+msgid " You had reflection."
+msgstr " Avevi la riflessione."
+
+msgid " You had free action."
+msgstr " Avevi l'azione libera."
+
+msgid " You had fixed abilities."
+msgstr " Avevi le caratteristiche bloccate."
+
+msgid " Your life would have been saved."
+msgstr " La tua vita sarebbe stata salvata."
+
+msgid " Your luck was zero."
+msgstr " La tua fortuna era zero."
+
+msgid " You had extra luck."
+msgstr " Avevi fortuna extra."
+
+msgid " You had reduced luck."
+msgstr " Avevi fortuna ridotta."
+
+msgid " Bad luck did not time out for you."
+msgstr " Per te la sfortuna non svaniva col tempo."
+
+msgid " Good luck did not time out for you."
+msgstr " Per te la buona sorte non svaniva col tempo."
+
+msgid " You were blind from birth."
+msgstr " Sei %{u:cieco|cieca} dalla nascita."
+
+msgid " You were deaf from birth."
+msgstr " Sei %{u:sordo|sorda} dalla nascita."
+
+msgid " You were faithfully nudist."
+msgstr " Sei stat%{u:o|a} fedelmente nudista."
+
+msgid " You went without food."
+msgstr " Hai fatto a meno del cibo."
+
+msgid " You followed a strict vegan diet."
+msgstr " Hai seguito una rigorosa dieta vegana."
+
+msgid " You were vegetarian."
+msgstr " Sei stat%{u:o|a} vegetarian%{u:o|a}."
+
+msgid " You were an atheist."
+msgstr " Sei stat%{u:o|a} %{u:ateo|atea}."
+
+msgid " You never hit with a wielded weapon."
+msgstr " Non hai mai colpito con un'arma impugnata."
+
+msgid " You were a pacifist."
+msgstr " Sei stat%{u:o|a} pacifista."
+
+msgid " You were illiterate."
+msgstr " Sei stat%{u:o|a} analfabeta."
+
+msgid " You never had a pet."
+msgstr " Non hai mai avuto un animale domestico."
+
+msgid " You never genocided any monsters."
+msgstr " Non hai mai compiuto un genocidio."
+
+#, c-format
+msgid " You genocided %s type of monster."
+msgstr " Hai sterminato %s tipo di mostro."
+
+#, c-format
+msgid " You genocided %s type of monsters."
+msgstr " Hai sterminato %s tipo di mostri."
+
+#, c-format
+msgid " You genocided %s types of monster."
+msgstr " Hai sterminato %s tipi di mostro."
+
+#, c-format
+msgid " You genocided %s types of monsters."
+msgstr " Hai sterminato %s tipi di mostri."
+
+msgid " You never polymorphed an object."
+msgstr " Non hai mai trasformato un oggetto."
+
+msgid " You never changed form."
+msgstr " Non hai mai cambiato forma."
+
+msgid " You used no wishes."
+msgstr " Non hai usato nessun desiderio."
+
+msgid " You did not wish for any artifacts."
+msgstr " Non hai desiderato nessun artefatto."
+
+msgid " You explored without being able to see."
+msgstr " Hai esplorato senza poter vedere."
+
+msgid " You went without any armor."
+msgstr " Hai fatto a meno di qualsiasi armatura."
+
+#, c-format
+msgid " You entered %s."
+msgstr " Sei entrat%{u:o|a} %{the:in}1$s."
+
+msgid " You entered Minetown."
+msgstr " Sei entrat%{u:o|a} a Minetown."
+
+msgid " You entered a shop."
+msgstr " Sei entrat%{u:o|a} in un negozio."
+
+msgid " You entered a temple."
+msgstr " Sei entrat%{u:o|a} in un tempio."
+
+msgid " You consulted the Oracle of Delphi."
+msgstr " Hai consultato l'Oracolo di Delfi."
+
+msgid " You read from a Discworld novel."
+msgstr " Hai letto un romanzo del Mondo Disco."
+
+#, c-format
+msgid " You completed %s."
+msgstr " Hai completato %{the}1$s."
+
+msgid " You entered the Big Room."
+msgstr " Sei entrat%{u:o|a} nella Sala Grande."
+
+msgid " You defeated Medusa."
+msgstr " Hai sconfitto Medusa."
+
+msgid " You learned the tune to open and close the Castle's drawbridge."
+msgstr ""
+" Hai imparato la melodia per aprire e chiudere il ponte levatoio del "
+"Castello."
+
+msgid " You had the Bell of Opening."
+msgstr " Avevi la Campana dell'Apertura."
+
+msgid " You handled the Bell of Opening."
+msgstr " Hai maneggiato la Campana dell'Apertura."
+
+msgid " You had the Candelabrum of Invocation."
+msgstr " Avevi il Candelabro dell'Invocazione."
+
+msgid " You handled the Candelabrum of Invocation."
+msgstr " Hai maneggiato il Candelabro dell'Invocazione."
+
+msgid " You had the Book of the Dead."
+msgstr " Avevi il Libro dei Morti."
+
+msgid " You handled the Book of the Dead."
+msgstr " Hai maneggiato il Libro dei Morti."
+
+msgid " You gained access to Moloch's Sanctum."
+msgstr " Hai ottenuto l'accesso al Santuario di Moloch."
+
+msgid " You delivered the Amulet of Yendor."
+msgstr " Hai consegnato l'Amuleto di Yendor."
+
+msgid " You had the Amulet of Yendor."
+msgstr " Avevi l'Amuleto di Yendor."
+
+msgid " You had obtained the Amulet of Yendor."
+msgstr " Avevi ottenuto l'Amuleto di Yendor."
+
+#, c-format
+msgid " You reached %s."
+msgstr " Hai raggiunto %{the}1$s."
+
+msgid " You reached the Astral Plane."
+msgstr " Hai raggiunto il Piano Astrale."
+
+#, c-format
+msgid " Your strength was %s (limit:%s)."
+msgstr " La tua forza era %s (limite: %s)."
+
+#, c-format
+msgid " Your strength was %s (innate limit:%s)."
+msgstr " La tua forza era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your strength was %s (peak:%s, limit:%s)."
+msgstr " La tua forza era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your strength was %s (peak:%s, innate limit:%s)."
+msgstr " La tua forza era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your strength was %s (base:%s, limit:%s)."
+msgstr " La tua forza era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your strength was %s (base:%s, innate limit:%s)."
+msgstr " La tua forza era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your strength was %s (base:%s, peak:%s, limit:%s)."
+msgstr " La tua forza era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your strength was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr " La tua forza era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (limit:%s)."
+msgstr " La tua destrezza era %s (limite: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (innate limit:%s)."
+msgstr " La tua destrezza era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (peak:%s, limit:%s)."
+msgstr " La tua destrezza era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (peak:%s, innate limit:%s)."
+msgstr " La tua destrezza era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (base:%s, limit:%s)."
+msgstr " La tua destrezza era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (base:%s, innate limit:%s)."
+msgstr " La tua destrezza era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (base:%s, peak:%s, limit:%s)."
+msgstr " La tua destrezza era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your dexterity was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr " La tua destrezza era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your constitution was %s (limit:%s)."
+msgstr " La tua costituzione era %s (limite: %s)."
+
+#, c-format
+msgid " Your constitution was %s (innate limit:%s)."
+msgstr " La tua costituzione era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your constitution was %s (peak:%s, limit:%s)."
+msgstr " La tua costituzione era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your constitution was %s (peak:%s, innate limit:%s)."
+msgstr " La tua costituzione era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your constitution was %s (base:%s, limit:%s)."
+msgstr " La tua costituzione era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your constitution was %s (base:%s, innate limit:%s)."
+msgstr " La tua costituzione era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your constitution was %s (base:%s, peak:%s, limit:%s)."
+msgstr " La tua costituzione era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your constitution was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr ""
+" La tua costituzione era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (limit:%s)."
+msgstr " La tua intelligenza era %s (limite: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (innate limit:%s)."
+msgstr " La tua intelligenza era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (peak:%s, limit:%s)."
+msgstr " La tua intelligenza era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (peak:%s, innate limit:%s)."
+msgstr " La tua intelligenza era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (base:%s, limit:%s)."
+msgstr " La tua intelligenza era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (base:%s, innate limit:%s)."
+msgstr " La tua intelligenza era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (base:%s, peak:%s, limit:%s)."
+msgstr " La tua intelligenza era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your intelligence was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr ""
+" La tua intelligenza era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (limit:%s)."
+msgstr " La tua saggezza era %s (limite: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (innate limit:%s)."
+msgstr " La tua saggezza era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (peak:%s, limit:%s)."
+msgstr " La tua saggezza era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (peak:%s, innate limit:%s)."
+msgstr " La tua saggezza era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (base:%s, limit:%s)."
+msgstr " La tua saggezza era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (base:%s, innate limit:%s)."
+msgstr " La tua saggezza era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (base:%s, peak:%s, limit:%s)."
+msgstr " La tua saggezza era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your wisdom was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr " La tua saggezza era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your charisma was %s (limit:%s)."
+msgstr " Il tuo carisma era %s (limite: %s)."
+
+#, c-format
+msgid " Your charisma was %s (innate limit:%s)."
+msgstr " Il tuo carisma era %s (limite innato: %s)."
+
+#, c-format
+msgid " Your charisma was %s (peak:%s, limit:%s)."
+msgstr " Il tuo carisma era %s (massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your charisma was %s (peak:%s, innate limit:%s)."
+msgstr " Il tuo carisma era %s (massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your charisma was %s (base:%s, limit:%s)."
+msgstr " Il tuo carisma era %s (base: %s, limite: %s)."
+
+#, c-format
+msgid " Your charisma was %s (base:%s, innate limit:%s)."
+msgstr " Il tuo carisma era %s (base: %s, limite innato: %s)."
+
+#, c-format
+msgid " Your charisma was %s (base:%s, peak:%s, limit:%s)."
+msgstr " Il tuo carisma era %s (base: %s, massimo: %s, limite: %s)."
+
+#, c-format
+msgid " Your charisma was %s (base:%s, peak:%s, innate limit:%s)."
+msgstr " Il tuo carisma era %s (base: %s, massimo: %s, limite innato: %s)."
+
+#, c-format
+msgid " Total elapsed playing time was %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s minuti e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s minuto e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s minuti e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s minuto e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ore, %s minuti e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ora, %s minuti e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s ore e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours."
+msgstr " Il tempo di gioco trascorso è stato di %s ore."
+
+#, c-format
+msgid " Total elapsed playing time was %s day."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno."
+
+#, c-format
+msgid " Total elapsed playing time was %s days."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour."
+msgstr " Il tempo di gioco trascorso è stato di %s ora."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s hour."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s ora."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s hours."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s ore."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s hour."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s ora."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s hours."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s ore."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s ora e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s ora e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s ore e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno, %s ora e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno, %s ora e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno, %s ore e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno, %s ore e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni, %s ora e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni, %s ora e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni, %s ore e %s minuto."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni, %s ore e %s minuti."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s day and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s giorno e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s days and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s giorni e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s ora e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s ora e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours and %s second."
+msgstr " Il tempo di gioco trascorso è stato di %s ore e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours and %s seconds."
+msgstr " Il tempo di gioco trascorso è stato di %s ore e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hour and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hour and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hours and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s hours and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hour and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hour and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hours and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s hours and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s minuto e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s minuto e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s minuti e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s day, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s minuti e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s minuto e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s minuto e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s minuti e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s days, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s minuti e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ora, %s minuto e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ora, %s minuto e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hour, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ora, %s minuti e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ore, %s minuto e %s secondo."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ore, %s minuto e %s secondi."
+
+#, c-format
+msgid " Total elapsed playing time was %s hours, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s ore, %s minuti e %s secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hour, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora, %s minuto e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hour, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora, %s minuto e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hour, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora, %s minuti e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hour, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ora, %s minuti e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hours, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore, %s minuto e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hours, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore, %s minuto e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hours, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore, %s minuti e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s day, %s hours, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorno, %s ore, %s minuti e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hour, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora, %s minuto e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hour, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora, %s minuto e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hour, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora, %s minuti e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hour, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ora, %s minuti e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hours, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore, %s minuto e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hours, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore, %s minuto e %s "
+"secondi."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hours, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore, %s minuti e %s "
+"secondo."
+
+#, c-format
+msgid ""
+" Total elapsed playing time was %s days, %s hours, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è stato di %s giorni, %s ore, %s minuti e %s "
+"secondi."
+
+msgid " You were in beast form."
+msgstr " Eri in forma animale."
+
+#, c-format
+msgid " Your armor class was %s."
+msgstr " La tua classe armatura era %s."
+
+#, c-format
+msgid " Your armor class was %s, the best possible."
+msgstr " La tua classe armatura era %s, la migliore possibile."
+
+#, c-format
+msgid " Your armor class was %s, the worst possible."
+msgstr " La tua classe armatura era %s, la peggiore possibile."
+
+msgid " Your wallet was empty."
+msgstr " Il tuo portafoglio era vuoto."
+
+msgid " Your wallet was empty, but"
+msgstr " Il tuo portafoglio era vuoto, ma"
+
+#, c-format
+msgid " Your wallet contained %s zorkmids."
+msgstr " Il tuo portafoglio conteneva %s monete d'oro."
+
+#, c-format
+msgid " Your wallet contained %s zorkmid."
+msgstr " Il tuo portafoglio conteneva %s moneta d'oro."
+
+#, c-format
+msgid " Your wallet contained %s zorkmids, and"
+msgstr " Il tuo portafoglio conteneva %s monete d'oro, e"
+
+#, c-format
+msgid " Your wallet contained %s zorkmid, and"
+msgstr " Il tuo portafoglio conteneva %s moneta d'oro, e"
+
+#, c-format
+msgid " you had %s zorkmids stashed away in your pack."
+msgstr " nello zaino avevi %s monete d'oro."
+
+#, c-format
+msgid " you had %s zorkmid stashed away in your pack."
+msgstr " nello zaino avevi %s moneta d'oro."
+
+msgid " Your wallet is empty, but"
+msgstr " Il tuo portafoglio è vuoto, ma"
+
+#, c-format
+msgid " Your wallet contains %s zorkmids, and"
+msgstr " Il tuo portafoglio contiene %s monete d'oro, e"
+
+#, c-format
+msgid " Your wallet contains %s zorkmid, and"
+msgstr " Il tuo portafoglio contiene %s moneta d'oro, e"
+
+#, c-format
+msgid " you have %s zorkmids stashed away in your pack."
+msgstr " nello zaino hai %s monete d'oro."
+
+#, c-format
+msgid " you have %s zorkmid stashed away in your pack."
+msgstr " nello zaino hai %s moneta d'oro."
+
+msgid " Autopickup was on for all types."
+msgstr " La raccolta automatica era attiva per tutti i tipi."
+
+msgid " Autopickup was on for '$'."
+msgstr " La raccolta automatica era attiva per '$'."
+
+msgid " You were unencumbered."
+msgstr " Non eri appesantit%{u:o|a}."
+
+msgid " You were burdened; movement was slightly slowed."
+msgstr " Eri sovraccaric%{u:o|a}; i movimenti erano leggermente rallentati."
+
+msgid " You were stressed; movement was moderately slowed."
+msgstr " Eri affaticat%{u:o|a}; i movimenti erano moderatamente rallentati."
+
+msgid " You were strained; movement was very slowed."
+msgstr " Eri sotto sforzo; i movimenti erano molto rallentati."
+
+msgid " You were overtaxed; movement was extremely slowed."
+msgstr " Eri allo stremo; i movimenti erano estremamente rallentati."
+
+msgid " You were overloaded; movement was not possible."
+msgstr " Eri sopraffatt%{u:o|a} dal peso; non potevi muoverti."
+
+msgid " You weren't hungry."
+msgstr " Non avevi fame."
+
+msgid " You were hungry."
+msgstr " Avevi fame."
+
+msgid " You were weak from severe hunger."
+msgstr " Eri debole per la fame."
+
+msgid " You were faint due to starvation."
+msgstr " Stavi per svenire per la fame."
+
+msgid " You were satiated."
+msgstr " Eri sazi%{u:o|a}."
+
+msgid " You were bare handed."
+msgstr " Eri a mani nude."
+
+msgid " You were empty handed."
+msgstr " Eri a mani vuote."
+
+msgid " You were levitating."
+msgstr " Eri in levitazione."
+
+msgid " You were flying."
+msgstr " Volavi."
+
+msgid " You were temporarily blind."
+msgstr " Eri %{u:cieco|cieca} temporaneamente."
+
+msgid " You were permanently blind."
+msgstr " Eri %{u:cieco|cieca} per sempre."
+
+msgid " You were deliberately blind."
+msgstr " Eri %{u:cieco|cieca} di tua volontà."
+
+msgid " You were innately blind."
+msgstr " Eri %{u:cieco|cieca} per natura."
+
+msgid " You were trapped in a pit."
+msgstr " Eri in trappola in una fossa."
+
+msgid " You were hiding."
+msgstr " Ti nascondevi."
+
+msgid " You were lucky."
+msgstr " Eri fortunat%{u:o|a}."
+
+msgid " You were very lucky."
+msgstr " Eri molto fortunat%{u:o|a}."
+
+msgid " You were extremely lucky."
+msgstr " Eri straordinariamente fortunat%{u:o|a}."
+
+msgid " You were unlucky."
+msgstr " Eri sfortunat%{u:o|a}."
+
+msgid " You were very unlucky."
+msgstr " Eri molto sfortunat%{u:o|a}."
+
+msgid " You were extremely unlucky."
+msgstr " Eri estremamente sfortunat%{u:o|a}."
+
+msgid " You were piously aligned."
+msgstr " Eri allineat%{u:o|a} con grande pietà."
+
+msgid " You were devoutly aligned."
+msgstr " Eri allineat%{u:o|a} con devozione."
+
+msgid " You were fervently aligned."
+msgstr " Eri allineat%{u:o|a} con fervore."
+
+msgid " You were stridently aligned."
+msgstr " Eri allineat%{u:o|a} con veemenza."
+
+msgid " You were aligned."
+msgstr " Eri allineat%{u:o|a}."
+
+msgid " You were haltingly aligned."
+msgstr " Eri allineat%{u:o|a} con esitazione."
+
+msgid " You were nominally aligned."
+msgstr " Eri allineat%{u:o|a} solo di nome."
+
+msgid " You had strayed."
+msgstr " Ti eri allontanat%{u:o|a} dalla retta via."
+
+msgid " You had sinned."
+msgstr " Avevi peccato."
+
+msgid " You had transgressed."
+msgstr " Avevi trasgredito."
+
+msgid " You would have confused monsters when hitting them."
+msgstr " Avresti confuso i mostri quando li colpivi."
+
+#, c-format
+msgid " You used %s wish."
+msgstr " Hai usato %s desiderio."
+
+#, c-format
+msgid " You used %s wishes."
+msgstr " Hai usato %s desideri."
+
+#, c-format
+msgid " You had %s experience points."
+msgstr " Avevi %s punti esperienza."
+
+#, c-format
+msgid " You had %s experience point."
+msgstr " Avevi %s punto esperienza."
+
+#, c-format
+msgid " You had %s experience points, %s more were needed to attain level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne servivano altri %s per raggiungere il livello "
+"%s."
+
+#, c-format
+msgid " You had %s experience points, %s more were needed for level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne servivano altri %s per raggiungere il livello "
+"%s."
+
+#, c-format
+msgid " You had %s experience points, %s more was needed to attain level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne serviva ancora %s per raggiungere il livello "
+"%s."
+
+#, c-format
+msgid " You had %s experience points, %s more was needed for level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne serviva ancora %s per raggiungere il livello "
+"%s."
+
+#, c-format
+msgid " You had %s experience points, %s were needed to attain level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne servivano %s per raggiungere il livello %s."
+
+#, c-format
+msgid " You had %s experience points, %s were needed for level %s."
+msgstr ""
+" Avevi %s punti esperienza; ne servivano %s per raggiungere il livello %s."
+
+#, c-format
+msgid " You had %s experience point, %s more were needed to attain level %s."
+msgstr ""
+" Avevi %s punto esperienza; ne servivano altri %s per raggiungere il livello "
+"%s."
+
+#, c-format
+msgid " You had %s experience point, %s more were needed for level %s."
+msgstr ""
+" Avevi %s punto esperienza; ne servivano altri %s per raggiungere il livello "
+"%s."
+
+msgid " You survived."
+msgstr " Sei sopravvissut%{u:o|a}."
+
+msgid " You survived after being killed once."
+msgstr ""
+" Sei sopravvissut%{u:o|a} dopo essere stat%{u:o|a} uccis%{u:o|a} una volta."
+
+msgid " You survived after being killed twice."
+msgstr ""
+" Sei sopravvissut%{u:o|a} dopo essere stat%{u:o|a} uccis%{u:o|a} due volte."
+
+msgid " You survived after being killed thrice."
+msgstr ""
+" Sei sopravvissut%{u:o|a} dopo essere stat%{u:o|a} uccis%{u:o|a} tre volte."
+
+#, c-format
+msgid " You survived after being killed %s times."
+msgstr ""
+" Sei sopravvissut%{u:o|a} dopo essere stat%{u:o|a} uccis%{u:o|a} %s volte."
+
+msgid " You have been killed once."
+msgstr " Sei stat%{u:o|a} uccis%{u:o|a} una volta."
+
+msgid " You have been killed twice."
+msgstr " Sei stat%{u:o|a} uccis%{u:o|a} due volte."
+
+msgid " You have been killed thrice."
+msgstr " Sei stat%{u:o|a} uccis%{u:o|a} tre volte."
+
+#, c-format
+msgid " You have been killed %s times."
+msgstr " Sei stat%{u:o|a} uccis%{u:o|a} %s volte."
+
+msgid " You are dead."
+msgstr " Sei mort%{u:o|a}."
+
+#, c-format
+msgid " You are dead (%sst time!)."
+msgstr " Sei mort%{u:o|a} (per la %sª volta!)."
+
+#, c-format
+msgid " You are dead (%snd time!)."
+msgstr " Sei mort%{u:o|a} (per la %sª volta!)."
+
+#, c-format
+msgid " You are dead (%srd time!)."
+msgstr " Sei mort%{u:o|a} (per la %sª volta!)."
+
+#, c-format
+msgid " You are dead (%sth time!)."
+msgstr " Sei mort%{u:o|a} (per la %sª volta!)."
+
+msgid " You have not violated any of the special Sokoban rules."
+msgstr " Non hai violato nessuna delle regole speciali di Sokoban."
+
+msgid " You did not violate any of the special Sokoban rules."
+msgstr " Non hai violato nessuna delle regole speciali di Sokoban."
+
+msgid " You have violated the special Sokoban rules once."
+msgstr " Hai violato le regole speciali di Sokoban una volta."
+
+msgid " You violated the special Sokoban rules once."
+msgstr " Hai violato le regole speciali di Sokoban una volta."
+
+msgid " You have violated the special Sokoban rules twice."
+msgstr " Hai violato le regole speciali di Sokoban due volte."
+
+msgid " You violated the special Sokoban rules twice."
+msgstr " Hai violato le regole speciali di Sokoban due volte."
+
+msgid " You have violated the special Sokoban rules thrice."
+msgstr " Hai violato le regole speciali di Sokoban tre volte."
+
+msgid " You violated the special Sokoban rules thrice."
+msgstr " Hai violato le regole speciali di Sokoban tre volte."
+
+#, c-format
+msgid " You have violated the special Sokoban rules %s times."
+msgstr " Hai violato le regole speciali di Sokoban %s volte."
+
+#, c-format
+msgid " You violated the special Sokoban rules %s times."
+msgstr " Hai violato le regole speciali di Sokoban %s volte."
 
 #. looked up directly
 #. endgame level name: endgamelevelname()
