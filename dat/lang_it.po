@@ -23673,6 +23673,24 @@ msgstr " Alla fine della tua avventura la luna era in ultimo quarto."
 msgid " There is a last quarter moon in effect."
 msgstr " La luna è in ultimo quarto."
 
+#. FRAGMENT?
+#. text
+#: src/insight.c:890
+msgid " Bad things can happen on Friday the 13th."
+msgstr " Il venerdì 13 possono succedere cose brutte."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:890
+msgid " Bad things could have happened on Friday the 13th."
+msgstr " Il venerdì 13 potevano succedere cose brutte."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:890
+msgid " Bad things happened on Friday the 13th."
+msgstr " Il venerdì 13 sono successe cose brutte."
+
 #. text
 #: src/insight.c:902
 msgid "Basics:"
@@ -24105,6 +24123,12 @@ msgid " You are walking on lava."
 msgstr " Cammini sulla lava."
 
 #. FRAGMENT?
+#. text
+#: src/insight.c:1214
+msgid " You turned into stone."
+msgstr " Ti sei trasformat%{u:o|a} in pietra."
+
+#. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:1216
 msgid " You are turning to stone."
@@ -24115,6 +24139,12 @@ msgstr " Ti stai trasformando in pietra."
 #: src/insight.c:1218
 msgid " You are nauseated."
 msgstr " Hai la nausea."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:1220
+msgid " You turned into slime."
+msgstr " Ti sei trasformat%{u:o|a} in melma."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -24147,6 +24177,12 @@ msgid " You are permanently blind."
 msgstr " Sei %{u:cieco|cieca} per sempre."
 
 #. FRAGMENT?
+#. text
+#: src/insight.c:1229
+msgid " You died from strangulation."
+msgstr " Sei mort%{u:o|a} per strangolamento."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:1229
 msgid " You are innately blind."
@@ -24157,6 +24193,18 @@ msgstr " Sei %{u:cieco|cieca} per natura."
 #: src/insight.c:1240
 msgid " You are deaf."
 msgstr " Sei %{u:sordo|sorda}."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:1247
+msgid " You died from terminal illness."
+msgstr " Sei mort%{u:o|a} per una malattia."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:1247
+msgid " You died from food poisoning."
+msgstr " Sei mort%{u:o|a} per un'intossicazione alimentare."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -24719,6 +24767,18 @@ msgstr " Puoi aggrapparti al soffitto."
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:1966
+msgid " You would fly if surroundings permitted."
+msgstr " Potresti volare se l'ambiente lo permettesse."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1966
+msgid " You would fly if circumstances permitted."
+msgstr " Potresti volare se le circostanze lo permettessero."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1966
 msgid " You would fly if you weren't levitating."
 msgstr " Potresti volare se non fossi in levitazione."
 
@@ -24820,6 +24880,12 @@ msgstr " Sei protett%{u:o|a} dai mutaforma."
 #: src/insight.c:2052 src/insight.c:2104
 msgid " You can't change from your current form."
 msgstr " Non puoi cambiare dalla tua forma attuale."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2066
+msgid " You take reduced poison gas damage."
+msgstr " Subisci danni ridotti da gas velenoso."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -24948,6 +25014,24 @@ msgid " You can safely pray."
 msgstr " Puoi pregare in sicurezza."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2169
+msgid " Your luck is zero."
+msgstr " La tua fortuna è zero."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2177
+msgid " Bad luck does not time out for you."
+msgstr " Per te la sfortuna non svanisce col tempo."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2179
+msgid " Good luck does not time out for you."
+msgstr " Per te la buona sorte non svanisce col tempo."
+
+#. FRAGMENT?
 #. text
 #: src/insight.c:2329
 msgid " Character rerolling was not enabled."
@@ -25026,10 +25110,47 @@ msgid " You have been illiterate."
 msgstr " Sei stat%{u:o|a} analfabeta."
 
 #. FRAGMENT?
+#. text
+#: src/insight.c:2369
+msgid " Your character was rerolled thrice."
+msgstr " Il tuo personaggio è stato rigenerato tre volte."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:2369
+msgid " Your character was rerolled twice."
+msgstr " Il tuo personaggio è stato rigenerato due volte."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:2369
+msgid " Your character was rerolled once."
+msgstr " Il tuo personaggio è stato rigenerato una volta."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:2369
+#, c-format
+msgid " Your character was rerolled %s times."
+msgstr " Il tuo personaggio è stato rigenerato %s volte."
+
+#. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:2376
 msgid " You have never had a pet."
 msgstr " Non hai mai avuto un animale domestico."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2378
+msgid " You started without possessions."
+msgstr " Hai cominciato senza averi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2378
+msgid " You are without possessions."
+msgstr " Sei senza averi."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -25062,6 +25183,40 @@ msgstr " Hai usato %s desideri."
 msgid " You have used no wishes."
 msgstr " Non hai usato nessun desiderio."
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2424
+#, c-format
+msgid " You have genocided %s type of monster."
+msgstr " Hai sterminato %s tipo di mostro."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2424
+#, c-format
+msgid " You have genocided %s type of monsters."
+msgstr " Hai sterminato %s tipo di mostri."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2424
+#, c-format
+msgid " You have genocided %s types of monster."
+msgstr " Hai sterminato %s tipi di mostro."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2424
+#, c-format
+msgid " You have genocided %s types of monsters."
+msgstr " Hai sterminato %s tipi di mostri."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2471
+msgid " You haven't wished for any artifacts."
+msgstr " Non hai desiderato nessun artefatto."
+
 #: src/insight.c:2539
 msgid "No chronicled events."
 msgstr "Nessun evento registrato."
@@ -25069,6 +25224,18 @@ msgstr "Nessun evento registrato."
 #: src/insight.c:2542
 msgid "Chronicle was turned off during compile-time."
 msgstr "La cronaca è stata disattivata in fase di compilazione."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2550
+msgid " You are exploring without being able to see."
+msgstr " Stai esplorando senza poter vedere."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2554
+msgid " You have gone without any armor."
+msgstr " Hai fatto a meno di qualsiasi armatura."
 
 # ^X achievements that name a dungeon
 #. FRAGMENT?
@@ -25078,6 +25245,36 @@ msgstr "La cronaca è stata disattivata in fase di compilazione."
 #, c-format
 msgid " You have entered %s."
 msgstr " Sei entrat%{u:o|a} %{the:in}1$s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2561
+msgid " You have entered Minetown."
+msgstr " Sei entrat%{u:o|a} a Minetown."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2564
+msgid " You have entered a shop."
+msgstr " Sei entrat%{u:o|a} in un negozio."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2567
+msgid " You have entered a temple."
+msgstr " Sei entrat%{u:o|a} in un tempio."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2570
+msgid " You have consulted the Oracle of Delphi."
+msgstr " Hai consultato l'Oracolo di Delfi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2573
+msgid " You have read from a Discworld novel."
+msgstr " Hai letto un romanzo del Mondo Disco."
 
 #. FRAGMENT?
 #. putstr
@@ -25099,6 +25296,38 @@ msgstr " Hai completato %{the}1$s."
 msgid " none"
 msgstr " nessuno"
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2588
+msgid " You have entered the Big Room."
+msgstr " Sei entrat%{u:o|a} nella Sala Grande."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2591
+msgid " You have defeated Medusa."
+msgstr " Hai sconfitto Medusa."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2594
+msgid " You have learned the tune to open and close the Castle's drawbridge."
+msgstr ""
+" Hai imparato la melodia per aprire e chiudere il ponte levatoio del "
+"Castello."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2600
+msgid " You have the Bell of Opening."
+msgstr " Hai la Campana dell'Apertura."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2600
+msgid " You have handled the Bell of Opening."
+msgstr " Hai maneggiato la Campana dell'Apertura."
+
 #. menu
 #: src/insight.c:2604
 msgid "traditional: by monster level, by internal monster index"
@@ -25113,6 +25342,18 @@ msgstr "per difficoltà del mostro, poi per indice interno"
 #: src/insight.c:2608
 msgid "alphabetically, first unique monsters, then others"
 msgstr "in ordine alfabetico, prima i mostri unici, poi gli altri"
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2610
+msgid " You have the Candelabrum of Invocation."
+msgstr " Hai il Candelabro dell'Invocazione."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2610
+msgid " You have handled the Candelabrum of Invocation."
+msgstr " Hai maneggiato il Candelabro dell'Invocazione."
 
 #. menu
 #: src/insight.c:2610
@@ -25129,6 +25370,18 @@ msgstr "per classe di mostro, livello decrescente entro la classe"
 msgid "by monster class, low to high level within class"
 msgstr "per classe di mostro, livello crescente entro la classe"
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2616
+msgid " You have the Book of the Dead."
+msgstr " Hai il Libro dei Morti."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2616
+msgid " You have handled the Book of the Dead."
+msgstr " Hai maneggiato il Libro dei Morti."
+
 #. menu
 #: src/insight.c:2616
 msgid "by count, high to low, by internal index within tied count"
@@ -25141,11 +25394,48 @@ msgstr "per numero, dal più basso al più alto, a parità per indice interno"
 
 #. FRAGMENT?
 #. ^X or #conduct line
+#: src/insight.c:2622
+msgid " You have gained access to Moloch's Sanctum."
+msgstr " Hai ottenuto l'accesso al Santuario di Moloch."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2627
+msgid " You have the Amulet of Yendor."
+msgstr " Hai l'Amuleto di Yendor."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2627
+msgid " You have obtained the Amulet of Yendor."
+msgstr " Hai ottenuto l'Amuleto di Yendor."
+
+#. FRAGMENT?
+#. ^X or #conduct line
 #. %1$s = a dungeon name [dungeon]
 #: src/insight.c:2639
 #, c-format
 msgid " You have reached %s."
 msgstr " Hai raggiunto %{the}1$s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:2642
+msgid " You have reached the Astral Plane."
+msgstr " Hai raggiunto il Piano Astrale."
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:2646
+msgid " You ascended!"
+msgstr " Sei asces%{u:o|a}!"
+
+#. FRAGMENT?
+#. text
+#: src/insight.c:2660
+#, c-format
+msgid " [Unexpected achievement #%s.]"
+msgstr " [Traguardo inatteso n. %s.]"
 
 #. prompt
 #: src/insight.c:2843
@@ -25511,6 +25801,11 @@ msgstr ""
 msgid "You don't have that object."
 msgstr "Non hai quell'oggetto."
 
+#: src/invent.c:2081
+#, c-format
+msgid "You don't have that many!  You have only %ld."
+msgstr "Non ne hai così tanti!  Ne hai solo %ld."
+
 # JOKE: called names pun
 #: src/invent.c:2128
 msgid "The Amulet doesn't like being called names."
@@ -25535,6 +25830,11 @@ msgstr "Non indossi un amuleto."
 #: src/invent.c:2323
 msgid "You are not wearing a blindfold."
 msgstr "Non indossi una benda."
+
+#: src/invent.c:2358
+#, c-format
+msgid "You don't have any %c's."
+msgstr "Non hai oggetti con la lettera %c."
 
 #. prompt
 #. %s = the line of the object: 'a - a dagger'
@@ -25562,6 +25862,11 @@ msgstr "Nessun oggetto applicabile."
 #: src/invent.c:2568
 msgid "start the game with this character"
 msgstr "inizia la partita con questo personaggio"
+
+#. menu
+#: src/invent.c:2593
+msgid "reroll another character"
+msgstr "rigenera un altro personaggio"
 
 #. menu
 #. prompt
@@ -25601,6 +25906,13 @@ msgstr ""
 #: src/invent.c:2886
 msgid "Persistent inventory display is empty."
 msgstr "L'inventario persistente è vuoto."
+
+#. %1$s = windowprocs.name
+#: src/invent.c:2898
+#, c-format
+msgid "Persistent inventory display is not supported by '%s'."
+msgstr ""
+"La visualizzazione permanente dell'inventario non è supportata da '%s'."
 
 # invent.c prinv()
 #. FRAGMENT?
@@ -25659,6 +25971,16 @@ msgstr "Porti solo oro"
 #: src/invent.c:3419
 msgid "Not carrying anything"
 msgstr "Non porti nulla"
+
+#. menu
+#: src/invent.c:3439
+msgid "(list likely candidates)"
+msgstr "(elenca i candidati probabili)"
+
+#. menu
+#: src/invent.c:3439
+msgid "(list everything)"
+msgstr "(elenca tutto)"
 
 #. menu
 #: src/invent.c:3554
@@ -25868,6 +26190,12 @@ msgstr "Il tuo portafoglio contiene %ld %s."
 msgid ""
 "Your wallet contains %ld %s, and you have %ld more stashed away in your pack."
 msgstr "Il tuo portafoglio contiene %ld %s, e nello zaino ne hai %ld in più."
+
+#. %1$d = total, %2$s = currency(total) [currency: noun]
+#: src/invent.c:4655
+#, c-format
+msgid "You are carrying a total of %ld %s."
+msgstr "Trasporti un totale di %ld %s."
 
 #: src/invent.c:4697
 msgid "You are not wearing any rings."
@@ -26087,9 +26415,44 @@ msgstr "dividere"
 msgid "Select an inventory slot letter."
 msgstr "Scegli una lettera dell'inventario."
 
+#: src/invent.c:5287
+#, c-format
+msgid "Only gold coins may be moved into the '%c' slot."
+msgstr "Solo monete d'oro possono essere spostate nello slot '%c'."
+
 #: src/invent.c:5301
 msgid "Your pack is too full."
 msgstr "Il tuo zaino è troppo pieno."
+
+#. text
+#: src/invent.c:5402
+msgid "Splitting and merging:"
+msgstr "Divisione e fusione:"
+
+#. text
+#: src/invent.c:5402
+msgid "Swapping:"
+msgstr "Scambio:"
+
+#. text
+#: src/invent.c:5402
+msgid "Merging:"
+msgstr "Fusione:"
+
+#. text
+#: src/invent.c:5402
+msgid "Collecting:"
+msgstr "Raggruppamento:"
+
+#. text
+#: src/invent.c:5402 src/invent.c:5404
+msgid "Moving:"
+msgstr "Spostamento:"
+
+#. text
+#: src/invent.c:5402
+msgid "Splitting:"
+msgstr "Divisione:"
 
 #. prompt
 #. %1$s = doname(container) with 'trapped'
@@ -26097,6 +26460,18 @@ msgstr "Il tuo zaino è troppo pieno."
 #, c-format
 msgid "Contents of %s:"
 msgstr "Contenuto %{the:di}1$s:"
+
+#. %1$s = wport_id
+#: src/invent.c:5766
+#, c-format
+msgid "%s could not be enabled."
+msgstr "%s non può essere attivato."
+
+#. %1$s = wport_id, %2$d = wri->tocore.needrows, %3$d = wri->tocore.needcols, %4$d = wri->tocore.haverows, %5$d = wri->tocore.havecols
+#: src/invent.c:5767
+#, c-format
+msgid "%s needs a terminal that is at least %dx%d, yours is %dx%d."
+msgstr "%s richiede un terminale di almeno %dx%d, il tuo è %dx%d."
 
 #: src/lock.c:81 src/lock.c:595 src/lock.c:1026
 msgid "This doorway has no door."
@@ -29259,11 +29634,24 @@ msgstr "La sua carne viene ustionata!"
 msgid "It is seared!"
 msgstr "Qualcosa viene ustionato!"
 
+#. %1$s = m_name
+#: src/mthrowu.c:448
+#, c-format
+msgid "The silver sears %s!"
+msgstr "L'argento brucia %s!"
+
 #. %1$s = Monnam(mtmp)
 #: src/mthrowu.c:456
 #, c-format
 msgid "%s is unaffected."
 msgstr "%s non ne risente."
+
+#. FRAGMENT?
+#. %1$s = hliquid("acid") [liquid: noun], %2$s = mon_nam(mtmp)
+#: src/mthrowu.c:459
+#, c-format
+msgid "The %s burns %s!"
+msgstr "%{^the}1$s brucia %2$s!"
 
 #. %1$s = Monnam(mtmp)
 #: src/mthrowu.c:473
@@ -29295,6 +29683,14 @@ msgstr "Accetti il dono %{:di}1$s con lo spirito con cui è stato offerto."
 msgid "%s misfires!"
 msgstr "%s fa cilecca!"
 
+#. %1$s = Tobjnam(singleobj, "slip"), %2$s = mon_nam(mon)
+#: src/mthrowu.c:648
+#, c-format
+msgid "%s as %s throws it!"
+msgstr ""
+"%{^}1$s %{1:scivola|scivola|scivolano|scivolano} mentre viene "
+"lanciat%{1:o|a|i|e} %{:da}2$s!"
+
 #: src/mthrowu.c:763
 msgid "Yecch!  You've been creamed."
 msgstr "Bleah!  Hai preso una torta in faccia."
@@ -29320,6 +29716,14 @@ msgstr "%1$s %{1:cade|cade|cadono|cadono} sul lavello."
 #, c-format
 msgid "%s misses."
 msgstr "%s manca."
+
+#. FRAGMENT?
+#. %1$s = Tobjnam(otmp, "return"), %2$s = s_suffix(mon_nam(magr)), %3$s = mbodypart(magr, HAND) [body part: noun]
+#: src/mthrowu.c:907
+#, c-format
+msgid "%s to %s %s!"
+msgstr ""
+"%{^}1$s %{1:ritorna|ritorna|ritornano|ritornano} %{the:a}3$s %{:di}2$s!"
 
 #: src/mthrowu.c:930
 msgid "You hear a loud snap!"
@@ -29354,6 +29758,14 @@ msgstr "Senti a malapena %1$s atterrare vicino %{:a}2$s."
 #, c-format
 msgid "You dream that you hear %s land near %s."
 msgstr "Sogni di sentire %1$s atterrare vicino %{:a}2$s."
+
+#. %1$s = Tobjnam(otmp, "fly"), %2$s = mon_nam(magr), %3$s = mhis(magr), %4$s = body_part(ARM) [body part: noun]
+#: src/mthrowu.c:936
+#, c-format
+msgid "%s back toward %s, hitting %s %s!"
+msgstr ""
+"%{^}1$s %{1:torna|torna|tornano|tornano} verso %2$s, colpendo %{the}4$s "
+"%{:di}2$s!"
 
 #. %1$s = something, %2$s = mon_nam(magr)
 #: src/mthrowu.c:940
@@ -29671,6 +30083,14 @@ msgstr "Senti a malapena qualcosa precipitare attraverso %{the}2$s."
 msgid "You dream that you hear %s crash through the %s."
 msgstr "Sogni di sentire qualcosa precipitare attraverso %{the}2$s."
 
+#. %1$s = mon_nam(mtmp), %2$s = mhim(mtmp)
+#: src/muse.c:1077
+#, c-format
+msgid "As %s climbs the stairs, a mysterious force momentarily surrounds %s..."
+msgstr ""
+"Mentre %s sale le scale, una misteriosa forza %{1:lo|la|li|le} circonda per "
+"un istante..."
+
 #. %1$s = Monnam(mtmp)
 #: src/muse.c:1087
 #, c-format
@@ -29763,6 +30183,13 @@ msgstr "Il lampo di luce ti acceca!"
 #, c-format
 msgid "%s hurls %s!"
 msgstr "%s scaglia %s!"
+
+#. FRAGMENT?
+#. %1$s = upstart(mpronounbuf), %2$s = doname(xobj)
+#: src/muse.c:2354
+#, c-format
+msgid "%s removes %s."
+msgstr "Toglie %2$s."
 
 #. %1$s = Monnam(mtmp), %2$s = ceiling(mtmp->mx, mtmp->my) [terrain: noun]
 #: src/muse.c:2413
@@ -31901,6 +32328,11 @@ msgstr "Scegli un oggetto:"
 msgid "No such command '%s', char code %d (0%03o or 0x%02x)."
 msgstr "Nessun comando '%s', codice carattere %d (0%03o o 0x%02x)."
 
+#: src/pickup.c:243
+#, c-format
+msgid "You have no %c's."
+msgstr "Non hai oggetti del tipo %c."
+
 #: src/pickup.c:730
 msgid "You are physically incapable of picking anything up."
 msgstr "Fisicamente non sei in grado di raccogliere nulla."
@@ -32013,6 +32445,12 @@ msgstr "Vuoi davvero selezionare tutto automaticamente?"
 #: src/pickup.c:1505
 msgid "No relevant items selected."
 msgstr "Nessun oggetto pertinente selezionato."
+
+#. %1$s = body_part(HAND) [body part: noun], %2$s = xname(obj)
+#: src/pickup.c:1733
+#, c-format
+msgid "You cannot get your %s around this %s."
+msgstr "Non riesci a stringere %{your}1$s attorno a %{this}2$s."
 
 #. %1$s = xname(obj)
 #: src/pickup.c:1736
@@ -32151,12 +32589,24 @@ msgstr "I tuoi movimenti sono solo leggermente rallentati dal carico."
 msgid "You rebalance your load.  Movement is still difficult."
 msgstr "Ribilanci il carico.  Muoverti è ancora difficile."
 
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/pickup.c:2094
+#, c-format
+msgid "Without a free %s, you cannot loot anything."
+msgstr "Senza %{a}1$s liber%{1:o|a|i|e}, non puoi frugare in nulla."
+
 #. %1$s = The(xname(cobj))
 #. %1$s = upstart(thesimpleoname(box))
 #: src/pickup.c:2111 src/pickup.c:4038
 #, c-format
 msgid "%s is locked."
 msgstr "%{^the}1$s %{1:è|è|sono|sono} chius%{1:o|a|i|e} a chiave."
+
+#. %1$s = the(xname(cobj))
+#: src/pickup.c:2139
+#, c-format
+msgid "Hmmm, %s turns out to be locked."
+msgstr "Mah, %s risulta chius%{1:o|a|i|e} a chiave."
 
 #. %1$s = the(xname(cobj))
 #: src/pickup.c:2157
@@ -32231,6 +32681,11 @@ msgstr "Lì non trovi nulla da frugare."
 msgid "Ok, now there is loot here."
 msgstr "Ok, ora qui c'è del bottino."
 
+#. text
+#: src/pickup.c:2399
+msgid "You find old loot:"
+msgstr "Trovi del vecchio bottino:"
+
 #: src/pickup.c:2411
 msgid "\"Thank you for your contribution to reduce the debt.\""
 msgstr "\"Grazie per il tuo contributo alla riduzione del debito.\""
@@ -32242,6 +32697,18 @@ msgstr "Il tesoriere accetta il tuo contributo."
 #: src/pickup.c:2457
 msgid "You can't do that without limbs."
 msgstr "Non puoi farlo senza arti."
+
+#. %1$s = x_monnam(mtmp, ARTICLE_THE, (char *) 0, SUPPRESS_SADDLE, ...
+#: src/pickup.c:2491
+#, c-format
+msgid "You can't.  The saddle seems to be stuck to %s."
+msgstr "Non puoi.  La sella sembra incollata %{:a}1$s."
+
+#. %1$s = thesimpleoname(otmp), %2$s = mon_nam(mtmp)
+#: src/pickup.c:2499
+#, c-format
+msgid "You take %s off of %s."
+msgstr "Togli %1$s %{:da}2$s."
 
 #: src/pickup.c:2575
 msgid "You must be kidding."
@@ -32256,6 +32723,14 @@ msgstr "Sarebbe un interessante esercizio di topologia."
 #, c-format
 msgid "%s attached to your pet."
 msgstr "%{}1$s %{1:è|è|sono|sono} attaccat%{1:o|a|i|e} al tuo animale."
+
+#. %1$s = The(xname(obj))
+#: src/pickup.c:2626
+#, c-format
+msgid "%s cannot be confined in such trappings."
+msgstr ""
+"%1$s %{1:non può|non può|non possono|non possono} essere "
+"confinat%{1:o|a|i|e} in simili finimenti."
 
 #. %1$s = doname(obj)
 #: src/pickup.c:2669
@@ -32276,6 +32751,19 @@ msgstr "Noti %s sparire!"
 msgid "You see %s disappear!"
 msgstr "Vedi %s sparire!"
 
+#. FRAGMENT?
+#. %1$s = Doname2(item), %2$s = otense(item, "have")
+#: src/pickup.c:2847
+#, c-format
+msgid "%s %s vanished!"
+msgstr "%{^}1$s %{1:è svanito|è svanita|sono svaniti|sono svanite}!"
+
+#. %1$s = Monnam(livecat)
+#: src/pickup.c:2894
+#, c-format
+msgid "%s inside the box is still alive!"
+msgstr "%s nella cassa è ancora viv%{1:o|a|i|e}!"
+
 #. %1$s = Tobjnam(obj, "are")
 #: src/pickup.c:3004
 #, c-format
@@ -32291,6 +32779,12 @@ msgstr "Per sbloccare, devi prima posare il contenitore."
 #, c-format
 msgid "You open %s..."
 msgstr "Apri %s..."
+
+#. %1$d = loss, %2$s = currency(loss) [currency: noun]
+#: src/pickup.c:3071 src/pickup.c:3894
+#, c-format
+msgid "You owe %ld %s for lost merchandise."
+msgstr "Devi %ld %s per la merce perduta."
 
 #. prompt
 #. %1$s = Yname2(container), capitalized
@@ -32406,6 +32900,12 @@ msgstr "rovesciare"
 msgid "Nothing interesting happens."
 msgstr "Non succede nulla di interessante."
 
+#. %1$s = xname(cobj), %2$s = otense(cobj, "are")
+#: src/pickup.c:3729
+#, c-format
+msgid "The %s %s securely sealed."
+msgstr "%{^the}1$s %{1:è|è|sono|sono} ben sigillat%{1:o|a|i|e}."
+
 #. %1$s = the(xname(targetbox))
 #: src/pickup.c:3778
 #, c-format
@@ -32433,6 +32933,14 @@ msgstr "Un oggetto si rovescia fuori:"
 #: src/pickup.c:3785
 msgid "An object spills out."
 msgstr "Un oggetto si rovescia fuori."
+
+#. %1$s = doname(otmp), %2$s = otense(otmp, "tumble")
+#: src/pickup.c:3844
+#, c-format
+msgid "As %s %s inside, you are blasted by a magical explosion!"
+msgstr ""
+"Mentre %1$s %{1:cade|cade|cadono|cadono} all'interno, vieni investit%{u:o|a} "
+"da un'esplosione magica!"
 
 #. prompt
 #: src/pline.c:634
@@ -35354,6 +35862,12 @@ msgstr "%s ruggisce di rabbia:  \"Soffrirai!\""
 #, c-format
 msgid "%s roars:  \"Thou dost profane my shrine!\""
 msgstr "%s ruggisce:  \"Tu profani il mio santuario!\""
+
+#. %1$s = align_str(u.ualign.type), %2$s = align_str(original_alignment)
+#: src/quest.c:160
+#, c-format
+msgid "You are currently %s instead of %s."
+msgstr "Al momento sei %{=u}1$s invece di %{=u}2$s."
 
 #: src/quest.c:163
 msgid "You have converted."
@@ -41462,6 +41976,12 @@ msgctxt "monnam"
 msgid "beautiful %s"
 msgstr "%s bell%{1:o|a|i|e}"
 
+#. %1$s = Tobjnam(otmp, "go")
+#: src/steal.c:658
+#, c-format
+msgid "%s out."
+msgstr "%{^}1$s %{1:si spegne|si spegne|si spengono|si spengono}."
+
 #. %1$s = Some_Monnam(mon), %2$s = yname(obj), %3$s = (obj->quan > 1L) ? "them" : "it"
 #: src/steal.c:798
 #, c-format
@@ -41787,6 +42307,19 @@ msgstr "Questo è un teletrasporto per il caveau, utilizzabile una sola volta."
 #: src/teleport.c:1058
 msgid "Jump in?"
 msgstr "Saltarci dentro?"
+
+#. prompt
+#: src/teleport.c:1213
+msgid ""
+"To what level do you want to teleport? [type a number, name, or ? for a menu]"
+msgstr ""
+"A quale livello vuoi teletrasportarti?  [digita un numero, un nome o ? per "
+"un menu]"
+
+#. prompt
+#: src/teleport.c:1213
+msgid "To what level do you want to teleport? [type a number or name]"
+msgstr "A quale livello vuoi teletrasportarti?  [digita un numero o un nome]"
 
 #. prompt
 #: src/teleport.c:1213
@@ -43495,6 +44028,20 @@ msgstr "Eviti %{a}1$s."
 msgid "You see a strange vibration beneath %s."
 msgstr "Vedi una strana vibrazione sotto %s."
 
+#. You_see variant, selected when Unaware
+#. %1$s = monnm
+#: src/trap.c:3156
+#, c-format
+msgid "You dream that you see a strange vibration beneath %s."
+msgstr "Sogni di vedere una strana vibrazione sotto %s."
+
+#. You_see variant, selected when Blind (and not Unaware)
+#. %1$s = monnm
+#: src/trap.c:3156
+#, c-format
+msgid "You sense a strange vibration beneath %s."
+msgstr "Percepisci una strana vibrazione sotto %s."
+
 #. %1$s = s_suffix(monnm), %2$s = buf
 #: src/trap.c:3160
 #, c-format
@@ -43690,6 +44237,10 @@ msgstr "%s mastica delle punte!"
 #: src/trap.c:3865
 msgid "KAABLAMM!!!  The rolling boulder triggers a land mine."
 msgstr "KAABLAMM!!!  Il masso rotolante fa esplodere una mina."
+
+#: src/trap.c:3869
+msgid "KAABLAMM!!!"
+msgstr "BUUM!!!"
 
 #. %1$s = Monnam(mon)
 #: src/trap.c:3885
@@ -46858,6 +47409,13 @@ msgstr "%{^the}1$s non può impugnare %{this}2$s."
 msgid "%s tries to wield %s."
 msgstr "%s cerca di impugnare %s."
 
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = doname(obj), %3$c = exclaim ? '!' : '.'
+#: src/weapon.c:894
+#, c-format
+msgid "%s wields %s%c"
+msgstr "%s impugna %s%c"
+
 #. %1$s = Monnam(mon), %2$s = the(xname(obj))
 #: src/weapon.c:896
 #, c-format
@@ -47025,6 +47583,12 @@ msgstr "Sogni di sentire svanire ogni impurità."
 msgid "Remain in beast form?"
 msgstr "Restare in forma animale?"
 
+#. %1$s = corpse_xname(obj, (const char *) 0, CXN_PFX_THE), %2$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/wield.c:147
+#, c-format
+msgid "You wield %s in your bare %s."
+msgstr "Impugni %s a mani nude."
+
 #. %1$s = i18n_gettext(empty_handed())
 #: src/wield.c:182
 #, c-format
@@ -47046,6 +47610,12 @@ msgstr "Non puoi impugnare un'arma a due mani mentre indossi uno scudo."
 #: src/wield.c:225
 msgid "You secure the tether."
 msgstr "Fissi la cordicella."
+
+#. %1$s = shkname(this_shkp), %2$s = mhis(this_shkp), %3$s = xname(wep)
+#: src/wield.c:273
+#, c-format
+msgid "%s looks apprehensive about your wielding %s %s."
+msgstr "%1$s sembra preoccupat%{1:o|a|i|e} che tu impugni %{the}3$s."
 
 #: src/wield.c:369 src/wield.c:474
 msgid "Don't be ridiculous!"
@@ -47161,6 +47731,20 @@ msgstr "%{^your}1$s destr%{1:o|a|i|e} è vuot%{1:o|a|i|e}."
 msgid "You can't use two weapons while wearing a shield."
 msgstr "Non puoi usare due armi mentre indossi uno scudo."
 
+#. %1$s = Yname2(otmp)
+#: src/wield.c:797
+#, c-format
+msgid "%s isn't one-handed."
+msgstr "%{^}1$s non si usa con una sola mano."
+
+#. %1$s = Yobjnam2(uswapwep, "resist")
+#: src/wield.c:801
+#, c-format
+msgid "%s being held second to another weapon!"
+msgstr ""
+"%{^}1$s %{1:si oppone|si oppone|si oppongono|si oppongono} a essere "
+"tenut%{1:o|a|i|e} come seconda arma!"
+
 #: src/wield.c:854
 msgid "You switch to your primary weapon."
 msgstr "Passi alla tua arma primaria."
@@ -47206,6 +47790,24 @@ msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} debolmente di %2$s."
 #, c-format
 msgid "%s faintly glows %s."
 msgstr "%{^}1$s %{1:brilla|brilla|brillano|brillano} debolmente di %2$s."
+
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/wield.c:1048
+#, c-format
+msgid "Your right %s flinches!"
+msgstr "%{^your}1$s destr%{1:o|a|i|e} ha un sussulto!"
+
+#. %1$s = body_part(HAND) [body part: noun]
+#: src/wield.c:1048
+#, c-format
+msgid "Your right %s itches!"
+msgstr "Ti prude %{the}1$s destr%{1:o|a|i|e}!"
+
+#. %1$s = Yobjnam2(uwep, "suddenly vibrate")
+#: src/wield.c:1057
+#, c-format
+msgid "%s unexpectedly."
+msgstr "%{^}1$s %{1:vibra|vibra|vibrano|vibrano} inaspettatamente."
 
 #. %1$s = Yobjnam2(obj, (const char *) 0), %2$s = hand
 #: src/wield.c:1085
@@ -47549,6 +48151,21 @@ msgstr "scriverci sopra"
 msgid "%s can't create braille text."
 msgstr "%s non %{1:può|può|possono|possono} creare testo in braille."
 
+#. prompt
+#: src/write.c:128
+msgid "What type of book do you want to write?"
+msgstr "Che tipo di libro vuoi scrivere?"
+
+#. prompt
+#: src/write.c:128
+msgid "What type of spellbook do you want to write?"
+msgstr "Che tipo di libro di incantesimi vuoi scrivere?"
+
+#. prompt
+#: src/write.c:128
+msgid "What type of scroll do you want to write?"
+msgstr "Che tipo di pergamena vuoi scrivere?"
+
 #: src/write.c:213
 msgid "You can't write that!"
 msgstr "Non puoi scrivere quello!"
@@ -47627,6 +48244,12 @@ msgstr "%s diventa trasparente!"
 msgid "%s is knocked back!"
 msgstr "%s è sbalzat%{1:o|a|i|e} all'indietro!"
 
+#. %1$s = An(saddle), %2$s = surface(mtmp->mx, mtmp->my) [terrain: noun]
+#: src/zap.c:424
+#, c-format
+msgid "%s falls to the %s."
+msgstr "%{^}1$s cade %{the:su}2$s."
+
 #. %1$s = s_suffix(Monnam(mtmp)), %2$s = saddle, %3$s = surface(mtmp->mx, mtmp->my) [terrain: noun]
 #: src/zap.c:426
 #, c-format
@@ -47667,9 +48290,22 @@ msgstr "Sei liberat%{u:o|a} dalla presa %{:di}1$s."
 msgid "You are released by %s."
 msgstr "Sei liberat%{u:o|a} %{:da}1$s."
 
+#. %1$s = upstart(corpse_xname(corpse, (const char *) 0, CXN_PFX_THE))
+#: src/zap.c:974
+#, c-format
+msgid "%s twitches feebly."
+msgstr "%s si contrae debolmente."
+
 #: src/zap.c:1057
 msgid "A corpse is resuscitated."
 msgstr "Un cadavere viene rianimato."
+
+#. %1$s = Monnam(ghost)
+#: src/zap.c:1078
+#, c-format
+msgid "%s is suddenly drawn into its former body!"
+msgstr ""
+"%s viene risucchiat%{1:o|a|i|e} all'improvviso nel proprio corpo originario!"
 
 #: src/zap.c:1247
 msgid "You shudder in dread."
@@ -48057,6 +48693,12 @@ msgstr "Il sondaggio rivela una porta segreta."
 msgid "Probing exposes a secret corridor."
 msgstr "Il sondaggio svela un corridoio segreto."
 
+#. %1$s = use_the ? the(ttmpname) : an(ttmpname), %2$c = use_the ? '!' : '.'
+#: src/zap.c:3853
+#, c-format
+msgid "You find %s%c"
+msgstr "Trovi %s%c"
+
 #. %1$s = Yname2(obj)
 #: src/zap.c:3946
 #, c-format
@@ -48186,6 +48828,24 @@ msgstr "Per qualche motivo non ne risenti."
 msgid "Your %s tingles."
 msgstr "%{^your}1$s formicola."
 
+#. %1$s = The(flash_str(fltyp, FALSE))
+#: src/zap.c:5027
+#, c-format
+msgid "%s hits you!"
+msgstr "%s ti colpisce!"
+
+#. %1$s = The(flash_str(fltyp, FALSE))
+#: src/zap.c:5047
+#, c-format
+msgid "%s whizzes by you!"
+msgstr "%s ti sfreccia accanto!"
+
+#. %1$s = flash_str(fltyp, FALSE)
+#: src/zap.c:5072
+#, c-format
+msgid "The %s vanishes into the aether!"
+msgstr "%{^the}1$s svanisce nell'etere!"
+
 #. %1$s = An(xname(otmp))
 #: src/zap.c:5080
 #, c-format
@@ -48197,6 +48857,18 @@ msgstr "%s si assesta..."
 #, c-format
 msgid "The %s bounces!"
 msgstr "%{^the}1$s rimbalza!"
+
+#. flash_types[]
+#: src/zap.c:5083
+msgctxt "zap"
+msgid "blast of acid"
+msgstr "{m}soffio di acido"
+
+#. flash_types[]
+#: src/zap.c:5083
+msgctxt "zap"
+msgid "blast of poison gas"
+msgstr "{m}soffio di gas velenoso"
 
 # names of rays (a noun with its gender), for "The %s bounces!"
 #. flash_types[]
@@ -48394,6 +49066,51 @@ msgstr "Senti delle vibrazioni."
 msgid "You dream that you feel vibrations."
 msgstr "Sogni di sentire delle vibrazioni."
 
+#. whole message of You_hear1(), with its prefix
+#: src/zap.c:5547
+msgid "You hear crackling."
+msgstr "Senti uno scoppiettio."
+
+#. You_hear variant, selected when Underwater
+#: src/zap.c:5547
+msgid "You barely hear crackling."
+msgstr "Senti a malapena uno scoppiettio."
+
+#. You_hear variant, selected when Unaware (and not Underwater)
+#: src/zap.c:5547
+msgid "You dream that you hear crackling."
+msgstr "Sogni di sentire uno scoppiettio."
+
+#. whole message of You_hear1(), with its prefix
+#: src/zap.c:5547
+msgid "You hear crashing wood."
+msgstr "Senti del legno che si spacca."
+
+#. You_hear variant, selected when Underwater
+#: src/zap.c:5547
+msgid "You barely hear crashing wood."
+msgstr "Senti a malapena del legno che si spacca."
+
+#. You_hear variant, selected when Unaware (and not Underwater)
+#: src/zap.c:5547
+msgid "You dream that you hear crashing wood."
+msgstr "Sogni di sentire del legno che si spacca."
+
+#. whole message of You_hear1(), with its prefix
+#: src/zap.c:5547
+msgid "You hear a deep cracking sound."
+msgstr "Senti un profondo scricchiolio."
+
+#. You_hear variant, selected when Underwater
+#: src/zap.c:5547
+msgid "You barely hear a deep cracking sound."
+msgstr "Senti a malapena un profondo scricchiolio."
+
+#. You_hear variant, selected when Unaware (and not Underwater)
+#: src/zap.c:5547
+msgid "You dream that you hear a deep cracking sound."
+msgstr "Sogni di sentire un profondo scricchiolio."
+
 #. FRAGMENT?
 #. %1$s = s_suffix(shkname(shkp)), %2$s = xname(obj)
 #: src/zap.c:5613
@@ -48489,6 +49206,11 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+#. prompt
+#: src/zap.c:6454
+msgid "For what do you wish (enter 'help' for assistance)?"
+msgstr "Cosa desideri (digita 'help' per assistenza)?"
 
 #. prompt
 #: src/zap.c:6454
