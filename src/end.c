@@ -31,6 +31,10 @@ staticfn void dump_plines(void);
 #endif
 staticfn void dump_everything(int, time_t);
 staticfn void fixup_death(int);
+staticfn boolean end_where_i18n(char *, size_t, int);
+staticfn boolean end_gold_i18n(char *, size_t, long);
+staticfn boolean end_level_i18n(char *, size_t, int);
+staticfn boolean end_reward_i18n(char *, size_t, int);
 #endif /* SFCTOOL */
 staticfn int wordcount(char *);
 staticfn void bel_copy1(char **, char *);
@@ -618,6 +622,91 @@ dump_everything(
 #endif
 }
 
+/* the lines of the end of the game that say how and where you ended, as
+   whole formats in the language (the English code makes them from pieces);
+   the verb is a word of context "role", one form for each sex ("{m}sei
+   morto|{f}sei morta").
+   Each returns FALSE when the language has no format, and the caller
+   then builds the English line. */
+staticfn boolean
+end_where_i18n(char *buf, size_t siz, int how)
+{
+    char verb[BUFSZ];
+    const char *where;
+    boolean one = (u.urexp == 1L);
+
+    if (!i18n_names())
+        return FALSE;
+    /* the verb starts the sentence, so it is capitalized */
+    Snprintf(verb, sizeof verb, "%s",
+             i18n_sexterm("role", (u.uz.dnum == 0 && u.uz.dlevel < 0)
+                                     ? "passed away" : ends[how],
+                          flags.female));
+    upstart(verb);
+    if (u.uz.dnum == 0 && u.uz.dlevel <= 0)
+        return i18n_pformat(buf, siz, "rolefmt",
+                one ? "You %s beyond the confines of the dungeon with %ld point,"
+                    : "You %s beyond the confines of the dungeon with %ld points,",
+                verb, u.urexp) >= 0;
+    where = i18n_term("dungeon", Is_astralevel(&u.uz)
+                                     ? "Astral Plane"
+                                     : svd.dungeons[u.uz.dnum].dname, 1L);
+    if (!In_endgame(&u.uz) && !single_level_branch(&u.uz))
+        return i18n_pformat(buf, siz, "rolefmt",
+                one ? "You %s in %s on dungeon level %d with %ld point,"
+                    : "You %s in %s on dungeon level %d with %ld points,",
+                verb, where,
+                In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz), u.urexp) >= 0;
+    return i18n_pformat(buf, siz, "rolefmt",
+                        one ? "You %s in %s with %ld point,"
+                            : "You %s in %s with %ld points,",
+                        verb, where, u.urexp) >= 0;
+}
+
+/* "and 12 pieces of gold, after 345 moves." and the line about the level
+   and hit points you had when you ended, in the language */
+staticfn boolean
+end_gold_i18n(char *buf, size_t siz, long umoney)
+{
+    return i18n_pformat(buf, siz, "rolefmt",
+                        (umoney == 1L)
+                            ? ((svm.moves == 1L)
+                                ? "and %ld piece of gold, after %ld move."
+                                : "and %ld piece of gold, after %ld moves.")
+                            : ((svm.moves == 1L)
+                                ? "and %ld pieces of gold, after %ld move."
+                                : "and %ld pieces of gold, after %ld moves."),
+                        umoney, svm.moves) >= 0;
+}
+
+staticfn boolean
+end_level_i18n(char *buf, size_t siz, int how)
+{
+    return i18n_pformat(buf, siz, "rolefmt",
+                        (u.uhpmax == 1)
+                            ? "You were level %d with a maximum of %d hit point when you %s."
+                            : "You were level %d with a maximum of %d hit points when you %s.",
+                        u.ulevel, u.uhpmax,
+                        i18n_sexterm("role", ends[how], flags.female)) >= 0;
+}
+
+/* "You went to your reward with 100 points," for a hero with no pets */
+staticfn boolean
+end_reward_i18n(char *buf, size_t siz, int how)
+{
+    if (how == ASCENDED)
+        return i18n_pformat(buf, siz, "rolefmt",
+                            (u.urexp == 1L)
+                                ? "You went to your reward with %ld point,"
+                                : "You went to your reward with %ld points,",
+                            u.urexp) >= 0;
+    return i18n_pformat(buf, siz, "rolefmt",
+                        (u.urexp == 1L)
+                            ? "You escaped from the dungeon with %ld point,"
+                            : "You escaped from the dungeon with %ld points,",
+                        u.urexp) >= 0;
+}
+
 staticfn void
 disclose(int how, boolean taken)
 {
@@ -627,8 +716,9 @@ disclose(int how, boolean taken)
 
     if (gi.invent && !done_stopprint) {
         if (taken)
-            Sprintf(qbuf, "Do you want to see what you had when you %s?",
-                    (how == QUIT) ? "quit" : "died");
+            Strcpy(qbuf, (how == QUIT)
+                         ? "Do you want to see what you had when you quit?"
+                         : "Do you want to see what you had when you died?");
         else
             Strcpy(qbuf, "Do you want your possessions identified?");
 
@@ -1085,7 +1175,10 @@ done(int how)
         pline("But wait...");
         /* assumes that only one type of item confers LifeSaved property */
         makeknown(AMULET_OF_LIFE_SAVING);
-        Your("medallion %s!", !Blind ? "begins to glow" : "feels warm");
+        if (!Blind)
+            Your("medallion begins to glow!");
+        else
+            Your("medallion feels warm!");
         if (how == CHOKING)
             You("vomit ...");
         You_feel("much better!");
@@ -1113,7 +1206,10 @@ done(int how)
         && !(program_state.done_hup && gd.done_seq++ == gh.hero_seq)
 #endif
         && !paranoid_query(ParanoidDie, "Die?")) {
-        pline("OK, so you don't %s.", (how == CHOKING) ? "choke" : "die");
+        if (how == CHOKING)
+            pline("OK, so you don't choke.");
+        else
+            pline("OK, so you don't die.");
         iflags.last_msg = PLNMSG_OK_DONT_DIE;
         savelife(how);
         survive = TRUE;
@@ -1371,10 +1467,9 @@ really_done(int how)
         /* give this feedback even if bones aren't going to be created,
            so that its presence or absence doesn't tip off the player to
            new bones or their lack; it might be a lie if makemon fails */
-        Your("%s as %s...",
-             (u.ugrave_arise != PM_GREEN_SLIME)
-                 ? "body rises from the dead"
-                 : "revenant persists",
+        Your((u.ugrave_arise != PM_GREEN_SLIME)
+                 ? "body rises from the dead as %s..."
+                 : "revenant persists as %s...",
              an(pmname(&mons[u.ugrave_arise], Ugender)));
         display_nhwindow(WIN_MESSAGE, FALSE);
     }
@@ -1443,6 +1538,7 @@ really_done(int how)
         struct obj *otmp;
         struct val_list *val;
         int i;
+        boolean pets;
 
         for (val = gv.valuables; val->list; val++)
             for (i = 0; i < val->size; i++) {
@@ -1465,6 +1561,7 @@ really_done(int how)
         gv.viz_array[0][0] |= IN_SIGHT; /* need visibility for naming */
         mtmp = gm.mydogs;
         Strcpy(pbuf, "You");
+        pets = (mtmp || Schroedingers_cat);
         if (mtmp || Schroedingers_cat) {
             while (mtmp) {
                 Sprintf(eos(pbuf), " and %s", mon_nam(mtmp));
@@ -1486,10 +1583,11 @@ really_done(int how)
         } else {
             Strcat(pbuf, " ");
         }
-        Sprintf(eos(pbuf), "%s with %ld point%s,",
-                (how == ASCENDED) ? "went to your reward"
-                                  : "escaped from the dungeon",
-                u.urexp, plur(u.urexp));
+        if (pets || !end_reward_i18n(pbuf, sizeof pbuf, how))
+            Sprintf(eos(pbuf), "%s with %ld point%s,",
+                    (how == ASCENDED) ? "went to your reward"
+                                      : "escaped from the dungeon",
+                    u.urexp, plur(u.urexp));
         dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
 
         if (!done_stopprint)
@@ -1534,11 +1632,15 @@ really_done(int how)
 
     } else {
         /* did not escape or ascend */
-        if (u.uz.dnum == 0 && u.uz.dlevel <= 0) {
+        if (end_where_i18n(pbuf, sizeof pbuf, how)) {
+            ; /* a whole line in the language */
+        } else if (u.uz.dnum == 0 && u.uz.dlevel <= 0) {
             /* level teleported out of the dungeon; `how' is DIED,
                due to falling or to "arriving at heaven prematurely" */
             Sprintf(pbuf, "You %s beyond the confines of the dungeon",
                     (u.uz.dlevel < 0) ? "passed away" : ends[how]);
+            Sprintf(eos(pbuf), " with %ld point%s,", u.urexp,
+                    plur(u.urexp));
         } else {
             /* more conventional demise */
             const char *where = svd.dungeons[u.uz.dnum].dname;
@@ -1549,18 +1651,20 @@ really_done(int how)
             if (!In_endgame(&u.uz) && !single_level_branch(&u.uz))
                 Sprintf(eos(pbuf), " on dungeon level %d",
                         In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz));
+            Sprintf(eos(pbuf), " with %ld point%s,", u.urexp,
+                    plur(u.urexp));
         }
-
-        Sprintf(eos(pbuf), " with %ld point%s,", u.urexp, plur(u.urexp));
         dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
     }
 
-    Sprintf(pbuf, "and %ld piece%s of gold, after %ld move%s.", umoney,
-            plur(umoney), svm.moves, plur(svm.moves));
+    if (!end_gold_i18n(pbuf, sizeof pbuf, umoney))
+        Sprintf(pbuf, "and %ld piece%s of gold, after %ld move%s.", umoney,
+                plur(umoney), svm.moves, plur(svm.moves));
     dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
-    Sprintf(pbuf,
-            "You were level %d with a maximum of %d hit point%s when you %s.",
-            u.ulevel, u.uhpmax, plur(u.uhpmax), ends[how]);
+    if (!end_level_i18n(pbuf, sizeof pbuf, how))
+        Sprintf(pbuf,
+          "You were level %d with a maximum of %d hit point%s when you %s.",
+                u.ulevel, u.uhpmax, plur(u.uhpmax), ends[how]);
     dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
     dump_forward_putstr(endwin, 0, "", done_stopprint);
     if (!done_stopprint)
