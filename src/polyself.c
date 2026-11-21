@@ -206,9 +206,10 @@ check_strangling(boolean on)
             && can_be_strangled(&gy.youmonst)) {
             Strangled = 6L;
             disp.botl = TRUE;
-            Your("%s %s your %s!", simpleonames(uamul),
-                 was_strangled ? "still constricts" : "begins constricting",
-                 body_part(NECK)); /* "throat" */
+            /* an amulet is never plural */
+            Your(was_strangled ? "%s still constricts your %s!"
+                               : "%s begins constricting your %s!",
+                 simpleonames(uamul), body_part(NECK)); /* "throat" */
             makeknown(AMULET_OF_STRANGULATION);
         }
 
@@ -781,7 +782,8 @@ polymon(int mntmp)
 
     if (svm.mvitals[mntmp].mvflags & G_GENOD) { /* allow G_EXTINCT */
         You_feel("rather %s-ish.",
-                 pmname(&mons[mntmp], flags.female ? FEMALE : MALE));
+                 i18n_species(pmname(&mons[mntmp],
+                                     flags.female ? FEMALE : MALE), FALSE));
         exercise(A_WIS, TRUE);
         return 0;
     }
@@ -1061,8 +1063,8 @@ polymon(int mntmp)
             || unsolid(gy.youmonst.data)
             || (gy.youmonst.data->msize <= MZ_SMALL
                 && u.utraptype == TT_BEARTRAP))) {
-        You("are no longer stuck in the %s.",
-            u.utraptype == TT_WEB ? "web" : "bear trap");
+        You(u.utraptype == TT_WEB ? "are no longer stuck in the web."
+                                  : "are no longer stuck in the bear trap.");
         /* probably should burn webs too if PM_FIRE_ELEMENTAL */
         reset_utrap(TRUE);
     }
@@ -1292,12 +1294,11 @@ break_armor(void)
     if (has_horns(uptr)) {
         if ((otmp = uarmh) != 0) {
             if (is_flimsy(otmp) && !donning(otmp)) {
-                char hornbuf[BUFSZ];
-
                 /* Future possibilities: This could damage/destroy helmet */
-                Sprintf(hornbuf, "horn%s", plur(num_horns(uptr)));
-                Your("%s %s through %s.", hornbuf, vtense(hornbuf, "pierce"),
-                     yname(otmp));
+                if (num_horns(uptr) == 1)
+                    Your("horn pierces through %s.", yname(otmp));
+                else
+                    Your("horns pierce through %s.", yname(otmp));
             } else {
                 if (donning(otmp))
                     cancel_don();
@@ -1313,7 +1314,8 @@ break_armor(void)
             if (donning(otmp))
                 cancel_don();
             /* Drop weapon along with gloves */
-            You("drop your gloves%s!", uwep ? " and weapon" : "");
+            You(uwep ? "drop your gloves and weapon!"
+                     : "drop your gloves!");
             drop_weapon(0);
             (void) Gloves_off();
             /* Glib manipulation (ends immediately) handled by Gloves_off */
@@ -1353,8 +1355,8 @@ break_armor(void)
             if (is_whirly(uptr))
                 Your("boots fall away!");
             else
-                Your("boots %s off your feet!",
-                     verysmall(uptr) ? "slide" : "are pushed");
+                Your(verysmall(uptr) ? "boots slide off your feet!"
+                                     : "boots are pushed off your feet!");
             (void) Boots_off();
             dropp(otmp);
         }
@@ -1457,7 +1459,8 @@ rehumanize(void)
                be wearing an amulet of life-saving */
             return; /* don't rehumanize after all */
         } else if (uamul && uamul->otyp == AMULET_OF_UNCHANGING) {
-            Your("%s %s!", simpleonames(uamul), otense(uamul, "fail"));
+            /* an amulet is never plural */
+            Your("%s fails!", simpleonames(uamul));
             observe_object(uamul);
             makeknown(AMULET_OF_UNCHANGING);
         }
@@ -1581,8 +1584,8 @@ dospinweb(void)
        webmaker and a flyer, but with the advent of amulet of flying that
        became a possibility; at present hero can spin a web while flying] */
     if (Levitation || reject_terrain) {
-        You("must be on %s ground to spin a web.",
-            reject_terrain ? "solid" : "the");
+        You(reject_terrain ? "must be on solid ground to spin a web."
+                           : "must be on the ground to spin a web.");
         return ECMD_OK;
     }
     if (u.uswallow) {
@@ -1600,21 +1603,20 @@ dospinweb(void)
             if (i == NATTK)
                 impossible("Swallower has no engulfing attack?");
             else {
-                char sweep[30];
-
-                sweep[0] = '\0';
                 switch (u.ustuck->data->mattk[i].adtyp) {
                 case AD_FIRE:
-                    Strcpy(sweep, "ignites and ");
+                    pline_The("web ignites and is swept away!");
                     break;
                 case AD_ELEC:
-                    Strcpy(sweep, "fries and ");
+                    pline_The("web fries and is swept away!");
                     break;
                 case AD_COLD:
-                    Strcpy(sweep, "freezes, shatters and ");
+                    pline_The("web freezes, shatters and is swept away!");
+                    break;
+                default:
+                    pline_The("web is swept away!");
                     break;
                 }
-                pline_The("web %sis swept away!", sweep);
             }
             return ECMD_OK;
         } /* default: a nasty jelly-like creature */
@@ -1651,8 +1653,8 @@ dospinweb(void)
             return ECMD_TIME;
         case HOLE:
         case TRAPDOOR:
-            You("web over the %s.",
-                (ttmp->ttyp == TRAPDOOR) ? "trap door" : "hole");
+            You((ttmp->ttyp == TRAPDOOR) ? "web over the trap door."
+                                         : "web over the hole.");
             deltrap(ttmp);
             newsym(x, y);
             return ECMD_TIME;
@@ -1681,8 +1683,9 @@ dospinweb(void)
         }
     } else if (On_stairs(x, y)) {
         /* cop out: don't let them hide the stairs */
-        Your("web fails to impede access to the %s.",
-             (levl[x][y].typ == STAIRS) ? "stairs" : "ladder");
+        Your((levl[x][y].typ == STAIRS)
+             ? "web fails to impede access to the stairs."
+             : "web fails to impede access to the ladder.");
         return ECMD_TIME;
     }
     ttmp = maketrap(x, y, WEB);
@@ -1858,13 +1861,16 @@ dohide(void)
     /* can't hide while being held (or holding) or while trapped
        (except for floor hiders [trapper or mimic] in pits) */
     if (u.ustuck || (u.utrap && (u.utraptype != TT_PIT || on_ceiling))) {
-        You_cant("hide while you're %s.",
-                 !u.ustuck ? "trapped"
-                   : u.uswallow ? (digests(u.ustuck->data) ? "swallowed"
-                                                           : "engulfed")
-                     : !sticks(gy.youmonst.data) ? "being held"
-                       : (humanoid(u.ustuck->data) ? "holding someone"
-                                                   : "holding that creature"));
+        You_cant(!u.ustuck ? "hide while you're trapped."
+                 : u.uswallow
+                   ? (digests(u.ustuck->data)
+                      ? "hide while you're swallowed."
+                      : "hide while you're engulfed.")
+                   : !sticks(gy.youmonst.data)
+                     ? "hide while you're being held."
+                     : (humanoid(u.ustuck->data)
+                        ? "hide while you're holding someone."
+                        : "hide while you're holding that creature."));
         if (u.uundetected || (ismimic && U_AP_TYPE != M_AP_NOTHING)) {
             u.uundetected = 0;
             gy.youmonst.m_ap_type = M_AP_NOTHING;
@@ -2001,10 +2007,9 @@ domindblast(void)
                unless it will survive the psychic blast, otherwise hero
                would avoid the penalty for killing it while peaceful */
             wakeup(mtmp, (dmg > mtmp->mhp) ? TRUE : FALSE);
-            You("lock in on %s %s.", s_suffix(mon_nam(mtmp)),
-                u_sen ? "telepathy"
-                : telepathic(mtmp->data) ? "latent telepathy"
-                  : "mind");
+            You(u_sen ? "lock in on %s telepathy."
+                : telepathic(mtmp->data) ? "lock in on %s latent telepathy."
+                  : "lock in on %s mind.", s_suffix(mon_nam(mtmp)));
             mtmp->mhp -= dmg;
             if (DEADMONSTER(mtmp))
                 killed(mtmp);
