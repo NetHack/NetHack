@@ -144,9 +144,9 @@ precheck(struct monst *mon, struct obj *obj)
                            ? (BOLT_LIM + 1) : (BOLT_LIM - 3);
 
             Soundeffect(se_zap_then_explosion, 100);
-            You_hear("a zap and an explosion %s.",
-                     (mdistu(mon) <= range * range)
-                        ? "nearby" : "in the distance");
+            You_hear((mdistu(mon) <= range * range)
+                     ? "a zap and an explosion nearby."
+                     : "a zap and an explosion in the distance.");
         }
         m_useup(mon, obj);
         mon->mhp -= dam;
@@ -177,8 +177,8 @@ mzapwand(
                        ? (BOLT_LIM + 1) : (BOLT_LIM - 3);
 
         Soundeffect(se_zap, 100);
-        You_hear("a %s zap.", (mdistu(mtmp) <= range * range)
-                                 ? "nearby" : "distant");
+        You_hear((mdistu(mtmp) <= range * range) ? "a nearby zap."
+                                                 : "a distant zap.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
         pline("%s with %s!",
@@ -205,9 +205,9 @@ mplayhorn(
                        ? (BOLT_LIM + 1) : (BOLT_LIM - 3);
 
         Soundeffect(se_horn_being_played, 50);
-        You_hear("a horn being played %s.",
-                 (mdistu(mtmp) <= range * range)
-                    ? "nearby" : "in the distance");
+        You_hear((mdistu(mtmp) <= range * range)
+                 ? "a horn being played nearby."
+                 : "a horn being played in the distance.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
         observe_object(otmp);
@@ -223,10 +223,9 @@ mplayhorn(
         objnamp = xname(otmp);
         if (strlen(objnamp) >= QBUFSZ)
             objnamp = simpleonames(otmp);
-        pline("%s %s %s directed at you!",
-              /* monverbself() would adjust the verb if hallucination made
-                 subject plural; stick with singular here, at least for now */
-              Monnam(mtmp), "plays", an(objnamp));
+        /* monverbself() would adjust the verb if hallucination made
+           subject plural; stick with singular here, at least for now */
+        pline("%s plays %s directed at you!", Monnam(mtmp), an(objnamp));
         makeknown(otmp->otyp);
         stop_occupation();
     }
@@ -285,9 +284,27 @@ mreadmsg(struct monst *mtmp, struct obj *otmp)
         if (tpindicator)
             flash_mon(mtmp);
     }
-    if (mtmp->mconf) /* (note: won't get if not seen and hero can't hear) */
-        pline("Being confused, %s mispronounces the magic words...",
-              vismon ? mon_nam(mtmp) : mhe(mtmp));
+    if (mtmp->mconf) { /* (note: won't get if not seen and hero can't hear) */
+        if (vismon)
+            pline("Being confused, %s mispronounces the magic words...",
+                  mon_nam(mtmp));
+        else /* mhe(mtmp): "he", "she", "it" or, hallucinating, "they" */
+            switch (pronoun_gender(mtmp, PRONOUN_HALLU)) {
+            case 0:
+                pline("Being confused, he mispronounces the magic words...");
+                break;
+            case 1:
+                pline("Being confused, she mispronounces the magic words...");
+                break;
+            case 2:
+                pline("Being confused, it mispronounces the magic words...");
+                break;
+            default:
+                pline("Being confused, they mispronounces the magic"
+                      " words...");
+                break;
+            }
+    }
 }
 
 staticfn void
@@ -3158,8 +3175,8 @@ muse_unslime(
 
         if (mon->mx == trap->tx && mon->my == trap->ty) {
             if (vis)
-                pline("%s triggers %s fire trap!", Mnam,
-                      trap->tseen ? "the" : "a");
+                pline(trap->tseen ? "%s triggers the fire trap!"
+                                  : "%s triggers a fire trap!", Mnam);
         } else {
             remove_monster(mon->mx, mon->my);
             newsym(mon->mx, mon->my);
@@ -3254,8 +3271,9 @@ muse_unslime(
                    for pacifist conduct); xkilled()'s message would say
                    "You killed/destroyed <mon>" so give our own message */
                 if (vis)
-                    pline_mon(mon, "%s is %s by the fire!", Monnam(mon),
-                          nonliving(mon->data) ? "destroyed" : "killed");
+                    pline_mon(mon, nonliving(mon->data)
+                              ? "%s is destroyed by the fire!"
+                              : "%s is killed by the fire!", Monnam(mon));
                 xkilled(mon, XKILL_NOMSG | XKILL_NOCONDUCT);
             } else
                 monkilled(mon, "fire", AD_FIRE);
