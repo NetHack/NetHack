@@ -38,6 +38,8 @@ staticfn void status_enlightenment(int, int);
 staticfn void weapon_insight(int);
 staticfn boolean enl_skill_i18n(int, int, int);
 staticfn boolean enl_wield_i18n(const char *, long, int);
+staticfn char *vanq_times(long, char *);
+staticfn int vanq_indent(const char *);
 staticfn void attributes_enlightenment(int, int);
 staticfn void show_achievements(int);
 staticfn int QSORTCALLBACK vanqsort_cmp(const genericptr, const genericptr);
@@ -2604,7 +2606,7 @@ show_achievements(
     } else {
         awin = create_nhwindow(NHW_MENU);
     }
-    Sprintf(title, "Achievement%s:", plur(acnt));
+    Strcpy(title, (acnt == 1) ? "Achievement:" : "Achievements:");
     putstr(awin, 0, title);
 
     /* display achievements in the order in which they were recorded;
@@ -2912,8 +2914,7 @@ show_gamelog(int final)
     int eventcnt = 0;
 
     win = create_nhwindow(NHW_TEXT);
-    Sprintf(buf, "%s events:", final ? "Major" : "Logged");
-    putstr(win, 0, buf);
+    putstr(win, 0, final ? "Major events:" : "Logged events:");
     for (llmsg = gg.gamelog; llmsg; llmsg = llmsg->next) {
         if (final && !majorevent(llmsg))
             continue;
@@ -3124,6 +3125,42 @@ dovanquished(void)
 
 #define done_stopprint program_state.stopprint
 
+/* "once", "twice", "thrice", "5 times" for the vanquished list, in the
+   language if there is one; the English words are the ones N_times() makes,
+   which the lines of ^X look up, so this is a separate function */
+staticfn char *
+vanq_times(long n, char *outbuf)
+{
+    if (i18n_names()) {
+        if (n >= 1L && n <= 3L)
+            Strcpy(outbuf, i18n_pgettext("enl", n == 1L ? "once"
+                                                : n == 2L ? "twice"
+                                                          : "thrice"));
+        else if (i18n_pformat(outbuf, 40, "rolefmt", "%ld times", n) >= 0)
+            return outbuf;
+        else
+            Sprintf(outbuf, "%ld times", n);
+        return outbuf;
+    }
+    return N_times(n, outbuf);
+}
+
+/* the leading blanks that line up a vanquished creature's noun with the
+   three-digit count of the lines that have one: "    a newt", "  an orc",
+   and in the language the article is a word of its own length */
+staticfn int
+vanq_indent(const char *buf)
+{
+    int n = 0;
+
+    if (digit(buf[2]))
+        return 0;
+    while (buf[n] && buf[n] != ' ' && buf[n] != '\'')
+        ++n;
+    n += buf[n] ? 1 : 0;
+    return (n > 0 && n < 4) ? 4 - n : 0;
+}
+
 /* used for #vanquished and end of game disclosure and end of game dumplog */
 void
 list_vanquished(char defquery, boolean ask)
@@ -3218,10 +3255,12 @@ list_vanquished(char defquery, boolean ask)
                 if (class_header
                     && (mlet != prev_mlet || (special_hdr && !Rider))) {
                     if (!Rider) {
-                        Strcpy(buf, def_monsyms[(int) mlet].explain);
+                        Strcpy(buf, i18n_term("symbol",
+                                          def_monsyms[(int) mlet].explain,
+                                              1L));
                         special_hdr = FALSE;
                     } else {
-                        Strcpy(buf, "Rider");
+                        Strcpy(buf, i18n_term("symbol", "Rider", 1L));
                         special_hdr = TRUE;
                     }
                     /* 'ask' implies final disclosure, where highlighting
@@ -3231,12 +3270,20 @@ list_vanquished(char defquery, boolean ask)
                     prev_mlet = mlet;
                 }
                 if (UniqCritterIndx(i)) {
-                    Sprintf(buf, "%s%s",
-                            !type_is_pname(&mons[i]) ? "the " : "",
-                            mons[i].pmnames[NEUTRAL]);
+                    if (i18n_names()) {
+                        const char *uname = i18n_species(
+                                         mons[i].pmnames[NEUTRAL], FALSE);
+
+                        Strcpy(buf, type_is_pname(&mons[i]) ? uname
+                                                            : the(uname));
+                    } else {
+                        Sprintf(buf, "%s%s",
+                                !type_is_pname(&mons[i]) ? "the " : "",
+                                mons[i].pmnames[NEUTRAL]);
+                    }
                     if (nkilled > 1)
                         Sprintf(eos(buf), " (%s)",
-                                N_times((long) nkilled, buftoo));
+                                vanq_times((long) nkilled, buftoo));
                     was_uniq = TRUE;
                 } else {
                     if (uniq_header && was_uniq) {
@@ -3246,13 +3293,16 @@ list_vanquished(char defquery, boolean ask)
                     /* trolls or undead might have come back,
                        but we don't keep track of that */
                     if (nkilled == 1)
-                        Strcpy(buf, an(mons[i].pmnames[NEUTRAL]));
+                        Strcpy(buf, an(i18n_species(
+                                         mons[i].pmnames[NEUTRAL], FALSE)));
                     else
                         Sprintf(buf, "%3d %s", nkilled,
-                                makeplural(mons[i].pmnames[NEUTRAL]));
+                                i18n_species(mons[i].pmnames[NEUTRAL],
+                                             TRUE));
                 }
                 /* number of leading spaces to match 3 digit prefix */
-                pfx = !strncmpi(buf, "the ", 4) ? 0
+                pfx = i18n_names() ? vanq_indent(buf)
+                      : !strncmpi(buf, "the ", 4) ? 0
                       : !strncmpi(buf, "an ", 3) ? 1
                         : !strncmpi(buf, "a ", 2) ? 2
                           : !digit(buf[2]) ? 4 : 0;
@@ -3268,7 +3318,9 @@ list_vanquished(char defquery, boolean ask)
             if (ntypes > 1) {
                 if (!dumping)
                     putstr(klwin, 0, "");
-                Sprintf(buf, "%ld creatures vanquished.", total_killed);
+                (void) i18n_snprintf_fit(buf, sizeof buf,
+                                         "%ld creatures vanquished.",
+                                         total_killed);
                 putstr(klwin, 0, buf);
             }
             display_nhwindow(klwin, TRUE);
@@ -3378,10 +3430,9 @@ list_genocided(char defquery, boolean ask)
 
     /* genocided or extinct species list */
     if (ngone > 0) {
-        Sprintf(buf, "Do you want a list of %sspecies%s%s?",
-                (nextinct && !ngenocided) ? "extinct " : "",
-                (ngenocided) ? " genocided" : "",
-                (nextinct && ngenocided) ? " and extinct" : "");
+        Strcpy(buf, !ngenocided ? "Do you want a list of extinct species?"
+                    : !nextinct ? "Do you want a list of species genocided?"
+                      : "Do you want a list of species genocided and extinct?");
         c = ask ? yn_function(buf, (ngone > 1) ? "ynaq" : "ynq\033a",
                               defquery, TRUE)
                 : defquery;
@@ -3415,10 +3466,9 @@ list_genocided(char defquery, boolean ask)
             }
 
             klwin = create_nhwindow(NHW_MENU);
-            Sprintf(buf, "%s%s species:",
-                    (ngenocided) ? "Genocided" : "Extinct",
-                    (nextinct && ngenocided) ? " or extinct" : "");
-            putstr(klwin, 0, buf);
+            putstr(klwin, 0, !ngenocided ? "Extinct species:"
+                             : !nextinct ? "Genocided species:"
+                               : "Genocided or extinct species:");
             if (!dumping)
                 putstr(klwin, 0, "");
 
@@ -3426,14 +3476,17 @@ list_genocided(char defquery, boolean ask)
                 mndx = mindx[i];
                 mlet = mons[mndx].mlet;
                 if (class_header && mlet != prev_mlet) {
-                    Strcpy(buf, def_monsyms[(int) mlet].explain);
+                    Strcpy(buf, i18n_term("symbol",
+                                          def_monsyms[(int) mlet].explain,
+                                          1L));
                     /* 'ask' implies final disclosure, where highlighting
                        of various header lines is suppressed */
                     putstr(klwin, ask ? ATR_NONE : iflags.menu_headings.attr,
                            upstart(buf));
                     prev_mlet = mlet;
                 }
-                Sprintf(buf, " %s", makeplural(mons[mndx].pmnames[NEUTRAL]));
+                Sprintf(buf, " %s", i18n_species(mons[mndx].pmnames[NEUTRAL],
+                                                 TRUE));
                 /*
                  * "Extinct" is unfortunate terminology.  A species
                  * is marked extinct when its birth limit is reached,
@@ -3445,17 +3498,19 @@ list_genocided(char defquery, boolean ask)
                  * collected list unless that bit is set.
                  */
                 if ((svm.mvitals[mndx].mvflags & G_GONE) == G_EXTINCT)
-                    Strcat(buf, " (extinct)");
+                    Strcat(buf, i18n_gettext(" (extinct)"));
                 putstr(klwin, 0, buf);
             }
             if (!dumping)
                 putstr(klwin, 0, "");
             if (ngenocided > 0) {
-                Sprintf(buf, "%d species genocided.", ngenocided);
+                (void) i18n_snprintf_fit(buf, sizeof buf,
+                                         "%d species genocided.", ngenocided);
                 putstr(klwin, 0, buf);
             }
             if (nextinct > 0) {
-                Sprintf(buf, "%d species extinct.", nextinct);
+                (void) i18n_snprintf_fit(buf, sizeof buf,
+                                         "%d species extinct.", nextinct);
                 putstr(klwin, 0, buf);
             }
 
@@ -3467,7 +3522,8 @@ list_genocided(char defquery, boolean ask)
     } else if (!program_state.gameover) {
         /* #genocided rather than final disclosure, so pline() is ok and
            extinction has been ignored */
-        pline("No creatures have been genocided%s.", genoing ? " yet" : "");
+        pline(genoing ? "No creatures have been genocided yet."
+                      : "No creatures have been genocided.");
 #ifdef DUMPLOG
     } else if (dumping) { /* 'gameover' is True if we make it here */
         putstr(0, 0, "No species were genocided or became extinct.");
