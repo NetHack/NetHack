@@ -655,18 +655,20 @@ credit_report(struct monst *shkp, int idx, boolean silent)
 
     if (idx && !silent) {
         long amt = 0L;
-        const char *msg = "debt has increased";
+        boolean reduced = FALSE;
 
         if (credit_snap[NOW][0] < credit_snap[BEFORE][0]) {
             amt = credit_snap[BEFORE][0] - credit_snap[NOW][0];
-            msg = "credit has been reduced";
+            reduced = TRUE;
         } else if (credit_snap[NOW][1] > credit_snap[BEFORE][1]) {
             amt = credit_snap[NOW][1] - credit_snap[BEFORE][1];
         } else if (credit_snap[NOW][2] > credit_snap[BEFORE][2]) {
             amt = credit_snap[NOW][2] - credit_snap[BEFORE][2];
         }
         if (amt)
-            Your("%s by %ld %s.", msg, amt, currency(amt));
+            Your(reduced ? "credit has been reduced by %ld %s."
+                         : "debt has increased by %ld %s.",
+                 amt, currency(amt));
 
     }
 }
@@ -874,23 +876,24 @@ u_entered_shop(char *enterstring)
     if (!inside_shop(u.ux, u.uy)) {
         boolean should_block, not_upset = !eshkp->surcharge;
         int cnt;
-        const char *tool;
+        /* 0 digging tools, 1 pick-axe, 2 pick-axes, 3 mattock, 4 mattocks */
+        int tool;
         struct obj *pick = carrying(PICK_AXE),
                    *mattock = carrying(DWARVISH_MATTOCK);
 
         if (pick || mattock) {
             cnt = 1;               /* so far */
             if (pick && mattock) { /* carrying both types */
-                tool = "digging tool";
+                tool = 0;
                 cnt = 2; /* `more than 1' is all that matters */
             } else if (pick) {
-                tool = "pick-axe";
+                tool = 1;
                 /* hack: `pick' already points somewhere into inventory */
                 while ((pick = pick->nobj) != 0)
                     if (pick->otyp == PICK_AXE)
                         ++cnt;
             } else { /* assert(mattock != 0) */
-                tool = "mattock";
+                tool = 3;
                 while ((mattock = mattock->nobj) != 0)
                     if (mattock->otyp == DWARVISH_MATTOCK)
                         ++cnt;
@@ -898,17 +901,49 @@ u_entered_shop(char *enterstring)
                 if (!Blind)
                     makeknown(DWARVISH_MATTOCK);
             }
+            if (cnt > 1 && tool)
+                ++tool; /* the plural */
             if (!Deaf && !muteshk(shkp)) {
                 SetVoice(shkp, 0, 80, 0);
-                verbalize(not_upset
-                              ? "Will you please leave your %s%s outside?"
-                              : "Leave the %s%s outside.",
-                          tool, plur(cnt));
+                if (not_upset)
+                    verbalize(tool == 0
+                       ? "Will you please leave your digging tools outside?"
+                       : tool == 1
+                         ? "Will you please leave your pick-axe outside?"
+                         : tool == 2
+                           ? "Will you please leave your pick-axes outside?"
+                           : tool == 3
+                             ? "Will you please leave your mattock outside?"
+                             : "Will you please leave your mattocks outside?");
+                else
+                    verbalize(tool == 0 ? "Leave the digging tools outside."
+                              : tool == 1 ? "Leave the pick-axe outside."
+                                : tool == 2 ? "Leave the pick-axes outside."
+                                  : tool == 3 ? "Leave the mattock outside."
+                                    : "Leave the mattocks outside.");
+            } else if (not_upset) {
+                pline(tool == 0
+                      ? "%s is hesitant to let you in with your digging tools."
+                      : tool == 1
+                        ? "%s is hesitant to let you in with your pick-axe."
+                        : tool == 2
+                          ? "%s is hesitant to let you in with your pick-axes."
+                          : tool == 3
+                            ? "%s is hesitant to let you in with your mattock."
+                            : "%s is hesitant to let you in with your "
+                              "mattocks.",
+                      Shknam(shkp));
             } else {
-                pline("%s %s to let you in with your %s%s.",
-                      Shknam(shkp),
-                      not_upset ? "is hesitant" : "refuses",
-                      tool, plur(cnt));
+                pline(tool == 0
+                      ? "%s refuses to let you in with your digging tools."
+                      : tool == 1
+                        ? "%s refuses to let you in with your pick-axe."
+                        : tool == 2
+                          ? "%s refuses to let you in with your pick-axes."
+                          : tool == 3
+                            ? "%s refuses to let you in with your mattock."
+                            : "%s refuses to let you in with your mattocks.",
+                      Shknam(shkp));
             }
             should_block = TRUE;
         } else if (u.usteed) {
@@ -918,10 +953,10 @@ u_entered_shop(char *enterstring)
                                     : "Leave %s outside.",
                           y_monnam(u.usteed));
             } else {
-                pline("%s %s to let you in while you're riding %s.",
-                      Shknam(shkp),
-                      not_upset ? "doesn't want" : "refuses",
-                      y_monnam(u.usteed));
+                pline(not_upset
+                      ? "%s doesn't want to let you in while you're riding %s."
+                      : "%s refuses to let you in while you're riding %s.",
+                      Shknam(shkp), y_monnam(u.usteed));
             }
             should_block = TRUE;
         } else {
@@ -952,8 +987,14 @@ pick_pick(struct obj *obj)
         if (svm.moves != pickmovetime) {
             if (!Deaf && !muteshk(shkp)) {
                 SetVoice(shkp, 0, 80, 0);
-                verbalize("You sneaky %s!  Get out of here with that pick!",
-                      cad(FALSE));
+                /* cad(FALSE) is "cad", "minx", "beast" or "fiend" */
+                verbalize(!strcmp(cad(FALSE), "cad")
+                  ? "You sneaky cad!  Get out of here with that pick!"
+                  : !strcmp(cad(FALSE), "minx")
+                    ? "You sneaky minx!  Get out of here with that pick!"
+                    : !strcmp(cad(FALSE), "beast")
+                      ? "You sneaky beast!  Get out of here with that pick!"
+                      : "You sneaky fiend!  Get out of here with that pick!");
             } else {
                 pline(haseyes(shkp->data) ? "%s glares at your pick!"
                                           : "%s is dismayed because of your "
@@ -2494,25 +2535,45 @@ reject_purchase(
     /* temporarily change obj to refer to the used up portion */
     obj->quan = billed_quan - intact_quan;
     if (!Deaf && !muteshk(shkp)) {
-        char which[BUFSZ];
-
-        if (obj->where == OBJ_CONTAINED)
-            Snprintf(which, sizeof which, "the one%s in %s",
-                     plur(intact_quan), thesimpleoname(obj->ocontainer));
-        else
-            Sprintf(which, "%s", (intact_quan > 1L) ? "these" : "this one");
+        boolean angry = ANGRY(shkp);
 
         SetVoice(shkp, 0, 80, 0);
-        verbalize("%s for the other %s before buying %s.",
-                  ANGRY(shkp) ? "Pay" : "Please pay",
-                  simpleonames(obj), /* short name suffices */
-                  which);
+        /* simpleonames(obj): a short name suffices */
+        if (obj->where == OBJ_CONTAINED) {
+            if (intact_quan > 1L)
+                verbalize(angry
+                  ? "Pay for the other %s before buying the ones in %s."
+                  : "Please pay for the other %s before buying the ones in %s.",
+                          simpleonames(obj),
+                          thesimpleoname(obj->ocontainer));
+            else
+                verbalize(angry
+                  ? "Pay for the other %s before buying the one in %s."
+                  : "Please pay for the other %s before buying the one in %s.",
+                          simpleonames(obj),
+                          thesimpleoname(obj->ocontainer));
+        } else if (intact_quan > 1L) {
+            verbalize(angry
+                      ? "Pay for the other %s before buying these."
+                      : "Please pay for the other %s before buying these.",
+                      simpleonames(obj));
+        } else {
+            verbalize(angry
+                      ? "Pay for the other %s before buying this one."
+                      : "Please pay for the other %s before buying this one.",
+                      simpleonames(obj));
+        }
     } else {
-        pline("%s %s%s your bill for the other %s first.",
-              Shknam(shkp),
-              ANGRY(shkp) ? "angrily " : "",
-              nolimbs(shkp->data) ? "motions to" : "points out",
-              simpleonames(obj));
+        if (ANGRY(shkp))
+            pline(nolimbs(shkp->data)
+                  ? "%s angrily motions to your bill for the other %s first."
+                  : "%s angrily points out your bill for the other %s first.",
+                  Shknam(shkp), simpleonames(obj));
+        else
+            pline(nolimbs(shkp->data)
+                  ? "%s motions to your bill for the other %s first."
+                  : "%s points out your bill for the other %s first.",
+                  Shknam(shkp), simpleonames(obj));
     }
     obj->quan = intact_quan;
 }
@@ -2658,7 +2719,7 @@ inherits(
     struct eshk *eshkp = ESHK(shkp);
     boolean take = FALSE, taken = FALSE,
             uinshop = (strchr(u.ushops, eshkp->shoproom) != (char *) 0);
-    char takes[BUFSZ];
+    boolean shakes, wakes, comes;
 
     /* not strictly consistent; affects messages and prevents next player
        (if bones are saved) from blundering into or being ambushed by an
@@ -2669,13 +2730,29 @@ inherits(
        already took everything you had. */
     if (numsk > 1) {
         if (cansee(shkp->mx, shkp->my) && croaked && !silently) {
-            takes[0] = '\0';
-            if (has_head(shkp->data) && !rn2(2))
-                Sprintf(takes, ", shakes %s %s,", noit_mhis(shkp),
-                        mbodypart(shkp, HEAD));
-            pline("%s %slooks at your corpse%s and %s.", Shknam(shkp),
-                  helpless(shkp) ? "wakes up, " : "",
-                  takes, !inhishop(shkp) ? "disappears" : "sighs");
+            shakes = (has_head(shkp->data) && !rn2(2));
+            if (shakes)
+                pline(helpless(shkp)
+                      ? (!inhishop(shkp)
+                         ? "%s wakes up, looks at your corpse, "
+                           "shakes %s %s, and disappears."
+                         : "%s wakes up, looks at your corpse, "
+                           "shakes %s %s, and sighs.")
+                      : (!inhishop(shkp)
+                         ? "%s looks at your corpse, shakes %s %s, "
+                           "and disappears."
+                         : "%s looks at your corpse, shakes %s %s, "
+                           "and sighs."),
+                      Shknam(shkp), noit_mhis(shkp), mbodypart(shkp, HEAD));
+            else
+                pline(helpless(shkp)
+                      ? (!inhishop(shkp)
+                         ? "%s wakes up, looks at your corpse and disappears."
+                         : "%s wakes up, looks at your corpse and sighs.")
+                      : (!inhishop(shkp)
+                         ? "%s looks at your corpse and disappears."
+                         : "%s looks at your corpse and sighs."),
+                      Shknam(shkp));
         }
         taken = uinshop;
         goto skip;
@@ -2705,12 +2782,8 @@ inherits(
         if (!gi.invent)
             goto skip;
         umoney = money_cnt(gi.invent);
-        takes[0] = '\0';
-        if (helpless(shkp))
-            Strcat(takes, "wakes up and ");
-        if (!m_next2u(shkp))
-            Strcat(takes, "comes and ");
-        Strcat(takes, "takes");
+        wakes = helpless(shkp);
+        comes = !m_next2u(shkp);
 
         if (loss > umoney || !loss || uinshop) {
             eshkp->robbed -= umoney;
@@ -2721,17 +2794,40 @@ inherits(
                 disp.botl = TRUE;
             }
             if (!silently)
-                pline("%s %s all your possessions.", Shknam(shkp), takes);
+                pline(wakes
+                      ? (comes ? "%s wakes up and comes and takes all your "
+                                 "possessions."
+                               : "%s wakes up and takes all your possessions.")
+                      : (comes ? "%s comes and takes all your possessions."
+                               : "%s takes all your possessions."),
+                      Shknam(shkp));
             taken = TRUE;
         } else {
             money2mon(shkp, loss);
             disp.botl = TRUE;
-            if (!silently)
-                pline("%s %s the %ld %s %sowed %s.", Shknam(shkp),
-                      takes, loss, currency(loss),
-                      strncmp(eshkp->customer, svp.plname, PL_NSIZ) ? ""
-                        : "you ",
-                      noit_mhim(shkp));
+            if (!silently) {
+                if (strncmp(eshkp->customer, svp.plname, PL_NSIZ))
+                    pline(wakes
+                          ? (comes ? "%s wakes up and comes and takes the "
+                                     "%ld %s owed %s."
+                                   : "%s wakes up and takes the %ld %s "
+                                     "owed %s.")
+                          : (comes ? "%s comes and takes the %ld %s owed %s."
+                                   : "%s takes the %ld %s owed %s."),
+                          Shknam(shkp), loss, currency(loss),
+                          noit_mhim(shkp));
+                else
+                    pline(wakes
+                          ? (comes ? "%s wakes up and comes and takes the "
+                                     "%ld %s you owed %s."
+                                   : "%s wakes up and takes the %ld %s you "
+                                     "owed %s.")
+                          : (comes ? "%s comes and takes the %ld %s you "
+                                     "owed %s."
+                                   : "%s takes the %ld %s you owed %s."),
+                          Shknam(shkp), loss, currency(loss),
+                          noit_mhim(shkp));
+            }
             /* shopkeeper has now been paid in full */
             pacify_shk(shkp, FALSE);
             eshkp->following = 0;
@@ -3184,18 +3280,25 @@ special_stock(
         if (!quietly) {
             if (is_izchak(shkp, TRUE) && !u.uevent.invoked) {
                 if (Deaf || muteshk(shkp)) {
-                    pline("%s seems %s that you want to sell that.",
-                          Shknam(shkp),
-                          (obj->spe < 7) ? "horrified" : "concerned");
+                    pline((obj->spe < 7)
+                          ? "%s seems horrified that you want to sell that."
+                          : "%s seems concerned that you want to sell that.",
+                          Shknam(shkp));
                 } else {
                     SetVoice(shkp, 0, 80, 0);
                     verbalize("No thanks, I'd hang onto that if I were you.");
                     if (obj->spe < 7) {
                         SetVoice(shkp, 0, 80, 0);
-                        verbalize(
-                             "You'll need %d%s candle%s to go along with it.",
-                                (7 - obj->spe), (obj->spe > 0) ? " more" : "",
-                                  plur(7 - obj->spe));
+                        if (obj->spe > 0)
+                            verbalize((7 - obj->spe == 1)
+                       ? "You'll need %d more candle to go along with it."
+                       : "You'll need %d more candles to go along with it.",
+                                      (7 - obj->spe));
+                        else
+                            verbalize((7 - obj->spe == 1)
+                       ? "You'll need %d candle to go along with it."
+                       : "You'll need %d candles to go along with it.",
+                                      (7 - obj->spe));
                     }
                     /* [what if hero is already carrying enough candles?
                        should Izchak explain how to attach them instead?] */
@@ -4002,7 +4105,8 @@ donate_gold(
                 eshkp->loan = 0L;
         }
         eshkp->debit -= gltmp;
-        Your("debt is %spaid off.", eshkp->debit ? "partially " : "");
+        Your(eshkp->debit ? "debt is partially paid off."
+                          : "debt is paid off.");
     } else {
         long delta = gltmp - eshkp->debit;
 
@@ -4013,11 +4117,14 @@ donate_gold(
             Your("debt is paid off.");
         }
         if (eshkp->credit == delta)
-            You("have %sestablished %ld %s credit.",
-                !selling ? "re-" : "", delta, currency(delta));
+            You(!selling ? "have re-established %ld %s credit."
+                         : "have established %ld %s credit.",
+                delta, currency(delta));
         else
-            pline("%ld %s added%s to your credit; total is now %ld %s.",
-                  delta, currency(delta), !selling ? " back" : "",
+            pline(!selling
+                  ? "%ld %s added back to your credit; total is now %ld %s."
+                  : "%ld %s added to your credit; total is now %ld %s.",
+                  delta, currency(delta),
                   eshkp->credit, currency(eshkp->credit));
     }
 }
@@ -5162,7 +5269,7 @@ shopdig(int fall)
 {
     struct monst *shkp = shop_keeper(*u.ushops);
     int lang;
-    const char *grabs = "grabs";
+    boolean knocks = FALSE; /* "knocks off" rather than "grabs" */
 
     if (!shkp)
         return;
@@ -5206,7 +5313,7 @@ shopdig(int fall)
         struct obj *obj, *obj2;
 
         if (nolimbs(shkp->data)) {
-            grabs = "knocks off";
+            knocks = TRUE;
 #if 0
             /* This is what should happen, but for balance
              * reasons, it isn't currently.
@@ -5229,11 +5336,16 @@ shopdig(int fall)
                     growl(shkp);
                 rile_shk(shkp);
                 return;
-            } else
+            } else if (!knocks
+                       && !strcmp(locomotion(shkp->data, "leap"), "leap"))
+                pline("%s leaps, and grabs your backpack!", Shknam(shkp));
+            else
                 pline("%s %s, and %s your backpack!", Shknam(shkp),
-                      makeplural(locomotion(shkp->data, "leap")), grabs);
+                      makeplural(locomotion(shkp->data, "leap")),
+                      knocks ? "knocks off" : "grabs");
         } else
-            pline("%s %s your backpack!", Shknam(shkp), grabs);
+            pline(knocks ? "%s knocks off your backpack!"
+                         : "%s grabs your backpack!", Shknam(shkp));
 
         for (obj = gi.invent; obj; obj = obj2) {
             obj2 = obj->nobj;
@@ -6216,9 +6328,10 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
                         eshkp->loan = 0L;
                 }
                 eshkp->debit -= amount;
-                pline_The("donated %s %spays off your debt.",
-                          obj_typename(obj_absorbed->otyp),
-                          eshkp->debit ? "partially " : "");
+                pline_The(eshkp->debit
+                          ? "donated %s partially pays off your debt."
+                          : "donated %s pays off your debt.",
+                          obj_typename(obj_absorbed->otyp));
             } else {
                 long delta = amount - eshkp->debit;
 
@@ -6233,10 +6346,10 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
                               obj_typename(obj_absorbed->otyp),
                               delta, currency(delta));
                 else
-                    pline_The("%s added %ld %s %s %ld %s.",
+                    pline_The("%s added %ld %s to your credit; total is "
+                              "now %ld %s.",
                               obj_typename(obj_absorbed->otyp),
                               delta, currency(delta),
-                              "to your credit; total is now",
                               eshkp->credit, currency(eshkp->credit));
             }
         }
@@ -6254,10 +6367,12 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
         amount = bp->price;
         bill_dummy_object(obj_absorbed);
         SetVoice(shkp, 0, 80, 0);
-        verbalize("You owe me %ld %s for my %s that you %s with your%s",
-                  amount, currency(amount), obj_typename(obj_absorbed->otyp),
-                  ANGRY(shkp) ? "had the audacity to mix" : "just mixed",
-                  ANGRY(shkp) ? " stinking batch!" : "s.");
+        verbalize(ANGRY(shkp)
+                  ? "You owe me %ld %s for my %s that you had the audacity "
+                    "to mix with your stinking batch!"
+                  : "You owe me %ld %s for my %s that you just mixed with "
+                    "yours.",
+                  amount, currency(amount), obj_typename(obj_absorbed->otyp));
         return;
     }
     /**************************************************************
