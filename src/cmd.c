@@ -4463,8 +4463,8 @@ there_cmd_menu_self(winid win, coordxy x, coordxy y, int *act UNUSED)
         return K;
 
     if ((IS_FOUNTAIN(typ) || IS_SINK(typ)) && can_reach_floor(FALSE)) {
-        Sprintf(buf, "Drink from the %s",
-                defsyms[IS_FOUNTAIN(typ) ? S_fountain : S_sink].explanation);
+        Strcpy(buf, IS_FOUNTAIN(typ) ? "Drink from the fountain"
+                                     : "Drink from the sink");
         mcmd_addmenu(win, MCMD_QUAFF, buf), ++K;
     }
     if (IS_FOUNTAIN(typ) && can_reach_floor(FALSE))
@@ -4475,19 +4475,19 @@ there_cmd_menu_self(winid win, coordxy x, coordxy y, int *act UNUSED)
         mcmd_addmenu(win, MCMD_OFFER, "Sacrifice something on the altar"), ++K;
 
     if (stway && stway->up) {
-        Sprintf(buf, "Go up the %s",
-                stway->isladder ? "ladder" : "stairs");
+        Strcpy(buf, stway->isladder ? "Go up the ladder"
+                                    : "Go up the stairs");
         mcmd_addmenu(win, MCMD_UP, buf), ++K;
     }
     if (stway && !stway->up) {
-        Sprintf(buf, "Go down the %s",
-                stway->isladder ? "ladder" : "stairs");
+        Strcpy(buf, stway->isladder ? "Go down the ladder"
+                                    : "Go down the stairs");
         mcmd_addmenu(win, MCMD_DOWN, buf), ++K;
     }
     if (u.usteed) { /* another movement choice */
-        Sprintf(buf, "Dismount %s",
-                x_monnam(u.usteed, ARTICLE_THE, (char *) 0,
-                         SUPPRESS_SADDLE, FALSE));
+        (void) i18n_snprintf_fit(buf, sizeof buf, "Dismount %s",
+                                 x_monnam(u.usteed, ARTICLE_THE, (char *) 0,
+                                          SUPPRESS_SADDLE, FALSE));
         mcmd_addmenu(win, MCMD_DISMOUNT, buf), ++K;
     }
 
@@ -4502,18 +4502,25 @@ there_cmd_menu_self(winid win, coordxy x, coordxy y, int *act UNUSED)
     if (OBJ_AT(x, y)) {
         struct obj *otmp = svl.level.objects[x][y];
 
-        Sprintf(buf, "Pick up %s", otmp->nexthere ? "items" : doname(otmp));
+        if (otmp->nexthere)
+            Strcpy(buf, "Pick up items");
+        else
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Pick up %s",
+                                     doname(otmp));
         mcmd_addmenu(win, MCMD_PICKUP, buf), ++K;
 
         if (Is_container(otmp)) {
-            Sprintf(buf, "Loot %s", doname(otmp));
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Loot %s",
+                                     doname(otmp));
             mcmd_addmenu(win, MCMD_LOOT, buf), ++K;
 
-            Sprintf(buf, "Tip %s", doname(otmp));
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Tip %s",
+                                     doname(otmp));
             mcmd_addmenu(win, MCMD_TIP, buf), ++K;
         }
         if (otmp->oclass == FOOD_CLASS) {
-            Sprintf(buf, "Eat %s", doname(otmp));
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Eat %s",
+                                     doname(otmp));
             mcmd_addmenu(win, MCMD_EAT, buf), ++K;
         }
     }
@@ -4573,9 +4580,9 @@ there_cmd_menu_next2u(
             key_or_pick = (carrying(SKELETON_KEY) || carrying(LOCK_PICK));
             card = (carrying(CREDIT_CARD) != 0);
             if (key_or_pick || card) {
-                Sprintf(buf, "%sunlock the door",
-                        key_or_pick ? "lock or " : "");
-                mcmd_addmenu(win, MCMD_LOCK_DOOR, upstart(buf)), ++K;
+                Strcpy(buf, key_or_pick ? "Lock or unlock the door"
+                                        : "Unlock the door");
+                mcmd_addmenu(win, MCMD_LOCK_DOOR, buf), ++K;
             }
             /* unfortunately there's no tknown flag for doors (or chests)
                to remember whether a trap had been found */
@@ -4610,33 +4617,42 @@ there_cmd_menu_next2u(
                               SUPPRESS_SADDLE, FALSE);
 
         if (!u.usteed) {
-            Sprintf(buf, "Ride %s", mnam);
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Ride %s", mnam);
             mcmd_addmenu(win, MCMD_RIDE, buf), ++K;
         }
-        Sprintf(buf, "Remove saddle from %s", mnam);
+        (void) i18n_snprintf_fit(buf, sizeof buf, "Remove saddle from %s",
+                                 mnam);
         mcmd_addmenu(win, MCMD_REMOVE_SADDLE, buf), ++K;
     }
     if (mtmp && can_saddle(mtmp) && !which_armor(mtmp, W_SADDLE)
         && carrying(SADDLE)) {
-        Sprintf(buf, "Put saddle on %s", mon_nam(mtmp));
+        (void) i18n_snprintf_fit(buf, sizeof buf, "Put saddle on %s",
+                                 mon_nam(mtmp));
         mcmd_addmenu(win, MCMD_APPLY_SADDLE, buf), ++K;
     }
     if (mtmp && (mtmp->mpeaceful || mtmp->mtame)) {
-        Sprintf(buf, "Talk to %s", mon_nam(mtmp));
+        (void) i18n_snprintf_fit(buf, sizeof buf, "Talk to %s",
+                                 mon_nam(mtmp));
         mcmd_addmenu(win, MCMD_TALK, buf), ++K;
 
-        Sprintf(buf, "Swap places with %s", mon_nam(mtmp));
+        (void) i18n_snprintf_fit(buf, sizeof buf, "Swap places with %s",
+                                 mon_nam(mtmp));
         mcmd_addmenu(win, MCMD_MOVE_DIR, buf), ++K;
 
-        Sprintf(buf, "%s %s",
-                !has_mgivenname(mtmp) ? "Name" : "Rename",
-                mon_nam(mtmp));
+        (void) i18n_snprintf_fit(buf, sizeof buf,
+                                 !has_mgivenname(mtmp) ? "Name %s"
+                                                       : "Rename %s",
+                                 mon_nam(mtmp));
         mcmd_addmenu(win, MCMD_NAME, buf), ++K;
     }
 
     if ((mtmp && !(mtmp->mpeaceful || mtmp->mtame))
         || glyph_is_invisible(glyph_at(x, y))) {
-        Sprintf(buf, "Attack %s", mtmp ? mon_nam(mtmp) : "unseen creature");
+        if (mtmp)
+            (void) i18n_snprintf_fit(buf, sizeof buf, "Attack %s",
+                                     mon_nam(mtmp));
+        else
+            Strcpy(buf, "Attack unseen creature");
         mcmd_addmenu(win, MCMD_ATTACK_NEXT2U, buf), ++K;
         /* attacking overrides any other automatic action */
         *act = MCMD_ATTACK_NEXT2U;
