@@ -4425,9 +4425,12 @@ float_up(void)
             (void) buried_ball(&cc);
             /* being chained to the floor blocks levitation from floating
                above that floor but not from enhancing carrying capacity */
-            You("feel lighter, but your %s is still chained to the %s.",
-                body_part(LEG),
-                IS_ROOM(levl[cc.x][cc.y].typ) ? "floor" : "ground");
+            if (IS_ROOM(levl[cc.x][cc.y].typ))
+                You("feel lighter, but your %s is still chained to the"
+                    " floor.", body_part(LEG));
+            else
+                You("feel lighter, but your %s is still chained to the"
+                    " ground.", body_part(LEG));
         } else if (u.utraptype == WEB) {
             You("float up slightly, but you are still stuck in the %s.",
                 trapname(WEB, FALSE));
@@ -4510,12 +4513,16 @@ float_down(
 
         float_vs_flight();
         if (trapped && u.utrap) /* u.utrap => paranoia */
-            You("are no longer trying to float up from the %s.",
-                (u.utraptype == TT_BEARTRAP) ? "trap's jaws"
-                  : (u.utraptype == TT_WEB) ? "web"
-                      : (u.utraptype == TT_BURIEDBALL) ? "chain"
-                          : (u.utraptype == TT_LAVA) ? "lava"
-                              : "ground"); /* TT_INFLOOR */
+            You((u.utraptype == TT_BEARTRAP)
+                ? "are no longer trying to float up from the trap's jaws."
+                : (u.utraptype == TT_WEB)
+                  ? "are no longer trying to float up from the web."
+                  : (u.utraptype == TT_BURIEDBALL)
+                    ? "are no longer trying to float up from the chain."
+                    : (u.utraptype == TT_LAVA)
+                      ? "are no longer trying to float up from the lava."
+                      /* TT_INFLOOR */
+                      : "are no longer trying to float up from the ground.");
         encumber_msg(); /* carrying capacity might have changed */
         return 0;
     }
@@ -4532,8 +4539,9 @@ float_down(
         }
     }
     if (u.uswallow) {
-        You("float down, but you are still %s.",
-            digests(u.ustuck->data) ? "swallowed" : "engulfed");
+        You(digests(u.ustuck->data)
+            ? "float down, but you are still swallowed."
+            : "float down, but you are still engulfed.");
         encumber_msg();
         return 1;
     }
@@ -4604,10 +4612,9 @@ float_down(
                                         || is_flyer(u.usteed->data))) {
                     You("settle more firmly in the saddle.");
                 } else if (Hallucination) {
-                    pline("Bummer!  You've %s.",
-                          is_pool(u.ux, u.uy)
-                             ? "splashed down"
-                             : "hit the ground");
+                    pline(is_pool(u.ux, u.uy)
+                          ? "Bummer!  You've splashed down."
+                          : "Bummer!  You've hit the ground.");
                 } else {
                     You("float gently to the %s.", surface(u.ux, u.uy));
                 }
@@ -4681,11 +4688,13 @@ climb_pit(void)
         gv.vision_full_recalc = 1; /* vision limits change */
     } else if (!(--u.utrap) || m_easy_escape_pit(&gy.youmonst)) {
         reset_utrap(FALSE);
-        You("%s to the edge of the %s.",
-            (Sokoban && Levitation)
-                ? "struggle against the air currents and float"
-                : u.usteed ? "ride" : "crawl",
-            pitname);
+        if (Sokoban && Levitation)
+            You("struggle against the air currents and float to the edge of"
+                " the %s.", pitname);
+        else if (u.usteed)
+            You("ride to the edge of the %s.", pitname);
+        else
+            You("crawl to the edge of the %s.", pitname);
         fill_pit(u.ux, u.uy);
         gv.vision_full_recalc = 1; /* vision limits change */
     } else if (u.dz || flags.verbose) {
@@ -4845,8 +4854,8 @@ domagictrap(void)
                 }
             } else {
                 /* If we're invisible from another source */
-                You_feel("a little more %s now.",
-                         HInvis ? "obvious" : "hidden");
+                You_feel(HInvis ? "a little more obvious now."
+                                : "a little more hidden now.");
             }
             HInvis = HInvis ? 0 : HInvis | FROMOUTSIDE;
             newsym(u.ux, u.uy);
@@ -4865,18 +4874,16 @@ domagictrap(void)
             break;
         case 15:
             if (on_level(&u.uz, &qstart_level))
-                You_feel(
-                    "%slike the prodigal son.",
-                    (flags.female || (Upolyd && is_neuter(gy.youmonst.data)))
-                        ? "oddly "
-                        : "");
+                You_feel((flags.female
+                          || (Upolyd && is_neuter(gy.youmonst.data)))
+                         ? "oddly like the prodigal son."
+                         : "like the prodigal son.");
             else
-                You("suddenly yearn for %s.",
-                    Hallucination
-                        ? "Cleveland"
-                        : (In_quest(&u.uz) || at_dgn_entrance("The Quest"))
-                              ? "your nearby homeland"
-                              : "your distant homeland");
+                You(Hallucination
+                    ? "suddenly yearn for Cleveland."
+                    : (In_quest(&u.uz) || at_dgn_entrance("The Quest"))
+                      ? "suddenly yearn for your nearby homeland."
+                      : "suddenly yearn for your distant homeland.");
             break;
         case 16:
             Your("pack shakes violently!");
@@ -5192,10 +5199,12 @@ pot_acid_damage(
             * variant.
             */
         bufp = simpleonames(obj);
-        pline("%s%s %s!", /* "A potion explodes!" */
-                !exploded ? (one ? "A " : "Some ")
-                        : (one ? "Another " : "More "),
-            bufp, vtense(bufp, "explode"));
+        /* "A potion explodes!"; bufp is plural exactly when 'one' is not,
+           and then vtense() gives the plain verb */
+        if (!exploded)
+            pline(one ? "A %s explodes!" : "Some %s explode!", bufp);
+        else
+            pline(one ? "Another %s explodes!" : "More %s explode!", bufp);
     }
     if (ga.acid_ctx.ctx_valid) {
         if (obj->dknown)
@@ -5524,32 +5533,33 @@ back_on_ground(boolean rescued)
 void
 rescued_from_terrain(int how)
 {
-    static const char find_yourself[] = "find yourself";
     struct rm *lev = &levl[u.ux][u.uy];
     boolean mesggiven = FALSE;
 
     switch (how) {
     case DROWNING:
         if (is_pool(u.ux, u.uy)) {
-            You("%s %s of %s.", find_yourself,
-                (Is_waterlevel(&u.uz) || IS_WATERWALL(lev->typ))
-                  ? "in the midst" : "on top",
-                hliquid("water"));
+            if (Is_waterlevel(&u.uz) || IS_WATERWALL(lev->typ))
+                You("find yourself in the midst of %s.", hliquid("water"));
+            else
+                You("find yourself on top of %s.", hliquid("water"));
             mesggiven = TRUE;
         } else if (IS_AIR(lev->typ)) {
-            You("%s in %s.", find_yourself,
-                Is_waterlevel(&u.uz) ? "an air bubble" : "mid air");
+            You(Is_waterlevel(&u.uz) ? "find yourself in an air bubble."
+                                     : "find yourself in mid air.");
             mesggiven = TRUE;
         }
         break;
     case BURNING: /* moved onto lava without fire resistance */
     case DISSOLVED: /* sunk into lava while fire resistant */
         if (is_pool(u.ux, u.uy)) {
-            You("%s %s %s.", find_yourself,
-                u.uinwater ? "in" : "on", hliquid("water"));
+            if (u.uinwater)
+                You("find yourself in %s.", hliquid("water"));
+            else
+                You("find yourself on %s.", hliquid("water"));
             mesggiven = TRUE;
         } else if (is_lava(u.ux, u.uy)) {
-            You("%s on top of %s.", find_yourself, hliquid("molten lava"));
+            You("find yourself on top of %s.", hliquid("molten lava"));
             mesggiven = TRUE;
         }
         break;
@@ -5587,11 +5597,15 @@ drown(void)
     }
 
     if (!u.uinwater) {
-        You("%s into the %s%c", is_solid ? "plunge" : "fall",
-            waterbody_name(u.ux, u.uy),
-            (Amphibious || Swimming || Breathless) ? '.' : '!');
+        if (Amphibious || Swimming || Breathless)
+            You(is_solid ? "plunge into the %s." : "fall into the %s.",
+                waterbody_name(u.ux, u.uy));
+        else
+            You(is_solid ? "plunge into the %s!" : "fall into the %s!",
+                waterbody_name(u.ux, u.uy));
         if (!Swimming && !is_solid)
-            You("sink like %s.", Hallucination ? "the Titanic" : "a rock");
+            You(Hallucination ? "sink like the Titanic."
+                              : "sink like a rock.");
     }
 
     water_damage_chain(gi.invent, FALSE);
@@ -5609,8 +5623,7 @@ drown(void)
         return FALSE;
 
     if ((i = number_leashed()) > 0) {
-        pline_The("leash%s slip%s loose.", (i > 1) ? "es" : "",
-                  (i > 1) ? "" : "s");
+        pline_The((i > 1) ? "leashes slip loose." : "leash slips loose.");
         unleash_all();
     }
 
@@ -5944,8 +5957,9 @@ move_into_trap(struct trap *ttmp)
     } else {
         /* caller has just printed "Whoops..." so if hero is prevented from
            moving, a followup message is needed */
-        pline("Fortunately, you don't move %s it.",
-              into_vs_onto(ttmp->ttyp) ? "into" : "onto");
+        pline(into_vs_onto(ttmp->ttyp)
+              ? "Fortunately, you don't move into it."
+              : "Fortunately, you don't move onto it.");
     }
 }
 
@@ -6029,10 +6043,16 @@ try_disarm(
                 move_into_trap(ttmp);
             }
         } else {
-            pline("%s %s is difficult to %s.",
-                  ttmp->madeby_u ? "Your" : under_u ? "This" : "That",
-                  trapname(ttype, FALSE),
-                  (ttype == WEB) ? "remove" : "disarm");
+            if (ttype == WEB)
+                pline(ttmp->madeby_u ? "Your %s is difficult to remove."
+                      : under_u ? "This %s is difficult to remove."
+                        : "That %s is difficult to remove.",
+                      trapname(ttype, FALSE));
+            else
+                pline(ttmp->madeby_u ? "Your %s is difficult to disarm."
+                      : under_u ? "This %s is difficult to disarm."
+                        : "That %s is difficult to disarm.",
+                      trapname(ttype, FALSE));
         }
         return 1;
     }
@@ -6066,7 +6086,7 @@ staticfn int
 disarm_holdingtrap(struct trap *ttmp)
 {
     struct monst *mtmp;
-    const char *which = the_your[ttmp->madeby_u];
+    boolean mine = ttmp->madeby_u; /* "your" rather than "the" */
     int fails = try_disarm(ttmp, FALSE);
 
     if (fails < 2)
@@ -6078,11 +6098,15 @@ disarm_holdingtrap(struct trap *ttmp)
        There's no need for a cockatrice test, only the trap is touched */
     if ((mtmp = m_at(ttmp->tx, ttmp->ty)) != 0) {
         mtmp->mtrapped = 0;
-        You("extract %s from %s %s.", mon_nam(mtmp),
-            which, (ttmp->ttyp == BEAR_TRAP) ? "bear trap" : "web");
+        if (ttmp->ttyp == BEAR_TRAP)
+            You(mine ? "extract %s from your bear trap."
+                     : "extract %s from the bear trap.", mon_nam(mtmp));
+        else
+            You(mine ? "extract %s from your web."
+                     : "extract %s from the web.", mon_nam(mtmp));
         reward_untrap(ttmp, mtmp);
     } else if (ttmp->ttyp == BEAR_TRAP) {
-        You("disarm %s bear trap.", which);
+        You(mine ? "disarm your bear trap." : "disarm the bear trap.");
         cnv_trap_obj(BEARTRAP, 1, ttmp, FALSE);
     } else if (ttmp->ttyp == WEB) {
         struct obj *wep = (uwep && is_blade(uwep)) ? uwep
@@ -6091,12 +6115,17 @@ disarm_holdingtrap(struct trap *ttmp)
 
         if (wep && wep->oartifact
             && (u_wield_art(ART_STING) || attacks(AD_FIRE, wep)))
-            pline("%s %s through %s web!", bare_artifactname(uwep),
-                  u_wield_art(ART_STING) ? "cuts" : "burns", which);
+            pline(u_wield_art(ART_STING)
+                  ? (mine ? "%s cuts through your web!"
+                          : "%s cuts through the web!")
+                  : (mine ? "%s burns through your web!"
+                          : "%s burns through the web!"),
+                  bare_artifactname(uwep));
         else if (wep)
-            You("cut through %s web.", which);
+            You(mine ? "cut through your web." : "cut through the web.");
         else
-            You("succeed in removing %s web.", which);
+            You(mine ? "succeed in removing your web."
+                     : "succeed in removing the web.");
         deltrap(ttmp);
     }
     newsym(u.ux + u.dx, u.uy + u.dy);
@@ -6110,7 +6139,8 @@ disarm_landmine(struct trap *ttmp) /* Helge Hafting */
 
     if (fails < 2)
         return fails;
-    You("disarm %s land mine.", the_your[ttmp->madeby_u]);
+    You(ttmp->madeby_u ? "disarm your land mine."
+                       : "disarm the land mine.");
     cnv_trap_obj(LAND_MINE, 1, ttmp, FALSE);
     return 1;
 }
@@ -6180,7 +6210,7 @@ disarm_shooting_trap(struct trap *ttmp, int otyp)
 
     if (fails < 2)
         return fails;
-    You("disarm %s trap.", the_your[ttmp->madeby_u]);
+    You(ttmp->madeby_u ? "disarm your trap." : "disarm the trap.");
     cnv_trap_obj(otyp, 50 - rnl(50), ttmp, FALSE);
     return 1;
 }
@@ -6194,8 +6224,8 @@ try_lift(
     boolean stuff) /* False: monster w/o minvent; True: w/ minvent */
 {
     if (calc_capacity(xtra_wt) >= HVY_ENCUMBER) {
-        pline("%s is %s for you to lift.", Monnam(mtmp),
-              stuff ? "carrying too much" : "too heavy");
+        pline(stuff ? "%s is carrying too much for you to lift."
+                    : "%s is too heavy for you to lift.", Monnam(mtmp));
         if (!ttmp->madeby_u && !mtmp->mpeaceful && mtmp->mcanmove
             && !mindless(mtmp->data) && mtmp->data->mlet != S_HUMAN
             && rnl(10) < 3) {
@@ -6504,7 +6534,8 @@ untrap(
                     }
                     return help_monster_out(mtmp, ttmp);
                 default:
-                    You("cannot disable %s trap.", !here ? "that" : "this");
+                    You(!here ? "cannot disable that trap."
+                              : "cannot disable this trap.");
                     return 0;
                 }
             }
@@ -6818,7 +6849,6 @@ chest_trap(
 {
     struct obj *otmp = obj, *otmp2;
     char buf[BUFSZ];
-    const char *msg;
     coord cc;
 
     if (get_obj_location(obj, &cc.x, &cc.y, 0)) /* might be carried */
@@ -6834,34 +6864,31 @@ chest_trap(
         switch (rn2(13)) {
         case 12:
         case 11:
-            msg = "explosive charge is a dud";
+            pline("But luckily the explosive charge is a dud!");
             break;
         case 10:
         case 9:
-            msg = "electric charge is grounded";
+            pline("But luckily the electric charge is grounded!");
             break;
         case 8:
         case 7:
-            msg = "flame fizzles out";
+            pline("But luckily the flame fizzles out!");
             break;
         case 6:
         case 5:
         case 4:
-            msg = "poisoned needle misses";
+            pline("But luckily the poisoned needle misses!");
             break;
         case 3:
         case 2:
         case 1:
         case 0:
-            msg = "gas cloud blows away";
+            pline("But luckily the gas cloud blows away!");
             break;
         default:
             impossible("chest disarm bug");
-            msg = (char *) 0;
             break;
         }
-        if (msg)
-            pline("But luckily the %s!", msg);
     } else {
         switch (rn2(20) ? ((Luck >= 13) ? 0 : rn2(13 - Luck)) : rn2(26)) {
         case 25:
@@ -7003,10 +7030,18 @@ chest_trap(
                 if (Hallucination)
                     pline("What a groovy feeling!");
                 else
-                    You("%s%s...", stagger(gy.youmonst.data, "stagger"),
-                        Halluc_resistance ? ""
-                                          : Blind ? " and get dizzy"
-                                                  : " and your vision blurs");
+                    /* stagger() gives "stagger" unless hero is not a
+                       biped, and then the other words are English */
+                    if (!strcmp(stagger(gy.youmonst.data, "stagger"),
+                                "stagger"))
+                        You(Halluc_resistance ? "stagger..."
+                            : Blind ? "stagger and get dizzy..."
+                              : "stagger and your vision blurs...");
+                    else
+                        You("%s%s...", stagger(gy.youmonst.data, "stagger"),
+                            Halluc_resistance ? ""
+                            : Blind ? " and get dizzy"
+                              : " and your vision blurs");
             }
             make_stunned((HStun & TIMEOUT) + (long) rn1(7, 16), FALSE);
             (void) make_hallucinated(
@@ -7263,9 +7298,9 @@ thitm(
                             && passes_rocks(mon->data));
 
         if (obj && cansee(mon->mx, mon->my))
-            pline_mon(mon, "%s is hit by %s%s",
-                      Monnam(mon), doname(obj),
-                      harmless ? " but is not harmed." : "!");
+            pline_mon(mon, harmless ? "%s is hit by %s but is not harmed."
+                                    : "%s is hit by %s!",
+                      Monnam(mon), doname(obj));
         if (d_override) {
             dam = d_override;
         } else if (obj) {
@@ -7447,13 +7482,16 @@ lava_effects(void)
                     obj2 = gi.invent;
             }
         }
-        if (usurvive && burncount > burnmesgcount)
-            pline("%s item%s in your inventory %s been destroyed.",
-                  (burnmesgcount > 0)
-                    ? ((burncount - burnmesgcount == 1) ? "Another" : "Other")
-                    : ((burncount == 1) ? "An" : "Some"),
-                  plur(burncount - burnmesgcount),
-                  (burncount - burnmesgcount == 1) ? "has" : "have");
+        if (usurvive && burncount > burnmesgcount) {
+            if (burncount - burnmesgcount == 1)
+                pline(burnmesgcount > 0
+                      ? "Another item in your inventory has been destroyed."
+                      : "An item in your inventory has been destroyed.");
+            else
+                pline(burnmesgcount > 0
+                      ? "Other items in your inventory have been destroyed."
+                      : "Some items in your inventory have been destroyed.");
+        }
 
         /* s/he died... */
         boil_away = (u.umonnum == PM_WATER_ELEMENTAL
@@ -7467,8 +7505,8 @@ lava_effects(void)
                because lifesaving resets them */
             svk.killer.format = KILLED_BY;
             Strcpy(svk.killer.name, lava_killer);
-            urgent_pline("You %s...", boil_away ? "boil away"
-                                                : "burn to a crisp");
+            urgent_pline(boil_away ? "You boil away..."
+                                   : "You burn to a crisp...");
             done(BURNING);
             if (safe_teleds(TELEDS_ALLOW_DRAG | TELEDS_TELEPORT))
                 break; /* successful life-save */
@@ -7505,9 +7543,12 @@ lava_effects(void)
         set_utrap((unsigned) (rn1(4, 4) + ((boil_away ? 2
                                                       : rn1(4, 12)) << 8)),
                   TT_LAVA);
-        You("sink into the %s%s!", waterbody_name(u.ux, u.uy),
-            !boil_away ? ", but it only burns slightly"
-                       : " and are about to be immolated");
+        if (!boil_away)
+            You("sink into the %s, but it only burns slightly!",
+                waterbody_name(u.ux, u.uy));
+        else
+            You("sink into the %s and are about to be immolated!",
+                waterbody_name(u.ux, u.uy));
         if (Fire_resistance)
             monstseesu(M_SEEN_FIRE);
         else
