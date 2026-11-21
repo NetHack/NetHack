@@ -621,9 +621,12 @@ eat_brains(
     }
 
     if (noncorporeal(pd)) {
-        if (visflag)
-            pline("%s brain is unharmed.",
-                  (mdef == &gy.youmonst) ? "Your" : s_suffix(Monnam(mdef)));
+        if (visflag) {
+            if (mdef == &gy.youmonst)
+                pline("Your brain is unharmed.");
+            else
+                pline("%s brain is unharmed.", s_suffix(Monnam(mdef)));
+        }
         return M_ATTK_MISS; /* side-effects can't occur */
     } else if (magr == &gy.youmonst) {
         You("eat %s brain!", s_suffix(mon_nam(mdef)));
@@ -824,7 +827,7 @@ cprefx(int pm)
         /* cannibals are allowed to eat domestic animals without penalty */
         if (!CANNIBAL_ALLOWED()) {
             You_feel("that eating the %s was a bad idea.",
-                     mons[pm].pmnames[NEUTRAL]);
+                     i18n_species(mons[pm].pmnames[NEUTRAL], FALSE));
             HAggravate_monster |= FROMOUTSIDE;
         }
         break;
@@ -1204,7 +1207,9 @@ cpostfx(int pm)
                 livelog_printf(LL_CONDUCT,
                             "changed form for the first time by mimicking %s",
                                tempshape);
-            You_cant("resist the temptation to mimic %s.", tempshape);
+            You_cant(!Hallucination
+                     ? "resist the temptation to mimic a pile of gold."
+                     : "resist the temptation to mimic an orange.");
             /* A pile of gold can't ride. */
             if (u.usteed)
                 dismount_steed(DISMOUNT_FELL);
@@ -1551,9 +1556,8 @@ consume_tin(const char *mesg)
         mnum = tin->corpsenm;
         if (mnum == NON_PM) {
             if (Hallucination)
-                pline("It's full of %s.",
-                      rn2(2) ? "air elemental souffle"
-                             : "dehydrated water");
+                pline(rn2(2) ? "It's full of air elemental souffle."
+                             : "It's full of dehydrated water.");
             else
                 pline("It turns out to be empty.");
             observe_object(tin);
@@ -1580,7 +1584,7 @@ consume_tin(const char *mesg)
                 which = 1;
         }
         if (which == 0)
-            what = makeplural(what);
+            what = i18n_species(what, TRUE); /* makeplural() in English */
         else if (which == 2)
             what = the(what);
 
@@ -1602,7 +1606,62 @@ consume_tin(const char *mesg)
         /* in case stop_occupation() was called on previous meal */
         svc.context.victual = zero_victual; /* victual.piece = 0, .o_id = 0 */
 
-        You("consume %s %s.", tintxts[r].txt, mons[mnum].pmnames[NEUTRAL]);
+        {
+            const char *mname = i18n_species(mons[mnum].pmnames[NEUTRAL],
+                                             FALSE);
+
+            /* the words of tintxts[] */
+            switch (r) {
+            case ROTTEN_TIN:
+                You("consume rotten %s.", mname);
+                break;
+            case HOMEMADE_TIN:
+                You("consume homemade %s.", mname);
+                break;
+            case 2: /* soup */
+                You("consume soup made from %s.", mname);
+                break;
+            case 3: /* french fried */
+                You("consume french fried %s.", mname);
+                break;
+            case 4: /* pickled */
+                You("consume pickled %s.", mname);
+                break;
+            case 5: /* boiled */
+                You("consume boiled %s.", mname);
+                break;
+            case 6: /* smoked */
+                You("consume smoked %s.", mname);
+                break;
+            case 7: /* dried */
+                You("consume dried %s.", mname);
+                break;
+            case 8: /* deep fried */
+                You("consume deep fried %s.", mname);
+                break;
+            case 9: /* szechuan */
+                You("consume szechuan %s.", mname);
+                break;
+            case 10: /* broiled */
+                You("consume broiled %s.", mname);
+                break;
+            case 11: /* stir fried */
+                You("consume stir fried %s.", mname);
+                break;
+            case 12: /* sauteed */
+                You("consume sauteed %s.", mname);
+                break;
+            case 13: /* candied */
+                You("consume candied %s.", mname);
+                break;
+            case 14: /* pureed */
+                You("consume pureed %s.", mname);
+                break;
+            default:
+                You("consume %s %s.", tintxts[r].txt, mname);
+                break;
+            }
+        }
 
         eating_conducts(&mons[mnum]);
 
@@ -1643,15 +1702,32 @@ consume_tin(const char *mesg)
             int alreadyglib = (int) (Glib & TIMEOUT);
 
             make_glib(alreadyglib + rn1(11, 5)); /* 5..15 */
-            pline("Eating %s food made your %s %s slippery.",
-                  tintxts[r].txt, fingers_or_gloves(TRUE),
-                  alreadyglib ? "even more" : "very");
+            /* the greasy ones: french fried, deep fried, stir fried */
+            if (r == 3) /* french fried */
+                pline(alreadyglib
+                    ? "Eating french fried food made your %s even more "
+                      "slippery."
+                    : "Eating french fried food made your %s very slippery.",
+                      fingers_or_gloves(TRUE));
+            else if (r == 8) /* deep fried */
+                pline(alreadyglib
+                    ? "Eating deep fried food made your %s even more slippery."
+                    : "Eating deep fried food made your %s very slippery.",
+                      fingers_or_gloves(TRUE));
+            else
+                pline(alreadyglib
+                    ? "Eating stir fried food made your %s even more slippery."
+                    : "Eating stir fried food made your %s very slippery.",
+                      fingers_or_gloves(TRUE));
         }
 
     } else { /* spinach... */
         if (tin->cursed) {
-            pline("It contains some decaying%s%s substance.",
-                  Blind ? "" : " ", Blind ? "" : hcolor(NH_GREEN));
+            if (Blind)
+                pline("It contains some decaying substance.");
+            else
+                pline("It contains some decaying %s substance.",
+                      hcolor(NH_GREEN));
         } else {
             pline("It contains spinach.");
             observe_object(tin);
@@ -1674,17 +1750,18 @@ consume_tin(const char *mesg)
         if (!u.uconduct.food++)
             livelog_printf(LL_CONDUCT, "ate for the first time (spinach)");
         if (!tin->cursed)
-            pline("This makes you feel like %s!",
+            pline(
                   /* "Swee'pea" is a character from the Popeye cartoons */
-                  Hallucination ? "Swee'pea"
+                  Hallucination ? "This makes you feel like Swee'pea!"
                   /* "feel like Popeye" unless sustain ability suppresses
                      any attribute change; this slightly oversimplifies
                      things:  we want "Popeye" if no strength increase
                      occurs due to already being at maximum, but we won't
                      get it if at-maximum and fixed-abil both apply */
-                  : !Fixed_abil ? "Popeye"
+                  : !Fixed_abil ? "This makes you feel like Popeye!"
                   /* no gain, feel like another character from Popeye */
-                  : (flags.female ? "Olive Oyl" : "Bluto"));
+                  : (flags.female ? "This makes you feel like Olive Oyl!"
+                                  : "This makes you feel like Bluto!"));
         gainstr(tin, 0, FALSE);
 
         tin = svc.context.tin.tin = costly_tin(COST_OPEN);
@@ -1832,17 +1909,17 @@ rottenfood(struct obj *obj)
         if (!Blind)
             Your1(vision_clears);
     } else if (!rn2(3)) {
-        const char *what, *where;
         int duration = rnd(10);
 
         if (!Blind)
-            what = "goes", where = "dark";
+            pline_The("world spins and goes dark.");
         else if (Levitation || Is_airlevel(&u.uz) || Is_waterlevel(&u.uz))
-            what = "you lose control of", where = "yourself";
+            pline_The("world spins and you lose control of yourself.");
+        else if (u.usteed)
+            pline_The("world spins and you slap against the saddle.");
         else
-            what = "you slap against the",
-            where = (u.usteed) ? "saddle" : surface(u.ux, u.uy);
-        pline_The("world spins and %s %s.", what, where);
+            pline_The("world spins and you slap against the %s.",
+                      surface(u.ux, u.uy));
         incr_itimeout(&HDeaf, duration);
         disp.botl = TRUE;
         nomul(-duration);
@@ -1903,11 +1980,16 @@ eatcorpse(struct obj *otmp)
         boolean cannibal = maybe_cannibal(mnum, FALSE);
 
         /* tp++; -- early return makes this unnecessary */
-        pline("Ulch - that %s was tainted%s!",
-              (mons[mnum].mlet == S_FUNGUS) ? "fungoid vegetation"
-              : vegetarian(&mons[mnum]) ? "protoplasm"
-                : "meat",
-              cannibal ? ", you cannibal" : "");
+        if (mons[mnum].mlet == S_FUNGUS)
+            pline(cannibal
+                  ? "Ulch - that fungoid vegetation was tainted, you cannibal!"
+                  : "Ulch - that fungoid vegetation was tainted!");
+        else if (vegetarian(&mons[mnum]))
+            pline(cannibal ? "Ulch - that protoplasm was tainted, you cannibal!"
+                           : "Ulch - that protoplasm was tainted!");
+        else
+            pline(cannibal ? "Ulch - that meat was tainted, you cannibal!"
+                           : "Ulch - that meat was tainted!");
         if (Sick_resistance) {
             pline("It doesn't seem at all sickening, though...");
         } else {
@@ -1945,7 +2027,7 @@ eatcorpse(struct obj *otmp)
     /* now any corpse left too long will make you mildly ill */
     } else if ((rotted > 5L || (rotted > 3L && rn2(5))) && !Sick_resistance) {
         tp++;
-        You_feel("%ssick.", (Sick) ? "very " : "");
+        You_feel((Sick) ? "very sick." : "sick.");
         losehp(rnd(8), !glob ? "cadaver" : "rotted glob", KILLED_BY_AN);
     }
 
@@ -2203,12 +2285,11 @@ fprefx(struct obj *otmp)
                 /* based on an old Usenet joke, a fake a.out manual page */
                 int x = rnd(100);
 
-                pline("%s -- core dumped.",
-                      (x <= 75)
-                         ? "Segmentation fault"
+                pline((x <= 75)
+                         ? "Segmentation fault -- core dumped."
                          : (x <= 99)
-                            ? "Bus error"
-                            : "Yo' mama");
+                            ? "Bus error -- core dumped."
+                            : "Yo' mama -- core dumped.");
             }
 #endif
         } else {
@@ -2816,11 +2897,10 @@ doeat_nonfood(struct obj *otmp)
         } else
             You("seem unaffected by the poison.");
     } else if (!nodelicious) {
-        pline("%s%s is delicious!",
-              (obj_is_pname(otmp)
+        pline((obj_is_pname(otmp)
                && otmp->oartifact < ART_ORB_OF_DETECTION)
-              ? ""
-              : "This ",
+              ? "%s is delicious!"
+              : "This %s is delicious!",
               (otmp->oclass == COIN_CLASS)
               ? foodword(otmp)
               : singular(otmp, xname));
@@ -3502,10 +3582,13 @@ newuhs(boolean incr)
               : "The munchies are interfering with your motor capabilities.");
             else if (incr && (Role_if(PM_WIZARD) || Race_if(PM_ELF)
                               || Role_if(PM_VALKYRIE)))
-                pline("%s needs food, badly!",
-                      (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE))
-                          ? gu.urole.name.m
-                          : "Elf");
+                /* the hero's own role as the language shows it (the same
+                   string as gu.urole.name.m in English) */
+                if (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE))
+                    pline("%s needs food, badly!",
+                          urole_shown(flags.female));
+                else
+                    pline("Elf needs food, badly!");
             else
                 You(!incr ? "are still weak."
                     : (u.uhunger < 45) ? "feel weak."
@@ -3653,17 +3736,19 @@ floorfood(
             boolean nodig = (levl[u.ux][u.uy].wall_info & W_NONDIGGABLE) != 0;
 
             c = 'n';
-            Strcpy(qbuf, "There are iron bars here");
             if (nodig || u.uhunger > 1500) {
-                pline("%s but you %s eat them.", qbuf,
-                      nodig ? "cannot" : "are too full to");
+                pline(nodig ? "There are iron bars here but you cannot eat "
+                              "them."
+                            : "There are iron bars here but you are too full "
+                              "to eat them.");
             } else {
-                Strcat(qbuf, (!svc.context.digging.chew
+                Strcpy(qbuf, (!svc.context.digging.chew
                               || !u_at(svc.context.digging.pos.x,
                                        svc.context.digging.pos.y)
                               || !on_level(&svc.context.digging.level, &u.uz))
-                              ? "; eat them?"
-                              : "; resume eating them?");
+                              ? "There are iron bars here; eat them?"
+                              : "There are iron bars here; resume eating "
+                                "them?");
                 c = yn_function(qbuf, ynqchars, 'n', TRUE);
             }
             if (c == 'y')
@@ -3745,7 +3830,14 @@ floorfood(
     }
     if (otmp && corpsecheck && !(offering && otmp->oclass == AMULET_CLASS)) {
         if (otmp->otyp != CORPSE || (corpsecheck == 2 && !tinnable(otmp))) {
-            You_cant("%s that!", verb);
+            if (!strcmp(verb, "eat"))
+                You_cant("eat that!");
+            else if (!strcmp(verb, "sacrifice"))
+                You_cant("sacrifice that!");
+            else if (!strcmp(verb, "tin"))
+                You_cant("tin that!");
+            else
+                You_cant("%s that!", verb);
             otmp = (struct obj *) 0;
         }
     }
