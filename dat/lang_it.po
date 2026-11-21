@@ -18519,6 +18519,17 @@ msgstr "      Oracolo di Delfi."
 msgid "Level teleport to where:"
 msgstr "Teletrasporto di livello verso:"
 
+#. %1$s = annotation
+#: src/dungeon.c:2563
+#, c-format
+msgid "You remember this level as %s."
+msgstr "Ricordi questo livello come %s."
+
+#. prompt
+#: src/dungeon.c:2613
+msgid "What do you want to call this dungeon level?"
+msgstr "Come vuoi chiamare questo livello del dungeon?"
+
 #. FRAGMENT?
 #. overview line that starts with PREFIX
 #: src/dungeon.c:3260
@@ -20709,6 +20720,12 @@ msgstr "L'acqua è disgustosa!  Hai un conato e vomiti."
 msgid "The water is contaminated!"
 msgstr "L'acqua è contaminata!"
 
+#. %1$s = fruitname(FALSE)
+#: src/fountain.c:302
+#, c-format
+msgid "Perhaps it is runoff from the nearby %s farm."
+msgstr "Forse è lo scolo della vicina fattoria di %s."
+
 #: src/fountain.c:321
 msgid "This water's no good!"
 msgstr "Quest'acqua non va bene!"
@@ -22493,6 +22510,514 @@ msgid " Total elapsed playing time is %s hours."
 msgstr " Il tempo di gioco trascorso è di %s ore."
 
 #. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day."
+msgstr " Il tempo di gioco trascorso è di %s giorno."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days."
+msgstr " Il tempo di gioco trascorso è di %s giorni."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour."
+msgstr " Il tempo di gioco trascorso è di %s ora."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s hour."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s ora."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s hours."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s ore."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s hour."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s ora."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s hours."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s ore."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s ora e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s ora e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s ore e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ora e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ora e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ore e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ore e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hour and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ora e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hour and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ora e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hours and %s minute."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ore e %s minuto."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hours and %s minutes."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ore e %s minuti."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorno e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorni e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ora e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ora e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ore e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ore e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hour and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ora e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hour and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ora e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hours and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ore e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s hours and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s ore e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hour and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ora e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hour and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ora e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hours and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ore e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s hours and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s ore e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s day, %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorno, %s minuti e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s days, %s minutes and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s giorni, %s minuti e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour, %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ora, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour, %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ora, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hour, %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ora, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours, %s minute and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ore, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours, %s minute and %s seconds."
+msgstr " Il tempo di gioco trascorso è di %s ore, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid " Total elapsed playing time is %s hours, %s minutes and %s second."
+msgstr " Il tempo di gioco trascorso è di %s ore, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hour, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ora, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hour, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ora, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hour, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ora, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hour, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ora, %s minuti e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hours, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ore, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hours, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ore, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hours, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ore, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s day, %s hours, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorno, %s ore, %s minuti e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hour, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ora, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hour, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ora, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hour, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ora, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hour, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ora, %s minuti e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hours, %s minute and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ore, %s minuto e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hours, %s minute and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ore, %s minuto e %s secondi."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hours, %s minutes and %s second."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ore, %s minuti e %s secondo."
+
+#. FRAGMENT?
+#. elapsed time (fmt_elapsed_time())
+#: src/insight.c:28
+#, c-format
+msgid ""
+" Total elapsed playing time is %s days, %s hours, %s minutes and %s seconds."
+msgstr ""
+" Il tempo di gioco trascorso è di %s giorni, %s ore, %s minuti e %s secondi."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:47
 msgid " You are weak from severe hunger."
@@ -22592,6 +23117,42 @@ msgstr " Non hai fame."
 #: src/insight.c:327
 msgid " You are trapped in a pit."
 msgstr " Sei in trappola in una fossa."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take half unknown damage."
+msgstr " Subisci metà dei danni sconosciuti."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take half spell damage."
+msgstr " Subisci metà dei danni da incantesimi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take half physical damage."
+msgstr " Subisci metà dei danni fisici."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take reduced unknown damage."
+msgstr " Subisci danni sconosciuti ridotti."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take reduced spell damage."
+msgstr " Subisci danni da incantesimi ridotti."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:332
+msgid " You take reduced physical damage."
+msgstr " Subisci danni fisici ridotti."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
@@ -22914,6 +23475,12 @@ msgctxt "rolefmt"
 msgid "Its opponents were %s (%s) and %s (%s)."
 msgstr "I suoi avversari erano %1$s (%2$s) e %3$s (%4$s)."
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:552
+msgid " You have disabled loading and storing of bones levels."
+msgstr " Hai disattivato il caricamento e il salvataggio dei livelli bones."
+
 # ^X section headings
 #. text
 #: src/insight.c:639
@@ -23046,6 +23613,66 @@ msgstr " Sei nella fase finale, %{the:su}1$s."
 msgid " You are in the endgame, on the %s."
 msgstr " Sei nella fase finale, %{the:su}1$s."
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:854
+msgid " It is the midnight hour."
+msgstr " È l'ora di mezzanotte."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:856
+msgid " It is nighttime."
+msgstr " È notte."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a full moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era piena."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a full moon in effect."
+msgstr " La luna è piena."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a new moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era nuova."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a new moon in effect."
+msgstr " La luna è nuova."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a first quarter moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era in primo quarto."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a first quarter moon in effect."
+msgstr " La luna è in primo quarto."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a last quarter moon in effect when your adventure ended."
+msgstr " Alla fine della tua avventura la luna era in ultimo quarto."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:876
+msgid " There is a last quarter moon in effect."
+msgstr " La luna è in ultimo quarto."
+
 #. text
 #: src/insight.c:902
 msgid "Basics:"
@@ -23099,6 +23726,20 @@ msgid " You have %s out of %s energy points (spell power)."
 msgstr " Hai %s punti energia su %s (potere magico)."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:925
+#, c-format
+msgid " Your score is %s."
+msgstr " Il tuo punteggio è %s."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:925
+#, c-format
+msgid " Your score is %s before end-of-game adjustments."
+msgstr " Il tuo punteggio è %s prima dei conteggi di fine partita."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:941
 #, c-format
@@ -23125,6 +23766,27 @@ msgstr " Il tuo portafoglio è vuoto."
 msgid ""
 " Your wallet is empty, but you have %s zorkmids stashed away in your pack."
 msgstr " Il tuo portafoglio è vuoto, ma hai %s monete d'oro nello zaino."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:975
+#, c-format
+msgid " You have %s hit dice (actually %s)."
+msgstr " Hai %s dadi vita (in realtà %s)."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:975
+#, c-format
+msgid " You have %s hit die."
+msgstr " Hai %s dado vita."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:975
+#, c-format
+msgid " You have %s hit dice."
+msgstr " Hai %s dadi vita."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23284,6 +23946,13 @@ msgstr ""
 " La tua intelligenza è %s (attuale; base: %s, massimo: %s, limite: %s)."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1006
+#, c-format
+msgid " you have %s more stashed away in your pack."
+msgstr " nello zaino ne hai %s in più."
+
+#. FRAGMENT?
 #. characteristic line, present tense
 #: src/insight.c:1006
 #, c-format
@@ -23419,6 +24088,30 @@ msgstr " Sei sepolt%{u:o|a}."
 
 #. FRAGMENT?
 #. ^X or #conduct line
+#: src/insight.c:1199
+msgid " You are in water."
+msgstr " Sei in acqua."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1206
+msgid " You are walking on water."
+msgstr " Cammini sull'acqua."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1206
+msgid " You are walking on lava."
+msgstr " Cammini sulla lava."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1216
+msgid " You are turning to stone."
+msgstr " Ti stai trasformando in pietra."
+
+#. FRAGMENT?
+#. ^X or #conduct line
 #: src/insight.c:1218
 msgid " You are nauseated."
 msgstr " Hai la nausea."
@@ -23428,6 +24121,12 @@ msgstr " Hai la nausea."
 #: src/insight.c:1220
 msgid " You are stunned."
 msgstr " Sei stordit%{u:o|a}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1222
+msgid " You are turning into slime."
+msgstr " Ti stai trasformando in melma."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23467,6 +24166,18 @@ msgid " You are punished."
 msgstr " Sei punit%{u:o|a}."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1252
+msgid " You are terminally sick from illness."
+msgstr " Sei in fin di vita per una malattia."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1254
+msgid " You are terminally sick from food poisoning."
+msgstr " Sei in fin di vita per un'intossicazione alimentare."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:1363
 msgid " You are hungry."
@@ -23477,6 +24188,12 @@ msgstr " Hai fame."
 #: src/insight.c:1372
 msgid " You are faint due to starvation."
 msgstr " Stai per svenire per la fame."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1385
+msgid " You fumble."
+msgstr " Inciampi continuamente."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
@@ -23509,6 +24226,12 @@ msgid " You are extremely unlucky."
 msgstr " Sei estremamente sfortunat%{u:o|a}."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1398
+msgid " You hunger rapidly."
+msgstr " Ti viene fame in fretta."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:1409
 msgid " You are unencumbered."
@@ -23518,6 +24241,12 @@ msgstr " Non sei appesantit%{u:o|a}."
 #. ^X or #conduct line
 #: src/insight.c:1430
 msgid " You aren't wearing any armor."
+msgstr " Non indossi nessuna armatura."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1468
+msgid " You do not wear any armor."
 msgstr " Non indossi nessuna armatura."
 
 # insight.c enl_skill_i18n(): whole sentences for the wielded weapon
@@ -23633,6 +24362,12 @@ msgstr " Abilità (%1$s): gran maestro."
 msgid " You have grand master skill with %s and can enhance that."
 msgstr " Abilità (%1$s): gran maestro, puoi migliorarla."
 
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1532
+msgid " You are wielding two weapons at once."
+msgstr " Impugni due armi contemporaneamente."
+
 #. text
 #: src/insight.c:1711
 msgid "Attributes:"
@@ -23700,6 +24435,24 @@ msgstr " Sei resistente al veleno."
 
 #. FRAGMENT?
 #. ^X or #conduct line
+#: src/insight.c:1757
+msgid " You are the Hand of Elbereth."
+msgstr " Sei la Mano di Elbereth."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1757
+msgid " You are the Envoy of Balance."
+msgstr " Sei l'Inviato dell'Equilibrio."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1757
+msgid " You are the Glory of Arioch."
+msgstr " Sei la Gloria di Arioch."
+
+#. FRAGMENT?
+#. ^X or #conduct line
 #: src/insight.c:1761
 msgid " You are level-drain resistant."
 msgstr " Sei resistente al risucchio di livelli."
@@ -23760,6 +24513,18 @@ msgid " You are warned."
 msgstr " Sei avvertit%{u:o|a} dei pericoli."
 
 #. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1797
+msgid " You are temporarily acid resistant."
+msgstr " Sei temporaneamente resistente all'acido."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1808
+msgid " You are temporarily petrification resistant."
+msgstr " Sei temporaneamente resistente alla pietrificazione."
+
+#. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:1812
 msgid " You will confuse monsters when hitting them."
@@ -23770,6 +24535,12 @@ msgstr " Confonderai i mostri quando li colpisci."
 #: src/insight.c:1812
 msgid " You will confuse monsters when hitting them (next hit only)."
 msgstr " Confonderai i mostri quando li colpisci (solo il prossimo colpo)."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1820
+msgid " You aren't subject to light-induced blindness."
+msgstr " Non soffri di cecità da luce."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23786,14 +24557,68 @@ msgstr " Hai la ricerca automatica."
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:1826
+msgid " You will see invisible when not blind."
+msgstr " Vedrai l'invisibile quando non sei %{u:cieco|cieca}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1826
 msgid " You are clairvoyant."
 msgstr " Sei chiaroveggente."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1829
+msgid " You would see invisible if not blind."
+msgstr " Vedresti l'invisibile se non fossi %{u:cieco|cieca}."
 
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:1833
 msgid " You have infravision."
 msgstr " Hai l'infravisione."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1842 src/insight.c:1853
+msgid " You are aware of the presence of orcs."
+msgstr " Avverti la presenza di orchi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1842 src/insight.c:1853
+msgid " You are aware of the presence of elves."
+msgstr " Avverti la presenza di elfi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1842 src/insight.c:1853
+msgid " You are aware of the presence of demons."
+msgstr " Avverti la presenza di demoni."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1842
+msgid " You are aware of the presence of something."
+msgstr " Avverti la presenza di qualcosa."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1853
+msgid " You are aware of the presence of humans and elves."
+msgstr " Avverti la presenza di umani ed elfi."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1853
+msgid " You are aware of the presence of humans."
+msgstr " Avverti la presenza di umani."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1853
+msgid " You are aware of the presence of certain monsters."
+msgstr " Avverti la presenza di certi mostri."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23839,9 +24664,69 @@ msgstr " Hai il controllo del teletrasporto."
 
 #. FRAGMENT?
 #. ^X or #conduct line
+#: src/insight.c:1908
+msgid " You are more charismatic."
+msgstr " Sei più carismatic%{u:o|a}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1908
+msgid " You are less charismatic."
+msgstr " Sei meno carismatic%{u:o|a}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1908
+msgid " You are charismatic."
+msgstr " Sei carismatic%{u:o|a}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1917
+msgid " You are visible."
+msgstr " Sei visibile."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1925
+msgid " You would be stealthy if not mounted."
+msgstr " Saresti furtiv%{u:o|a} se non fossi in sella."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1925
+msgid " You would be stealthy."
+msgstr " Saresti furtiv%{u:o|a}."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1928
+msgid " You aggravate monsters."
+msgstr " Irriti i mostri."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1931
+msgid " You cause conflict."
+msgstr " Provochi conflitto."
+
+#. FRAGMENT?
+#. ^X or #conduct line
 #: src/insight.c:1954
 msgid " You can cling to the ceiling."
 msgstr " Puoi aggrapparti al soffitto."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1966
+msgid " You would fly if you weren't levitating."
+msgstr " Potresti volare se non fossi in levitazione."
+
+#. FRAGMENT?
+#. ^X or #conduct line
+#: src/insight.c:1966
+msgid " You would fly if you weren't trapped."
+msgstr " Potresti volare se non fossi in trappola."
 
 #. FRAGMENT?
 #. ^X or #conduct line
