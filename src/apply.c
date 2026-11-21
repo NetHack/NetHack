@@ -138,22 +138,29 @@ use_towel(struct obj *obj)
             if (!ublindf) {
                 old = u.ucreamed;
                 u.ucreamed += rn1(10, 3);
-                pline("Yecch!  Your %s %s gunk on it!", body_part(FACE),
-                      (old ? "has more" : "now has"));
+                pline(old ? "Yecch!  Your %s has more gunk on it!"
+                          : "Yecch!  Your %s now has gunk on it!",
+                      body_part(FACE));
                 make_blinded(BlindedTimeout + (long) u.ucreamed - old, TRUE);
             } else {
-                const char *what;
+                /* the kind of blindfold: lenses, another towel, or other */
+                boolean lenses = (ublindf->otyp == LENSES),
+                        towel = (!lenses && obj->otyp == ublindf->otyp);
 
-                what = (ublindf->otyp == LENSES)
-                           ? "lenses"
-                           : (obj->otyp == ublindf->otyp) ? "other towel"
-                                                          : "blindfold";
                 if (ublindf->cursed) {
-                    You("push your %s %s.", what,
-                        rn2(2) ? "cock-eyed" : "crooked");
+                    if (rn2(2))
+                        You(lenses ? "push your lenses cock-eyed."
+                            : towel ? "push your other towel cock-eyed."
+                              : "push your blindfold cock-eyed.");
+                    else
+                        You(lenses ? "push your lenses crooked."
+                            : towel ? "push your other towel crooked."
+                              : "push your blindfold crooked.");
                 } else {
                     struct obj *saved_ublindf = ublindf;
-                    You("push your %s off.", what);
+                    You(lenses ? "push your lenses off."
+                        : towel ? "push your other towel off."
+                          : "push your blindfold off.");
                     Blindf_off(ublindf);
                     dropx(saved_ublindf);
                 }
@@ -227,9 +234,10 @@ its_dead(coordxy rx, coordxy ry, int *resp)
         ; /* nothing to do */
 
     } else if (Hallucination) {
+        /* variations on "He's dead, Jim." (Star Trek's Dr McCoy) */
         if (!corpse) {
             /* it's a statue */
-            Strcpy(buf, "You're both stoned");
+            You_hear("a voice say, \"You're both stoned, Jim.\"");
         } else if (corpse->quan == 1L && !more_corpses) {
             int gndr = 2; /* neuter: "it" */
             struct monst *mtmp = get_mtraits(corpse, FALSE);
@@ -246,13 +254,16 @@ its_dead(coordxy rx, coordxy ry, int *resp)
                 else if (is_male(mptr))
                     gndr = 0;
             }
-            Sprintf(buf, "%s's dead", genders[gndr].he); /* "he"/"she"/"it" */
-            buf[0] = highc(buf[0]);
+            /* "he"/"she"/"it" */
+            if (gndr == 0)
+                You_hear("a voice say, \"He's dead, Jim.\"");
+            else if (gndr == 1)
+                You_hear("a voice say, \"She's dead, Jim.\"");
+            else
+                You_hear("a voice say, \"It's dead, Jim.\"");
         } else { /* plural */
-            Strcpy(buf, "They're dead");
+            You_hear("a voice say, \"They're dead, Jim.\"");
         }
-        /* variations on "He's dead, Jim." (Star Trek's Dr McCoy) */
-        You_hear("a voice say, \"%s, Jim.\"", buf);
         *resp = ECMD_TIME;
         return TRUE;
 
@@ -276,9 +287,24 @@ its_dead(coordxy rx, coordxy ry, int *resp)
                     corpse = nxtobj(corpse, CORPSE, TRUE);
             } while (corpse && !reviver);
         }
-        You("determine that %s unfortunate being%s %s%s dead.",
-            one ? (here ? "this" : "that") : (here ? "these" : "those"),
-            one ? "" : "s", one ? "is" : "are", reviver ? " mostly" : "");
+        if (reviver)
+            You(one ? (here ? "determine that this unfortunate being is"
+                              " mostly dead."
+                            : "determine that that unfortunate being is"
+                              " mostly dead.")
+                    : (here ? "determine that these unfortunate beings are"
+                              " mostly dead."
+                            : "determine that those unfortunate beings are"
+                              " mostly dead."));
+        else
+            You(one ? (here ? "determine that this unfortunate being is"
+                              " dead."
+                            : "determine that that unfortunate being is"
+                              " dead.")
+                    : (here ? "determine that these unfortunate beings are"
+                              " dead."
+                            : "determine that those unfortunate beings are"
+                              " dead."));
         return TRUE;
 
     } else { /* statue */
@@ -310,8 +336,6 @@ its_dead(coordxy rx, coordxy ry, int *resp)
     }
     return FALSE; /* no corpse or statue */
 }
-
-static const char hollow_str[] = "a hollow sound.  This must be a secret %s!";
 
 /* Strictly speaking it makes no sense for usage of a stethoscope to
    not take any time; however, unless it did, the stethoscope would be
@@ -457,13 +481,13 @@ use_stethoscope(struct obj *obj)
     switch (lev->typ) {
     case SDOOR:
         Soundeffect(se_hollow_sound, 100);
-        You_hear(hollow_str, "door");
+        You_hear("a hollow sound.  This must be a secret door!");
         cvt_sdoor_to_door(lev); /* ->typ = DOOR */
         recalc_block_point(rx, ry);
         feel_newsym(rx, ry);
         return res;
     case SCORR:
-        You_hear(hollow_str, "passage");
+        You_hear("a hollow sound.  This must be a secret passage!");
         lev->typ = CORR, lev->flags = 0;
         unblock_point(rx, ry);
         feel_newsym(rx, ry);
@@ -475,8 +499,6 @@ use_stethoscope(struct obj *obj)
     return res;
 }
 
-static const char whistle_str[] = "produce a %s whistling sound.",
-                  alt_whistle_str[] = "produce a %s, sharp vibration.";
 
 staticfn void
 use_whistle(struct obj *obj)
@@ -489,7 +511,8 @@ use_whistle(struct obj *obj)
         if (Deaf)
             You_feel("rushing air tickle your %s.", body_part(NOSE));
         else
-            You(whistle_str, obj->cursed ? "shrill" : "high");
+            You(obj->cursed ? "produce a shrill whistling sound."
+                            : "produce a high whistling sound.");
         Soundeffect(se_shrill_whistle, 50);
         wake_nearby(TRUE);
         if (obj->cursed)
@@ -503,17 +526,26 @@ use_magic_whistle(struct obj *obj)
     if (!can_blow(&gy.youmonst)) {
         You("are incapable of using the whistle.");
     } else if (obj->cursed && !rn2(2)) {
-        You("produce a %shigh-%s.", Underwater ? "very " : "",
-            Deaf ? "frequency vibration" : "pitched humming noise");
+        if (Underwater)
+            You(Deaf ? "produce a very high-frequency vibration."
+                     : "produce a very high-pitched humming noise.");
+        else
+            You(Deaf ? "produce a high-frequency vibration."
+                     : "produce a high-pitched humming noise.");
         wake_nearby(TRUE);
         if (!rn2(2) && !noteleport_level(&gy.youmonst))
             tele_to_rnd_pet();
     } else {
         /* it's magic!  it works underwater too (at a higher pitch) */
-        You(Deaf ? alt_whistle_str : whistle_str,
-            Hallucination ? "normal"
-            : (Underwater && !Deaf) ? "strange, high-pitched"
-              : "strange");
+        if (Deaf)
+            You(Hallucination ? "produce a normal, sharp vibration."
+                              : "produce a strange, sharp vibration.");
+        else if (Hallucination)
+            You("produce a normal whistling sound.");
+        else
+            You(Underwater
+                ? "produce a strange, high-pitched whistling sound."
+                : "produce a strange whistling sound.");
         Soundeffect(se_shrill_whistle, 80);
         magic_whistled(obj);
     }
@@ -840,8 +872,10 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
     } else if (!obj->leashmon) {
         /* applying a leash which isn't currently in use */
         if (mtmp->mleashed) {
-            pline("This %s is already leashed.",
-                  spotmon ? l_monnam(mtmp) : "creature");
+            if (spotmon)
+                pline("This %s is already leashed.", l_monnam(mtmp));
+            else
+                pline("This creature is already leashed.");
         } else if (unsolid(mtmp->data)) {
             pline("The leash would just fall off.");
         } else if (nolimbs(mtmp->data) && !has_head(mtmp->data)) {
@@ -855,11 +889,18 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
                 Sprintf(lmonbuf, "%s tail", s_suffix(lmonnam));
                 lmonnam = lmonbuf;
             }
-            pline("The leash won't fit onto %s%s.", spotmon ? "your " : "",
-                  lmonnam);
+            if (lmonnam == lmonbuf) /* a long worm's tail */
+                pline("The leash won't fit onto %s%s.",
+                      spotmon ? "your " : "", lmonnam);
+            else if (spotmon)
+                pline("The leash won't fit onto your %s.", lmonnam);
+            else
+                pline("The leash won't fit onto %s.", lmonnam);
         } else {
-            You("slip the leash around %s%s.", spotmon ? "your " : "",
-                l_monnam(mtmp));
+            if (spotmon)
+                You("slip the leash around your %s.", l_monnam(mtmp));
+            else
+                You("slip the leash around %s.", l_monnam(mtmp));
             mtmp->mleashed = 1;
             obj->leashmon = (int) mtmp->m_id;
             mtmp->msleeping = 0;
@@ -876,8 +917,10 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
             mtmp->mleashed = 0;
             obj->leashmon = 0;
             update_inventory();
-            You("remove the leash from %s%s.",
-                spotmon ? "your " : "", l_monnam(mtmp));
+            if (spotmon)
+                You("remove the leash from your %s.", l_monnam(mtmp));
+            else
+                You("remove the leash from %s.", l_monnam(mtmp));
         }
     }
 }
@@ -1019,7 +1062,6 @@ beautiful(void)
     return res;
 }
 
-static const char look_str[] = "look %s.";
 
 staticfn int
 use_mirror(struct obj *obj)
@@ -1068,11 +1110,11 @@ use_mirror(struct obj *obj)
                 pline("Huh?  That doesn't look like you!");
                 make_confused(HConfusion + d(3, 4), FALSE);
             } else if (Hallucination) {
-                You(look_str, hcolor((char *) 0));
+                You("look %s.", hcolor((char *) 0));
             } else if (Sick) {
-                You(look_str, "peaked");
+                You("look peaked.");
             } else if (u.uhs >= WEAK) {
-                You(look_str, "undernourished");
+                You("look undernourished.");
             } else if (Upolyd) {
                 You("look like %s.", an(pmname(&mons[u.umonnum], Ugender)));
             } else {
@@ -1089,9 +1131,9 @@ use_mirror(struct obj *obj)
     }
     if (Underwater) {
         if (useeit)
-            You("%s.",
-                Hallucination ? "give the fish a chance to fix their makeup"
-                              : "reflect the murky water");
+            You(Hallucination
+                ? "give the fish a chance to fix their makeup."
+                : "reflect the murky water.");
         return ECMD_TIME;
     }
     if (u.dz) {
@@ -1150,7 +1192,7 @@ use_mirror(struct obj *obj)
         if (vis)
             pline("%s is frozen by its reflection.", Monnam(mtmp));
         else
-            You_hear("%s stop moving.", something);
+            You_hear("something stop moving.");
         paralyze_monst(mtmp, (int) mtmp->mfrozen + tmp);
     } else if (monable && mtmp->data == &mons[PM_UMBER_HULK]) {
         if (vis)
@@ -1296,7 +1338,7 @@ use_bell(struct obj **optr)
                 pline1(nothing_happens);
                 break;
             case 1:
-                pline("%s opens...", Something);
+                pline("Something opens...");
                 learno = TRUE;
                 break;
             default:
@@ -1325,17 +1367,18 @@ use_bell(struct obj **optr)
 staticfn void
 use_candelabrum(struct obj *obj)
 {
-    const char *s = (obj->spe != 1) ? "candles" : "candle";
+    boolean one = (obj->spe == 1); /* "candle" rather than "candles" */
 
     if (obj->lamplit) {
-        You("snuff the %s.", s);
+        You(one ? "snuff the candle." : "snuff the candles.");
         end_burn(obj, TRUE);
         return;
     }
     if (obj->spe <= 0) {
         struct obj *otmp;
 
-        pline("This %s has no %s.", xname(obj), s);
+        /* (obj->spe is 0 here, so "candles") */
+        pline("This %s has no candles.", xname(obj));
         /* only output tip if candles are in inventory */
         for (otmp = gi.invent; otmp; otmp = otmp->nobj)
             if (Is_candle(otmp))
@@ -1351,22 +1394,33 @@ use_candelabrum(struct obj *obj)
     }
     if (u.uswallow || obj->cursed) {
         if (!Blind)
-            pline_The("%s %s for a moment, then %s.", s, vtense(s, "flicker"),
-                      vtense(s, "die"));
+            pline(one ? "The candle flickers for a moment, then dies."
+                      : "The candles flicker for a moment, then die.");
         return;
     }
     if (obj->spe < 7) {
-        There("%s only %d %s in %s.", vtense(s, "are"), obj->spe, s,
-              the(xname(obj)));
-        if (!Blind)
-            pline("%s lit.  %s dimly.", obj->spe == 1 ? "It is" : "They are",
-                  Tobjnam(obj, "shine"));
+        if (one)
+            There("is only %d candle in %s.", obj->spe, the(xname(obj)));
+        else
+            There("are only %d candles in %s.", obj->spe, the(xname(obj)));
+        if (!Blind) {
+            /* the candelabrum is never plural */
+            if (one)
+                pline("It is lit.  %s shines dimly.",
+                      Tobjnam(obj, (char *) 0));
+            else
+                pline("They are lit.  %s shines dimly.",
+                      Tobjnam(obj, (char *) 0));
+        }
     } else {
-        pline("%s's %s burn%s", The(xname(obj)), s,
-              (Blind ? "." : " brightly!"));
+        if (Blind)
+            pline("%s's candles burn.", The(xname(obj)));
+        else
+            pline("%s's candles burn brightly!", The(xname(obj)));
     }
     if (!invocation_pos(u.ux, u.uy) || On_stairs(u.ux, u.uy)) {
-        pline_The("%s %s being rapidly consumed!", s, vtense(s, "are"));
+        pline_The(one ? "candle is being rapidly consumed!"
+                      : "candles are being rapidly consumed!");
         /* this used to be obj->age /= 2, rounding down; an age of
            1 would yield 0, confusing begin_burn() and producing an
            unlightable, unrefillable candelabrum; round up instead */
@@ -1381,9 +1435,11 @@ use_candelabrum(struct obj *obj)
     } else {
         if (obj->spe == 7) {
             if (Blind)
-                pline("%s a strange warmth!", Tobjnam(obj, "radiate"));
+                pline("%s radiates a strange warmth!",
+                      Tobjnam(obj, (char *) 0));
             else
-                pline("%s with a strange light!", Tobjnam(obj, "glow"));
+                pline("%s glows with a strange light!",
+                      Tobjnam(obj, (char *) 0));
         }
         obj->known = 1;
     }
@@ -1429,9 +1485,6 @@ use_candle(struct obj **optr)
     } else {
         if ((long) otmp->spe + obj->quan > 7L) {
             obj = splitobj(obj, 7L - (long) otmp->spe);
-            /* avoid a grammatical error if obj->quan gets
-               reduced to 1 candle from more than one */
-            s = (obj->quan != 1) ? "candles" : "candle";
         } else
             *optr = 0;
 
@@ -1443,13 +1496,21 @@ use_candle(struct obj **optr)
         if (was_lamplit)
             end_burn(obj, TRUE);
 
-        You("attach %ld%s %s to %s.", obj->quan, !otmp->spe ? "" : " more", s,
-            the(xname(otmp)));
+        /* (obj->quan may have been reduced to 1 candle from more than one) */
+        if (!otmp->spe)
+            You(obj->quan == 1L ? "attach %ld candle to %s."
+                                : "attach %ld candles to %s.",
+                obj->quan, the(xname(otmp)));
+        else
+            You(obj->quan == 1L ? "attach %ld more candle to %s."
+                                : "attach %ld more candles to %s.",
+                obj->quan, the(xname(otmp)));
         if (!otmp->spe || otmp->age > obj->age)
             otmp->age = obj->age;
         otmp->spe += (int) obj->quan;
         if (otmp->lamplit && !was_lamplit)
-            pline_The("new %s magically %s!", s, vtense(s, "ignite"));
+            pline_The(obj->quan == 1L ? "new candle magically ignites!"
+                                      : "new candles magically ignite!");
         else if (!otmp->lamplit && was_lamplit)
             pline((obj->quan > 1L) ? "They go out." : "It goes out.");
         if (obj->unpaid) {
@@ -1457,10 +1518,14 @@ use_candle(struct obj **optr)
                                = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE));
 
             SetVoice(shkp, 0, 80, 0);
-            verbalize("You %s %s, you bought %s!",
-                      otmp->lamplit ? "burn" : "use",
-                      (obj->quan > 1L) ? "them" : "it",
-                      (obj->quan > 1L) ? "them" : "it");
+            if (otmp->lamplit)
+                verbalize((obj->quan > 1L)
+                          ? "You burn them, you bought them!"
+                          : "You burn it, you bought it!");
+            else
+                verbalize((obj->quan > 1L)
+                          ? "You use them, you bought them!"
+                          : "You use it, you bought it!");
         }
         if (obj->quan < 7L && otmp->spe == 7)
             pline(otmp->lamplit ? "%s now has seven lit candles attached."
@@ -1624,9 +1689,10 @@ catch_lit(struct obj *obj)
             /* if it catches while you have it, then it's your tough luck */
             check_unpaid(obj);
             SetVoice(shkp, 0, 80, 0);
-            verbalize("That's in addition to the cost of %s %s, of course.",
-                      my_your_name(obj),
-                      (obj->quan == 1L) ? "itself" : "themselves");
+            verbalize((obj->quan == 1L)
+              ? "That's in addition to the cost of %s itself, of course."
+              : "That's in addition to the cost of %s themselves, of course.",
+                      my_your_name(obj));
             bill_dummy_object(obj);
         }
         begin_burn(obj, FALSE);
@@ -1693,16 +1759,22 @@ use_lamp(struct obj *obj)
             check_unpaid(obj);
             pline("%s%s is now on.", Shk_Your(buf, obj), lamp);
         } else { /* candle(s) */
-            pline("%s flame%s %s%s", s_suffix(Yname2(obj)), plur(obj->quan),
-                  otense(obj, "burn"), Blind ? "." : " brightly!");
+            /* a candle's name does not end in 's', the plural's does, so
+               s_suffix() of it adds "'s" or just "'" */
+            if (obj->quan == 1L)
+                pline(Blind ? "%s's flame burns."
+                            : "%s's flame burns brightly!", Yname2(obj));
+            else
+                pline(Blind ? "%s' flames burn." : "%s' flames burn brightly!",
+                      Yname2(obj));
             if (obj->unpaid && costly_spot(u.ux, u.uy)
                 && obj->age == 20L * (long) objects[obj->otyp].oc_cost) {
-                const char *ithem = (obj->quan > 1L) ? "them" : "it";
                 struct monst *shkp VOICEONLY
                                = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE));
 
                 SetVoice(shkp, 0, 80, 0);
-                verbalize("You burn %s, you bought %s!", ithem, ithem);
+                verbalize((obj->quan > 1L) ? "You burn them, you bought them!"
+                                           : "You burn it, you bought it!");
                 bill_dummy_object(obj);
             }
         }
@@ -2121,11 +2193,12 @@ jump(int magic) /* 0=Physical, otherwise skill level */
                 break;
             case TT_BURIEDBALL:
             case TT_INFLOOR:
-                You("strain your %s, but you're still %s.",
-                    makeplural(body_part(LEG)),
-                    (u.utraptype == TT_INFLOOR)
-                        ? "stuck in the floor"
-                        : "attached to the buried ball");
+                if (u.utraptype == TT_INFLOOR)
+                    You("strain your %s, but you're still stuck in the floor.",
+                        makeplural(body_part(LEG)));
+                else
+                    You("strain your %s, but you're still attached to the"
+                        " buried ball.", makeplural(body_part(LEG)));
                 set_wounded_legs(LEFT_SIDE, rn1(10, 11));
                 set_wounded_legs(RIGHT_SIDE, rn1(10, 11));
                 return ECMD_TIME;
@@ -2215,7 +2288,7 @@ use_tinning_kit(struct obj *obj)
     if (!(corpse = floorfood("tin", 2)))
         return;
     if (corpse->oeaten) {
-        You("cannot tin %s which is partly eaten.", something);
+        You("cannot tin something which is partly eaten.");
         return;
     }
     mptr = &mons[corpse->corpsenm];
@@ -2590,14 +2663,21 @@ use_figurine(struct obj **optr)
     /* Passing FALSE arg here will result in messages displayed */
     if (!figurine_location_checks(obj, &cc, FALSE))
         return ECMD_TIME;
-    You("%s and it %stransforms.",
-        (u.dx || u.dy) ? "set the figurine beside you"
-                       : (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
-                          || is_pool(cc.x, cc.y))
-                             ? "release the figurine"
-                             : (u.dz < 0 ? "toss the figurine into the air"
-                                         : "set the figurine on the ground"),
-        Blind ? "supposedly " : "");
+    if (u.dx || u.dy)
+        You(Blind ? "set the figurine beside you and it supposedly transforms."
+                  : "set the figurine beside you and it transforms.");
+    else if (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
+             || is_pool(cc.x, cc.y))
+        You(Blind ? "release the figurine and it supposedly transforms."
+                  : "release the figurine and it transforms.");
+    else if (u.dz < 0)
+        You(Blind ? "toss the figurine into the air and it supposedly"
+                    " transforms."
+                  : "toss the figurine into the air and it transforms.");
+    else
+        You(Blind ? "set the figurine on the ground and it supposedly"
+                    " transforms."
+                  : "set the figurine on the ground and it transforms.");
     (void) make_familiar(obj, cc.x, cc.y, FALSE);
     (void) stop_timer(FIG_TRANSFORM, obj_to_any(obj));
     useup(obj);
@@ -2849,39 +2929,41 @@ staticfn void
 use_trap(struct obj *otmp)
 {
     int ttyp, tmp;
-    const char *what = (char *) 0;
+    boolean cant = TRUE; /* reset the trap setting and give up */
     char buf[BUFSZ];
     int levtyp = levl[u.ux][u.uy].typ;
     const char *occutext = "setting the trap";
 
     if (nohands(gy.youmonst.data))
-        what = "without hands";
+        You_cant("set a trap without hands!");
     else if (Stunned)
-        what = "while stunned";
+        You_cant("set a trap while stunned!");
     else if (u.uswallow)
-        what = digests(u.ustuck->data) ? "while swallowed" : "while engulfed";
+        You_cant(digests(u.ustuck->data) ? "set a trap while swallowed!"
+                                         : "set a trap while engulfed!");
     else if (Underwater)
-        what = "underwater";
+        You_cant("set a trap underwater!");
     else if (Levitation)
-        what = "while levitating";
+        You_cant("set a trap while levitating!");
     else if (is_pool(u.ux, u.uy))
-        what = "in water";
+        You_cant("set a trap in water!");
     else if (is_lava(u.ux, u.uy))
-        what = "in lava";
+        You_cant("set a trap in lava!");
     else if (On_stairs(u.ux, u.uy)) {
         stairway *stway = stairway_at(u.ux, u.uy);
-        what = stway->isladder ? "on the ladder" : "on the stairs";
+        You_cant(stway->isladder ? "set a trap on the ladder!"
+                                 : "set a trap on the stairs!");
     } else if (IS_FURNITURE(levtyp) || IS_OBSTRUCTED(levtyp)
              || closed_door(u.ux, u.uy) || t_at(u.ux, u.uy))
-        what = "here";
+        You_cant("set a trap here!");
     else if (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz))
-        what = (levtyp == AIR)
-                   ? "in midair"
-                   : (levtyp == CLOUD)
-                         ? "in a cloud"
-                         : "in this place"; /* Air/Water Plane catch-all */
-    if (what) {
-        You_cant("set a trap %s!", what);
+        /* Air/Water Plane catch-all: in this place */
+        You_cant((levtyp == AIR) ? "set a trap in midair!"
+                 : (levtyp == CLOUD) ? "set a trap in a cloud!"
+                   : "set a trap in this place!");
+    else
+        cant = FALSE;
+    if (cant) {
         reset_trapset();
         return;
     }
@@ -3114,9 +3196,9 @@ use_whip(struct obj *obj)
          * if you're confused (and thus off the mark)
          *    - you only end up hitting.
          */
-        const char *wrapped_what = sobj_at(BOULDER, rx, ry) ? "a boulder"
-                                   : IS_FURNITURE(levl[rx][ry].typ)
-                                     ? something : (char *) 0;
+        boolean wboulder = (sobj_at(BOULDER, rx, ry) != 0),
+                wfurniture = (!wboulder && IS_FURNITURE(levl[rx][ry].typ));
+        const char *wrapped_what = (char *) 0; /* a big monster's name */
 
         if (mtmp) {
             /* if a big monster is known to be present, target it in
@@ -3126,15 +3208,20 @@ use_whip(struct obj *obj)
             if (bigmonst(mtmp->data) && canspotmon(mtmp))
                 wrapped_what = strcpy(buf, mon_nam(mtmp));
 
-            if (!wrapped_what)
+            if (!wrapped_what && !wboulder && !wfurniture)
                 goto whipattack;
         }
-        if (wrapped_what) {
+        if (wrapped_what || wboulder || wfurniture) {
             coord cc;
 
             cc.x = rx;
             cc.y = ry;
-            You("wrap your bullwhip around %s.", wrapped_what);
+            if (wrapped_what)
+                You("wrap your bullwhip around %s.", wrapped_what);
+            else if (wboulder)
+                You("wrap your bullwhip around a boulder.");
+            else
+                You("wrap your bullwhip around something.");
             if (proficient && rn2(proficient + 2)) {
                 if (!mtmp || enexto(&cc, rx, ry, gy.youmonst.data)) {
                     You("yank yourself out of the pit!");
@@ -3164,9 +3251,14 @@ use_whip(struct obj *obj)
                blind or formerly hidden monster is also invisible) */
             spotitnow = canspotmon(mtmp);
             if (spotitnow || !glyph_is_invisible(levl[rx][ry].glyph)) {
-                pline("%s is there that you %s.",
-                      !spotitnow ? "A monster" : Amonnam(mtmp),
-                      !Blind ? "couldn't see" : "hadn't noticed");
+                if (!spotitnow)
+                    pline(!Blind ? "A monster is there that you couldn't see."
+                                 : "A monster is there that you hadn't"
+                                   " noticed.");
+                else
+                    pline(!Blind ? "%s is there that you couldn't see."
+                                 : "%s is there that you hadn't noticed.",
+                          Amonnam(mtmp));
                 if (!spotitnow)
                     map_invisible(rx, ry);
                 else
@@ -3453,7 +3545,6 @@ snickersnee_used_dist_attk(struct obj *obj)
 int
 use_pole(struct obj *obj, boolean autohit)
 {
-    const char thump[] = "Thump!  Your blow bounces harmlessly off the %s.";
     int res = ECMD_OK, max_range, min_range, glyph;
     coord cc;
     struct monst *mtmp;
@@ -3559,7 +3650,7 @@ use_pole(struct obj *obj, boolean autohit)
                Note:  we only do this when a statue is displayed here,
                because the player is probably attempting to attack it;
                other statues obscured by anything are just ignored. */
-            pline(thump, "statue");
+            pline("Thump!  Your blow bounces harmlessly off the statue.");
             wake_nearto(gb.bhitpos.x, gb.bhitpos.y, 25);
         }
     } else {
@@ -3568,7 +3659,7 @@ use_pole(struct obj *obj, boolean autohit)
 
         if (glyph_to_obj(glyph) == BOULDER
             && sobj_at(BOULDER, gb.bhitpos.x, gb.bhitpos.y)) {
-            pline(thump, "boulder");
+            pline("Thump!  Your blow bounces harmlessly off the boulder.");
             wake_nearto(gb.bhitpos.x, gb.bhitpos.y, 25);
         } else if (!accessible(gb.bhitpos.x, gb.bhitpos.y)
                    || IS_FURNITURE(levl[gb.bhitpos.x][gb.bhitpos.y].typ)) {
@@ -3604,10 +3695,11 @@ use_cream_pie(struct obj *obj)
     }
     if (Hallucination)
         You("give yourself a facial.");
+    else if (several)
+        You("immerse your %s in one of %s.", body_part(FACE),
+            makeplural(the(xname(obj))));
     else
-        You("immerse your %s in %s%s.", body_part(FACE),
-              several ? "one of " : "",
-              several ? makeplural(the(xname(obj))) : the(xname(obj)));
+        You("immerse your %s in %s.", body_part(FACE), the(xname(obj)));
     if (can_blnd((struct monst *) 0, &gy.youmonst, AT_WEAP, obj)) {
         int blindinc = rnd(25);
 
@@ -3964,8 +4056,12 @@ do_break_wand(struct obj *obj)
                                       "Are you really sure you want to "
                                       "break %s?")))
         return ECMD_OK;
-    pline("Raising %s high above your %s, you %s it in two!", yname(obj),
-          body_part(HEAD), is_fragile ? "snap" : "break");
+    if (is_fragile)
+        pline("Raising %s high above your %s, you snap it in two!",
+              yname(obj), body_part(HEAD));
+    else
+        pline("Raising %s high above your %s, you break it in two!",
+              yname(obj), body_part(HEAD));
 
     /* [ALI] Do this first so that wand is removed from bill. Otherwise,
      * the freeinv() below also hides it from setpaid() which causes problems.
