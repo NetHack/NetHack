@@ -48732,7 +48732,7 @@ msgstr ""
 msgid ""
 "\"You need to remove any unpaid items from that %s and buy them separately.\""
 msgstr ""
-"\"Devi togliere %{this:da}1$s tutti gli articoli non pagati e comprarli "
+"\"Devi togliere %{this:da}1$s tutti gli oggetti non pagati e comprarli "
 "separatamente.\""
 
 #. FRAGMENT?
@@ -49396,7 +49396,7 @@ msgstr "Accetti %1$ld %2$s di credito per %3$s?"
 #. putstr
 #: src/shk.c:4259
 msgid "Unpaid articles already used up:"
-msgstr "Articoli non pagati già consumati:"
+msgstr "Oggetti non pagati già consumati:"
 
 #. prompt
 #. %1$s = Shknam(shk), %2$ld = offer, %3$s = coinword(gold piece), %4$s = xname(obj): the object is the fourth conversion (safe_qbuf_fmt_at)
@@ -54906,7 +54906,7 @@ msgstr ""
 #: src/trap.c:3975
 #, c-format
 msgid "You float up slightly, but you are still stuck in the %s."
-msgstr "Ti sollevi un po', ma sei ancora intrappolat%{u:o|a} %{the:in}1$s."
+msgstr "Ti sollevi un po', ma sei ancora bloccat%{u:o|a} %{the:in}1$s."
 
 #. %1$s = body_part(LEG) [body part: noun]
 #: src/trap.c:3978
