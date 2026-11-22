@@ -235,13 +235,17 @@ void
 cant_reach_floor(coordxy x, coordxy y, boolean up,
                  boolean check_pit, boolean wand_engraving)
 {
-    pline("%s can't reach the %s.",
-          wand_engraving
-              ? "The wand does nothing more, and the tip of the wand"
-              : "You",
-          up  ? ceiling(x, y)
-              : (check_pit && can_reach_floor(FALSE)) ? "bottom of the pit"
-                                                      : surface(x, y));
+    if (!up && check_pit && can_reach_floor(FALSE))
+        pline(wand_engraving
+              ? "The wand does nothing more, and the tip of the wand can't"
+                " reach the bottom of the pit."
+              : "You can't reach the bottom of the pit.");
+    else
+        pline(wand_engraving
+              ? "The wand does nothing more, and the tip of the wand can't"
+                " reach the %s."
+              : "You can't reach the %s.",
+              up ? ceiling(x, y) : surface(x, y));
 }
 
 struct engr *
@@ -346,8 +350,8 @@ read_engr_at(coordxy x, coordxy y)
         case DUST:
             if (!Blind) {
                 sensed = 1;
-                pline("%s is written here in the %s.", Something,
-                      is_ice(x, y) ? "frost" : "dust");
+                pline(is_ice(x, y) ? "Something is written here in the frost."
+                                   : "Something is written here in the dust.");
             }
             break;
         case ENGRAVE:
@@ -360,8 +364,9 @@ read_engr_at(coordxy x, coordxy y)
         case BURN:
             if (!Blind || can_reach_floor(TRUE)) {
                 sensed = 1;
-                pline("Some text has been %s into the %s here.",
-                      is_ice(x, y) ? "melted" : "burned", eloc);
+                pline(is_ice(x, y)
+                      ? "Some text has been melted into the %s here."
+                      : "Some text has been burned into the %s here.", eloc);
             }
             break;
         case MARK:
@@ -410,8 +415,10 @@ read_engr_at(coordxy x, coordxy y)
                      && strchr(".!?", et[elen - 1]))) {
                 endpunct = ".";
             }
-            You("%s: \"%s\"%s", (Blind) ? "feel the words" : "read", et,
-                endpunct);
+            if (Blind)
+                You("feel the words: \"%s\"%s", et, endpunct);
+            else
+                You("read: \"%s\"%s", et, endpunct);
             Strcpy(ep->engr_txt[remembered_text], ep->engr_txt[actual_text]);
             ep->eread = 1;
             ep->erevealed = 1;
@@ -539,8 +546,8 @@ u_can_engrave(void)
         return FALSE;
     } else if (IS_AIR(levtyp)) {
         /* airlevel or inside bubble on waterlevel */
-        You_cant("write in %s!",
-                 (levtyp == CLOUD) ? "cloud vapor" : "thin air");
+        You_cant((levtyp == CLOUD) ? "write in cloud vapor!"
+                                   : "write in thin air!");
         return FALSE;
     } else if (!ACCESSIBLE(levtyp)) {
         /* stone, tree, wall, secret corridor, pool, lava, bars */
@@ -1031,7 +1038,11 @@ doengrave(void)
     }
 
     if (de->jello) {
-        You("tickle %s with %s.", mon_nam(u.ustuck), de->writer);
+        if (de->otmp == &hands_obj)
+            You("tickle %s with your %s.", mon_nam(u.ustuck),
+                body_part(FINGERTIP));
+        else
+            You("tickle %s with %s.", mon_nam(u.ustuck), de->writer);
         Your("message dissolves...");
         goto doengr_exit;
     }
@@ -1046,8 +1057,13 @@ doengrave(void)
         }
     }
     if (IS_ALTAR(levl[u.ux][u.uy].typ)) {
-        if (!initial_msg_given)
-            You("make a motion towards the altar with %s.", de->writer);
+        if (!initial_msg_given) {
+            if (de->otmp == &hands_obj)
+                You("make a motion towards the altar with your %s.",
+                    body_part(FINGERTIP));
+            else
+                You("make a motion towards the altar with %s.", de->writer);
+        }
         altar_wrath(u.ux, u.uy);
         goto doengr_exit;
     }
@@ -1137,12 +1153,15 @@ doengrave(void)
         de->ptext = FALSE;
     }
     if (de->zapwand && (de->otmp->spe < 0)) {
-        pline("%s %sturns to dust.", The(xname(de->otmp)),
-              Blind ? "" : "glows violently, then ");
+        pline(Blind ? "%s turns to dust."
+                    : "%s glows violently, then turns to dust.",
+              The(xname(de->otmp)));
         if (!IS_GRAVE(levl[u.ux][u.uy].typ))
-            You(
-    "are not going to get anywhere trying to write in the %s with your dust.",
-                de->frosted ? "frost" : "dust");
+            You(de->frosted
+    ? "are not going to get anywhere trying to write in the frost with your"
+      " dust."
+    : "are not going to get anywhere trying to write in the dust with your"
+      " dust.");
         useup(de->otmp);
         de->otmp = 0; /* wand is now gone */
         de->ptext = FALSE;
@@ -1182,14 +1201,17 @@ doengrave(void)
                 || de->oep->engr_type == ENGR_BLOOD
                 || de->oep->engr_type == MARK) {
                 if (!Blind) {
-                    You("wipe out the message that was %s here.",
-                        (de->oep->engr_type == DUST)
-                            ? (de->frosted
-                                ? "written in the frost"
-                                : "written in the dust")
-                            : (de->oep->engr_type == ENGR_BLOOD)
-                                ? "scrawled in blood"
-                                : "written");
+                    if (de->oep->engr_type == DUST)
+                        You(de->frosted
+                            ? "wipe out the message that was written in the"
+                              " frost here."
+                            : "wipe out the message that was written in the"
+                              " dust here.");
+                    else if (de->oep->engr_type == ENGR_BLOOD)
+                        You("wipe out the message that was scrawled in blood"
+                            " here.");
+                    else
+                        You("wipe out the message that was written here.");
                     del_engr(de->oep);
                     de->oep = (struct engr *) 0;
                     de->disprefresh = TRUE;
@@ -1199,11 +1221,15 @@ doengrave(void)
                 }
             } else if (de->type == DUST || de->type == MARK
                        || de->type == ENGR_BLOOD) {
-                You("cannot wipe out the message that is %s the %s here.",
-                    (de->oep->engr_type == BURN)
-                        ? (de->frosted ? "melted into" : "burned into")
-                        : "engraved in",
-                    surface(u.ux, u.uy));
+                if (de->oep->engr_type == BURN)
+                    You(de->frosted
+                        ? "cannot wipe out the message that is melted into"
+                          " the %s here."
+                        : "cannot wipe out the message that is burned into"
+                          " the %s here.", surface(u.ux, u.uy));
+                else
+                    You("cannot wipe out the message that is engraved in"
+                        " the %s here.", surface(u.ux, u.uy));
                 de->ret = ECMD_TIME;
                 goto doengr_exit;
             } else if (de->type != de->oep->engr_type || c == 'n') {
