@@ -186,18 +186,17 @@ stoned_dialogue(void)
 
 /* hero is getting sicker and sicker prior to vomiting */
 static NEARDATA const char *const vomiting_texts[] = {
-    "are feeling mildly nauseated.", /* 14 */
-    "feel slightly confused.",       /* 11 */
-    "can't seem to think straight.", /* 8 */
-    "feel incredibly sick.",         /* 5 */
-    "are about to vomit."            /* 2 */
+    "You are feeling mildly nauseated.", /* 14 */
+    "You feel slightly confused.",       /* 11 */
+    "You can't seem to think straight.", /* 8 */
+    "You feel incredibly sick.",         /* 5 */
+    "You are about to vomit."            /* 2 */
 };
 
 staticfn void
 vomiting_dialogue(void)
 {
     const char *txt = 0;
-    char buf[BUFSZ];
     long v = (Vomiting & TIMEOUT);
 
     /* note: nhtimeout() hasn't decremented timed properties for the
@@ -208,8 +207,8 @@ vomiting_dialogue(void)
         break;
     case 11:
         txt = vomiting_texts[1];
-        if (strstri(txt, " confused") && Confusion)
-            txt = strsubst(strcpy(buf, txt), " confused", " more confused");
+        if (Confusion)
+            txt = "You feel slightly more confused.";
         break;
     case 6:
         make_stunned((HStun & TIMEOUT) + (long) d(2, 4), FALSE);
@@ -224,8 +223,8 @@ vomiting_dialogue(void)
         break;
     case 8:
         txt = vomiting_texts[2];
-        if (strstri(txt, " think") && Stunned)
-            txt = strsubst(strcpy(buf, txt), "can't seem to ", "can't ");
+        if (Stunned)
+            txt = "You can't think straight.";
         break;
     case 5:
         txt = vomiting_texts[3];
@@ -233,11 +232,11 @@ vomiting_dialogue(void)
     case 2:
         txt = vomiting_texts[4];
         if (cantvomit(gy.youmonst.data))
-            txt = "gag uncontrollably.";
+            txt = "You gag uncontrollably.";
         else if (Hallucination)
             /* "hurl" is short for "hurl chunks" which is slang for
                relatively violent vomiting... */
-            txt = "are about to hurl!";
+            txt = "You are about to hurl!";
         break;
     case 0:
         stop_occupation();
@@ -252,7 +251,7 @@ vomiting_dialogue(void)
                [vomit() issues its own message for the cantvomit() case
                and for the FAINTING-or-worse case where stomach is empty] */
             if (u.uhs < FAINTING)
-                You("%s!", !Hallucination ? "vomit" : "hurl chunks");
+                You(!Hallucination ? "vomit!" : "hurl chunks!");
         }
         vomit();
         break;
@@ -260,7 +259,7 @@ vomiting_dialogue(void)
         break;
     }
     if (txt)
-        You1(txt);
+        pline1(txt);
     exercise(A_CON, FALSE);
 }
 
@@ -318,6 +317,12 @@ static NEARDATA const char *const sickness_texts[] = {
     "Your illness is severe.",
     "You are at Death's door.",
 };
+/* food poisoning says "sickness" instead of "illness" */
+static NEARDATA const char *const food_sickness_texts[] = {
+    "Your sickness feels worse.",
+    "Your sickness is severe.",
+    "You are at Death's door.",
+};
 
 staticfn void
 sickness_dialogue(void)
@@ -327,10 +332,10 @@ sickness_dialogue(void)
     if (i > 0L && i <= SIZE(sickness_texts) && (j % 2) != 0) {
         char buf[BUFSZ], pronounbuf[40];
 
-        Strcpy(buf, sickness_texts[SIZE(sickness_texts) - i]);
         /* change the message slightly for food poisoning */
-        if ((u.usick_type & SICK_NONVOMITABLE) == 0)
-            (void) strsubst(buf, "illness", "sickness");
+        Strcpy(buf, ((u.usick_type & SICK_NONVOMITABLE) == 0
+                     ? food_sickness_texts
+                     : sickness_texts)[SIZE(sickness_texts) - i]);
         if (Hallucination && strstri(buf, "Death's door")) {
             /* youmonst: for Hallucination, mhe()'s mon argument isn't used */
             Strcpy(pronounbuf, mhe(&gy.youmonst));
