@@ -106,7 +106,11 @@ dowrite(struct obj *pen)
                  : "scroll";
     if (Blind) {
         if (!paper->dknown) {
-            You("don't know whether that %s is blank or not.", typeword);
+            You((paper->otyp == SPE_NOVEL)
+                ? "don't know whether that book is blank or not."
+                : (paper->oclass == SPBOOK_CLASS)
+                  ? "don't know whether that spellbook is blank or not."
+                  : "don't know whether that scroll is blank or not.");
             return ECMD_OK;
         } else if (paper->oclass == SPBOOK_CLASS) {
             /* can't write a magic book while blind */
@@ -117,7 +121,10 @@ dowrite(struct obj *pen)
     }
     observe_object(paper);
     if (paper->otyp != SCR_BLANK_PAPER && paper->otyp != SPE_BLANK_PAPER) {
-        pline("That %s is not blank!", typeword);
+        pline((paper->otyp == SPE_NOVEL) ? "That book is not blank!"
+              : (paper->oclass == SPBOOK_CLASS)
+                ? "That spellbook is not blank!"
+                : "That scroll is not blank!");
         exercise(A_WIS, FALSE);
         return ECMD_TIME;
     }
@@ -205,7 +212,9 @@ dowrite(struct obj *pen)
         goto found;
     }
 
-    There("is no such %s!", typeword);
+    There((paper->otyp == SPE_NOVEL) ? "is no such book!"
+          : (paper->oclass == SPBOOK_CLASS) ? "is no such spellbook!"
+            : "is no such scroll!");
     return ECMD_TIME;
  found:
 
@@ -217,13 +226,26 @@ dowrite(struct obj *pen)
         boolean fanfic = !rn2(3), tearup = !rn2(3);
 
         if (!fanfic) {
-            You("%s to write the Great Yendorian Novel, but %s inspiration.",
-                !tearup ? "prepare" : "try",
-                !Hallucination ? "lack" : "have too much");
+            if (!tearup)
+                You(!Hallucination
+                    ? "prepare to write the Great Yendorian Novel,"
+                      " but lack inspiration."
+                    : "prepare to write the Great Yendorian Novel,"
+                      " but have too much inspiration.");
+            else
+                You(!Hallucination
+                    ? "try to write the Great Yendorian Novel,"
+                      " but lack inspiration."
+                    : "try to write the Great Yendorian Novel,"
+                      " but have too much inspiration.");
         } else {
-            You("%sproduce really %s fan-fiction.",
-                !tearup ? "start to " : "",
-                !Hallucination ? "lame" : "awesome");
+            if (!tearup)
+                You(!Hallucination
+                    ? "start to produce really lame fan-fiction."
+                    : "start to produce really awesome fan-fiction.");
+            else
+                You(!Hallucination ? "produce really lame fan-fiction."
+                                   : "produce really awesome fan-fiction.");
         }
         if (!tearup) {
             You("give up on the idea.");
@@ -320,7 +342,8 @@ dowrite(struct obj *pen)
         && rnl(((Role_if(PM_WIZARD) && paper->oclass != SPBOOK_CLASS)
                 || spell_knowledge == spe_GoingStale)
                ? 5 : 15)) {
-        You("%s to write that.", by_descr ? "fail" : "don't know how");
+        You(by_descr ? "fail to write that."
+                     : "don't know how to write that.");
         /* scrolls disappear, spellbooks don't */
         if (paper->oclass == SPBOOK_CLASS) {
             You(
