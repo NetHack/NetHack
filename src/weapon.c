@@ -17,6 +17,7 @@ staticfn boolean peaked_skill(int);
 staticfn int slots_required(int);
 staticfn void skill_advance(int);
 staticfn void add_skills_to_menu(winid, boolean, boolean);
+staticfn void mon_arti_shines(struct monst *, struct obj *) NONNULLARG12;
 
 /* Categories whose names don't come from OBJ_NAME(objects[type])
  */
@@ -77,11 +78,12 @@ static NEARDATA const char kebabable[] = {
 staticfn void
 give_may_advance_msg(int skill)
 {
-    You_feel("more confident in your %sskills.",
-             (skill == P_NONE) ? ""
-                 : (skill <= P_LAST_WEAPON) ? "weapon "
-                     : (skill <= P_LAST_SPELL) ? "spell casting "
-                         : "fighting ");
+    You_feel((skill == P_NONE) ? "more confident in your skills."
+             : (skill <= P_LAST_WEAPON)
+                 ? "more confident in your weapon skills."
+                 : (skill <= P_LAST_SPELL)
+                     ? "more confident in your spell casting skills."
+                     : "more confident in your fighting skills.");
     (void) handle_tip(TIP_ENHANCE);
 }
 
@@ -438,7 +440,6 @@ void
 silver_sears(struct monst *magr UNUSED, struct monst *mdef,
              long silverhit)
 {
-    char rings[20]; /* plenty of room for "rings" */
     int ltyp = ((uleft && (silverhit & W_RINGL) != 0L)
                 ? uleft->otyp : STRANGE_OBJECT),
         rtyp = ((uright && (silverhit & W_RINGR) != 0L)
@@ -457,13 +458,15 @@ silver_sears(struct monst *magr UNUSED, struct monst *mdef,
            rtyp will always be STRANGE_OBJECT) even if both rings are known
            silver [see hmonas(uhitm.c) for explanation of 'multi_claw'] */
         both = ((ltyp == rtyp && l_dknown == r_dknown) || (l_ag && r_ag));
-        Sprintf(rings, "ring%s", both ? "s" : "");
-        Your("%s%s %s %s!",
-             (l_ag || r_ag) ? "silver "
-             : both ? ""
-               : ((silverhit & W_RINGL) != 0L) ? "left "
-                 : "right ",
-             rings, vtense(rings, "sear"), mon_nam(mdef));
+        if (l_ag || r_ag)
+            Your(both ? "silver rings sear %s!" : "silver ring sears %s!",
+                 mon_nam(mdef));
+        else if (both)
+            Your("rings sear %s!", mon_nam(mdef));
+        else if ((silverhit & W_RINGL) != 0L)
+            Your("left ring sears %s!", mon_nam(mdef));
+        else
+            Your("right ring sears %s!", mon_nam(mdef));
     }
 }
 
@@ -796,6 +799,42 @@ possibly_unwield(struct monst *mon, boolean polyspot)
     return;
 }
 
+/* a lit artifact shines in a monster's hand; one whole format for each of
+   the adverbs of arti_light_description(), a stack (never seen) keeps the
+   composed sentence */
+staticfn void
+mon_arti_shines(struct monst *mon, struct obj *obj)
+{
+    if (is_plural(obj)) {
+        pline("%s %s in %s %s!", Tobjnam(obj, "shine"),
+              arti_light_description(obj), s_suffix(mon_nam(mon)),
+              mbodypart(mon, HAND));
+        return;
+    }
+    switch (arti_light_radius(obj)) {
+    case 4:
+        pline("%s shines radiantly in %s %s!", Tobjnam(obj, (char *) 0),
+              s_suffix(mon_nam(mon)), mbodypart(mon, HAND));
+        break;
+    case 3:
+        pline("%s shines brilliantly in %s %s!", Tobjnam(obj, (char *) 0),
+              s_suffix(mon_nam(mon)), mbodypart(mon, HAND));
+        break;
+    case 2:
+        pline("%s shines brightly in %s %s!", Tobjnam(obj, (char *) 0),
+              s_suffix(mon_nam(mon)), mbodypart(mon, HAND));
+        break;
+    case 1:
+        pline("%s shines dimly in %s %s!", Tobjnam(obj, (char *) 0),
+              s_suffix(mon_nam(mon)), mbodypart(mon, HAND));
+        break;
+    default:
+        pline("%s shines strangely in %s %s!", Tobjnam(obj, (char *) 0),
+              s_suffix(mon_nam(mon)), mbodypart(mon, HAND));
+        break;
+    }
+}
+
 /* Let a monster try to wield a weapon, based on mon->weapon_check.
  * Returns 1 if the monster took time to do it, 0 if it did not.
  */
@@ -862,22 +901,23 @@ mon_wield_item(struct monst *mon)
          */
         if (mw_tmp && mwelded(mw_tmp)) {
             if (canseemon(mon)) {
-                char welded_buf[BUFSZ];
                 const char *mon_hand = mbodypart(mon, HAND);
 
                 if (bimanual(mw_tmp))
                     mon_hand = makeplural(mon_hand);
-                Sprintf(welded_buf, "%s welded to %s %s",
-                        otense(mw_tmp, "are"), mhis(mon), mon_hand);
 
                 if (obj->otyp == PICK_AXE) {
-                    pline("Since %s weapon%s %s,", s_suffix(mon_nam(mon)),
-                          plur(mw_tmp->quan), welded_buf);
+                    pline(is_plural(mw_tmp)
+                          ? "Since %s weapons are welded to %s %s,"
+                          : "Since %s weapon is welded to %s %s,",
+                          s_suffix(mon_nam(mon)), mhis(mon), mon_hand);
                     pline("%s cannot wield that %s.", mon_nam(mon),
                           xname(obj));
                 } else {
                     pline_mon(mon, "%s tries to wield %s.", Monnam(mon), doname(obj));
-                    pline("%s %s!", Yname2(mw_tmp), welded_buf);
+                    pline(is_plural(mw_tmp) ? "%s are welded to %s %s!"
+                                            : "%s is welded to %s %s!",
+                          Yname2(mw_tmp), mhis(mon), mon_hand);
                 }
                 mw_tmp->bknown = 1;
             }
@@ -911,22 +951,22 @@ mon_wield_item(struct monst *mon)
 
                 if (bimanual(obj))
                     mon_hand = makeplural(mon_hand);
-                pline("%s %s to %s %s!", Tobjnam(obj, "weld"),
-                      is_plural(obj) ? "themselves" : "itself",
-                      s_suffix(mon_nam(mon)), mon_hand);
+                pline(is_plural(obj) ? "%s weld themselves to %s %s!"
+                                     : "%s welds itself to %s %s!",
+                      Tobjnam(obj, (char *) 0), s_suffix(mon_nam(mon)),
+                      mon_hand);
                 obj->bknown = 1;
             }
         }
         if (artifact_light(obj) && !obj->lamplit) {
             begin_burn(obj, FALSE);
             if (canseemon(mon))
-                pline("%s %s in %s %s!", Tobjnam(obj, "shine"),
-                      arti_light_description(obj), s_suffix(mon_nam(mon)),
-                      mbodypart(mon, HAND));
+                mon_arti_shines(mon, obj);
             /* 3.6.3: artifact might be getting wielded by invisible monst */
             else if (cansee(mon->mx, mon->my))
-                pline("Light begins shining %s.",
-                      (mdistu(mon) <= 5 * 5) ? "nearby" : "in the distance");
+                pline((mdistu(mon) <= 5 * 5)
+                      ? "Light begins shining nearby."
+                      : "Light begins shining in the distance.");
         }
         obj->owornmask = W_WEP;
         return 1;
@@ -1047,16 +1087,22 @@ wet_a_towel(
     /* new state is only reported if it's an increase */
     if (newspe > obj->spe) {
         if (verbose) {
-            const char *wetness = (newspe < 3)
-                                     ? (!obj->spe ? "damp" : "damper")
-                                     : (!obj->spe ? "wet" : "wetter");
-
-            if (carried(obj))
-                pline("%s gets %s.", Yobjnam2(obj, (const char *) 0),
-                      wetness);
-            else if (mcarried(obj) && canseemon(obj->ocarry))
-                pline("%s %s gets %s.", s_suffix(Monnam(obj->ocarry)),
-                      xname(obj), wetness);
+            if (carried(obj)) {
+                if (newspe < 3)
+                    pline(!obj->spe ? "%s gets damp." : "%s gets damper.",
+                          Yobjnam2(obj, (const char *) 0));
+                else
+                    pline(!obj->spe ? "%s gets wet." : "%s gets wetter.",
+                          Yobjnam2(obj, (const char *) 0));
+            } else if (mcarried(obj) && canseemon(obj->ocarry)) {
+                if (newspe < 3)
+                    pline(!obj->spe ? "%s %s gets damp."
+                                    : "%s %s gets damper.",
+                          s_suffix(Monnam(obj->ocarry)), xname(obj));
+                else
+                    pline(!obj->spe ? "%s %s gets wet." : "%s %s gets wetter.",
+                          s_suffix(Monnam(obj->ocarry)), xname(obj));
+            }
         }
     }
 
