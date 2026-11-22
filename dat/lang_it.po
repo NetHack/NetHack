@@ -11933,7 +11933,7 @@ msgstr "Strofinare la lampada elettrica non è particolarmente gratificante."
 
 #: src/apply.c:1842
 msgid "Anyway, nothing exciting happens."
-msgstr "Comunque, non succede niente di emozionante."
+msgstr "Comunque, non succede nulla di emozionante."
 
 #: src/apply.c:1903
 msgid "Illegal move!"
@@ -22097,7 +22097,7 @@ msgstr "È pieno di acqua disidratata."
 
 #: src/eat.c:1559 src/potion.c:2821
 msgid "It turns out to be empty."
-msgstr "Dentro non c'è niente."
+msgstr "Dentro non c'è nulla."
 
 #. prompt
 #: src/eat.c:1590 src/eat.c:1662
@@ -45876,7 +45876,7 @@ msgstr "Non hai nient'altro da identificare."
 
 #: src/read.c:2140
 msgid "You're not carrying anything to be identified."
-msgstr "Non hai niente da identificare."
+msgstr "Non hai nulla da identificare."
 
 #: src/read.c:2143
 msgid "A map coalesces in your mind!"
