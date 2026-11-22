@@ -1173,7 +1173,7 @@ cast_protection(void)
     if (gain > 0) {
         if (!Blind) {
             int rmtyp;
-            const char *hgolden = hcolor(NH_GOLDEN), *atmosphere;
+            const char *hgolden = hcolor(NH_GOLDEN);
 
             if (u.uspellprot) {
                 pline_The("%s haze around you becomes more dense.", hgolden);
@@ -1181,19 +1181,38 @@ cast_protection(void)
                 struct permonst *pm = u.ustuck ? u.ustuck->data : 0;
 
                 rmtyp = levl[u.ux][u.uy].typ;
-                atmosphere = (pm && u.uswallow)
-                                ? ((pm == &mons[PM_FOG_CLOUD]) ? "mist"
-                                   : is_whirly(pm) ? "maelstrom"
-                                     : enfolds(pm) ? "folds"
-                                       : is_animal(pm) ? "maw"
-                                         : "ooze")
-                                : (u.uinwater ? hliquid("water")
-                                   : (rmtyp == CLOUD) ? "cloud"
-                                     : IS_TREE(rmtyp) ? "vegetation"
-                                       : IS_STWALL(rmtyp) ? "stone"
-                                         : "air");
-                pline_The("%s around you begins to shimmer with %s haze.",
-                          atmosphere, an(hgolden));
+                if (pm && u.uswallow) {
+                    if (pm == &mons[PM_FOG_CLOUD])
+                        pline_The("mist around you begins to shimmer with"
+                                  " %s haze.", an(hgolden));
+                    else if (is_whirly(pm))
+                        pline_The("maelstrom around you begins to shimmer"
+                                  " with %s haze.", an(hgolden));
+                    else if (enfolds(pm))
+                        pline_The("folds around you begins to shimmer with"
+                                  " %s haze.", an(hgolden));
+                    else if (is_animal(pm))
+                        pline_The("maw around you begins to shimmer with"
+                                  " %s haze.", an(hgolden));
+                    else
+                        pline_The("ooze around you begins to shimmer with"
+                                  " %s haze.", an(hgolden));
+                } else if (u.uinwater) {
+                    pline_The("%s around you begins to shimmer with %s haze.",
+                              hliquid("water"), an(hgolden));
+                } else if (rmtyp == CLOUD) {
+                    pline_The("cloud around you begins to shimmer with %s"
+                              " haze.", an(hgolden));
+                } else if (IS_TREE(rmtyp)) {
+                    pline_The("vegetation around you begins to shimmer with"
+                              " %s haze.", an(hgolden));
+                } else if (IS_STWALL(rmtyp)) {
+                    pline_The("stone around you begins to shimmer with %s"
+                              " haze.", an(hgolden));
+                } else {
+                    pline_The("air around you begins to shimmer with %s"
+                              " haze.", an(hgolden));
+                }
             }
         }
         u.uspellprot += gain;
