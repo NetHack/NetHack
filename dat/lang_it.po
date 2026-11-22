@@ -29703,13 +29703,13 @@ msgstr "Stato finale:"
 #. enlightenment line no Flow follows
 #: src/insight.c:1147
 msgid " You are strained; movement is very slowed."
-msgstr " Sei sotto sforzo; i movimenti sono molto rallentati."
+msgstr " Sei affaticat%{u:o|a}; i movimenti sono molto rallentati."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
 #: src/insight.c:1147
 msgid " You are overloaded; movement is not possible."
-msgstr " Sei sopraffatt%{u:o|a} dal peso; non puoi muoverti."
+msgstr " Sei schiacciat%{u:o|a} dal peso; non puoi muoverti."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
@@ -29792,13 +29792,13 @@ msgstr " Sei sepolt%{u:o|a}."
 #. past tense of an enlightenment line no Flow follows
 #: src/insight.c:1190
 msgid " You were strained; movement was very slowed."
-msgstr " Eri sotto sforzo; i movimenti erano molto rallentati."
+msgstr " Eri affaticat%{u:o|a}; i movimenti erano molto rallentati."
 
 #. FRAGMENT?
 #. past tense of an enlightenment line no Flow follows
 #: src/insight.c:1190
 msgid " You were overloaded; movement was not possible."
-msgstr " Eri sopraffatt%{u:o|a} dal peso; non potevi muoverti."
+msgstr " Eri schiacciat%{u:o|a} dal peso; non potevi muoverti."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -30194,7 +30194,7 @@ msgstr " Inciampi continuamente."
 #. enlightenment line no Flow follows
 #: src/insight.c:1386
 msgid " You are burdened; movement is slightly slowed."
-msgstr " Sei sovraccaric%{u:o|a}; i movimenti sono leggermente rallentati."
+msgstr " Sei appesantit%{u:o|a}; i movimenti sono leggermente rallentati."
 
 # insight.c: ^X, wounded legs (the leg is the argument)
 #. FRAGMENT?
@@ -30243,7 +30243,7 @@ msgstr " Avevi %{the}1$s ferit%{1:o|a|i|e}."
 #. enlightenment line no Flow follows
 #: src/insight.c:1388
 msgid " You are stressed; movement is moderately slowed."
-msgstr " Sei affaticat%{u:o|a}; i movimenti sono moderatamente rallentati."
+msgstr " Sei sotto sforzo; i movimenti sono moderatamente rallentati."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -30255,7 +30255,7 @@ msgstr " Inciampavi continuamente."
 #. enlightenment line no Flow follows
 #: src/insight.c:1394
 msgid " You are overtaxed; movement is extremely slowed."
-msgstr " Sei allo stremo; i movimenti sono estremamente rallentati."
+msgstr " Sei sovraccaric%{u:o|a}; i movimenti sono estremamente rallentati."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -30306,7 +30306,7 @@ msgstr " Stavi per svenire per la fame."
 #. past tense of an enlightenment line no Flow follows
 #: src/insight.c:1429
 msgid " You were burdened; movement was slightly slowed."
-msgstr " Eri sovraccaric%{u:o|a}; i movimenti erano leggermente rallentati."
+msgstr " Eri appesantit%{u:o|a}; i movimenti erano leggermente rallentati."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -30318,13 +30318,13 @@ msgstr " Non indossi nessuna armatura."
 #. past tense of an enlightenment line no Flow follows
 #: src/insight.c:1431
 msgid " You were stressed; movement was moderately slowed."
-msgstr " Eri affaticat%{u:o|a}; i movimenti erano moderatamente rallentati."
+msgstr " Eri sotto sforzo; i movimenti erano moderatamente rallentati."
 
 #. FRAGMENT?
 #. past tense of an enlightenment line no Flow follows
 #: src/insight.c:1437
 msgid " You were overtaxed; movement was extremely slowed."
-msgstr " Eri allo stremo; i movimenti erano estremamente rallentati."
+msgstr " Eri sovraccaric%{u:o|a}; i movimenti erano estremamente rallentati."
 
 #. FRAGMENT?
 #. ^X or #conduct line
