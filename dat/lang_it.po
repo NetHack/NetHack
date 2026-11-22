@@ -11424,7 +11424,7 @@ msgstr "Per un attimo ti irrigidisci sotto il tuo stesso sguardo."
 
 #: src/apply.c:1053
 msgid "Yikes!  You've frozen yourself!"
-msgstr "Accidenti!  Hai paralizzato te stesso!"
+msgstr "Accidenti!  Hai paralizzato te stess%{u:o|a}!"
 
 #. %1$s = mirror
 #: src/apply.c:1055
@@ -12674,7 +12674,7 @@ msgstr "Tiri a te %s!"
 
 #: src/apply.c:3865
 msgid "You hook yourself!"
-msgstr "Hai agganciato te stesso!"
+msgstr "Hai agganciato te stess%{u:o|a}!"
 
 #. %1$s = surface(cc.x, cc.y) [terrain: noun]
 #: src/apply.c:3868
@@ -34765,10 +34765,9 @@ msgstr "%s sembra più in forma."
 msgid "Oh no, %s's using the touch of death!"
 msgstr "Oh no, sta usando il tocco della morte!"
 
-# GENDER
 #: src/mcastu.c:393 src/zap.c:2902
 msgid "You seem no deader than before."
-msgstr "Non sembri più morto di prima."
+msgstr "Non sembri più mort%{u:o|a} di prima."
 
 #: src/mcastu.c:396
 msgid "You have an out of body experience."
@@ -37069,10 +37068,9 @@ msgstr "Forse no..."
 msgid "%s corpse ends up buried."
 msgstr "Il cadavere %{the:di}1$s finisce sepolto."
 
-# GENDER
 #: src/mon.c:3667
 msgid "You murderer!"
-msgstr "Assassino!"
+msgstr "%{u:Assassino|Assassina}!"
 
 #: src/mon.c:3675
 msgid "You feel guilty..."
@@ -37190,16 +37188,14 @@ msgstr "%s si arrabbia!"
 msgid "And then starts to flee."
 msgstr "E poi comincia a fuggire."
 
-# GENDER
 #: src/mon.c:4280
 msgid "You feel like a hypocrite."
-msgstr "Ti senti un ipocrita."
+msgstr "Ti senti %{u:un ipocrita|un'ipocrita}."
 
-# GENDER
 #. You_feel variant, selected when Unaware
 #: src/mon.c:4280
 msgid "You dream that you feel like a hypocrite."
-msgstr "Sogni di sentirti un ipocrita."
+msgstr "Sogni di sentirti %{u:un ipocrita|un'ipocrita}."
 
 #: src/mon.c:4292
 msgid "The engraving beneath you fades."
@@ -39287,40 +39283,35 @@ msgstr "\"y\" richiesto per scegliere il filtro 'A' con menustyle:Full"
 msgid "always pick from inventory for Remove and Takeoff"
 msgstr "scegli sempre dall'inventario per Remove e Takeoff"
 
-# GENDER
 #. menu
 #: src/options.c:214
 msgid "unencumbered"
-msgstr "libero da pesi"
+msgstr "liber%{u:o|a} da pesi"
 
-# GENDER
 #. menu
 #: src/options.c:214
 msgid "burdened"
-msgstr "appesantito"
+msgstr "appesantit%{u:o|a}"
 
 #. menu
 #: src/options.c:214
 msgid "stressed"
 msgstr "sotto sforzo"
 
-# GENDER
 #. menu
 #: src/options.c:215
 msgid "strained"
-msgstr "affaticato"
+msgstr "affaticat%{u:o|a}"
 
-# GENDER
 #. menu
 #: src/options.c:215
 msgid "overtaxed"
-msgstr "sovraccarico"
+msgstr "sovraccaric%{u:o|a}"
 
-# GENDER
 #. menu
 #: src/options.c:215
 msgid "overloaded"
-msgstr "schiacciato dal peso"
+msgstr "schiacciat%{u:o|a} dal peso"
 
 #. menu
 #: src/options.c:218
@@ -40790,10 +40781,9 @@ msgstr "Cosa vuoi raccogliere?"
 msgid "Pick up %s?"
 msgstr "Raccogli %s?"
 
-# GENDER
 #: src/pickup.c:1186
 msgid "You can't pick yourself up!"
-msgstr "Non puoi raccogliere te stesso!"
+msgstr "Non puoi raccogliere te stess%{u:o|a}!"
 
 #. %1$s = ysimple_name(curr)
 #. %1$s = ysimple_name(obj)
@@ -48465,10 +48455,9 @@ msgstr "Pagare chi?"
 msgid "Try again..."
 msgstr "Riprova..."
 
-# GENDER
 #: src/shk.c:1851
 msgid "You are generous to yourself."
-msgstr "Sei generoso con te stesso."
+msgstr "Sei generos%{u:o|a} con te stess%{u:o|a}."
 
 #. given to getpos()
 #: src/shk.c:1857
@@ -49668,16 +49657,14 @@ msgstr "\"%1$s, %2$s!  Cercavo %3$s.\""
 msgid "\"%s, %s!  Didn't you forget to pay?\""
 msgstr "\"%1$s, %2$s!  Non avrai mica dimenticato di pagare?\""
 
-# GENDER
 #: src/shk.c:5058 src/shk.c:5087
 msgid "You feel like a common thief."
-msgstr "Ti senti un ladro da quattro soldi."
+msgstr "Ti senti %{u:un ladro|una ladra} da quattro soldi."
 
-# GENDER
 #. You_feel variant, selected when Unaware
 #: src/shk.c:5058 src/shk.c:5087
 msgid "You dream that you feel like a common thief."
-msgstr "Sogni di sentirti un ladro da quattro soldi."
+msgstr "Sogni di sentirti %{u:un ladro|una ladra} da quattro soldi."
 
 #. %1$s = Shknam(shkp)
 #: src/shk.c:5113
@@ -55044,11 +55031,10 @@ msgstr "Liberi %{your}1$s."
 msgid "%s is still in a pit."
 msgstr "%s è ancora in una fossa."
 
-# GENDER
 # JOKE: help, fallen, can't get up
 #: src/trap.c:4237
 msgid "You've fallen, and you can't get up."
-msgstr "Sei caduto e non riesci ad alzarti."
+msgstr "Sei cadut%{u:o|a} e non riesci ad alzarti."
 
 #: src/trap.c:4237
 msgid "You are still in a pit."
@@ -60474,7 +60460,7 @@ msgstr "I dardi rimbalzano!"
 
 #: src/zap.c:2813
 msgid "Idiot!  You've shot yourself!"
-msgstr "Idiota!  Ti sei sparato addosso!"
+msgstr "Idiota!  Ti sei sparat%{u:o|a} addosso!"
 
 #: src/zap.c:2870
 msgid "You don't feel sleepy!"
