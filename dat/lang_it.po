@@ -11998,7 +11998,7 @@ msgstr "Ti dimeni un po'."
 #: src/apply.c:2043
 #, c-format
 msgid "You writhe a little in the grasp of %s!"
-msgstr "Ti dimeni un poco nella stretta %{:di}1$s!"
+msgstr "Ti dimeni un po' nella stretta %{:di}1$s!"
 
 #: src/apply.c:2045
 msgid "You don't have enough traction to jump."
@@ -35801,7 +35801,7 @@ msgstr "%s sta per attaccarti, ma si ritira."
 #: src/mhitu.c:796
 #, c-format
 msgid "%s loosens its grip slightly."
-msgstr "%s allenta un poco la presa."
+msgstr "%s allenta un po' la presa."
 
 #. %1$s = something
 #: src/mhitu.c:802
@@ -43878,7 +43878,7 @@ msgstr "Ha un gusto aspro."
 
 #: src/potion.c:1331 src/potion.c:1724
 msgid "This burns a little!"
-msgstr "Brucia un poco!"
+msgstr "Brucia un po'!"
 
 #: src/potion.c:1331 src/potion.c:1724
 msgid "This burns a lot!"
@@ -54920,13 +54920,13 @@ msgstr ""
 #: src/trap.c:3975
 #, c-format
 msgid "You float up slightly, but you are still stuck in the %s."
-msgstr "Ti sollevi un poco, ma sei ancora intrappolat%{u:o|a} %{the:in}1$s."
+msgstr "Ti sollevi un po', ma sei ancora intrappolat%{u:o|a} %{the:in}1$s."
 
 #. %1$s = body_part(LEG) [body part: noun]
 #: src/trap.c:3978
 #, c-format
 msgid "You float up slightly, but your %s is still stuck."
-msgstr "Ti sollevi un poco, ma %{your}1$s è ancora bloccat%{1:o|a|i|e}."
+msgstr "Ti sollevi un po', ma %{your}1$s è ancora bloccat%{1:o|a|i|e}."
 
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/trap.c:3991
@@ -57696,7 +57696,7 @@ msgstr "Avvolgi %s!"
 
 #: src/uhitm.c:5038
 msgid "Unfortunately, digesting any of it is fatal."
-msgstr "Purtroppo, digerirne anche solo un poco è fatale."
+msgstr "Purtroppo, digerirne anche solo un po' è fatale."
 
 #. %1$s = mon_nam(mdef)
 #: src/uhitm.c:5047
@@ -61161,13 +61161,13 @@ msgstr "La roccia che si raffredda ti blocca saldamente."
 #: src/zap.c:5415
 #, c-format
 msgid "The %s corrode somewhat but remain intact."
-msgstr "Le sbarre di ferro si corrodono un poco, ma restano intatte."
+msgstr "Le sbarre di ferro si corrodono un po', ma restano intatte."
 
 #. %1$s = defsyms[S_bars].explanation
 #: src/zap.c:5415
 #, c-format
 msgid "The %s melt somewhat but remain intact."
-msgstr "Le sbarre di ferro si fondono un poco, ma restano intatte."
+msgstr "Le sbarre di ferro si fondono un po', ma restano intatte."
 
 #. %1$s = defsyms[S_bars].explanation
 #: src/zap.c:5423
