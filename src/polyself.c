@@ -541,7 +541,7 @@ polyself(int psflags)
     if (!Polymorph_control && !forcecontrol && !draconian && !iswere
         && !isvamp) {
         if (rn2(20) > ACURR(A_CON)) {
-            You1(shudder_for_moment);
+            pline1("You shudder for a moment.");
             losehp(rnd(30), "system shock", KILLED_BY_AN);
             exercise(A_CON, FALSE);
             return;
@@ -775,7 +775,8 @@ polymon(int mntmp)
 {
     char buf[BUFSZ], ustuckNam[BUFSZ];
     boolean sticking = sticks(gy.youmonst.data) && u.ustuck && !u.uswallow,
-            was_blind = !!Blind, dochange = FALSE, was_expelled = FALSE,
+            was_blind = !!Blind, dochange = FALSE, sexword,
+            was_expelled = FALSE,
             was_hiding_under = u.uundetected && hides_under(gy.youmonst.data);
     int mlvl, newMaxStr, old_light;
     unsigned long my_generation;
@@ -836,14 +837,29 @@ polymon(int mntmp)
 
     Strcpy(ustuckNam, u.ustuck ? Some_Monnam(u.ustuck) : "");
 
-    Strcpy(buf, (u.umonnum != mntmp) ? "" : "new ");
+    sexword = FALSE;
     if (dochange) {
         flags.female = !flags.female;
-        Strcat(buf, (is_male(&mons[mntmp]) || is_female(&mons[mntmp]))
-                       ? "" : flags.female ? "female " : "male ");
+        sexword = !(is_male(&mons[mntmp]) || is_female(&mons[mntmp]));
     }
-    Strcat(buf, pmname(&mons[mntmp], flags.female ? FEMALE : MALE));
-    You("%s %s!", (u.umonnum != mntmp) ? "turn into" : "feel like", an(buf));
+    /* the name of the species, in the language */
+    Strcpy(buf, i18n_species(pmname(&mons[mntmp],
+                                    flags.female ? FEMALE : MALE), FALSE));
+    /* whole formats: "a new female newt" is "new " and the sex of a species
+       that has none, put before the name */
+    if (u.umonnum != mntmp) {
+        if (!sexword)
+            You("turn into %s!", an(buf));
+        else
+            You(flags.female ? "turn into a female %s!"
+                             : "turn into a male %s!", buf);
+    } else {
+        if (!sexword)
+            You("feel like a new %s!", buf);
+        else
+            You(flags.female ? "feel like a new female %s!"
+                             : "feel like a new male %s!", buf);
+    }
 
     if (Stoned && poly_when_stoned(&mons[mntmp])) {
         /* poly_when_stoned already checked stone golem genocide */
@@ -1093,43 +1109,42 @@ polymon(int mntmp)
     /* the explanation of '#monster' used to be shown sooner, but there are
        possible fatalities above and it isn't useful unless hero survives */
     if (flags.verbose) {
-        static const char use_thec[] = "Use the command #%s to %s.";
-        static const char monsterc[] = "monster";
         struct permonst *uptr = gy.youmonst.data;
         boolean might_hide = (is_hider(uptr) || hides_under(uptr));
 
         if (can_breathe(uptr))
-            pline(use_thec, monsterc, "use your breath weapon");
+            pline1("Use the command #monster to use your breath weapon.");
         if (attacktype(uptr, AT_SPIT))
-            pline(use_thec, monsterc, "spit venom");
+            pline1("Use the command #monster to spit venom.");
         if (uptr->mlet == S_NYMPH)
-            pline(use_thec, monsterc, "remove an iron ball");
+            pline1("Use the command #monster to remove an iron ball.");
         if (attacktype(uptr, AT_GAZE))
-            pline(use_thec, monsterc, "gaze at monsters");
+            pline1("Use the command #monster to gaze at monsters.");
         if (might_hide && webmaker(uptr))
-            pline(use_thec, monsterc, "hide or to spin a web");
+            pline1("Use the command #monster to hide or to spin a web.");
         else if (might_hide)
-            pline(use_thec, monsterc, "hide");
+            pline1("Use the command #monster to hide.");
         else if (webmaker(uptr))
-            pline(use_thec, monsterc, "spin a web");
+            pline1("Use the command #monster to spin a web.");
         if (is_were(uptr))
-            pline(use_thec, monsterc, "summon help");
+            pline1("Use the command #monster to summon help.");
         if (u.umonnum == PM_GREMLIN)
-            pline(use_thec, monsterc, "multiply in a fountain");
+            pline1("Use the command #monster to multiply in a fountain.");
         if (is_unicorn(uptr))
-            pline(use_thec, monsterc, "use your horn");
+            pline1("Use the command #monster to use your horn.");
         if (is_mind_flayer(uptr))
-            pline(use_thec, monsterc, "emit a mental blast");
+            pline1("Use the command #monster to emit a mental blast.");
         if (uptr->msound == MS_SHRIEK) /* worthless, actually */
-            pline(use_thec, monsterc, "shriek");
+            pline1("Use the command #monster to shriek.");
         if (is_vampire(uptr) || is_vampshifter(&gy.youmonst))
-            pline(use_thec, monsterc, "change shape");
+            pline1("Use the command #monster to change shape.");
 
         if (lays_eggs(uptr) && flags.female
             && !(uptr == &mons[PM_GIANT_EEL]
                  || uptr == &mons[PM_ELECTRIC_EEL]))
-            pline(use_thec, "sit",
-                  eggs_in_water(uptr) ? "spawn in the water" : "lay an egg");
+            pline1(eggs_in_water(uptr)
+                   ? "Use the command #sit to spawn in the water."
+                   : "Use the command #sit to lay an egg.");
     }
     return 1;
 }
@@ -1471,7 +1486,7 @@ rehumanize(void)
      * reverts to human rather than to vampire.
      */
 
-    polyman("You return to %s form!", gu.urace.adj);
+    polyman("You return to %s form!", urace_shown(RW_ADJ, FALSE));
 
     if (u.uhp < 1) {
         /* can only happen if some bit of code reduces u.uhp
