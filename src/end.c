@@ -202,6 +202,7 @@ done_in_by(struct monst *mtmp, int how)
     You((how == STONING) ? "turn to stone..." : "die...");
     mark_synch(); /* flush buffered screen output */
     buf[0] = '\0';
+    i18n_names_suspend(1); /* a cause of death stays English */
     svk.killer.format = KILLED_BY_AN;
     /* "killed by the high priest of Crom" is okay,
        "killed by the high priest" alone isn't */
@@ -288,6 +289,7 @@ done_in_by(struct monst *mtmp, int how)
         }
     }
 
+    i18n_names_suspend(-1);
     Strcpy(svk.killer.name, buf);
 
     /* might need to fix up multi_reason if 'mtmp' caused the reason */
