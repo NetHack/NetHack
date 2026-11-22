@@ -46,6 +46,7 @@ staticfn void doengrave_sfx_item_WAN(struct _doengrave_ctx *);
 staticfn boolean doengrave_sfx_item(struct _doengrave_ctx *);
 staticfn void doengrave_towel_gets(struct _doengrave_ctx *);
 staticfn void doengrave_ctx_verb(struct _doengrave_ctx *);
+staticfn void doengrave_ctx_say(struct _doengrave_ctx *);
 staticfn int engrave(void);
 staticfn const char *blengr(void);
 
@@ -966,6 +967,121 @@ doengrave_ctx_verb(struct _doengrave_ctx *de)
     }
 }
 
+/* "You <verb> the <where> with <object>." or "with your <fingertip>.", where
+   the verb of doengrave_ctx_verb() depends on the kind of engraving and on
+   adding to a text; one whole format for each of them */
+staticfn void
+doengrave_ctx_say(struct _doengrave_ctx *de)
+{
+    boolean hands = Is_pseudoobj(de->otmp);
+
+    switch (de->type) {
+    default:
+        if (hands)
+            You(de->adding
+                ? "add to the weird writing on the %s with your %s."
+                : "write strangely on the %s with your %s.",
+                de->eloc, body_part(FINGERTIP));
+        else
+            You(de->adding ? "add to the weird writing on the %s with %s."
+                           : "write strangely on the %s with %s.",
+                de->eloc, doname(de->otmp));
+        break;
+    case DUST:
+        /* the dust or the frost is part of the format, de->eloc is that word */
+        if (hands) {
+            if (de->frosted)
+                You(de->adding
+                    ? "add to the writing in the frost with your %s."
+                    : "write in the frost with your %s.",
+                    body_part(FINGERTIP));
+            else
+                You(de->adding
+                    ? "add to the writing in the dust with your %s."
+                    : "write in the dust with your %s.",
+                    body_part(FINGERTIP));
+        } else if (de->frosted) {
+            You(de->adding ? "add to the writing in the frost with %s."
+                           : "write in the frost with %s.",
+                doname(de->otmp));
+        } else {
+            You(de->adding ? "add to the writing in the dust with %s."
+                           : "write in the dust with %s.",
+                doname(de->otmp));
+        }
+        break;
+    case HEADSTONE:
+        if (hands)
+            You(de->adding ? "add to the epitaph on the %s with your %s."
+                           : "engrave on the %s with your %s.",
+                de->eloc, body_part(FINGERTIP));
+        else
+            You(de->adding ? "add to the epitaph on the %s with %s."
+                           : "engrave on the %s with %s.",
+                de->eloc, doname(de->otmp));
+        break;
+    case ENGRAVE:
+        if (hands)
+            You(de->adding ? "add to the engraving in the %s with your %s."
+                           : "engrave in the %s with your %s.",
+                de->eloc, body_part(FINGERTIP));
+        else if (de->otmp->quan > 1L)
+            /* since doname() yields "N items" when quantity is more than
+               one, match that by using "1 of" rather than "one of" when
+               informing the player that the stack will be split */
+            You(de->adding ? "add to the engraving in the %s with 1 of %s."
+                           : "engrave in the %s with 1 of %s.",
+                de->eloc, doname(de->otmp));
+        else
+            You(de->adding ? "add to the engraving in the %s with %s."
+                           : "engrave in the %s with %s.",
+                de->eloc, doname(de->otmp));
+        break;
+    case BURN:
+        if (hands) {
+            if (de->adding)
+                You(de->frosted
+                    ? "add to the text melted into the %s with your %s."
+                    : "add to the text burned into the %s with your %s.",
+                    de->eloc, body_part(FINGERTIP));
+            else
+                You(de->frosted ? "melt into the %s with your %s."
+                                : "burn into the %s with your %s.",
+                    de->eloc, body_part(FINGERTIP));
+        } else if (de->adding) {
+            You(de->frosted
+                ? "add to the text melted into the %s with %s."
+                : "add to the text burned into the %s with %s.",
+                de->eloc, doname(de->otmp));
+        } else {
+            You(de->frosted ? "melt into the %s with %s."
+                            : "burn into the %s with %s.",
+                de->eloc, doname(de->otmp));
+        }
+        break;
+    case MARK:
+        if (hands)
+            You(de->adding ? "add to the graffiti on the %s with your %s."
+                           : "scribble on the %s with your %s.",
+                de->eloc, body_part(FINGERTIP));
+        else
+            You(de->adding ? "add to the graffiti on the %s with %s."
+                           : "scribble on the %s with %s.",
+                de->eloc, doname(de->otmp));
+        break;
+    case ENGR_BLOOD:
+        if (hands)
+            You(de->adding ? "add to the scrawl on the %s with your %s."
+                           : "scrawl on the %s with your %s.",
+                de->eloc, body_part(FINGERTIP));
+        else
+            You(de->adding ? "add to the scrawl on the %s with %s."
+                           : "scrawl on the %s with %s.",
+                de->eloc, doname(de->otmp));
+        break;
+    }
+}
+
 /* Mohs' Hardness Scale:
  *  1 - Talc             6 - Orthoclase
  *  2 - Gypsum           7 - Quartz
@@ -1038,7 +1154,7 @@ doengrave(void)
     }
 
     if (de->jello) {
-        if (de->otmp == &hands_obj)
+        if (Is_pseudoobj(de->otmp))
             You("tickle %s with your %s.", mon_nam(u.ustuck),
                 body_part(FINGERTIP));
         else
@@ -1058,7 +1174,7 @@ doengrave(void)
     }
     if (IS_ALTAR(levl[u.ux][u.uy].typ)) {
         if (!initial_msg_given) {
-            if (de->otmp == &hands_obj)
+            if (Is_pseudoobj(de->otmp))
                 You("make a motion towards the altar with your %s.",
                     body_part(FINGERTIP));
             else
@@ -1250,17 +1366,7 @@ doengrave(void)
     doengrave_ctx_verb(de);
 
     /* Tell adventurer what is going on */
-    if (!Is_pseudoobj(de->otmp)) {
-        You("%s the %s with %s%s.", de->everb, de->eloc,
-            /* since doname() yields "N items" when quantity is more than
-                one, match that by using "1 of" rather than "one of" when
-                informing the player that the stack will be split */
-            (de->type == ENGRAVE && de->otmp->quan > 1L) ? "1 of " : "",
-            doname(de->otmp));
-    } else {
-        You("%s the %s with your %s.", de->everb, de->eloc,
-            body_part(FINGERTIP));
-    }
+    doengrave_ctx_say(de);
 
     /* Prompt for engraving! */
     Sprintf(de->qbuf, "What do you want to %s the %s here?",
