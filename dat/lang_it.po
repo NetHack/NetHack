@@ -25837,7 +25837,7 @@ msgstr "Elfo, la tua forza vitale si sta esaurendo."
 
 #: src/hack.c:4406 src/steed.c:249
 msgid "You can't do that while carrying so much stuff."
-msgstr "Non puoi farlo mentre trasporti così tanta roba."
+msgstr "Non puoi farlo mentre porti così tanta roba."
 
 # --- second frequency sweep: batch-04.po
 # the High Priest(ess)
@@ -33698,7 +33698,7 @@ msgstr "Il tuo portafoglio contiene %ld %s, e nello zaino ne hai %ld in più."
 #: src/invent.c:4655
 #, c-format
 msgid "You are carrying a total of %ld %s."
-msgstr "Trasporti un totale di %ld %s."
+msgstr "Porti un totale di %ld %s."
 
 #: src/invent.c:4697
 msgid "You are not wearing any rings."
