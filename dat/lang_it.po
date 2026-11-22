@@ -76223,7 +76223,7 @@ msgstr "%s (nella faretra)"
 #, c-format
 msgctxt "objnam"
 msgid "%s (in quiver pouch)"
-msgstr "%s (nel tascapane)"
+msgstr "%s (nella tasca della faretra)"
 
 #. state in parentheses
 #, c-format
