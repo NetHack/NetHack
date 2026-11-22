@@ -613,29 +613,57 @@ hitfloor(
     if (IS_ALTAR(levl[u.ux][u.uy].typ)) {
         doaltarobj(obj);
     } else if (verbosely) {
-        const char *verb = (obj->otyp == WAN_STRIKING) ? "strike" : "hit";
         const char *surf = surface(u.ux, u.uy);
         struct trap *t = t_at(u.ux, u.uy);
+        int where = 0; /* 0: surf, 1: trap door, 2: hole, 3: pit */
 
         /* describe something that might keep the object where it is
            or precede next message stating that it falls */
         if (t && t->tseen) {
             switch (t->ttyp) {
             case TRAPDOOR:
-                surf = "trap door";
+                where = 1;
                 break;
             case HOLE:
-                surf = "edge of the hole";
+                where = 2;
                 break;
             case PIT:
             case SPIKED_PIT:
-                surf = "edge of the pit";
+                where = 3;
                 break;
             default:
                 break;
             }
         }
-        pline("%s %s the %s.", Doname2(obj), otense(obj, verb), surf);
+        /* a wand of striking is never plural */
+        if (obj->otyp == WAN_STRIKING) {
+            if (where == 1)
+                pline("%s strikes the trap door.", Doname2(obj));
+            else if (where == 2)
+                pline("%s strikes the edge of the hole.", Doname2(obj));
+            else if (where == 3)
+                pline("%s strikes the edge of the pit.", Doname2(obj));
+            else
+                pline("%s strikes the %s.", Doname2(obj), surf);
+        } else if (is_plural(obj)) {
+            if (where == 1)
+                pline("%s hit the trap door.", Doname2(obj));
+            else if (where == 2)
+                pline("%s hit the edge of the hole.", Doname2(obj));
+            else if (where == 3)
+                pline("%s hit the edge of the pit.", Doname2(obj));
+            else
+                pline("%s hit the %s.", Doname2(obj), surf);
+        } else {
+            if (where == 1)
+                pline("%s hits the trap door.", Doname2(obj));
+            else if (where == 2)
+                pline("%s hits the edge of the hole.", Doname2(obj));
+            else if (where == 3)
+                pline("%s hits the edge of the pit.", Doname2(obj));
+            else
+                pline("%s hits the %s.", Doname2(obj), surf);
+        }
     }
 
     if (hero_breaks(obj, u.ux, u.uy, BRK_FROM_INV))
@@ -829,8 +857,10 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
 
             if (bigmonst(gy.youmonst.data) || too_much) {
                 why = "wedging into a narrow crevice";
-                You("%sget forcefully wedged into a crevice.",
-                    too_much ? "and all your belongings " : "");
+                You(too_much
+                    ? "and all your belongings get forcefully wedged into a"
+                      " crevice."
+                    : "get forcefully wedged into a crevice.");
             }
         }
         if (why) {
@@ -930,7 +960,8 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             (void) drown();
             return FALSE;
         } else if (!Is_waterlevel(&u.uz) && !stopping_short) {
-            Norep("You move over %s.", an(is_moat(x, y) ? "moat" : "pool"));
+            Norep(is_moat(x, y) ? "You move over a moat."
+                                : "You move over a pool.");
         }
     } else if (is_lava(x, y) && !stopping_short) {
         Norep("You move over some lava.");
@@ -1094,12 +1125,16 @@ hurtle(int dx, int dy, int range, boolean verbose)
         nomul(0);
         return;
     } else if (u.utrap) {
-        You("are anchored by the %s.",
-            (u.utraptype == TT_WEB) ? "web"
-            : (u.utraptype == TT_LAVA) ? hliquid("lava")
-              : (u.utraptype == TT_INFLOOR) ? surface(u.ux, u.uy)
-                : (u.utraptype == TT_BURIEDBALL) ? "buried ball"
-                  : "trap");
+        if (u.utraptype == TT_WEB)
+            You("are anchored by the web.");
+        else if (u.utraptype == TT_LAVA)
+            You("are anchored by the %s.", hliquid("lava"));
+        else if (u.utraptype == TT_INFLOOR)
+            You("are anchored by the %s.", surface(u.ux, u.uy));
+        else if (u.utraptype == TT_BURIEDBALL)
+            You("are anchored by the buried ball.");
+        else
+            You("are anchored by the trap.");
         nomul(0);
         return;
     }
@@ -1115,8 +1150,8 @@ hurtle(int dx, int dy, int range, boolean verbose)
     gm.multi_reason = "moving through the air";
     gn.nomovemsg = ""; /* it just happens */
     if (verbose)
-        You("%s in the opposite direction.",
-            (range > 1) ? "hurtle" : "float");
+        You((range > 1) ? "hurtle in the opposite direction."
+                        : "float in the opposite direction.");
     /* if we're in the midst of shooting multiple projectiles, stop */
     endmultishot(TRUE);
     uc.x = u.ux;
@@ -1257,7 +1292,7 @@ harmless_missile(struct obj *obj)
 staticfn boolean
 toss_up(struct obj *obj, boolean hitsroof)
 {
-    const char *action;
+    int action; /* 0: flies up into, 1: hits, 2: almost hits */
     int otyp = obj->otyp;
     boolean petrifier = ((otyp == EGG || otyp == CORPSE)
                          && ismnum(obj->corpsenm)
@@ -1265,7 +1300,7 @@ toss_up(struct obj *obj, boolean hitsroof)
     /* note: obj->quan == 1 */
 
     if (!has_ceiling(&u.uz)) {
-        action = "flies up into"; /* into "the sky" or "the water above" */
+        action = 0; /* into "the sky" or "the water above" */
     } else if (hitsroof) {
         if (breaktest(obj)) {
             pline("%s hits the %s.", Doname2(obj), ceiling(u.ux, u.uy));
@@ -1279,12 +1314,19 @@ toss_up(struct obj *obj, boolean hitsroof)
             }
             return FALSE;
         }
-        action = "hits";
+        action = 1;
     } else {
-        action = "almost hits";
+        action = 2;
     }
-    pline("%s %s the %s, then falls back on top of your %s.", Doname2(obj),
-          action, ceiling(u.ux, u.uy), body_part(HEAD));
+    if (action == 0)
+        pline("%s flies up into the %s, then falls back on top of your %s.",
+              Doname2(obj), ceiling(u.ux, u.uy), body_part(HEAD));
+    else if (action == 1)
+        pline("%s hits the %s, then falls back on top of your %s.",
+              Doname2(obj), ceiling(u.ux, u.uy), body_part(HEAD));
+    else
+        pline("%s almost hits the %s, then falls back on top of your %s.",
+              Doname2(obj), ceiling(u.ux, u.uy), body_part(HEAD));
 
     /* object now hits you */
 
@@ -1803,12 +1845,17 @@ throwit(
                                   simpleonames(obj), body_part(ARM));
                             tether_released_msg = TRUE;
                         } else {
-                            pline(Blind
-                                      ? "%s lands %s your %s."
-                                      : "%s back to you, landing %s your %s.",
-                                  Blind ? Something : Tobjnam(obj, "return"),
-                                  Levitation ? "beneath" : "at",
-                                  makeplural(body_part(FOOT)));
+                            if (Blind)
+                                pline(Levitation
+                                      ? "Something lands beneath your %s."
+                                      : "Something lands at your %s.",
+                                      makeplural(body_part(FOOT)));
+                            else
+                                pline(Levitation
+                                  ? "%s back to you, landing beneath your %s."
+                                  : "%s back to you, landing at your %s.",
+                                      Tobjnam(obj, "return"),
+                                      makeplural(body_part(FOOT)));
                         }
                     } else {
                         dmg += rnd(3);
@@ -2054,7 +2101,7 @@ tmiss(struct obj *obj, struct monst *mon, boolean maybe_wakeup)
        an arrow just landing short of any target (no message in that case),
        so will realize that there is a valid target here anyway. */
     if (!canseemon(mon) || (M_AP_TYPE(mon) && M_AP_TYPE(mon) != M_AP_MONSTER))
-        pline("%s %s.", The(missile), otense(obj, "miss"));
+        pline(is_plural(obj) ? "%s miss." : "%s misses.", The(missile));
     else
         miss(missile, mon);
     if (maybe_wakeup && !rn2(3))
@@ -2232,8 +2279,9 @@ thitmonst(
                 boolean next2u = monnear(mon, u.ux, u.uy);
 
                 finish_quest(obj); /* acknowledge quest completion */
-                pline("%s %s %s back to you.", Some_Monnam(mon),
-                      (next2u ? "hands" : "tosses"), the(xname(obj)));
+                pline(next2u ? "%s hands %s back to you."
+                             : "%s tosses %s back to you.",
+                      Some_Monnam(mon), the(xname(obj)));
                 if (!next2u)
                     sho_obj_return_to_u(obj);
                 obj = addinv(obj); /* back into your inventory */
@@ -2372,7 +2420,6 @@ thitmonst(
             mon->mstrategy &= ~STRAT_WAITMASK;
         }
     } else if (guaranteed_hit) {
-        char trail[BUFSZ];
         char *monname;
         struct permonst *md = u.ustuck->data;
 
@@ -2388,12 +2435,15 @@ thitmonst(
                 }
             }
         }
-        Strcpy(trail,
-               digests(md) ? " entrails" : is_whirly(md) ? " currents" : "");
         monname = mon_nam(mon);
-        if (*trail)
-            monname = s_suffix(monname);
-        pline("%s into %s%s.", Tobjnam(obj, "vanish"), monname, trail);
+        if (digests(md))
+            pline("%s into %s entrails.", Tobjnam(obj, "vanish"),
+                  s_suffix(monname));
+        else if (is_whirly(md))
+            pline("%s into %s currents.", Tobjnam(obj, "vanish"),
+                  s_suffix(monname));
+        else
+            pline("%s into %s.", Tobjnam(obj, "vanish"), monname);
     } else {
         tmiss(obj, mon, TRUE);
     }
@@ -2730,7 +2780,7 @@ breakmsg(struct obj *obj, boolean in_view)
     /*FALLTHRU*/
     case POT_WATER: /* really, all potions */
         if (!in_view)
-            You_hear("%s shatter!", something);
+            You_hear("something shatter!");
         else if (*to_pieces)
             pline(obj->quan == 1L ? "%s shatters into a thousand pieces!"
                                   : "%s shatter into a thousand pieces!",
