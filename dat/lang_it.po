@@ -11838,7 +11838,7 @@ msgstr "La lampada si rovescia e ti ricopre %{the}1$s d'olio."
 #, c-format
 msgid "%s for a moment, then %s."
 msgstr ""
-"%{^}1$s %{1:tremola|tremola|tremolano|tremolano} per un istante, poi %{1:si "
+"%{^}1$s %{1:tremola|tremola|tremolano|tremolano} per un momento, poi %{1:si "
 "spegne|si spegne|si spengono|si spengono}."
 
 #. %1$s = yname(obj)
@@ -13439,12 +13439,12 @@ msgstr "Verso quale dungeon vuoi aprire un portale?"
 
 #: src/artifact.c:1922 src/teleport.c:1187
 msgid "You feel very disoriented for a moment."
-msgstr "Per un attimo perdi del tutto l'orientamento."
+msgstr "Per un momento perdi del tutto l'orientamento."
 
 #. You_feel variant, selected when Unaware
 #: src/artifact.c:1922 src/teleport.c:1187
 msgid "You dream that you feel very disoriented for a moment."
-msgstr "Sogni di perdere per un attimo del tutto l'orientamento."
+msgstr "Sogni di perdere per un momento del tutto l'orientamento."
 
 #: src/artifact.c:1925
 msgid "You are surrounded by a shimmering sphere!"
@@ -13452,12 +13452,12 @@ msgstr "Una sfera scintillante ti circonda!"
 
 #: src/artifact.c:1927
 msgid "You feel weightless for a moment."
-msgstr "Per un attimo ti senti senza peso."
+msgstr "Per un momento ti senti senza peso."
 
 #. You_feel variant, selected when Unaware
 #: src/artifact.c:1927
 msgid "You dream that you feel weightless for a moment."
-msgstr "Sogni di sentirti senza peso per un attimo."
+msgstr "Sogni di sentirti senza peso per un momento."
 
 # --- plain strings of the engine
 #. whole message given as the argument of "%s"
@@ -17047,7 +17047,7 @@ msgstr "L'anello viene rigurgitato!"
 
 #: src/do.c:518
 msgid "The sink quivers upward for a moment."
-msgstr "Per un attimo il lavello vibra verso l'alto."
+msgstr "Per un momento il lavello vibra verso l'alto."
 
 #: src/do.c:528
 msgid "Static electricity surrounds the sink."
@@ -17138,7 +17138,7 @@ msgstr "La forza dell'acqua sembra ora maggiore."
 
 #: src/do.c:596
 msgid "The faucets flash brightly for a moment."
-msgstr "I rubinetti brillano intensamente per un attimo."
+msgstr "I rubinetti brillano intensamente per un momento."
 
 #: src/do.c:599
 msgid "The sink looks as good as new."
@@ -17192,19 +17192,20 @@ msgstr "Percepisci un po' d'aria nel lavello."
 
 #: src/do.c:612
 msgid "The sink seems to blend into the floor for a moment."
-msgstr "Per un attimo il lavello sembra fondersi con il pavimento."
+msgstr "Per un momento il lavello sembra fondersi con il pavimento."
 
 #. %1$s = hliquid("water") [liquid: noun]
 #: src/do.c:615
 #, c-format
 msgid "The hot %s faucet flashes brightly for a moment."
-msgstr "Il rubinetto %{the:di}1$s calda lampeggia intensamente per un attimo."
+msgstr "Il rubinetto %{the:di}1$s calda lampeggia intensamente per un momento."
 
 #. %1$s = hliquid("water") [liquid: noun]
 #: src/do.c:619
 #, c-format
 msgid "The cold %s faucet flashes brightly for a moment."
-msgstr "Il rubinetto %{the:di}1$s fredda lampeggia intensamente per un attimo."
+msgstr ""
+"Il rubinetto %{the:di}1$s fredda lampeggia intensamente per un momento."
 
 #: src/do.c:623
 msgid "The sink looks nothing like a fountain."
@@ -17215,7 +17216,7 @@ msgstr "Il lavello non assomiglia per niente a una fontana."
 #: src/do.c:626 src/do.c:630
 #, c-format
 msgid "The sink glows %s for a moment."
-msgstr "Il lavello risplende di luce %{=fs}1$s per un attimo."
+msgstr "Il lavello risplende di luce %{=fs}1$s per un momento."
 
 # JOKE: Star Trek beam
 #: src/do.c:633
@@ -21510,7 +21511,7 @@ msgstr "%s si trasforma in pietra!"
 
 #: src/eat.c:658
 msgid "You have a sad thought for a moment, then it passes."
-msgstr "Hai un pensiero triste per un istante, poi svanisce."
+msgstr "Hai un pensiero triste per un momento, poi svanisce."
 
 #. %1$s = Monnam(mdef)
 #. %1$s = Monnam(u.usteed)
@@ -24089,7 +24090,7 @@ msgstr "Sogni di sentire qualcosa sibilare!"
 
 #: src/fountain.c:58 src/fountain.c:88
 msgid "The fountain bubbles furiously for a moment, then calms."
-msgstr "La fontana ribolle furiosamente per un istante, poi si calma."
+msgstr "La fontana ribolle furiosamente per un momento, poi si calma."
 
 #. %1$s = a_monnam(mtmp)
 #: src/fountain.c:72
@@ -36943,7 +36944,7 @@ msgstr "%s è distrutt%{1:o|a|i|e}!"
 
 #: src/mon.c:3106 src/mon.c:3571
 msgid "You have a sad feeling for a moment, then it passes."
-msgstr "Provi un senso di tristezza per un attimo, poi passa."
+msgstr "Provi un senso di tristezza per un momento, poi passa."
 
 #. %1$s = s_suffix(Monnam(mon))
 #: src/mon.c:3199
@@ -44408,7 +44409,7 @@ msgstr "\"Sei scelt%{u:o|a} per rubare anime a Mia gloria!\""
 
 #: src/pray.c:906
 msgid "Your sword shines brightly for a moment."
-msgstr "La tua spada brilla intensamente per un istante."
+msgstr "La tua spada brilla intensamente per un momento."
 
 # JOKE
 #. %1$s = xname(obj)
@@ -45364,51 +45365,51 @@ msgstr "%{}1$s vibr%{1:a|a|ano|ano} brevemente."
 #: src/read.c:691
 #, c-format
 msgid "%s vibrate for a moment."
-msgstr "%{^}1$s vibrano per un istante."
+msgstr "%{^}1$s vibrano per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0)
 #: src/read.c:691
 #, c-format
 msgid "%s vibrates for a moment."
-msgstr "%{^}1$s vibra per un istante."
+msgstr "%{^}1$s vibra per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #. %1$s = Yobjnam2(uwep, (char *) 0), %2$s = color
 #: src/read.c:695
 #, c-format
 msgid "%s glow %s for a moment."
-msgstr "%{^}1$s brillano di %2$s per un istante."
+msgstr "%{^}1$s brillano di %2$s per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #. %1$s = Yobjnam2(uwep, (char *) 0), %2$s = color
 #: src/read.c:695
 #, c-format
 msgid "%s glows %s for a moment."
-msgstr "%{^}1$s brilla di %2$s per un istante."
+msgstr "%{^}1$s brilla di %2$s per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0)
 #: src/read.c:704
 #, c-format
 msgid "%s vibrate feebly for a moment."
-msgstr "%{^}1$s vibrano debolmente per un istante."
+msgstr "%{^}1$s vibrano debolmente per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0)
 #: src/read.c:704
 #, c-format
 msgid "%s vibrates feebly for a moment."
-msgstr "%{^}1$s vibra debolmente per un istante."
+msgstr "%{^}1$s vibra debolmente per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #: src/read.c:708
 #, c-format
 msgid "%s glow feebly %s for a moment."
-msgstr "%{^}1$s brillano debolmente di %2$s per un istante."
+msgstr "%{^}1$s brillano debolmente di %2$s per un momento."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #: src/read.c:708
 #, c-format
 msgid "%s glows feebly %s for a moment."
-msgstr "%{^}1$s brilla debolmente di %2$s per un istante."
+msgstr "%{^}1$s brilla debolmente di %2$s per un momento."
 
 #. FRAGMENT?
 #. %1$s = Yobjnam2(obj, "pulsate"), %2$s = otense(obj, "explode")
@@ -45422,13 +45423,13 @@ msgstr ""
 #: src/read.c:844
 #, c-format
 msgid "%s spins counterclockwise for a moment."
-msgstr "%{^}1$s gira in senso antiorario per un istante."
+msgstr "%{^}1$s gira in senso antiorario per un momento."
 
 #. %1$s = Yname2(obj)
 #: src/read.c:844
 #, c-format
 msgid "%s spins clockwise for a moment."
-msgstr "%{^}1$s gira in senso orario per un istante."
+msgstr "%{^}1$s gira in senso orario per un momento."
 
 #: src/read.c:864
 msgid "Your marker seems permanently dried out."
@@ -45656,7 +45657,7 @@ msgstr "Il fermaglio %{your:su}1$s svanisce."
 
 #: src/read.c:1647
 msgid "Your weapon feels warm for a moment."
-msgstr "Per un istante senti calda la tua arma."
+msgstr "Per un momento senti calda la tua arma."
 
 #: src/read.c:1733
 msgid "You have found a scroll of genocide!"
@@ -47958,7 +47959,7 @@ msgstr "L'Oracolo prende sdegnosamente tutto il tuo oro e dice:"
 #. putstr
 #: src/rumors.c:674
 msgid "The Oracle meditates for a moment and then intones:"
-msgstr "L'Oracolo medita per un istante e poi intona:"
+msgstr "L'Oracolo medita per un momento e poi intona:"
 
 #. putstr
 #: src/rumors.c:678
@@ -50346,12 +50347,12 @@ msgstr "In qualche modo il trono sembra divertito."
 
 #: src/sit.c:293
 msgid "You feel extremely disoriented for a moment."
-msgstr "Per un attimo perdi completamente l'orientamento."
+msgstr "Per un momento perdi completamente l'orientamento."
 
 #. You_feel variant, selected when Unaware
 #: src/sit.c:293
 msgid "You dream that you feel extremely disoriented for a moment."
-msgstr "Sogni di perdere completamente l'orientamento per un attimo."
+msgstr "Sogni di perdere completamente l'orientamento per un momento."
 
 #: src/sit.c:304
 msgid "The throne seeems to be calling for help!"
@@ -51301,7 +51302,7 @@ msgstr "%s scricchiola rumorosamente."
 
 #: src/sounds.c:973
 msgid "You freeze for a moment."
-msgstr "Ti blocchi per un istante."
+msgstr "Ti blocchi per un momento."
 
 #. %1$s = Monnam(mtmp), %2$s = mhis(mtmp)
 #: src/sounds.c:1012
@@ -51794,7 +51795,7 @@ msgstr "La foschia %{=fs}1$s attorno a te diventa più densa."
 
 #: src/spell.c:1175
 msgid "Your skin feels warm for a moment."
-msgstr "Per un istante senti la pelle calda."
+msgstr "Per un momento senti la pelle calda."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1176
@@ -52487,12 +52488,12 @@ msgstr "Una forza misteriosa ti impedisce di teletrasportarti!"
 
 #: src/teleport.c:866
 msgid "You feel disoriented for a moment."
-msgstr "Per un attimo perdi l'orientamento."
+msgstr "Per un momento perdi l'orientamento."
 
 #. You_feel variant, selected when Unaware
 #: src/teleport.c:866
 msgid "You dream that you feel disoriented for a moment."
-msgstr "Sogni di perdere l'orientamento per un attimo."
+msgstr "Sogni di perdere l'orientamento per un momento."
 
 #. prompt
 #: src/teleport.c:869
@@ -52645,12 +52646,12 @@ msgstr "Hai attivato un portale magico!"
 
 #: src/teleport.c:1476
 msgid "You feel dizzy for a moment, but nothing happens..."
-msgstr "Hai un capogiro per un attimo, ma non succede nulla..."
+msgstr "Hai un capogiro per un momento, ma non succede nulla..."
 
 #. You_feel variant, selected when Unaware
 #: src/teleport.c:1476
 msgid "You dream that you feel dizzy for a moment, but nothing happens..."
-msgstr "Sogni di avere un capogiro per un attimo, ma non succede nulla..."
+msgstr "Sogni di avere un capogiro per un momento, ma non succede nulla..."
 
 #: src/teleport.c:1558
 msgid "You trigger a level teleport trap!"
@@ -57637,12 +57638,12 @@ msgstr "%1$s ruba %2$s %{:a}3$s!"
 
 #: src/uhitm.c:4870
 msgid "You feel embarrassed for a moment."
-msgstr "Provi imbarazzo per un istante."
+msgstr "Provi imbarazzo per un momento."
 
 #. You_feel variant, selected when Unaware
 #: src/uhitm.c:4870
 msgid "You dream that you feel embarrassed for a moment."
-msgstr "Sogni di provare imbarazzo per un istante."
+msgstr "Sogni di provare imbarazzo per un momento."
 
 #: src/uhitm.c:4874
 msgid "You destroy it!"
@@ -60493,7 +60494,7 @@ msgstr "Ahi, quella luce fa male."
 
 #: src/zap.c:3206
 msgid "Your amulet grows hot for a moment, then cools."
-msgstr "Il tuo amuleto si scalda per un istante, poi si raffredda."
+msgstr "Il tuo amuleto si scalda per un momento, poi si raffredda."
 
 #: src/zap.c:3207
 msgid "You feel dark headed."
