@@ -112,22 +112,30 @@ picklock(void)
             gx.xlock.box->tknown = 1;
         }
         if (y_n("Do you want to try to disarm it?") == 'y') {
-            const char *what;
-            boolean alreadyunlocked;
-
             /* disarming while using magic key always succeeds */
             if (gx.xlock.door) {
                 gx.xlock.door->doormask &= ~D_TRAPPED;
-                what = "door";
-                alreadyunlocked = !(gx.xlock.door->doormask & D_LOCKED);
+                You(!(gx.xlock.door->doormask & D_LOCKED)
+                    ? "succeed in disarming the trap.  The door is still"
+                      " unlocked."
+                    : "succeed in disarming the trap.  The door is still"
+                      " locked.");
             } else {
                 gx.xlock.box->otrapped = 0;
                 gx.xlock.box->tknown = 1; /* known not trapped */
-                what = (gx.xlock.box->otyp == CHEST) ? "chest" : "box";
-                alreadyunlocked = !gx.xlock.box->olocked;
+                if (gx.xlock.box->otyp == CHEST)
+                    You(!gx.xlock.box->olocked
+                        ? "succeed in disarming the trap.  The chest is still"
+                          " unlocked."
+                        : "succeed in disarming the trap.  The chest is still"
+                          " locked.");
+                else
+                    You(!gx.xlock.box->olocked
+                        ? "succeed in disarming the trap.  The box is still"
+                          " unlocked."
+                        : "succeed in disarming the trap.  The box is still"
+                          " locked.");
             }
-            You("succeed in disarming the trap.  The %s is still %slocked.",
-                what, alreadyunlocked ? "un" : "");
             exercise(A_WIS, TRUE);
         } else {
             You("stop %s.", i18n_term("occupation", lock_action(), 1L));
@@ -136,7 +144,7 @@ picklock(void)
         return ((gx.xlock.usedtime = 0));
     }
 
-    You("succeed in %s.", lock_action());
+    You("succeed in %s.", i18n_term("occupation", lock_action(), 1L));
     if (gx.xlock.door) {
         if (gx.xlock.door->doormask & D_TRAPPED) {
             b_trapped("door", FINGER);
@@ -391,24 +399,24 @@ pick_lock(
 
     /* check whether we're resuming an interrupted previous attempt */
     if (gx.xlock.usedtime && picktyp == gx.xlock.picktyp) {
-        static char no_longer[] = "Unfortunately, you can no longer %s %s.";
-
         if (nohands(gy.youmonst.data)) {
-            const char *what = (picktyp == LOCK_PICK) ? "pick" : "key";
-
             if (picktyp == CREDIT_CARD)
-                what = "card";
-            pline(no_longer, "hold the", what);
+                pline("Unfortunately, you can no longer hold the card.");
+            else if (picktyp == LOCK_PICK)
+                pline("Unfortunately, you can no longer hold the pick.");
+            else
+                pline("Unfortunately, you can no longer hold the key.");
             reset_pick();
             return PICKLOCK_LEARNED_SOMETHING;
         } else if (u.uswallow || (gx.xlock.box && !can_reach_floor(TRUE))) {
-            pline(no_longer, "reach the", "lock");
+            pline("Unfortunately, you can no longer reach the lock.");
             reset_pick();
             return PICKLOCK_LEARNED_SOMETHING;
         } else {
             const char *action = lock_action();
 
-            You("resume your attempt at %s.", action);
+            You("resume your attempt at %s.",
+                i18n_term("occupation", action, 1L));
             gx.xlock.magic_key = is_magic_key(&gy.youmonst, pick);
             set_occupation(picklock, action, 0);
             return PICKLOCK_DID_SOMETHING;
@@ -419,7 +427,8 @@ pick_lock(
         You_cant("hold %s -- you have no hands!", doname(pick));
         return PICKLOCK_DID_NOTHING;
     } else if (u.uswallow) {
-        You_cant("%sunlock %s.", (picktyp == CREDIT_CARD) ? "" : "lock or ",
+        You_cant((picktyp == CREDIT_CARD) ? "unlock %s."
+                                          : "lock or unlock %s.",
                  mon_nam(u.ustuck));
         return PICKLOCK_DID_NOTHING;
     }
@@ -444,8 +453,8 @@ pick_lock(
         int count;
 
         if (u.dz < 0 && !autounlock) { /* beware stale u.dz value */
-            There("isn't any sort of lock up %s.",
-                  Levitation ? "here" : "there");
+            There(Levitation ? "isn't any sort of lock up here."
+                             : "isn't any sort of lock up there.");
             return PICKLOCK_LEARNED_SOMETHING;
         } else if (is_lava(u.ux, u.uy)) {
             pline("Doing that would probably melt %s.", yname(pick));
@@ -741,8 +750,10 @@ doforce(void)
                    since we're about to set lknown, there's no need to
                    remember and then reset its current value */
                 otmp->lknown = 0;
-                There("is %s here, but its lock is already %s.",
-                      doname(otmp), otmp->obroken ? "broken" : "unlocked");
+                There(otmp->obroken
+                      ? "is %s here, but its lock is already broken."
+                      : "is %s here, but its lock is already unlocked.",
+                      doname(otmp));
                 otmp->lknown = 1;
                 continue;
             }
@@ -1124,8 +1135,6 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
     boolean res = TRUE;
     int loudness = 0;
     const char *msg = (const char *) 0;
-    const char *dustcloud = "A cloud of dust";
-    const char *quickly_dissipates = "quickly dissipates";
     boolean mysterywand = (otmp->oclass == WAND_CLASS && !otmp->dknown);
 
     if (door->typ == SDOOR) {
@@ -1157,15 +1166,15 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
 
             /* Can't have real locking in Rogue, so just hide doorway */
             if (vis) {
-                pline("%s springs up in the older, more primitive doorway.",
-                      dustcloud);
+                pline("A cloud of dust springs up in the older, more"
+                      " primitive doorway.");
             } else {
                 Soundeffect(se_swoosh, 25);
                 You_hear("a swoosh.");
             }
             if (obstructed(x, y, mysterywand)) {
                 if (vis)
-                    pline_The("cloud %s.", quickly_dissipates);
+                    pline_The("cloud quickly dissipates.");
                 return FALSE;
             }
             block_point(x, y);
@@ -1181,8 +1190,8 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
         /* & trap doors, but is it ever OK for anything else? */
         if (t_at(x, y)) {
             /* maketrap() clears doormask, so it should be NODOOR */
-            pline("%s springs up in the doorway, but %s.", dustcloud,
-                  quickly_dissipates);
+            pline("A cloud of dust springs up in the doorway, but quickly"
+                  " dissipates.");
             return FALSE;
         }
 
@@ -1241,9 +1250,9 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
                             pline("KABOOM!!  You see a door explode.");
                         } else if (!Deaf) {
                             Soundeffect(se_explosion, 75);
-                            You_hear("a %s explosion.",
-                                     (distu(x, y) > 7 * 7) ? "distant"
-                                                           : "nearby");
+                            You_hear((distu(x, y) > 7 * 7)
+                                     ? "a distant explosion."
+                                     : "a nearby explosion.");
                         }
                     }
                 }
@@ -1293,7 +1302,6 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
 staticfn void
 chest_shatter_msg(struct obj *otmp)
 {
-    const char *disposition;
     const char *thing;
     long save_HBlinded, save_BBlinded;
 
@@ -1314,28 +1322,27 @@ chest_shatter_msg(struct obj *otmp)
     HBlinded = save_HBlinded,  BBlinded = save_BBlinded;
     switch (objects[otmp->otyp].oc_material) {
     case PAPER:
-        disposition = "is torn to shreds";
+        pline("%s is torn to shreds!", An(thing));
         break;
     case WAX:
-        disposition = "is crushed";
+        pline("%s is crushed!", An(thing));
         break;
     case VEGGY:
-        disposition = "is pulped";
+        pline("%s is pulped!", An(thing));
         break;
     case FLESH:
-        disposition = "is mashed";
+        pline("%s is mashed!", An(thing));
         break;
     case GLASS:
-        disposition = "shatters";
+        pline("%s shatters!", An(thing));
         break;
     case WOOD:
-        disposition = "splinters to fragments";
+        pline("%s splinters to fragments!", An(thing));
         break;
     default:
-        disposition = "is destroyed";
+        pline("%s is destroyed!", An(thing));
         break;
     }
-    pline("%s %s!", An(thing), disposition);
 }
 
 /*lock.c*/
