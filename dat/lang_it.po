@@ -33183,14 +33183,14 @@ msgstr "Non hai oggetti con la lettera %c."
 #: src/invent.c:2485
 #, c-format
 msgid "Take out: %s?"
-msgstr "Estrai: %s?"
+msgstr "Tira fuori: %s?"
 
 #. prompt
 #. %s = the line of the object: 'a - a dagger'
 #: src/invent.c:2485
 #, c-format
 msgid "Put in: %s?"
-msgstr "Inserisci: %s?"
+msgstr "Metti dentro: %s?"
 
 #: src/invent.c:2531 src/invent.c:2681
 msgid "That was all."
@@ -41472,7 +41472,7 @@ msgstr "Non hai nient'altro da riporre."
 
 #: src/pickup.c:3259
 msgid "You don't have anything else to put in."
-msgstr "Non hai nient'altro da inserire."
+msgstr "Non hai nient'altro da mettere dentro."
 
 #: src/pickup.c:3262
 msgid "You don't have anything to stash."
@@ -41480,7 +41480,7 @@ msgstr "Non hai nulla da riporre."
 
 #: src/pickup.c:3262
 msgid "You don't have anything to put in."
-msgstr "Non hai nulla da inserire."
+msgstr "Non hai nulla da mettere dentro."
 
 # pickup.c menu_loot()
 #. buffer
