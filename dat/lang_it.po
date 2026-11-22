@@ -10760,7 +10760,7 @@ msgstr "Smetti di %s."
 #. prompt
 #: src/allmain.c:856
 msgid "Continue rerolling?"
-msgstr "Continui a ripetere il sorteggio?"
+msgstr "Vuoi continuare a ripetere il sorteggio?"
 
 # JOKE: undead studio audience
 #: src/allmain.c:915
@@ -15945,7 +15945,7 @@ msgstr "Sogni di avvertire un mostro che non vedi!"
 
 #: src/detect.c:2024
 msgid "What are you looking for?  The exit?"
-msgstr "Che cosa stai cercando?  L'uscita?"
+msgstr "Cosa stai cercando?  L'uscita?"
 
 #: src/detect.c:2051
 msgid "You find a hidden door."
@@ -33214,7 +33214,7 @@ msgstr "rigenera un altro personaggio"
 #. prompt
 #: src/invent.c:2606
 msgid "Reroll this character?"
-msgstr "Rigenerare questo personaggio?"
+msgstr "Vuoi rigenerare questo personaggio?"
 
 #: src/invent.c:2687
 msgid "Choose an item; use ESC to decline."
@@ -34195,7 +34195,7 @@ msgstr "Da quassù non riesci a raggiungere %s."
 #: src/lock.c:473
 #, c-format
 msgid "Check %s for a trap?"
-msgstr "Cerchi trappole %{:in}1$s?"
+msgstr "Vuoi controllare se ci sono trappole %{:in}1$s?"
 
 #. prompt
 #. %1$s = yname(key)
@@ -34282,7 +34282,7 @@ msgstr "Lì non senti nessuna porta."
 #. prompt
 #: src/lock.c:606
 msgid "Check this door for a trap?"
-msgstr "Controllare se ci sono trappole su questa porta?"
+msgstr "Vuoi controllare se ci sono trappole su questa porta?"
 
 #: src/lock.c:615
 msgid "You can't lock a door with a credit card."
@@ -34402,7 +34402,7 @@ msgstr "Questa porta è chiusa a chiave."
 #. prompt
 #: src/lock.c:891
 msgid "Kick it?"
-msgstr "Prenderla a calci?"
+msgstr "Vuoi prenderla a calci?"
 
 #: src/lock.c:904
 msgid "You're too small to pull the door open."
@@ -38880,12 +38880,12 @@ msgstr "Non sei in grado di suonare %s."
 #. prompt
 #: src/music.c:778
 msgid "Improvise?"
-msgstr "Improvvisare?"
+msgstr "Vuoi improvvisare?"
 
 #. prompt
 #: src/music.c:787
 msgid "Play the passtune?"
-msgstr "Suonare la melodia d'accesso?"
+msgstr "Vuoi suonare la melodia d'accesso?"
 
 #. prompt
 #: src/music.c:793
@@ -41451,14 +41451,14 @@ msgstr "Devi %ld %s per la merce perduta."
 #: src/pickup.c:3116
 #, c-format
 msgid "%s is empty.  Do what with it?"
-msgstr "%1$s è vuot%{1:o|a|i|e}.  Che cosa vuoi farne?"
+msgstr "%1$s è vuot%{1:o|a|i|e}.  Cosa vuoi farne?"
 
 #. prompt
 #. %s = yname(container)
 #: src/pickup.c:3119
 #, c-format
 msgid "Do what with %s?"
-msgstr "Che cosa vuoi fare con %s?"
+msgstr "Cosa vuoi fare con %s?"
 
 #. a verb of the item questions
 #: src/pickup.c:3213
@@ -41711,7 +41711,7 @@ msgstr ""
 #. prompt
 #: src/pline.c:634
 msgid "Report now?"
-msgstr "Segnalare ora?"
+msgstr "Vuoi segnalarli ora?"
 
 #. whole message given as the argument of "%s"
 #: src/pline.c:639
@@ -43576,17 +43576,17 @@ msgstr "Se non puoi respirare l'aria, come fai a bere un liquido?"
 #. prompt
 #: src/potion.c:545
 msgid "Drink from the fountain?"
-msgstr "Bere dalla fontana?"
+msgstr "Vuoi bere dalla fontana?"
 
 #. prompt
 #: src/potion.c:555
 msgid "Drink from the sink?"
-msgstr "Bere dal lavello?"
+msgstr "Vuoi bere dal lavello?"
 
 #. prompt
 #: src/potion.c:563
 msgid "Drink the water around you?"
-msgstr "Bere l'acqua intorno a te?"
+msgstr "Vuoi bere l'acqua intorno a te?"
 
 #: src/potion.c:564
 msgid "Do you know what lives in this water?"
@@ -45325,7 +45325,7 @@ msgstr "Non puoi leggere la formula sulla pergamena: non ci vedi."
 #: src/read.c:592
 msgid "Reading mail will violate \"illiterate\" conduct.  Read anyway?"
 msgstr ""
-"Leggere la posta violerà la condotta \"analfabeta\".  Leggere comunque?"
+"Leggere la posta violerà la condotta \"analfabeta\".  Vuoi leggerla comunque?"
 
 #: src/read.c:626
 msgid "You read the scroll."
@@ -46016,7 +46016,7 @@ msgstr "Un campo luminoso ti circonda!"
 #. prompt
 #: src/read.c:2663
 msgid "What class of monsters do you want to genocide?"
-msgstr "Quale classe di mostri vuoi sterminare?"
+msgstr "Che classe di mostri vuoi sterminare?"
 
 #: src/read.c:2703
 msgid "All such monsters are already nonexistent."
@@ -46028,7 +46028,7 @@ msgid ""
 "What class of monsters do you want to genocide? [enter the symbol or name "
 "representing a class, or '?']"
 msgstr ""
-"Quale classe di mostri vuoi sterminare? [digita il simbolo o il nome che "
+"Che classe di mostri vuoi sterminare? [digita il simbolo o il nome che "
 "rappresenta una classe, oppure '?']"
 
 #. prompt
@@ -46037,7 +46037,7 @@ msgid ""
 "What class of monsters do you want to genocide? [enter '?' to see previous "
 "genocides]"
 msgstr ""
-"Quale classe di mostri vuoi sterminare? [digita '?' per vedere gli stermini "
+"Che classe di mostri vuoi sterminare? [digita '?' per vedere gli stermini "
 "precedenti]"
 
 #: src/read.c:2705
@@ -46096,7 +46096,7 @@ msgstr "Non ti è permesso sterminare %{the}1$s."
 #. prompt
 #: src/read.c:2867
 msgid "What type of monster do you want to genocide?"
-msgstr "Quale tipo di mostro vuoi sterminare?"
+msgstr "Che tipo di mostro vuoi sterminare?"
 
 #. prompt
 #: src/read.c:2921
@@ -46104,7 +46104,7 @@ msgid ""
 "What type of monster do you want to genocide? [enter the name of a type of "
 "monster, or '?']"
 msgstr ""
-"Quale tipo di mostro vuoi sterminare? [digita il nome di un tipo di mostro, "
+"Che tipo di mostro vuoi sterminare? [digita il nome di un tipo di mostro, "
 "oppure '?']"
 
 #. prompt
@@ -46113,7 +46113,7 @@ msgid ""
 "What type of monster do you want to genocide? [enter '?' to see previous "
 "genocides]"
 msgstr ""
-"Quale tipo di mostro vuoi sterminare? [digita '?' per vedere gli stermini "
+"Che tipo di mostro vuoi sterminare? [digita '?' per vedere gli stermini "
 "precedenti]"
 
 #: src/read.c:2921
@@ -46192,7 +46192,7 @@ msgstr "Senti una zaffata di uova marce."
 #. prompt
 #: src/read.c:3387
 msgid "Create what kind of monster?"
-msgstr "Quale tipo di mostro vuoi creare?"
+msgstr "Che tipo di mostro vuoi creare?"
 
 #: src/read.c:3399
 msgid "Try again (type * for random, ESC to cancel)."
@@ -47998,7 +47998,7 @@ msgstr "Non hai nemmeno abbastanza oro per questo!"
 #. prompt
 #: src/save.c:46
 msgid "Really save?"
-msgstr "Salvare davvero?"
+msgstr "Vuoi davvero salvare?"
 
 #: src/save.c:52
 msgid "Saving..."
@@ -48011,7 +48011,7 @@ msgstr "Sembra esserci un vecchio file di salvataggio."
 #. prompt
 #: src/save.c:121
 msgid "Overwrite the old file?"
-msgstr "Sovrascrivere il vecchio file?"
+msgstr "Vuoi sovrascrivere il vecchio file?"
 
 #: src/save.c:133
 msgid "Cannot open save file."
@@ -51684,7 +51684,7 @@ msgstr "Continui a sforzarti di memorizzare l'incantesimo."
 #. prompt
 #: src/spell.c:571
 msgid "Refresh your memory anyway?"
-msgstr "Rinfrescare comunque la memoria?"
+msgstr "Vuoi rinfrescare comunque la memoria?"
 
 #. %1$s = spell_term(booktype)
 #: src/spell.c:583
@@ -52540,7 +52540,7 @@ msgstr "In che modo vuoi teletrasportarti?"
 #. prompt
 #: src/teleport.c:1047
 msgid "There is a level teleporter here. Trigger it?"
-msgstr "C'è un teletrasporto di livello qui. Attivarlo?"
+msgstr "C'è un teletrasporto di livello qui. Vuoi attivarlo?"
 
 #: src/teleport.c:1057
 msgid "This is a vault teleport, usable once only."
@@ -52549,7 +52549,7 @@ msgstr "Questo è un teletrasporto per il caveau, utilizzabile una sola volta."
 #. prompt
 #: src/teleport.c:1058
 msgid "Jump in?"
-msgstr "Saltarci dentro?"
+msgstr "Vuoi saltarci dentro?"
 
 #: src/teleport.c:1068
 msgid "You jump onto the teleportation trap."
@@ -55774,7 +55774,7 @@ msgstr "C'è una trappola %{:su}1$s."
 #. prompt
 #: src/trap.c:5855 src/trap.c:6086
 msgid "Disarm it?"
-msgstr "Disinnescare?"
+msgstr "Vuoi disinnescarla?"
 
 #. %1$s = the(xname(box))
 #: src/trap.c:5858
@@ -58951,7 +58951,7 @@ msgstr "Sogni di sentire svanire ogni impurità."
 #. prompt
 #: src/were.c:224
 msgid "Remain in beast form?"
-msgstr "Restare in forma animale?"
+msgstr "Vuoi restare in forma animale?"
 
 #. %1$s = corpse_xname(obj, (const char *) 0, CXN_PFX_THE), %2$s = makeplural(body_part(HAND)) [body part: noun]
 #: src/wield.c:147
