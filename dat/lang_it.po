@@ -10870,13 +10870,13 @@ msgstr "Le tue mani diventano viscide!"
 #: src/apply.c:141
 #, c-format
 msgid "Yecch!  Your %s has more gunk on it!"
-msgstr "Puah!  C'è altra sporcizia %{your:su}1$s!"
+msgstr "Bleah!  C'è altra sporcizia %{your:su}1$s!"
 
 #. %1$s = body_part(FACE) [body part: noun]
 #: src/apply.c:141
 #, c-format
 msgid "Yecch!  Your %s now has gunk on it!"
-msgstr "Puah!  C'è della sporcizia %{your:su}1$s!"
+msgstr "Bleah!  C'è della sporcizia %{your:su}1$s!"
 
 #: src/apply.c:152
 msgid "You push your lenses cock-eyed."
@@ -22410,27 +22410,27 @@ msgstr "Becchi il bulbo oculare con gusto."
 
 #: src/eat.c:1984
 msgid "Ulch - that fungoid vegetation was tainted, you cannibal!"
-msgstr "Puah - quella vegetazione fungina era avariata, razza di cannibale!"
+msgstr "Bleah - quella vegetazione fungina era avariata, razza di cannibale!"
 
 #: src/eat.c:1984
 msgid "Ulch - that fungoid vegetation was tainted!"
-msgstr "Puah - quella vegetazione fungina era avariata!"
+msgstr "Bleah - quella vegetazione fungina era avariata!"
 
 #: src/eat.c:1988
 msgid "Ulch - that protoplasm was tainted, you cannibal!"
-msgstr "Puah - quel protoplasma era avariato, razza di cannibale!"
+msgstr "Bleah - quel protoplasma era avariato, razza di cannibale!"
 
 #: src/eat.c:1988
 msgid "Ulch - that protoplasm was tainted!"
-msgstr "Puah - quel protoplasma era avariato!"
+msgstr "Bleah - quel protoplasma era avariato!"
 
 #: src/eat.c:1991
 msgid "Ulch - that meat was tainted, you cannibal!"
-msgstr "Puah - quella carne era avariata, razza di cannibale!"
+msgstr "Bleah - quella carne era avariata, razza di cannibale!"
 
 #: src/eat.c:1991
 msgid "Ulch - that meat was tainted!"
-msgstr "Puah - quella carne era avariata!"
+msgstr "Bleah - quella carne era avariata!"
 
 #: src/eat.c:2030
 msgid "You feel sick."
@@ -22571,7 +22571,7 @@ msgstr "Questa posta spazzatura è tutt'altro che appagante."
 
 #: src/eat.c:2454
 msgid "Yuck."
-msgstr "Che schifo."
+msgstr "Bleah."
 
 #: src/eat.c:2455
 msgid "Needs salt..."
