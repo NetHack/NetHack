@@ -17310,17 +17310,17 @@ msgstr "%{}1$s %{1:è|è|sono|sono} digerit%{1:o|a|i|e} all'istante!"
 
 #: src/do.c:929
 msgid "You have nothing to drop."
-msgstr "Non hai nulla da lasciar cadere."
+msgstr "Non hai nulla da lasciare cadere."
 
 #. menu
 #: src/do.c:994
 msgid "Drop what type of items?"
-msgstr "Che tipo di oggetti vuoi lasciar cadere?"
+msgstr "Che tipo di oggetti vuoi lasciare cadere?"
 
 #. menu
 #: src/do.c:1071
 msgid "What would you like to drop?"
-msgstr "Cosa vuoi lasciar cadere?"
+msgstr "Cosa vuoi lasciare cadere?"
 
 #. %1$s = mon_nam(mtmp)
 #. %1$s = mon_nam(u.ustuck)
