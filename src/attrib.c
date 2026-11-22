@@ -166,6 +166,7 @@ staticfn const struct innate *check_innate_abil(long *, long);
 staticfn int innately(long *);
 staticfn void attr_msg(const char *, boolean);
 staticfn void poisoned_msg(const char *);
+staticfn void feel_ability(const char *, boolean) NONNULLARG1;
 
 DISABLE_WARNING_FORMAT_NONLITERAL
 
@@ -391,6 +392,67 @@ poisontell(int typ,         /* which attribute */
 
     (*func)(msg_txt, (char *) 0); /* the argument is to keep the compiler
                                    * quiet */
+}
+
+/* "You feel quick!" for the word of gaining or losing an ability, or
+   "You feel less stealthy!" for the word of an ability with none for losing
+   it (LESS); one whole format for each word of the role and race tables,
+   any other word keeps the composed English sentence */
+staticfn void
+feel_ability(const char *word, boolean less)
+{
+    if (less) {
+        if (!strcmp(word, "stealthy"))
+            You_feel("less stealthy!");
+        else if (!strcmp(word, "sensitive"))
+            You_feel("less sensitive!");
+        else if (!strcmp(word, "perceptive"))
+            You_feel("less perceptive!");
+        else if (!strcmp(word, "healthy"))
+            You_feel("less healthy!");
+        else if (!strcmp(word, "hardy"))
+            You_feel("less hardy!");
+        else
+            You_feel("less %s!", word);
+    } else if (!strcmp(word, "quick")) {
+        You_feel("quick!");
+    } else if (!strcmp(word, "slow")) {
+        You_feel("slow!");
+    } else if (!strcmp(word, "stealthy")) {
+        You_feel("stealthy!");
+    } else if (!strcmp(word, "sensitive")) {
+        You_feel("sensitive!");
+    } else if (!strcmp(word, "perceptive")) {
+        You_feel("perceptive!");
+    } else if (!strcmp(word, "unaware")) {
+        You_feel("unaware!");
+    } else if (!strcmp(word, "healthy")) {
+        You_feel("healthy!");
+    } else if (!strcmp(word, "hardy")) {
+        You_feel("hardy!");
+    } else if (!strcmp(word, "cool")) {
+        You_feel("cool!");
+    } else if (!strcmp(word, "warmer")) {
+        You_feel("warmer!");
+    } else if (!strcmp(word, "warm")) {
+        You_feel("warm!");
+    } else if (!strcmp(word, "cooler")) {
+        You_feel("cooler!");
+    } else if (!strcmp(word, "insulated")) {
+        You_feel("insulated!");
+    } else if (!strcmp(word, "conductive")) {
+        You_feel("conductive!");
+    } else if (!strcmp(word, "controlled")) {
+        You_feel("controlled!");
+    } else if (!strcmp(word, "uncontrolled")) {
+        You_feel("uncontrolled!");
+    } else if (!strcmp(word, "awake")) {
+        You_feel("awake!");
+    } else if (!strcmp(word, "tired")) {
+        You_feel("tired!");
+    } else {
+        You_feel("%s!", word);
+    }
 }
 
 /* tell the hero that something that was just used to hurt was poisoned;
@@ -1177,15 +1239,15 @@ adjabil(int oldlevel, int newlevel)
                 *(abil->ability) |= mask;
             if (!(*(abil->ability) & INTRINSIC & ~mask)) {
                 if (*(abil->gainstr))
-                    You_feel("%s!", abil->gainstr);
+                    feel_ability(abil->gainstr, FALSE);
             }
         } else if (oldlevel >= abil->ulevel && newlevel < abil->ulevel) {
             *(abil->ability) &= ~mask;
             if (!(*(abil->ability) & INTRINSIC)) {
                 if (*(abil->losestr))
-                    You_feel("%s!", abil->losestr);
+                    feel_ability(abil->losestr, FALSE);
                 else if (*(abil->gainstr))
-                    You_feel("less %s!", abil->gainstr);
+                    feel_ability(abil->gainstr, TRUE);
             }
         }
         if (prevabil != *(abil->ability)) /* it changed */
