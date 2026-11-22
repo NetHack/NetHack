@@ -16001,11 +16001,11 @@ msgstr "Crash!  Il soffitto ti crolla intorno!"
 
 #: src/dig.c:100
 msgid "A mysterious force creates a cave around you!"
-msgstr "Una forza misteriosa crea una caverna attorno a te!"
+msgstr "Una forza misteriosa crea una caverna intorno a te!"
 
 #: src/dig.c:100
 msgid "A mysterious force extends the cave around you!"
-msgstr "Una forza misteriosa amplia la caverna attorno a te!"
+msgstr "Una forza misteriosa amplia la caverna intorno a te!"
 
 #: src/dig.c:266
 msgid "You cannot chop thin air."
@@ -17075,7 +17075,7 @@ msgstr "Il flusso %{the:di}1$s sembra ristabilito."
 
 #: src/do.c:558
 msgid "Several flies buzz angrily around the sink."
-msgstr "Diverse mosche ronzano furiosamente attorno al lavello."
+msgstr "Diverse mosche ronzano furiosamente intorno al lavello."
 
 #. %1$s = doname(otmp), %2$s = otense(otmp, "vanish")
 #: src/do.c:563
@@ -34704,7 +34704,7 @@ msgstr "È vuoto."
 #: src/mcastu.c:68
 #, c-format
 msgid "%s points all around, then curses."
-msgstr "%s indica tutt'attorno, poi impreca."
+msgstr "%s indica tutt'intorno, poi impreca."
 
 #. %1$s = Monnam(mtmp)
 #: src/mcastu.c:74
@@ -45803,7 +45803,7 @@ msgstr "Ma non succede nient'altro."
 #: src/read.c:1984
 #, c-format
 msgid "The %s rumbles around you!"
-msgstr "%{^the}1$s rimbomba attorno a te!"
+msgstr "%{^the}1$s rimbomba intorno a te!"
 
 #. %1$s = ceiling(u.ux, u.uy) [terrain: noun]
 #: src/read.c:1984
@@ -45813,7 +45813,7 @@ msgstr "%{^the}1$s rimbomba sopra di te!"
 
 #: src/read.c:1989
 msgid "Avalanches of boulders materialize around you!"
-msgstr "Valanghe di massi si materializzano attorno a te!"
+msgstr "Valanghe di massi si materializzano intorno a te!"
 
 #: src/read.c:1991
 msgid "An avalanche of boulders materializes above you!"
@@ -51791,7 +51791,7 @@ msgstr "Dai la scossa %{the:a}1$s!"
 #: src/spell.c:1169
 #, c-format
 msgid "The %s haze around you becomes more dense."
-msgstr "La foschia %{=fs}1$s attorno a te diventa più densa."
+msgstr "La foschia %{=fs}1$s intorno a te diventa più densa."
 
 #: src/spell.c:1175
 msgid "Your skin feels warm for a moment."
@@ -53088,13 +53088,13 @@ msgstr "L'aria qui sembra viziata."
 #: src/timeout.c:654
 #, c-format
 msgid "The %s haze around you becomes less dense."
-msgstr "La foschia %{=fs}1$s attorno a te si dirada."
+msgstr "La foschia %{=fs}1$s intorno a te si dirada."
 
 #. %1$s = hcolor(NH_GOLDEN) [color: adjective]
 #: src/timeout.c:654
 #, c-format
 msgid "The %s haze around you disappears."
-msgstr "La foschia %{=fs}1$s attorno a te scompare."
+msgstr "La foschia %{=fs}1$s intorno a te scompare."
 
 #. %1$s = Monnam(u.usteed)
 #: src/timeout.c:664
