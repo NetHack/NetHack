@@ -197,10 +197,15 @@ castmu(
      */
     if (!foundyou && thinks_it_foundyou
         && !is_undirected_spell(spellnum)) {
-        pline_mon(mtmp, "%s casts a spell at %s!",
-                 canseemon(mtmp) ? Monnam(mtmp) : "Something",
-                 is_waterwall(mtmp->mux, mtmp->muy) ? "empty water"
-                                                    : "thin air");
+        boolean water = is_waterwall(mtmp->mux, mtmp->muy);
+
+        if (canseemon(mtmp))
+            pline_mon(mtmp, water ? "%s casts a spell at empty water!"
+                                  : "%s casts a spell at thin air!",
+                      Monnam(mtmp));
+        else
+            pline_mon(mtmp, water ? "Something casts a spell at empty water!"
+                                  : "Something casts a spell at thin air!");
         return M_ATTK_MISS;
     }
 
@@ -426,23 +431,23 @@ mcast_summon_mons(struct monst *mtmp)
         ; /* nothing was created? */
     } else if (mtmp->iswiz) {
         SetVoice(mtmp, 0, 80, 0);
-        verbalize("Destroy the thief, my pet%s!", plur(count));
+        verbalize(count == 1 ? "Destroy the thief, my pet!"
+                             : "Destroy the thief, my pets!");
     } else {
         boolean one = (count == 1);
-        const char *mappear = one ? "A monster appears"
-                                  : "Monsters appear";
 
         /* messages not quite right if plural monsters created but
            only a single monster is seen */
         if (Invis && !perceives(mtmp->data)
             && (mtmp->mux != u.ux || mtmp->muy != u.uy))
-            pline("%s %s a spot near you!", mappear,
-                  one ? "at" : "around");
+            pline(one ? "A monster appears at a spot near you!"
+                      : "Monsters appear around a spot near you!");
         else if (Displaced && (mtmp->mux != u.ux || mtmp->muy != u.uy))
-            pline("%s %s your displaced image!", mappear,
-                  one ? "by" : "around");
+            pline(one ? "A monster appears by your displaced image!"
+                      : "Monsters appear around your displaced image!");
         else
-            pline("%s from nowhere!", mappear);
+            pline(one ? "A monster appears from nowhere!"
+                      : "Monsters appear from nowhere!");
     }
 
     /* prevent repeated rapid summoning of monsters; this leads to a
@@ -794,7 +799,7 @@ mcast_confuse_you(struct monst *mtmp)
         if (Hallucination)
             You_feel("%s!", oldprop ? "trippier" : "trippy");
         else
-            You_feel("%sconfused!", oldprop ? "more " : "");
+            You_feel(oldprop ? "more confused!" : "confused!");
         monstunseesu(M_SEEN_MAGR);
     }
 }
