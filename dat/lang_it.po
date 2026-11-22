@@ -15658,13 +15658,13 @@ msgstr "%{^your}1$s continua a formicolare e senti odore di cibo."
 #: src/detect.c:591
 #, c-format
 msgid "Your %s starts to tingle and you smell something."
-msgstr "%{^your}1$s comincia a formicolare e senti odore di qualcosa."
+msgstr "%{^your}1$s inizia a formicolare e senti odore di qualcosa."
 
 #. %1$s = body_part(NOSE) [body part: noun]
 #: src/detect.c:591
 #, c-format
 msgid "Your %s starts to tingle and you smell food."
-msgstr "%{^your}1$s comincia a formicolare e senti odore di cibo."
+msgstr "%{^your}1$s inizia a formicolare e senti odore di cibo."
 
 #. %1$s = body_part(NOSE) [body part: noun]
 #: src/detect.c:597
@@ -22698,7 +22698,7 @@ msgstr "Mangi %s."
 #: src/eat.c:3056
 #, c-format
 msgid "You begin eating %s."
-msgstr "Cominci a mangiare %s."
+msgstr "Inizi a mangiare %s."
 
 #: src/eat.c:3112
 msgid "You have no tin to open."
@@ -22766,7 +22766,7 @@ msgstr "Senti fame."
 
 #: src/eat.c:3487
 msgid "You are beginning to feel hungry."
-msgstr "Cominci a sentire fame."
+msgstr "Inizi a sentire fame."
 
 #: src/eat.c:3492
 msgid "You still have the munchies."
@@ -22786,7 +22786,7 @@ msgstr "Ti senti debole."
 
 #: src/eat.c:3506
 msgid "You are beginning to feel weak."
-msgstr "Cominci a sentirti debole."
+msgstr "Inizi a sentirti debole."
 
 #: src/eat.c:3514
 msgid "You die from hunger and exhaustion."
@@ -25487,7 +25487,7 @@ msgstr "Non puoi volare qui dentro."
 
 #: src/hack.c:3211
 msgid "You start flying."
-msgstr "Cominci a volare."
+msgstr "Inizi a volare."
 
 #: src/hack.c:3243
 msgid "You pop into an air bubble."
@@ -28561,7 +28561,7 @@ msgstr " Di solito eri mancin%{u:o|a}."
 #. ^X or #conduct line
 #: src/insight.c:801
 msgid " You have just started your adventure."
-msgstr " La tua avventura è appena cominciata."
+msgstr " La tua avventura è appena iniziata."
 
 # ^X location line, composed in insight.c; the name is enl_name()'s
 #. FRAGMENT?
@@ -28658,7 +28658,7 @@ msgstr " Ti trovavi %{the:in}1$s, al livello %2$s, una sala molto grande."
 #. ^X or #conduct line
 #: src/insight.c:844
 msgid " You had just started your adventure."
-msgstr " La tua avventura era appena cominciata."
+msgstr " La tua avventura era appena iniziata."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -31950,7 +31950,7 @@ msgstr " Non hai mai avuto un animale domestico."
 #. ^X or #conduct line
 #: src/insight.c:2378
 msgid " You started without possessions."
-msgstr " Hai cominciato senza averi."
+msgstr " Hai iniziato senza averi."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -37186,7 +37186,7 @@ msgstr "%s si arrabbia!"
 
 #: src/mon.c:4261
 msgid "And then starts to flee."
-msgstr "E poi comincia a fuggire."
+msgstr "E poi inizia a fuggire."
 
 #: src/mon.c:4280
 msgid "You feel like a hypocrite."
@@ -38612,14 +38612,14 @@ msgstr "%s sembra agile!"
 #: src/muse.c:3119
 #, c-format
 msgid "%s starts turning into ooze."
-msgstr "%s comincia a trasformarsi in melma."
+msgstr "%s inizia a trasformarsi in melma."
 
 #. FRAGMENT?
 #. %1$s = Monnam(mon), %2$s = hcolor(NH_GREEN) [color: adjective]
 #: src/muse.c:3121
 #, c-format
 msgid "%s starts turning %s."
-msgstr "%1$s comincia a diventare %{=1}2$s."
+msgstr "%1$s inizia a diventare %{=1}2$s."
 
 #. %1$s = Mnam
 #: src/muse.c:3153
@@ -41737,7 +41737,7 @@ msgstr "%{^your}1$s ti stringe ancora %{the}2$s!"
 #: src/polyself.c:206
 #, c-format
 msgid "Your %s begins constricting your %s!"
-msgstr "%{^your}1$s comincia a stringerti %{the}2$s!"
+msgstr "%{^your}1$s inizia a stringerti %{the}2$s!"
 
 #: src/polyself.c:216
 msgid "You are no longer being strangled."
@@ -45558,8 +45558,7 @@ msgstr "Il bagliore %{=ms}1$s %{your:di}2$s si intensifica."
 #: src/read.c:1455
 #, c-format
 msgid "Your %s begin to tingle."
-msgstr ""
-"%{^your}1$s %{1:comincia|comincia|cominciano|cominciano} a formicolare."
+msgstr "%{^your}1$s %{1:inizia|inizia|iniziano|iniziano} a formicolare."
 
 #. %1$s = body_part(HEAD) [body part: noun]
 #: src/read.c:1461
@@ -51801,62 +51800,62 @@ msgstr "Per un istante senti la pelle calda."
 #: src/spell.c:1176
 #, c-format
 msgid "The mist around you begins to shimmer with %s haze."
-msgstr "La nebbia intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "La nebbia intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1179
 #, c-format
 msgid "The maelstrom around you begins to shimmer with %s haze."
-msgstr "Il vortice intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "Il vortice intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1182
 #, c-format
 msgid "The folds around you begins to shimmer with %s haze."
-msgstr "Le pieghe intorno a te cominciano a brillare di una foschia %{=fs}1$s."
+msgstr "Le pieghe intorno a te iniziano a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1185
 #, c-format
 msgid "The maw around you begins to shimmer with %s haze."
-msgstr "Le fauci intorno a te cominciano a brillare di una foschia %{=fs}1$s."
+msgstr "Le fauci intorno a te iniziano a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1188
 #, c-format
 msgid "The ooze around you begins to shimmer with %s haze."
-msgstr "La melma intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "La melma intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = hliquid("water") [liquid: noun], %2$s = an(hgolden)
 #: src/spell.c:1191
 #, c-format
 msgid "The %s around you begins to shimmer with %s haze."
-msgstr "%{^the}1$s intorno a te comincia a brillare di una foschia %{=fs}2$s."
+msgstr "%{^the}1$s intorno a te inizia a brillare di una foschia %{=fs}2$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1194
 #, c-format
 msgid "The cloud around you begins to shimmer with %s haze."
-msgstr "La nuvola intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "La nuvola intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1197
 #, c-format
 msgid "The vegetation around you begins to shimmer with %s haze."
 msgstr ""
-"La vegetazione intorno a te comincia a brillare di una foschia %{=fs}1$s."
+"La vegetazione intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1200
 #, c-format
 msgid "The stone around you begins to shimmer with %s haze."
-msgstr "La pietra intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "La pietra intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #. %1$s = an(hgolden)
 #: src/spell.c:1203
 #, c-format
 msgid "The air around you begins to shimmer with %s haze."
-msgstr "L'aria intorno a te comincia a brillare di una foschia %{=fs}1$s."
+msgstr "L'aria intorno a te inizia a brillare di una foschia %{=fs}1$s."
 
 #: src/spell.c:1252
 msgid "Your knowledge of this spell is twisted."
@@ -52574,11 +52573,11 @@ msgstr "Cessi di esistere."
 
 #: src/teleport.c:1270
 msgid "You writhe in agony as your body begins to warp..."
-msgstr "Ti contorci in agonia mentre il tuo corpo comincia a deformarsi..."
+msgstr "Ti contorci in agonia mentre il tuo corpo inizia a deformarsi..."
 
 #: src/teleport.c:1270
 msgid "You scream in agony as your body begins to warp..."
-msgstr "Urli in agonia mentre il tuo corpo comincia a deformarsi..."
+msgstr "Urli in agonia mentre il tuo corpo inizia a deformarsi..."
 
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/teleport.c:1270
@@ -52588,7 +52587,7 @@ msgstr "I tuoi averi atterrano %{the:su}1$s con un tonfo."
 
 #: src/teleport.c:1275
 msgid "An energized cloud of dust begins to coalesce."
-msgstr "Una nube di polvere energizzata comincia ad aggregarsi."
+msgstr "Una nube di polvere energizzata inizia ad aggregarsi."
 
 #: src/teleport.c:1282
 msgid "Your body rematerializes, and you gather up all your possessions."
@@ -53040,7 +53039,7 @@ msgstr "Le tue estremità si stanno ammorbidendo."
 #. whole message given as the argument of "%s"
 #: src/timeout.c:419 src/timeout.c:425
 msgid "Your skin begins to peel away."
-msgstr "La tua pelle comincia a staccarsi."
+msgstr "La tua pelle inizia a staccarsi."
 
 #. %1$s = hcolor(NH_GREEN) [color: adjective]
 #. %1$s = an(Hallucination ? rndmonnam(NULL) : "green slime")
@@ -56597,7 +56596,7 @@ msgstr "Non hai modo di attaccare i mostri fisicamente."
 #: src/uhitm.c:544
 #, c-format
 msgid "You begin bashing monsters with %s."
-msgstr "Cominci a colpire i mostri con %s."
+msgstr "Inizi a colpire i mostri con %s."
 
 #. %1$s = makeplural(body_part(HAND)) [body part: noun]
 #: src/uhitm.c:551
@@ -56889,7 +56888,7 @@ msgstr "È arrivato un aiuto... infernale!"
 #: src/uhitm.c:2254
 #, c-format
 msgid "You seduce %s and %s starts to take off %s clothes."
-msgstr "Seduci %1$s, che comincia a togliersi i vestiti."
+msgstr "Seduci %1$s, che inizia a togliersi i vestiti."
 
 #. %1$s = Monnam(mdef), %2$s = mhis(mdef)
 #: src/uhitm.c:2283
@@ -56909,7 +56908,7 @@ msgstr "%s va in pezzi!"
 #: src/uhitm.c:2308 src/uhitm.c:2389
 #, c-format
 msgid "%s starts to fall to pieces!"
-msgstr "%s comincia ad andare in pezzi!"
+msgstr "%s inizia ad andare in pezzi!"
 
 #: src/uhitm.c:2384
 msgid "You rot!"
@@ -58703,11 +58702,11 @@ msgstr "%{^}1$s si salda %{the:a}3$s %{:di}2$s!"
 
 #: src/weapon.c:967
 msgid "Light begins shining nearby."
-msgstr "Una luce comincia a brillare qui vicino."
+msgstr "Una luce inizia a brillare qui vicino."
 
 #: src/weapon.c:967
 msgid "Light begins shining in the distance."
-msgstr "Una luce comincia a brillare in lontananza."
+msgstr "Una luce inizia a brillare in lontananza."
 
 #. %1$s = Yobjnam2(obj, (const char *) 0)
 #: src/weapon.c:1078
