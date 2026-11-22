@@ -12812,17 +12812,17 @@ msgstr "Sogni di sentire le pagine emettere uno sgradevole risolino."
 
 #: src/apply.c:4496
 msgid "You hear the pages make an unpleasant rustling sound."
-msgstr "Senti le pagine emettere un sgradevole fruscio."
+msgstr "Senti le pagine emettere uno sgradevole fruscio."
 
 #. You_hear variant, selected when Underwater
 #: src/apply.c:4496
 msgid "You barely hear the pages make an unpleasant rustling sound."
-msgstr "Senti a malapena le pagine emettere un sgradevole fruscio."
+msgstr "Senti a malapena le pagine emettere uno sgradevole fruscio."
 
 #. You_hear variant, selected when Unaware (and not Underwater)
 #: src/apply.c:4496
 msgid "You dream that you hear the pages make an unpleasant rustling sound."
-msgstr "Sogni di sentire le pagine emettere un sgradevole fruscio."
+msgstr "Sogni di sentire le pagine emettere uno sgradevole fruscio."
 
 #: src/apply.c:4505
 msgid "The pages feel freshly picked."
@@ -16943,7 +16943,7 @@ msgstr "Sogni di sentire %s rotolare giù."
 #: src/do.c:293
 #, c-format
 msgid "You hear %s tumble downwards."
-msgstr "Senti %s ruzzolare in basso."
+msgstr "Senti %s rotolare giù."
 
 #. %1$s = Tobjnam(obj, (char *) 0)
 #: src/do.c:319
