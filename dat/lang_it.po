@@ -11953,7 +11953,7 @@ msgstr "Non vedi dove atterrare!"
 
 #: src/apply.c:1947
 msgid "You can't jump diagonally out of a doorway."
-msgstr "Non puoi saltare in diagonale fuori da una porta."
+msgstr "Non puoi saltare in diagonale fuori da un varco."
 
 #: src/apply.c:1954
 msgid "There is an obstacle preventing that jump."
