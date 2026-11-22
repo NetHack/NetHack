@@ -6,9 +6,6 @@
 #include "hack.h"
 #include "artifact.h"
 
-static const char brief_feeling[] =
-    "have a %s feeling for a moment, then it passes.";
-
 staticfn void noises(struct monst *, struct attack *);
 staticfn void pre_mm_attack(struct monst *, struct monst *);
 staticfn void missmm(struct monst *, struct monst *, struct attack *);
@@ -233,8 +230,12 @@ mdisplacem(
             }
             if (!quietly && canspotmon(magr)) {
                 if (gv.vis) {
-                    pline("%s tries to move %s out of %s way.", Monnam(magr),
-                          mon_nam(mdef), is_rider(pa) ? "the" : mhis(magr));
+                    if (is_rider(pa))
+                        pline("%s tries to move %s out of the way.",
+                              Monnam(magr), mon_nam(mdef));
+                    else
+                        pline("%s tries to move %s out of %s way.",
+                              Monnam(magr), mon_nam(mdef), mhis(magr));
                 }
                 pline_mon(magr, "%s turns to stone!", Monnam(magr));
             }
@@ -242,7 +243,8 @@ mdisplacem(
             if (!DEADMONSTER(magr))
                 return M_ATTK_HIT; /* lifesaved */
             else if (magr->mtame && !gv.vis)
-                You(brief_feeling, "peculiarly sad");
+                You("have a peculiarly sad feeling for a moment, then it"
+                    " passes.");
             return M_ATTK_AGR_DIED;
         }
     }
@@ -260,9 +262,14 @@ mdisplacem(
     update_monster_region(magr);
     update_monster_region(mdef);
 
-    if (gv.vis && !quietly)
-        pline("%s moves %s out of %s way!", Monnam(magr), mon_nam(mdef),
-              is_rider(pa) ? "the" : mhis(magr));
+    if (gv.vis && !quietly) {
+        if (is_rider(pa))
+            pline("%s moves %s out of the way!", Monnam(magr),
+                  mon_nam(mdef));
+        else
+            pline("%s moves %s out of %s way!", Monnam(magr), mon_nam(mdef),
+                  mhis(magr));
+    }
     newsym(fx, fy);  /* see it       */
     newsym(tx, ty);  /*   all happen */
     flush_screen(0); /* make sure it shows up */
@@ -887,8 +894,10 @@ gulpmm(
         if (gv.vis) {
             /* 'it' -- previous form is no longer available and
                using that would be excessively verbose */
-            pline("%s expels %s.", Monnam(magr),
-                  canspotmon(mdef) ? "it" : something);
+            if (canspotmon(mdef))
+                pline("%s expels it.", Monnam(magr));
+            else
+                pline("%s expels something.", Monnam(magr));
             if (canspotmon(mdef)) {
                 pline("It turns into %s.",
                       x_monnam(mdef, ARTICLE_A, (char *) 0,
@@ -1018,7 +1027,7 @@ explmm(struct monst *magr, struct monst *mdef, struct attack *mattk)
             Your("leash falls slack.");
     }
     if (magr->mtame) /* give this one even if it was visible */
-        You(brief_feeling, "melancholy");
+        You("have a melancholy feeling for a moment, then it passes.");
 
     return result;
 }
@@ -1065,7 +1074,8 @@ mdamagem(
             if (!DEADMONSTER(magr))
                 return M_ATTK_HIT; /* lifesaved */
             else if (magr->mtame && !gv.vis)
-                You(brief_feeling, "peculiarly sad");
+                You("have a peculiarly sad feeling for a moment, then it"
+                    " passes.");
             return M_ATTK_AGR_DIED;
         }
     }
@@ -1135,7 +1145,6 @@ mdamagem(
 int
 mon_poly(struct monst *magr, struct monst *mdef, int dmg)
 {
-    static const char freaky[] = " undergoes a freakish metamorphosis";
     struct permonst *oldform = mdef->data;
 
     if (mdef == &gy.youmonst) {
@@ -1191,14 +1200,16 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
                         verbosely = flags.verbose || !was_seen;
 
                 if (canspotmon(mdef))
-                    pline("%s%s%s turns into %s.", Before,
-                          verbosely ? freaky : "", verbosely ? " and" : "",
+                    pline(verbosely
+                  ? "%s undergoes a freakish metamorphosis and turns into %s."
+                  : "%s turns into %s.", Before,
                           x_monnam(mdef, ARTICLE_A, (char *) 0,
                                    (SUPPRESS_NAME | SUPPRESS_IT
                                     | SUPPRESS_INVISIBLE), FALSE));
                 else if (was_seen || magr == &gy.youmonst)
-                    pline("%s%s%s.", Before, freaky,
-                          !was_seen ? "" : " and disappears");
+                    pline(!was_seen ? "%s undergoes a freakish metamorphosis."
+                  : "%s undergoes a freakish metamorphosis and disappears.",
+                          Before);
             }
             dmg = 0;
             if (can_teleport(magr->data)) {
