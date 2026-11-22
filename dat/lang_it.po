@@ -15516,7 +15516,7 @@ msgstr "blu"
 #: src/decl.c:18 src/read.c:1417 src/read.c:1652
 msgctxt "color"
 msgid "purple"
-msgstr "viola"
+msgstr "porpora"
 
 #. object color
 #. given to hcolor()
