@@ -42,11 +42,14 @@ dowatersnakes(void)
 
     if (!(svm.mvitals[PM_WATER_MOCCASIN].mvflags & G_GONE)) {
         if (!Blind) {
-            pline("An endless stream of %s pours forth!",
-                  Hallucination ? makeplural(rndmonnam(NULL)) : "snakes");
+            if (Hallucination)
+                pline("An endless stream of %s pours forth!",
+                      makeplural(rndmonnam(NULL)));
+            else
+                pline("An endless stream of snakes pours forth!");
         } else {
             Soundeffect(se_snakes_hissing, 75);
-            You_hear("%s hissing!", something);
+            You_hear("something hissing!");
         }
         while (num-- > 0)
             if ((mtmp = makemon(&mons[PM_WATER_MOCCASIN], u.ux, u.uy,
@@ -184,13 +187,12 @@ watchman_warn_fountain(struct monst *mtmp)
             pline("%s yells:", Amonnam(mtmp));
             verbalize("Hey, stop using that fountain!");
         } else {
-            pline("%s earnestly %s %s %s!",
-                  Amonnam(mtmp),
-                  nolimbs(mtmp->data) ? "shakes" : "waves",
-                  mhis(mtmp),
-                  nolimbs(mtmp->data)
-                  ? mbodypart(mtmp, HEAD)
-                  : makeplural(mbodypart(mtmp, ARM)));
+            if (nolimbs(mtmp->data))
+                pline("%s earnestly shakes %s %s!", Amonnam(mtmp),
+                      mhis(mtmp), mbodypart(mtmp, HEAD));
+            else
+                pline("%s earnestly waves %s %s!", Amonnam(mtmp),
+                      mhis(mtmp), makeplural(mbodypart(mtmp, ARM)));
         }
         return TRUE;
     }
@@ -561,8 +563,10 @@ wash_hands(void)
     int res = ER_NOTHING;
     boolean was_glib = !!Glib;
 
-    You("wash your %s%s in the %s.", uarmg ? "gloved " : "", hands,
-        hliquid("water"));
+    if (uarmg)
+        You("wash your gloved %s in the %s.", hands, hliquid("water"));
+    else
+        You("wash your %s in the %s.", hands, hliquid("water"));
     if (Glib) {
         make_glib(0);
         Your("%s are no longer slippery.", fingers_or_gloves(TRUE));
@@ -624,10 +628,12 @@ drinksink(void)
             pline_The("sink seems quite dirty.");
         else {
             mtmp = makemon(&mons[PM_SEWER_RAT], u.ux, u.uy, MM_NOMSG);
-            if (mtmp)
-                pline("Eek!  There's %s in the sink!",
-                      (Blind || !canspotmon(mtmp)) ? "something squirmy"
-                                                   : a_monnam(mtmp));
+            if (mtmp) {
+                if (Blind || !canspotmon(mtmp))
+                    pline("Eek!  There's something squirmy in the sink!");
+                else
+                    pline("Eek!  There's %s in the sink!", a_monnam(mtmp));
+            }
         }
         break;
     case 4:
@@ -639,8 +645,11 @@ drinksink(void)
             obfree(otmp, (struct obj *) 0);
         }
         otmp->cursed = otmp->blessed = 0;
-        pline("Some %s liquid flows from the faucet.",
-              Blind ? "odd" : hcolor(OBJ_DESCR(objects[otmp->otyp])));
+        if (Blind)
+            pline("Some odd liquid flows from the faucet.");
+        else
+            pline("Some %s liquid flows from the faucet.",
+                  hcolor(OBJ_DESCR(objects[otmp->otyp])));
         if(!(Blind || Hallucination))
             observe_object(otmp);
         otmp->quan++;       /* Avoid panic upon useup() */
@@ -705,9 +714,14 @@ drinksink(void)
         FALLTHROUGH;
         /*FALLTHRU*/
     default:
-        You("take a sip of %s %s.",
-            rn2(3) ? (rn2(2) ? "cold" : "warm") : "hot",
-            hliquid("water"));
+        if (rn2(3)) {
+            if (rn2(2))
+                You("take a sip of cold %s.", hliquid("water"));
+            else
+                You("take a sip of warm %s.", hliquid("water"));
+        } else {
+            You("take a sip of hot %s.", hliquid("water"));
+        }
     }
 }
 
@@ -737,8 +751,10 @@ dipsink(struct obj *obj)
     }
 
     /* at this point the object must be a potion */
-    You("pour %s%s down the drain.", (obj->quan > 1L ? "one of " : ""),
-        the(xname(obj)));
+    if (obj->quan > 1L)
+        You("pour one of %s down the drain.", the(xname(obj)));
+    else
+        You("pour %s down the drain.", the(xname(obj)));
     switch (obj->otyp) {
     case POT_POLYMORPH:
         polymorph_sink();
@@ -804,15 +820,13 @@ dipsink(struct obj *obj)
 void
 sink_backs_up(coordxy x, coordxy y)
 {
-    char buf[BUFSZ];
-
     if (!Blind)
-        Strcpy(buf, "Muddy waste pops up from the drain");
+        pline(!Deaf ? "Flupp!  Muddy waste pops up from the drain."
+                    : "Muddy waste pops up from the drain.");
     else if (!Deaf)
-        Strcpy(buf, "You hear a sloshing sound"); /* Deaf-aware */
+        pline("Flupp!  You hear a sloshing sound."); /* Deaf-aware */
     else
-        Sprintf(buf, "Something splashes you in the %s", body_part(FACE));
-    pline("%s%s.", !Deaf ? "Flupp!  " : "", buf);
+        pline("Something splashes you in the %s.", body_part(FACE));
 
     if (!(levl[x][y].looted & S_LRING)) { /* once per sink */
         if (!Blind)
