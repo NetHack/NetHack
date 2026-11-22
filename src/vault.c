@@ -447,7 +447,7 @@ invault(void)
         spotted = canspotmon(guard);
         if (spotted) {
             pline("Suddenly one of the Vault's %s enters!",
-                  makeplural(pmname(guard->data, Mgender(guard))));
+                  i18n_species(pmname(guard->data, Mgender(guard)), TRUE));
             newsym(guard->mx, guard->my);
         } else {
             pline("Someone else has entered the Vault.");
@@ -546,8 +546,9 @@ invault(void)
             return;
         }
         if (Deaf) {
-            pline("%s doesn't %srecognize you.", noit_Monnam(guard),
-                    (Blind) ? "" : "appear to ");
+            pline(Blind ? "%s doesn't recognize you."
+                        : "%s doesn't appear to recognize you.",
+                  noit_Monnam(guard));
         } else {
             SetVoice(guard, 0, 80, 0);
             verbalize("I don't know you.");
@@ -565,8 +566,9 @@ invault(void)
             if (!umoney) {
                 if (Deaf) {
                     if (!Blind)
-                        pline("%s glares at you%s.", noit_Monnam(guard),
-                              gi.invent ? "r stuff" : "");
+                        pline(gi.invent ? "%s glares at your stuff."
+                                        : "%s glares at you.",
+                              noit_Monnam(guard));
                 } else {
                    SetVoice(guard, 0, 80, 0);
                    verbalize("You have hidden gold.");
@@ -818,10 +820,14 @@ gd_pick_corridor_gold(struct monst *grd, int goldx, int goldy)
     }
 
     if (see_it) { /* cansee(goldx, goldy) */
-        pline("%s%s picks up the gold%s.", Some_Monnam(grd),
-              (grd->mpeaceful && EGD(grd)->warncnt > 5)
-                 ? " calms down and" : "",
-              under_u ? " from beneath you" : "");
+        if (grd->mpeaceful && EGD(grd)->warncnt > 5)
+            pline(under_u ? "%s calms down and picks up the gold"
+                            " from beneath you."
+                          : "%s calms down and picks up the gold.",
+                  Some_Monnam(grd));
+        else
+            pline(under_u ? "%s picks up the gold from beneath you."
+                          : "%s picks up the gold.", Some_Monnam(grd));
     }
 
     /* if guard was moved to get the gold, move him back */
@@ -937,8 +943,9 @@ gd_move(struct monst *grd)
     if (egrd->witness) {
         if (!Deaf) {
             SetVoice(grd, 0, 80, 0);
-            verbalize("How dare you %s that gold, scoundrel!",
-                      (egrd->witness & GD_EATGOLD) ? "consume" : "destroy");
+            verbalize((egrd->witness & GD_EATGOLD)
+                      ? "How dare you consume that gold, scoundrel!"
+                      : "How dare you destroy that gold, scoundrel!");
         }
         egrd->witness = 0;
         grd->mpeaceful = 0;
@@ -950,17 +957,17 @@ gd_move(struct monst *grd)
     if (egrd->fcend == 1) {
         if (u_in_vault && (u_carry_gold || um_dist(grd->mx, grd->my, 1))) {
             if (egrd->warncnt == 3 && !Deaf) {
-                char buf[BUFSZ];
-
-                Sprintf(buf, "%sfollow me!",
-                        u_carry_gold ? (!umoney ? "drop that hidden gold and "
-                                                : "drop that gold and ")
-                                     : "");
                 SetVoice(grd, 0, 80, 0);
-                if (egrd->dropgoldcnt || !u_carry_gold)
-                    verbalize("I repeat, %s", buf);
+                if (!u_carry_gold)
+                    verbalize("I repeat, follow me!");
+                else if (egrd->dropgoldcnt)
+                    verbalize(!umoney
+                              ? "I repeat, drop that hidden gold and"
+                                " follow me!"
+                              : "I repeat, drop that gold and follow me!");
                 else
-                    verbalize("%s", upstart(buf));
+                    verbalize(!umoney ? "Drop that hidden gold and follow me!"
+                                      : "Drop that gold and follow me!");
                 if (u_carry_gold)
                     egrd->dropgoldcnt++;
             }
