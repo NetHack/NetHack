@@ -12558,7 +12558,7 @@ msgstr "Non colpirai nulla se non vedi quel punto."
 
 #: src/apply.c:3488 src/apply.c:3773
 msgid "You can't reach that spot from here."
-msgstr "Non puoi raggiungere quel punto da qui."
+msgstr "Non riesci a raggiungere quel punto da qui."
 
 #: src/apply.c:3507
 msgid "The blade doesn't reach there!"
@@ -16422,7 +16422,7 @@ msgstr ""
 #: src/dig.c:1216 src/engrave.c:229
 #, c-format
 msgid "You can't reach the %s."
-msgstr "Non puoi raggiungere %{the}1$s."
+msgstr "Non riesci a raggiungere %{the}1$s."
 
 # onomatopoeia kept as is
 #: src/dig.c:1222
@@ -16475,11 +16475,11 @@ msgstr "Sgombri un po' di detriti tra le due fosse."
 
 #: src/dig.c:1270
 msgid "You can't reach the boulder."
-msgstr "Non puoi raggiungere il masso."
+msgstr "Non riesci a raggiungere il masso."
 
 #: src/dig.c:1270
 msgid "You can't reach the statue."
-msgstr "Non puoi raggiungere la statua."
+msgstr "Non riesci a raggiungere la statua."
 
 #. %1$s = yobjnam(obj, (char *) 0)
 #: src/dig.c:1270
@@ -25756,7 +25756,7 @@ msgstr "Non riesci a raggiungere la botola."
 #: src/hack.c:3935
 #, c-format
 msgid "You cannot reach the %s."
-msgstr "Non puoi raggiungere %{the}1$s."
+msgstr "Non riesci a raggiungere %{the}1$s."
 
 #. %1$s = upstart(a_monnam(mtmp))
 #: src/hack.c:3950
@@ -34138,7 +34138,7 @@ msgstr "Purtroppo non puoi più tenere in mano la chiave."
 
 #: src/lock.c:400
 msgid "Unfortunately, you can no longer reach the lock."
-msgstr "Purtroppo non puoi più raggiungere la serratura."
+msgstr "Purtroppo non riesci più a raggiungere la serratura."
 
 #. %1$s = i18n_term("occupation", action, 1L)
 #: src/lock.c:406
@@ -34188,7 +34188,7 @@ msgstr "Non c'è nessuna serratura lassù."
 #: src/lock.c:458
 #, c-format
 msgid "You can't reach %s from up here."
-msgstr "Da quassù non puoi raggiungere %s."
+msgstr "Da quassù non riesci a raggiungere %s."
 
 #. prompt
 #. %1$s = yname(box), with its article
