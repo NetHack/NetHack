@@ -45324,8 +45324,7 @@ msgstr "Non puoi leggere la formula sulla pergamena: non ci vedi."
 #. prompt
 #: src/read.c:592
 msgid "Reading mail will violate \"illiterate\" conduct.  Read anyway?"
-msgstr ""
-"Leggere la posta violerà la condotta \"analfabeta\".  Vuoi leggerla comunque?"
+msgstr "Leggere la posta ti farà perdere la sfida \"analfabeta\".  Vuoi leggerla comunque?"
 
 #: src/read.c:626
 msgid "You read the scroll."
