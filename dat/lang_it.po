@@ -70190,3 +70190,500 @@ msgstr "%s sellat%{1:o|a|i|e}"
 # NetHack 5.0	lang_it.po
 # Copyright (c) Gabriele Brosulo, 2026.
 # NetHack may be freely redistributed.  See license for details.
+
+# --- third frequency sweep: batch-01.po
+
+# ^X, the ball and chain (the object's name is the argument)
+msgid " You are chained to %s."
+msgstr " Sei legat%{u:o|a} a %s."
+
+msgid " You were chained to %s."
+msgstr " Eri legat%{u:o|a} a %s."
+
+# timeout.c: vomiting
+msgid "You are feeling mildly nauseated."
+msgstr "Hai un leggero senso di nausea."
+
+msgid "You feel slightly confused."
+msgstr "Ti senti un po' confus%{u:o|a}."
+
+msgid "You feel slightly more confused."
+msgstr "Ti senti un po' più confus%{u:o|a}."
+
+msgid "You can't seem to think straight."
+msgstr "Non riesci proprio a ragionare lucidamente."
+
+msgid "You can't think straight."
+msgstr "Non riesci a ragionare lucidamente."
+
+msgid "You feel incredibly sick."
+msgstr "Ti senti terribilmente male."
+
+msgid "You are about to vomit."
+msgstr "Stai per vomitare."
+
+msgid "You gag uncontrollably."
+msgstr "Hai conati di vomito incontrollabili."
+
+msgid "You are about to hurl!"
+msgstr "Stai per rimettere!"
+
+msgid "You vomit!"
+msgstr "Vomiti!"
+
+msgid "You hurl chunks!"
+msgstr "Rimetti a più non posso!"
+
+# timeout.c: food poisoning and illness
+msgid "Your illness feels worse."
+msgstr "La tua malattia peggiora."
+
+msgid "Your illness is severe."
+msgstr "La tua malattia è grave."
+
+msgid "Your sickness feels worse."
+msgstr "Il tuo malessere peggiora."
+
+msgid "Your sickness is severe."
+msgstr "Il tuo malessere è grave."
+
+msgid "You are at Death's door."
+msgstr "Sei alle porte della morte."
+
+# timeout.c: turning to stone
+msgid "You are slowing down."
+msgstr "Stai rallentando."
+
+msgid "Your limbs are stiffening."
+msgstr "Le tue membra si irrigidiscono."
+
+msgid "Your limbs have turned to stone."
+msgstr "Le tue membra si sono trasformate in pietra."
+
+msgid "Your extremities are stiffening."
+msgstr "Le tue estremità si irrigidiscono."
+
+msgid "Your extremities have turned to stone."
+msgstr "Le tue estremità si sono trasformate in pietra."
+
+msgid "You have turned to stone."
+msgstr "Ti sei trasformat%{u:o|a} in pietra."
+
+msgid "You are a statue."
+msgstr "Sei una statua."
+
+# timeout.c: strangling
+msgid "You find it hard to breathe."
+msgstr "Fai fatica a respirare."
+
+msgid "You're gasping for air."
+msgstr "Boccheggi in cerca d'aria."
+
+msgid "You can no longer breathe."
+msgstr "Non riesci più a respirare."
+
+#, c-format
+msgid "You're turning %s."
+msgstr "Stai diventando %{=u}1$s."
+
+# timeout.c: turning into green slime
+#, c-format
+msgid "You are turning a little %s."
+msgstr "Stai diventando un po' %{=u}1$s."
+
+msgid "Your limbs are getting oozy."
+msgstr "Le tue membra si stanno ammorbidendo."
+
+msgid "Your extremities are getting oozy."
+msgstr "Le tue estremità si stanno ammorbidendo."
+
+msgid "Your skin begins to peel away."
+msgstr "La tua pelle comincia a staccarsi."
+
+#, c-format
+msgid "You are turning into %s."
+msgstr "Ti stai trasformando in %s."
+
+#, c-format
+msgid "You have become %s."
+msgstr "Sei diventat%{u:o|a} %s."
+
+# dig.c
+msgid "You cut down the tree."
+msgstr "Abbatti l'albero."
+
+msgid "You make an opening in the wall."
+msgstr "Apri un varco nel muro."
+
+msgid "You break through a secret door!"
+msgstr "Sfondi una porta segreta!"
+
+msgid "You succeed in cutting away some rock."
+msgstr "Riesci a tagliare via un po' di roccia."
+
+#, c-format
+msgid "You break through the door with your %s."
+msgstr "Sfondi la porta con %{the}1$s."
+
+msgid "You hit the rock with all your might."
+msgstr "Colpisci la roccia con tutte le tue forze."
+
+msgid "You hit the statue with all your might."
+msgstr "Colpisci la statua con tutte le tue forze."
+
+msgid "You hit the boulder with all your might."
+msgstr "Colpisci il masso con tutte le tue forze."
+
+msgid "You hit the door with all your might."
+msgstr "Colpisci la porta con tutte le tue forze."
+
+msgid "You hit the tree with all your might."
+msgstr "Colpisci l'albero con tutte le tue forze."
+
+msgid "You cannot chop thin air."
+msgstr "Non puoi tagliare l'aria."
+
+msgid "You cannot dig in thin air."
+msgstr "Non puoi scavare nell'aria."
+
+msgid "There isn't enough room to chop here."
+msgstr "Qui non c'è abbastanza spazio per tagliare."
+
+msgid "There isn't enough room to dig in here."
+msgstr "Qui non c'è abbastanza spazio per scavare."
+
+msgid "The stairs are too hard to chop."
+msgstr "Le scale sono troppo dure da tagliare."
+
+msgid "The stairs are too hard to dig in."
+msgstr "Le scale sono troppo dure per scavarci."
+
+#, c-format
+msgid "The %s here is too hard to chop."
+msgstr "%{^the}1$s qui è troppo dur%{1:o|a|i|e} da tagliare."
+
+msgid "This drawbridge is too hard to chop through."
+msgstr "Questo ponte levatoio è troppo duro da tagliare."
+
+msgid "This drawbridge is too hard to dig into."
+msgstr "Questo ponte levatoio è troppo duro per scavarci."
+
+msgid "This wall is too hard to chop through."
+msgstr "Questo muro è troppo duro da tagliare."
+
+msgid "This wall is too hard to dig into."
+msgstr "Questo muro è troppo duro per scavarci."
+
+msgid "This door seems too hard to chop through."
+msgstr "Questa porta sembra troppo dura da tagliare."
+
+msgid "This door seems too hard to dig into."
+msgstr "Questa porta sembra troppo dura per scavarci."
+
+msgid "This wall seems too hard to chop through."
+msgstr "Questo muro sembra troppo duro da tagliare."
+
+msgid "This wall seems too hard to dig into."
+msgstr "Questo muro sembra troppo duro per scavarci."
+
+#, c-format
+msgid "You dig %s in the %s."
+msgstr "Scavi %1$s %{the:in}2$s."
+
+#, c-format
+msgid "You dig %s through the %s."
+msgstr "Scavi %1$s attraverso %{the}2$s."
+
+#, c-format
+msgid "%s digs %s in the %s."
+msgstr "%1$s scava %2$s %{the:in}3$s."
+
+#, c-format
+msgid "%s digs %s through the %s."
+msgstr "%1$s scava %2$s attraverso %{the}3$s."
+
+#, c-format
+msgid "The %s crumbles into %s."
+msgstr "%{^the}1$s si sbriciola in %2$s."
+
+#, c-format
+msgid "%s appears in the %s."
+msgstr "%1$s appare %{the:in}2$s."
+
+msgid "Dude!  The living dead!"
+msgstr "Fratello!  I morti viventi!"
+
+msgid "The grave's owner is very upset!"
+msgstr "Il proprietario della tomba è molto contrariato!"
+
+# JOKE: Monty Python's "I want my mummy" is a pun on "mommy"
+msgid "I want my mummy!"
+msgstr "Voglio la mia mummia!"
+
+msgid "You've disturbed a tomb!"
+msgstr "Hai disturbato una tomba!"
+
+msgid "Unfortunately, you can't dig while entangled in a web."
+msgstr "Purtroppo non puoi scavare mentre sei impigliat%{u:o|a} in una ragnatela."
+
+msgid "Unfortunately, you can't chop while entangled in a web."
+msgstr "Purtroppo non puoi tagliare mentre sei impigliat%{u:o|a} in una ragnatela."
+
+msgid "But you can't dig while entangled in a web."
+msgstr "Ma non puoi scavare mentre sei impigliat%{u:o|a} in una ragnatela."
+
+msgid "But you can't chop while entangled in a web."
+msgstr "Ma non puoi tagliare mentre sei impigliat%{u:o|a} in una ragnatela."
+
+msgid "Turbulence torpedoes your digging attempts."
+msgstr "La turbolenza manda a monte i tuoi tentativi di scavare."
+
+msgid "Turbulence torpedoes your chopping attempts."
+msgstr "La turbolenza manda a monte i tuoi tentativi di tagliare."
+
+#, c-format
+msgid "You can't reach the %s."
+msgstr "Non puoi raggiungere %{the}1$s."
+
+msgid "\"Hey, stop damaging that door!\""
+msgstr "\"Ehi, smettila di danneggiare quella porta!\""
+
+msgid "\"Hey, stop damaging that tree!\""
+msgstr "\"Ehi, smettila di danneggiare quell'albero!\""
+
+msgid "\"Hey, stop damaging that wall!\""
+msgstr "\"Ehi, smettila di danneggiare quel muro!\""
+
+msgid "\"Hey, stop damaging that fountain!\""
+msgstr "\"Ehi, smettila di danneggiare quella fontana!\""
+
+# JOKE: the draft classification of the US army
+msgid "You feel like you are 1-A."
+msgstr "Ti senti abile e arruolat%{u:o|a}."
+
+msgid "You feel like you are 4-F."
+msgstr "Ti senti riformat%{u:o|a}."
+
+msgid "You feel like enlisting."
+msgstr "Ti viene voglia di arruolarti."
+
+msgid "You feel like marching."
+msgstr "Ti viene voglia di marciare."
+
+msgid "You feel like protesting."
+msgstr "Ti viene voglia di protestare."
+
+msgid "You feel like fleeing."
+msgstr "Ti viene voglia di fuggire."
+
+# do.c: wounded legs
+#, c-format
+msgid "Your %s is in no shape for jumping."
+msgstr "%{^your}1$s non è in condizioni di saltare."
+
+#, c-format
+msgid "Your left %s is in no shape for jumping."
+msgstr "%{^your}1$s sinistr%{1:o|a|i|e} non è in condizioni di saltare."
+
+#, c-format
+msgid "Your right %s is in no shape for jumping."
+msgstr "%{^your}1$s destr%{1:o|a|i|e} non è in condizioni di saltare."
+
+#, c-format
+msgid "Your %s are in no shape for jumping."
+msgstr "%{^your}1$s non sono in condizioni di saltare."
+
+#, c-format
+msgid "Your %s is in no shape for kicking."
+msgstr "%{^your}1$s non è in condizioni di calciare."
+
+#, c-format
+msgid "Your left %s is in no shape for kicking."
+msgstr "%{^your}1$s sinistr%{1:o|a|i|e} non è in condizioni di calciare."
+
+#, c-format
+msgid "Your right %s is in no shape for kicking."
+msgstr "%{^your}1$s destr%{1:o|a|i|e} non è in condizioni di calciare."
+
+#, c-format
+msgid "Your %s are in no shape for kicking."
+msgstr "%{^your}1$s non sono in condizioni di calciare."
+
+#, c-format
+msgid "Your %s is in no shape for riding."
+msgstr "%{^your}1$s non è in condizioni di cavalcare."
+
+#, c-format
+msgid "Your left %s is in no shape for riding."
+msgstr "%{^your}1$s sinistr%{1:o|a|i|e} non è in condizioni di cavalcare."
+
+#, c-format
+msgid "Your right %s is in no shape for riding."
+msgstr "%{^your}1$s destr%{1:o|a|i|e} non è in condizioni di cavalcare."
+
+#, c-format
+msgid "Your %s are in no shape for riding."
+msgstr "%{^your}1$s non sono in condizioni di cavalcare."
+
+#, c-format
+msgid "%s is in no shape for jumping."
+msgstr "%s non è in condizioni di saltare."
+
+#, c-format
+msgid "%s is in no shape for kicking."
+msgstr "%s non è in condizioni di calciare."
+
+#, c-format
+msgid "%s is in no shape for riding."
+msgstr "%s non è in condizioni di cavalcare."
+
+# do_wear.c: the dunce cap
+msgid "You feel like sitting in a corner."
+msgstr "Ti viene voglia di startene in un angolo."
+
+msgid "You dream that you feel like sitting in a corner."
+msgstr "Sogni di avere voglia di startene in un angolo."
+
+msgid "You feel giddy."
+msgstr "Ti senti frivol%{u:o|a}."
+
+msgid "You dream that you feel giddy."
+msgstr "Sogni di sentirti frivol%{u:o|a}."
+
+# polyself.c: #monster and what a new form can do
+msgid "You shudder for a moment."
+msgstr "Hai un brivido."
+
+msgid "Use the command #monster to use your breath weapon."
+msgstr "Usa il comando #monster per usare il tuo soffio."
+
+msgid "Use the command #monster to spit venom."
+msgstr "Usa il comando #monster per sputare veleno."
+
+msgid "Use the command #monster to remove an iron ball."
+msgstr "Usa il comando #monster per togliere una palla di ferro."
+
+msgid "Use the command #monster to gaze at monsters."
+msgstr "Usa il comando #monster per fissare i mostri."
+
+msgid "Use the command #monster to hide or to spin a web."
+msgstr "Usa il comando #monster per nasconderti o per tessere una ragnatela."
+
+msgid "Use the command #monster to hide."
+msgstr "Usa il comando #monster per nasconderti."
+
+msgid "Use the command #monster to spin a web."
+msgstr "Usa il comando #monster per tessere una ragnatela."
+
+msgid "Use the command #monster to summon help."
+msgstr "Usa il comando #monster per chiamare aiuto."
+
+msgid "Use the command #monster to multiply in a fountain."
+msgstr "Usa il comando #monster per moltiplicarti in una fontana."
+
+msgid "Use the command #monster to use your horn."
+msgstr "Usa il comando #monster per usare il tuo corno."
+
+msgid "Use the command #monster to emit a mental blast."
+msgstr "Usa il comando #monster per emettere un'onda mentale."
+
+msgid "Use the command #monster to shriek."
+msgstr "Usa il comando #monster per lanciare uno strillo."
+
+msgid "Use the command #monster to change shape."
+msgstr "Usa il comando #monster per cambiare forma."
+
+msgid "Use the command #sit to lay an egg."
+msgstr "Usa il comando #sit per deporre un uovo."
+
+msgid "Use the command #sit to spawn in the water."
+msgstr "Usa il comando #sit per deporre le uova nell'acqua."
+
+#, c-format
+msgid "You return to %s form!"
+msgstr "Torni alla tua forma %{=fs}1$s!"
+
+#, c-format
+msgid "You turn into %s!"
+msgstr "Ti trasformi in %s!"
+
+#, c-format
+msgid "You turn into a female %s!"
+msgstr "Ti trasformi in %{a}1$s femmina!"
+
+#, c-format
+msgid "You turn into a male %s!"
+msgstr "Ti trasformi in %{a}1$s maschio!"
+
+#, c-format
+msgid "You feel like a new %s!"
+msgstr "Ti senti rinat%{u:o|a} come %{a}1$s!"
+
+#, c-format
+msgid "You feel like a new female %s!"
+msgstr "Ti senti rinat%{u:o|a} come %{a}1$s femmina!"
+
+#, c-format
+msgid "You feel like a new male %s!"
+msgstr "Ti senti rinat%{u:o|a} come %{a}1$s maschio!"
+
+# --- third frequency sweep: batch-02.po
+
+# allmain.c: the messages that stop a rest or a search
+msgid "You are in full health."
+msgstr "Sei in piena salute."
+
+msgid "You feel full of energy."
+msgstr "Ti senti pien%{u:o|a} di energia."
+
+# hack.c: a boulder that does not move
+#, c-format
+msgid "You try to move %s, but in vain."
+msgstr "Provi a spostare %s, ma invano."
+
+#, c-format
+msgid "%s tries to move %s, but cannot."
+msgstr "%1$s prova a spostare %2$s, ma non ci riesce."
+
+# getpos.c: the end of what the cursor says
+msgid " (invalid target)"
+msgstr " (destinazione non valida)"
+
+msgid " (no travel path)"
+msgstr " (nessun percorso)"
+
+# eat.c
+msgid "You choke over your food."
+msgstr "Ti strozzi con il cibo."
+
+msgid "You succeed in opening the tin."
+msgstr "Riesci ad aprire la scatoletta."
+
+#, c-format
+msgid "It smells like %s."
+msgstr "Odora come %s."
+
+# insight.c: ^X, wounded legs (the leg is the argument)
+#, c-format
+msgid " You have a wounded left %s."
+msgstr " Hai %{the}1$s sinistr%{1:o|a|i|e} ferit%{1:o|a|i|e}."
+
+#, c-format
+msgid " You have a wounded right %s."
+msgstr " Hai %{the}1$s destr%{1:o|a|i|e} ferit%{1:o|a|i|e}."
+
+#, c-format
+msgid " You have wounded %s."
+msgstr " Hai %{the}1$s ferit%{1:o|a|i|e}."
+
+#, c-format
+msgid " You had a wounded left %s."
+msgstr " Avevi %{the}1$s sinistr%{1:o|a|i|e} ferit%{1:o|a|i|e}."
+
+#, c-format
+msgid " You had a wounded right %s."
+msgstr " Avevi %{the}1$s destr%{1:o|a|i|e} ferit%{1:o|a|i|e}."
+
+#, c-format
+msgid " You had wounded %s."
+msgstr " Avevi %{the}1$s ferit%{1:o|a|i|e}."
