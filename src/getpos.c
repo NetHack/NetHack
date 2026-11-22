@@ -653,9 +653,9 @@ auto_describe(coordxy cx, coordxy cy)
                     "%s%s%s%s%s", firstmatch, *tmpbuf ? " " : "", tmpbuf,
                     (iflags.autodescribe
                      && getpos_getvalid && !(*getpos_getvalid)(cx, cy))
-                      ? " (invalid target)" : "",
+                      ? i18n_gettext(" (invalid target)") : "",
                     (iflags.getloc_travelmode && !is_valid_travelpt(cx, cy))
-                      ? " (no travel path)" : "");
+                      ? i18n_gettext(" (no travel path)") : "");
         curs(WIN_MAP, cx, cy);
         flush_screen(0);
     }

@@ -271,7 +271,10 @@ choke(struct obj *food)
          * high score list & tombstone.  So plan accordingly.
          */
         if (food) {
-            You("choke over your %s.", foodword(food));
+            if (food->oclass == FOOD_CLASS)
+                You("choke over your food.");
+            else
+                You("choke over your %s.", foodword(food));
             if (food->oclass == COIN_CLASS) {
                 Strcpy(svk.killer.name, "very rich meal");
             } else {
