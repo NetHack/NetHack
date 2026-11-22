@@ -753,7 +753,6 @@ hitmm(
 staticfn int
 gazemm(struct monst *magr, struct monst *mdef, struct attack *mattk)
 {
-    char buf[BUFSZ];
     /* an Archon's gaze affects target even if Archon itself is blinded */
     boolean archon = (magr->data == &mons[PM_ARCHON]
                       && mattk->adtyp == AD_BLND),
@@ -766,11 +765,19 @@ gazemm(struct monst *magr, struct monst *mdef, struct attack *mattk)
     mdef->mundetected = 0;
 
     if (gv.vis) {
-        Sprintf(buf, "%s gazes %s",
-                altmesg ? Adjmonnam(magr, "blinded") : Monnam(magr),
-                altmesg ? "toward" : "at");
-        pline("%s %s...", buf,
-              canspotmon(mdef) ? mon_nam(mdef) : "something");
+        if (altmesg) {
+            if (canspotmon(mdef))
+                pline("%s gazes toward %s...", Adjmonnam(magr, "blinded"),
+                      mon_nam(mdef));
+            else
+                pline("%s gazes toward something...",
+                      Adjmonnam(magr, "blinded"));
+        } else {
+            if (canspotmon(mdef))
+                pline("%s gazes at %s...", Monnam(magr), mon_nam(mdef));
+            else
+                pline("%s gazes at something...", Monnam(magr));
+        }
     }
 
     if (magr->mcan || !mdef->mcansee
