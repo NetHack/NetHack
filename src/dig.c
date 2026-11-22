@@ -256,27 +256,28 @@ void
 digcheck_fail_message(enum digcheck_result digresult, struct monst *madeby,
                       coordxy x, coordxy y)
 {
-    const char *verb =
-        (madeby == BY_YOU && uwep && is_axe(uwep)) ? "chop" : "dig in";
+    boolean chop = (madeby == BY_YOU && uwep && is_axe(uwep));
 
     if (digresult < DIGCHECK_FAILED)
         return;
 
     switch (digresult) {
     case DIGCHECK_FAIL_AIRLEVEL:
-        You("cannot %s thin air.", verb);
+        You(chop ? "cannot chop thin air." : "cannot dig in thin air.");
         break;
     case DIGCHECK_FAIL_ALTAR:
         pline_The("altar is too hard to break apart.");
         break;
     case DIGCHECK_FAIL_BOULDER:
-        There("isn't enough room to %s here.", verb);
+        There(chop ? "isn't enough room to chop here."
+                   : "isn't enough room to dig in here.");
         break;
     case DIGCHECK_FAIL_ONLADDER:
         pline_The("ladder resists your effort.");
         break;
     case DIGCHECK_FAIL_ONSTAIRS:
-        pline_The("stairs are too hard to %s.", verb);
+        pline_The(chop ? "stairs are too hard to chop."
+                       : "stairs are too hard to dig in.");
         break;
     case DIGCHECK_FAIL_THRONE:
         pline_The("throne is too hard to break apart.");
@@ -284,7 +285,8 @@ digcheck_fail_message(enum digcheck_result digresult, struct monst *madeby,
     case DIGCHECK_FAIL_CANTDIG:
     case DIGCHECK_FAIL_TOOHARD:
     case DIGCHECK_FAIL_UNDESTROYABLETRAP:
-        pline_The("%s here is too hard to %s.", surface(x, y), verb);
+        pline_The(chop ? "%s here is too hard to chop."
+                       : "%s here is too hard to dig in.", surface(x, y));
         break;
     case DIGCHECK_FAIL_WATERLEVEL:
         pline_The("%s splashes and subsides.", hliquid("water"));
@@ -303,7 +305,7 @@ dig(void)
     struct rm *lev;
     coordxy dpx = svc.context.digging.pos.x, dpy = svc.context.digging.pos.y;
     boolean ispick = uwep && is_pick(uwep);
-    const char *verb = (!uwep || is_pick(uwep)) ? "dig into" : "chop through";
+    boolean chop = (uwep && !is_pick(uwep));
     enum digcheck_result dcresult = DIGCHECK_PASSED;
 
     lev = &levl[dpx][dpy];
@@ -329,8 +331,12 @@ dig(void)
         }
         if (IS_OBSTRUCTED(lev->typ) && !may_dig(dpx, dpy)
             && dig_typ(uwep, dpx, dpy) == DIGTYP_ROCK) {
-            pline("This %s is too hard to %s.",
-                  is_db_wall(dpx, dpy) ? "drawbridge" : "wall", verb);
+            if (is_db_wall(dpx, dpy))
+                pline(chop ? "This drawbridge is too hard to chop through."
+                           : "This drawbridge is too hard to dig into.");
+            else
+                pline(chop ? "This wall is too hard to chop through."
+                           : "This wall is too hard to dig into.");
             return 0;
         }
     }
@@ -509,8 +515,9 @@ dig(void)
             if (!(lev->doormask & D_TRAPPED))
                 lev->doormask = D_BROKEN;
         } else if (closed_door(dpx, dpy)) {
-            Sprintf(digbuf, "You break through the door with your %s.",
-                    simpleonames(uwep));
+            i18n_snprintf_fit(digbuf, sizeof digbuf,
+                              "You break through the door with your %s.",
+                              simpleonames(uwep));
             digtxt = digbuf;
             if (shopedge) {
                 add_damage(dpx, dpy, SHOP_DOOR_COST);
@@ -548,14 +555,24 @@ dig(void)
         svc.context.digging.level.dlevel = -1;
         return 0;
     } else { /* not enough effort has been spent yet */
-        static const char *const d_target[6] = { "",        "rock", "statue",
-                                                 "boulder", "door", "tree" };
+        static const char *const d_target[6] = {
+            "",
+            "You hit the rock with all your might.",
+            "You hit the statue with all your might.",
+            "You hit the boulder with all your might.",
+            "You hit the door with all your might.",
+            "You hit the tree with all your might."
+        };
         int dig_target = dig_typ(uwep, dpx, dpy);
 
         if (IS_WALL(lev->typ) || dig_target == DIGTYP_DOOR) {
             if (*in_rooms(dpx, dpy, SHOPBASE)) {
-                pline("This %s seems too hard to %s.",
-                      IS_DOOR(lev->typ) ? "door" : "wall", verb);
+                if (IS_DOOR(lev->typ))
+                    pline(chop ? "This door seems too hard to chop through."
+                               : "This door seems too hard to dig into.");
+                else
+                    pline(chop ? "This wall seems too hard to chop through."
+                               : "This wall seems too hard to dig into.");
                 return 0;
             }
         } else if (dig_target == DIGTYP_UNDIGGABLE
@@ -563,7 +580,7 @@ dig(void)
             return 0; /* statue or boulder got taken */
 
         if (!gd.did_dig_msg) {
-            You("hit the %s with all your might.", d_target[dig_target]);
+            pline1(d_target[dig_target]);
             wake_nearby(FALSE);
             gd.did_dig_msg = TRUE;
         }
@@ -645,7 +662,8 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
 {
     struct obj *oldobjs, *newobjs;
     struct trap *ttmp;
-    const char *surface_type, *tname, *in_thru;
+    const char *surface_type, *tname;
+    boolean through;
     char furniture[BUFSZ];
     struct rm *lev = &levl[x][y];
     struct monst *mtmp = m_at(x, y); /* may be madeby */
@@ -703,15 +721,17 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
         feeltrap(ttmp);
 
     tname = trapname(ttyp, TRUE);
-    in_thru = (ttyp == HOLE ? "through" : "in");
+    through = (ttyp == HOLE);
     if (madeby_u) {
         if (x != u.ux || y != u.uy)
             You("dig an adjacent %s.", tname);
         else
-            You("dig %s %s the %s.", an(tname), in_thru, surface_type);
+            You(through ? "dig %s through the %s." : "dig %s in the %s.",
+                an(tname), surface_type);
     } else if (!madeby_obj && canseemon(madeby)) {
-        pline("%s digs %s %s the %s.", Monnam(madeby), an(tname), in_thru,
-              surface_type);
+        pline(through ? "%s digs %s through the %s."
+                      : "%s digs %s in the %s.",
+              Monnam(madeby), an(tname), surface_type);
     } else if (cansee(x, y) && flags.verbose) {
         if (IS_STWALL(old_typ))
             pline_The("%s crumbles into %s.", surface_type, an(tname));
@@ -1072,14 +1092,14 @@ dig_up_grave(coord *cc)
         break;
     case 2:
         if (!Blind)
-            pline("%s!", Hallucination ? "Dude!  The living dead"
-                                       : "The grave's owner is very upset");
+            pline(Hallucination ? "Dude!  The living dead!"
+                                : "The grave's owner is very upset!");
         (void) makemon(mkclass(S_ZOMBIE, 0), dig_x, dig_y, MM_NOMSG);
         break;
     case 3:
         if (!Blind)
-            pline("%s!", Hallucination ? "I want my mummy"
-                                       : "You've disturbed a tomb");
+            pline(Hallucination ? "I want my mummy!"
+                                : "You've disturbed a tomb!");
         (void) makemon(mkclass(S_MUMMY, 0), dig_x, dig_y, MM_NOMSG);
         break;
     default:
@@ -1098,7 +1118,6 @@ dig_up_grave(coord *cc)
 int
 use_pick_axe(struct obj *obj)
 {
-    const char *verb;
     char *dsp, dirsyms[12], qbuf[BUFSZ];
     boolean ispick;
     int rx, ry, downok, res = ECMD_OK;
@@ -1115,13 +1134,17 @@ use_pick_axe(struct obj *obj)
         return ECMD_OK;
     }
     ispick = is_pick(obj);
-    verb = ispick ? "dig" : "chop";
 
     if (u.utrap && u.utraptype == TT_WEB) {
-        pline("%s you can't %s while entangled in a web.",
-              /* res==0 => no prior message;
-                 res==1 => just got "You now wield a pick-axe." message */
-              !res ? "Unfortunately," : "But", verb);
+        /* res==0 => no prior message;
+           res==1 => just got "You now wield a pick-axe." message */
+        if (!res)
+            pline(ispick
+                  ? "Unfortunately, you can't dig while entangled in a web."
+                  : "Unfortunately, you can't chop while entangled in a web.");
+        else
+            pline(ispick ? "But you can't dig while entangled in a web."
+                         : "But you can't chop while entangled in a web.");
         return res;
     }
 
@@ -1185,7 +1208,8 @@ use_pick_axe2(struct obj *obj)
     if (u.uswallow && do_attack(u.ustuck)) {
         ; /* return 1 */
     } else if (Underwater) {
-        pline("Turbulence torpedoes your %s attempts.", verbing);
+        pline(ispick ? "Turbulence torpedoes your digging attempts."
+                     : "Turbulence torpedoes your chopping attempts.");
     } else if (u.dz < 0) {
         if (Levitation)
             You("don't have enough leverage.");
@@ -1415,17 +1439,14 @@ watch_dig(struct monst *mtmp, coordxy x, coordxy y, boolean zap)
                 verbalize("Halt, vandal!  You're under arrest!");
                 (void) angry_guards(!!Deaf);
             } else {
-                const char *str;
-
                 if (IS_DOOR(lev->typ))
-                    str = "door";
+                    verbalize("Hey, stop damaging that door!");
                 else if (IS_TREE(lev->typ))
-                    str = "tree";
+                    verbalize("Hey, stop damaging that tree!");
                 else if (IS_OBSTRUCTED(lev->typ))
-                    str = "wall";
+                    verbalize("Hey, stop damaging that wall!");
                 else
-                    str = "fountain";
-                verbalize("Hey, stop damaging that %s!", str);
+                    verbalize("Hey, stop damaging that fountain!");
                 svc.context.digging.warned = TRUE;
             }
             if (is_digging())
@@ -1542,11 +1563,11 @@ draft_message(boolean unexpected)
             /* U.S. classification system uses 1-A for eligible to serve
                and 4-F for ineligible due to physical or mental defect;
                some intermediate values exist but are rarely seen */
-            You_feel("like you are %s.",
-                     (ACURR(A_STR) < 6 || ACURR(A_DEX) < 6
-                      || ACURR(A_CON) < 6 || ACURR(A_CHA) < 6
-                      || ACURR(A_INT) < 6 || ACURR(A_WIS) < 6) ? "4-F"
-                                                               : "1-A");
+            pline1((ACURR(A_STR) < 6 || ACURR(A_DEX) < 6
+                    || ACURR(A_CON) < 6 || ACURR(A_CHA) < 6
+                    || ACURR(A_INT) < 6 || ACURR(A_WIS) < 6)
+                   ? "You feel like you are 4-F."
+                   : "You feel like you are 1-A.");
     } else {
         if (!Hallucination) {
             You_feel("a draft.");
@@ -1554,7 +1575,8 @@ draft_message(boolean unexpected)
             /* "marching" is deliberately ambiguous; it might mean drills
                 after entering military service or mean engaging in protests */
             static const char *const draft_reaction[] = {
-                "enlisting", "marching", "protesting", "fleeing",
+                "You feel like enlisting.", "You feel like marching.",
+                "You feel like protesting.", "You feel like fleeing.",
             };
             int dridx;
 
@@ -1563,7 +1585,7 @@ draft_message(boolean unexpected)
             if (u.ualign.record < STRIDENT)
                 /* L: +(0..2), N: +(-1..1), C: +(-2..0); all: 0..3 */
                 dridx += rn1(3, sgn(u.ualign.type) - 1);
-            You_feel("like %s.", draft_reaction[dridx]);
+            pline1(draft_reaction[dridx]);
         }
     }
 }
