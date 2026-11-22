@@ -7,6 +7,7 @@
 
 staticfn void m_lose_armor(struct monst *, struct obj *, boolean) NONNULLPTRS;
 staticfn void clear_bypass(struct obj *) NO_NNARGS;
+staticfn void mon_arti_light_msg(struct obj *, int) NONNULLARG1;
 staticfn void m_dowear_type(struct monst *, long, boolean, boolean)
                                                                   NONNULLARG1;
 staticfn int extra_pref(struct monst *, struct obj *) NONNULLARG1;
@@ -542,20 +543,22 @@ mon_adjust_speed(
     if (give_msg && (mon->mspeed != oldspeed || petrify) && mon->data->mmove
         && !(mon->mfrozen || mon->msleeping) && canseemon(mon)) {
         /* fast to slow (skipping intermediate state) or vice versa */
-        const char *howmuch =
-            (mon->mspeed + oldspeed == MFAST + MSLOW) ? "much " : "";
+        boolean muchly = (mon->mspeed + oldspeed == MFAST + MSLOW);
 
         if (petrify) {
             /* mimic the player's petrification countdown; "slowing down"
                even if fast movement rate retained via worn speed boots */
             if (flags.verbose)
                 pline_mon(mon, "%s is slowing down.", Monnam(mon));
-        } else if (adjust > 0 || mon->mspeed == MFAST)
-            pline_mon(mon, "%s is suddenly moving %sfaster.",
-                      Monnam(mon), howmuch);
-        else
-            pline_mon(mon, "%s seems to be moving %sslower.",
-                      Monnam(mon), howmuch);
+        } else if (adjust > 0 || mon->mspeed == MFAST) {
+            pline_mon(mon, muchly ? "%s is suddenly moving much faster."
+                                  : "%s is suddenly moving faster.",
+                      Monnam(mon));
+        } else {
+            pline_mon(mon, muchly ? "%s seems to be moving much slower."
+                                  : "%s seems to be moving slower.",
+                      Monnam(mon));
+        }
 
         /* might discover an object if we see the speed change happen */
         if (obj != 0)
@@ -795,6 +798,74 @@ m_dowear(struct monst *mon, boolean creation)
         m_dowear_type(mon, W_ARM, creation, RACE_EXCEPTION);
 }
 
+/* the light of an artifact worn by a monster starts to shine: HOW is 0 for
+   "<obj> begins to shine", 1 for "<obj> is shining", 2 for "Something begins
+   to shine", 3 for "Something is shining"; one whole format for each of the
+   adverbs of arti_light_description(); a stack (never seen) keeps the
+   composed sentence */
+staticfn void
+mon_arti_light_msg(struct obj *best, int how)
+{
+    if (is_plural(best) && how < 2) {
+        pline(how ? "%s %s shining %s." : "%s %s to shine %s.",
+              Yname2(best), otense(best, how ? "are" : "begin"),
+              arti_light_description(best));
+        return;
+    }
+    switch (arti_light_radius(best)) {
+    case 4:
+        if (how == 0)
+            pline("%s begins to shine radiantly.", Yname2(best));
+        else if (how == 1)
+            pline("%s is shining radiantly.", Yname2(best));
+        else if (how == 2)
+            pline("Something begins to shine radiantly.");
+        else
+            pline("Something is shining radiantly.");
+        break;
+    case 3:
+        if (how == 0)
+            pline("%s begins to shine brilliantly.", Yname2(best));
+        else if (how == 1)
+            pline("%s is shining brilliantly.", Yname2(best));
+        else if (how == 2)
+            pline("Something begins to shine brilliantly.");
+        else
+            pline("Something is shining brilliantly.");
+        break;
+    case 2:
+        if (how == 0)
+            pline("%s begins to shine brightly.", Yname2(best));
+        else if (how == 1)
+            pline("%s is shining brightly.", Yname2(best));
+        else if (how == 2)
+            pline("Something begins to shine brightly.");
+        else
+            pline("Something is shining brightly.");
+        break;
+    case 1:
+        if (how == 0)
+            pline("%s begins to shine dimly.", Yname2(best));
+        else if (how == 1)
+            pline("%s is shining dimly.", Yname2(best));
+        else if (how == 2)
+            pline("Something begins to shine dimly.");
+        else
+            pline("Something is shining dimly.");
+        break;
+    default:
+        if (how == 0)
+            pline("%s begins to shine strangely.", Yname2(best));
+        else if (how == 1)
+            pline("%s is shining strangely.", Yname2(best));
+        else if (how == 2)
+            pline("Something begins to shine strangely.");
+        else
+            pline("Something is shining strangely.");
+        break;
+    }
+}
+
 staticfn void
 m_dowear_type(
     struct monst *mon,
@@ -923,16 +994,14 @@ m_dowear_type(
 
     if (!creation) {
         if (sawmon) {
-            char buf[BUFSZ], oldarm[BUFSZ], newarm[BUFSZ + sizeof "another "];
+            char oldarm[BUFSZ], newarm[BUFSZ + sizeof "another "];
 
             /* "<Mon> [removes <oldarm> and ]puts on <newarm>."
                uses accessory verbs for armor but we can live with that */
-            if (old) {
+            if (old)
                 Strcpy(oldarm, distant_name(old, doname));
-                Snprintf(buf, sizeof buf, " removes %s and", oldarm);
-            } else {
-                buf[0] = oldarm[0] = '\0';
-            }
+            else
+                oldarm[0] = '\0';
             Strcpy(newarm, distant_name(best, doname));
             /* a monster will swap an item of the same type as the one it
                is replacing when the enchantment is better;
@@ -947,7 +1016,11 @@ m_dowear_type(
                     (void) strsubst(newarm, "an ", "another ");
                 newarm[BUFSZ - 1] = '\0';
             }
-            pline_mon(mon, "%s%s puts on %s.", Monnam(mon), buf, newarm);
+            if (old)
+                pline_mon(mon, "%s removes %s and puts on %s.", Monnam(mon),
+                          oldarm, newarm);
+            else
+                pline_mon(mon, "%s puts on %s.", Monnam(mon), newarm);
             if (autocurse)
                 pline("%s %s %s %s for a moment.", s_suffix(Monnam(mon)),
                       simpleonames(best), otense(best, "glow"),
@@ -976,18 +1049,14 @@ m_dowear_type(
         begin_burn(best, FALSE);
         vision_recalc(1);
         if (!creation && best->lamplit && cansee(mon->mx, mon->my)) {
-            const char *adesc = arti_light_description(best);
-
             if (sawmon) /* could already see monster */
-                pline("%s %s to shine %s.", Yname2(best),
-                      otense(best, "begin"), adesc);
+                mon_arti_light_msg(best, 0);
             else if (canseemon(mon)) /* didn't see it until new light */
-                pline("%s %s shining %s.", Yname2(best),
-                      otense(best, "are"), adesc);
+                mon_arti_light_msg(best, 1);
             else if (sawloc) /* saw location but not invisible monster */
-                pline("%s begins to shine %s.", Something, adesc);
+                mon_arti_light_msg(best, 2);
             else /* didn't see location until new light */
-                pline("%s is shining %s.", Something, adesc);
+                mon_arti_light_msg(best, 3);
         }
     }
     update_mon_extrinsics(mon, best, TRUE, creation);
@@ -1270,9 +1339,9 @@ mon_break_armor(struct monst *mon, boolean polyspot)
         /* [caller needs to handle weapon checks] */
         if ((otmp = which_armor(mon, W_ARMG)) != 0) {
             if (vis)
-                pline_mon(mon, "%s drops %s gloves%s!",
-                          Monnam(mon), ppronoun,
-                          MON_WEP(mon) ? " and weapon" : "");
+                pline_mon(mon, MON_WEP(mon) ? "%s drops %s gloves and weapon!"
+                                            : "%s drops %s gloves!",
+                          Monnam(mon), ppronoun);
             m_lose_armor(mon, otmp, polyspot);
         }
         if ((otmp = which_armor(mon, W_ARMS)) != 0) {
@@ -1304,9 +1373,10 @@ mon_break_armor(struct monst *mon, boolean polyspot)
                     pline_mon(mon, "%s boots fall away!",
                               s_suffix(Monnam(mon)));
                 else
-                    pline_mon(mon, "%s boots %s off %s feet!",
-                              s_suffix(Monnam(mon)),
-                          verysmall(mdat) ? "slide" : "are pushed", ppronoun);
+                    pline_mon(mon, verysmall(mdat)
+                                   ? "%s boots slide off %s feet!"
+                                   : "%s boots are pushed off %s feet!",
+                              s_suffix(Monnam(mon)), ppronoun);
             }
             m_lose_armor(mon, otmp, polyspot);
         }
