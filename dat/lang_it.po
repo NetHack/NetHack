@@ -34064,27 +34064,27 @@ msgstr "Vuoi provare a disinnescarla?"
 
 #: src/lock.c:118
 msgid "You succeed in disarming the trap.  The door is still unlocked."
-msgstr "Riesci a disarmare la trappola.  La porta è ancora sbloccata."
+msgstr "Riesci a disinnescare la trappola.  La porta è ancora sbloccata."
 
 #: src/lock.c:118
 msgid "You succeed in disarming the trap.  The door is still locked."
-msgstr "Riesci a disarmare la trappola.  La porta è ancora chiusa a chiave."
+msgstr "Riesci a disinnescare la trappola.  La porta è ancora chiusa a chiave."
 
 #: src/lock.c:127
 msgid "You succeed in disarming the trap.  The chest is still unlocked."
-msgstr "Riesci a disarmare la trappola.  Il baule è ancora sbloccato."
+msgstr "Riesci a disinnescare la trappola.  Il baule è ancora sbloccato."
 
 #: src/lock.c:127
 msgid "You succeed in disarming the trap.  The chest is still locked."
-msgstr "Riesci a disarmare la trappola.  Il baule è ancora chiuso a chiave."
+msgstr "Riesci a disinnescare la trappola.  Il baule è ancora chiuso a chiave."
 
 #: src/lock.c:133
 msgid "You succeed in disarming the trap.  The box is still unlocked."
-msgstr "Riesci a disarmare la trappola.  La cassa è ancora sbloccata."
+msgstr "Riesci a disinnescare la trappola.  La cassa è ancora sbloccata."
 
 #: src/lock.c:133
 msgid "You succeed in disarming the trap.  The box is still locked."
-msgstr "Riesci a disarmare la trappola.  La cassa è ancora chiusa a chiave."
+msgstr "Riesci a disinnescare la trappola.  La cassa è ancora chiusa a chiave."
 
 #. %1$s = i18n_term("occupation", lock_action(), 1L)
 #: src/lock.c:147
