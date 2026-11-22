@@ -323,26 +323,35 @@ expels(
         } else if (enfolds(mdat)) {
             pline_mon(mtmp, "%s unfolds and you are released!", Monnam(mtmp));
         } else {
-            char blast[40];
+            int blast = 0; /* plain, sparks, frost, squelch */
             struct attack *attk = attacktype_fordmg(mdat, AT_ENGL, AD_ANY);
 
-            blast[0] = '\0';
             if (!attk) {
                 impossible("Swallower has no engulfing attack?");
             } else {
                 if (is_whirly(mdat)) {
                     switch (attk->adtyp) {
                     case AD_ELEC:
-                        Strcpy(blast, " in a shower of sparks");
+                        blast = 1;
                         break;
                     case AD_COLD:
-                        Strcpy(blast, " in a blast of frost");
+                        blast = 2;
                         break;
                     }
                 } else {
-                    Strcpy(blast, " with a squelch");
+                    blast = 3;
                 }
-                You("get expelled from %s%s!", mon_nam(mtmp), blast);
+                if (blast == 1)
+                    You("get expelled from %s in a shower of sparks!",
+                        mon_nam(mtmp));
+                else if (blast == 2)
+                    You("get expelled from %s in a blast of frost!",
+                        mon_nam(mtmp));
+                else if (blast == 3)
+                    You("get expelled from %s with a squelch!",
+                        mon_nam(mtmp));
+                else
+                    You("get expelled from %s!", mon_nam(mtmp));
             }
         }
     }
@@ -1730,7 +1739,7 @@ explmu(
             kill_agr = FALSE; /* already killed (maybe lifesaved) */
             chg =
                 make_hallucinated(HHallucination + (long) tmp, FALSE, 0L);
-            You("%s.", chg ? "are freaked out" : "seem unaffected");
+            You(chg ? "are freaked out." : "seem unaffected.");
         }
         break;
     default:
