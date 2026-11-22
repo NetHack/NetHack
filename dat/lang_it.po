@@ -41220,7 +41220,7 @@ msgstr "Non puoi frugare tra le cose che stanno in fondo %{the:a}1$s."
 #: src/pickup.c:2142
 #, c-format
 msgid "You cannot tip things that are deep in the %s."
-msgstr "Non puoi svuotare le cose che stanno in fondo %{the:a}1$s."
+msgstr "Non puoi rovesciare le cose che stanno in fondo %{the:a}1$s."
 
 #: src/pickup.c:2147
 msgid "Without limbs, you cannot loot anything."
@@ -41228,7 +41228,7 @@ msgstr "Senza arti non puoi frugare nulla."
 
 #: src/pickup.c:2147
 msgid "Without limbs, you cannot tip anything."
-msgstr "Senza arti non puoi svuotare nulla."
+msgstr "Senza arti non puoi rovesciare nulla."
 
 #. %1$s = the(xname(cobj))
 #: src/pickup.c:2157
