@@ -351,7 +351,7 @@ sickness_dialogue(void)
 
 static NEARDATA const char *const levi_texts[] = {
     "You float slightly lower.",
-    "You wobble unsteadily %s the %s."
+    "You wobble unsteadily over the %s." /* "in the air" is in the code */
 };
 
 staticfn void
@@ -374,8 +374,10 @@ levitation_dialogue(void)
             boolean danger = (is_pool_or_lava(u.ux, u.uy)
                               && !Is_waterlevel(&u.uz));
 
-            urgent_pline(s, danger ? "over" : "in",
-                         danger ? surface(u.ux, u.uy) : "air");
+            if (danger)
+                urgent_pline(s, surface(u.ux, u.uy));
+            else
+                urgent_pline("You wobble unsteadily in the air.");
         } else
             pline1(s);
         stop_occupation();
@@ -1094,13 +1096,17 @@ hatch_egg(anything *arg, long timeout)
 
     if (mon) {
         char monnambuf[BUFSZ], carriedby[BUFSZ];
+        const char *mcarry = "";
         boolean siblings = (hatchcount > 1), redraw = FALSE;
+        const char *loco = locomotion(mon->data, "drop");
+        boolean dropping = !strcmp(loco, "drop");
+        int where = 0; /* carried by a monster, in water, in the air */
 
         if (cansee_hatchspot) {
             /* [bug?  m_monnam() yields accurate monster type
                regardless of hallucination] */
-            Sprintf(monnambuf, "%s%s", siblings ? "some " : "",
-                    siblings ? makeplural(m_monnam(mon)) : an(m_monnam(mon)));
+            Strcpy(monnambuf, siblings ? i18n_species(m_monnam(mon), TRUE)
+                                       : an(m_monnam(mon)));
             /* we don't learn the egg type here because learning
                an egg type requires either seeing the egg hatch
                or being familiar with the egg already,
@@ -1111,12 +1117,21 @@ hatch_egg(anything *arg, long timeout)
         switch (egg->where) {
         case OBJ_INVENT:
             knows_egg = TRUE; /* true even if you are blind */
-            if (!cansee_hatchspot)
-                You_feel("%s %s from your pack!", something,
-                         locomotion(mon->data, "drop"));
-            else
-                You_see("%s %s out of your pack!", monnambuf,
-                        locomotion(mon->data, "drop"));
+            /* a monster that does not simply drop (it flies, slithers,
+               ...) keeps the composed sentence */
+            if (!cansee_hatchspot) {
+                if (dropping)
+                    You_feel("something drop from your pack!");
+                else
+                    You_feel("%s %s from your pack!", something, loco);
+            } else if (!dropping) {
+                You_see("%s%s %s out of your pack!",
+                        siblings ? "some " : "", monnambuf, loco);
+            } else if (siblings) {
+                You_see("some %s drop out of your pack!", monnambuf);
+            } else {
+                You_see("%s drop out of your pack!", monnambuf);
+            }
             if (yours) {
                 pline("%s %s %s like \"%s%s\"",
                       siblings ? "Their" : "Its",
@@ -1132,7 +1147,10 @@ hatch_egg(anything *arg, long timeout)
         case OBJ_FLOOR:
             if (cansee_hatchspot) {
                 knows_egg = TRUE;
-                You_see("%s hatch.", monnambuf);
+                if (siblings)
+                    You_see("some %s hatch.", monnambuf);
+                else
+                    You_see("%s hatch.", monnambuf);
                 redraw = TRUE; /* update egg's map location */
             }
             break;
@@ -1143,16 +1161,34 @@ hatch_egg(anything *arg, long timeout)
                 mon2 = egg->ocarry;
                 if (canseemon(mon2)
                     && (!mon2->wormno || cansee(mon2->mx, mon2->my))) {
-                    Sprintf(carriedby, "%s pack",
-                            s_suffix(a_monnam(mon2)));
+                    mcarry = s_suffix(a_monnam(mon2));
+                    Sprintf(carriedby, "%s pack", mcarry);
                     knows_egg = TRUE;
+                    where = 0;
                 } else if (is_pool(mon->mx, mon->my)) {
                     Strcpy(carriedby, "empty water");
+                    where = 1;
                 } else {
                     Strcpy(carriedby, "thin air");
+                    where = 2;
                 }
-                You_see("%s %s out of %s!", monnambuf,
-                        locomotion(mon->data, "drop"), carriedby);
+                if (!dropping)
+                    You_see("%s%s %s out of %s!", siblings ? "some " : "",
+                            monnambuf, loco, carriedby);
+                else if (siblings && where == 0)
+                    You_see("some %s drop out of %s pack!", monnambuf,
+                            mcarry);
+                else if (siblings && where == 1)
+                    You_see("some %s drop out of empty water!", monnambuf);
+                else if (siblings)
+                    You_see("some %s drop out of thin air!", monnambuf);
+                else if (where == 0)
+                    You_see("%s drop out of %s pack!", monnambuf,
+                            mcarry);
+                else if (where == 1)
+                    You_see("%s drop out of empty water!", monnambuf);
+                else
+                    You_see("%s drop out of thin air!", monnambuf);
             }
             break;
 #if 0
@@ -1247,11 +1283,38 @@ slip_or_trip(void)
                       : ((otmp2 = sobj_at(ROCK, u.ux, u.uy)) == 0
                              ? something
                              : (otmp2->quan == 1L ? "a rock" : "some rocks"));
+        /* pronoun, name, "something" or rocks: whole formats for the
+           usual cases; "something" and rocks while hallucinating keep
+           the composed sentence */
         if (Hallucination) {
-            what = strcpy(buf, what);
-            buf[0] = highc(buf[0]);
-            pline("Egads!  %s bite%s your %s!", what,
-                  (!otmp || otmp->quan == 1L) ? "s" : "", body_part(FOOT));
+            if (!strcmp(what, "it")) {
+                pline("Egads!  It bites your %s!", body_part(FOOT));
+            } else if (!strcmp(what, "they")) {
+                pline("Egads!  They bite your %s!", body_part(FOOT));
+            } else if (strcmp(what, something) && strcmp(what, "a rock")
+                       && strcmp(what, "some rocks")) {
+                what = strcpy(buf, what);
+                buf[0] = highc(buf[0]);
+                pline(otmp->quan == 1L ? "Egads!  %s bites your %s!"
+                                       : "Egads!  %s bite your %s!",
+                      what, body_part(FOOT));
+            } else {
+                what = strcpy(buf, what);
+                buf[0] = highc(buf[0]);
+                pline("Egads!  %s bite%s your %s!", what,
+                      (!otmp || otmp->quan == 1L) ? "s" : "",
+                      body_part(FOOT));
+            }
+        } else if (!strcmp(what, "it")) {
+            You("trip over it.");
+        } else if (!strcmp(what, "them")) {
+            You("trip over them.");
+        } else if (!strcmp(what, something)) {
+            You("trip over something.");
+        } else if (!strcmp(what, "a rock")) {
+            You("trip over a rock.");
+        } else if (!strcmp(what, "some rocks")) {
+            You("trip over some rocks.");
         } else {
             You("trip over %s.", what);
         }
@@ -1573,15 +1636,27 @@ burn_object(anything *arg, long timeout)
                 switch (obj->where) {
                 case OBJ_INVENT:
                 case OBJ_MINVENT:
-                    pline("%s%scandle%s getting short.", whose,
-                          menorah ? "candelabrum's " : "",
-                          many ? "s are" : " is");
+                    /* somebody else's candles keep the composed sentence */
+                    if (strcmp(whose, "Your "))
+                        pline("%s%scandle%s getting short.", whose,
+                              menorah ? "candelabrum's " : "",
+                              many ? "s are" : " is");
+                    else if (menorah)
+                        pline(many
+                              ? "Your candelabrum's candles are getting short."
+                              : "Your candelabrum's candle is getting short.");
+                    else
+                        pline(many ? "Your candles are getting short."
+                                   : "Your candle is getting short.");
                     break;
                 case OBJ_FLOOR:
-                    You_see("%scandle%s getting short.",
-                            menorah ? "a candelabrum's " : many ? "some "
-                                                                : "a ",
-                            many ? "s" : "");
+                    if (menorah)
+                        You_see(many
+                                ? "a candelabrum's candles getting short."
+                                : "a candelabrum's candle getting short.");
+                    else
+                        You_see(many ? "some candles getting short."
+                                     : "a candle getting short.");
                     break;
                 }
             break;
@@ -1591,15 +1666,28 @@ burn_object(anything *arg, long timeout)
                 switch (obj->where) {
                 case OBJ_INVENT:
                 case OBJ_MINVENT:
-                    pline("%s%scandle%s flame%s flicker%s low!", whose,
-                          menorah ? "candelabrum's " : "", many ? "s'" : "'s",
-                          many ? "s" : "", many ? "" : "s");
+                    if (strcmp(whose, "Your "))
+                        pline("%s%scandle%s flame%s flicker%s low!", whose,
+                              menorah ? "candelabrum's " : "",
+                              many ? "s'" : "'s", many ? "s" : "",
+                              many ? "" : "s");
+                    else if (menorah)
+                        pline(many ? "Your candelabrum's candles' flames"
+                                     " flicker low!"
+                                   : "Your candelabrum's candle's flame"
+                                     " flickers low!");
+                    else
+                        pline(many ? "Your candles' flames flicker low!"
+                                   : "Your candle's flame flickers low!");
                     break;
                 case OBJ_FLOOR:
-                    You_see("%scandle%s flame%s flicker low!",
-                            menorah ? "a candelabrum's " : many ? "some "
-                                                                : "a ",
-                            many ? "s'" : "'s", many ? "s" : "");
+                    if (menorah)
+                        You_see(many
+                           ? "a candelabrum's candles' flames flicker low!"
+                           : "a candelabrum's candle's flame flicker low!");
+                    else
+                        You_see(many ? "some candles' flames flicker low!"
+                                     : "a candle's flame flicker low!");
                     break;
                 }
             break;
@@ -1614,12 +1702,16 @@ burn_object(anything *arg, long timeout)
                         FALLTHROUGH;
                         /*FALLTHRU*/
                     case OBJ_MINVENT:
-                        pline("%scandelabrum's flame%s.", whose,
-                              many ? "s die" : " dies");
+                        if (strcmp(whose, "Your "))
+                            pline("%scandelabrum's flame%s.", whose,
+                                  many ? "s die" : " dies");
+                        else
+                            pline(many ? "Your candelabrum's flames die."
+                                       : "Your candelabrum's flame dies.");
                         break;
                     case OBJ_FLOOR:
-                        You_see("a candelabrum's flame%s die.",
-                                many ? "s" : "");
+                        You_see(many ? "a candelabrum's flames die."
+                                     : "a candelabrum's flame die.");
                         break;
                     }
                 } else {
@@ -1638,8 +1730,10 @@ burn_object(anything *arg, long timeout)
                           You see some wax candles consumed!
                           You see a wax candle consumed!
                          */
-                        You_see("%s%s consumed!", many ? "some " : "",
-                                many ? xname(obj) : an(xname(obj)));
+                        if (many)
+                            You_see("some %s consumed!", xname(obj));
+                        else
+                            You_see("%s consumed!", an(xname(obj)));
                         need_newsym = TRUE;
                         break;
                     }
