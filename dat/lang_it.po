@@ -55813,19 +55813,19 @@ msgstr "Prova invece a riempire la fossa."
 #: src/trap.c:6034
 #, c-format
 msgid "Your %s is difficult to remove."
-msgstr "%{^your}1$s è difficile da rimuovere."
+msgstr "%{^your}1$s è difficile da togliere."
 
 #. %1$s = trapname(ttype, FALSE) [trap: noun]
 #: src/trap.c:6034
 #, c-format
 msgid "This %s is difficult to remove."
-msgstr "%{^this}1$s è difficile da rimuovere."
+msgstr "%{^this}1$s è difficile da togliere."
 
 #. %1$s = trapname(ttype, FALSE) [trap: noun]
 #: src/trap.c:6034
 #, c-format
 msgid "That %s is difficult to remove."
-msgstr "%{^the}1$s è difficile da rimuovere."
+msgstr "%{^the}1$s è difficile da togliere."
 
 #. %1$s = trapname(ttype, FALSE) [trap: noun]
 #: src/trap.c:6039
