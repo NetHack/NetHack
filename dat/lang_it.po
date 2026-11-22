@@ -53582,12 +53582,12 @@ msgstr "Ti lasci cadere di proposito attraverso la botola!"
 #: src/trap.c:667
 #, c-format
 msgid "You swoop down into the gaping hole!"
-msgstr "Plani giù nella voragine!"
+msgstr "Plani giù nel buco spalancato!"
 
 #: src/trap.c:667
 #, c-format
 msgid "You deliberately drop down into the gaping hole!"
-msgstr "Ti lasci cadere di proposito nella voragine!"
+msgstr "Ti lasci cadere di proposito nel buco spalancato!"
 
 #: src/trap.c:968
 msgid "You fly down a very deep shaft!"
