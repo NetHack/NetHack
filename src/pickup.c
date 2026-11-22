@@ -250,7 +250,9 @@ query_classes(
                         where = !strcmp(action, "pick up") ? "here"
                                 : !strcmp(action, "take out") ? "inside" : "";
                     if (*where)
-                        There("are no %c's %s.", sym, where);
+                        There(!strcmp(where, "here") ? "are no %c's here."
+                                                     : "are no %c's inside.",
+                              sym);
                     else
                         You("have no %c's.", sym);
                     not_everything = TRUE;
@@ -317,8 +319,9 @@ rider_corpse_revival(struct obj *obj, boolean remotely)
     if (!obj || obj->otyp != CORPSE || !is_rider(&mons[obj->corpsenm]))
         return FALSE;
 
-    pline("At your %s, the corpse suddenly moves...",
-          remotely ? "attempted acquisition" : "touch");
+    pline(remotely
+          ? "At your attempted acquisition, the corpse suddenly moves..."
+          : "At your touch, the corpse suddenly moves...");
     (void) revive_corpse(obj);
     exercise(A_WIS, FALSE);
     return TRUE;
@@ -1616,7 +1619,6 @@ carry_count(struct obj *obj,            /* object to pick up... */
     int wt, iw, ow, oow;
     long qq, savequan, umoney;
     unsigned saveowt;
-    const char *verb, *prefx1, *prefx2, *suffx;
     char obj_nambuf[BUFSZ], where[BUFSZ];
 
     savequan = obj->quan;
@@ -1699,40 +1701,80 @@ carry_count(struct obj *obj,            /* object to pick up... */
     if (qq < count) {
         /* some message will be given */
         Strcpy(obj_nambuf, doname(obj));
-        if (container) {
-            Sprintf(where, "in %s", the(xname(container)));
-            verb = "carry";
-        } else {
-            Strcpy(where, "lying here");
-            verb = telekinesis ? "acquire" : "lift";
-        }
+        /* where is the container's name, empty for the floor */
+        if (container)
+            Strcpy(where, the(xname(container)));
+        else
+            *where = '\0';
     } else {
         /* lint suppression */
         *obj_nambuf = *where = '\0';
-        verb = "";
     }
     /* we can carry qq of them */
     if (qq > 0) {
-        if (qq < count)
-            You("can only %s %s of the %s %s.", verb,
-                (qq == 1L) ? "one" : "some", obj_nambuf, where);
+        if (qq < count) {
+            if (container)
+                You(qq == 1L ? "can only carry one of the %s in %s."
+                             : "can only carry some of the %s in %s.",
+                    obj_nambuf, where);
+            else if (telekinesis)
+                You(qq == 1L ? "can only acquire one of the %s lying here."
+                             : "can only acquire some of the %s lying here.",
+                    obj_nambuf);
+            else
+                You(qq == 1L ? "can only lift one of the %s lying here."
+                             : "can only lift some of the %s lying here.",
+                    obj_nambuf);
+        }
         *wt_after = wt;
         return qq;
     }
 
-    if (!container)
-        Strcpy(where, "here"); /* slightly shorter form */
+    /* the floor is "here", a slightly shorter form than "lying here" */
     if (gi.invent || umoney) {
-        prefx1 = "you cannot ";
-        prefx2 = "";
-        suffx = " any more";
+        if (container)
+            There(is_plural(obj)
+                  ? "are %s in %s, but you cannot carry any more."
+                  : "is %s in %s, but you cannot carry any more.",
+                  obj_nambuf, where);
+        else if (telekinesis)
+            There(is_plural(obj)
+                  ? "are %s here, but you cannot acquire any more."
+                  : "is %s here, but you cannot acquire any more.",
+                  obj_nambuf);
+        else
+            There(is_plural(obj)
+                  ? "are %s here, but you cannot lift any more."
+                  : "is %s here, but you cannot lift any more.",
+                  obj_nambuf);
+    } else if (obj->quan == 1L) {
+        if (container)
+            There(is_plural(obj)
+                  ? "are %s in %s, but it is too heavy for you to carry."
+                  : "is %s in %s, but it is too heavy for you to carry.",
+                  obj_nambuf, where);
+        else if (telekinesis)
+            There(is_plural(obj)
+                  ? "are %s here, but it is too heavy for you to acquire."
+                  : "is %s here, but it is too heavy for you to acquire.",
+                  obj_nambuf);
+        else
+            There(is_plural(obj)
+                  ? "are %s here, but it is too heavy for you to lift."
+                  : "is %s here, but it is too heavy for you to lift.",
+                  obj_nambuf);
     } else {
-        prefx1 = (obj->quan == 1L) ? "it " : "even one ";
-        prefx2 = "is too heavy for you to ";
-        suffx = "";
+        /* quan is not 1, so is_plural() is true */
+        if (container)
+            There("are %s in %s, but even one is too heavy for you to carry.",
+                  obj_nambuf, where);
+        else if (telekinesis)
+            There("are %s here, but even one is too heavy for you to"
+                  " acquire.", obj_nambuf);
+        else
+            There("are %s here, but even one is too heavy for you to lift.",
+                  obj_nambuf);
     }
-    There("%s %s %s, but %s%s%s%s.", otense(obj, "are"), obj_nambuf, where,
-          prefx1, prefx2, verb, suffx);
 
     /* *wt_after = iw; */
     return 0L;
@@ -1786,10 +1828,12 @@ lift_object(
            we aren't limited by the 52 item limit for it, but caller and
            "grandcaller" aren't prepared to skip stuff and then pickup
            just gold, so the best we can do here is vary the message */
-        Your("knapsack cannot accommodate any more items%s.",
-             /* floor follows by nexthere, otherwise container so by nobj */
-             nxtobj(obj, GOLD_PIECE, (boolean) (obj->where == OBJ_FLOOR))
-                 ? " (except gold)" : "");
+        /* floor follows by nexthere, otherwise container so by nobj */
+        if (nxtobj(obj, GOLD_PIECE, (boolean) (obj->where == OBJ_FLOOR)))
+            Your("knapsack cannot accommodate any more items"
+                 " (except gold).");
+        else
+            Your("knapsack cannot accommodate any more items.");
         result = -1; /* nothing lifted */
     } else {
         result = 1;
@@ -1900,9 +1944,14 @@ pickup_object(
         } else if (!obj->spe && !obj->cursed) {
             obj->spe = 1;
         } else {
-            pline_The("scroll%s %s to dust as you %s %s up.", plur(obj->quan),
-                      otense(obj, "turn"), telekinesis ? "raise" : "pick",
-                      (obj->quan == 1L) ? "it" : "them");
+            if (obj->quan == 1L)
+                pline_The(telekinesis
+                          ? "scroll turns to dust as you raise it up."
+                          : "scroll turns to dust as you pick it up.");
+            else
+                pline_The(telekinesis
+                          ? "scrolls turn to dust as you raise them up."
+                          : "scrolls turn to dust as you pick them up.");
             trycall(obj);
             useupf(obj, obj->quan);
             return 1; /* tried to pick something up and failed, but
@@ -2037,8 +2086,12 @@ encumber_msg(void)
             You("rebalance your load.  Movement is difficult.");
             break;
         case 3:
-            You("%s under your heavy load.  Movement is very hard.",
-                stagger(gy.youmonst.data, "stagger"));
+            /* other locomotion words keep the composed sentence */
+            if (!strcmp(stagger(gy.youmonst.data, "stagger"), "stagger"))
+                You("stagger under your heavy load.  Movement is very hard.");
+            else
+                You("%s under your heavy load.  Movement is very hard.",
+                    stagger(gy.youmonst.data, "stagger"));
             break;
         default:
             You(newcap == 4 ? "can barely move a handspan with this load!"
@@ -2058,8 +2111,11 @@ encumber_msg(void)
             You("rebalance your load.  Movement is still difficult.");
             break;
         case 3:
-            You("%s under your load.  Movement is still very hard.",
-                stagger(gy.youmonst.data, "stagger"));
+            if (!strcmp(stagger(gy.youmonst.data, "stagger"), "stagger"))
+                You("stagger under your load.  Movement is still very hard.");
+            else
+                You("%s under your load.  Movement is still very hard.",
+                    stagger(gy.youmonst.data, "stagger"));
             break;
         }
         disp.botl = TRUE;
@@ -2091,7 +2147,6 @@ able_to_loot(
     coordxy x, coordxy y,
     boolean looting) /* loot vs tip */
 {
-    const char *verb = looting ? "loot" : "tip";
     struct trap *t = t_at(x, y);
 
     if (!can_reach_floor(t && is_pit(t->ttyp))) {
@@ -2103,11 +2158,13 @@ able_to_loot(
     } else if ((is_pool(x, y) && (looting || !Underwater)) || is_lava(x, y)) {
         /* at present, can't loot in water even when Underwater;
            can tip underwater, but not when over--or stuck in--lava */
-        You("cannot %s things that are deep in the %s.", verb,
+        You(looting ? "cannot loot things that are deep in the %s."
+                    : "cannot tip things that are deep in the %s.",
             hliquid(is_lava(x, y) ? "lava" : "water"));
         return FALSE;
     } else if (nolimbs(gy.youmonst.data)) {
-        pline("Without limbs, you cannot %s anything.", verb);
+        pline(looting ? "Without limbs, you cannot loot anything."
+                      : "Without limbs, you cannot tip anything.");
         return FALSE;
     } else if (looting && !freehand()) {
         pline("Without a free %s, you cannot loot anything.",
@@ -2628,12 +2685,13 @@ in_container(struct obj *obj)
         pline("That would be an interesting topological exercise.");
         return 0;
     } else if (obj->owornmask & (W_ARMOR | W_ACCESSORY)) {
-        Norep("You cannot %s %s you are wearing.",
-              Icebox ? "refrigerate" : "stash", something);
+        Norep(Icebox ? "You cannot refrigerate something you are wearing."
+                     : "You cannot stash something you are wearing.");
         return 0;
     } else if ((obj->otyp == LOADSTONE) && obj->cursed) {
         set_bknown(obj, 1);
-        pline_The("stone%s won't leave your person.", plur(obj->quan));
+        pline_The(obj->quan == 1L ? "stone won't leave your person."
+                                  : "stones won't leave your person.");
         return 0;
     } else if (obj->otyp == AMULET_OF_YENDOR
                || obj->otyp == CANDELABRUM_OF_INVOCATION
@@ -2913,7 +2971,7 @@ observe_quantum_cat(struct obj *box, boolean makecat, boolean givemsg)
             set_malign(livecat);
             if (givemsg) {
                 if (!canspotmon(livecat))
-                    You("think %s brushed your %s.", something,
+                    You("think something brushed your %s.",
                         body_part(FOOT));
                 else
                     pline("%s inside the box is still alive!",
@@ -2936,9 +2994,13 @@ observe_quantum_cat(struct obj *box, boolean makecat, boolean givemsg)
         }
     } else {
         box->spe = 0; /* now an ordinary box (with a cat corpse inside) */
-        if (givemsg)
-            pline_The("%s inside the box is dead!",
-                      Hallucination ? rndmonnam((char *) 0) : "housecat");
+        if (givemsg) {
+            if (Hallucination)
+                pline_The("%s inside the box is dead!",
+                          rndmonnam((char *) 0));
+            else
+                pline_The("housecat inside the box is dead!");
+        }
         if (deadcat) {
             /* set_corpsenm() will start the rot timer that was removed
                when makemon() created SchroedingersBox; start it from
@@ -3218,8 +3280,12 @@ use_container(
     }
 
     if ((loot_in || stash_one) && !inokay) {
-        You("don't have anything%s to %s.", gi.invent ? " else" : "",
-            stash_one ? "stash" : "put in");
+        if (gi.invent)
+            You(stash_one ? "don't have anything else to stash."
+                          : "don't have anything else to put in.");
+        else
+            You(stash_one ? "don't have anything to stash."
+                          : "don't have anything to put in.");
         loot_in = stash_one = FALSE;
     }
 
@@ -3743,14 +3809,44 @@ dotip(void)
         spillage = "venom";
     }
     if (spillage) {
-        buf[0] = '\0';
-        if (is_pool(u.ux, u.uy))
-            Sprintf(buf, " and gradually %s", vtense(spillage, "dissipate"));
-        else if (is_lava(u.ux, u.uy))
-            Sprintf(buf, " and immediately %s away",
-                    vtense(spillage, "burn"));
-        pline("Some %s %s onto the %s%s.", spillage,
-              vtense(spillage, "spill"), surface(u.ux, u.uy), buf);
+        boolean pool = is_pool(u.ux, u.uy),
+                lava = !pool && is_lava(u.ux, u.uy);
+
+        if (!strcmp(spillage, "wax"))
+            pline(pool ? "Some wax spills onto the %s and gradually"
+                         " dissipates."
+                       : lava ? "Some wax spills onto the %s and immediately"
+                                " burns away."
+                              : "Some wax spills onto the %s.",
+                  surface(u.ux, u.uy));
+        else if (!strcmp(spillage, "oil"))
+            pline(pool ? "Some oil spills onto the %s and gradually"
+                         " dissipates."
+                       : lava ? "Some oil spills onto the %s and immediately"
+                                " burns away."
+                              : "Some oil spills onto the %s.",
+                  surface(u.ux, u.uy));
+        else if (!strcmp(spillage, "grease"))
+            pline(pool ? "Some grease spills onto the %s and gradually"
+                         " dissipates."
+                       : lava ? "Some grease spills onto the %s and"
+                                " immediately burns away."
+                              : "Some grease spills onto the %s.",
+                  surface(u.ux, u.uy));
+        else if (!strcmp(spillage, "crumbs"))
+            pline(pool ? "Some crumbs spill onto the %s and gradually"
+                         " dissipate."
+                       : lava ? "Some crumbs spill onto the %s and"
+                                " immediately burn away."
+                              : "Some crumbs spill onto the %s.",
+                  surface(u.ux, u.uy));
+        else /* "venom" */
+            pline(pool ? "Some venom spills onto the %s and gradually"
+                         " dissipates."
+                       : lava ? "Some venom spills onto the %s and"
+                                " immediately burns away."
+                              : "Some venom spills onto the %s.",
+                  surface(u.ux, u.uy));
         /* shop usage message comes after the spill message */
         if (cobj->otyp == CAN_OF_GREASE && cobj->spe > 0) {
             consume_obj_charge(cobj, TRUE);
