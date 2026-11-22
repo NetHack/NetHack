@@ -197,18 +197,36 @@ ready_weapon(struct obj *wep)
         /* Weapon WILL be wielded after this point */
         res = ECMD_TIME;
         if (will_weld(wep)) {
-            const char *tmp = xname(wep), *thestr = "The ";
+            if (wep->quan == 1L) { /* a3 */
+                /* "The <obj> welds" is what Tobjnam() gives; this was
+                   aobjnam() with "The " put before it when xname() has no
+                   article but The() would add one, the same for one */
+                if (bimanual(wep))
+                    pline("%s itself to your %s!", Tobjnam(wep, "weld"),
+                          (const char *) makeplural(body_part(HAND)));
+                else if (URIGHTY)
+                    pline("%s itself to your dominant right %s!",
+                          Tobjnam(wep, "weld"), body_part(HAND));
+                else
+                    pline("%s itself to your dominant left %s!",
+                          Tobjnam(wep, "weld"), body_part(HAND));
+            } else {
+                /* a stack keeps the count, which Tobjnam() leaves out, so
+                   this sentence stays composed */
+                const char *tmp = xname(wep), *thestr = "The ";
 
-            if (strncmp(tmp, thestr, 4) && !strncmp(The(tmp), thestr, 4))
-                tmp = thestr;
-            else
-                tmp = "";
-            pline("%s%s %s to your %s%s!", tmp, aobjnam(wep, "weld"),
-                  (wep->quan == 1L) ? "itself" : "themselves", /* a3 */
-                  bimanual(wep) ? "" :
-                      (URIGHTY ? "dominant right " : "dominant left "),
-                  bimanual(wep) ? (const char *) makeplural(body_part(HAND))
-                                : body_part(HAND));
+                if (strncmp(tmp, thestr, 4) && !strncmp(The(tmp), thestr, 4))
+                    tmp = thestr;
+                else
+                    tmp = "";
+                pline("%s%s themselves to your %s%s!", tmp,
+                      aobjnam(wep, "weld"),
+                      bimanual(wep) ? "" :
+                          (URIGHTY ? "dominant right " : "dominant left "),
+                      bimanual(wep)
+                          ? (const char *) makeplural(body_part(HAND))
+                          : body_part(HAND));
+            }
             set_bknown(wep, 1);
         } else {
             /* The message must be printed before setuwep (since
@@ -247,9 +265,25 @@ ready_weapon(struct obj *wep)
 
         if (artifact_light(wep) && !wep->lamplit) {
             begin_burn(wep, FALSE);
-            if (!Blind)
-                pline("%s to shine %s!", Tobjnam(wep, "begin"),
-                      arti_light_description(wep));
+            if (!Blind) {
+                switch (arti_light_radius(wep)) {
+                case 4:
+                    pline("%s to shine radiantly!", Tobjnam(wep, "begin"));
+                    break;
+                case 3:
+                    pline("%s to shine brilliantly!", Tobjnam(wep, "begin"));
+                    break;
+                case 2:
+                    pline("%s to shine brightly!", Tobjnam(wep, "begin"));
+                    break;
+                case 1:
+                    pline("%s to shine dimly!", Tobjnam(wep, "begin"));
+                    break;
+                default:
+                    pline("%s to shine strangely!", Tobjnam(wep, "begin"));
+                    break;
+                }
+            }
         }
 #if 0
         /* we'll get back to this someday, but it's not balanced yet */
@@ -572,7 +606,8 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         pline("That ammunition is already readied!");
         return ECMD_OK;
     } else if (newquiver->owornmask & (W_ARMOR | W_ACCESSORY | W_SADDLE)) {
-        You("cannot %s that!", verb);
+        You(!strcmp(verb, "ready") ? "cannot ready that!"
+                                   : "cannot fire that!");
         return ECMD_OK;
     } else if (newquiver == uwep) {
         int weld_res = !uwep->bknown;
@@ -797,10 +832,14 @@ can_twoweapon(void)
             Your("right %s is empty.", body_part(HAND));
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
-        pline("%s %s suitable %s weapon%s.", Yname2(otmp),
-              is_plural(otmp) ? "aren't" : "isn't a",
-              (otmp == uwep) ? "primary" : "secondary",
-              plur(otmp->quan));
+        if (is_plural(otmp))
+            pline((otmp == uwep) ? "%s aren't suitable primary weapons."
+                                 : "%s aren't suitable secondary weapons.",
+                  Yname2(otmp));
+        else
+            pline((otmp == uwep) ? "%s isn't a suitable primary weapon."
+                                 : "%s isn't a suitable secondary weapon.",
+                  Yname2(otmp));
     } else if (bimanual(uwep) || bimanual(uswapwep)) {
         otmp = bimanual(uwep) ? uwep : uswapwep;
         pline("%s isn't one-handed.", Yname2(otmp));
@@ -826,25 +865,26 @@ can_twoweapon(void)
 void
 drop_uswapwep(void)
 {
-    char left_hand[QBUFSZ];
     struct obj *obj = uswapwep;
 
     /* this used to use makeplural(body_part(HAND)) but in order to be
        dual-wielded, or to get this far attempting to achieve that,
        uswapwep must be one-handed; since it's secondary, the hand must
        be the left one */
-    Sprintf(left_hand, "left %s", body_part(HAND));
     if (!obj->cursed)
         /* attempting to two-weapon while Glib */
-        pline("%s from your %s!", Yobjnam2(obj, "slip"), left_hand);
+        pline("%s from your left %s!", Yobjnam2(obj, "slip"),
+              body_part(HAND));
     else if (!u.twoweap)
         /* attempting to two-weapon when uswapwep is cursed */
-        pline("%s your grasp and %s from your %s!",
-              Yobjnam2(obj, "evade"), otense(obj, "drop"), left_hand);
+        pline(is_plural(obj) ? "%s your grasp and drop from your left %s!"
+                             : "%s your grasp and drops from your left %s!",
+              Yobjnam2(obj, "evade"), body_part(HAND));
     else
         /* already two-weaponing but can't anymore because uswapwep has
            become cursed */
-        Your("%s spasms and drops %s!", left_hand, yobjnam(obj, (char *) 0));
+        Your("left %s spasms and drops %s!", body_part(HAND),
+             yobjnam(obj, (char *) 0));
     dropx(obj);
 }
 
@@ -936,7 +976,7 @@ int
 chwepon(struct obj *otmp, int amount)
 {
     const char *color = hcolor((amount < 0) ? NH_BLACK : NH_BLUE);
-    const char *xtime, *wepname = "";
+    const char *wepname = "";
     boolean multiple;
     int otyp = STRANGE_OBJECT;
 
@@ -1019,9 +1059,10 @@ chwepon(struct obj *otmp, int amount)
     if (((uwep->spe > 5 && amount >= 0) || (uwep->spe < -5 && amount < 0))
         && rn2(3)) {
         if (!Blind)
-            pline("%s %s for a while and then %s.",
-                  Yobjnam2(uwep, "violently glow"), color,
-                  otense(uwep, "evaporate"));
+            pline(is_plural(uwep)
+                  ? "%s violently glow %s for a while and then evaporate."
+                  : "%s violently glows %s for a while and then evaporates.",
+                  Yobjnam2(uwep, (char *) 0), color);
         else
             pline("%s.", Yobjnam2(uwep, "evaporate"));
 
@@ -1029,10 +1070,20 @@ chwepon(struct obj *otmp, int amount)
         return 1;
     }
     if (!Blind) {
-        xtime = (amount * amount == 1) ? "moment" : "while";
-        pline("%s %s for a %s.",
-              Yobjnam2(uwep, amount == 0 ? "violently glow" : "glow"), color,
-              xtime);
+        /* the subject has no verb; amount 0 is "violently" and never
+           lasts only a moment */
+        if (amount == 0)
+            pline(is_plural(uwep) ? "%s violently glow %s for a while."
+                                  : "%s violently glows %s for a while.",
+                  Yobjnam2(uwep, (char *) 0), color);
+        else if (amount * amount == 1)
+            pline(is_plural(uwep) ? "%s glow %s for a moment."
+                                  : "%s glows %s for a moment.",
+                  Yobjnam2(uwep, (char *) 0), color);
+        else
+            pline(is_plural(uwep) ? "%s glow %s for a while."
+                                  : "%s glows %s for a while.",
+                  Yobjnam2(uwep, (char *) 0), color);
         if (otyp != STRANGE_OBJECT && uwep->known
             && (amount > 0 || (amount < 0 && otmp->bknown)))
             makeknown(otyp);
