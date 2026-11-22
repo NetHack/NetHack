@@ -11921,7 +11921,7 @@ msgstr "strofinare"
 
 #: src/apply.c:1805 src/apply.c:4417
 msgid "Sorry, I don't know how to use that."
-msgstr "Spiacente, non so come usarlo."
+msgstr "Mi dispiace, non so come usarlo."
 
 #: src/apply.c:1838
 msgid "You see a puff of smoke."
@@ -34491,7 +34491,7 @@ msgstr ""
 
 #: src/lock.c:1228 src/monmove.c:58
 msgid "KABOOM!!  You see a door explode."
-msgstr "BOOM!!  Vedi una porta esplodere."
+msgstr "KABOOM!!  Vedi una porta esplodere."
 
 #: src/lock.c:1238
 msgid "You hear a distant explosion."
@@ -41301,7 +41301,7 @@ msgstr "Lì non trovi nulla da frugare."
 
 #: src/pickup.c:2394
 msgid "Ok, now there is loot here."
-msgstr "Ok, ora qui c'è del bottino."
+msgstr "Va bene, ora qui c'è del bottino."
 
 #. text
 #: src/pickup.c:2399
@@ -44029,7 +44029,7 @@ msgstr "immergere"
 #: src/potion.c:2419
 #, c-format
 msgid "BOOM!  They explode!"
-msgstr "BUM!  Esplodono!"
+msgstr "BOOM!  Esplodono!"
 
 #: src/potion.c:2419
 #, c-format
@@ -52530,7 +52530,7 @@ msgstr "Dove vuoi essere teletrasportat%{u:o|a}?"
 
 #: src/teleport.c:903 src/teleport.c:1414
 msgid "Sorry..."
-msgstr "Spiacente..."
+msgstr "Mi dispiace..."
 
 #. menu
 #: src/teleport.c:980
@@ -54848,7 +54848,7 @@ msgstr "KAABLAMM!!!  Il masso rotolante fa esplodere una mina."
 
 #: src/trap.c:3869
 msgid "KAABLAMM!!!"
-msgstr "BUUM!!!"
+msgstr "KAABLAMM!!!"
 
 #. %1$s = Monnam(mon)
 #: src/trap.c:3885
