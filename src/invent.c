@@ -2044,7 +2044,8 @@ getobj(
                than one invent slot of gold and picking the non-'$' one */
             || (otmp && otmp->oclass == COIN_CLASS)) {
             if (otmp && obj_ok(otmp) <= GETOBJ_EXCLUDE) {
-                You("cannot %s gold.", word);
+                getobj_text(qbuf, sizeof qbuf, "You cannot %s gold.", word);
+                pline1(qbuf);
                 return (struct obj *) 0;
             }
             /*
@@ -2061,7 +2062,6 @@ getobj(
             }
         }
         if (cntgiven && !strcmp(word, "throw")) {
-            static const char only_one[] = "can only throw one at a time";
             boolean coins;
 
             /* permit counts for throwing gold, but don't accept counts
@@ -2072,12 +2072,14 @@ getobj(
                 return (struct obj *) 0;
             coins = (otmp->oclass == COIN_CLASS);
             if (cnt > 1L && (!coins || cnt > otmp->quan)) {
-                if (cnt > otmp->quan)
-                    You("only have %ld%s%s.", otmp->quan,
-                        (!coins && otmp->quan > 1L) ? " and " : "",
-                        (!coins && otmp->quan > 1L) ? only_one : "");
-                else
-                    You("%s.", only_one);
+                if (cnt > otmp->quan) {
+                    if (!coins && otmp->quan > 1L)
+                        You("only have %ld and can only throw one at a"
+                            " time.", otmp->quan);
+                    else
+                        You("only have %ld.", otmp->quan);
+                } else
+                    You("can only throw one at a time.");
                 continue;
             }
         }
@@ -2161,8 +2163,12 @@ silly_thing(const char *word,
         && (otmp->otyp == AMULET_OF_YENDOR
             || (otmp->otyp == FAKE_AMULET_OF_YENDOR && !otmp->known)))
         pline_The("Amulet doesn't like being called names.");
-    else
-        pline(silly_thing_to, word);
+    else {
+        char qbuf[BUFSZ];
+
+        getobj_text(qbuf, sizeof qbuf, "That is a silly thing to %s.", word);
+        pline1(qbuf);
+    }
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
@@ -2248,7 +2254,8 @@ ggetobj(const char *word, int (*fn)(OBJ_P), int mx,
     char buf[BUFSZ] = DUMMY, qbuf[QBUFSZ];
 
     if (!gi.invent) {
-        You("have nothing to %s.", word);
+        getobj_text(qbuf, sizeof qbuf, "You have nothing to %s.", word);
+        pline1(qbuf);
         if (resultflags)
             *resultflags = ALL_FINISHED;
         return 0;
@@ -3853,24 +3860,62 @@ dounpaid(
        and an unpaid item moved into that by wall repair, then freezing) */
     if (xtracount > 0) { /* floorcount + buriedcount > 0 */
         char buf[BUFSZ];
-        const char
-            *floorverb = (xtracount > 1) ? "are" : "is",
-            /* "under the floor" might actually be "under the floor
-               beneath a wall" when shop repair is involved but that seems
-               too nit-picky to bother trying to handle here (even more
-               extreme description-wise:  "under the floor beneath the
-               door/doorway") */
-            *where = (buriedcount == 0) ? "on the floor"
-                     : (floorcount == 0) ? "under the floor"
-                       : "on or under the floor";
-
+        /* "under the floor" might actually be "under the floor
+           beneath a wall" when shop repair is involved but that seems
+           too nit-picky to bother trying to handle here (even more
+           extreme description-wise:  "under the floor beneath the
+           door/doorway") */
         if (!count) {
-            You("aren't carrying any unpaid items but there %s %d %s.",
-                floorverb, xtracount, where);
+            if (xtracount > 1) {
+                if (buriedcount == 0)
+                    You("aren't carrying any unpaid items but there are %d"
+                        " on the floor.", xtracount);
+                else if (floorcount == 0)
+                    You("aren't carrying any unpaid items but there are %d"
+                        " under the floor.", xtracount);
+                else
+                    You("aren't carrying any unpaid items but there are %d"
+                        " on or under the floor.", xtracount);
+            } else {
+                if (buriedcount == 0)
+                    You("aren't carrying any unpaid items but there is %d"
+                        " on the floor.", xtracount);
+                else if (floorcount == 0)
+                    You("aren't carrying any unpaid items but there is %d"
+                        " under the floor.", xtracount);
+                else
+                    You("aren't carrying any unpaid items but there is %d"
+                        " on or under the floor.", xtracount);
+            }
         } else {
             putstr(win, 0, "");
-            Sprintf(buf, "(There %s %d more unpaid object%s %s.)",
-                    floorverb, xtracount, plur(xtracount), where);
+            if (xtracount > 1) {
+                if (buriedcount == 0)
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There are %d more unpaid objects on"
+                                      " the floor.)", xtracount);
+                else if (floorcount == 0)
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There are %d more unpaid objects"
+                                      " under the floor.)", xtracount);
+                else
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There are %d more unpaid objects on"
+                                      " or under the floor.)", xtracount);
+            } else {
+                if (buriedcount == 0)
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There is %d more unpaid object on"
+                                      " the floor.)", xtracount);
+                else if (floorcount == 0)
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There is %d more unpaid object"
+                                      " under the floor.)", xtracount);
+                else
+                    i18n_snprintf_fit(buf, sizeof buf,
+                                      "(There is %d more unpaid object on"
+                                      " or under the floor.)", xtracount);
+            }
             putstr(win, 0, buf);
         }
     }
@@ -4092,7 +4137,27 @@ dotypeinv(void)
 
     if (traditional) {
         if (strchr(types, c) > strchr(types, '\033')) {
-            You("have no %sobjects%s.", before, after);
+            switch (c) {
+            case 'B':
+                You("have no known to be blessed objects.");
+                break;
+            case 'U':
+                You("have no known to be uncursed objects.");
+                break;
+            case 'C':
+                You("have no known to be cursed objects.");
+                break;
+            case 'X':
+                You("have no objects whose blessed/uncursed/cursed status"
+                    " is unknown.");
+                break;
+            case 'P':
+                You("have no objects that were just picked up.");
+                break;
+            default:
+                You("have no such objects.");
+                break;
+            }
             goto doI_done;
         }
         gt.this_type = oclass; /* extra input for this_type_only() */
@@ -4282,11 +4347,15 @@ look_here(
         if ((trap = t_at(u.ux, u.uy)) != 0 && !trap->tseen)
             trap = (struct trap *) NULL;
 
-        if (reg || trap)
-            There("is %s%s%s here.",
-                  reg ? regbuf : "",
-                  (reg && trap) ? " and " : "",
-                  trap ? an(trapname(trap->ttyp, FALSE)) : "");
+        if (reg && trap)
+            There(reg_damg(reg) ? "is a poison gas cloud and %s here."
+                                : "is a vapor cloud and %s here.",
+                  an(trapname(trap->ttyp, FALSE)));
+        else if (reg)
+            There(reg_damg(reg) ? "is a poison gas cloud here."
+                                : "is a vapor cloud here.");
+        else if (trap)
+            There("is %s here.", an(trapname(trap->ttyp, FALSE)));
     }
 
     otmp = svl.level.objects[u.ux][u.uy];
@@ -4406,13 +4475,16 @@ look_here(
                                   : "are many objects here.");
         for (; otmp; otmp = otmp->nexthere)
             if (otmp->otyp == CORPSE && will_feel_cockatrice(otmp, FALSE)) {
-                pline("%s %s%s.",
-                      (obj_cnt > 1) ? "Including"
-                      : (otmp->quan > 1L) ? "They're"
-                        : "It's",
-                      corpse_xname(otmp, (const char *) 0, CXN_ARTICLE),
-                      poly_when_stoned(gy.youmonst.data) ? ""
-                      : ", unfortunately");
+                if (poly_when_stoned(gy.youmonst.data))
+                    pline((obj_cnt > 1) ? "Including %s."
+                          : (otmp->quan > 1L) ? "They're %s."
+                            : "It's %s.",
+                          corpse_xname(otmp, (const char *) 0, CXN_ARTICLE));
+                else
+                    pline((obj_cnt > 1) ? "Including %s, unfortunately."
+                          : (otmp->quan > 1L) ? "They're %s, unfortunately."
+                            : "It's %s, unfortunately.",
+                          corpse_xname(otmp, (const char *) 0, CXN_ARTICLE));
                 feel_cockatrice(otmp, FALSE);
                 break;
             }
@@ -5214,13 +5286,11 @@ adjust_split(void)
         }
     }
     if (splitamount < 1L || splitamount >= obj->quan) {
-        static const char
-            Amount[] = "Amount to split from current stack must be";
-
         if (splitamount < 1L)
-            pline("%s at least 1.", Amount);
+            pline("Amount to split from current stack must be at least 1.");
         else
-            pline("%s less than %ld.", Amount, obj->quan);
+            pline("Amount to split from current stack must be less than"
+                  " %ld.", obj->quan);
         return ECMD_CANCEL;
     }
 
