@@ -478,7 +478,9 @@ dn_unsupported(struct obj *obj)
 }
 
 /* the English text of the parenthesized states doname_base() appends,
-   " (being worn)", " (weapon in right hand)"..., one after another */
+   " (being worn)", " (weapon in right hand)"..., one after another; the
+   hand is always "hand", the keys have no word for the foreclaw of a
+   polymorphed hero */
 staticfn void
 dn_state(struct obj *obj, char *st, size_t siz)
 {
@@ -532,8 +534,7 @@ dn_state(struct obj *obj, char *st, size_t siz)
     case FOOD_CLASS: /* meat ring */
         if (obj->owornmask & W_RING)
             Snprintf(eos(st), siz - strlen(st), "\t (on %s %s)",
-                     (obj->owornmask & W_RINGR) ? "right" : "left",
-                     body_part(HAND));
+                     (obj->owornmask & W_RINGR) ? "right" : "left", "hand");
         else if (obj->otyp == EGG && obj->spe == 1 && ismnum(obj->corpsenm)
                  && (obj->known || iflags.override_ID
                      || (svm.mvitals[obj->corpsenm].mvflags & MV_KNOWS_EGG)))
@@ -551,7 +552,7 @@ dn_state(struct obj *obj, char *st, size_t siz)
             && !twoweap_primary) {
             Snprintf(eos(st), siz - strlen(st), "\t (wielded)");
         } else {
-            hand_s = body_part(HAND);
+            hand_s = "hand";
             if (bimanual(obj)) {
                 op = makeplural(hand_s);
                 Snprintf(hands, sizeof hands, "%s", op);
@@ -569,7 +570,7 @@ dn_state(struct obj *obj, char *st, size_t siz)
     if (obj->owornmask & W_SWAPWEP) {
         if (u.twoweap)
             Snprintf(eos(st), siz - strlen(st), "\t (wielded in %s %s)",
-                     URIGHTY ? "left" : "right", body_part(HAND));
+                     URIGHTY ? "left" : "right", "hand");
         else
             Snprintf(eos(st), siz - strlen(st),
                      "\t (alternate weapon%s; not wielded)",
