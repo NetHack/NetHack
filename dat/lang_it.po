@@ -11266,7 +11266,7 @@ msgstr "Non puoi slegare nulla dall'interno %{:di}1$s."
 
 #: src/apply.c:792
 msgid "You cannot leash any more pets."
-msgstr "Non puoi mettere il guinzaglio ad altri animali."
+msgstr "Non puoi mettere il guinzaglio ad altri animali domestici."
 
 #: src/apply.c:805
 msgid "Leash yourself?  Very funny..."
@@ -26188,7 +26188,7 @@ msgstr "Attacca questo guinzaglio a un animale domestico"
 #. menu
 #: src/iactions.c:346
 msgid "Place this saddle on a pet"
-msgstr "Metti questa sella su un animale"
+msgstr "Metti questa sella su un animale domestico"
 
 #. menu
 #: src/iactions.c:349
