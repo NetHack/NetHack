@@ -331,7 +331,12 @@ its_dead(coordxy rx, coordxy ry, int *resp)
                 how = "remarkable";
         }
 
-        pline("%s is in %s health for a statue.", what, how);
+        if (!strcmp(how, "extraordinary"))
+            pline("%s is in extraordinary health for a statue.", what);
+        else if (!strcmp(how, "remarkable"))
+            pline("%s is in remarkable health for a statue.", what);
+        else
+            pline("%s is in fine health for a statue.", what);
         return TRUE;
     }
     return FALSE; /* no corpse or statue */
@@ -462,9 +467,10 @@ use_stethoscope(struct obj *obj)
                 break;
             }
             seemimic(mtmp);
-            pline("%s %s %s really %s.",
-                  use_plural ? "Those" : "That", what,
-                  use_plural ? "are" : "is", mnm);
+            if (use_plural)
+                pline("Those %s are really %s.", what, mnm);
+            else
+                pline("That %s is really %s.", what, mnm);
         } else if (flags.verbose && !canspotmon(mtmp)) {
             There("is %s there.", mnm);
         }
@@ -1556,10 +1562,21 @@ snuff_candle(struct obj *otmp)
         boolean many = candle ? (otmp->quan > 1L) : (otmp->spe > 1);
 
         (void) get_obj_location(otmp, &x, &y, 0);
-        if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind)
-            pline("%s%scandle%s flame%s extinguished.", Shk_Your(buf, otmp),
-                  (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
-                  (many ? "s are" : " is"));
+        if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind) {
+            /* somebody else's candles keep the composed sentence */
+            if (strcmp(Shk_Your(buf, otmp), "Your "))
+                pline("%s%scandle%s flame%s extinguished.", buf,
+                      (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
+                      (many ? "s are" : " is"));
+            else if (candle)
+                pline(many ? "Your candles' flames are extinguished."
+                           : "Your candle's flame is extinguished.");
+            else
+                pline(many ? "Your candelabrum's candles' flames are"
+                             " extinguished."
+                           : "Your candelabrum's candle's flame is"
+                             " extinguished.");
+        }
         end_burn(otmp, TRUE);
         return TRUE;
     }
@@ -1628,11 +1645,14 @@ splash_lit(struct obj *obj)
                 set_msg_xy(x, y);
         }
 
-        if (useeit || uhearit)
-            pline("%s %s%s%s.", Yname2(obj),
-                  uhearit ? "crackles" : "",
-                  (uhearit && useeit) ? " and " : "",
-                  useeit ? "flickers" : "");
+        if (useeit || uhearit) {
+            if (uhearit && useeit)
+                pline("%s crackles and flickers.", Yname2(obj));
+            else if (uhearit)
+                pline("%s crackles.", Yname2(obj)); /* Deaf-aware */
+            else
+                pline("%s flickers.", Yname2(obj));
+        }
         if (!dunk && !snuff)
             return FALSE;
     }
@@ -1718,8 +1738,11 @@ use_lamp(struct obj *obj)
      */
 
     if (obj->lamplit) {
-        if (lamp) /* lamp or lantern */
-            pline("%s%s is now off.", Shk_Your(buf, obj), lamp);
+        if (lamp && !strcmp(Shk_Your(buf, obj), "Your "))
+            pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now off."
+                                             : "Your lamp is now off.");
+        else if (lamp) /* lamp or lantern, somebody else's */
+            pline("%s%s is now off.", buf, lamp);
         else
             You("snuff out %s.", yname(obj));
         end_burn(obj, TRUE);
@@ -1757,7 +1780,11 @@ use_lamp(struct obj *obj)
     } else {
         if (lamp) { /* lamp or lantern */
             check_unpaid(obj);
-            pline("%s%s is now on.", Shk_Your(buf, obj), lamp);
+            if (!strcmp(Shk_Your(buf, obj), "Your "))
+                pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now on."
+                                                 : "Your lamp is now on.");
+            else
+                pline("%s%s is now on.", buf, lamp);
         } else { /* candle(s) */
             const char *nm = Yname2(obj);
             /* as s_suffix(): just "'" after a final 's', which a plural
@@ -1841,8 +1868,13 @@ light_cocktail(struct obj **optr)
     if (split1off)
         obj = splitobj(obj, 1L);
 
-    You("light %spotion.%s", shk_your(buf, obj),
-        Blind ? "" : "  It gives off a dim light.");
+    if (strcmp(shk_your(buf, obj), "your "))
+        You("light %spotion.%s", buf,
+            Blind ? "" : "  It gives off a dim light.");
+    else if (Blind)
+        You("light your potion.");
+    else
+        You("light your potion.  It gives off a dim light.");
 
     if (obj->unpaid && costly_spot(u.ux, u.uy)) {
         struct monst *shkp VOICEONLY = shop_keeper(*in_rooms(u.ux, u.uy,
@@ -2512,6 +2544,9 @@ fig_transform(anything *arg, long timeout)
     boolean redraw = FALSE;
     boolean suppress_see = FALSE;
     char monnambuf[BUFSZ], carriedby[BUFSZ];
+    const char *loco, *mcarry = "";
+    boolean dropping, vanish, plain;
+    int where = 0; /* carried by a monster, in water, in the air */
 
     if (!figurine) {
         impossible("null figurine in fig_transform()");
@@ -2553,14 +2588,28 @@ fig_transform(anything *arg, long timeout)
                 Strcpy(and_vanish, " and vanish");
         }
 
+        /* a monster that does not simply drop keeps the composed
+           sentences; so does one that crawls under something */
+        loco = locomotion(mtmp->data, "drop");
+        dropping = !strcmp(loco, "drop");
+        vanish = !strcmp(and_vanish, " and vanish");
+        plain = !*and_vanish;
+
         switch (figurine->where) {
         case OBJ_INVENT:
-            if (Blind || suppress_see)
-                You_feel("%s %s from your pack!", something,
-                         locomotion(mtmp->data, "drop"));
-            else
-                You_see("%s %s out of your pack%s!", monnambuf,
-                        locomotion(mtmp->data, "drop"), and_vanish);
+            if (Blind || suppress_see) {
+                if (dropping)
+                    You_feel("something drop from your pack!");
+                else
+                    You_feel("%s %s from your pack!", something, loco);
+            } else if (dropping && plain) {
+                You_see("%s drop out of your pack!", monnambuf);
+            } else if (dropping && vanish) {
+                You_see("%s drop out of your pack and vanish!", monnambuf);
+            } else {
+                You_see("%s %s out of your pack%s!", monnambuf, loco,
+                        and_vanish);
+            }
             break;
 
         case OBJ_FLOOR:
@@ -2568,6 +2617,11 @@ fig_transform(anything *arg, long timeout)
                 set_msg_xy(cc.x, cc.y);
                 if (suppress_see)
                     pline("%s suddenly vanishes!", an(xname(figurine)));
+                else if (plain)
+                    You_see("a figurine transform into %s!", monnambuf);
+                else if (vanish)
+                    You_see("a figurine transform into %s and vanish!",
+                            monnambuf);
                 else
                     You_see("a figurine transform into %s%s!", monnambuf,
                             and_vanish);
@@ -2582,15 +2636,35 @@ fig_transform(anything *arg, long timeout)
                 mon = figurine->ocarry;
                 /* figurine carrying monster might be invisible */
                 if (canseemon(figurine->ocarry)
-                    && (!mon->wormno || cansee(mon->mx, mon->my)))
-                    Sprintf(carriedby, "%s pack", s_suffix(a_monnam(mon)));
-                else if (is_pool(mon->mx, mon->my))
+                    && (!mon->wormno || cansee(mon->mx, mon->my))) {
+                    mcarry = s_suffix(a_monnam(mon));
+                    Sprintf(carriedby, "%s pack", mcarry);
+                    where = 0;
+                } else if (is_pool(mon->mx, mon->my)) {
                     Strcpy(carriedby, "empty water");
-                else
+                    where = 1;
+                } else {
                     Strcpy(carriedby, "thin air");
-                You_see("%s %s out of %s%s!", monnambuf,
-                        locomotion(mtmp->data, "drop"), carriedby,
-                        and_vanish);
+                    where = 2;
+                }
+                if (!dropping || !(plain || vanish))
+                    You_see("%s %s out of %s%s!", monnambuf, loco, carriedby,
+                            and_vanish);
+                else if (where == 0 && plain)
+                    You_see("%s drop out of %s pack!", monnambuf, mcarry);
+                else if (where == 0)
+                    You_see("%s drop out of %s pack and vanish!", monnambuf,
+                            mcarry);
+                else if (where == 1 && plain)
+                    You_see("%s drop out of empty water!", monnambuf);
+                else if (where == 1)
+                    You_see("%s drop out of empty water and vanish!",
+                            monnambuf);
+                else if (plain)
+                    You_see("%s drop out of thin air!", monnambuf);
+                else
+                    You_see("%s drop out of thin air and vanish!",
+                            monnambuf);
             }
             break;
 #if 0
@@ -2979,8 +3053,10 @@ use_trap(struct obj *otmp)
     }
     ttyp = (otmp->otyp == LAND_MINE) ? LANDMINE : BEAR_TRAP;
     if (otmp == gt.trapinfo.tobj && u_at(gt.trapinfo.tx, gt.trapinfo.ty)) {
-        You("resume setting %s%s.", shk_your(buf, otmp),
-            trapname(ttyp, FALSE));
+        if (strcmp(shk_your(buf, otmp), "your "))
+            You("resume setting %s%s.", buf, trapname(ttyp, FALSE));
+        else
+            You("resume setting your %s.", trapname(ttyp, FALSE));
         set_occupation(set_trap, occutext, 0);
         return;
     }
@@ -3025,7 +3101,10 @@ use_trap(struct obj *otmp)
             return;
         }
     }
-    You("begin setting %s%s.", shk_your(buf, otmp), trapname(ttyp, FALSE));
+    if (strcmp(shk_your(buf, otmp), "your "))
+        You("begin setting %s%s.", buf, trapname(ttyp, FALSE));
+    else
+        You("begin setting your %s.", trapname(ttyp, FALSE));
     use_unpaid_trapobj(otmp, u.ux, u.uy);
     set_occupation(set_trap, occutext, 0);
     return;
@@ -3295,9 +3374,14 @@ use_whip(struct obj *obj)
 
             You("wrap your bullwhip around %s.", yname(otmp));
             if (gotit && mwelded(otmp)) {
-                pline("%s welded to %s %s%c",
-                      (otmp->quan == 1L) ? "It is" : "They are", mhis(mtmp),
-                      mon_hand, !otmp->bknown ? '!' : '.');
+                if (otmp->quan == 1L)
+                    pline(!otmp->bknown ? "It is welded to %s %s!"
+                                        : "It is welded to %s %s.",
+                          mhis(mtmp), mon_hand);
+                else
+                    pline(!otmp->bknown ? "They are welded to %s %s!"
+                                        : "They are welded to %s %s.",
+                          mhis(mtmp), mon_hand);
                 set_bknown(otmp, 1);
                 gotit = FALSE; /* can't pull it free */
             }
