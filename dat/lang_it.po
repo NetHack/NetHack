@@ -23022,8 +23022,7 @@ msgstr "{m}ti sei trasformato in melma|{f}ti sei trasformata in melma"
 #: src/end.c:642 src/end.c:690
 msgctxt "role"
 msgid "were genocided"
-msgstr ""
-"{m}sei stato cancellato dal genocidio|{f}sei stata cancellata dal genocidio"
+msgstr "{m}sei stato sterminato|{f}sei stata sterminata"
 
 #. looked up directly
 #: src/end.c:642 src/end.c:690
@@ -46043,7 +46042,7 @@ msgstr ""
 
 #: src/read.c:2705
 msgid "You aren't permitted to genocide such monsters."
-msgstr "Non ti è permesso compiere il genocidio di questi mostri."
+msgstr "Non ti è permesso sterminare questi mostri."
 
 #: src/read.c:2761 src/read.c:2778 src/zap.c:2913
 msgid "You die."
