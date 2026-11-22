@@ -13868,6 +13868,213 @@ msgstr "Sogni di sentirti male dentro."
 msgid "The poison was deadly..."
 msgstr "Il veleno era mortale..."
 
+#: src/attrib.c:406
+msgid "You feel less stealthy!"
+msgstr "Ti senti meno furtiv%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:406
+msgid "You dream that you feel less stealthy!"
+msgstr "Sogni di sentirti meno furtiv%{u:o|a}!"
+
+#: src/attrib.c:408
+msgid "You feel less sensitive!"
+msgstr "Ti senti meno sensibile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:408
+msgid "You dream that you feel less sensitive!"
+msgstr "Sogni di sentirti meno sensibile!"
+
+#: src/attrib.c:410
+msgid "You feel less perceptive!"
+msgstr "Ti senti meno perspicace!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:410
+msgid "You dream that you feel less perceptive!"
+msgstr "Sogni di sentirti meno perspicace!"
+
+#: src/attrib.c:412
+msgid "You feel less healthy!"
+msgstr "Ti senti meno in salute!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:412
+msgid "You dream that you feel less healthy!"
+msgstr "Sogni di sentirti meno in salute!"
+
+#: src/attrib.c:414
+msgid "You feel less hardy!"
+msgstr "Ti senti meno robust%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:414
+msgid "You dream that you feel less hardy!"
+msgstr "Sogni di sentirti meno robust%{u:o|a}!"
+
+#: src/attrib.c:418
+msgid "You feel quick!"
+msgstr "Ti senti veloce!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:418
+msgid "You dream that you feel quick!"
+msgstr "Sogni di sentirti veloce!"
+
+#: src/attrib.c:420
+msgid "You feel slow!"
+msgstr "Ti senti lent%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:420
+msgid "You dream that you feel slow!"
+msgstr "Sogni di sentirti lent%{u:o|a}!"
+
+#: src/attrib.c:422
+msgid "You feel stealthy!"
+msgstr "Ti senti furtiv%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:422
+msgid "You dream that you feel stealthy!"
+msgstr "Sogni di sentirti furtiv%{u:o|a}!"
+
+#: src/attrib.c:424
+msgid "You feel sensitive!"
+msgstr "Ti senti sensibile!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:424
+msgid "You dream that you feel sensitive!"
+msgstr "Sogni di sentirti sensibile!"
+
+#: src/attrib.c:426
+msgid "You feel perceptive!"
+msgstr "Ti senti perspicace!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:426
+msgid "You dream that you feel perceptive!"
+msgstr "Sogni di sentirti perspicace!"
+
+#: src/attrib.c:428
+msgid "You feel unaware!"
+msgstr "Ti senti distratt%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:428
+msgid "You dream that you feel unaware!"
+msgstr "Sogni di sentirti distratt%{u:o|a}!"
+
+#: src/attrib.c:430
+msgid "You feel healthy!"
+msgstr "Ti senti in salute!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:430
+msgid "You dream that you feel healthy!"
+msgstr "Sogni di sentirti in salute!"
+
+#: src/attrib.c:432
+msgid "You feel hardy!"
+msgstr "Ti senti robust%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:432
+msgid "You dream that you feel hardy!"
+msgstr "Sogni di sentirti robust%{u:o|a}!"
+
+#: src/attrib.c:434
+msgid "You feel cool!"
+msgstr "Ti senti fresc%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:434
+msgid "You dream that you feel cool!"
+msgstr "Sogni di sentirti fresc%{u:o|a}!"
+
+#: src/attrib.c:436
+msgid "You feel warmer!"
+msgstr "Ti senti più accaldat%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:436
+msgid "You dream that you feel warmer!"
+msgstr "Sogni di sentirti più accaldat%{u:o|a}!"
+
+#: src/attrib.c:438
+msgid "You feel warm!"
+msgstr "Ti senti al caldo!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:438
+msgid "You dream that you feel warm!"
+msgstr "Sogni di sentirti al caldo!"
+
+#: src/attrib.c:440
+msgid "You feel cooler!"
+msgstr "Ti senti più infreddolit%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:440
+msgid "You dream that you feel cooler!"
+msgstr "Sogni di sentirti più infreddolit%{u:o|a}!"
+
+#: src/attrib.c:442
+msgid "You feel insulated!"
+msgstr "Ti senti isolat%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:442
+msgid "You dream that you feel insulated!"
+msgstr "Sogni di sentirti isolat%{u:o|a}!"
+
+#: src/attrib.c:444
+msgid "You feel conductive!"
+msgstr "Ti senti un buon conduttore!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:444
+msgid "You dream that you feel conductive!"
+msgstr "Sogni di sentirti un buon conduttore!"
+
+#: src/attrib.c:446
+msgid "You feel controlled!"
+msgstr "Ti senti in controllo!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:446
+msgid "You dream that you feel controlled!"
+msgstr "Sogni di sentirti in controllo!"
+
+#: src/attrib.c:448
+msgid "You feel uncontrolled!"
+msgstr "Ti senti fuori controllo!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:448
+msgid "You dream that you feel uncontrolled!"
+msgstr "Sogni di sentirti fuori controllo!"
+
+#: src/attrib.c:450
+msgid "You feel awake!"
+msgstr "Ti senti svegli%{u:o|a}!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:450
+msgid "You dream that you feel awake!"
+msgstr "Sogni di sentirti svegli%{u:o|a}!"
+
+#: src/attrib.c:452
+msgid "You feel tired!"
+msgstr "Ti senti senza forze!"
+
+#. You_feel variant, selected when Unaware
+#: src/attrib.c:452
+msgid "You dream that you feel tired!"
+msgstr "Sogni di sentirti senza forze!"
+
 #: src/attrib.c:772
 msgid "You must have been exercising diligently."
 msgstr "Devi esserti allenat%{u:o|a} con costanza."
@@ -23330,11 +23537,95 @@ msgstr "%s non %{1:può|può|possono|possono} cancellare questa incisione."
 msgid "Writing a poison pen letter?"
 msgstr "Scrivi una lettera avvelenata?"
 
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:966
+#, c-format
+msgid "You add to the weird writing on the %s with your %s."
+msgstr "Aggiungi alla strana scrittura %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:966
+#, c-format
+msgid "You write strangely on the %s with your %s."
+msgstr "Scrivi in modo strano %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:971
+#, c-format
+msgid "You add to the weird writing on the %s with %s."
+msgstr "Aggiungi alla strana scrittura %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:971
+#, c-format
+msgid "You write strangely on the %s with %s."
+msgstr "Scrivi in modo strano %{the:su}1$s con %2$s."
+
+#. %1$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:979
+#, c-format
+msgid "You add to the writing in the frost with your %s."
+msgstr "Aggiungi alla scrittura nella brina con %{your}1$s."
+
+#. %1$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:979
+#, c-format
+msgid "You write in the frost with your %s."
+msgstr "Scrivi nella brina con %{your}1$s."
+
+#. %1$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:984
+#, c-format
+msgid "You add to the writing in the dust with your %s."
+msgstr "Aggiungi alla scrittura nella polvere con %{your}1$s."
+
+#. %1$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:984
+#, c-format
+msgid "You write in the dust with your %s."
+msgstr "Scrivi nella polvere con %{your}1$s."
+
+#. %1$s = doname(de->otmp)
+#: src/engrave.c:989
+#, c-format
+msgid "You add to the writing in the frost with %s."
+msgstr "Aggiungi alla scrittura nella brina con %1$s."
+
+#. %1$s = doname(de->otmp)
+#: src/engrave.c:989
+#, c-format
+msgid "You write in the frost with %s."
+msgstr "Scrivi nella brina con %1$s."
+
+#. %1$s = doname(de->otmp)
+#: src/engrave.c:993
+#, c-format
+msgid "You add to the writing in the dust with %s."
+msgstr "Aggiungi alla scrittura nella polvere con %1$s."
+
+#. %1$s = doname(de->otmp)
+#: src/engrave.c:993
+#, c-format
+msgid "You write in the dust with %s."
+msgstr "Scrivi nella polvere con %1$s."
+
 #. a verb of the item questions
 #: src/engrave.c:997
 msgctxt "getobj"
 msgid "write with"
 msgstr "usare per scrivere"
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1000
+#, c-format
+msgid "You add to the epitaph on the %s with your %s."
+msgstr "Aggiungi all'epitaffio %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1000
+#, c-format
+msgid "You engrave on the %s with your %s."
+msgstr "Incidi %{the:su}1$s con %{your}2$s."
 
 #. %1$s = body_part(HAND) [body part: noun]
 #: src/engrave.c:1000
@@ -23342,15 +23633,63 @@ msgstr "usare per scrivere"
 msgid "You have no free %s to write with!"
 msgstr "Non hai %{a}1$s liber%{1:o|a|i|e} per scrivere!"
 
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1004
+#, c-format
+msgid "You add to the epitaph on the %s with %s."
+msgstr "Aggiungi all'epitaffio %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1004
+#, c-format
+msgid "You engrave on the %s with %s."
+msgstr "Incidi %{the:su}1$s con %2$s."
+
 #: src/engrave.c:1006
 msgid "Your message dissolves..."
 msgstr "Il tuo messaggio si dissolve..."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1010
+#, c-format
+msgid "You add to the engraving in the %s with your %s."
+msgstr "Aggiungi all'incisione %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1010
+#, c-format
+msgid "You engrave in the %s with your %s."
+msgstr "Incidi %{the:su}1$s con %{your}2$s."
 
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/engrave.c:1014
 #, c-format
 msgid "You gesture, with your wand, towards the %s below you."
 msgstr "Gesticoli con la bacchetta verso %{the}1$s sotto di te."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1017
+#, c-format
+msgid "You add to the engraving in the %s with 1 of %s."
+msgstr "Aggiungi all'incisione %{the:su}1$s con 1 di %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1017
+#, c-format
+msgid "You engrave in the %s with 1 of %s."
+msgstr "Incidi %{the:su}1$s con 1 di %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1021
+#, c-format
+msgid "You add to the engraving in the %s with %s."
+msgstr "Aggiungi all'incisione %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1021
+#, c-format
+msgid "You engrave in the %s with %s."
+msgstr "Incidi %{the:su}1$s con %2$s."
 
 #. %1$s = mon_nam(u.ustuck), %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1027
@@ -23364,11 +23703,59 @@ msgstr "Solletichi %1$s con %{your}2$s."
 msgid "You would only make a small smudge on the %s."
 msgstr "Faresti solo una piccola sbavatura %{the:su}1$s."
 
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1028
+#, c-format
+msgid "You add to the text melted into the %s with your %s."
+msgstr "Aggiungi al testo fuso %{the:in}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1028
+#, c-format
+msgid "You add to the text burned into the %s with your %s."
+msgstr "Aggiungi al testo bruciato %{the:in}1$s con %{your}2$s."
+
 #. %1$s = mon_nam(u.ustuck), %2$s = de->writer
 #: src/engrave.c:1030
 #, c-format
 msgid "You tickle %s with %s."
 msgstr "Solletichi %1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1033
+#, c-format
+msgid "You melt into the %s with your %s."
+msgstr "Fondi %{the:in}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1033
+#, c-format
+msgid "You burn into the %s with your %s."
+msgstr "Bruci %{the:in}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1037
+#, c-format
+msgid "You add to the text melted into the %s with %s."
+msgstr "Aggiungi al testo fuso %{the:in}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1037
+#, c-format
+msgid "You add to the text burned into the %s with %s."
+msgstr "Aggiungi al testo bruciato %{the:in}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1042
+#, c-format
+msgid "You melt into the %s with %s."
+msgstr "Fondi %{the:in}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1042
+#, c-format
+msgid "You burn into the %s with %s."
+msgstr "Bruci %{the:in}1$s con %2$s."
 
 #. %1$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1047
@@ -23376,11 +23763,59 @@ msgstr "Solletichi %1$s con %2$s."
 msgid "You make a motion towards the altar with your %s."
 msgstr "Fai un gesto verso l'altare con %{your}1$s."
 
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1049
+#, c-format
+msgid "You add to the graffiti on the %s with your %s."
+msgstr "Aggiungi ai graffiti %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1049
+#, c-format
+msgid "You scribble on the %s with your %s."
+msgstr "Scarabocchi %{the:su}1$s con %{your}2$s."
+
 #. %1$s = de->writer
 #: src/engrave.c:1050
 #, c-format
 msgid "You make a motion towards the altar with %s."
 msgstr "Fai un gesto verso l'altare con %1$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1053
+#, c-format
+msgid "You add to the graffiti on the %s with %s."
+msgstr "Aggiungi ai graffiti %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1053
+#, c-format
+msgid "You scribble on the %s with %s."
+msgstr "Scarabocchi %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1059
+#, c-format
+msgid "You add to the scrawl on the %s with your %s."
+msgstr "Aggiungi alla scritta %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
+#: src/engrave.c:1059
+#, c-format
+msgid "You scrawl on the %s with your %s."
+msgstr "Tracci una scritta %{the:su}1$s con %{your}2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1063
+#, c-format
+msgid "You add to the scrawl on the %s with %s."
+msgstr "Aggiungi alla scritta %{the:su}1$s con %2$s."
+
+#. %1$s = de->eloc, %2$s = doname(de->otmp)
+#: src/engrave.c:1063
+#, c-format
+msgid "You scrawl on the %s with %s."
+msgstr "Tracci una scritta %{the:su}1$s con %2$s."
 
 #. %1$s = de->buf
 #: src/engrave.c:1115
@@ -34697,6 +35132,32 @@ msgstr "%s accecat%{1:o|a|i|e}"
 msgid "but nothing happens."
 msgstr "ma non succede nulla."
 
+#. FRAGMENT?
+#. %1$s = Adjmonnam(magr, "blinded"), %2$s = mon_nam(mdef)
+#: src/mhitm.c:770
+#, c-format
+msgid "%s gazes toward %s..."
+msgstr "%{^}1$s fissa in direzione %{the:di}2$s..."
+
+#. %1$s = Adjmonnam(magr, "blinded")
+#: src/mhitm.c:773
+#, c-format
+msgid "%s gazes toward something..."
+msgstr "%{^}1$s fissa in direzione di qualcosa..."
+
+#. FRAGMENT?
+#. %1$s = Monnam(magr), %2$s = mon_nam(mdef)
+#: src/mhitm.c:777
+#, c-format
+msgid "%s gazes at %s..."
+msgstr "%{^}1$s fissa %2$s..."
+
+#. %1$s = Monnam(magr)
+#: src/mhitm.c:779
+#, c-format
+msgid "%s gazes at something..."
+msgstr "%{^}1$s fissa qualcosa..."
+
 #. %1$s = Monnam(magr), %2$s = mhis(magr)
 #. %1$s = Monnam(mtmp), %2$s = mhis(mtmp)
 #: src/mhitm.c:790 src/mhitu.c:1809
@@ -37000,6 +37461,7 @@ msgstr "Avverti un forte odore che ricorda una stalla."
 
 #. %1$s = hittee
 #. %1$s = Monnam(mtmp)
+#. %1$s = Tobjnam(otmp, (char *) 0)
 #: src/mon.c:6143 src/steed.c:137
 #, c-format
 msgid "%s resists!"
@@ -49744,6 +50206,14 @@ msgstr "Ti accorgi di non avere più oro!"
 msgid "Throne sit effect (1..13) [0=random]"
 msgstr "Effetto del trono (1..13) [0=a caso]"
 
+#: src/sit.c:77
+msgid "An electric shock shoots through your body!"
+msgstr "Una scossa elettrica ti attraversa il corpo!"
+
+#: src/sit.c:77
+msgid "A massive electric shock shoots through your body!"
+msgstr "Una violentissima scossa elettrica ti attraversa il corpo!"
+
 #: src/sit.c:84
 msgid "You feel much, much better!"
 msgstr "Ti senti molto, molto meglio!"
@@ -49766,6 +50236,22 @@ msgstr "Sogni di sentire che la tua fortuna sta cambiando."
 msgid "A voice echoes:"
 msgstr "Una voce echeggia:"
 
+#: src/sit.c:120
+msgid "\"Thine audience hath been summoned, Dame!\""
+msgstr "\"La tua udienza è stata convocata, Dama!\""
+
+#: src/sit.c:120
+msgid "\"Thine audience hath been summoned, Sire!\""
+msgstr "\"La tua udienza è stata convocata, Sire!\""
+
+#: src/sit.c:131
+msgid "\"By thine Imperious order, Dame...\""
+msgstr "\"Per tuo imperioso ordine, Dama...\""
+
+#: src/sit.c:131
+msgid "\"By thine Imperious order, Sire...\""
+msgstr "\"Per tuo imperioso ordine, Sire...\""
+
 #: src/sit.c:138
 msgid "\"A curse upon thee for sitting upon this most holy throne!\""
 msgstr ""
@@ -49783,6 +50269,18 @@ msgstr "Un'immagine si forma nella tua mente."
 #: src/sit.c:158
 msgid "Your vision becomes clear."
 msgstr "La tua vista si schiarisce."
+
+#. %1$s = eye
+#: src/sit.c:172
+#, c-format
+msgid "Your %s tingle..."
+msgstr "%{^your}1$s formicolano..."
+
+#. %1$s = eye
+#: src/sit.c:175
+#, c-format
+msgid "Your %s tingles..."
+msgstr "%{^your}1$s formicola..."
 
 #. %1$s = body_part(HEAD) [body part: noun]
 #: src/sit.c:176
@@ -49840,6 +50338,14 @@ msgstr "Sogni di sentirti in qualche modo fuori posto..."
 msgid "Analyze throne?"
 msgstr "Analizzare il trono?"
 
+#: src/sit.c:233
+msgid "The throne vanishes in a puff of logic."
+msgstr "Il trono svanisce in uno sbuffo di logica."
+
+#: src/sit.c:233
+msgid "The throne has vanished in a puff of logic."
+msgstr "Il trono è svanito in uno sbuffo di logica."
+
 #: src/sit.c:255
 msgid "The throne disintegrates, having spent its power."
 msgstr "Il trono si disintegra, avendo esaurito il suo potere."
@@ -49892,6 +50398,16 @@ msgstr ""
 "Mentre ti siedi sul trono, il tuo corpo e la tua mente iniziano a "
 "distorcersi."
 
+#: src/sit.c:365
+msgid "You may think you are a platypus, but a male still can't lay eggs!"
+msgstr ""
+"Puoi anche credere di essere un ornitorinco, ma un maschio non può comunque "
+"deporre uova!"
+
+#: src/sit.c:365
+msgid "Males can't lay eggs!"
+msgstr "I maschi non possono deporre uova!"
+
 #: src/sit.c:369
 msgid "You don't have enough energy to lay an egg."
 msgstr "Non hai abbastanza energia per deporre un uovo."
@@ -49904,6 +50420,14 @@ msgstr "Un tetra spruzzatore, tu non sei."
 #: src/sit.c:379
 msgid "You yearn for the Sargasso Sea."
 msgstr "Brami il Mar dei Sargassi."
+
+#: src/sit.c:393
+msgid "You spawn an egg."
+msgstr "Rilasci un uovo."
+
+#: src/sit.c:393
+msgid "You lay an egg."
+msgstr "Deponi un uovo."
 
 #. %1$s = mon_nam(u.usteed)
 #: src/sit.c:407
@@ -49930,6 +50454,14 @@ msgstr "%s non ti offre il proprio grembo."
 #, c-format
 msgid "%s has no lap."
 msgstr "%s non ha un grembo."
+
+#: src/sit.c:446
+msgid "You coil up around your meager hoard."
+msgstr "Ti avvolgi attorno al tuo misero tesoro."
+
+#: src/sit.c:446
+msgid "You coil up around your hoard."
+msgstr "Ti avvolgi attorno al tuo tesoro."
 
 #: src/sit.c:448
 msgid "It's probably not a good time for a picnic..."
@@ -49987,6 +50519,10 @@ msgstr "Ti siedi %{the:in}1$s!"
 msgid "You can't maneuver to sit!"
 msgstr "Non riesci a manovrare per sederti!"
 
+#: src/sit.c:504
+msgid "You sit down."
+msgstr "Ti siedi."
+
 #: src/sit.c:508
 msgid "There are no cushions floating nearby."
 msgstr "Non ci sono cuscini che galleggiano nelle vicinanze."
@@ -50010,6 +50546,14 @@ msgstr "Ti siedi %{the:in}1$s."
 #, c-format
 msgid "You sit on the %s."
 msgstr "Ti siedi %{the:su}1$s."
+
+#: src/sit.c:530
+msgid "Your rump gets wet."
+msgstr "Il tuo didietro si bagna."
+
+#: src/sit.c:530
+msgid "Your underside gets wet."
+msgstr "Il tuo ventre si bagna."
 
 #. given to featname() or cmap_word()
 #: src/sit.c:536
@@ -50059,6 +50603,12 @@ msgstr "Senti un'aura maligna avvolgere la lama che assorbe la magia."
 msgid "You feel a malignant aura surround you."
 msgstr "Senti un'aura maligna avvolgerti."
 
+#. %1$s = Tobjnam(otmp, (char *) 0)
+#: src/sit.c:611
+#, c-format
+msgid "%s resist!"
+msgstr "%{^}1$s resistono!"
+
 #: src/sit.c:652
 msgid "You feel warmer."
 msgstr "Senti più caldo."
@@ -50107,6 +50657,14 @@ msgstr "Ti senti in preda alla paranoia."
 #: src/sit.c:699
 msgid "You dream that you feel paranoid."
 msgstr "Sogni di sentirti in preda alla paranoia."
+
+#: src/sit.c:716
+msgid "You tawt you taw a puttie tat!"
+msgstr "Ti è parso di vedere un gattino!"
+
+#: src/sit.c:716
+msgid "You thought you saw something!"
+msgstr "Credevi di aver visto qualcosa!"
 
 #: src/sit.c:724
 msgid "You feel slower."
@@ -51105,6 +51663,14 @@ msgid "You add the \"%s\" spell to your repertoire, as '%c'."
 msgstr ""
 "Aggiungi l'incantesimo \"%1$s\" al tuo repertorio, con la lettera '%2$c'."
 
+#. %1$s = eyes
+#: src/spell.c:506
+#, c-format
+msgid "This book is so dull that you can't keep your %s open."
+msgstr ""
+"Questo libro è così noioso che non riesci a tenere %{your}1$s "
+"apert%{1:o|a|i|e}."
+
 #: src/spell.c:507
 msgid "This spellbook is all blank."
 msgstr "Questo libro di incantesimi è tutto bianco."
@@ -51237,9 +51803,76 @@ msgstr "Dai la scossa %{the:a}1$s."
 msgid "You shock %s!"
 msgstr "Dai la scossa %{the:a}1$s!"
 
+#. %1$s = hgolden
+#: src/spell.c:1169
+#, c-format
+msgid "The %s haze around you becomes more dense."
+msgstr "La foschia %{=fs}1$s attorno a te diventa più densa."
+
 #: src/spell.c:1175
 msgid "Your skin feels warm for a moment."
 msgstr "Per un istante senti la pelle calda."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1176
+#, c-format
+msgid "The mist around you begins to shimmer with %s haze."
+msgstr "La nebbia intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1179
+#, c-format
+msgid "The maelstrom around you begins to shimmer with %s haze."
+msgstr "Il vortice intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1182
+#, c-format
+msgid "The folds around you begins to shimmer with %s haze."
+msgstr "Le pieghe intorno a te cominciano a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1185
+#, c-format
+msgid "The maw around you begins to shimmer with %s haze."
+msgstr "Le fauci intorno a te cominciano a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1188
+#, c-format
+msgid "The ooze around you begins to shimmer with %s haze."
+msgstr "La melma intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = hliquid("water") [liquid: noun], %2$s = an(hgolden)
+#: src/spell.c:1191
+#, c-format
+msgid "The %s around you begins to shimmer with %s haze."
+msgstr "%{^the}1$s intorno a te comincia a brillare di una foschia %{=fs}2$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1194
+#, c-format
+msgid "The cloud around you begins to shimmer with %s haze."
+msgstr "La nuvola intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1197
+#, c-format
+msgid "The vegetation around you begins to shimmer with %s haze."
+msgstr ""
+"La vegetazione intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1200
+#, c-format
+msgid "The stone around you begins to shimmer with %s haze."
+msgstr "La pietra intorno a te comincia a brillare di una foschia %{=fs}1$s."
+
+#. %1$s = an(hgolden)
+#: src/spell.c:1203
+#, c-format
+msgid "The air around you begins to shimmer with %s haze."
+msgstr "L'aria intorno a te comincia a brillare di una foschia %{=fs}1$s."
 
 #: src/spell.c:1252
 msgid "Your knowledge of this spell is twisted."
@@ -57522,6 +58155,12 @@ msgstr "La roccia ti racchiude da ogni parte."
 msgid "%s becomes irate."
 msgstr "%s si infuria."
 
+#. %1$s = i18n_species(pmname(guard->data, Mgender(guard)), TRUE)
+#: src/vault.c:449
+#, c-format
+msgid "Suddenly one of the Vault's %s enters!"
+msgstr "Improvvisamente una delle %s del Caveau entra!"
+
 #: src/vault.c:453
 msgid "Someone else has entered the Vault."
 msgstr "Qualcun altro è entrato nel Caveau."
@@ -57533,6 +58172,12 @@ msgstr "\"Che succede qui?\""
 #: src/vault.c:467
 msgid "The other presence vanishes."
 msgstr "L'altra presenza svanisce."
+
+#. %1$s = mimic_obj_name(&gy.youmonst)
+#: src/vault.c:476
+#, c-format
+msgid "\"Hey!  Who left that %s in here?\""
+msgstr "\"Ehi!  Chi ha lasciato %{a}1$s qui dentro?\""
 
 #. %1$s = mhe(guard)
 #: src/vault.c:480
@@ -57580,6 +58225,18 @@ msgstr "%s mormora qualcosa e sembra molto arrabbiat%{1:o|a|i|e}!"
 msgid "\"Back from the dead, are you?  I'll remedy that!\""
 msgstr "\"Di ritorno dall'aldilà, eh?  Ci penso io a rimediare!\""
 
+#. %1$s = noit_Monnam(guard)
+#: src/vault.c:549
+#, c-format
+msgid "%s doesn't recognize you."
+msgstr "%{^}1$s non ti riconosce."
+
+#. %1$s = noit_Monnam(guard)
+#: src/vault.c:549
+#, c-format
+msgid "%s doesn't appear to recognize you."
+msgstr "%{^}1$s non sembra riconoscerti."
+
 #: src/vault.c:553
 msgid "\"I don't know you.\""
 msgstr "\"Non ti conosco.\""
@@ -57599,6 +58256,18 @@ msgstr "%s batte i piedi e fa cenno di seguirlo."
 #: src/vault.c:562
 msgid "\"Please follow me.\""
 msgstr "\"Seguimi, per favore.\""
+
+#. %1$s = noit_Monnam(guard)
+#: src/vault.c:569
+#, c-format
+msgid "%s glares at your stuff."
+msgstr "%{^}1$s lancia un'occhiataccia alla tua roba."
+
+#. %1$s = noit_Monnam(guard)
+#: src/vault.c:569
+#, c-format
+msgid "%s glares at you."
+msgstr "%{^}1$s ti lancia un'occhiataccia."
 
 #: src/vault.c:572
 msgid "\"You have hidden gold.\""
@@ -57648,6 +58317,30 @@ msgstr "Una forza misteriosa sposta l'oro nel caveau."
 msgid "The damaged vault's walls are magically restored!"
 msgstr "Le pareti danneggiate del caveau vengono ripristinate per magia!"
 
+#. %1$s = Some_Monnam(grd)
+#: src/vault.c:824
+#, c-format
+msgid "%s calms down and picks up the gold from beneath you."
+msgstr "%{^}1$s si calma e raccoglie l'oro da sotto di te."
+
+#. %1$s = Some_Monnam(grd)
+#: src/vault.c:824
+#, c-format
+msgid "%s calms down and picks up the gold."
+msgstr "%{^}1$s si calma e raccoglie l'oro."
+
+#. %1$s = Some_Monnam(grd)
+#: src/vault.c:829
+#, c-format
+msgid "%s picks up the gold from beneath you."
+msgstr "%{^}1$s raccoglie l'oro da sotto di te."
+
+#. %1$s = Some_Monnam(grd)
+#: src/vault.c:829
+#, c-format
+msgid "%s picks up the gold."
+msgstr "%{^}1$s raccoglie l'oro."
+
 #. %1$s = noit_mon_nam(grd)
 #: src/vault.c:866
 #, c-format
@@ -57665,6 +58358,34 @@ msgstr "Vedi %s avvicinarsi."
 #, c-format
 msgid "You are confronted by %s."
 msgstr "Ti trovi di fronte a %s."
+
+#: src/vault.c:946
+msgid "\"How dare you consume that gold, scoundrel!\""
+msgstr "\"Come osi consumare quell'oro, furfante!\""
+
+#: src/vault.c:946
+msgid "\"How dare you destroy that gold, scoundrel!\""
+msgstr "\"Come osi distruggere quell'oro, furfante!\""
+
+#: src/vault.c:962
+msgid "\"I repeat, follow me!\""
+msgstr "\"Ripeto, seguimi!\""
+
+#: src/vault.c:964
+msgid "\"I repeat, drop that hidden gold and follow me!\""
+msgstr "\"Ripeto, getta quell'oro nascosto e seguimi!\""
+
+#: src/vault.c:964
+msgid "\"I repeat, drop that gold and follow me!\""
+msgstr "\"Ripeto, getta quell'oro e seguimi!\""
+
+#: src/vault.c:969
+msgid "\"Drop that hidden gold and follow me!\""
+msgstr "\"Getta quell'oro nascosto e seguimi!\""
+
+#: src/vault.c:969
+msgid "\"Drop that gold and follow me!\""
+msgstr "\"Getta quell'oro e seguimi!\""
 
 #: src/vault.c:972
 msgid "\"You've been warned, knave!\""
@@ -57826,6 +58547,116 @@ msgctxt "skill"
 msgid "martial arts"
 msgstr "arti marziali"
 
+#: src/weapon.c:81
+msgid "You feel more confident in your skills."
+msgstr "Ti senti più sicur%{u:o|a} delle tue abilità."
+
+#. You_feel variant, selected when Unaware
+#: src/weapon.c:81
+msgid "You dream that you feel more confident in your skills."
+msgstr "Sogni di sentirti più sicur%{u:o|a} delle tue abilità."
+
+#: src/weapon.c:81
+msgid "You feel more confident in your weapon skills."
+msgstr "Ti senti più sicur%{u:o|a} delle tue abilità con le armi."
+
+#. You_feel variant, selected when Unaware
+#: src/weapon.c:81
+msgid "You dream that you feel more confident in your weapon skills."
+msgstr "Sogni di sentirti più sicur%{u:o|a} delle tue abilità con le armi."
+
+#: src/weapon.c:81
+msgid "You feel more confident in your spell casting skills."
+msgstr ""
+"Ti senti più sicur%{u:o|a} delle tue abilità di lancio degli incantesimi."
+
+#. You_feel variant, selected when Unaware
+#: src/weapon.c:81
+msgid "You dream that you feel more confident in your spell casting skills."
+msgstr ""
+"Sogni di sentirti più sicur%{u:o|a} delle tue abilità di lancio degli "
+"incantesimi."
+
+#: src/weapon.c:81
+msgid "You feel more confident in your fighting skills."
+msgstr "Ti senti più sicur%{u:o|a} delle tue abilità di combattimento."
+
+#. You_feel variant, selected when Unaware
+#: src/weapon.c:81
+msgid "You dream that you feel more confident in your fighting skills."
+msgstr ""
+"Sogni di sentirti più sicur%{u:o|a} delle tue abilità di combattimento."
+
+#. %1$s = mon_nam(mdef)
+#: src/weapon.c:462
+#, c-format
+msgid "Your silver rings sear %s!"
+msgstr "I tuoi anelli d'argento bruciano %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/weapon.c:462
+#, c-format
+msgid "Your silver ring sears %s!"
+msgstr "Il tuo anello d'argento brucia %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/weapon.c:465
+#, c-format
+msgid "Your rings sear %s!"
+msgstr "I tuoi anelli bruciano %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/weapon.c:467
+#, c-format
+msgid "Your left ring sears %s!"
+msgstr "Il tuo anello sinistro brucia %s!"
+
+#. %1$s = mon_nam(mdef)
+#: src/weapon.c:469
+#, c-format
+msgid "Your right ring sears %s!"
+msgstr "Il tuo anello destro brucia %s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun]
+#: src/weapon.c:816
+#, c-format
+msgid "%s shines radiantly in %s %s!"
+msgstr ""
+"%{^}1$s %{1:brilla|brilla|brillano|brillano} di luce radiosa %{the:in}3$s "
+"%{:di}2$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun]
+#: src/weapon.c:820
+#, c-format
+msgid "%s shines brilliantly in %s %s!"
+msgstr ""
+"%{^}1$s %{1:brilla|brilla|brillano|brillano} di luce abbagliante "
+"%{the:in}3$s %{:di}2$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun]
+#: src/weapon.c:824
+#, c-format
+msgid "%s shines brightly in %s %s!"
+msgstr ""
+"%{^}1$s %{1:brilla|brilla|brillano|brillano} di luce intensa %{the:in}3$s "
+"%{:di}2$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun]
+#: src/weapon.c:828
+#, c-format
+msgid "%s shines dimly in %s %s!"
+msgstr ""
+"%{^}1$s %{1:brilla|brilla|brillano|brillano} di luce fioca %{the:in}3$s "
+"%{:di}2$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mbodypart(mon, HAND) [body part: noun]
+#: src/weapon.c:832
+#, c-format
+msgid "%s shines strangely in %s %s!"
+msgstr ""
+"%{^}1$s %{1:brilla|brilla|brillano|brillano} di una strana luce %{the:in}3$s "
+"%{:di}2$s!"
+
 #. %1$s = mon_nam(mon), %2$s = xname(obj)
 #: src/weapon.c:874
 #, c-format
@@ -57850,6 +58681,50 @@ msgstr "%s impugna %s%c"
 #, c-format
 msgid "%s secures the tether on %s."
 msgstr "%1$s fissa il legaccio %{:su}2$s."
+
+#. %1$s = s_suffix(mon_nam(mon)), %2$s = mhis(mon), %3$s = mon_hand
+#: src/weapon.c:910
+#, c-format
+msgid "Since %s weapons are welded to %s %s,"
+msgstr "Poiché le armi %{the:di}1$s sono saldate %{the:a}3$s,"
+
+#. %1$s = s_suffix(mon_nam(mon)), %2$s = mhis(mon), %3$s = mon_hand
+#: src/weapon.c:910
+#, c-format
+msgid "Since %s weapon is welded to %s %s,"
+msgstr "Poiché l'arma %{the:di}1$s è saldata %{the:a}3$s,"
+
+#. %1$s = Yname2(mw_tmp), %2$s = mhis(mon), %3$s = mon_hand
+#: src/weapon.c:918
+#, c-format
+msgid "%s are welded to %s %s!"
+msgstr "%{^}1$s sono saldat%{1:o|a|i|e} %{the:a}3$s!"
+
+#. %1$s = Yname2(mw_tmp), %2$s = mhis(mon), %3$s = mon_hand
+#: src/weapon.c:918
+#, c-format
+msgid "%s is welded to %s %s!"
+msgstr "%{^}1$s è saldat%{1:o|a|i|e} %{the:a}3$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mon_hand
+#: src/weapon.c:954
+#, c-format
+msgid "%s weld themselves to %s %s!"
+msgstr "%{^}1$s si saldano %{the:a}3$s %{:di}2$s!"
+
+#. %1$s = Tobjnam(obj, (char *) 0), %2$s = s_suffix(mon_nam(mon)), %3$s = mon_hand
+#: src/weapon.c:954
+#, c-format
+msgid "%s welds itself to %s %s!"
+msgstr "%{^}1$s si salda %{the:a}3$s %{:di}2$s!"
+
+#: src/weapon.c:967
+msgid "Light begins shining nearby."
+msgstr "Una luce comincia a brillare qui vicino."
+
+#: src/weapon.c:967
+msgid "Light begins shining in the distance."
+msgstr "Una luce comincia a brillare in lontananza."
 
 #. %1$s = Yobjnam2(obj, (const char *) 0)
 #: src/weapon.c:1078
@@ -57880,6 +58755,74 @@ msgid "%s %s dries out."
 msgstr ""
 "%{^the}2$s %{:di}1$s %{2:si asciuga|si asciuga|si asciugano|si asciugano} "
 "del tutto."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1092
+#, c-format
+msgid "%s gets damp."
+msgstr ""
+"%{^}1$s %{1:diventa|diventa|diventano|diventano} "
+"%{1:umido|umida|umidi|umide}."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1092
+#, c-format
+msgid "%s gets damper."
+msgstr ""
+"%{^}1$s %{1:diventa|diventa|diventano|diventano} più "
+"%{1:umido|umida|umidi|umide}."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1095
+#, c-format
+msgid "%s gets wet."
+msgstr ""
+"%{^}1$s %{1:diventa|diventa|diventano|diventano} "
+"%{1:bagnato|bagnata|bagnati|bagnate}."
+
+#. %1$s = Yobjnam2(obj, (const char *) 0)
+#: src/weapon.c:1095
+#, c-format
+msgid "%s gets wetter."
+msgstr ""
+"%{^}1$s %{1:diventa|diventa|diventano|diventano} più "
+"%{1:bagnato|bagnata|bagnati|bagnate}."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1099
+#, c-format
+msgid "%s %s gets damp."
+msgstr ""
+"%{^the}2$s %{the:di}1$s %{2:diventa|diventa|diventano|diventano} "
+"%{2:umido|umida|umidi|umide}."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1099
+#, c-format
+msgid "%s %s gets damper."
+msgstr ""
+"%{^the}2$s %{the:di}1$s %{2:diventa|diventa|diventano|diventano} più "
+"%{2:umido|umida|umidi|umide}."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1103
+#, c-format
+msgid "%s %s gets wet."
+msgstr ""
+"%{^the}2$s %{the:di}1$s %{2:diventa|diventa|diventano|diventano} "
+"%{2:bagnato|bagnata|bagnati|bagnate}."
+
+#. FRAGMENT?
+#. %1$s = s_suffix(Monnam(obj->ocarry)), %2$s = xname(obj)
+#: src/weapon.c:1103
+#, c-format
+msgid "%s %s gets wetter."
+msgstr ""
+"%{^the}2$s %{the:di}1$s %{2:diventa|diventa|diventano|diventano} più "
+"%{2:bagnato|bagnata|bagnati|bagnate}."
 
 #. the name of a skill or of a skill level
 #: src/weapon.c:1122
@@ -58138,6 +59081,18 @@ msgstr "Hai già questi oggetti nella faretra.  Vuoi impugnarli, invece?"
 msgid "You cannot wield that!"
 msgstr "Non puoi impugnare quell'oggetto!"
 
+#. %1$s = simpleonames(uquiver)
+#: src/wield.c:489
+#, c-format
+msgid "Your %s remain readied."
+msgstr "%{^your}1$s restano pront%{1:o|a|i|e}."
+
+#. %1$s = simpleonames(uquiver)
+#: src/wield.c:489
+#, c-format
+msgid "Your %s remains readied."
+msgstr "%{^your}1$s resta pront%{1:o|a|i|e}."
+
 #: src/wield.c:499
 msgid "You have no secondary weapon readied."
 msgstr "Non hai un'arma secondaria pronta."
@@ -58241,11 +59196,37 @@ msgid "Those are your alternate weapon.  Ready them instead?"
 msgstr ""
 "Queste sono le tue armi secondarie.  Vuoi metterle nella faretra, invece?"
 
+#. %1$s = simpleonames(uwep)
+#. %1$s = simpleonames(uswapwep)
+#: src/wield.c:664 src/wield.c:716
+#, c-format
+msgid "Your %s remain wielded."
+msgstr "%{^your}1$s restano impugnat%{1:o|a|i|e}."
+
+#. %1$s = simpleonames(uwep)
+#. %1$s = simpleonames(uswapwep)
+#: src/wield.c:664 src/wield.c:720
+#, c-format
+msgid "Your %s remains wielded."
+msgstr "%{^your}1$s resta impugnat%{1:o|a|i|e}."
+
 #. %1$s = i18n_gettext(empty_handed())
 #: src/wield.c:680
 #, c-format
 msgid "You are now %s."
 msgstr "Ora sei %s."
+
+#. %1$s = simpleonames(uswapwep)
+#: src/wield.c:716
+#, c-format
+msgid "Your %s remain as secondary weapon."
+msgstr "%{^your}1$s restano come arma secondaria."
+
+#. %1$s = simpleonames(uswapwep)
+#: src/wield.c:720
+#, c-format
+msgid "Your %s remains as secondary weapon."
+msgstr "%{^your}1$s resta come arma secondaria."
 
 #: src/wield.c:720
 msgid "You can't do that."
@@ -58265,9 +59246,81 @@ msgstr "Non riesci a tenerlo abbastanza saldamente."
 msgid "You now wield %s."
 msgstr "Ora impugni %s."
 
+#. %1$s = yname(obj)
+#: src/wield.c:767
+#, c-format
+msgid "You can't rub %s while wearing them."
+msgstr "Non puoi strofinare %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:767
+#, c-format
+msgid "You can't rub %s while wearing it."
+msgstr "Non puoi strofinare %1$s mentre %{1:lo|la|lo|la} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:770
+#, c-format
+msgid "You can't lash %s while wearing them."
+msgstr "Non puoi frustare con %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:770
+#, c-format
+msgid "You can't lash %s while wearing it."
+msgstr "Non puoi frustare con %1$s mentre %{1:lo|la|lo|la} indossi."
+
 #: src/wield.c:772
 msgid "You can't use two weapons in your current form."
 msgstr "Non puoi usare due armi nella tua forma attuale."
+
+#. %1$s = yname(obj)
+#: src/wield.c:773
+#, c-format
+msgid "You can't swing %s while wearing them."
+msgstr "Non puoi brandire %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:773
+#, c-format
+msgid "You can't swing %s while wearing it."
+msgstr "Non puoi brandire %1$s mentre %{1:lo|la|lo|la} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:776
+#, c-format
+msgid "You can't cast %s while wearing them."
+msgstr "Non puoi lanciare %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:776
+#, c-format
+msgid "You can't cast %s while wearing it."
+msgstr "Non puoi lanciare %1$s mentre %{1:lo|la|lo|la} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:779
+#, c-format
+msgid "You can't use %s while wearing them."
+msgstr "Non puoi usare %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:779
+#, c-format
+msgid "You can't use %s while wearing it."
+msgstr "Non puoi usare %1$s mentre %{1:lo|la|lo|la} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:782
+#, c-format
+msgid "You can't wield %s while wearing them."
+msgstr "Non puoi impugnare %1$s mentre %{1:li|le|li|le} indossi."
+
+#. %1$s = yname(obj)
+#: src/wield.c:782
+#, c-format
+msgid "You can't wield %s while wearing it."
+msgstr "Non puoi impugnare %1$s mentre %{1:lo|la|lo|la} indossi."
 
 #. %1$s = makeplural(body_part(HAND)) [body part: noun]
 #: src/wield.c:784
@@ -58291,6 +59344,20 @@ msgstr "%{^your}1$s destr%{1:o|a|i|e} è vuot%{1:o|a|i|e}."
 msgid "You can't use two weapons while wearing a shield."
 msgstr "Non puoi usare due armi mentre indossi uno scudo."
 
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:796
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot rub those %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi strofinare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:796
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot rub that %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi strofinare %{the}2$s."
+
 #. %1$s = Yname2(otmp)
 #: src/wield.c:797
 #, c-format
@@ -58304,6 +59371,74 @@ msgid "%s being held second to another weapon!"
 msgstr ""
 "%{^}1$s %{1:si oppone|si oppone|si oppongono|si oppongono} a essere "
 "tenut%{1:o|a|i|e} come seconda arma!"
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:803
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot lash those %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi frustare con %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:803
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot lash that %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi frustare con %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:810
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot swing those %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi brandire %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:810
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot swing that %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi brandire %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:817
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot cast those %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi lanciare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:817
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot cast that %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi lanciare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:824
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot use those %s."
+msgstr "Poiché la tua arma è saldata %{your:a}1$s, non puoi usare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:824
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot use that %s."
+msgstr "Poiché la tua arma è saldata %{your:a}1$s, non puoi usare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:831
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot wield those %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi impugnare %{the}2$s."
+
+#. %1$s = hand, %2$s = xname(obj)
+#: src/wield.c:831
+#, c-format
+msgid "Since your weapon is welded to your %s, you cannot wield that %s."
+msgstr ""
+"Poiché la tua arma è saldata %{your:a}1$s, non puoi impugnare %{the}2$s."
 
 #. %1$s = Yname2(otmp)
 #: src/wield.c:834
@@ -58329,9 +59464,53 @@ msgstr "%{^}1$s non è un'arma principale adatta."
 msgid "%s isn't a suitable secondary weapon."
 msgstr "%{^}1$s non è un'arma secondaria adatta."
 
+#: src/wield.c:848
+msgid "You cannot rub a two-handed weapon while wearing a shield."
+msgstr "Non puoi strofinare un'arma a due mani mentre indossi uno scudo."
+
+#: src/wield.c:848
+msgid "You cannot rub a two-handed tool while wearing a shield."
+msgstr "Non puoi strofinare un attrezzo a due mani mentre indossi uno scudo."
+
+#: src/wield.c:851
+msgid "You cannot lash a two-handed weapon while wearing a shield."
+msgstr "Non puoi frustare con un'arma a due mani mentre indossi uno scudo."
+
+#: src/wield.c:851
+msgid "You cannot lash a two-handed tool while wearing a shield."
+msgstr "Non puoi frustare con un attrezzo a due mani mentre indossi uno scudo."
+
+#: src/wield.c:854
+msgid "You cannot swing a two-handed weapon while wearing a shield."
+msgstr "Non puoi brandire un'arma a due mani mentre indossi uno scudo."
+
+#: src/wield.c:854
+msgid "You cannot swing a two-handed tool while wearing a shield."
+msgstr "Non puoi brandire un attrezzo a due mani mentre indossi uno scudo."
+
 #: src/wield.c:854
 msgid "You switch to your primary weapon."
 msgstr "Passi alla tua arma primaria."
+
+#: src/wield.c:857
+msgid "You cannot cast a two-handed weapon while wearing a shield."
+msgstr "Non puoi lanciare un'arma a due mani mentre indossi uno scudo."
+
+#: src/wield.c:857
+msgid "You cannot cast a two-handed tool while wearing a shield."
+msgstr "Non puoi lanciare un attrezzo a due mani mentre indossi uno scudo."
+
+#: src/wield.c:860
+msgid "You cannot use a two-handed weapon while wearing a shield."
+msgstr "Non puoi usare un'arma a due mani mentre indossi uno scudo."
+
+#: src/wield.c:860
+msgid "You cannot use a two-handed tool while wearing a shield."
+msgstr "Non puoi usare un attrezzo a due mani mentre indossi uno scudo."
+
+#: src/wield.c:863
+msgid "You cannot wield a two-handed tool while wearing a shield."
+msgstr "Non puoi impugnare un attrezzo a due mani mentre indossi uno scudo."
 
 #: src/wield.c:863
 msgid "You begin two-weapon combat."
@@ -58637,12 +59816,153 @@ msgstr "Tagli %s a metà."
 msgid "%s is slowing down."
 msgstr "%s sta rallentando."
 
+#. %1$s = Monnam(mon)
+#: src/worn.c:554
+#, c-format
+msgid "%s is suddenly moving much faster."
+msgstr "%{^}1$s si muove all'improvviso molto più velocemente."
+
+#. %1$s = Monnam(mon)
+#: src/worn.c:554
+#, c-format
+msgid "%s is suddenly moving faster."
+msgstr "%{^}1$s si muove all'improvviso più velocemente."
+
+#. %1$s = Monnam(mon)
+#: src/worn.c:558
+#, c-format
+msgid "%s seems to be moving much slower."
+msgstr "%{^}1$s sembra muoversi molto più lentamente."
+
+#. %1$s = Monnam(mon)
+#: src/worn.c:558
+#, c-format
+msgid "%s seems to be moving slower."
+msgstr "%{^}1$s sembra muoversi più lentamente."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:818
+#, c-format
+msgid "%s begins to shine radiantly."
+msgstr ""
+"%{^}1$s %{1:inizia|inizia|iniziano|iniziano} a brillare di luce radiosa."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:820
+#, c-format
+msgid "%s is shining radiantly."
+msgstr "%{^}1$s %{1:sta|sta|stanno|stanno} brillando di luce radiosa."
+
+#: src/worn.c:822
+msgid "Something begins to shine radiantly."
+msgstr "Qualcosa inizia a brillare di luce radiosa."
+
+#: src/worn.c:824
+msgid "Something is shining radiantly."
+msgstr "Qualcosa sta brillando di luce radiosa."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:828
+#, c-format
+msgid "%s begins to shine brilliantly."
+msgstr ""
+"%{^}1$s %{1:inizia|inizia|iniziano|iniziano} a brillare di luce abbagliante."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:830
+#, c-format
+msgid "%s is shining brilliantly."
+msgstr "%{^}1$s %{1:sta|sta|stanno|stanno} brillando di luce abbagliante."
+
+#: src/worn.c:832
+msgid "Something begins to shine brilliantly."
+msgstr "Qualcosa inizia a brillare di luce abbagliante."
+
+#: src/worn.c:834
+msgid "Something is shining brilliantly."
+msgstr "Qualcosa sta brillando di luce abbagliante."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:838
+#, c-format
+msgid "%s begins to shine brightly."
+msgstr ""
+"%{^}1$s %{1:inizia|inizia|iniziano|iniziano} a brillare di luce intensa."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:840
+#, c-format
+msgid "%s is shining brightly."
+msgstr "%{^}1$s %{1:sta|sta|stanno|stanno} brillando di luce intensa."
+
+#: src/worn.c:842
+msgid "Something begins to shine brightly."
+msgstr "Qualcosa inizia a brillare di luce intensa."
+
+#: src/worn.c:844
+msgid "Something is shining brightly."
+msgstr "Qualcosa sta brillando di luce intensa."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:848
+#, c-format
+msgid "%s begins to shine dimly."
+msgstr "%{^}1$s %{1:inizia|inizia|iniziano|iniziano} a brillare di luce fioca."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:850
+#, c-format
+msgid "%s is shining dimly."
+msgstr "%{^}1$s %{1:sta|sta|stanno|stanno} brillando di luce fioca."
+
+#: src/worn.c:852
+msgid "Something begins to shine dimly."
+msgstr "Qualcosa inizia a brillare di luce fioca."
+
+#: src/worn.c:854
+msgid "Something is shining dimly."
+msgstr "Qualcosa sta brillando di luce fioca."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:858
+#, c-format
+msgid "%s begins to shine strangely."
+msgstr ""
+"%{^}1$s %{1:inizia|inizia|iniziano|iniziano} a brillare di una strana luce."
+
+#. %1$s = Yname2(best)
+#: src/worn.c:860
+#, c-format
+msgid "%s is shining strangely."
+msgstr "%{^}1$s %{1:sta|sta|stanno|stanno} brillando di una strana luce."
+
+#: src/worn.c:862
+msgid "Something begins to shine strangely."
+msgstr "Qualcosa inizia a brillare di una strana luce."
+
+#: src/worn.c:864
+msgid "Something is shining strangely."
+msgstr "Qualcosa sta brillando di una strana luce."
+
 #. %1$s = s_suffix(Monnam(mon)), %2$s = simpleonames(best), %3$s = otense(best, "glow"), %4$s = hcolor(NH_BLACK) [color: adjective]
 #: src/worn.c:952
 #, c-format
 msgid "%s %s %s %s for a moment."
 msgstr ""
 "%{^the}2$s %{the:di}1$s brill%{2:a|a|ano|ano} di %{=ms}4$s per un momento."
+
+#. %1$s = Monnam(mon), %2$s = oldarm, %3$s = newarm
+#: src/worn.c:1020
+#, c-format
+msgid "%s removes %s and puts on %s."
+msgstr "%{^}1$s si toglie %2$s e indossa %3$s."
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = newarm
+#: src/worn.c:1023
+#, c-format
+msgid "%s puts on %s."
+msgstr "%{^}1$s indossa %2$s."
 
 #. %1$s = Monnam(mon), %2$s = ppronoun
 #: src/worn.c:1196
@@ -58781,6 +60101,31 @@ msgstr "Gli stivali %{the:di}1$s cadono via!"
 msgid "%s saddle falls off."
 msgstr "La sella %{the:di}1$s cade."
 
+#. %1$s = Monnam(mon), %2$s = ppronoun
+#: src/worn.c:1341
+#, c-format
+msgid "%s drops %s gloves and weapon!"
+msgstr "%{^}1$s lascia cadere i guanti e l'arma!"
+
+#. FRAGMENT?
+#. %1$s = Monnam(mon), %2$s = ppronoun
+#: src/worn.c:1341
+#, c-format
+msgid "%s drops %s gloves!"
+msgstr "%{^}1$s lascia cadere i guanti!"
+
+#. %1$s = s_suffix(Monnam(mon)), %2$s = ppronoun
+#: src/worn.c:1375
+#, c-format
+msgid "%s boots slide off %s feet!"
+msgstr "Gli stivali %{the:di}1$s scivolano via dai piedi!"
+
+#. %1$s = s_suffix(Monnam(mon)), %2$s = ppronoun
+#: src/worn.c:1375
+#, c-format
+msgid "%s boots are pushed off %s feet!"
+msgstr "Gli stivali %{the:di}1$s vengono spinti via dai piedi!"
+
 #: src/write.c:89
 msgid "You need hands to be able to write!"
 msgstr "Ti servono le mani per poter scrivere!"
@@ -58791,11 +60136,35 @@ msgctxt "getobj"
 msgid "write on"
 msgstr "scriverci sopra"
 
+#: src/write.c:109
+msgid "You don't know whether that book is blank or not."
+msgstr "Non sai se quel libro è vuoto o no."
+
+#: src/write.c:109
+msgid "You don't know whether that spellbook is blank or not."
+msgstr "Non sai se quel libro di incantesimi è vuoto o no."
+
+#: src/write.c:109
+msgid "You don't know whether that scroll is blank or not."
+msgstr "Non sai se quella pergamena è vuota o no."
+
 #. %1$s = upstart(ysimple_name(pen))
 #: src/write.c:113
 #, c-format
 msgid "%s can't create braille text."
 msgstr "%s non %{1:può|può|possono|possono} creare testo in braille."
+
+#: src/write.c:124
+msgid "That book is not blank!"
+msgstr "Quel libro non è vuoto!"
+
+#: src/write.c:124
+msgid "That spellbook is not blank!"
+msgstr "Quel libro di incantesimi non è vuoto!"
+
+#: src/write.c:124
+msgid "That scroll is not blank!"
+msgstr "Quella pergamena non è vuota!"
 
 #. prompt
 #: src/write.c:128
@@ -58820,13 +60189,50 @@ msgstr "Non puoi scrivere quello!"
 msgid "It's obscene!"
 msgstr "È osceno!"
 
+#: src/write.c:215
+msgid "There is no such book!"
+msgstr "Non esiste nessun libro del genere!"
+
+#: src/write.c:215
+msgid "There is no such spellbook!"
+msgstr "Non esiste nessun libro di incantesimi del genere!"
+
+#: src/write.c:215
+msgid "There is no such scroll!"
+msgstr "Non esiste nessuna pergamena del genere!"
+
 #: src/write.c:229
 msgid "You give up on the idea."
 msgstr "Rinunci all'idea."
 
+#: src/write.c:230
+msgid "You prepare to write the Great Yendorian Novel, but lack inspiration."
+msgstr ""
+"Ti prepari a scrivere il Grande Romanzo Yendoriano, ma ti manca "
+"l'ispirazione."
+
+#: src/write.c:230
+msgid ""
+"You prepare to write the Great Yendorian Novel, but have too much "
+"inspiration."
+msgstr ""
+"Ti prepari a scrivere il Grande Romanzo Yendoriano, ma hai troppa "
+"ispirazione."
+
 #: src/write.c:231
 msgid "You tear it up."
 msgstr "Lo strappi."
+
+#: src/write.c:236
+msgid "You try to write the Great Yendorian Novel, but lack inspiration."
+msgstr ""
+"Provi a scrivere il Grande Romanzo Yendoriano, ma ti manca l'ispirazione."
+
+#: src/write.c:236
+msgid ""
+"You try to write the Great Yendorian Novel, but have too much inspiration."
+msgstr ""
+"Provi a scrivere il Grande Romanzo Yendoriano, ma hai troppa ispirazione."
 
 #: src/write.c:236
 msgid "No mere dungeon adventurer could write that."
@@ -58835,6 +60241,22 @@ msgstr "Nessun semplice avventuriero del dungeon potrebbe scrivere questo."
 #: src/write.c:241
 msgid "Unfortunately you don't have enough information to go on."
 msgstr "Purtroppo non hai abbastanza informazioni per procedere."
+
+#: src/write.c:243
+msgid "You start to produce really lame fan-fiction."
+msgstr "Inizi a produrre una fan-fiction davvero scadente."
+
+#: src/write.c:243
+msgid "You start to produce really awesome fan-fiction."
+msgstr "Inizi a produrre una fan-fiction davvero fantastica."
+
+#: src/write.c:247
+msgid "You produce really lame fan-fiction."
+msgstr "Produci una fan-fiction davvero scadente."
+
+#: src/write.c:247
+msgid "You produce really awesome fan-fiction."
+msgstr "Produci una fan-fiction davvero fantastica."
 
 #: src/write.c:259
 msgid "Your marker is too dry to write that!"
@@ -58863,6 +60285,14 @@ msgstr ""
 #, c-format
 msgid "You write \"%s\" and the scroll disappears."
 msgstr "Scrivi \"%s\" e la pergamena scompare."
+
+#: src/write.c:345
+msgid "You fail to write that."
+msgstr "Non riesci a scriverlo."
+
+#: src/write.c:345
+msgid "You don't know how to write that."
+msgstr "Non sai come scriverlo."
 
 #: src/write.c:349
 msgid "You fail to write the scroll correctly and it disappears."
