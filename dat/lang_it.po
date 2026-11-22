@@ -31735,7 +31735,7 @@ msgstr " Per te la sfortuna non svanisce col tempo."
 #. ^X or #conduct line
 #: src/insight.c:2179
 msgid " Good luck does not time out for you."
-msgstr " Per te la buona sorte non svanisce col tempo."
+msgstr " Per te la buona fortuna non svanisce col tempo."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -31827,7 +31827,7 @@ msgstr " Per te la sfortuna non svaniva col tempo."
 #. ^X or #conduct line
 #: src/insight.c:2230
 msgid " Good luck did not time out for you."
-msgstr " Per te la buona sorte non svaniva col tempo."
+msgstr " Per te la buona fortuna non svaniva col tempo."
 
 #. FRAGMENT?
 #. ^X or #conduct line
