@@ -2539,24 +2539,63 @@ dowipe(void)
     return ECMD_TIME;
 }
 
-/* common wounded legs feedback */
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* common wounded legs feedback; whole formats so that a language can
+   write the sentence, 'for_what' is one of jumping, kicking, riding */
 void
 legs_in_no_shape(const char *for_what, /* jumping, kicking, riding */
                  boolean by_steed)
 {
+    static const char *const what[] = { "jumping", "kicking", "riding" };
+    static const char *const steedfmt[] = {
+        "%s is in no shape for jumping.", "%s is in no shape for kicking.",
+        "%s is in no shape for riding."
+    };
+    static const char *const legfmt[][4] = {
+        { "Your %s is in no shape for jumping.",
+          "Your left %s is in no shape for jumping.",
+          "Your right %s is in no shape for jumping.",
+          "Your %s are in no shape for jumping." },
+        { "Your %s is in no shape for kicking.",
+          "Your left %s is in no shape for kicking.",
+          "Your right %s is in no shape for kicking.",
+          "Your %s are in no shape for kicking." },
+        { "Your %s is in no shape for riding.",
+          "Your left %s is in no shape for riding.",
+          "Your right %s is in no shape for riding.",
+          "Your %s are in no shape for riding." }
+    };
+    int w;
+
+    for (w = 0; w < SIZE(what); ++w)
+        if (!strcmp(for_what, what[w]))
+            break;
+
     if (by_steed && u.usteed) {
-        pline("%s is in no shape for %s.", Monnam(u.usteed), for_what);
+        if (w < SIZE(what))
+            pline(steedfmt[w], Monnam(u.usteed));
+        else
+            pline("%s is in no shape for %s.", Monnam(u.usteed), for_what);
     } else {
         long wl = (EWounded_legs & BOTH_SIDES);
         const char *bp = body_part(LEG);
 
         if (wl == BOTH_SIDES)
             bp = makeplural(bp);
-        Your("%s%s %s in no shape for %s.",
-             (wl == LEFT_SIDE) ? "left " : (wl == RIGHT_SIDE) ? "right " : "",
-             bp, (wl == BOTH_SIDES) ? "are" : "is", for_what);
+        if (w < SIZE(what))
+            pline(legfmt[w][(wl == BOTH_SIDES) ? 3 : (wl == LEFT_SIDE) ? 1
+                                                 : (wl == RIGHT_SIDE) ? 2 : 0],
+                  bp);
+        else
+            Your("%s%s %s in no shape for %s.",
+                 (wl == LEFT_SIDE) ? "left "
+                 : (wl == RIGHT_SIDE) ? "right " : "",
+                 bp, (wl == BOTH_SIDES) ? "are" : "is", for_what);
     }
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 void
 set_wounded_legs(long side, int timex)
