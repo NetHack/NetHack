@@ -128,13 +128,13 @@ toggle_stealth(
             else
                 You("walk very quietly.");
         } else {
-            boolean riding = (u.usteed != NULL);
-
-            You("%s%s are noisy.", riding ? "and " : "sure",
-                riding ? x_monnam(u.usteed, ARTICLE_YOUR, (char *) NULL,
-                                  (SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION),
-                                  FALSE)
-                       : "");
+            if (u.usteed)
+                You("and %s are noisy.",
+                    x_monnam(u.usteed, ARTICLE_YOUR, (char *) NULL,
+                             (SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION),
+                             FALSE));
+            else
+                You("sure are noisy.");
         }
     }
 }
@@ -900,10 +900,23 @@ Armor_on(void)
        do that after the special armor handling */
     if (artifact_light(uarm) && !uarm->lamplit) {
         begin_burn(uarm, FALSE);
-        if (!Blind)
-            pline("%s %s to shine %s!",
-                  Yname2(uarm), otense(uarm, "begin"),
-                  arti_light_description(uarm));
+        if (!Blind) {
+            /* one whole format for each adverb of arti_light_description();
+               a stack (never seen) keeps the composed sentence */
+            if (is_plural(uarm))
+                pline("%s %s to shine %s!", Yname2(uarm),
+                      otense(uarm, "begin"), arti_light_description(uarm));
+            else if (arti_light_radius(uarm) == 4)
+                pline("%s begins to shine radiantly!", Yname2(uarm));
+            else if (arti_light_radius(uarm) == 3)
+                pline("%s begins to shine brilliantly!", Yname2(uarm));
+            else if (arti_light_radius(uarm) == 2)
+                pline("%s begins to shine brightly!", Yname2(uarm));
+            else if (arti_light_radius(uarm) == 1)
+                pline("%s begins to shine dimly!", Yname2(uarm));
+            else
+                pline("%s begins to shine strangely!", Yname2(uarm));
+        }
     }
     return 0;
 }
@@ -1793,7 +1806,8 @@ armor_or_accessory_off(struct obj *obj)
             Snprintf(why, sizeof why, " without taking off your %s first",
                      what);
         } else {
-            Strcpy(why, "; it's embedded");
+            You_cant("take that off; it's embedded.");
+            return ECMD_OK;
         }
         You_cant("take that off%s.", why);
         return ECMD_OK;
@@ -2055,7 +2069,10 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                 : !WrappingAllowed(gy.youmonst.data)))
         && (racial_exception(&gy.youmonst, otmp) < 1)) {
         if (noisy)
-            pline_The("%s will not fit on your body.", which);
+            pline_The(which == c_cloak ? "cloak will not fit on your body."
+                                       : which == c_shirt
+                                         ? "shirt will not fit on your body."
+                                         : "suit will not fit on your body.");
         return 0;
     } else if (otmp->owornmask & W_ARMOR) {
         if (noisy)
@@ -3247,10 +3264,13 @@ disintegrate_arm(struct obj *atmp)
            stops shining _after_ we've been told that it is destroyed */
         if (otmp->lamplit)
             end_burn(otmp, FALSE);
-        urgent_pline("Your %s %s to dust and %s to the %s!",
-                     /* suit might be "dragon scales" so vtense() is needed */
-                     suit, vtense(suit, "turn"), vtense(suit, "fall"),
-                     surface(u.ux, u.uy));
+        /* suit might be "dragon scales" so vtense() is needed */
+        if (!strcmp(vtense(suit, "turn"), "turn"))
+            urgent_pline("Your %s turn to dust and fall to the %s!", suit,
+                         surface(u.ux, u.uy));
+        else
+            urgent_pline("Your %s turns to dust and falls to the %s!", suit,
+                         surface(u.ux, u.uy));
     } else if (!resistedc && !resistedsuit
              && (otmp = maybe_destroy_armor(uarmu, atmp, &resisted)) != 0) {
         urgent_pline("Your %s crumbles into tiny threads and falls apart!",
