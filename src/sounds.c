@@ -76,8 +76,8 @@ beehive_mon_sound(struct monst *mtmp)
             break;
         case 2:
             Soundeffect(se_bees, 100);
-            You_hear("bees in your %sbonnet!",
-                     uarmh ? "" : "(nonexistent) ");
+            You_hear(uarmh ? "bees in your bonnet!"
+                           : "bees in your (nonexistent) bonnet!");
             break;
         }
         return TRUE;
@@ -827,9 +827,12 @@ domonnoise(struct monst *mtmp)
     }
     case MS_WERE:
         if (flags.moonphase == FULL_MOON && (night() ^ !rn2(13))) {
-            pline("%s throws back %s head and lets out a blood curdling %s!",
-                  Monnam(mtmp), mhis(mtmp),
-                  (ptr == &mons[PM_HUMAN_WERERAT]) ? "shriek" : "howl");
+            if (ptr == &mons[PM_HUMAN_WERERAT])
+                pline("%s throws back %s head and lets out a blood curdling"
+                      " shriek!", Monnam(mtmp), mhis(mtmp));
+            else
+                pline("%s throws back %s head and lets out a blood curdling"
+                      " howl!", Monnam(mtmp), mhis(mtmp));
             Soundeffect((ptr == &mons[PM_HUMAN_WERERAT]) ? se_scream
                                                          : se_canine_howl,
                         80);
@@ -1134,7 +1137,8 @@ domonnoise(struct monst *mtmp)
     case MS_ARREST:
         if (mtmp->mpeaceful) {
             SetVoice(mtmp, 0, 80, 0);
-            verbalize("Just the facts, %s.", flags.female ? "Ma'am" : "Sir");
+            verbalize(flags.female ? "Just the facts, Ma'am."
+                                   : "Just the facts, Sir.");
         } else {
             static const char *const arrest_msg[3] = {
                 "Anything you say can be used against you.",
@@ -1329,7 +1333,8 @@ dochat(void)
     }
 
     if (u.dz) {
-        pline("They won't hear you %s there.", u.dz < 0 ? "up" : "down");
+        pline(u.dz < 0 ? "They won't hear you up there."
+                       : "They won't hear you down there.");
         return ECMD_OK;
     }
 
@@ -1359,10 +1364,14 @@ dochat(void)
     if (!mtmp || mtmp->mundetected) {
         if ((otmp = vobj_at(tx, ty)) != 0 && otmp->otyp == STATUE) {
             /* Talking to a statue */
-            if (!Blind)
-                pline_The("%s seems not to notice you.",
-                          /* if hallucinating, you can't tell it's a statue */
-                          Hallucination ? rndmonnam((char *) 0) : "statue");
+            if (!Blind) {
+                /* if hallucinating, you can't tell it's a statue */
+                if (Hallucination)
+                    pline_The("%s seems not to notice you.",
+                              rndmonnam((char *) 0));
+                else
+                    pline_The("statue seems not to notice you.");
+            }
             return ECMD_OK;
         }
         if (!Deaf && (IS_WALL(levl[tx][ty].typ)
@@ -1407,14 +1416,14 @@ dochat(void)
         return ECMD_OK;
     }
     if (Deaf) {
-        const char *xresponse = humanoid(gy.youmonst.data)
-                    ? "falls on deaf ears"
-                    : "is inaudible";
-
-        pline("Any response%s%s %s.",
-              canspotmon(mtmp) ? " from " : "",
-              canspotmon(mtmp) ? mon_nam(mtmp) : "",
-              xresponse);
+        if (canspotmon(mtmp))
+            pline(humanoid(gy.youmonst.data)
+                  ? "Any response from %s falls on deaf ears."
+                  : "Any response from %s is inaudible.", mon_nam(mtmp));
+        else
+            pline(humanoid(gy.youmonst.data)
+                  ? "Any response falls on deaf ears."
+                  : "Any response is inaudible.");
         return ECMD_OK;
     }
     return domonnoise(mtmp);
@@ -1467,7 +1476,8 @@ tiphat(void)
             else
                 (void) domonnoise(u.usteed);
         } else if (u.dz) {
-            pline("There's no one %s there.", (u.dz < 0) ? "up" : "down");
+            pline((u.dz < 0) ? "There's no one up there."
+                             : "There's no one down there.");
         } else {
             pline_The("lout here doesn't acknowledge you...");
         }
@@ -1505,7 +1515,8 @@ tiphat(void)
     }
 
     if (unseen || (statue && Hallucination)) {
-        pline("That %screature is ignoring you!", unseen ? "unseen " : "");
+        pline(unseen ? "That unseen creature is ignoring you!"
+                     : "That creature is ignoring you!");
     } else if (!mtmp || !responsive_mon_at(x, y)) {
         if (vismon) /* 'vismon' is only True when 'mtmp' is non-Null */
             pline("%s seems not to notice you.", Monnam(mtmp));
@@ -1527,14 +1538,23 @@ tiphat(void)
                       mhis(mtmp), helm_simple_name(otmp));
             }
         } else if (vismon && humanoid(mtmp->data)) {
-            static const char *const reaction[3] = {
-                "curses", "gestures rudely", "gestures offensively",
-            };
+            /* reaction 0 is "curses", 1 "gestures rudely" and 2 "gestures
+               offensively"; only a curse can be followed by another one */
             int which = !Deaf ? rn2(3) : rn1(2, 1),
                 twice = (Deaf || which > 0 || rn2(3)) ? 0 : rn1(2, 1);
 
-            pline("%s %s%s%s at you...", Monnam(mtmp), reaction[which],
-                  twice ? " and " : "", twice ? reaction[twice] : "");
+            if (which == 1)
+                pline("%s gestures rudely at you...", Monnam(mtmp));
+            else if (which == 2)
+                pline("%s gestures offensively at you...", Monnam(mtmp));
+            else if (twice == 1)
+                pline("%s curses and gestures rudely at you...",
+                      Monnam(mtmp));
+            else if (twice == 2)
+                pline("%s curses and gestures offensively at you...",
+                      Monnam(mtmp));
+            else
+                pline("%s curses at you...", Monnam(mtmp));
         } else if (next2u(x, y) && !Deaf && domonnoise(mtmp)) {
             if (!vismon)
                 map_invisible(x, y);
