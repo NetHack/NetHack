@@ -127,7 +127,9 @@ static struct ll_achieve_msg achieve_msg [] = {
 /* the name of a dungeon or a plane that the next line of enlightenment
    has in it, as it is written there; enl_i18n() looks it up as a word of
    the language, context "dungeon" and key 'key', instead of leaving it in
-   the catalog key: " You are in %s, on level %s." */
+   the catalog key: " You are in %s, on level %s."  An empty 'key' says that
+   'text' is a phrase already in the language (an object's name), handed
+   back as it is: " You are chained to %s." */
 static struct enl_named {
     char text[QBUFSZ], key[QBUFSZ];
 } enl_named;
@@ -151,7 +153,7 @@ DISABLE_WARNING_FORMAT_NONLITERAL
 staticfn const char *
 enl_i18n(const char *line, char *out, size_t siz)
 {
-    char key[BUFSZ], tok[6][24];
+    char key[BUFSZ], tok[6][24], nbuf[QBUFSZ];
     const char *arg[6], *np = (const char *) 0, *name = (const char *) 0;
     const char *p = line;
     char *k = key;
@@ -160,7 +162,12 @@ enl_i18n(const char *line, char *out, size_t siz)
     if (*enl_named.text) {
         if (i18n_names() && (np = strstr(line, enl_named.text)) != 0) {
             nlen = (int) strlen(enl_named.text);
-            name = i18n_term("dungeon", enl_named.key, 1L);
+            if (*enl_named.key) {
+                name = i18n_term("dungeon", enl_named.key, 1L);
+            } else {
+                Strcpy(nbuf, enl_named.text);
+                name = nbuf;
+            }
             if (name == enl_named.key)
                 np = (const char *) 0; /* no word for it: stays English */
         }
@@ -1307,6 +1314,7 @@ status_enlightenment(int mode, int final)
     if (Punished) {
         if (uball) {
             Sprintf(buf, "chained to %s", ansimpleoname(uball));
+            enl_name(ansimpleoname(uball), "");
         } else {
             impossible("Punished without uball?");
             Strcpy(buf, "punished");
@@ -1395,6 +1403,7 @@ status_enlightenment(int mode, int final)
                 enl_msg(steednambuf, " has ", " had ", buf, "");
             }
         } else {
+            enl_name(bp, ""); /* the line says it with %s */
             you_have(buf, "");
         }
     }
