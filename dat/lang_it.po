@@ -24968,7 +24968,7 @@ msgstr "Quel ponte levatoio è alzato!"
 
 #: src/hack.c:1055
 msgid "The Sokoban walls resist your ability."
-msgstr "Le mura di Sokoban resistono al tuo potere."
+msgstr "I muri di Sokoban resistono al tuo potere."
 
 #. given to featname() or cmap_word()
 #: src/hack.c:1063
@@ -36678,7 +36678,7 @@ msgstr "Il pavimento trema violentemente sotto di te!"
 
 #: src/mklev.c:2460
 msgid "The walls around you begin to bend and crumble!"
-msgstr "Le pareti intorno a te iniziano a piegarsi e sgretolarsi!"
+msgstr "I muri intorno a te iniziano a piegarsi e sgretolarsi!"
 
 #: src/mklev.c:2499
 msgid "You are standing at the top of a stairwell leading down!"
@@ -58313,7 +58313,7 @@ msgstr "Una forza misteriosa sposta l'oro nel caveau."
 
 #: src/vault.c:733
 msgid "The damaged vault's walls are magically restored!"
-msgstr "Le pareti danneggiate del caveau vengono ripristinate per magia!"
+msgstr "I muri danneggiati del caveau vengono ripristinati per magia!"
 
 #. %1$s = Some_Monnam(grd)
 #: src/vault.c:824
