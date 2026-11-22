@@ -109,8 +109,6 @@ staticfn void propagate_chain_lightning(struct chain_lightning_queue *,
 #define uarmgbon 6 /* Casting channels through the hands */
 #define uarmfbon 2 /* All metal interferes to some degree */
 
-/* since the spellbook itself doesn't blow up, don't say just "explodes" */
-static const char explodes[] = "radiates explosive energy";
 
 /* convert a letter into a number in the range 0..51, or -1 if not a letter */
 staticfn int
@@ -171,10 +169,13 @@ cursed_book(struct obj *bp)
     case 6:
         if (Antimagic) {
             shieldeff(u.ux, u.uy);
-            pline_The("book %s, but you are unharmed!", explodes);
+            /* since the spellbook itself doesn't blow up, don't say just
+               "explodes" */
+            pline_The("book radiates explosive energy, but you are"
+                      " unharmed!");
         } else {
-            pline("As you read the book, it %s in your %s!", explodes,
-                  body_part(FACE));
+            pline("As you read the book, it radiates explosive energy in"
+                  " your %s!", body_part(FACE));
             dmg = 2 * rnd(10) + 5;
             losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "exploding rune",
                    KILLED_BY_AN);
@@ -203,8 +204,9 @@ confused_book(struct obj *spellbook)
         useup(spellbook);
         gone = TRUE;
     } else {
-        You("find yourself reading the %s line over and over again.",
-            spellbook == svc.context.spbook.book ? "next" : "first");
+        You(spellbook == svc.context.spbook.book
+            ? "find yourself reading the next line over and over again."
+            : "find yourself reading the first line over and over again.");
     }
     return gone;
 }
@@ -247,9 +249,9 @@ deadbook(struct obj *book2)
                          arti_cursed = FALSE;
 
         if (book2->cursed) {
-            pline_The("%s!",
-                      Blind ? "Book seems to be ignoring you"
-                            : "runes appear scrambled.  You can't read them");
+            pline_The(Blind ? "Book seems to be ignoring you!"
+                            : "runes appear scrambled.  You can't read"
+                              " them!");
             return;
         }
 
@@ -1076,7 +1078,8 @@ cast_chain_lightning(void)
                     if (DEADMONSTER(mon)) {
                         xkilled(mon, XKILL_GIVEMSG);
                     } else {
-                        pline("You shock %s%s", mon_nam(mon), exclam(dmg));
+                        pline(dmg <= 4 ? "You shock %s." : "You shock %s!",
+                              mon_nam(mon));
                         /* if a long worm, only map 'I' for its head */
                         if (!canseemon(mon) && !gn.notonhead)
                             /* FIXME: this doesn't work, possibly because
@@ -1340,10 +1343,12 @@ spelleffects_check(int spell, int *res, int *energy)
          * isn't now (lost energy when losing levels or polymorphing into
          * new person or had some stripped away by traps or monsters).
          */
-        You("don't have enough energy to cast that spell%s.",
-            (u.uen < u.uenmax) ? "" /* not at full energy => normal message */
-            : (*energy > u.uenpeak) ? " yet" /* haven't ever had enough */
-              : " anymore"); /* once had enough but have lost some since */
+        if (u.uen < u.uenmax) /* not at full energy => normal message */
+            You("don't have enough energy to cast that spell.");
+        else if (*energy > u.uenpeak) /* haven't ever had enough */
+            You("don't have enough energy to cast that spell yet.");
+        else /* once had enough but have lost some since */
+            You("don't have enough energy to cast that spell anymore.");
         return TRUE;
     } else {
         if (spellid(spell) != SPE_DETECT_FOOD) {
@@ -1589,7 +1594,7 @@ spelleffects(int spell_otyp, boolean atme, boolean force)
          *  Sick +  Slimed -- You are no longer ill.  The slime disappears.
          */
         if (was_sick || !was_slimed)
-            You("are %s ill.", was_sick ? "no longer" : "not");
+            You(was_sick ? "are no longer ill." : "are not ill.");
         if (was_slimed)
             make_slimed(0L, "The slime disappears!");
         break;
