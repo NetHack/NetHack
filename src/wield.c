@@ -57,6 +57,10 @@ staticfn int ready_weapon(struct obj *) NO_NNARGS;
 staticfn int ready_ok(struct obj *) NO_NNARGS;
 staticfn int wield_ok(struct obj *) NO_NNARGS;
 staticfn void finish_splitting(struct obj *);
+staticfn void tool_cant_msg(const char *, struct obj *, boolean) NONNULLPTRS;
+staticfn void tool_welded_msg(const char *, const char *, boolean,
+                              struct obj *) NONNULLPTRS;
+staticfn void tool_shield_msg(const char *, boolean) NONNULLARG1;
 
 /* used by will_weld() */
 /* probably should be renamed */
@@ -476,9 +480,16 @@ dowield(void)
         }
         /* require confirmation to wield the quivered weapon */
         if (ynq(qbuf) != 'y') {
-            (void) Shk_Your(qbuf, uquiver); /* replace qbuf[] contents */
-            pline("%s%s %s readied.", qbuf,
-                  simpleonames(uquiver), otense(uquiver, "remain"));
+            if (uquiver->unpaid || uquiver->otyp == CORPSE) {
+                /* the owner is not "Your", keep the composed sentence */
+                (void) Shk_Your(qbuf, uquiver); /* replace qbuf[] */
+                pline("%s%s %s readied.", qbuf,
+                      simpleonames(uquiver), otense(uquiver, "remain"));
+            } else {
+                pline(is_plural(uquiver) ? "Your %s remain readied."
+                                         : "Your %s remains readied.",
+                      simpleonames(uquiver));
+            }
             return ECMD_OK;
         }
         /* wielding whole readied stack, so no longer quivered */
@@ -644,9 +655,16 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         }
         /* require confirmation to ready the main weapon */
         if (ynq(qbuf) != 'y') {
-            (void) Shk_Your(qbuf, uwep); /* replace qbuf[] contents */
-            pline("%s%s %s wielded.", qbuf,
-                  simpleonames(uwep), otense(uwep, "remain"));
+            if (uwep->unpaid || uwep->otyp == CORPSE) {
+                /* the owner is not "Your", keep the composed sentence */
+                (void) Shk_Your(qbuf, uwep); /* replace qbuf[] contents */
+                pline("%s%s %s wielded.", qbuf,
+                      simpleonames(uwep), otense(uwep, "remain"));
+            } else {
+                pline(is_plural(uwep) ? "Your %s remain wielded."
+                                      : "Your %s remains wielded.",
+                      simpleonames(uwep));
+            }
             return ECMD_OK;
         }
         /* quivering main weapon, so no longer wielding it */
@@ -690,10 +708,21 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         }
         /* require confirmation to ready the alternate weapon */
         if (ynq(qbuf) != 'y') {
-            (void) Shk_Your(qbuf, uswapwep); /* replace qbuf[] contents */
-            pline("%s%s %s %s.", qbuf,
-                  simpleonames(uswapwep), otense(uswapwep, "remain"),
-                  u.twoweap ? "wielded" : "as secondary weapon");
+            if (uswapwep->unpaid || uswapwep->otyp == CORPSE) {
+                /* the owner is not "Your", keep the composed sentence */
+                (void) Shk_Your(qbuf, uswapwep); /* replace qbuf[] */
+                pline("%s%s %s %s.", qbuf,
+                      simpleonames(uswapwep), otense(uswapwep, "remain"),
+                      u.twoweap ? "wielded" : "as secondary weapon");
+            } else if (is_plural(uswapwep)) {
+                pline(u.twoweap ? "Your %s remain wielded."
+                                : "Your %s remain as secondary weapon.",
+                      simpleonames(uswapwep));
+            } else {
+                pline(u.twoweap ? "Your %s remains wielded."
+                                : "Your %s remains as secondary weapon.",
+                      simpleonames(uswapwep));
+            }
             return ECMD_OK;
         }
         /* quivering alternate weapon, so no more uswapwep */
@@ -730,6 +759,116 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
     return res ? ECMD_TIME : ECMD_OK;
 }
 
+/* "You can't <verb> <obj> while wearing it/them."; one whole format for each
+   verb that the callers of wield_tool() pass, any other keeps the composed
+   sentence */
+staticfn void
+tool_cant_msg(const char *verb, struct obj *obj, boolean more_than_1)
+{
+    if (!strcmp(verb, "rub"))
+        You_cant(more_than_1 ? "rub %s while wearing them."
+                             : "rub %s while wearing it.", yname(obj));
+    else if (!strcmp(verb, "lash"))
+        You_cant(more_than_1 ? "lash %s while wearing them."
+                             : "lash %s while wearing it.", yname(obj));
+    else if (!strcmp(verb, "swing"))
+        You_cant(more_than_1 ? "swing %s while wearing them."
+                             : "swing %s while wearing it.", yname(obj));
+    else if (!strcmp(verb, "cast"))
+        You_cant(more_than_1 ? "cast %s while wearing them."
+                             : "cast %s while wearing it.", yname(obj));
+    else if (!strcmp(verb, "use"))
+        You_cant(more_than_1 ? "use %s while wearing them."
+                             : "use %s while wearing it.", yname(obj));
+    else if (!strcmp(verb, "wield"))
+        You_cant(more_than_1 ? "wield %s while wearing them."
+                             : "wield %s while wearing it.", yname(obj));
+    else
+        You_cant("%s %s while wearing %s.", verb, yname(obj),
+                 more_than_1 ? "them" : "it");
+}
+
+/* "Since your weapon is welded to your <hand>, you cannot <verb> that/those
+   <obj>." in the same way */
+staticfn void
+tool_welded_msg(const char *hand, const char *verb, boolean more_than_1,
+                struct obj *obj)
+{
+    if (!strcmp(verb, "rub"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot rub those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot rub that %s.",
+              hand, xname(obj));
+    else if (!strcmp(verb, "lash"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot lash those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot lash that %s.",
+              hand, xname(obj));
+    else if (!strcmp(verb, "swing"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot swing those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot swing that %s.",
+              hand, xname(obj));
+    else if (!strcmp(verb, "cast"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot cast those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot cast that %s.",
+              hand, xname(obj));
+    else if (!strcmp(verb, "use"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot use those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot use that %s.",
+              hand, xname(obj));
+    else if (!strcmp(verb, "wield"))
+        pline(more_than_1
+              ? "Since your weapon is welded to your %s,"
+                " you cannot wield those %s."
+              : "Since your weapon is welded to your %s,"
+                " you cannot wield that %s.",
+              hand, xname(obj));
+    else
+        pline("Since your weapon is welded to your %s, you cannot %s %s %s.",
+              hand, verb, more_than_1 ? "those" : "that", xname(obj));
+}
+
+/* "You cannot <verb> a two-handed weapon/tool while wearing a shield." in the
+   same way */
+staticfn void
+tool_shield_msg(const char *verb, boolean weapon)
+{
+    if (!strcmp(verb, "rub"))
+        You(weapon ? "cannot rub a two-handed weapon while wearing a shield."
+                   : "cannot rub a two-handed tool while wearing a shield.");
+    else if (!strcmp(verb, "lash"))
+        You(weapon ? "cannot lash a two-handed weapon while wearing a shield."
+                   : "cannot lash a two-handed tool while wearing a shield.");
+    else if (!strcmp(verb, "swing"))
+        You(weapon ? "cannot swing a two-handed weapon while wearing a shield."
+                   : "cannot swing a two-handed tool while wearing a shield.");
+    else if (!strcmp(verb, "cast"))
+        You(weapon ? "cannot cast a two-handed weapon while wearing a shield."
+                   : "cannot cast a two-handed tool while wearing a shield.");
+    else if (!strcmp(verb, "use"))
+        You(weapon ? "cannot use a two-handed weapon while wearing a shield."
+                   : "cannot use a two-handed tool while wearing a shield.");
+    else if (!strcmp(verb, "wield"))
+        You(weapon ? "cannot wield a two-handed weapon while wearing a shield."
+                   : "cannot wield a two-handed tool while wearing a shield.");
+    else
+        You("cannot %s a two-handed %s while wearing a shield.", verb,
+            weapon ? "weapon" : "tool");
+}
+
 /* used for #rub and for applying pick-axe, whip, grappling hook or polearm */
 boolean
 wield_tool(struct obj *obj,
@@ -748,8 +887,7 @@ wield_tool(struct obj *obj,
                    || strstri(what, "s of ") != 0);
 
     if (obj->owornmask & (W_ARMOR | W_ACCESSORY)) {
-        You_cant("%s %s while wearing %s.", verb, yname(obj),
-                 more_than_1 ? "them" : "it");
+        tool_cant_msg(verb, obj, more_than_1);
         return FALSE;
     }
     if (uwep && welded(uwep)) {
@@ -760,9 +898,7 @@ wield_tool(struct obj *obj,
                 hand = makeplural(hand);
             if (strstri(what, "pair of ") != 0)
                 more_than_1 = FALSE;
-            pline(
-               "Since your weapon is welded to your %s, you cannot %s %s %s.",
-                  hand, verb, more_than_1 ? "those" : "that", xname(obj));
+            tool_welded_msg(hand, verb, more_than_1, obj);
         } else {
             You_cant("do that.");
         }
@@ -775,8 +911,7 @@ wield_tool(struct obj *obj,
     }
     /* check shield */
     if (uarms && bimanual(obj)) {
-        You("cannot %s a two-handed %s while wearing a shield.", verb,
-            (obj->oclass == WEAPON_CLASS) ? "weapon" : "tool");
+        tool_shield_msg(verb, (obj->oclass == WEAPON_CLASS));
         return FALSE;
     }
 
