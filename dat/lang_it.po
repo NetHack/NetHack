@@ -48439,7 +48439,7 @@ msgstr "Qui non sembra esserci nessun negoziante a ricevere il tuo pagamento."
 
 #: src/shk.c:1811
 msgid "You can't see..."
-msgstr "Non puoi vedere..."
+msgstr "Non vedi..."
 
 #. %1$s = Shknam(shkp)
 #: src/shk.c:1830
