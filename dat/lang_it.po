@@ -14850,7 +14850,7 @@ msgstr "Cerca trappole sulla porta"
 #: src/cmd.c:4582 src/cmd.c:4618 src/cmd.c:4622 src/cmd.c:4628 src/cmd.c:4633
 #: src/cmd.c:4637 src/cmd.c:4643 src/cmd.c:4653
 msgid "Lock or unlock the door"
-msgstr "Blocca o sblocca la porta"
+msgstr "Chiudi a chiave o sblocca la porta"
 
 #. menu
 #: src/cmd.c:4582 src/cmd.c:4618 src/cmd.c:4622 src/cmd.c:4628 src/cmd.c:4633
