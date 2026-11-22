@@ -17025,7 +17025,7 @@ msgstr "Il lavello si trasforma in %s!"
 
 #: src/do.c:453
 msgid "The sink vanishes."
-msgstr "Il lavello scompare."
+msgstr "Il lavello svanisce."
 
 #. %1$s = doname(obj)
 #: src/do.c:504
