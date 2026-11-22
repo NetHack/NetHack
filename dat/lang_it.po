@@ -12158,7 +12158,7 @@ msgstr "Qui dentro non hai abbastanza spazio."
 
 #: src/apply.c:2527
 msgid "You cannot put the figurine there."
-msgstr "Non puoi mettere la statuetta lì."
+msgstr "Non puoi mettere la statuina lì."
 
 #: src/apply.c:2536
 msgid "You cannot place a figurine in a tree!"
@@ -12170,7 +12170,7 @@ msgstr "Non puoi mettere una statuina nella roccia solida!"
 
 #: src/apply.c:2540
 msgid "You cannot fit the figurine on the boulder."
-msgstr "Non puoi far stare la statuetta sul masso."
+msgstr "Non puoi far stare la statuina sul masso."
 
 #. FRAGMENT?
 #. %1$s = Tobjnam(obj, "slip"), %2$s = fingers_or_gloves(FALSE) [body part or garment: noun]
@@ -39099,7 +39099,7 @@ msgstr "{f}armatura"
 #: src/objnam.c:5723
 msgctxt "garment"
 msgid "robe"
-msgstr "{f}veste"
+msgstr "{f}tonaca"
 
 #. cloak name
 #: src/objnam.c:5725
@@ -39219,7 +39219,7 @@ msgstr "{m}scudo"
 #: src/objnam.c:5828
 msgctxt "garment"
 msgid "shirt"
-msgstr "{f}maglietta"
+msgstr "{f}camicia"
 
 #. menu
 #: src/options.c:150
