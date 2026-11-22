@@ -543,8 +543,9 @@ teleds(coordxy nux, coordxy nuy, int teleds_flags)
     /* this used to take place sooner, but if a --More-- prompt was issued
        then the old map display was shown instead of the new one */
     if (is_teleport && flags.verbose)
-        You("materialize in %s location!",
-            (nux == u.ux0 && nuy == u.uy0) ? "the same" : "a different");
+        You((nux == u.ux0 && nuy == u.uy0)
+            ? "materialize in the same location!"
+            : "materialize in a different location!");
     /* if terrain type changes, levitation or flying might become blocked
        or unblocked; might issue message, so do this after map+vision has
        been updated for new location instead of right after u_on_newpos() */
@@ -874,12 +875,11 @@ scrolltele(struct obj *scroll)
         if (unconscious()) {
             pline("Being unconscious, you cannot control your teleport.");
         } else {
-            char whobuf[BUFSZ];
-
-            Strcpy(whobuf, "you");
             if (u.usteed)
-                Sprintf(eos(whobuf), " and %s", mon_nam(u.usteed));
-            pline("Where do %s want to be teleported?", whobuf);
+                pline("Where do you and %s want to be teleported?",
+                      mon_nam(u.usteed));
+            else
+                pline("Where do you want to be teleported?");
             if (scroll)
                 learnscroll(scroll);
             cc.x = u.ux;
@@ -1062,8 +1062,14 @@ dotele(
                     newsym(u.ux, u.uy);
                 }
             }
-            if (trap)
-                You("%s onto the teleportation trap.", u_locomotion("jump"));
+            if (trap) {
+                /* other locomotion words keep the composed sentence */
+                if (!strcmp(u_locomotion("jump"), "jump"))
+                    You("jump onto the teleportation trap.");
+                else
+                    You("%s onto the teleportation trap.",
+                        u_locomotion("jump"));
+            }
         } else
             trap = 0;
     }
@@ -1164,7 +1170,6 @@ dotele(
 void
 level_tele(void)
 {
-    static const char get_there_from[] = "get there from %s.";
     int newlev;
     d_level newlevel;
     const char *escape_by_flying = 0; /* when surviving dest of -N */
@@ -1262,8 +1267,9 @@ level_tele(void)
                 goto random_levtport;
             if (ynq("Go to Nowhere.  Are you sure?") != 'y')
                 return;
-            You("%s in agony as your body begins to warp...",
-                is_silent(gy.youmonst.data) ? "writhe" : "scream");
+            You(is_silent(gy.youmonst.data)
+                ? "writhe in agony as your body begins to warp..."
+                : "scream in agony as your body begins to warp...");
             display_nhwindow(WIN_MESSAGE, FALSE);
             You("cease to exist.");
             if (gi.invent)
@@ -1273,8 +1279,10 @@ level_tele(void)
             Strcpy(svk.killer.name, "committed suicide");
             done(DIED);
             pline("An energized cloud of dust begins to coalesce.");
-            Your("body rematerializes%s.",
-                 gi.invent ? ", and you gather up all your possessions" : "");
+            Your(gi.invent
+                 ? "body rematerializes, and you gather up all your"
+                   " possessions."
+                 : "body rematerializes.");
             return;
         }
 
@@ -1315,7 +1323,7 @@ level_tele(void)
         int llimit = dunlevs_in_dungeon(&u.uz);
 
         if (newlev >= 0 || newlev <= -llimit) {
-            You_cant(get_there_from, "here");
+            You_cant("get there from here.");
             return;
         }
         newlevel.dnum = u.uz.dnum;
@@ -1423,8 +1431,8 @@ level_tele(void)
         get_level(&newlevel, newlev);
 
         if (on_level(&newlevel, &u.uz) && newlev != depth(&u.uz)) {
-            You_cant(get_there_from,
-                     (newlev > deepest) ? "anywhere" : "here");
+            You_cant((newlev > deepest) ? "get there from anywhere."
+                                        : "get there from here.");
             return;
         }
     }
@@ -1543,15 +1551,18 @@ tele_trap(struct trap *trap)
 void
 level_tele_trap(struct trap *trap, unsigned int trflags)
 {
-    char verbbuf[BUFSZ];
     boolean intentional = FALSE;
 
     if ((trflags & (VIASITTING | FORCETRAP)) != 0) {
-        Strcpy(verbbuf, "trigger"); /* follows "You sit down." */
+        /* follows "You sit down." */
+        You("trigger a level teleport trap!");
         intentional = TRUE;
-    } else
-        Sprintf(verbbuf, "%s onto", u_locomotion("step"));
-    You("%s a level teleport trap!", verbbuf);
+    } else if (!strcmp(u_locomotion("step"), "step")) {
+        You("step onto a level teleport trap!");
+    } else {
+        /* other locomotion words keep the composed sentence */
+        You("%s onto a level teleport trap!", u_locomotion("step"));
+    }
 
     if (Antimagic && !intentional) {
         shieldeff(u.ux, u.uy);
@@ -1565,9 +1576,9 @@ level_tele_trap(struct trap *trap, unsigned int trflags)
     level_tele();
 
     if (Hallucination || Teleport_control)
-        You("briefly feel %s.", Hallucination ? "oriented" : "centered");
+        You(Hallucination ? "briefly feel oriented." : "briefly feel centered.");
     else
-        You_feel("%sdisoriented.", Confusion ? "even more " : "");
+        You_feel(Confusion ? "even more disoriented." : "disoriented.");
     /* magic portal traversal causes brief Stun; for level teleport, use
        confusion instead, and only when hero lacks control; do this after
        processing the level teleportation attempt because being confused
@@ -1708,27 +1719,47 @@ rloc_to_core(
     set_apparxy(mtmp); /* orient monster */
     if (domsg && (canspotmon(mtmp) || appearmsg || mtmp == u.ustuck)) {
         int du = distu(x, y), olddu;
-        const char *next = (du <= 2) ? " next to you" : 0, /* next2u() */
-                   *nearu = (du <= BOLT_LIM * BOLT_LIM) ? " close by" : 0;
+        boolean next = (du <= 2), /* next2u() */
+                nearu = (du <= BOLT_LIM * BOLT_LIM);
 
         set_msg_xy(x, y);
         mtmp->mstrategy &= ~STRAT_APPEARMSG; /* one chance only */
         if (mtmp == u.ustuck && !u_at(u.ux0, u.uy0)) {
             You("and %s teleport together.", mon_nam(mtmp));
         } else if (telemsg && (couldsee(x, y) || sensemon(mtmp))) {
-            pline("%s vanishes and reappears%s.",
-                  Monnam(mtmp),
-                  next ? next
-                  : nearu ? nearu
-                    : ((olddu = distu(oldx, oldy)) == du) ? ""
-                      : (du < olddu) ? " closer to you"
-                        : " farther away");
+            if (next)
+                pline("%s vanishes and reappears next to you.",
+                      Monnam(mtmp));
+            else if (nearu)
+                pline("%s vanishes and reappears close by.", Monnam(mtmp));
+            else if ((olddu = distu(oldx, oldy)) == du)
+                pline("%s vanishes and reappears.", Monnam(mtmp));
+            else if (du < olddu)
+                pline("%s vanishes and reappears closer to you.",
+                      Monnam(mtmp));
+            else
+                pline("%s vanishes and reappears farther away.",
+                      Monnam(mtmp));
         } else {
-            pline("%s %s%s%s!",
-                  appearmsg ? Amonnam(mtmp) : Monnam(mtmp),
-                  appearmsg ? "suddenly " : "",
-                  !Blind ? "appears" : "arrives",
-                  next ? next : nearu ? nearu : "");
+            if (appearmsg) {
+                if (!Blind)
+                    pline(next ? "%s suddenly appears next to you!"
+                          : nearu ? "%s suddenly appears close by!"
+                            : "%s suddenly appears!", Amonnam(mtmp));
+                else
+                    pline(next ? "%s suddenly arrives next to you!"
+                          : nearu ? "%s suddenly arrives close by!"
+                            : "%s suddenly arrives!", Amonnam(mtmp));
+            } else {
+                if (!Blind)
+                    pline(next ? "%s appears next to you!"
+                          : nearu ? "%s appears close by!"
+                            : "%s appears!", Monnam(mtmp));
+                else
+                    pline(next ? "%s arrives next to you!"
+                          : nearu ? "%s arrives close by!"
+                            : "%s arrives!", Monnam(mtmp));
+            }
         }
         /* wand discovery only happens if a messaage is delivered (bug?);
            if spell or q.mechanic attack or artifact #invoke for banish
@@ -1935,7 +1966,8 @@ control_mon_tele(
                 return TRUE;
         }
     }
-    pline("%s destination.", via_rloc ? "Picking random" : "Using derived");
+    pline(via_rloc ? "Picking random destination."
+                   : "Using derived destination.");
     return FALSE;
 }
 
@@ -2088,10 +2120,11 @@ mlevel_tele_trap(
         }
 
         if (in_sight) {
-            pline_mon(mtmp, "Suddenly, %s %s.", mon_nam(mtmp),
-                     (tt == HOLE) ? "falls into a hole"
-                   : (tt == TRAPDOOR) ? "falls through a trap door"
-                   : "disappears out of sight");
+            pline_mon(mtmp, (tt == HOLE) ? "Suddenly, %s falls into a hole."
+                          : (tt == TRAPDOOR)
+                            ? "Suddenly, %s falls through a trap door."
+                            : "Suddenly, %s disappears out of sight.",
+                      mon_nam(mtmp));
             if (trap)
                 seetrap(trap);
         }
