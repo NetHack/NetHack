@@ -17216,7 +17216,7 @@ msgstr "Il lavello non assomiglia per niente a una fontana."
 #: src/do.c:626 src/do.c:630
 #, c-format
 msgid "The sink glows %s for a moment."
-msgstr "Il lavello risplende di luce %{=fs}1$s per un momento."
+msgstr "Il lavello brilla di luce %{=fs}1$s per un momento."
 
 # JOKE: Star Trek beam
 #: src/do.c:633
@@ -18912,7 +18912,7 @@ msgstr "Rallenti."
 #: src/do_wear.c:925 src/do_wear.c:955 src/wield.c:118 src/wield.c:884
 #, c-format
 msgid "%s shining."
-msgstr "%{}1$s smett%{1:e|e|ono|ono} di risplendere."
+msgstr "%{}1$s smett%{1:e|e|ono|ono} di brillare."
 
 #: src/do_wear.c:990
 msgid "You are no longer bothered by the poison gas."
@@ -25441,7 +25441,7 @@ msgstr "%{^}1$s puls%{1:a|a|ano|ano} in modo percettibile!"
 #: src/hack.c:3089
 #, c-format
 msgid "%s glows with a strange light!"
-msgstr "%{^}1$s risplend%{1:e|e|ono|ono} di una strana luce!"
+msgstr "%{^}1$s brill%{1:a|a|ano|ano} di una strana luce!"
 
 #. %1$s = y_monnam(u.usteed)
 #: src/hack.c:3132
@@ -44793,7 +44793,7 @@ msgstr "Sogni di sentire il potere di %s aumentare."
 #: src/pray.c:1674
 #, c-format
 msgid "The altar glows %s."
-msgstr "L'altare risplende di luce %{=fs}1$s."
+msgstr "L'altare brilla di luce %{=fs}1$s."
 
 #. text
 #: src/pray.c:1681
@@ -45986,7 +45986,7 @@ msgstr "%{^the}2$s %{the:di}1$s è illuminat%{2:o|a|i|e}."
 #: src/read.c:2561
 #, c-format
 msgid "%s shines briefly."
-msgstr "%s risplende per un istante."
+msgstr "%s brilla per un istante."
 
 #. %1$s = Monnam(u.ustuck)
 #: src/read.c:2563
@@ -58922,7 +58922,7 @@ msgstr "Dimentichi il tuo addestramento in %s."
 #: src/weapon.c:1821
 #, c-format
 msgid "%s in %s %s %s shining."
-msgstr "%1$s %{the:in}3$s %{:di}2$s smett%{1:e|e|ono|ono} di risplendere."
+msgstr "%1$s %{the:in}3$s %{:di}2$s smett%{1:e|e|ono|ono} di brillare."
 
 #: src/were.c:218
 msgid "You feel purified."
