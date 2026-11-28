@@ -6407,9 +6407,9 @@ makewish(void)
      *  Note: if they wished for and got a non-object successfully,
      *  otmp == &pseudoobj[pseudo_hands].
      *  An attempt to [wizmode] wish for a trap or terrain and fails returns
-     *  &pseudoobj[pseudo_terrainfailed].
+     *  &pseudoobj[pseudo_failedterrain].
      *  A wish for an artifact which has been denied returns
-     *  &pseudoobj[pseudo_wishfailed].
+     *  &pseudoobj[pseudo_failedwish].
      *  Wishing for "nothing" returns &pseudoobj[pseudo_nothing].
      */
     strcpy(bufcpy, buf);
@@ -6506,7 +6506,7 @@ tally_wish(char *bufcpy, struct obj *otmp, long oldwishconduct[3])
                            !oldwishconduct[1] ? " first" : "",
                            wish);
         if (oldwishconduct[2] < u.uconduct.failed_wishes)
-            livelog_printf((LL_WISH | maybe_LL_arti), "wished failed for %s", wish);
+            livelog_printf((LL_WISH | maybe_LL_arti), "wish failed for %s", wish);
 
         /* TODO? maybe generate a second event describing what was received
          * since these just echo player's request rather than show actual
