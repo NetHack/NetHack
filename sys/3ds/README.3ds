@@ -1,0 +1,39 @@
+NetHack 5.0 for Nintendo 3DS
+============================
+
+Install
+-------
+Copy the contents of the "nethack" folder in this package to
+    sdmc:/3ds/nethack/
+on the 3DS SD card, and copy NetHack3ds.3dsx anywhere the Homebrew
+Launcher can see it (e.g. sdmc:/3ds/NetHack3ds.3dsx).  The game keeps
+its data files (nhdat, sysconf, record, save files, bones, ...) in
+sdmc:/3ds/nethack, so that folder must be writable.
+
+If the package (or the build) includes NetHack3ds.cia, installing
+that with a title manager such as FBI puts NetHack in the HOME menu
+instead; it needs the same sdmc:/3ds/nethack folder and a custom
+firmware console.
+
+Play
+----
+Launch the Homebrew Loader and start NetHack3ds.
+
+The bottom screen is the control surface: the libctru console shows
+messages and menus, the D-pad walks (hjkl), L+pad runs, R+pad travels,
+A/B/X/Y are rest/inventory/grab/search (remappable -- hold SELECT),
+START saves, a SELECT tap opens help, and the touch screen presses the
+verb buttons (the k:keys verb opens the full keyboard for prompts and
+menus).  ^P browses the full message history on the top screen.
+
+The top screen renders the map in stereoscopic 3D: push the 3DS 3D
+slider up and the level becomes a diorama -- walls sit at the glass,
+monsters and objects a little behind, furniture (altars, up stairs)
+raised, floors deeper still, and down stairs deepest of all; a
+levitating or flying hero drifts up to its own plane.  Slider down
+gives the flat picture.  Diagnostics: fatal errors hold on screen until a
+button is pressed.
+
+Building from source
+--------------------
+See sys/3ds/README.md and sys/unix/README.hints ("CROSS_TO_3DS").
