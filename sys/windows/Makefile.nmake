@@ -10,8 +10,8 @@
 #       MS Visual Studio Visual C++ compiler
 #
 #       Visual Studio Compilers Tested:
-#            - Microsoft Visual Studio Community 2022 v 17.14.41
-#            - Microsoft Visual Studio Community 2026 v 18.12.0
+#            - Microsoft Visual Studio Community 2022 v 17.14.45
+#            - Microsoft Visual Studio Community 2026 v 18.12.1
 #
 #==============================================================================
 #   This is used for building two distinct executables of NetHack:
