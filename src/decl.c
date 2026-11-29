@@ -742,6 +742,10 @@ static const struct instance_globals_s g_init_s = {
     0U, /* stealmid */
     /* vision.c */
     0, /* seethru */
+    /* display.c */
+    0L, /* will hold stored_4bit_valuemask */
+    0L, /* will hold stored_4bit_removalmask */
+
     TRUE, /* havestate*/
 };
 
@@ -1082,6 +1086,12 @@ const struct const_globals cg = {
     DUMMY, /* zeromonst */
     DUMMY, /* zeroany */
     DUMMY, /* zeroNhRect */
+    sizeof(coordxy) * CHAR_BIT, /* coordxy_bits */
+    ~(coordxy) 0,               /* coordxy_mask (all 1's) */
+    sizeof(long) * CHAR_BIT,    /* long_bits */
+    ~(long) 0,                  /* long_mask (all 1's) */
+    sizeof(int) * CHAR_BIT,     /* int_bits */
+    ~(int) 0,                   /* int_mask (all 1's) */
 };
 
 #define ZERO(x) memset(&x, 0, sizeof(x))
@@ -1166,6 +1176,8 @@ decl_globals_init(void)
     gv.valuables[1].size = SIZE(ga.amulets);
     gv.valuables[2].list = NULL;
     gv.valuables[2].size = 0;
+    gs.stored_4bit_valuemask = (long) ((long) 0xF << (cg.long_bits - 5));
+    gs.stored_4bit_removalmask = ~gs.stored_4bit_valuemask;
 
 #if 0
     MAGICCHECK(g_init);
