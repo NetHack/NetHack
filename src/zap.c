@@ -6473,7 +6473,7 @@ makewish(void)
     u.ublesscnt += rn1(100, 50); /* the gods take notice */
  }
 
-void
+staticfn void
 tally_wish(char *bufcpy, struct obj *otmp, long oldwishconduct[3])
 {
     /*
