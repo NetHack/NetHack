@@ -3205,6 +3205,9 @@ reveal_paths(int code)
 #ifdef UNIX
     char *endp, *envp, cwdbuf[PATH_MAX];
 #endif
+    if (nomakedefs.git_sha) {
+        raw_printf("NetHack Git Secure Hash: %s", nomakedefs.git_sha);
+    }
 #ifdef PREFIXES_IN_USE
     int i, maxlen = 0;
 

@@ -33,6 +33,8 @@
 
 #define LLEN 128
 
+#define ADD_COPY_TO_RAWPRINT
+
 #define NHTRACE_LOG "nhtrace.log"
 
 #ifdef DEBUG
@@ -1377,6 +1379,47 @@ mswin_raw_print_accumulate(const char * str, boolean bold)
     strbuf_append(&raw_print_strbuf, str);
 }
 
+#ifdef ADD_COPY_TO_RAWPRINT
+#pragma comment(lib, "comctl32.lib")
+#pragma comment( \
+    linker,      \
+    "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+
+#define ID_BTN_COPY 1001
+
+void CopyToClipboard(HWND hwnd, const wchar_t* text) {
+    if (!OpenClipboard(hwnd)) return;
+    EmptyClipboard();
+
+    size_t size = (wcslen(text) + 1) * sizeof(wchar_t);
+    HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, size);
+    if (hMem) {
+        void* pMem = GlobalLock(hMem);
+        if (pMem) {
+            memcpy(pMem, text, size);
+            GlobalUnlock(hMem);
+            SetClipboardData(CF_UNICODETEXT, hMem);
+        } else {
+            GlobalFree(hMem);
+        }
+    }
+    CloseClipboard();
+}
+
+/* This is a callback that intercepts the "Copy" button without closing the dialog */
+HRESULT CALLBACK
+TaskDialogCallback(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam UNUSED,
+                   LONG_PTR lpRefData)
+{
+    if (msg == TDN_BUTTON_CLICKED && wParam == ID_BTN_COPY) {
+        const wchar_t *messageText = (const wchar_t *) lpRefData;
+        CopyToClipboard(hwnd, messageText);
+        return S_FALSE; // Returning S_FALSE keeps the dialog open
+    }
+    return S_OK;
+}
+#endif /* ADD_COPY_TO_RAWPRINT */
+
 /*
  * mswin_raw_print_flush() - display any text found in raw_print_strbuf in a
  *   dialog box and clear raw_print_strbuf.
@@ -1391,11 +1434,36 @@ mswin_raw_print_flush(void)
             || IsDebuggerPresent()
 #endif
                                   ) {
-            TCHAR * wbuf = (TCHAR *) alloc(wlen * sizeof(TCHAR));
+            TCHAR *wbuf = (TCHAR *) alloc(wlen * sizeof(TCHAR));
             if (wbuf != NULL) {
-                NHMessageBox(GetNHApp()->hMainWnd,
-                            NH_A2W(raw_print_strbuf.str, wbuf, wlen),
-                            MB_ICONINFORMATION | MB_OK);
+#ifdef ADD_COPY_TO_RAWPRINT
+
+                wchar_t rawprint_text[5000];
+
+                MultiByteToWideChar(CP_ACP, 0, raw_print_strbuf.str, -1,
+                                    rawprint_text, sizeof rawprint_text);
+
+                TASKDIALOG_BUTTON buttons[] = { { ID_BTN_COPY, L"Copy" },
+                                                { IDOK, L"OK" } };
+
+                TASKDIALOGCONFIG rawprint = { 0 };
+                rawprint.cbSize = sizeof(rawprint);
+                rawprint.pszWindowTitle = L"NetHack Path Info";
+                rawprint.pszMainIcon = TD_ERROR_ICON;
+                rawprint.pszContent = rawprint_text;
+                rawprint.pButtons = buttons;
+                rawprint.cButtons = ARRAYSIZE(buttons);
+                rawprint.nDefaultButton = IDOK;
+                rawprint.pfCallback = TaskDialogCallback;
+                rawprint.lpCallbackData = (LONG_PTR) rawprint_text;
+
+                TaskDialogIndirect(&rawprint, NULL, NULL, NULL);
+
+#else   /* ADD_COPY_TO_RAWPRINT */
+            NHMessageBox(GetNHApp()->hMainWnd,
+                         NH_A2W(raw_print_strbuf.str, wbuf, wlen),
+                         MB_ICONINFORMATION | MB_OK);
+#endif  /* ADD_COPY_TO_RAWPRINT */
                 free(wbuf);
             }
         }

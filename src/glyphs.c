@@ -1070,6 +1070,11 @@ parse_id(
         return 0;
     }
     if (dump_ids) {
+        if (nomakedefs.git_sha) {
+            Fprintf(fp, "NetHack Git SHA: %s\n\n",
+                       nomakedefs.git_sha);
+        }
+
         /* iterate and dump every named glyph */
         for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
             if (compose_glyph_name(glyph, buf, sizeof buf))
