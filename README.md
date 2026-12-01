@@ -1,4 +1,4 @@
-         NetHack 5.0 **i18n-wip** feature branch
+         NetHack 5.0 i18n-wip feature branch
 
 This is a feature branch of [NetHack 5.0](https://www.nethack.org)
 
