@@ -968,7 +968,7 @@ xputc_core_wt(int ch, int xcwflags)
     static uint8 utf8str[MAX_UTF8_SEQUENCE];
 
     // emit_show_cursor();
-    if (console.has_unicode && xcwflags == 0) {
+    if (console.has_unicode && xcwflags == 0 && ttyDisplay) {
         switch (ch) {
         case '\n':
             emit_cursor_down(1);
