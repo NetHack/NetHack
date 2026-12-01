@@ -2433,11 +2433,15 @@ buffer_write_wt(uint8_t *buffer, size_t sz)
 {
     DWORD unused;
 
-    if (!console.is_ready)
-        return;
+    if (!isatty(1)) {
+        fprintf(stdout, "%s", buffer);
+    } else {
+        if (!console.is_ready)
+            return;
 
-    WriteConsoleA(console.hConOut, (LPCSTR) buffer,
-                  (int) sz, &unused, NULL);
+        WriteConsoleA(console.hConOut, (LPCSTR) buffer, (int) sz, &unused,
+                      NULL);
+    }
 }
 
 void
