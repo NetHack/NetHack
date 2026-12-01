@@ -1445,7 +1445,7 @@ mswin_raw_print_flush(void)
 
                 wchar_t *rawprint_text = (wchar_t *) alloc(neededsz);
 
-                if (raw_print_strbuf.len < neededsz) {
+                if ((size_t) raw_print_strbuf.len < neededsz) {
                     MultiByteToWideChar(
                         CP_ACP, 0, raw_print_strbuf.str, -1, rawprint_text,
                         neededsz);
