@@ -2058,13 +2058,21 @@ nethack_enter_consoletty(void)
     console.hConIn = GetStdHandle(STD_INPUT_HANDLE);
     nhassert(console.hConIn != NULL);
 
-    /* grow the size of the console buffer if it is not wide enough */
-    if (console.orig.csbi.dwSize.X < console.width) {
-        COORD screen_size = { 0 };
+    if (!console.WindowsTerminal) {
+        /* grow the size of the console buffer if it is not wide enough */
+        if ((console.orig.csbi.srWindow.Right
+             - console.orig.csbi.srWindow.Left + 1)
+            < console.width) {
+            /* && console.orig.csbisrWindow.Bottom -
+             * console.orig.csbisrWindow.Top
+             * + 1 */
+            /* if (console.orig.csbi.dwSize.X < console.width) { */
+            COORD screen_size = { 0 };
 
-        screen_size.Y = console.orig.csbi.dwSize.Y,
-        screen_size.X = console.width;
-        SetConsoleScreenBufferSize(console.hConOut, screen_size);
+            screen_size.Y = console.orig.csbi.dwSize.Y,
+            screen_size.X = console.width;
+            SetConsoleScreenBufferSize(console.hConOut, screen_size);
+        }
     }
 
     if (console.WindowsTerminal) {
