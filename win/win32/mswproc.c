@@ -1438,32 +1438,43 @@ mswin_raw_print_flush(void)
             if (wbuf != NULL) {
 #ifdef ADD_COPY_TO_RAWPRINT
 
-                wchar_t rawprint_text[5000];
+                /* wchar_t rawprint_text[9000]; */
+                size_t /* sz = SIZE(rawprint_text) * sizeof(wchar_t), */
+                    neededsz = raw_print_strbuf.len * sizeof(wchar_t)
+                               + (1 * sizeof(wchar_t));
 
-                MultiByteToWideChar(CP_ACP, 0, raw_print_strbuf.str, -1,
-                                    rawprint_text, sizeof rawprint_text);
+                wchar_t *rawprint_text = (wchar_t *) alloc(neededsz);
 
-                TASKDIALOG_BUTTON buttons[] = { { ID_BTN_COPY, L"Copy" },
-                                                { IDOK, L"OK" } };
+                if (raw_print_strbuf.len < neededsz) {
+                    MultiByteToWideChar(
+                        CP_ACP, 0, raw_print_strbuf.str, -1, rawprint_text,
+                        neededsz);
 
-                TASKDIALOGCONFIG rawprint = { 0 };
-                rawprint.cbSize = sizeof(rawprint);
-                rawprint.pszWindowTitle = L"NetHack Path Info";
-                rawprint.pszMainIcon = TD_ERROR_ICON;
-                rawprint.pszContent = rawprint_text;
-                rawprint.pButtons = buttons;
-                rawprint.cButtons = ARRAYSIZE(buttons);
-                rawprint.nDefaultButton = IDOK;
-                rawprint.pfCallback = TaskDialogCallback;
-                rawprint.lpCallbackData = (LONG_PTR) rawprint_text;
+                    TASKDIALOG_BUTTON buttons[] = { { ID_BTN_COPY, L"Copy" },
+                                                    { IDOK, L"OK" } };
 
-                TaskDialogIndirect(&rawprint, NULL, NULL, NULL);
+                    TASKDIALOGCONFIG rawprint = { 0 };
+                    rawprint.cbSize = sizeof(rawprint);
+                    rawprint.pszWindowTitle = L"NetHack Path Info";
+                    rawprint.pszMainIcon = TD_ERROR_ICON;
+                    rawprint.pszContent = rawprint_text;
+                    rawprint.pButtons = buttons;
+                    rawprint.cButtons = ARRAYSIZE(buttons);
+                    rawprint.nDefaultButton = IDOK;
+                    rawprint.pfCallback = TaskDialogCallback;
+                    rawprint.lpCallbackData = (LONG_PTR) rawprint_text;
 
-#else   /* ADD_COPY_TO_RAWPRINT */
-            NHMessageBox(GetNHApp()->hMainWnd,
-                         NH_A2W(raw_print_strbuf.str, wbuf, wlen),
-                         MB_ICONINFORMATION | MB_OK);
-#endif  /* ADD_COPY_TO_RAWPRINT */
+                    TaskDialogIndirect(&rawprint, NULL, NULL, NULL);
+                } else
+#endif /* ADD_COPY_TO_RAWPRINT */
+                    NHMessageBox(GetNHApp()->hMainWnd,
+                                 NH_A2W(raw_print_strbuf.str, wbuf, wlen),
+                                 MB_ICONINFORMATION | MB_OK);
+#ifdef ADD_COPY_TO_RAWPRINT
+                if (rawprint_text) {
+                    free((genericptr_t) rawprint_text);
+                }
+#endif
                 free(wbuf);
             }
         }

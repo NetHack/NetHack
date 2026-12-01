@@ -1080,6 +1080,9 @@ parse_id(
             if (compose_glyph_name(glyph, buf, sizeof buf))
                 Fprintf(fp, "(%04d) %s\n", glyph, buf);
         }
+#if defined(WIN32) && !defined(WIN32CON)
+        wait_synch();
+#endif
         return 1;
     }
     if (is_S) {
