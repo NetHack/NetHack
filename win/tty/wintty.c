@@ -4114,6 +4114,10 @@ tty_change_color(int color UNUSED, long rgb UNUSED, int reverse UNUSED)
 void
 tty_raw_print(const char *str)
 {
+#if defined(WIN32CON)
+    boolean WTactive = wincon_WindowsTerminalActive();
+#endif
+
     HUPSKIP();
     if (ttyDisplay)
         ttyDisplay->rawprint++;
@@ -4122,7 +4126,7 @@ tty_raw_print(const char *str)
     print_vt_code2(AVTC_SELECT_WINDOW, NHW_BASE);
 #if defined(MICRO) || defined(WIN32CON)
 #if defined(WIN32CON)
-    if (!wincon_WindowsTerminalActive()) {
+    if (!WTactive) {
 #endif
         msmsg("%s\n", str);
 #if defined(WIN32CON)
@@ -4144,6 +4148,10 @@ tty_raw_print(const char *str)
 void
 tty_raw_print_bold(const char *str)
 {
+#if defined(WIN32CON)
+    boolean WTactive = wincon_WindowsTerminalActive();
+#endif
+
     HUPSKIP();
     if (ttyDisplay)
         ttyDisplay->rawprint++;
@@ -4153,7 +4161,7 @@ tty_raw_print_bold(const char *str)
     term_start_raw_bold();
 #if defined(MICRO) || defined(WIN32CON)
 #if defined(WIN32CON)
-    if (!wincon_WindowsTerminalActive()) {
+    if (!WTactive) {
 #endif
     msmsg("%s", str);
 #if defined(WIN32CON)
@@ -4172,7 +4180,7 @@ tty_raw_print_bold(const char *str)
     term_end_raw_bold();
 #if defined(MICRO) || defined(WIN32CON)
 #if defined(WIN32CON)
-    if (!wincon_WindowsTerminalActive()) {
+    if (!WTactive) {
 #endif
     msmsg("\n");
 #if defined(WIN32CON)
