@@ -406,9 +406,9 @@ $(TARGETPFX)Recover: $(TARGETPFX)mrecover.o
 # UI resource compiles -- standalone rules so editing a .r recompiles just
 # its .rsrc (and the mac68kpkg merge re-runs).  nhtiles.rsrc stays in the
 # recipe below: it needs the tile2pict-generated nhtiles_data.r first.
-$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r
+$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r ../include/patchlevel.h
 	@mkdir -p $(dir $@)
-	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r \
+	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I ../include \
 		-I $(RETRO68)/multiversal/RIncludes -o $@
 $(TARGETPFX)nhsize.rsrc : ../sys/mac68k/nhsize.r
 	@mkdir -p $(dir $@)
@@ -578,9 +578,9 @@ $(GAMEBIN) : $(HOBJ) $(DATE_O) $(TARGET_HACKLIB) $(LUACROSSLIB)
 	$(HOBJ) $(DATE_O) $(TARGET_HACKLIB) $(LUACROSSLIB) $(WINLIB) $(TARGET_LIBS)
 
 # === PPC UI resource compiles (mirror of the 68k rules) ===
-$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r
+$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r ../include/patchlevel.h
 	@mkdir -p $(dir $@)
-	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I $(RETRO68)/multiversal/RIncludes -o $@
+	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I ../include -I $(RETRO68)/multiversal/RIncludes -o $@
 $(TARGETPFX)nhsize.rsrc : ../sys/mac68k/nhsize.r
 	@mkdir -p $(dir $@)
 	$(RETRO68)/bin/Rez ../sys/mac68k/nhsize.r -o $@
