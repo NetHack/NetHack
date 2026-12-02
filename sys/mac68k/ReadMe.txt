@@ -38,13 +38,14 @@ in the same folder during play.
 Display Modes
 -------------
 On a color screen the map starts in graphical tiles; choose
-"Tile Mode" from the File menu at any time during play to switch
+"Tile Mode" from the Game menu at any time during play to switch
 between tiles and ASCII.  Black & white screens always use ASCII.
 
 The map lives in its own window: drag it where you like, resize
-it, and on larger screens use its scrollbars.  Window positions
-and sizes (per display mode) are remembered across games in
-"NetHack Preferences" in the System Folder's Preferences folder.
+it, and on larger screens use its scrollbars.  "Save Window
+Positions" in the Game menu records the window positions and sizes
+(per display mode) for later games in "NetHack Preferences" in the
+System Folder's Preferences folder.
 
 You can click on the map to move there, and the message-line
 prompts offer clickable buttons for yes/no questions.
