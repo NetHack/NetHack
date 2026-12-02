@@ -140,6 +140,9 @@ fix panic when exploding bag causes hero to change position
 fix impossible when shape changer reverted before placed on the map
 fix nested lua calls breaking time limit
 add tutorial texts for #droptype and #showspells
+fix unpaid bill when entering an untended shop
+interactive key binding read a freed binding when unbinding a key, and
+	never reported the old command when rebinding a bound key
 
 
 Platform- and/or Interface-Specific Fixes
