@@ -115,10 +115,10 @@ $(VSBINDIR)\record:
 	-if not exist $(VSBINDIR)\record. goto>$(VSBINDIR)\record.
 
 showvar:
-	@echo BinDir=[$(BinDir)]
-	@echo Platform=[$(Platform)]
-	@echo PlatformShortName=[$(PlatformShortName)]
-	@echo Configuration=[$(Configuration)]
+	@echo "BinDir=[$(BinDir)]"
+	@echo "Platform=[$(Platform)]"
+	@echo "PlatformShortName=[$(PlatformShortName)]"
+	@echo "Configuration=[$(Configuration)]"
 
 vspackagedir:
 	@if not exist $(VSPACKAGEDIR)\*.* echo creating directory $(VSPACKAGEDIR:\=/)

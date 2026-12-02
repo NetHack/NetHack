@@ -945,6 +945,9 @@ static const struct enum_dump glyph_offsets_dump[] = {
         raw_print("");
     }
     raw_print("");
+#if defined(WIN32) && !defined(WIN32CON)
+    wait_synch();
+#endif
 }
 #undef UNPREFIXED_COUNT
 #endif /* NODUMPENUMS */
