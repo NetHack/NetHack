@@ -968,7 +968,7 @@ xputc_core_wt(int ch, int xcwflags)
     static uint8 utf8str[MAX_UTF8_SEQUENCE];
 
     // emit_show_cursor();
-    if (console.has_unicode && xcwflags == 0) {
+    if (console.has_unicode && xcwflags == 0 && ttyDisplay) {
         switch (ch) {
         case '\n':
             emit_cursor_down(1);
@@ -2058,13 +2058,21 @@ nethack_enter_consoletty(void)
     console.hConIn = GetStdHandle(STD_INPUT_HANDLE);
     nhassert(console.hConIn != NULL);
 
-    /* grow the size of the console buffer if it is not wide enough */
-    if (console.orig.csbi.dwSize.X < console.width) {
-        COORD screen_size = { 0 };
+    if (!console.WindowsTerminal) {
+        /* grow the size of the console buffer if it is not wide enough */
+        if ((console.orig.csbi.srWindow.Right
+             - console.orig.csbi.srWindow.Left + 1)
+            < console.width) {
+            /* && console.orig.csbisrWindow.Bottom -
+             * console.orig.csbisrWindow.Top
+             * + 1 */
+            /* if (console.orig.csbi.dwSize.X < console.width) { */
+            COORD screen_size = { 0 };
 
-        screen_size.Y = console.orig.csbi.dwSize.Y,
-        screen_size.X = console.width;
-        SetConsoleScreenBufferSize(console.hConOut, screen_size);
+            screen_size.Y = console.orig.csbi.dwSize.Y,
+            screen_size.X = console.width;
+            SetConsoleScreenBufferSize(console.hConOut, screen_size);
+        }
     }
 
     if (console.WindowsTerminal) {
@@ -2433,11 +2441,15 @@ buffer_write_wt(uint8_t *buffer, size_t sz)
 {
     DWORD unused;
 
-    if (!console.is_ready)
-        return;
+    if (!isatty(1)) {
+        fprintf(stdout, "%s", buffer);
+    } else {
+        if (!console.is_ready)
+            return;
 
-    WriteConsoleA(console.hConOut, (LPCSTR) buffer,
-                  (int) sz, &unused, NULL);
+        WriteConsoleA(console.hConOut, (LPCSTR) buffer, (int) sz, &unused,
+                      NULL);
+    }
 }
 
 void

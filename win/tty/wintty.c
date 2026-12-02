@@ -4121,11 +4121,24 @@ tty_raw_print(const char *str)
         iflags.raw_printed++;
     print_vt_code2(AVTC_SELECT_WINDOW, NHW_BASE);
 #if defined(MICRO) || defined(WIN32CON)
-    msmsg("%s\n", str);
-#else
+#if defined(WIN32CON)
+    if (!wincon_WindowsTerminalActive()) {
+#endif
+        msmsg("%s\n", str);
+#if defined(WIN32CON)
+    } else {
+#endif
+#endif /* MICRO || WIN32CON */
+#if !defined(MICRO)
     puts(str);
     (void) fflush(stdout);
+#if defined(WIN32CON)
+    puts("\r\n");
 #endif
+#endif /* MICRO */
+#if defined(WIN32CON)
+    }
+#endif /* WIN32CON */
 }
 
 void
@@ -4139,17 +4152,43 @@ tty_raw_print_bold(const char *str)
     print_vt_code2(AVTC_SELECT_WINDOW, NHW_BASE);
     term_start_raw_bold();
 #if defined(MICRO) || defined(WIN32CON)
+#if defined(WIN32CON)
+    if (!wincon_WindowsTerminalActive()) {
+#endif
     msmsg("%s", str);
-#else
+#if defined(WIN32CON)
+    } else {
+#endif
+#endif /* MICRO || WIN32CON */
+#if !defined(MICRO)
     (void) fputs(str, stdout);
+#if defined(WIN32CON)
+        puts("\r\n");
+#endif
+#endif /* MICRO */
+#if defined(WIN32CON)
+    }
 #endif
     term_end_raw_bold();
 #if defined(MICRO) || defined(WIN32CON)
+#if defined(WIN32CON)
+    if (!wincon_WindowsTerminalActive()) {
+#endif
     msmsg("\n");
-#else
+#if defined(WIN32CON)
+    } else {
+#endif
+#endif /* MICRO || WIN32CON */
+#if !defined(MICRO)
     puts("");
     (void) fflush(stdout);
+#if defined(WIN32CON)
+    puts("\r\n");
 #endif
+#endif /* MICRO */
+#if defined(WIN32CON)
+    }
+#endif /* WIN32CON */
 }
 
 int
