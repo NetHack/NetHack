@@ -187,6 +187,7 @@ R_UTIL      = ..\util        # Utility source
 R_SRC       = ..\src         # Main source
 R_SSYS      = ..\sys\share   # Shared system files
 R_MSWSYS    = ..\sys\windows # MS windows specific files
+R_UNIXSYS   = ..\sys\unix    # Unix specific system files
 R_TTY       = ..\win\tty     # window port files (tty)
 R_MSWIN     = ..\win\win32   # window port files (win32)
 R_WCURSES   = ..\win\curses  # window port files (curses)
@@ -213,6 +214,7 @@ UTIL      = $(R_UTIL)$(BACKSLASH)
 SRC       = $(R_SRC)$(BACKSLASH)
 SSYS      = $(R_SSYS)$(BACKSLASH)
 MSWSYS    = $(R_MSWSYS)$(BACKSLASH)
+UNIXSYS   = $(R_UNIXSYS)$(BACKSLASH)
 TTY       = $(R_TTY)$(BACKSLASH)
 MSWIN     = $(R_MSWIN)$(BACKSLASH)
 WCURSES   = $(R_WCURSES)$(BACKSLASH)
@@ -239,6 +241,7 @@ GAMEDIR   = $(R_GAMEDIR)$(BACKSLASH)
 #U_SRC       = $(SRC:\=/)
 #U_SSYS      = $(SSYS:\=/)
 #U_MSWSYS    = $(MSWSYS:\=/)
+#U_UNIXSYS   = $(UNIXSYS:\=/)
 #U_TTY       = $(TTY:\=/)
 #U_MSWIN     = $(MSWIN:\=/)
 #U_WCURSES   = $(WCURSES:\=/)
@@ -1644,11 +1647,10 @@ $(GAMEDIR)NetHackW.exe : gamedir.tag $(OGUI)tile.o \
 #--------
 #
 binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
-		$(HACKCSRC) $(SOUNDSRCS)
+		$(HACKCSRC) $(SOUNDSRCS) $(GAMEDIR)sysconf.template
 	copy nhdat$(NHV)          $(GAMEDIR)
 	copy $(DAT)license       $(GAMEDIR)
 	if exist $(DAT)opthelp copy $(DAT)opthelp $(GAMEDIR)
-	if exist $(MSWSYS)sysconf.template copy $(MSWSYS)sysconf.template $(GAMEDIR)
 	if exist $(DAT)symbols copy $(DAT)symbols $(GAMEDIR)symbols
 	if exist $(DOC)guidebook.txt copy $(DOC)guidebook.txt $(GAMEDIR)Guidebook.txt
 	if exist $(DOC)nethack.txt copy $(DOC)nethack.txt $(GAMEDIR)NetHack.txt
@@ -2326,6 +2328,9 @@ $(OGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR
 
 #$(OGUI)cppregex.o: $(SSYS)cppregex.cpp $(HACK_H)
 #	$(Q)$(CC) $(CPPFLAGS) $(GUIDEF) $(CROSSCOMPILE) $(CROSSCOMPILE_TARGET) -Fo$@ $(SSYS)cppregex.cpp
+
+$(GAMEDIR)sysconf.template: $(UNIXSYS)sysconf $(MSWSYS)sysconf-addons.txt
+	copy $(UNIXSYS)sysconf+$(MSWSYS)sysconf-addons.txt $@
 
 #===============================================================================
 # CROSSCOMPILE

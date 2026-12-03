@@ -183,7 +183,7 @@ curs_scroll_invt(WINDOW *win UNUSED)
     curses_count_window((char *) 0);
     curses_clear_unhighlight_message_window();
 
-    menucmd = (ch <= 0 || ch >= 255) ? ch : (int) (uchar) map_menu_cmd(ch);
+    menucmd = ch;
     switch (menucmd) {
     case KEY_ESC:
     case C('c'): /* ^C */
@@ -209,7 +209,6 @@ curs_scroll_invt(WINDOW *win UNUSED)
         /*FALLTHRU*/
     case KEY_RIGHT:
     case KEY_NPAGE:
-    case MENU_NEXT_PAGE:
         if (totalrows <= uheight)
             pi.rowoffset = 0;
         else if (pi.rowoffset + 2 * uheight <= totalrows)
@@ -219,7 +218,6 @@ curs_scroll_invt(WINDOW *win UNUSED)
         break;
     case KEY_LEFT:
     case KEY_PPAGE:
-    case MENU_PREVIOUS_PAGE:
         if (pi.rowoffset >= uheight)
             pi.rowoffset -= uheight;
         else
@@ -227,14 +225,12 @@ curs_scroll_invt(WINDOW *win UNUSED)
         break;
 
     case KEY_END:
-    case MENU_LAST_PAGE:
         if (totalrows > uheight)
             pi.rowoffset = maxoffset;
         else
             pi.rowoffset = 0;
         break;
     case KEY_HOME:
-    case MENU_FIRST_PAGE:
         pi.rowoffset = 0;
         break;
 
@@ -249,7 +245,42 @@ curs_scroll_invt(WINDOW *win UNUSED)
             pi.rowoffset = 0;
         break;
 
-    case MENU_SHIFT_RIGHT:
+#if 0
+    case MENUCMD_SEARCH:
+        break;
+#endif
+    case '\0':
+    default:
+        switch (get_menu_key_cmd(menucmd)) {
+        case MENUCMD_NONE:
+        default:
+        curses_nhbell();
+        break;
+    case MENUCMD_FIRST_PAGE:
+        pi.rowoffset = 0;
+        break;
+    case MENUCMD_LAST_PAGE:
+        if (totalrows > uheight)
+            pi.rowoffset = maxoffset;
+        else
+            pi.rowoffset = 0;
+        break;
+    case MENUCMD_PREVIOUS_PAGE:
+        if (pi.rowoffset >= uheight)
+            pi.rowoffset -= uheight;
+        else
+            pi.rowoffset = 0;
+        break;
+
+    case MENUCMD_NEXT_PAGE:
+        if (totalrows <= uheight)
+            pi.rowoffset = 0;
+        else if (pi.rowoffset + 2 * uheight <= totalrows)
+            pi.rowoffset += uheight;
+        else
+            pi.rowoffset = maxoffset;
+        break;
+    case MENUCMD_SHIFT_RIGHT:
         if (wrap)
             break;
         if (pi.widest <= uwidth) {
@@ -260,7 +291,7 @@ curs_scroll_invt(WINDOW *win UNUSED)
                 pi.coloffset = pi.widest - uwidth;
         }
         break;
-    case MENU_SHIFT_LEFT:
+    case MENUCMD_SHIFT_LEFT:
         if (wrap)
             break;
         if (pi.coloffset >= uhalfwidth)
@@ -269,14 +300,7 @@ curs_scroll_invt(WINDOW *win UNUSED)
             pi.coloffset = 0;
         break;
 
-#if 0
-    case MENU_SEARCH:
-        break;
-#endif
-    case '\0':
-    default:
-        curses_nhbell();
-        break;
+        }
     }
     return res;
 }

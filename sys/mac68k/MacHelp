@@ -1,158 +1,104 @@
-            Macintosh-specific help file for NetHack 5.0
+            Macintosh-specific help for NetHack 5.0
 
-The following are options, features, or concerns specific to the
-MacOS Classic port of NetHack.  Bug reports, suggestions, comments,
-and so on, should be addressed to:
-
-    To: nethack-bugs@nethack.org
-    Subject: Mac NetHack 5.0
-
-or you can use our on-line bug reporting form at
-
-    http://www.nethack.org
-
-Please include your machine-type, system software version and other
-relevant information (i.e. system extensions, monitor, accelerators
-and so on).
+This covers what is specific to the classic Mac OS port.  For
+installation, requirements and crash recovery see the "Read Me"
+file; for the game itself see the Guidebook and the other entries
+of the Help menu.
 
 
-=== Configuration of a playground
-    NetHack is packaged in a Dungeon Folder which includes:
-        NetHack - the application file itself.
-        NetHack Defaults - text file for default option settings.
-        License - licensing terms for nethack.
-        Guidebook - description of the game in long format.
-        Recover - the application to restore save files from crashed games.
-    Previous versions had a large number of data files in the Dungeon
-    Folder.  These are now packaged as resources inside the application
-    file and will no longer appear in the Dungeon Folder.
+=== Starting a game
+    The "Who are you?" dialog asks for your name and lets you pick
+    role, race, gender and alignment from popup menus (or leave them
+    random).  Its Mode popup selects the play mode:
+        Normal  - the regular game.
+        Explore - you may choose to survive death and start with a
+                  wand of wishing; an extra menu shows your
+                  attributes.  Explore-mode games are not entered in
+                  the record.
+        Debug   - the developers' wizard mode.  An extra menu offers
+                  the wizard-mode commands.
+    A regular game can be switched to Explore mode later with
+    Game > Play Mode > Explore.  This cannot be undone.
 
-    During play another file type appears:
-        Player level files (labelled "iName.n", i is a constant number,
-            Name is the player name and n is the dungeon level).
-
-    Two other types of files will appear in the Dungeon Folder
-    as a result of playing NetHack:
-        Bones files (of previously deceased players).
-        Saved games (labelled "save/iName", i is a number, same as above,
-            and Name is the player name).
-
-    The following files or file types may be thrown away:
-        logfile - if it becomes too large.  A new one will be generated.
-        Player level files _not_ belonging to a game in progress.
-            Alternatively, these files may be processed by Recover,
-            which may be able to restore a save file from the level files.
-        Old bones files and saved games.
+    To resume a saved game, enter the same name you played under.
 
 
-=== Resuming a saved game
-    Double-click (or open) the desired saved game file or open NetHack
-    and answer the "Who are you?" dialog with the player name of
-    the saved game in the Dungeon Folder.
+=== The map and other windows
+    The map lives in its own window: drag it, resize it, and use its
+    scroll bars when it does not fit on the screen.  On a color
+    screen it starts in graphical tiles; Game > Tile Mode (cmd-T)
+    switches between tiles and ASCII.  Black & white screens always
+    use ASCII.
+
+    Game > Overview Window shows the whole level in a small window;
+    its close box hides it again.
+
+    Messages appear in their own window; Game > Previous Message
+    (cmd-P) shows earlier ones.  Menus and text appear in windows
+    that are dismissed with Space, Return or Enter; Escape dismisses
+    them without paging to the end.
+
+    Game > Save Window Positions records where the windows are and
+    how big the map is (separately for tiles and ASCII); the next
+    game starts with that layout.  Moving a window by itself does not
+    record anything.  Game > Reposition Windows (cmd-N) puts the
+    windows back in their default places.
 
 
-=== Windows
-    The Dungeon Map and Message windows are the essential windows used
-    during window-mode play.  During tty-mode play there is only one
-    window which displays the map, messages, lists and other info.
-    For window-mode play, lists (e.g. the list of objects that may
-    be wielded) and special info windows appear as needed.  Windows
-    may be closed in the normal ways (i.e. clicking their close box,
-    choosing 'Close' from the File menu or typing the command
-    equivalent for 'Close', cmd-W) and the list windows may also be
-    dismissed by hitting the space bar (or Return or Enter Keys).
-    Hitting the ESCape key will dismiss special windows without
-    scrolling to the end.
-
-    The command "Reposition" on the File menu may be used to restore the
-    the startup sizes and locations of the various windows.  The
-    window positions are saved in a file labelled "NetHack Windows"
-    in the appropriate preferences folder.
-
-
-=== Default options
-    The following options are specific to the Macintosh port:
-    background:  - black or white
-    MACgraphics  - use enhanced dungeon map symbols [TRUE]
-    page_wait    - display  --MORE--  after messages [TRUE]
-
-    Default options may be set by editing the NetHack Defaults text
-    file (using SimpleText or your favorite editor).  The following
-    notation is used:
-
-        OPTIONS=name:Arnold,time,!tombstone
-
-    It should also be mentioned here that there are two graphic
-    interface modes available: 'mac' and 'tty'.  Choosing between
-    these interfaces is accomplished by the option:
-    window:mac - the default multi-window Macintosh(tm) interface.
-    window:tty - traditional Unix(tm)-style TTY window interface.
-
-    See option help (?f or ?g) for more details.
+=== Menus and keys
+    The menu bar gives access to most commands:
+        File   - Save (cmd-S) and Quit (cmd-Q).
+        Edit   - Preferences.
+        Help   - options, help, key descriptions and version info.
+        Info   - inventory, looking around, naming, discoveries,
+                 overview and chronicle.
+        Equip  - weapons, armor and accessories.
+        Act    - doors, containers, stairs, travel, praying and other
+                 actions.
+        Magic  - reading, quaffing, spells, zapping and invoking.
+        Item   - dropping, picking up and eating.
+        Game   - redraw (cmd-R), messages, window layout, tile mode,
+                 overview window and play mode.
+    Each menu entry shows the key or extended command (#name) that
+    does the same thing from the keyboard.
 
 
-=== Movement by mouse
-    The shape (direction) of the cursor over the Dungeon Map window,
-    typically, indicates the direction that you desire to move in when
-    the mouse is clicked.  Modifier keys affect mouse-movement in the
-    same way that they affect keyboard movement.  Clicking on yourself
-    means rest one turn and Shift-clicking on yourself means "open door"
-    in the subsequently indicated direction.
+=== Mouse
+    Click a square on the map for a menu of things to do there, such
+    as moving or travelling to it, opening or kicking a door, or
+    looking at what is there.  Shift-click a square to have it
+    described.  Yes/no questions on the message line offer buttons
+    that can be clicked.
 
 
-=== Sounds
-    Real sounds (resources) have been added for various instruments.
-    The option "silent" [FALSE] controls whether or not a sound will
-    be heard when an instrument is applied.
+=== Preferences
+    Edit > Preferences sets the display options that belong to the
+    Mac interface: tiled map, tiles in menus, hit-point bar, two or
+    three status lines, sound, and the font and size of the map,
+    status, message, menu and text windows.  Changes take effect the
+    next time NetHack is launched.
+
+    These settings are kept in "NetHack Preferences" in the System
+    Folder's Preferences folder, together with the saved window
+    positions, and override the same options in "NetHack Defaults".
+    "Forget Settings" removes them so that "NetHack Defaults" applies
+    again.
+
+    All other options are set by editing the "NetHack Defaults" text
+    file, for example:
+
+        OPTIONS=name:Arnold,time,!autopickup
+
+    See the Options entry of the Help menu for the full list.
 
 
-=== Explore and Debug Modes
-    As of version 3.1.2, you can enter Explore (aka Discover) mode or
-    Debug (aka Wizard) mode by choosing the appropriate entries on the
-    'Mode' popup-menu section of the "Who are you?" startup dialog.
-    This same dialog allows you to specify your role, race, gender,
-    alignment, and name, of course.
-
-    Starting in Explore mode is essentially the same as playing in
-    Regular mode except that if you are killed then you are given an
-    opportunity to override your death.  Because of this advantage,
-    your Explore mode scores are not entered on the scoreboard record.
-    You also get a wand of wishing in your starting inventory and can
-    see your intrinsic abilities using the command ctl-X (also available
-    on the 'Explore' submenu on the File menu).
-
-    Starting in Debug mode is only intended for developers and others
-    interested in characterizing bugs.  Using this mode for other
-    purposes will have confusing results and eliminate your enjoyment
-    of the game!
-
-
-=== Menus
-    As of version 3.1.2, the menus have been reworked to provide access
-    to all the NetHack commands and a special 'Kbd' menu was added to
-    facilitate play using only the mouse.  In some cases, a command may
-    appear on more than one menu.  In general, the commands have been
-    grouped to appear on an appropriate menu:
-    File  - commands related to windows, start mode and play control.
-    Help  - info commands generally not related to a specific game (i.e.
-            (key descriptions, version info, internal option editor).
-    Info  - commands that are generally game-specific (i.e. inventory
-            related, describe features seen on the map or name things).
-    Equip - commands related to things you might wield or wear.
-    Act   - commands for actions that you might do alone (i.e. wait,
-            jump) or do with another dungeon denizen (i.e. pay, chat).
-    Magic - commands for things that you might do with items (drop,
-            eat, read) or spell-related.
-    Bits  - commands for things you might do to dungeon pieces (i.e.
-            open door, loot chest, engrave on the floor, climb stairs).
-
-    The key related to a command generally appears to the left of the
-    menu entry for that command (i.e. w for wield and W for wear). A
-    leftmost # denotes an extended command (without a related key) and
-    a left cloverleaf or command symbol denotes a command that requires
-    either a control or command key modifier (i.e. holding down the
-    control or command key while hitting the related key).
-
-
-===
-The members of the Macintosh NetHack port team hope you enjoy this game.
+=== Files
+    NetHack keeps these in its own folder:
+        nhdat            game data; do not remove.
+        NetHack Defaults option settings (a text file).
+        record           the high-score list.
+        saved games, bones files of earlier adventurers, and the
+        level files of the game in progress ("1Name.0", "1Name.1",
+        ...).
+    Level files left behind by a crash can be turned back into a
+    saved game with the Recover application (see "Read Me").
