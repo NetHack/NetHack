@@ -26,7 +26,7 @@
  * The table is a chained hash keyed like gettext's: msgid alone, or
  * context + '\004' + msgid.
  *
- * i18n_vsnprintf() is vsnprintf() for formats that have a translation.  A
+ * i18n_vsnprintf() is vsnprintf() for formats that have no translation.  A
  * translated format is never handed to the C library: the English format
  * says what type each argument is, the arguments are read from the va_list
  * in that order, and the translation is rendered one conversion at a time.
