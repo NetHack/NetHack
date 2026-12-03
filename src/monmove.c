@@ -57,8 +57,8 @@ mb_trapped(struct monst *mtmp, boolean canseeit)
         if (canseeit && !Unaware)
             pline_mon(mtmp, "KABOOM!!  You see a door explode.");
         else if (!Deaf)
-            You_hear("a %s explosion.",
-                     (mdistu(mtmp) > 7 * 7) ? "distant" : "nearby");
+            You_hear((mdistu(mtmp) > 7 * 7) ? "a distant explosion."
+                                            : "a nearby explosion.");
     }
     wake_nearto(mtmp->mx, mtmp->my, 7 * 7);
     mtmp->mstun = 1;
@@ -106,16 +106,17 @@ void
 mon_yells(struct monst *mon, const char *shout)
 {
     if (Deaf) {
-        if (canspotmon(mon))
+        if (canspotmon(mon)) {
             /* Sidenote on "A watchman angrily waves her arms!"
              * Female being called watchman is correct (career name).
              */
-            pline_mon(mon, "%s angrily %s %s %s!",
-                Amonnam(mon),
-                nolimbs(mon->data) ? "shakes" : "waves",
-                mhis(mon),
-                nolimbs(mon->data) ? mbodypart(mon, HEAD)
-                                   : makeplural(mbodypart(mon, ARM)));
+            if (nolimbs(mon->data))
+                pline_mon(mon, "%s angrily shakes %s %s!", Amonnam(mon),
+                          mhis(mon), mbodypart(mon, HEAD));
+            else
+                pline_mon(mon, "%s angrily waves %s %s!", Amonnam(mon),
+                          mhis(mon), makeplural(mbodypart(mon, ARM)));
+        }
     } else {
         if (canspotmon(mon)) {
             pline_mon(mon, "%s yells:", Amonnam(mon));
@@ -613,10 +614,10 @@ mind_blast(struct monst *mtmp)
                 gy.youmonst.mappearance = 0;
                 newsym(u.ux, u.uy);
             }
-            pline("It locks on to your %s!",
-                    m_sen ? "telepathy"
-                    : Blind_telepat ? "latent telepathy"
-                    : "mind"); /* note: hero is never mindless */
+            /* note: hero is never mindless */
+            pline(m_sen ? "It locks on to your telepathy!"
+                  : Blind_telepat ? "It locks on to your latent telepathy!"
+                  : "It locks on to your mind!");
             dmg = rnd(15);
             if (Half_spell_damage)
                 dmg = (dmg + 1) / 2;
@@ -804,8 +805,10 @@ dochug(struct monst *mtmp)
     if (nearby && mdat->msound == MS_BRIBE && mtmp->mpeaceful && !mtmp->mtame
         && !u.uswallow) {
         if (mtmp->mux != u.ux || mtmp->muy != u.uy) {
-            pline("%s whispers at thin air.",
-                  cansee(mtmp->mux, mtmp->muy) ? Monnam(mtmp) : "It");
+            if (cansee(mtmp->mux, mtmp->muy))
+                pline("%s whispers at thin air.", Monnam(mtmp));
+            else
+                pline("It whispers at thin air.");
 
             if (is_demon(gy.youmonst.data)) {
                 /* "Good hunting, brother" */
@@ -1549,9 +1552,12 @@ postmov(
             if ((here->doormask & (D_LOCKED | D_CLOSED)) != 0
                 && amorphous(ptr)) {
                 if (flags.verbose && canseemon(mtmp))
-                    pline_mon(mtmp, "%s %s under the door.", YMonnam(mtmp),
+                    pline_mon(mtmp,
                               (ptr == &mons[PM_FOG_CLOUD]
-                               || ptr->mlet == S_LIGHT) ? "flows" : "oozes");
+                               || ptr->mlet == S_LIGHT)
+                                  ? "%s flows under the door."
+                                  : "%s oozes under the door.",
+                              YMonnam(mtmp));
             } else if ((here->doormask & D_LOCKED) != 0 && can_unlock) {
                 /* like the vampshift hack, there are sequencing
                    issues when the monster is moved to the door's spot
@@ -1634,11 +1640,21 @@ postmov(
                               Monnam(mtmp));
                 dissolve_bars(mtmp->mx, mtmp->my);
                 return MMOVE_DONE;
-            } else if (flags.verbose && canseemon(mtmp))
-                Norep("%s %s %s the iron bars.", Monnam(mtmp),
-                      /* pluralization fakes verb conjugation */
-                      makeplural(locomotion(ptr, "pass")),
-                      passes_walls(ptr) ? "through" : "between");
+            } else if (flags.verbose && canseemon(mtmp)) {
+                const char *loco = locomotion(ptr, "pass");
+
+                /* other words than "pass" keep the composed sentence */
+                if (!strcmp(loco, "pass"))
+                    Norep(passes_walls(ptr)
+                              ? "%s passes through the iron bars."
+                              : "%s passes between the iron bars.",
+                          Monnam(mtmp));
+                else
+                    Norep("%s %s %s the iron bars.", Monnam(mtmp),
+                          /* pluralization fakes verb conjugation */
+                          makeplural(loco),
+                          passes_walls(ptr) ? "through" : "between");
+            }
         } /* doors and bars */
 
         /* possibly dig */
