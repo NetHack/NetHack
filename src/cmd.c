@@ -961,8 +961,6 @@ enter_explore_mode(void)
     if (discover) {
         You("are already in explore mode.");
     } else {
-        const char *oldmode = !wizard ? "normal game" : "debug mode";
-
         if (!authorize_explore_mode()) {
             if (!wizard) {
                 You("cannot access explore mode.");
@@ -973,8 +971,11 @@ enter_explore_mode(void)
                 /* keep going */
             }
         }
-        pline("Beware!  From explore mode there will be no return to %s,",
-              oldmode);
+        pline(!wizard
+              ? "Beware!  From explore mode there will be no return to "
+                "normal game,"
+              : "Beware!  From explore mode there will be no return to "
+                "debug mode,");
         if (paranoid_query(ParanoidQuit,
                            "Do you want to enter explore mode?")) {
             discover = TRUE;
@@ -983,7 +984,8 @@ enter_explore_mode(void)
             You("are now in non-scoring explore mode.");
         } else {
             clear_nhwindow(WIN_MESSAGE);
-            pline("Continuing with %s.", oldmode);
+            pline(!wizard ? "Continuing with normal game."
+                          : "Continuing with debug mode.");
         }
     }
     return ECMD_OK;
@@ -999,18 +1001,16 @@ makemap_prepost(boolean pre, boolean wiztower)
         makemap_remove_mons();
         rm_mapseen(ledger_no(&u.uz)); /* discard overview info for level */
         {
-            static const char Unachieve[] = "%s achievement revoked.";
-
             /* achievement tracking; if replacing a level that has a
                special prize, lose credit for previously finding it and
                reset for the new instance of that prize */
             if (Is_mineend_level(&u.uz)) {
                 if (remove_achievement(ACH_MINE_PRIZE))
-                    pline(Unachieve, "Mine's-end");
+                    pline("Mine's-end achievement revoked.");
                 svc.context.achieveo.mines_prize_oid = 0;
             } else if (Is_sokoend_level(&u.uz)) {
                 if (remove_achievement(ACH_SOKO_PRIZE))
-                    pline(Unachieve, "Soko-prize");
+                    pline("Soko-prize achievement revoked.");
                 svc.context.achieveo.soko_prize_oid = 0;
             }
         }
@@ -1295,19 +1295,29 @@ lookaround_known_room(coordxy x, coordxy y)
     if (u_have_seen_whole_selection(sel)) {
         boolean u_in = (boolean) selection_getpoint(x, y, sel);
 
-        You("%s %s %s.",
-            u_at(x, y) && u_in && u_can_see_whole_selection(sel) ? "are in"
-            : (u_at(x, y)) ? "remember this as" : "remember that as",
-            an(selection_size_description(sel, qbuf)),
-            rmno >= 0 ? "room" : "area");
+        if (u_at(x, y) && u_in && u_can_see_whole_selection(sel))
+            You(rmno >= 0 ? "are in %s room." : "are in %s area.",
+                an(selection_size_description(sel, qbuf)));
+        else if (u_at(x, y))
+            You(rmno >= 0 ? "remember this as %s room."
+                          : "remember this as %s area.",
+                an(selection_size_description(sel, qbuf)));
+        else
+            You(rmno >= 0 ? "remember that as %s room."
+                          : "remember that as %s area.",
+                an(selection_size_description(sel, qbuf)));
     } else if (u_have_seen_bounds_selection(sel)) {
-        You("guess %s to be %s %s.",
-            u_at(x, y) ? "this" : "that",
-            an(selection_size_description(sel, qbuf)),
-            rmno >= 0 ? "room" : "area");
+        if (u_at(x, y))
+            You(rmno >= 0 ? "guess this to be %s room."
+                          : "guess this to be %s area.",
+                an(selection_size_description(sel, qbuf)));
+        else
+            You(rmno >= 0 ? "guess that to be %s room."
+                          : "guess that to be %s area.",
+                an(selection_size_description(sel, qbuf)));
     } else {
-        You("can't guess the size of %s area.",
-            u_at(x, y) ? "this" : "that");
+        You(u_at(x, y) ? "can't guess the size of this area."
+                       : "can't guess the size of that area.");
     }
     selection_free(sel, TRUE);
 }
@@ -3730,10 +3740,12 @@ rhack(int key)
                     boolean up = (ch == '<' || tlist->ef_funct == doup),
                             down = (ch == '>' || tlist->ef_funct == dodown);
 
-                    pline(
-                "The '%s' prefix should be followed by a movement command%s.",
-                          which,
-                          (up || down) ? " other than up or down" : "");
+                    pline((up || down)
+                          ? "The '%s' prefix should be followed by a "
+                            "movement command other than up or down."
+                          : "The '%s' prefix should be followed by a "
+                            "movement command.",
+                          which);
                 }
                 res = ECMD_FAIL;
                 prefix_seen = 0;
