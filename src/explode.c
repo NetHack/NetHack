@@ -117,64 +117,61 @@ explosionmask(
 staticfn void
 engulfer_explosion_msg(uchar adtyp, char olet)
 {
-    const char *adj = (char *) 0;
-
     if (digests(u.ustuck->data)) {
         switch (adtyp) {
         case AD_FIRE:
-            adj = "heartburn";
+            pline("%s gets heartburn!", Monnam(u.ustuck));
             break;
         case AD_COLD:
-            adj = "chilly";
+            pline("%s gets chilly!", Monnam(u.ustuck));
             break;
         case AD_DISN:
             if (olet == WAND_CLASS)
-                adj = "irradiated by pure energy";
+                pline("%s gets irradiated by pure energy!", Monnam(u.ustuck));
             else
-                adj = "perforated";
+                pline("%s gets perforated!", Monnam(u.ustuck));
             break;
         case AD_ELEC:
-            adj = "shocked";
+            pline("%s gets shocked!", Monnam(u.ustuck));
             break;
         case AD_DRST:
-            adj = "poisoned";
+            pline("%s gets poisoned!", Monnam(u.ustuck));
             break;
         case AD_ACID:
-            adj = "an upset stomach";
+            pline("%s gets an upset stomach!", Monnam(u.ustuck));
             break;
         default:
-            adj = "fried";
+            pline("%s gets fried!", Monnam(u.ustuck));
             break;
         }
-        pline("%s gets %s!", Monnam(u.ustuck), adj);
     } else {
         switch (adtyp) {
         case AD_FIRE:
-            adj = "toasted";
+            pline("%s gets slightly toasted!", Monnam(u.ustuck));
             break;
         case AD_COLD:
-            adj = "chilly";
+            pline("%s gets slightly chilly!", Monnam(u.ustuck));
             break;
         case AD_DISN:
             if (olet == WAND_CLASS)
-                adj = "overwhelmed by pure energy";
+                pline("%s gets slightly overwhelmed by pure energy!",
+                      Monnam(u.ustuck));
             else
-                adj = "perforated";
+                pline("%s gets slightly perforated!", Monnam(u.ustuck));
             break;
         case AD_ELEC:
-            adj = "shocked";
+            pline("%s gets slightly shocked!", Monnam(u.ustuck));
             break;
         case AD_DRST:
-            adj = "intoxicated";
+            pline("%s gets slightly intoxicated!", Monnam(u.ustuck));
             break;
         case AD_ACID:
-            adj = "burned";
+            pline("%s gets slightly burned!", Monnam(u.ustuck));
             break;
         default:
-            adj = "fried";
+            pline("%s gets slightly fried!", Monnam(u.ustuck));
             break;
         }
-        pline("%s gets slightly %s!", Monnam(u.ustuck), adj);
     }
 }
 
