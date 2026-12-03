@@ -1092,8 +1092,9 @@ givit(int type, struct permonst *ptr)
     case ACID_RES:
         debugpline0("Giving timed acid resistance");
         if (!Acid_resistance)
-            You_feel("%s.", Hallucination ? "secure from flashbacks"
-                            : "less concerned about being harmed by acid");
+            You_feel(Hallucination
+                     ? "secure from flashbacks."
+                     : "less concerned about being harmed by acid.");
         incr_itimeout(&HAcid_resistance, d(3, 6));
         break;
     case STONE_RES:
