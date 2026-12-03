@@ -1,4 +1,5 @@
--- Copyright (c) 2026 the NetHack i18n project.
+-- NetHack 5.0	test_utf8.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
 -- NetHack may be freely redistributed.  See license for details.
 
 -- Test the core UTF-8 helpers in src/hacklib.c (utf8_decode, utf8_width,

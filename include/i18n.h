@@ -1,5 +1,5 @@
-/* NetHack 5.0 i18n.h */
-/* Copyright (c) NetHack i18n contributors, 2026. */
+/* NetHack 5.0	i18n.h	*/
+/* Copyright (c) Gabriele Brosulo, 2026. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #ifndef I18N_H

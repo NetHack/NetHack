@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_i18n.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the translation catalog (nh.gettext, nh.ngettext, nh.language) and
 -- the safe formatter, through nh.i18n_format(fmt, ...), which formats like
 -- vpline() does: strings and integers are passed as char * and int.
