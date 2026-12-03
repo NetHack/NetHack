@@ -1656,13 +1656,16 @@ shrink_glob(
                however, always say the bag is lighter for the 'gone' case */
             if (gone || (shrink && topcontnr->owt != old_top_owt)
                 || near_capacity() != go.oldcap)
-                pline("%s %s%s lighter.", Yname2(topcontnr),
-                      /* containers also always have quantity 1 */
-                      (topcontnr->owt != old_top_owt) ? "becomes" : "seems",
-                      /* TODO?  maybe also skip "slightly" if description
-                         is changing (from "very large" to "large",
-                         "large" to "medium", or "medium to "small") */
-                      !gone ? " slightly" : "");
+                /* containers also always have quantity 1;
+                   TODO?  maybe also skip "slightly" if description
+                   is changing (from "very large" to "large",
+                   "large" to "medium", or "medium to "small") */
+                pline((topcontnr->owt != old_top_owt)
+                      ? (!gone ? "%s becomes slightly lighter."
+                               : "%s becomes lighter.")
+                      : (!gone ? "%s seems slightly lighter."
+                               : "%s seems lighter."),
+                      Yname2(topcontnr));
             updinv = TRUE;
         }
     }
@@ -1756,9 +1759,20 @@ maybe_adjust_light(struct obj *obj, int old_range)
                    when changing intensity, using "less brightly" is
                    straightforward for dimming, but we need "brighter"
                    rather than "more brightly" for brightening; ugh */
-                pline("%s %s %s%s.", buf, otense(obj, "shine"),
-                      (abs(delta) > 1) ? "much " : "",
-                      (delta > 0) ? "brighter" : "less brightly");
+                if (is_plural(obj))
+                    pline((abs(delta) > 1)
+                          ? ((delta > 0) ? "%s shine much brighter."
+                                         : "%s shine much less brightly.")
+                          : ((delta > 0) ? "%s shine brighter."
+                                         : "%s shine less brightly."),
+                          buf);
+                else
+                    pline((abs(delta) > 1)
+                          ? ((delta > 0) ? "%s shines much brighter."
+                                         : "%s shines much less brightly.")
+                          : ((delta > 0) ? "%s shines brighter."
+                                         : "%s shines less brightly."),
+                          buf);
             }
         }
     }
@@ -2896,7 +2910,7 @@ hornoplenty(
         }
     } else {
         struct obj *obj;
-        const char *what;
+        int what; /* 0: some potions, 1: a potion, 2: some food */
 
         consume_obj_charge(horn, !tipping);
         if (!rn2(13)) {
@@ -2909,15 +2923,17 @@ hornoplenty(
                 if (obj->otyp == POT_OIL)
                     fixup_oil(obj, (struct obj *) NULL);
             }
-            what = (obj->quan > 1L) ? "Some potions" : "A potion";
+            what = (obj->quan > 1L) ? 0 : 1;
         } else {
             obj = mkobj(FOOD_CLASS, FALSE);
             if (obj->otyp == FOOD_RATION && !rn2(7))
                 obj->otyp = LUMP_OF_ROYAL_JELLY;
-            what = "Some food";
+            what = 2;
         }
         ++objcount;
-        pline("%s %s out.", what, vtense(what, "spill"));
+        pline(what == 0 ? "Some potions spill out."
+              : what == 1 ? "A potion spills out."
+                : "Some food spills out.");
         obj->blessed = horn->blessed;
         obj->cursed = horn->cursed;
         obj->owt = weight(obj);
