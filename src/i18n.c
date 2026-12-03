@@ -514,6 +514,29 @@ i18n_slots(const struct i18n_conv *cvs, int ncv, enum i18n_atype *slots)
     return n;
 }
 
+/* for a caller that builds the argument list itself: the type of each
+   argument 'fmt' takes, in order, '*' included, as one character each in
+   'types' (not a string): i int (also %c), u unsigned, l long, L unsigned
+   long, q long long, Q unsigned long long, s char *, p void *.  Returns how
+   many, or -1 if the format is not one i18n_vsnprintf() reads (including
+   %n and positional ones) or takes more than 'maxn' arguments */
+int
+i18n_fmt_types(const char *fmt, char *types, int maxn)
+{
+    static const char tchar[] = "iulLqQsp"; /* in enum i18n_atype order */
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    int ncv, n, i;
+    boolean positional;
+
+    if (!i18n_scan(fmt, cvs, &ncv, &positional) || positional
+        || (n = i18n_slots(cvs, ncv, slots)) < 0 || n > maxn)
+        return -1;
+    for (i = 0; i < n; ++i)
+        types[i] = tchar[slots[i]];
+    return n;
+}
+
 /* can the translation 'tr' be rendered from the arguments of English
    format 'eng'? */
 staticfn boolean

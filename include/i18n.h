@@ -23,6 +23,10 @@ extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
 extern const char *i18n_ngettext(const char *, const char *, long);
 
+/* argument types of a format, for callers that build the arguments from
+   something other than C values; see src/i18n.c.  -1 if unreadable */
+extern int i18n_fmt_types(const char *, char *, int);
+
 /* vsnprintf() that formats the translation of the format if it has one;
    otherwise, or if the translation does not fit, the format itself */
 extern int i18n_vsnprintf(char *, size_t, const char *, va_list);

@@ -106,6 +106,43 @@ check("dangling msgid", nh.gettext("dangling"), "dangling");
 check("format miss", nh.i18n_format("unknown %s %d", "x", 7), "unknown x 7");
 check("format miss, %%", nh.i18n_format("50%% of %s", "x"), "50% of x");
 
+-- the hook must refuse what would make a real printf misbehave: a
+-- conversion that does not match the Lua argument, the wrong number of
+-- arguments, %n and anything unsupported.  Each is a Lua error raised
+-- before anything is formatted.
+local function refused(what, ...)
+   local ok = pcall(...);
+   if ok then
+      error(what .. ": not refused", 2);
+   end
+end
+
+refused("%s given a number", nh.i18n_format, "bad1 %s", 1);
+refused("%d given a string", nh.i18n_format, "bad2 %d", "x");
+refused("%d given a numeric string", nh.i18n_format, "bad2b %d", "5");
+refused("%s given nothing", nh.i18n_format, "bad3 %s");
+refused("%d given nothing", nh.i18n_format, "bad3b %d");
+refused("too few arguments", nh.i18n_format, "bad4 %s %s", "a");
+refused("too many arguments", nh.i18n_format, "bad5 %s", "a", "b");
+refused("arguments but no conversion", nh.i18n_format, "bad5b", "a");
+refused("%n", nh.i18n_format, "bad6 %n", 1);
+refused("%n with a string", nh.i18n_format, "bad6b %n", "x");
+refused("%f", nh.i18n_format, "bad7 %f", 1);
+refused("%zu", nh.i18n_format, "bad8 %zu", 1);
+refused("dangling percent", nh.i18n_format, "bad9 %");
+refused("positional", nh.i18n_format, "bad10 %1$s", "x");
+refused("star width given a string", nh.i18n_format, "bad11 %*d", "x", 1);
+refused("%ld", nh.i18n_format, "bad12 %ld", 1);
+refused("_n: %s given a number", nh.i18n_format_n, 8, "bad1 %s", 1);
+refused("_n: %n", nh.i18n_format_n, 8, "bad6 %n", 1);
+refused("_n: too many arguments", nh.i18n_format_n, 8, "bad5 %s", "a", "b");
+-- and it is still usable afterwards
+check("valid after refusals", nh.i18n_format("ok %s %d %%", "a", 3),
+      "ok a 3 %");
+check("valid star, after refusals", nh.i18n_format("ok %*d|", 4, 7),
+      "ok    7|");
+check("valid none, after refusals", nh.i18n_format("ok"), "ok");
+
 -- formatter: translations
 check("no conversions", nh.i18n_format("f0 plain text"), "F0 testo");
 check("sequential", nh.i18n_format("f1 %s and %s.", "a", "b"), "F1 a e b.");
