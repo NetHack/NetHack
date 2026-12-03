@@ -163,9 +163,10 @@ alreadynamed(struct monst *mtmp, char *monnambuf, char *usrbuf)
         boolean name_not_title = (has_mgivenname(mtmp)
                                   || type_is_pname(mtmp->data)
                                   || mtmp->isshk);
-        pline("%s would rather keep %s existing %s.", upstart(monnambuf),
-              is_rider(mtmp->data) ? "its" : mhis(mtmp),
-              name_not_title ? "name" : "title");
+        pline(name_not_title ? "%s would rather keep %s existing name."
+                             : "%s would rather keep %s existing title.",
+              upstart(monnambuf),
+              is_rider(mtmp->data) ? "its" : mhis(mtmp));
         return TRUE;
     } else if (fuzzymatch(usrbuf, monnambuf, " -_", TRUE)
                /* catch trying to name "the Oracle" as "Oracle" */
@@ -713,8 +714,8 @@ namefloorobj(void)
     }
     if (!obj) {
         /* "under you" is safe here since there's no object to hide under */
-        There("doesn't seem to be any object %s.",
-              u_at(cc.x, cc.y) ? "under you" : "there");
+        There(u_at(cc.x, cc.y) ? "doesn't seem to be any object under you."
+                               : "doesn't seem to be any object there.");
         return;
     }
     /* note well: 'obj' might be an instance of STRANGE_OBJECT if target
@@ -748,15 +749,15 @@ namefloorobj(void)
         unames[4] = roguename();
         /* silly */
         unames[5] = "Wibbly Wobbly";
-        pline("%s %s to call you \"%s.\"",
-              The(buf), use_plural ? "decide" : "decides",
-              unames[rn2_on_display_rng(SIZE(unames))]);
+        pline(use_plural ? "%s decide to call you \"%s.\""
+                         : "%s decides to call you \"%s.\"",
+              The(buf), unames[rn2_on_display_rng(SIZE(unames))]);
     } else if (call_ok(obj) == GETOBJ_EXCLUDE) {
-        pline("%s %s can't be assigned a type name.",
-              use_plural ? "Those" : "That", buf);
+        pline(use_plural ? "Those %s can't be assigned a type name."
+                         : "That %s can't be assigned a type name.", buf);
     } else if (!obj->dknown) {
-        You("don't know %s %s well enough to name %s.",
-            use_plural ? "those" : "that", buf, use_plural ? "them" : "it");
+        You(use_plural ? "don't know those %s well enough to name them."
+                       : "don't know that %s well enough to name it.", buf);
     } else {
         docall(obj);
     }
