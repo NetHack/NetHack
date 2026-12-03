@@ -1971,7 +1971,7 @@ optfn_language(
         return optn_ok;
     }
     if (req == do_set) {
-        /* language:it reads the catalog dat/lang_it.po; startup only */
+        /* language:it reads lang_it.po from the data files; startup only */
         if ((op = string_for_env_opt(allopt[optidx].name, opts, FALSE))
             == empty_optstr)
             return optn_err;

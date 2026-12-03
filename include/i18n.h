@@ -13,7 +13,7 @@
 extern void i18n_init(void);
 extern void i18n_free(void);
 
-/* the "language" option; code is "" or "en" for none, else letters only */
+/* the "language" option; code is "" or "en" for none, else letters and '_' */
 extern boolean i18n_set_language(const char *);
 extern const char *i18n_language(void);    /* "" when none */
 extern int i18n_skipped(void);    /* entries dropped by the last load */
