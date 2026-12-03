@@ -13,6 +13,8 @@ staticfn boolean mhitm_mgc_atk_negated(struct monst *, struct monst *,
 staticfn boolean known_hitum(struct monst *, struct obj *, int *, int, int,
                            struct attack *, int) NONNULLARG13;
 staticfn boolean theft_petrifies(struct obj *) NONNULLARG1;
+staticfn int fire_effect(struct permonst *, struct attack *) NONNULLARG12;
+staticfn int poison_subject(struct monst *, struct attack *) NONNULLARG12;
 staticfn void mhitm_really_poison(struct monst *, struct attack *,
                                   struct monst *, struct mhitm_data *);
 staticfn void steal_it(struct monst *, struct attack *) NONNULLARG1;
@@ -1217,12 +1219,17 @@ hmon_hitmon_misc_obj(
         if (ismnum(obj->corpsenm)
             && touch_petrifies(&mons[obj->corpsenm])) {
             /*learn_egg_type(obj->corpsenm);*/
-            pline("Splat!  You hit %s with %s %s egg%s!",
-                  mon_nam(mon),
-                  obj->known ? "the" : cnt > 1L ? "some" : "a",
-                  obj->known ? mons[obj->corpsenm].pmnames[NEUTRAL]
-                  : "petrifying",
-                  plur(cnt));
+            if (obj->known)
+                pline(cnt > 1L ? "Splat!  You hit %s with the %s eggs!"
+                               : "Splat!  You hit %s with the %s egg!",
+                      mon_nam(mon),
+                      i18n_species(mons[obj->corpsenm].pmnames[NEUTRAL],
+                                   FALSE));
+            else
+                pline(cnt > 1L
+                          ? "Splat!  You hit %s with some petrifying eggs!"
+                          : "Splat!  You hit %s with a petrifying egg!",
+                      mon_nam(mon));
             obj->known = 1; /* (not much point...) */
             useup_eggs(obj);
             if (!munstone(mon, TRUE))
@@ -1235,13 +1242,17 @@ hmon_hitmon_misc_obj(
             /*return (boolean) (!DEADMONSTER(mon));*/
         } else { /* ordinary egg(s) */
             enum monnums mnum = obj->corpsenm;
-            const char *eggp =
-                (ismnum(mnum) && obj->known)
-                    ? the(mons[mnum].pmnames[NEUTRAL])
-                    : (cnt > 1L) ? "some" : "an";
 
-            You("hit %s with %s egg%s.", mon_nam(mon), eggp,
-                plur(cnt));
+            /* every egg that can be known is of a lower case species, so
+               the(name) is "the " and the name */
+            if (ismnum(mnum) && obj->known)
+                You(cnt > 1L ? "hit %s with the %s eggs."
+                             : "hit %s with the %s egg.",
+                    mon_nam(mon),
+                    i18n_species(mons[mnum].pmnames[NEUTRAL], FALSE));
+            else
+                You(cnt > 1L ? "hit %s with some eggs."
+                             : "hit %s with an egg.", mon_nam(mon));
             if (touch_petrifies(hmd->mdat) && !stale_egg(obj)) {
                 pline_The((cnt == 1L) ? "egg isn't alive any more..."
                                       : "eggs aren't alive any more...");
@@ -2267,11 +2278,17 @@ steal_it(struct monst *mdef, struct attack *mattk)
            but was using hardcoded pronouns She/her for target monster;
            switch to dynamic pronoun */
         if (gender(mdef) == (int) u.mfemale
-            && gy.youmonst.data->mlet == S_NYMPH)
-            You("charm %s.  %s gladly hands over %s%s possessions.",
-                mon_nam(mdef), upstart(strcpy(heshe, mhe(mdef))),
-                !gold ? "" : "most of ", mhis(mdef));
-        else
+            && gy.youmonst.data->mlet == S_NYMPH) {
+            /* the pronouns are English; a translation drops them */
+            if (gold)
+                You("charm %s.  %s gladly hands over most of %s possessions.",
+                    mon_nam(mdef), upstart(strcpy(heshe, mhe(mdef))),
+                    mhis(mdef));
+            else
+                You("charm %s.  %s gladly hands over %s possessions.",
+                    mon_nam(mdef), upstart(strcpy(heshe, mhe(mdef))),
+                    mhis(mdef));
+        } else
             You("seduce %s and %s starts to take off %s clothes.",
                 mon_nam(mdef), mhe(mdef), mhis(mdef));
     }
@@ -2588,6 +2605,19 @@ mhitm_ad_drli(
     }
 }
 
+/* which of the phrases of on_fire() applies, for choosing a whole message */
+staticfn int
+fire_effect(struct permonst *pd, struct attack *mattk)
+{
+    const char *how = on_fire(pd, mattk);
+
+    return !strcmp(how, "already on fire") ? 0
+           : !strcmp(how, "boiling") ? 1
+             : !strcmp(how, "melting") ? 2
+               : !strcmp(how, "heating up") ? 3
+                 : !strcmp(how, "being roasted") ? 4 : 5;
+}
+
 void
 mhitm_ad_fire(
     struct monst *magr, struct attack *mattk,
@@ -2602,8 +2632,16 @@ mhitm_ad_fire(
             mhm->damage = 0;
             return;
         }
-        if (!Blind)
-            pline("%s is %s!", Monnam(mdef), on_fire(pd, mattk));
+        if (!Blind) {
+            int fx = fire_effect(pd, mattk);
+
+            pline(fx == 0 ? "%s is already on fire!"
+                  : fx == 1 ? "%s is boiling!"
+                    : fx == 2 ? "%s is melting!"
+                      : fx == 3 ? "%s is heating up!"
+                        : fx == 4 ? "%s is being roasted!"
+                          : "%s is on fire!", Monnam(mdef));
+        }
         if (completelyburns(pd)) { /* paper golem or straw golem */
             if (!Blind)
                 /* note: the life-saved case is hypothetical because
@@ -2633,7 +2671,14 @@ mhitm_ad_fire(
         /* mhitu */
         hitmsg(magr, mattk);
         if (!mhitm_mgc_atk_negated(magr, mdef, TRUE)) {
-            pline("You're %s!", on_fire(pd, mattk));
+            int fx = fire_effect(pd, mattk);
+
+            pline(fx == 0 ? "You're already on fire!"
+                  : fx == 1 ? "You're boiling!"
+                    : fx == 2 ? "You're melting!"
+                      : fx == 3 ? "You're heating up!"
+                        : fx == 4 ? "You're being roasted!"
+                          : "You're on fire!");
             if (completelyburns(pd)) { /* paper or straw golem */
                 You("go up in flames!");
                 monstunseesu(M_SEEN_FIRE);
@@ -2661,8 +2706,16 @@ mhitm_ad_fire(
             mhm->damage = 0;
             return;
         }
-        if (gv.vis && canseemon(mdef))
-            pline_mon(mdef, "%s is %s!", Monnam(mdef), on_fire(pd, mattk));
+        if (gv.vis && canseemon(mdef)) {
+            int fx = fire_effect(pd, mattk);
+
+            pline_mon(mdef, fx == 0 ? "%s is already on fire!"
+                      : fx == 1 ? "%s is boiling!"
+                        : fx == 2 ? "%s is melting!"
+                          : fx == 3 ? "%s is heating up!"
+                            : fx == 4 ? "%s is being roasted!"
+                              : "%s is on fire!", Monnam(mdef));
+        }
         if (completelyburns(pd)) { /* paper golem or straw golem */
             /* note: the life-saved case is hypothetical because
                life-saving doesn't work for golems */
@@ -3166,6 +3219,20 @@ mhitm_ad_curs(
     }
 }
 
+/* which of the words of mpoisons_subj() applies, for choosing a whole
+   message */
+staticfn int
+poison_subject(struct monst *mon, struct attack *mattk)
+{
+    const char *subj = mpoisons_subj(mon, mattk);
+
+    return !strcmp(subj, "attack") ? 0
+           : !strcmp(subj, "weapon") ? 1
+             : !strcmp(subj, "contact") ? 2
+               : !strcmp(subj, "gaze") ? 3
+                 : !strcmp(subj, "bite") ? 4 : 5;
+}
+
 /* Helper for mhitm_ad_drst(), containing some code that is also called from
  * mhitm_ad_phys (for poisoned weapons) and shouldn't be subject to magic
  * cancellation or a 1/8 chance roll.
@@ -3175,9 +3242,16 @@ staticfn void
 mhitm_really_poison(struct monst *magr, struct attack *mattk,
                     struct monst *mdef, struct mhitm_data *mhm)
 {
-    if (gv.vis && canspotmon(magr))
-        pline("%s %s was poisoned!", s_suffix(Monnam(magr)),
-              mpoisons_subj(magr, mattk));
+    if (gv.vis && canspotmon(magr)) {
+        int ps = poison_subject(magr, mattk);
+
+        pline(ps == 0 ? "%s attack was poisoned!"
+              : ps == 1 ? "%s weapon was poisoned!"
+                : ps == 2 ? "%s contact was poisoned!"
+                  : ps == 3 ? "%s gaze was poisoned!"
+                    : ps == 4 ? "%s bite was poisoned!"
+                      : "%s sting was poisoned!", s_suffix(Monnam(magr)));
+    }
     if (resists_poison(mdef)) {
         if (gv.vis && canspotmon(mdef) && canspotmon(magr))
             pline_The("poison doesn't seem to affect %s.",
@@ -3200,7 +3274,14 @@ mhitm_ad_drst(
     if (magr == &gy.youmonst) {
         /* uhitm */
         if (!negated && !rn2(8)) {
-            Your("%s was poisoned!", mpoisons_subj(magr, mattk));
+            int ps = poison_subject(magr, mattk);
+
+            pline(ps == 0 ? "Your attack was poisoned!"
+                  : ps == 1 ? "Your weapon was poisoned!"
+                    : ps == 2 ? "Your contact was poisoned!"
+                      : ps == 3 ? "Your gaze was poisoned!"
+                        : ps == 4 ? "Your bite was poisoned!"
+                          : "Your sting was poisoned!");
             if (resists_poison(mdef)) {
                 pline_The("poison doesn't seem to affect %s.", mon_nam(mdef));
             } else {
@@ -5755,8 +5836,23 @@ hmonas(struct monst *mon)
                     if (!strcmp(verb, "hit")
                         || (mattk->aatyp == AT_CLAW && humanoid(mon->data)))
                         verb = "attack";
-                    Your("%s %s harmlessly through %s.",
-                         verb, vtense(verb, "pass"), mon_nam(mon));
+                    /* the verbs come from the switch above */
+                    pline(!strcmp(verb, "attack")
+                              ? "Your attack passes harmlessly through %s."
+                          : !strcmp(verb, "claws")
+                              ? "Your claws pass harmlessly through %s."
+                          : !strcmp(verb, "touch")
+                              ? "Your touch passes harmlessly through %s."
+                          : !strcmp(verb, "tentacles")
+                              ? "Your tentacles pass harmlessly through %s."
+                          : !strcmp(verb, "kick")
+                              ? "Your kick passes harmlessly through %s."
+                          : !strcmp(verb, "head butt")
+                              ? "Your head butt passes harmlessly through %s."
+                          : !strcmp(verb, "bite")
+                              ? "Your bite passes harmlessly through %s."
+                              : "Your sting passes harmlessly through %s.",
+                          mon_nam(mon));
                 } else {
                     /* either not a shade or no special silver/blessed damage,
                        other unsolid monsters are immune to AT_TUCH+AD_WRAP */
@@ -5844,19 +5940,19 @@ hmonas(struct monst *mon)
                     unconcerned = FALSE;
             }
             if (mon->data == &mons[PM_SHADE]) {
-                const char *verb = byhand ? "grasp" : "hug";
-
                 /* hugging a shade; successful if blessed outermost armor
                    for normal hug, or blessed gloves or silver ring(s) for
                    choking hug; deals damage but never grabs hold */
                 if (specialdmg) {
-                    You("%s %s%s", verb, mon_nam(mon), exclam(specialdmg));
+                    You(byhand ? "grasp %s%s" : "hug %s%s", mon_nam(mon),
+                        exclam(specialdmg));
                     if (silverhit && flags.verbose)
                         silver_sears(&gy.youmonst, mon, silverhit);
                     sum[i] = damageum(mon, mattk, specialdmg);
                 } else {
-                    Your("%s passes harmlessly through %s.",
-                         verb, mon_nam(mon));
+                    Your(byhand ? "grasp passes harmlessly through %s."
+                                : "hug passes harmlessly through %s.",
+                         mon_nam(mon));
                 }
                 break;
             }
@@ -6501,11 +6597,11 @@ flash_hits_mon(
 
         /* if glyph has changed then hero saw something happen */
         if (glyph_at(mx, my) != oldglyph) {
-            pline("That %s is really %s%c", whatbuf,
+            pline(mtmp->mtame ? "That %s is really %s."
+                              : "That %s is really %s!", whatbuf,
                   /* y_monnam()+a_monnam() */
                   x_monnam(mtmp, mtmp->mtame ? ARTICLE_YOUR : ARTICLE_A,
-                           (char *) 0, 0, FALSE),
-                  mtmp->mtame ? '.' : '!');
+                           (char *) 0, 0, FALSE));
             res = 1;
         }
     }
