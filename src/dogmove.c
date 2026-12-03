@@ -354,8 +354,8 @@ dog_starve(struct monst *mtmp)
     else if (cansee(mtmp->mx, mtmp->my))
         pline_mon(mtmp, "%s starves.", Monnam(mtmp));
     else
-        You_feel("%s for a moment.",
-                    Hallucination ? "bummed" : "sad");
+        You_feel(Hallucination ? "bummed for a moment."
+                               : "sad for a moment.");
     mondied(mtmp);
 }
 
@@ -1530,12 +1530,14 @@ quickmimic(struct monst *mtmp)
             Your("leash goes slack.");
             m_unleash(mtmp, FALSE);
         }
-        if (glyph_at(mtmp->mx, mtmp->my) != prev_glyph)
-            You("%s %s %s where %s was!",
-                seeloc ? "see" : "sense that",
-                (what != something) ? an(what) : what,
-                seeloc ? "appear" : "has appeared", buf);
-        else
+        if (glyph_at(mtmp->mx, mtmp->my) != prev_glyph) {
+            if (seeloc)
+                You("see %s appear where %s was!",
+                    (what != something) ? an(what) : what, buf);
+            else
+                You("sense that %s has appeared where %s was!",
+                    (what != something) ? an(what) : what, buf);
+        } else
             You("sense that %s feels rather %s-ish.", buf, what);
 
         display_nhwindow(WIN_MAP, TRUE);
