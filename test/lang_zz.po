@@ -3,8 +3,8 @@
 # NetHack may be freely redistributed.  See license for details.
 
 # Test catalog for test/test_i18n.lua.  "zz" is not a real language; the
-# file is copied into the playground by tools/nhtest.py and is never
-# installed.  Entries marked BAD are malformed on purpose.
+# file has to be copied into the game directory before test_i18n.lua is
+# run, and is never installed.  Entries marked BAD are malformed on purpose.
 
 msgid ""
 msgstr ""

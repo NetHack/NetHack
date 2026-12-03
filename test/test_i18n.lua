@@ -5,7 +5,7 @@
 -- Test the translation catalog (nh.gettext, nh.ngettext, nh.language) and
 -- the safe formatter, through nh.i18n_format(fmt, ...), which formats like
 -- vpline() does: strings and integers are passed as char * and int.
--- Needs test/lang_zz.po in the game directory; tools/nhtest.py copies it.
+-- Needs test/lang_zz.po copied into the game directory first.
 
 local orig_lang = nh.language();
 
