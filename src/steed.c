@@ -331,8 +331,10 @@ mount_steed(
         return (FALSE);
     }
     if (!force && uarm && is_metallic(uarm) && greatest_erosion(uarm)) {
-        Your("%s armor is too stiff to be able to mount %s.",
-             uarm->oeroded ? "rusty" : "corroded", mon_nam(mtmp));
+        Your(uarm->oeroded
+             ? "rusty armor is too stiff to be able to mount %s."
+             : "corroded armor is too stiff to be able to mount %s.",
+             mon_nam(mtmp));
         return (FALSE);
     }
     if (!force
@@ -634,8 +636,8 @@ dismount_steed(
     case DISMOUNT_BYCHOICE:
     default:
         if (otmp && otmp->cursed) {
-            You("can't.  The saddle %s cursed.",
-                otmp->bknown ? "is" : "seems to be");
+            You(otmp->bknown ? "can't.  The saddle is cursed."
+                             : "can't.  The saddle seems to be cursed.");
             otmp->bknown = 1; /* ok to skip set_bknown() here */
             return;
         }
