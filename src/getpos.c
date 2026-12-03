@@ -963,9 +963,15 @@ getpos(coord *ccp, boolean force, const char *goal)
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_AUTODESC]) {
             iflags.autodescribe = !iflags.autodescribe;
-            pline("Automatic description %sis %s.",
-                  flags.verbose ? "of features under cursor " : "",
-                  iflags.autodescribe ? "on" : "off");
+            if (flags.verbose)
+                pline(iflags.autodescribe
+                      ? "Automatic description of features under cursor "
+                        "is on."
+                      : "Automatic description of features under cursor "
+                        "is off.");
+            else
+                pline(iflags.autodescribe ? "Automatic description is on."
+                                          : "Automatic description is off.");
             if (!iflags.autodescribe)
                 show_goal_msg = TRUE;
             msg_given = TRUE;
@@ -990,10 +996,10 @@ getpos(coord *ccp, boolean force, const char *goal)
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_MENU]) {
             iflags.getloc_usemenu = !iflags.getloc_usemenu;
-            pline("%s a menu to show possible targets%s.",
-                  iflags.getloc_usemenu ? "Using" : "Not using",
-                  iflags.getloc_usemenu
-                      ? " for 'm|M', 'o|O', 'd|D', and 'x|X'" : "");
+            pline(iflags.getloc_usemenu
+                  ? "Using a menu to show possible targets"
+                    " for 'm|M', 'o|O', 'd|D', and 'x|X'."
+                  : "Not using a menu to show possible targets.");
             msg_given = TRUE;
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_SELF]) {
@@ -1006,8 +1012,11 @@ getpos(coord *ccp, boolean force, const char *goal)
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_MOVESKIP]) {
             iflags.getloc_moveskip = !iflags.getloc_moveskip;
-            pline("%skipping over similar terrain when fastmoving the cursor.",
-                  iflags.getloc_moveskip ? "S" : "Not s");
+            pline(iflags.getloc_moveskip
+                  ? "Skipping over similar terrain when fastmoving the "
+                    "cursor."
+                  : "Not skipping over similar terrain when fastmoving the "
+                    "cursor.");
             msg_given = TRUE;
             goto nxtc;
         } else if ((cp = strchr(mMoOdDxX, c)) != 0) { /* 'm|M', 'o|O', &c */
