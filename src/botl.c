@@ -4403,7 +4403,7 @@ status_hilite_menu_fld(int fld)
         any = cg.zeroany;
         any.a_int = -1;
         add_menu(tmpwin, &nul_glyphinfo, &any, 'X', 0, ATR_NONE, clr,
-                 "Remove selected hilites", MENU_ITEMFLAGS_NONE);
+                 "Remove selected hilites", MENU_ITEMFLAGS_SKIPINVERT);
     }
 
 #ifndef SCORE_ON_BOTL
@@ -4419,7 +4419,7 @@ status_hilite_menu_fld(int fld)
         any = cg.zeroany;
         any.a_int = -2;
         add_menu(tmpwin, &nul_glyphinfo, &any, 'Z', 0, ATR_NONE,
-                 clr, "Add new hilites", MENU_ITEMFLAGS_NONE);
+                 clr, "Add new hilites", MENU_ITEMFLAGS_SKIPINVERT);
     }
 
     Sprintf(buf, "Current %s hilites:", initblstats[fld].fldname);

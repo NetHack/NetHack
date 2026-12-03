@@ -20,6 +20,7 @@
     <UtilDir>$(RootDir)util\</UtilDir>
     <SysShareDir>$(RootDir)sys\share\</SysShareDir>
     <SysWindDir>$(RootDir)sys\windows\</SysWindDir>
+    <SysUnixDir>$(RootDir)sys\unix\</SysUnixDir>
     <vsDir>$(SysWindDir)vs\</vsDir>
     <WinShareDir>$(RootDir)win\share\</WinShareDir>
     <WinTtyDir>$(RootDir)win\tty\</WinTtyDir>

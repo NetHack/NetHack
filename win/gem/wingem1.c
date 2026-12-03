@@ -71,7 +71,7 @@ extern winid WIN_MESSAGE, WIN_MAP, WIN_STATUS, WIN_INVEN;
 #define BUFSZ 256
 short mar_set_tile_mode(short);                   /* forward decl */
 extern long yn_number;                           /* from decl.c (long in 3.7) */
-extern char mapped_menu_cmds[];                /* from options.c */
+extern int get_menu_key_cmd(char);               /* from options.c */
 extern short mar_iflags_numpad(void);            /* from wingem.c */
 extern void Gem_raw_print(const char *);       /* from wingem.c */
 extern short mar_hp_query(void);                 /* from wingem.c */
@@ -2530,26 +2530,31 @@ scroll_top_dialog(char ch)
 {
     WIN *w;
     DIAINFO *dinf;
+    int mcmd;
 
     if ((w = get_top_window()) && (dinf = (DIAINFO *) w->dialog)
         && dinf->di_tree == zz_oblist[LINES]) {
-        switch (ch) {
-        case ' ':
+        if (ch == ' ') {
+            /* space pages forward, or ends the menu on its last page */
             if (scroll_menu.vpos == scroll_menu.vmax) {
                 send_return();
-                break;
+                return TRUE;
             }
-        /* Fall thru */
-        case MENU_NEXT_PAGE:
+            mcmd = MENUCMD_NEXT_PAGE;
+        } else {
+            mcmd = get_menu_key_cmd(ch);
+        }
+        switch (mcmd) {
+        case MENUCMD_NEXT_PAGE:
             scroll_window(w, PAGE_DOWN, NULL);
             break;
-        case MENU_PREVIOUS_PAGE:
+        case MENUCMD_PREVIOUS_PAGE:
             scroll_window(w, PAGE_UP, NULL);
             break;
-        case MENU_FIRST_PAGE:
+        case MENUCMD_FIRST_PAGE:
             scroll_window(w, WIN_START, NULL);
             break;
-        case MENU_LAST_PAGE:
+        case MENUCMD_LAST_PAGE:
             scroll_window(w, WIN_END, NULL);
             break;
         default:
@@ -2678,60 +2683,68 @@ Inv_Handler(XEVENT *xev)
             case '\n':
             case '\r':
                 break;
-            case MENU_SELECT_PAGE:
-                if (Inv_how == PICK_NONE)
-                    goto find_acc;
-                if (Inv_how == PICK_ANY)
-                    set_all_on_page((short) scroll_menu.vpos,
-                                    scroll_menu.vpage);
-                break;
-            case MENU_SELECT_ALL:
-                if (Inv_how == PICK_NONE)
-                    goto find_acc;
-                if (Inv_how == PICK_ANY)
-                    set_all_on_page(0, (short) scroll_menu.vsize);
-                break;
-            case MENU_UNSELECT_PAGE:
-                unset_all_on_page((short) scroll_menu.vpos, scroll_menu.vpage);
-                break;
-            case MENU_UNSELECT_ALL:
-                unset_all_on_page(0, (short) scroll_menu.vsize);
-                break;
-            case MENU_INVERT_PAGE:
-                if (Inv_how == PICK_NONE)
-                    goto find_acc;
-                if (Inv_how == PICK_ANY)
-                    invert_all_on_page((short) scroll_menu.vpos,
-                                       scroll_menu.vpage, 0);
-                break;
-            case MENU_INVERT_ALL:
-                if (Inv_how == PICK_NONE)
-                    goto find_acc;
-                if (Inv_how == PICK_ANY)
-                    invert_all_on_page(0, (short) scroll_menu.vsize, 0);
-                break;
-            case MENU_SEARCH:
-                if (Inv_how != PICK_NONE) {
-                    char buf[BUFSZ];
-                    Gem_getlin("Search for:", buf);
-                    if (!*buf || buf[0] == '\033')
-                        break;
-                    for (it = invent_list; it; it = it->Gmi_next) {
-                        if (it->Gmi_identifier && strstr(it->Gmi_str, buf)) {
-                            it->Gmi_selected = TRUE;
-                            if (Inv_how != PICK_ANY) {
-                                my_close_dialog(Inv_dialog, FALSE);
-                                break;
-                            }
-                        }
-                    }
-                }
-                break;
             case C('c'):
                 clipbrd_save(invent_list, num_inv_lines,
                              xev->ev_mmokstate & K_SHIFT, TRUE);
                 break;
             default:
+                /* menu commands, possibly rebound by the user */
+                switch (get_menu_key_cmd(ch)) {
+                case MENUCMD_SELECT_PAGE:
+                    if (Inv_how == PICK_NONE)
+                        goto find_acc;
+                    if (Inv_how == PICK_ANY)
+                        set_all_on_page((short) scroll_menu.vpos,
+                                        scroll_menu.vpage);
+                    break;
+                case MENUCMD_SELECT_ALL:
+                    if (Inv_how == PICK_NONE)
+                        goto find_acc;
+                    if (Inv_how == PICK_ANY)
+                        set_all_on_page(0, (short) scroll_menu.vsize);
+                    break;
+                case MENUCMD_UNSELECT_PAGE:
+                    unset_all_on_page((short) scroll_menu.vpos,
+                                      scroll_menu.vpage);
+                    break;
+                case MENUCMD_UNSELECT_ALL:
+                    unset_all_on_page(0, (short) scroll_menu.vsize);
+                    break;
+                case MENUCMD_INVERT_PAGE:
+                    if (Inv_how == PICK_NONE)
+                        goto find_acc;
+                    if (Inv_how == PICK_ANY)
+                        invert_all_on_page((short) scroll_menu.vpos,
+                                           scroll_menu.vpage, 0);
+                    break;
+                case MENUCMD_INVERT_ALL:
+                    if (Inv_how == PICK_NONE)
+                        goto find_acc;
+                    if (Inv_how == PICK_ANY)
+                        invert_all_on_page(0, (short) scroll_menu.vsize, 0);
+                    break;
+                case MENUCMD_SEARCH:
+                    if (Inv_how != PICK_NONE) {
+                        char buf[BUFSZ];
+                        Gem_getlin("Search for:", buf);
+                        if (!*buf || buf[0] == '\033')
+                            break;
+                        for (it = invent_list; it; it = it->Gmi_next) {
+                            if (it->Gmi_identifier
+                                && strstr(it->Gmi_str, buf)) {
+                                it->Gmi_selected = TRUE;
+                                if (Inv_how != PICK_ANY) {
+                                    my_close_dialog(Inv_dialog, FALSE);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                default: /* MENUCMD_NONE or an unhandled menu cmd */
+                    goto find_acc;
+                }
+                break;
             find_acc:
                 if (Inv_how == PICK_NONE)
                     my_close_dialog(Inv_dialog, TRUE);
