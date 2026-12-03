@@ -203,11 +203,27 @@ flooreffects(
         tseen = t->tseen ? TRUE : FALSE;
         if (((mtmp = m_at(x, y)) && mtmp->mtrapped)
             || (u.utrap && u_at(x,y))) {
-            if (*verb && (cansee(x, y) || distu(x, y) == 0))
-                pline("%s boulder %s into the pit%s.",
-                      Blind ? "A" : "The",
-                      vtense((const char *) 0, verb),
-                      mtmp ? "" : " with you");
+            if (*verb && (cansee(x, y) || distu(x, y) == 0)) {
+                boolean fell = !strcmp(verb, "fall"),
+                        dropped = !strcmp(verb, "drop");
+
+                /* other verbs, and a blind hero with a monster in the pit,
+                   keep the composed sentence */
+                if ((fell || dropped) && !Blind && mtmp)
+                    pline(fell ? "The boulder falls into the pit."
+                               : "The boulder drops into the pit.");
+                else if ((fell || dropped) && !Blind)
+                    pline(fell ? "The boulder falls into the pit with you."
+                               : "The boulder drops into the pit with you.");
+                else if ((fell || dropped) && !mtmp)
+                    pline(fell ? "A boulder falls into the pit with you."
+                               : "A boulder drops into the pit with you.");
+                else
+                    pline("%s boulder %s into the pit%s.",
+                          Blind ? "A" : "The",
+                          vtense((const char *) 0, verb),
+                          mtmp ? "" : " with you");
+            }
             if (mtmp) {
                 if (!passes_walls(mtmp->data) && !throws_rocks(mtmp->data)) {
                     /* dieroll was rnd(20); 1: maximum chance to hit
@@ -554,7 +570,7 @@ dosinkring(struct obj *obj)
     case RIN_AGGRAVATE_MONSTER:
         if (Hallucination)
             pline("Several %s buzz angrily around the sink.",
-                  makeplural(rndmonnam(NULL)));
+                  i18n_species(rndmonnam(NULL), TRUE));
         else
             pline("Several flies buzz angrily around the sink.");
         break;
@@ -723,12 +739,29 @@ canletgo(struct obj *obj, const char *word)
         /* getobj() kludge sets corpsenm to user's specified count
            when refusing to split a stack of cursed loadstones */
         if (*word) {
+            boolean thr = !strcmp(word, "throw"), drp = !strcmp(word, "drop");
+
             /* getobj() ignores a count for throwing since that is
                implicitly forced to be 1; replicate its kludge... */
-            if (!strcmp(word, "throw") && obj->quan > 1L)
+            if (thr && obj->quan > 1L)
                 obj->corpsenm = 1;
-            pline("For some reason, you cannot %s%s the stone%s!", word,
-                  obj->corpsenm ? " any of" : "", plur(obj->quan));
+            /* a count with a single stone, or another word, keeps the
+               composed sentence */
+            if ((thr || drp) && !obj->corpsenm) {
+                if (obj->quan == 1L)
+                    pline(thr ? "For some reason, you cannot throw the stone!"
+                          : "For some reason, you cannot drop the stone!");
+                else
+                    pline(thr ? "For some reason, you cannot throw the stones!"
+                          : "For some reason, you cannot drop the stones!");
+            } else if ((thr || drp) && obj->quan > 1L) {
+                pline(thr
+                      ? "For some reason, you cannot throw any of the stones!"
+                      : "For some reason, you cannot drop any of the stones!");
+            } else {
+                pline("For some reason, you cannot %s%s the stone%s!", word,
+                      obj->corpsenm ? " any of" : "", plur(obj->quan));
+            }
         }
         obj->corpsenm = 0; /* reset */
         set_bknown(obj, 1);
@@ -2337,8 +2370,12 @@ revive_corpse(struct obj *corpse)
                 pline("%s writhes out of %s!", mnam, yname(container));
             } else if (container_where == OBJ_INVENT) {
                 Strcpy(sackname, an(xname(container)));
-                pline("%s %s out of %s in your pack!", mnam,
-                      locomotion(mtmp->data, "writhes"), sackname);
+                if (!strcmp(locomotion(mtmp->data, "writhes"), "writhes"))
+                    pline("%s writhes out of %s in your pack!", mnam,
+                          sackname);
+                else
+                    pline("%s %s out of %s in your pack!", mnam,
+                          locomotion(mtmp->data, "writhes"), sackname);
             } else if (container_where == OBJ_FLOOR
                        && cansee(corpsex, corpsey)) {
                 Strcpy(sackname, an(xname(container)));
