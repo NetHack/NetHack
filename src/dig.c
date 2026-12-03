@@ -997,9 +997,10 @@ dighole(boolean pit_only, boolean by_magic, coord *cc)
              * We can't dig a hole here since that will destroy
              * the drawbridge.  The following is a cop-out. --dlc
              */
-            pline_The("%s %shere is too hard to dig in.",
-                      surface(dig_x, dig_y),
-                      (dig_x != u.ux || dig_y != u.uy) ? "t" : "");
+            pline_The((dig_x != u.ux || dig_y != u.uy)
+                      ? "%s there is too hard to dig in."
+                      : "%s here is too hard to dig in.",
+                      surface(dig_x, dig_y));
         } else {
             lev->drawbridgemask &= ~DB_UNDER;
             lev->drawbridgemask |= (typ == LAVAPOOL) ? DB_LAVA : DB_MOAT;
