@@ -4046,10 +4046,10 @@ optfn_sortvanquished(
 
         /* return handler_sortvanquished(); */
         (void) set_vanq_order(TRUE); /* insight.c */
-        pline("'%s' %s \"%s: %s\".", optname,
-              (flags.vanq_sortmode == prev_sortmode)
-                 ? "not changed, still"
-                 : "changed to",
+        pline((flags.vanq_sortmode == prev_sortmode)
+                 ? "'%s' not changed, still \"%s: %s\"."
+                 : "'%s' changed to \"%s: %s\".",
+              optname,
               vanqorders[flags.vanq_sortmode][0],
               vanqorders[flags.vanq_sortmode][1]);
     }
@@ -4558,9 +4558,9 @@ optfn_versinfo(
     } else if (req == do_handler) {
         /* return handler_versinfo(); */
         (void) handler_versinfo();
-        pline("'%s' %s %u.", optname,
-              (flags.versinfo == vi) ? "not changed, still" : "changed to",
-              flags.versinfo);
+        pline((flags.versinfo == vi) ? "'%s' not changed, still %u."
+                                     : "'%s' changed to %u.",
+              optname, flags.versinfo);
     } else if (req == get_val) {
         char vbuf[QBUFSZ];
         boolean g = (vi & VI_NAME) != 0,
@@ -5494,8 +5494,9 @@ optfn_boolean(
            still be pending at this point (mainly for opt_need_redraw);
            give the toggled message now regardless */
         if (give_opt_msg)
-            pline("'%s' option toggled %s.", allopt[optidx].name,
-                  !negated ? "on" : "off");
+            pline(!negated ? "'%s' option toggled on."
+                           : "'%s' option toggled off.",
+                  allopt[optidx].name);
 
         return optn_ok;
     }
@@ -5652,7 +5653,8 @@ handler_menustyle(void)
     destroy_nhwindow(tmpwin);
     chngd = (flags.menu_style != old_menu_style);
     if (chngd || flags.verbose)
-        pline("'menustyle' %s \"%s\".", chngd ? "changed to" : "is still",
+        pline(chngd ? "'menustyle' changed to \"%s\"."
+                    : "'menustyle' is still \"%s\".",
               menutype[(int) flags.menu_style][0]);
     return optn_ok;
 }
@@ -5740,8 +5742,8 @@ handler_autounlock(int optidx)
     chngd = (flags.autounlock != oldflags);
     if ((chngd || flags.verbose) && give_opt_msg) {
         optfn_autounlock(optidx, get_val, FALSE, buf, (char *) NULL);
-        pline("'%s' %s '%s'.", optname,
-              chngd ? "changed to" : "is still", buf);
+        pline(chngd ? "'%s' changed to '%s'." : "'%s' is still '%s'.",
+              optname, buf);
     }
     return res;
 }
@@ -5960,8 +5962,8 @@ handler_msg_window(void)
         if (chngd || flags.verbose) {
             (void) optfn_msg_window(opt_msg_window, get_val,
                                     FALSE, buf, empty_optstr);
-            pline("'msg_window' %.20s \"%.20s\".",
-                  chngd ? "changed to" : "is still", buf);
+            pline(chngd ? "'msg_window' changed to \"%.20s\"."
+                        : "'msg_window' is still \"%.20s\".", buf);
         }
     } else
 #endif /* PREV_MSGS (for tty or curses) */
@@ -6139,8 +6141,8 @@ handler_perminv_mode(void)
     if (n >= 0) { /* not ESC */
         buf[0] = '\0';
         (void) optfn_perminv_mode(opt_perm_invent, get_val, FALSE, buf, NULL);
-        pline("'perminv_mode' %s '%s' (%s).",
-              (new_pi != old_pi) ? "changed to" : "is still",
+        pline((new_pi != old_pi) ? "'perminv_mode' changed to '%s' (%s)."
+                                 : "'perminv_mode' is still '%s' (%s).",
               perminv_modes[new_pi][0], buf);
         if (new_pi != InvOptNone && !old_perm_invent)
             iflags.perm_invent = can_set_perm_invent();
@@ -9399,21 +9401,34 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 int
 dotogglepickup(void)
 {
-    char buf[BUFSZ], ocl[MAXOCLASSES + 1];
+    char ocl[MAXOCLASSES + 1];
 
     flags.pickup = !flags.pickup;
     if (flags.pickup) {
         oc_to_str(flags.pickup_types, ocl);
-        Sprintf(buf, "ON, for %s objects%s", ocl[0] ? ocl : "all",
-                (ga.apelist)
-                    ? ((count_apes() == 1)
-                           ? ", with one exception"
-                           : ", with some exceptions")
-                    : "");
+        /* "all" is a word, the classes are symbols */
+        if (!ga.apelist) {
+            if (ocl[0])
+                pline("Autopickup: ON, for %s objects.", ocl);
+            else
+                pline("Autopickup: ON, for all objects.");
+        } else if (count_apes() == 1) {
+            if (ocl[0])
+                pline("Autopickup: ON, for %s objects, with one exception.",
+                      ocl);
+            else
+                pline("Autopickup: ON, for all objects, with one exception.");
+        } else {
+            if (ocl[0])
+                pline("Autopickup: ON, for %s objects, with some exceptions.",
+                      ocl);
+            else
+                pline("Autopickup: ON, for all objects, "
+                      "with some exceptions.");
+        }
     } else {
-        Strcpy(buf, "OFF");
+        pline("Autopickup: OFF.");
     }
-    pline("Autopickup: %s.", buf);
     return ECMD_OK;
 }
 
