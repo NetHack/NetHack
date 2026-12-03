@@ -792,7 +792,8 @@ object_detect(struct obj *detector, /* object doing the detecting */
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON;
     }
-    You("detect the %s of %s.", ct ? "presence" : "absence", stuff);
+    You(ct ? "detect the presence of %s." : "detect the absence of %s.",
+        stuff);
 
     if (!ct)
         display_nhwindow(WIN_MAP, TRUE);
