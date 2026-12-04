@@ -69,7 +69,7 @@ staticfn int nhl_rip(lua_State *);
 staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
-staticfn void nhl_i18n_check_args(lua_State *, int, const char *);
+staticfn boolean nhl_i18n_check_args(lua_State *, int, const char *);
 staticfn int nhl_language(lua_State *);
 staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
@@ -1141,22 +1141,31 @@ nhl_ngettext(lua_State *L)
 
 /* the format of nh.i18n_format goes to a printf, so what it expects must be
    exactly what it gets: a Lua string where it reads a char *, a Lua integer
-   where it reads an int, and nothing it cannot read (%n, %f, ...); raise a
-   Lua error otherwise, before anything is formatted */
-staticfn void
+   where it reads an int or a long, and nothing it cannot read (%n, %f, ...);
+   raise a Lua error otherwise, before anything is formatted.  The integers
+   all go as one type, so a format that reads both an int and a long is
+   refused too.  Returns TRUE if they go as long */
+staticfn boolean
 nhl_i18n_check_args(lua_State *L, int fmtidx, const char *fmt)
 {
     char types[3];
-    int i, n = lua_gettop(L) - fmtidx;
+    int i, kinds = 0, n = lua_gettop(L) - fmtidx;
 
     if (i18n_fmt_types(fmt, types, 3) != n)
         nhl_error(L, "Bad format or wrong number of args");
     for (i = 0; i < n; ++i) {
+        boolean lng = (types[i] == 'l' || types[i] == 'L'),
+                integer = (lng || types[i] == 'i' || types[i] == 'u');
+
         if (types[i] == 's' ? lua_type(L, fmtidx + 1 + i) != LUA_TSTRING
-            : ((types[i] != 'i' && types[i] != 'u')
-               || !lua_isinteger(L, fmtidx + 1 + i)))
+            : (!integer || !lua_isinteger(L, fmtidx + 1 + i)))
             nhl_error(L, "Arg does not match the format");
+        if (integer)
+            kinds |= lng ? 2 : 1;
     }
+    if (kinds == 3)
+        nhl_error(L, "Format reads both an int and a long");
+    return (kinds == 2);
 }
 
 /* language() returns the current language code, "" for none;
@@ -1190,11 +1199,13 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     char buf[BUFSZ * 10];
     const char *fmt = luaL_checkstring(L, fmtidx), *sv[3] = { 0, 0, 0 };
     int iv[3] = { 0, 0, 0 };
+    long lv[3] = { 0L, 0L, 0L };
     int i, mask = 0, ret = 0, n = lua_gettop(L) - fmtidx;
+    boolean lng;
     int (*snp)(char *, size_t, const char *, ...)
         = fit ? i18n_snprintf_fit : i18n_snprintf;
 
-    nhl_i18n_check_args(L, fmtidx, fmt);
+    lng = nhl_i18n_check_args(L, fmtidx, fmt);
     if (n > 3)
         nhl_error(L, "Wrong args");
     for (i = 0; i < n; ++i) {
@@ -1202,7 +1213,8 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
             mask |= 1 << i;
             sv[i] = lua_tostring(L, fmtidx + 1 + i);
         } else {
-            iv[i] = (int) luaL_checkinteger(L, fmtidx + 1 + i);
+            lv[i] = (long) luaL_checkinteger(L, fmtidx + 1 + i);
+            iv[i] = (int) lv[i];
         }
     }
     if (siz > sizeof buf)
@@ -1214,18 +1226,22 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
         break;
     case 1:
         ret = (mask & 1) ? snp(buf, siz, fmt, sv[0])
-                         : snp(buf, siz, fmt, iv[0]);
+              : lng ? snp(buf, siz, fmt, lv[0])
+              : snp(buf, siz, fmt, iv[0]);
         break;
     case 2:
         switch (mask) {
         case 0:
-            ret = snp(buf, siz, fmt, iv[0], iv[1]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1])
+                      : snp(buf, siz, fmt, iv[0], iv[1]);
             break;
         case 1:
-            ret = snp(buf, siz, fmt, sv[0], iv[1]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1])
+                      : snp(buf, siz, fmt, sv[0], iv[1]);
             break;
         case 2:
-            ret = snp(buf, siz, fmt, iv[0], sv[1]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1])
+                      : snp(buf, siz, fmt, iv[0], sv[1]);
             break;
         default:
             ret = snp(buf, siz, fmt, sv[0], sv[1]);
@@ -1235,25 +1251,32 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     default:
         switch (mask) {
         case 0:
-            ret = snp(buf, siz, fmt, iv[0], iv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1], lv[2])
+                      : snp(buf, siz, fmt, iv[0], iv[1], iv[2]);
             break;
         case 1:
-            ret = snp(buf, siz, fmt, sv[0], iv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1], lv[2])
+                      : snp(buf, siz, fmt, sv[0], iv[1], iv[2]);
             break;
         case 2:
-            ret = snp(buf, siz, fmt, iv[0], sv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1], lv[2])
+                      : snp(buf, siz, fmt, iv[0], sv[1], iv[2]);
             break;
         case 3:
-            ret = snp(buf, siz, fmt, sv[0], sv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], sv[1], lv[2])
+                      : snp(buf, siz, fmt, sv[0], sv[1], iv[2]);
             break;
         case 4:
-            ret = snp(buf, siz, fmt, iv[0], iv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1], sv[2])
+                      : snp(buf, siz, fmt, iv[0], iv[1], sv[2]);
             break;
         case 5:
-            ret = snp(buf, siz, fmt, sv[0], iv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1], sv[2])
+                      : snp(buf, siz, fmt, sv[0], iv[1], sv[2]);
             break;
         case 6:
-            ret = snp(buf, siz, fmt, iv[0], sv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1], sv[2])
+                      : snp(buf, siz, fmt, iv[0], sv[1], sv[2]);
             break;
         default:
             ret = snp(buf, siz, fmt, sv[0], sv[1], sv[2]);
