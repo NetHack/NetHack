@@ -5537,19 +5537,33 @@ mhitm_knockback(
 
     /* give the message */
     if (u_def || canseemon(mdef)) {
+        /* these were two arguments of one pline(), which gcc evaluates from
+           the last to the first; any order is right, this one is kept */
+        boolean blow = rn2(2) != 0, forceful = rn2(2) != 0;
+        const char *how = i18n_gettext(knockedhow),
+                   *with = i18n_gettext(forceful ? (blow ? "a forceful blow"
+                                                    : "a forceful strike")
+                                        : (blow ? "a powerful blow"
+                                           : "a powerful strike"));
+
         Strcpy(magrbuf, u_agr ? "You" : Monnam(magr));
         Strcpy(mdefbuf, (u_def || was_u) ? "you" : y_monnam(mdef));
-        if (was_u)
-            Snprintf(eos(mdefbuf), sizeof mdefbuf - strlen(mdefbuf),
-                     " and %s", y_monnam(u.usteed));
         /*
          * uhitm: You knock the gnome back with a powerful blow!
          * mhitu: The red dragon knocks you back with a forceful blow!
          * mhitm: The fire giant knocks the gnome back with a forceful strike!
          */
-        pline("%s %s %s %s with a %s %s!",
-              magrbuf, vtense(magrbuf, "knock"), mdefbuf, knockedhow,
-              rn2(2) ? "forceful" : "powerful", rn2(2) ? "blow" : "strike");
+        if (u_agr)
+            pline("You knock %s %s with %s!", mdefbuf, how, with);
+        else if (was_u)
+            pline("%s %s you and %s %s with %s!", magrbuf,
+                  vtense(magrbuf, "knock"), y_monnam(u.usteed), how, with);
+        else if (u_def)
+            pline("%s %s you %s with %s!", magrbuf,
+                  vtense(magrbuf, "knock"), how, with);
+        else
+            pline("%s %s %s %s with %s!", magrbuf, vtense(magrbuf, "knock"),
+                  mdefbuf, how, with);
     } else if (u_agr) {
         /* hero knocks unseen foe back; noticed by touch */
         if (dismount)

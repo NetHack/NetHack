@@ -456,8 +456,9 @@ feel_ability(const char *word, boolean less)
 }
 
 /* tell the hero that something that was just used to hurt was poisoned;
-   the messages for subjects that are known are whole, the others are a
-   noun, "The" is left out if it is a possessive */
+   the messages for subjects that are known are whole, and so are those for
+   what a monster hits with ("The kobold's sting"), around its possessive;
+   the others are a noun, "The" is left out if it is a possessive */
 staticfn void
 poisoned_msg(const char *reason)
 {
@@ -471,7 +472,16 @@ poisoned_msg(const char *reason)
         { "needle", "The needle was poisoned!" },
         { "gas cloud", "The gas cloud was poisoned!" }
     };
+    /* the subjects of mpoisons_subj(), without "contact" and "gaze": no
+       monster poisons by its touch or its gaze */
+    static const char *const whose[][2] = {
+        { "attack", "%s attack was poisoned!" },
+        { "weapon", "%s weapon was poisoned!" },
+        { "bite", "%s bite was poisoned!" },
+        { "sting", "%s sting was poisoned!" }
+    };
     boolean plural = (reason[strlen(reason) - 1] == 's') ? 1 : 0;
+    const char *subj = strrchr(reason, ' ');
     int i;
 
     for (i = 0; i < SIZE(whole); i++)
@@ -479,6 +489,16 @@ poisoned_msg(const char *reason)
             pline("%s", whole[i][1]);
             return;
         }
+    if (subj && isupper((uchar) *reason))
+        for (i = 0; i < SIZE(whose); i++)
+            if (!strcmp(subj + 1, whose[i][0])) {
+                char owner[BUFSZ];
+
+                Snprintf(owner, sizeof owner, "%.*s", (int) (subj - reason),
+                         reason);
+                pline(whose[i][1], owner);
+                return;
+            }
     /* avoid "The" Orcus's sting was poisoned... */
     pline(msgs[isupper((uchar) *reason) ? 1 : 0][plural], reason);
 }
