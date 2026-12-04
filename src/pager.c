@@ -1621,7 +1621,10 @@ do_screen_description(
                 Strcat(temp_buf, ")");
                 (void) strncat(out_str, temp_buf,
                                BUFSZ - strlen(out_str) - 1);
-                found = 1; /* we have something to look up */
+#ifdef __POWERPC__
+		out_str[BUFSZ - 1] = '\0';
+#endif
+		found = 1; /* we have something to look up */
             }
             if (monbuf[0]) {
                 Snprintf(temp_buf, sizeof temp_buf, " [seen: %s]", monbuf);
