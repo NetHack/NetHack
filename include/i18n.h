@@ -1,5 +1,5 @@
-/* NetHack 5.0 i18n.h */
-/* Copyright (c) NetHack i18n contributors, 2026. */
+/* NetHack 5.0	i18n.h	*/
+/* Copyright (c) Gabriele Brosulo, 2026. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #ifndef I18N_H
@@ -13,7 +13,7 @@
 extern void i18n_init(void);
 extern void i18n_free(void);
 
-/* the "language" option; code is "" or "en" for none, else letters only */
+/* the "language" option; code is "" or "en" for none, else letters and '_' */
 extern boolean i18n_set_language(const char *);
 extern const char *i18n_language(void);    /* "" when none */
 extern int i18n_skipped(void);    /* entries dropped by the last load */
@@ -22,6 +22,10 @@ extern int i18n_skipped(void);    /* entries dropped by the last load */
 extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
 extern const char *i18n_ngettext(const char *, const char *, long);
+
+/* argument types of a format, for callers that build the arguments from
+   something other than C values; see src/i18n.c.  -1 if unreadable */
+extern int i18n_fmt_types(const char *, char *, int);
 
 /* vsnprintf() that formats the translation of the format if it has one;
    otherwise, or if the translation does not fit, the format itself */

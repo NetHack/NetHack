@@ -1,5 +1,5 @@
-/* NetHack 5.0 i18n.c */
-/* Copyright (c) NetHack i18n contributors, 2026. */
+/* NetHack 5.0	i18n.c	*/
+/* Copyright (c) Gabriele Brosulo, 2026. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
@@ -26,7 +26,7 @@
  * The table is a chained hash keyed like gettext's: msgid alone, or
  * context + '\004' + msgid.
  *
- * i18n_vsnprintf() is vsnprintf() for formats that have a translation.  A
+ * i18n_vsnprintf() is vsnprintf() for formats that have no translation.  A
  * translated format is never handed to the C library: the English format
  * says what type each argument is, the arguments are read from the va_list
  * in that order, and the translation is rendered one conversion at a time.
@@ -511,6 +511,29 @@ i18n_slots(const struct i18n_conv *cvs, int ncv, enum i18n_atype *slots)
             slots[n++] = AT_INT;
         slots[n++] = cvs[i].type;
     }
+    return n;
+}
+
+/* for a caller that builds the argument list itself: the type of each
+   argument 'fmt' takes, in order, '*' included, as one character each in
+   'types' (not a string): i int (also %c), u unsigned, l long, L unsigned
+   long, q long long, Q unsigned long long, s char *, p void *.  Returns how
+   many, or -1 if the format is not one i18n_vsnprintf() reads (including
+   %n and positional ones) or takes more than 'maxn' arguments */
+int
+i18n_fmt_types(const char *fmt, char *types, int maxn)
+{
+    static const char tchar[] = "iulLqQsp"; /* in enum i18n_atype order */
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    int ncv, n, i;
+    boolean positional;
+
+    if (!i18n_scan(fmt, cvs, &ncv, &positional) || positional
+        || (n = i18n_slots(cvs, ncv, slots)) < 0 || n > maxn)
+        return -1;
+    for (i = 0; i < n; ++i)
+        types[i] = tchar[slots[i]];
     return n;
 }
 
