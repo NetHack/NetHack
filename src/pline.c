@@ -11,6 +11,7 @@
 
 staticfn void putmesg(const char *);
 staticfn char *You_buf(int);
+staticfn const char *whole_line(const char *, va_list);
 staticfn void execplinehandler(const char *);
 #ifdef USER_SOUNDS
 extern void maybe_play_sound(const char *);
@@ -382,6 +383,25 @@ free_youbuf(void)
 #define YouMessage(pointer, prefix, text) \
     strcat((YouPrefix(pointer, prefix, text), pointer), text)
 
+/* You1(text), Your1(text) and You_hear1(text) pass "%s" and the text: the
+   catalog has the whole sentence, prefix included, so the text becomes the
+   line, unless it holds a '%' and so is not plain text */
+staticfn const char *
+whole_line(const char *line, va_list the_args)
+{
+    if (!strcmp(line, "%s")) {
+        va_list copy;
+        const char *text;
+
+        va_copy(copy, the_args);
+        text = va_arg(copy, const char *);
+        va_end(copy);
+        if (text && !strchr(text, '%'))
+            return text;
+    }
+    return line;
+}
+
 void
 You(const char *line, ...)
 {
@@ -389,6 +409,7 @@ You(const char *line, ...)
     char *tmp;
 
     va_start(the_args, line);
+    line = whole_line(line, the_args);
     vpline(YouMessage(tmp, "You ", line), the_args);
     va_end(the_args);
 }
@@ -400,6 +421,7 @@ Your(const char *line, ...)
     char *tmp;
 
     va_start(the_args, line);
+    line = whole_line(line, the_args);
     vpline(YouMessage(tmp, "Your ", line), the_args);
     va_end(the_args);
 }
@@ -461,17 +483,7 @@ You_hear(const char *line, ...)
     if ((Deaf && !Unaware) || !flags.acoustics)
         return;
     va_start(the_args, line);
-    if (!strcmp(line, "%s")) {
-        /* You_hear1(text): the whole sentence is the catalog's key */
-        const char *text = va_arg(the_args, const char *);
-
-        if (!strchr(text, '%'))
-            line = text;
-        else { /* not plain text; format it as before */
-            va_end(the_args);
-            va_start(the_args, line);
-        }
-    }
+    line = whole_line(line, the_args);
     if (Underwater)
         YouPrefix(tmp, "You barely hear ", line);
     else if (Unaware)
