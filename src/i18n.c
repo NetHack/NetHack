@@ -810,8 +810,6 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
     return i18n_render(buf, siz, e->str[0], args, nslots);
 }
 
-RESTORE_WARNING_FORMAT_NONLITERAL
-
 /* i18n_vsnprintf() for text that goes into a buffer sized for the English:
    a translation that does not fit is dropped for the English, so the player
    sees a complete sentence in one language, not half of one */
@@ -853,6 +851,8 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
     va_end(ap);
     return ret;
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* ---- reading a catalog ---- */
 
