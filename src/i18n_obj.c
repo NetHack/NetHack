@@ -63,6 +63,8 @@ staticfn boolean wrap(char *, size_t, const char *,
                       const struct i18n_noun *);
 staticfn boolean usertext(char *, size_t, const struct i18n_noun *,
                           const char *, const char *);
+staticfn boolean endtext(struct obj *, char *, size_t,
+                         const struct i18n_noun *);
 staticfn boolean erosion(struct obj *, char *, size_t,
                          const struct i18n_noun *);
 staticfn boolean candle_used(struct obj *);
@@ -77,7 +79,7 @@ staticfn boolean
 objkey(struct obj *obj, char *key, size_t siz)
 {
     char *s, *save_oname = (char *) 0;
-    unsigned save_dil = 0, save_poi = 0;
+    unsigned save_dil = 0, save_poi = 0, save_oid;
 
     if (obj->otyp == SLIME_MOLD)
         return FALSE;
@@ -93,10 +95,15 @@ objkey(struct obj *obj, char *key, size_t siz)
         save_poi = obj->opoisoned;
         obj->opoisoned = 0;
     }
-    /* the English name, with its side effects (dknown, found artifact) */
+    /* the English name, with its side effects (dknown, found artifact);
+       the text xname() adds at the end of the game is no part of the key,
+       and an o_id of 0 keeps it out, as distant_name() does */
+    save_oid = obj->o_id;
+    obj->o_id = 0;
     i18n_names_suspend(1);
     s = cxname_singular(obj);
     i18n_names_suspend(-1);
+    obj->o_id = save_oid;
     Snprintf(key, siz, "%s", s);
     maybereleaseobuf(s);
     if (obj->oclass == POTION_CLASS)
@@ -616,6 +623,36 @@ usertext(
     return TRUE;
 }
 
+/* the text that xname() adds when the game is over: " with text ..." on a
+   T-shirt or an alchemy smock, " labeled ..." on a candy bar, " with a ...
+   motif" on a Hawaiian shirt.  The templates are the language's, the words
+   on the cloth and the wrapper stay as they are, the motif is a word */
+staticfn boolean
+endtext(struct obj *obj, char *np, size_t siz, const struct i18n_noun *m)
+{
+    char tmp[BUFSZ];
+    const char *lbl;
+
+    if (!program_state.gameover || !obj->o_id)
+        return TRUE;
+    switch (obj->otyp) {
+    case T_SHIRT:
+    case ALCHEMY_SMOCK:
+        return usertext(np, siz, m, "%s with text \"%s\"",
+                        (obj->otyp == T_SHIRT) ? tshirt_text(obj, tmp)
+                                               : apron_text(obj, tmp));
+    case CANDY_BAR:
+        lbl = candy_wrapper_text(obj);
+        return !*lbl || usertext(np, siz, m, "%s labeled \"%s\"", lbl);
+    case HAWAIIAN_SHIRT:
+        return usertext(np, siz, m, "%s with %s motif",
+                        i18n_gettext(hawaiian_motif(obj, tmp)));
+    default:
+        break;
+    }
+    return TRUE;
+}
+
 /* xname() in the language */
 boolean
 i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
@@ -625,6 +662,7 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
     struct i18n_noun m;
     long n = (cxn_flags & CXN_SINGULAR) ? 1L : obj->quan;
     boolean dknown, bare = TRUE;
+    size_t n0;
 
     corpse_seen(obj);
     if (!objnoun(obj, n, FALSE, np, sizeof np, &m, &x))
@@ -652,6 +690,11 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
             return FALSE;
         bare = FALSE;
     }
+    n0 = strlen(np);
+    if (!endtext(obj, np, sizeof np, &m))
+        return FALSE;
+    if (strlen(np) != n0)
+        bare = FALSE;
     if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
         if (!usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
             return FALSE;
@@ -759,6 +802,8 @@ i18n_doname(
         Snprintf(np, sizeof np, "%s", tmp);
     }
     if (x.called && !usertext(np, sizeof np, &m, "%s called %s", x.called))
+        return FALSE;
+    if (!endtext(obj, np, sizeof np, &m))
         return FALSE;
     if (has_oname(obj) && dknown && !obj_is_pname(obj)
         && !usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
