@@ -18,22 +18,24 @@ were_change(struct monst *mon)
             new_were(mon); /* change into animal form */
             gw.were_changes++;
             if (!Deaf && !canseemon(mon)) {
-                const char *howler;
+                boolean howler = TRUE, is_wolf = FALSE;
 
                 switch (monsndx(mon->data)) {
                 case PM_WEREWOLF:
-                    howler = "wolf";
+                    is_wolf = TRUE;
                     break;
                 case PM_WEREJACKAL:
-                    howler = "jackal";
                     break;
                 default:
-                    howler = (char *) 0;
+                    howler = FALSE;
                     break;
                 }
                 if (howler) {
                     Soundeffect(se_canine_howl, 50);
-                    You_hear("a %s howling at the moon.", howler);
+                    if (is_wolf)
+                        You_hear("a wolf howling at the moon.");
+                    else
+                        You_hear("a jackal howling at the moon.");
                     wake_nearto(mon->mx, mon->my, 4 * 4);
                 }
             }
@@ -110,11 +112,20 @@ new_were(struct monst *mon)
         return;
     }
 
-    if (canseemon(mon) && !Hallucination)
-        pline("%s changes into a %s.", Monnam(mon),
-              is_human(&mons[pm]) ? "human"
-                                  /* pmname()+4: skip past "were" prefix */
-                                  : pmname(&mons[pm], Mgender(mon)) + 4);
+    if (canseemon(mon) && !Hallucination) {
+        if (is_human(&mons[pm]))
+            pline("%s changes into a human.", Monnam(mon));
+        else if (pm == PM_WEREWOLF)
+            pline("%s changes into a wolf.", Monnam(mon));
+        else if (pm == PM_WEREJACKAL)
+            pline("%s changes into a jackal.", Monnam(mon));
+        else if (pm == PM_WERERAT)
+            pline("%s changes into a rat.", Monnam(mon));
+        else
+            pline("%s changes into a %s.", Monnam(mon),
+                  /* pmname()+4: skip past "were" prefix */
+                  pmname(&mons[pm], Mgender(mon)) + 4);
+    }
 
     set_mon_data(mon, &mons[pm]);
     if (helpless(mon)) {
