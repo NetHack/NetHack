@@ -985,6 +985,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo bogusmon >> $(DLBLST)
 	echo tribute >> $(DLBLST)
 	cd $(DAT) ; ls -1 *.lua >> $(DLBLST)
+	cd $(DAT) ; ls -1 lang_*.po >> $(DLBLST)
 
 $(DLB): $(SRC)/nhdat$(NHV) | $(GAMEDIR)
 	cp $(SRC)/nhdat$(NHV) $@

@@ -1679,6 +1679,7 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	copy $(DAT)tribute $(GAMEDIR)
 	copy $(DAT)wizhelp $(GAMEDIR)
 	copy /Y $(DAT)*.lua $(GAMEDIR)
+	copy /Y $(DAT)lang_*.po $(GAMEDIR)
 	if exist $(DAT)guioptions copy $(DAT)guioptions $(GAMEDIR)
 	if exist $(DAT)keyhelp copy $(DAT)keyhelp $(GAMEDIR)
 	if exist $(DAT)options copy $(DAT)options $(GAMEDIR)
@@ -2081,6 +2082,7 @@ nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	@echo tribute >>dlb.lst
 #	@for %%N in ($(luawildcards)) do dir /b %%N >>dlb.lst
 	@for %%N in (*.lua) do @echo %%N >>dlb.lst
+	@for %%N in (lang_*.po) do @echo %%N >>dlb.lst
 	@$(U)dlb cIf dlb.lst $(SRC)nhdat
 	@cd $(SRC)
 !ENDIF
