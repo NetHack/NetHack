@@ -2879,11 +2879,13 @@ dowhatdoes(void)
     char q, *reslt;
 
     if (!once) {
-        pline("Ask about '&' or '?' to get more info.%s",
 #ifdef ALTMETA
-              iflags.altmeta ? "  (For ESC, type it twice.)" :
+        if (iflags.altmeta)
+            pline("Ask about '&' or '?' to get more info.  "
+                  "(For ESC, type it twice.)");
+        else
 #endif
-              "");
+            pline("Ask about '&' or '?' to get more info.");
         once = TRUE;
     }
 #if defined(UNIX) || defined(VMS)
