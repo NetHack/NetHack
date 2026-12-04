@@ -1066,6 +1066,10 @@ dotele(
                 /* other locomotion words keep the composed sentence */
                 if (!strcmp(u_locomotion("jump"), "jump"))
                     You("jump onto the teleportation trap.");
+                else if (!strcmp(u_locomotion("jump"), "float"))
+                    You("float onto the teleportation trap.");
+                else if (!strcmp(u_locomotion("jump"), "fly"))
+                    You("fly onto the teleportation trap.");
                 else
                     You("%s onto the teleportation trap.",
                         u_locomotion("jump"));
@@ -1563,6 +1567,10 @@ level_tele_trap(struct trap *trap, unsigned int trflags)
         intentional = TRUE;
     } else if (!strcmp(u_locomotion("step"), "step")) {
         You("step onto a level teleport trap!");
+    } else if (!strcmp(u_locomotion("step"), "float")) {
+        You("float onto a level teleport trap!");
+    } else if (!strcmp(u_locomotion("step"), "fly")) {
+        You("fly onto a level teleport trap!");
     } else {
         /* other locomotion words keep the composed sentence */
         You("%s onto a level teleport trap!", u_locomotion("step"));
