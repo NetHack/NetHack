@@ -4229,6 +4229,14 @@ other aspects of the description (default on).
 Persistent.
 .lp ""
 If you use menu coloring, you may want to turn this off.
+.lp language
+The code of the language of the game's messages
+(for example \(lqlanguage:it\(rq).
+The game reads the catalog \f(CRlang_<code>.po\fP from its data files;
+if the option is unset or is \(lqen\(rq, messages are in English.
+Can only be set when the game starts, in the run-time configuration file
+or in \f(CRNETHACKOPTIONS\fP.
+Cannot be set with the \(oq\f(CRO\fP\(cq command.
 .lp "legacy  "
 Display an introductory message when starting the game (default on).
 Persistent.

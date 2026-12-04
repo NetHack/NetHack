@@ -377,7 +377,7 @@ Using the cross-compiler, build the following targets:
                            src/exper.c, src/explode.c, src/extralev.c,
                            src/files.c, src/fountain.c, src/getpos.c,
                            src/glyphs.c, src/hack.c, src/hacklib.c,
-                           src/iactions.c, src/insight.c,
+                           src/i18n.c, src/iactions.c, src/insight.c,
                            src/invent.c, src/isaac64.c, src/light.c,
                            src/lock.c, src/mail.c, src/makemon.c, src/mcastu.c,
                            src/mdlib.c, src/mhitm.c, src/mhitu.c, src/minion.c,

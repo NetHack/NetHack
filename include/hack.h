@@ -1608,6 +1608,7 @@ typedef uint32_t mmflags_nht;     /* makemon MM_ flags */
 #include "extern.h"
 #include "savefile.h"
 #include "decl.h"
+#include "i18n.h"
 
 #endif  /* RECOVER_C */
 
