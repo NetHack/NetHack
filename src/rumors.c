@@ -569,11 +569,28 @@ outrumor(
     switch (mechanism) {
     case BY_ORACLE:
         /* Oracle delivers the rumor */
-        pline("True to her word, the Oracle %s%s: ",
-              (!rn2(4) ? "offhandedly "
-                       : (!rn2(3) ? "casually "
-                                  : (rn2(2) ? "nonchalantly " : ""))),
-              says());
+        {
+            /* how she says it: offhandedly, casually, nonchalantly or not
+               at all, with says() being "signs" if the hero is Deaf */
+            int how = (!rn2(4) ? 0 : (!rn2(3) ? 1 : (rn2(2) ? 2 : 3)));
+
+            if (how == 0)
+                pline(Deaf
+                      ? "True to her word, the Oracle offhandedly signs: "
+                      : "True to her word, the Oracle offhandedly says: ");
+            else if (how == 1)
+                pline(Deaf
+                      ? "True to her word, the Oracle casually signs: "
+                      : "True to her word, the Oracle casually says: ");
+            else if (how == 2)
+                pline(Deaf
+                      ? "True to her word, the Oracle nonchalantly signs: "
+                      : "True to her word, the Oracle nonchalantly says: ");
+            else
+                pline(Deaf
+                      ? "True to her word, the Oracle signs: "
+                      : "True to her word, the Oracle says: ");
+        }
         SetVoice((struct monst *) 0, 0, 80, voice_oracle);
         verbalize1(line);
         /* [WIS exercised by getrumor()] */
