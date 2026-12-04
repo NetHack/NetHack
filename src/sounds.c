@@ -10,6 +10,7 @@ staticfn boolean morgue_mon_sound(struct monst *);
 staticfn boolean zoo_mon_sound(struct monst *);
 staticfn boolean temple_priest_sound(struct monst *);
 staticfn boolean mon_is_gecko(struct monst *);
+staticfn void walltalk(const char *) NONNULLARG1;
 staticfn int dochat(void);
 staticfn struct monst *responsive_mon_at(int, int);
 staticfn int mon_in_room(struct monst *, int);
@@ -690,8 +691,10 @@ domonnoise(struct monst *mtmp)
         return ECMD_OK;
     /* shk_chat can handle nonverbal monsters */
     if (is_silent(ptr) && !mtmp->isshk) {
-        pline("%s %s", Monnam(mtmp),
-              Hallucination ? walltalkmsg() : "makes no sound.");
+        if (Hallucination)
+            walltalk(Monnam(mtmp));
+        else
+            pline("%s makes no sound.", Monnam(mtmp));
         return ECMD_OK;
     }
 
@@ -1262,26 +1265,31 @@ dotalk(void)
     return result;
 }
 
-/* suffix message for when talking to a non-responsive whatever */
-const char *
-walltalkmsg(void)
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* message for when a hallucinating hero talks to a non-responsive whatever,
+   the subject of the sentence */
+staticfn void
+walltalk(const char *whatever)
 {
-    static const char *const walltalk[] = {
-        "gripes about its job.",
-        "tells you a funny joke!",
-        "insults your heritage!",
-        "chuckles.",
-        "guffaws merrily!",
-        "deprecates your exploration efforts.",
-        "suggests a stint of rehab...",
-        "doesn't seem to be interested.",
+    static const char *const walltalkmsg[] = {
+        "%s gripes about its job.",
+        "%s tells you a funny joke!",
+        "%s insults your heritage!",
+        "%s chuckles.",
+        "%s guffaws merrily!",
+        "%s deprecates your exploration efforts.",
+        "%s suggests a stint of rehab...",
+        "%s doesn't seem to be interested.",
     };
     int idx = rn2(10);
 
-    if (idx >= SIZE(walltalk))
-        idx = SIZE(walltalk) - 1;
-    return walltalk[idx];
+    if (idx >= SIZE(walltalkmsg))
+        idx = SIZE(walltalkmsg) - 1;
+    pline(walltalkmsg[idx], whatever);
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 staticfn int
 dochat(void)
@@ -1369,7 +1377,7 @@ dochat(void)
                 /* if hallucinating, you can't tell it's a statue */
                 if (Hallucination)
                     pline_The("%s seems not to notice you.",
-                              rndmonnam((char *) 0));
+                              i18n_species(rndmonnam((char *) 0), FALSE));
                 else
                     pline_The("statue seems not to notice you.");
             }
@@ -1387,7 +1395,7 @@ dochat(void)
             } else if (!Hallucination) {
                 pline("It's like talking to a wall.");
             } else {
-                pline_The("wall %s", walltalkmsg());
+                walltalk(The(featname("wall")));
             }
             return ECMD_OK;
         }
