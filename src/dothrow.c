@@ -1657,15 +1657,22 @@ throwit(
         boolean slipok = TRUE;
 
         if (toss_type == launcher_fired_ammo) {
-            pline("%s!", Tobjnam(obj, "misfire"));
+            /* Tobjnam() with no verb gives "The <obj>"; it is one object */
+            pline("%s misfires!", Tobjnam(obj, (char *) 0));
         } else {
             /* only slip if it's greased or meant to be thrown */
-            if (obj->greased || throwing_weapon(obj))
+            if (obj->greased || throwing_weapon(obj)) {
                 /* BUG: this message is grammatically incorrect if obj has
                    a plural name; greased gloves or boots for instance. */
-                pline("%s as you throw it!", Tobjnam(obj, "slip"));
-            else
+                if (is_plural(obj))
+                    pline("%s slip as you throw it!",
+                          Tobjnam(obj, (char *) 0));
+                else
+                    pline("%s slips as you throw it!",
+                          Tobjnam(obj, (char *) 0));
+            } else {
                 slipok = FALSE;
+            }
         }
         if (slipok) {
             u.dx = rn2(3) - 1;
@@ -2609,10 +2616,13 @@ release_camera_demon(struct obj *obj, coordxy x, coordxy y)
     if (!rn2(3)
         && (mtmp = makemon(&mons[rn2(3) ? PM_HOMUNCULUS : PM_IMP], x, y,
                            MM_NOMSG)) != 0) {
-        if (canspotmon(mtmp))
-            pline("%s is released!", Hallucination
-                                         ? An(rndmonnam(NULL))
-                                         : "The picture-painting demon");
+        if (canspotmon(mtmp)) {
+            if (Hallucination)
+                pline("%s is released!",
+                      An(i18n_species(rndmonnam(NULL), FALSE)));
+            else
+                pline_The("picture-painting demon is released!");
+        }
         mtmp->mpeaceful = !obj->cursed;
         set_malign(mtmp);
     }
@@ -2658,9 +2668,12 @@ breakobj(
                     } else {
                         const char *eyes = body_part(EYE);
 
-                        if (eyecount(gy.youmonst.data) != 1)
+                        if (eyecount(gy.youmonst.data) != 1) {
                             eyes = makeplural(eyes);
-                        Your("%s %s.", eyes, vtense(eyes, "water"));
+                            Your("%s water.", eyes);
+                        } else {
+                            Your("%s waters.", eyes);
+                        }
                     }
                 }
                 potionbreathe(obj);
