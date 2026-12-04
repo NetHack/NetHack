@@ -5659,6 +5659,7 @@ paranoid_ynq(
     if (be_paranoid) {
         char pbuf[BUFSZ], qbuf[QBUFSZ], ans[BUFSZ];
         const char *promptprefix = "", /* empty for first iteration */
+            *yesorno = "\"Yes\" or \"No\": ", /* prefix for the others */
             *responsetype = ParanoidConfirm ? (accept_q ? "[yes|no|quit]"
                                                : "[yes|no]")
                                             /* default of 'n' is shown for
@@ -5667,7 +5668,11 @@ paranoid_ynq(
                                                : "[yes|n] (n)");
         int k, trylimit = 6; /* 1 normal, 5 more with "Yes or No:" prefix */
 
-        copynchars(pbuf, i18n_gettext(prompt), BUFSZ - 1);
+        /* a translation is taken only if it fits with the longest prefix,
+           so that the loop below never has to chop it */
+        k = (int) (strlen(yesorno) + 1 + strlen(responsetype));
+        copynchars(pbuf, i18n_gettext_fit(prompt, (size_t) (QBUFSZ - k)),
+                   BUFSZ - 1);
         /* in addition to being paranoid about this particular
            query, we might be even more paranoid about all paranoia
            responses (ie, ParanoidConfirm is set) in which case we
@@ -5695,7 +5700,7 @@ paranoid_ynq(
                 break;
             }
             /* we don't bother adding "or \"Quit\"" for the accept_q case */
-            promptprefix = "\"Yes\" or \"No\": ";
+            promptprefix = yesorno;
             /* for empty input, return value c will already be 'n' */
         } while (ParanoidConfirm && strcmpi(ans, "no") && --trylimit);
     } else if (accept_q) {
