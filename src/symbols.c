@@ -1060,8 +1060,11 @@ do_symset(boolean rogueflag)
                 big_desc = thissize;
         }
         if (!setcount) {
-            There("are no appropriate %s symbol sets available.",
-                  rogueflag ? "rogue level" : "primary");
+            if (rogueflag)
+                There("are no appropriate rogue level symbol sets"
+                      " available.");
+            else
+                There("are no appropriate primary symbol sets available.");
             return TRUE;
         }
 
