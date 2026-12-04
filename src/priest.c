@@ -439,8 +439,10 @@ intemple(int roomno)
                Moloch so suppress the "of Moloch" for him here too */
             if (sanctum && !Hallucination)
                 priest->ispriest = 0;
-            pline("%s intones:",
-                  canseemon(priest) ? Monnam(priest) : "A nearby voice");
+            if (canseemon(priest))
+                pline("%s intones:", Monnam(priest));
+            else
+                pline("A nearby voice intones:");
             priest->ispriest = save_priest;
             epri_p->intone_time = svm.moves + (long) d(10, 500); /* ~2505 */
             /* make sure that we don't suppress entry message when
@@ -618,12 +620,15 @@ priest_talk(struct monst *priest)
         if (coaligned && !strayed) {
             long pmoney = money_cnt(priest->minvent);
             if (pmoney > 0L) {
-                const char *bits;
-                bits = (Hallucination) ? currency(pmoney)
-                                       : (pmoney == 1L) ? "bit" : "bits";
                 /* Note: two bits is actually 25 cents.  Hmm. */
-                pline("%s gives you %s%s for an ale.", Monnam(priest),
-                      (pmoney == 1L) ? "one " : "two ", bits);
+                if (Hallucination)
+                    pline(pmoney == 1L ? "%s gives you one %s for an ale."
+                                       : "%s gives you two %s for an ale.",
+                          Monnam(priest), currency(pmoney));
+                else
+                    pline(pmoney == 1L ? "%s gives you one bit for an ale."
+                                       : "%s gives you two bits for an ale.",
+                          Monnam(priest));
                 money2u(priest, pmoney > 1L ? 2 : 1);
             } else
                 pline("%s preaches the virtues of poverty.", Monnam(priest));
