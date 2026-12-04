@@ -466,9 +466,10 @@ run_regions(void)
         gg.gas_cloud_diss_within = FALSE;
     }
     if (gg.gas_cloud_diss_seen) {
-        You_see("%s gas cloud%s dissipate.",
-                (gg.gas_cloud_diss_seen == 1) ? "a" : "some",
-                plur(gg.gas_cloud_diss_seen));
+        if (gg.gas_cloud_diss_seen == 1)
+            You_see("a gas cloud dissipate.");
+        else
+            You_see("some gas clouds dissipate.");
         gg.gas_cloud_diss_seen = 0;
     }
 }
@@ -1195,11 +1196,13 @@ make_gas_cloud(
     add_region(cloud);
 
     if (!gi.in_mklev && !inside_cloud && is_hero_inside_gas_cloud()) {
-        You("are enveloped in a cloud of %s!",
-            /* FIXME: "steam" is wrong if this cloud is just the trail of
-               a fog cloud's movement; changing to "vapor" would handle
-               that but seems a step backward when it really is steam */
-            damage ? "noxious gas" : "steam");
+        /* FIXME: "steam" is wrong if this cloud is just the trail of
+           a fog cloud's movement; changing to "vapor" would handle
+           that but seems a step backward when it really is steam */
+        if (damage)
+            You("are enveloped in a cloud of noxious gas!");
+        else
+            You("are enveloped in a cloud of steam!");
         iflags.last_msg = PLNMSG_ENVELOPED_IN_GAS;
     }
 }
