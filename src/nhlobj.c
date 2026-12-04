@@ -635,14 +635,17 @@ staticfn int
 l_obj_name(lua_State *L, char *(*func)(struct obj *))
 {
     struct _lua_obj *lo = l_obj_check(L, 1);
-    boolean save_override = iflags.override_ID;
+    boolean known = (lua_gettop(L) >= 2 && lua_toboolean(L, 2));
+    char *name;
 
     if (!lobj_is_ok(lo))
         nhl_error(L, "Obj is null");
-    if (lua_gettop(L) >= 2 && lua_toboolean(L, 2))
-        iflags.override_ID = TRUE;
-    lua_pushstring(L, (*func)(lo->obj));
-    iflags.override_ID = save_override;
+    if (known)
+        ++iflags.override_ID;
+    name = (*func)(lo->obj);
+    if (known)
+        --iflags.override_ID;
+    lua_pushstring(L, name);
     return 1;
 }
 

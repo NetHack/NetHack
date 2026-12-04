@@ -242,6 +242,33 @@ Example:
  nh.deltrap({ x = 10, y = 10 });
 
 
+=== i18n_format
+
+Format a string through the language catalog, as messages are: if the catalog translates the format, the arguments go into the translation, otherwise into the format. Takes the format and at most three arguments, strings or integers. For tests.
+
+Example:
+
+ local str = nh.i18n_format("You see %s.", "a newt");
+
+
+=== i18n_format_fit
+
+Like i18n_format_n, but a translation that does not fit in the buffer gives way to the English format, whole, as for menus and prompts.
+
+Example:
+
+ local str, len = nh.i18n_format_fit(40, "You see %s.", "a newt");
+
+
+=== i18n_format_n
+
+Like i18n_format, into a buffer of the given size. Returns the text and the length the whole text would have had.
+
+Example:
+
+ local str, len = nh.i18n_format_n(8, "You see %s.", "a newt");
+
+
 === impossible
 
 Issue an impossible, signaling a possible error in the code.
@@ -287,6 +314,15 @@ Is specific monster type genocided?  Returns a boolean value.
 Example:
 
  local x = nh.is_genocided("vampire");
+
+
+=== language
+
+Returns the current language code, an empty string for none, and the number of catalog entries that could not be used. With an argument, loads that language first; an empty string goes back to English.
+
+Example:
+
+ local lang, skipped = nh.language("it");
 
 
 === level_difficulty
@@ -1547,6 +1583,26 @@ Example:
 
  local ogone = o:bury();
  local ogone = o:bury(5, 5);
+
+
+=== doname
+
+Returns the name of the object as the inventory shows it, with its count, BUC and enchantment as far as the hero knows them. With true, as if the hero knew everything about the object. Like printing the name in the game, it can mark the object as seen.
+
+Example:
+
+ local str = o:doname();
+ local str = o:doname(true);
+
+
+=== xname
+
+Returns the short name of the object, which messages build on: no count, article, BUC, erosion or enchantment, and the type as far as the hero knows it. With true, as if the hero knew everything about the object. Like printing the name in the game, it can mark the object as seen.
+
+Example:
+
+ local str = o:xname();
+ local str = o:xname(true);
 
 
 == Map characters
