@@ -16750,7 +16750,7 @@ msgstr "Continui a %s verso il basso."
 
 #: src/dig.c:1390
 msgid "\"Halt, vandal!  You're under arrest!\""
-msgstr "\"Alt, vandalo!  Sei in arresto!\""
+msgstr "\"Alt, vandal%{u:o|a}!  Sei in arresto!\""
 
 #: src/dig.c:1442
 msgid "\"Hey, stop damaging that door!\""
@@ -45122,7 +45122,7 @@ msgstr "\"Io ti incorono...  Mano di Elbereth!\""
 
 #: src/pray.c:852
 msgid "\"Thou shalt be my Envoy of Balance!\""
-msgstr "\"Sarai il mio Inviato dell'Equilibrio!\""
+msgstr "\"Sarai %{u:il mio Inviato|la mia Inviata} dell'Equilibrio!\""
 
 #: src/pray.c:887
 msgid "\"Thou art chosen to take lives for My Glory!\""
@@ -53324,7 +53324,7 @@ msgstr "Tu e %s prendete il volo insieme."
 
 #: src/steed.c:377
 msgid "You aren't stealthy anymore."
-msgstr "Non passi più inosservato."
+msgstr "Non passi più inosservat%{u:o|a}."
 
 #. %1$s = Monnam(u.usteed)
 #: src/steed.c:447
