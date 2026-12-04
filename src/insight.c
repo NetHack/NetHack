@@ -1576,9 +1576,10 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* "You are wielding a long sword." whole, in the language: the kind of
    weapon is the noun of an object of that name (spear, long sword,
-   pick-axe...), and the quantity tells the number.  FALSE if there is no
-   language or no such noun (a skill that is no object, "polearm"; a class
-   name, "armor"), and the English line is shown then. */
+   pick-axe...; a few skills borrow one), and the quantity tells the
+   number.  FALSE if there is no language or no such noun (a skill that is
+   no object, "polearms"; a class name, "armor"), and the English line is
+   shown then. */
 staticfn boolean
 enl_wield_i18n(const char *what, long quan, int final)
 {
@@ -1588,8 +1589,24 @@ enl_wield_i18n(const char *what, long quan, int final)
     if (!i18n_names())
         return FALSE;
     noun = i18n_term("object", what, quan);
-    if (noun == what)
-        return FALSE;
+    if (noun == what) {
+        /* a few skills have a name no object has; "saber" is left out:
+           a scimitar is one too, and no object's name fits both */
+        static const char *const skillobj[][2] = {
+            { "whip", "bullwhip" }, { "hammer", "war hammer" },
+            { "mattock", "dwarvish mattock" }, { "hook", "grappling hook" }
+        };
+        int i;
+
+        for (i = 0; i < SIZE(skillobj); i++)
+            if (!strcmp(what, skillobj[i][0])) {
+                what = skillobj[i][1];
+                noun = i18n_term("object", what, quan);
+                break;
+            }
+        if (noun == what)
+            return FALSE;
+    }
     if (i18n_pformat(tmp, sizeof tmp, "rolefmt",
                      (quan == 1L)
                          ? (!final ? "You are wielding %s."
