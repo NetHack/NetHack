@@ -395,9 +395,19 @@ ohitmon(
         Soundeffect(se_splat_egg, 35);
         if (vis) {
             if (otmp->otyp == EGG) {
-                pline("Splat!  %s is hit with %s egg!", Monnam(mtmp),
-                      otmp->known ? an(mons[otmp->corpsenm].pmnames[NEUTRAL])
-                                  : "an");
+                if (otmp->known) {
+                    const char *eggmon =
+                        mons[otmp->corpsenm].pmnames[NEUTRAL];
+                    char anbuf[BUFSZ];
+
+                    /* an() of the species name: "a " or "an " */
+                    pline(!strcmp(just_an(anbuf, eggmon), "an ")
+                              ? "Splat!  %s is hit with an %s egg!"
+                              : "Splat!  %s is hit with a %s egg!",
+                          Monnam(mtmp), i18n_species(eggmon, FALSE));
+                } else {
+                    pline("Splat!  %s is hit with an egg!", Monnam(mtmp));
+                }
             } else {
                 char how[BUFSZ];
 
@@ -493,15 +503,19 @@ ohitmon(
                         (uchar) ((otmp->otyp == BLINDING_VENOM) ? AT_SPIT
                                                                 : AT_WEAP),
                         otmp)) {
-            if (vis && mtmp->mcansee)
+            if (vis && mtmp->mcansee) {
                 /* shorten object name to reduce redundancy in the
                    two message [first via hit() above] sequence:
                    "The {splash of venom,cream pie} hits <mon>."
                    "<Mon> is blinded by the {venom,pie}." */
-                pline("%s is blinded by %s.", Monnam(mtmp),
-                      the((otmp->oclass == VENOM_CLASS) ? "venom"
-                          : (otmp->otyp == CREAM_PIE) ? "pie"
-                            : xname(otmp))); /* catchall; not used */
+                if (otmp->oclass == VENOM_CLASS)
+                    pline("%s is blinded by the venom.", Monnam(mtmp));
+                else if (otmp->otyp == CREAM_PIE)
+                    pline("%s is blinded by the pie.", Monnam(mtmp));
+                else
+                    pline("%s is blinded by %s.", Monnam(mtmp),
+                          the(xname(otmp))); /* catchall; not used */
+            }
             mtmp->mcansee = 0;
             tmp = (int) mtmp->mblinded + rnd(25) + 20;
             if (tmp > 127)
@@ -923,10 +937,15 @@ return_from_mtoss(
             dmg = rn2(2);
             if (!dmg) {
                 if (canseemon(magr)) {
-                    pline("%s back to %s, landing %s %s %s.",
-                          Tobjnam(otmp, "return"), mon_nam(magr),
-                          mlevitating ? "beneath" : "at", mhis(magr),
-                          makeplural(mbodypart(magr, FOOT)));
+                    /* Tobjnam() with no verb gives "The <obj>"; what
+                       returns to its thrower is one object */
+                    pline(mlevitating
+                              ? "%s returns back to %s, landing beneath"
+                                " %s %s."
+                              : "%s returns back to %s, landing at"
+                                " %s %s.",
+                          Tobjnam(otmp, (char *) 0), mon_nam(magr),
+                          mhis(magr), makeplural(mbodypart(magr, FOOT)));
                 } else if (!Deaf) {
                     You_hear("%s land near %s.", Something, mon_nam(magr));
                 }
@@ -1137,9 +1156,40 @@ breamm(struct monst *mtmp, struct attack *mattk, struct monst *mtarg)
 
         if (!mtmp->mspec_used && rn2(3)) {
             if (BZ_VALID_ADTYP(typ)) {
-                if (canseemon(mtmp))
-                    pline("%s breathes %s!",
-                          Monnam(mtmp), breathwep_name(typ));
+                if (canseemon(mtmp)) {
+                    /* a hallucinated blast is an open list of words */
+                    switch (Hallucination ? -1 : BZ_OFS_AD(typ)) {
+                    case 0:
+                        pline("%s breathes fragments!", Monnam(mtmp));
+                        break;
+                    case 1:
+                        pline("%s breathes fire!", Monnam(mtmp));
+                        break;
+                    case 2:
+                        pline("%s breathes frost!", Monnam(mtmp));
+                        break;
+                    case 3:
+                        pline("%s breathes sleep gas!", Monnam(mtmp));
+                        break;
+                    case 4:
+                        pline("%s breathes a disintegration blast!",
+                              Monnam(mtmp));
+                        break;
+                    case 5:
+                        pline("%s breathes lightning!", Monnam(mtmp));
+                        break;
+                    case 6:
+                        pline("%s breathes poison gas!", Monnam(mtmp));
+                        break;
+                    case 7:
+                        pline("%s breathes acid!", Monnam(mtmp));
+                        break;
+                    default:
+                        pline("%s breathes %s!",
+                              Monnam(mtmp), breathwep_name(typ));
+                        break;
+                    }
+                }
                 gb.buzzer = mtmp;
                 dobuzz(BZ_M_BREATH(BZ_OFS_AD(typ)), (int) mattk->damn,
                        mtmp->mx, mtmp->my, sgn(gt.tbx), sgn(gt.tby),
