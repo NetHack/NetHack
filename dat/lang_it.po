@@ -1,3 +1,7 @@
+# NetHack 5.0	lang_it.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Italian messages for NetHack.
 #
 # Usage: OPTIONS=language:it in the config file or NETHACKOPTIONS.
@@ -76356,10 +76360,6 @@ msgstr "%s invisibile"
 msgctxt "monnam"
 msgid "saddled %s"
 msgstr "%s sellat%{1:o|a|i|e}"
-
-# NetHack 5.0	lang_it.po
-# Copyright (c) Gabriele Brosulo, 2026.
-# NetHack may be freely redistributed.  See license for details.
 
 #: src/insight.c:2528
 msgid " You haven't violated any of the special Sokoban rules."
