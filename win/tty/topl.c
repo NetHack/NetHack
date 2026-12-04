@@ -363,10 +363,18 @@ topl_putmb(const char *s, int n, int w)
 
     if (w > 0 && ttyDisplay->curx + w > CO - 1)
         topl_putsym('\n'); /* does not fit; same limit as one column */
+#ifndef WIN32CON
     ttyDisplay->curx += w;
     cw->curx = ttyDisplay->curx;
     while (n-- > 0)
         (void) putchar(*s++);
+#else
+    /* the console API draws at curx, so the character goes out first */
+    while (n-- > 0)
+        (void) putchar(*s++);
+    ttyDisplay->curx += w;
+    cw->curx = ttyDisplay->curx;
+#endif
 }
 
 void

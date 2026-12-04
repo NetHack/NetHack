@@ -1427,6 +1427,9 @@ process_menu_window(winid window, struct WinDesc *cw)
                 for (page_lines = 0, curr = page_start; curr != page_end;
                      page_lines++, curr = curr->next) {
                     int attr, color = NO_COLOR;
+#ifdef WIN32CON
+                    int cleft = 0, ccols = 1;
+#endif
 
                     if (curr->selector)
                         *rp++ = curr->selector;
@@ -1470,6 +1473,14 @@ process_menu_window(winid window, struct WinDesc *cw)
                                               - ttyDisplay->curx);
 #endif
                     for (n = 0, cp = curr->str; n < lim; cp++, n++) {
+#ifdef WIN32CON
+                        if (cleft == 0) { /* start of a character */
+                            int cpt;
+
+                            cleft = utf8_decode(cp, &cpt);
+                            ccols = (cleft > 1) ? utf8_cpwidth(cpt) : 1;
+                        }
+#endif
                         if (n == attr_n && (color != NO_COLOR
                                             || attr != ATR_NONE))
                             toggle_menu_attr(TRUE, color, attr);
@@ -1492,14 +1503,19 @@ process_menu_window(winid window, struct WinDesc *cw)
                         } else {
                             (void) putchar(*cp);
                         }
+#ifdef WIN32CON
+                        /* the console API draws at curx, so it has to move
+                           on after each character, not after the line */
+                        if (--cleft == 0)
+                            ttyDisplay->curx += ccols;
+#endif
                     } /* for *cp */
+#ifndef WIN32CON
                     /* columns used; the cursor was counted one column
                        past the last one printed if the line was cut */
                     ttyDisplay->curx += utf8_nwidth(curr->str, lim)
-#ifndef WIN32CON
-                                        + (curr->str[lim] ? 1 : 0)
+                                        + (curr->str[lim] ? 1 : 0);
 #endif
-                                        ;
                     if (n > attr_n && (color != NO_COLOR || attr != ATR_NONE))
                         toggle_menu_attr(FALSE, color, attr);
                 } /* if npages > 0 */
@@ -1788,6 +1804,9 @@ process_text_window(winid window, struct WinDesc *cw)
     int i, n, attr, lim;
     boolean linestart;
     char *cp, *lp;
+#ifdef WIN32CON
+    int cleft, ccols;
+#endif
 
     for (n = 0, i = 0; i < cw->maxrow; i++) {
         HUPSKIP();
@@ -1828,7 +1847,19 @@ process_text_window(winid window, struct WinDesc *cw)
             lim = (int) utf8_cut_cols(lp, (int) ttyDisplay->cols
                                           - ttyDisplay->curx);
 #endif
+#ifdef WIN32CON
+            cleft = 0;
+            ccols = 1;
+#endif
             for (cp = lp, linestart = TRUE; cp < lp + lim; cp++) {
+#ifdef WIN32CON
+                if (cleft == 0) { /* start of a character */
+                    int cpt;
+
+                    cleft = utf8_decode(cp, &cpt);
+                    ccols = (cleft > 1) ? utf8_cpwidth(cpt) : 1;
+                }
+#endif
                 /* message recall for msg_window:full/combination/reverse
                    might have output from '/' in it (see redotoplin()) */
                 if (linestart) {
@@ -1845,13 +1876,17 @@ process_text_window(winid window, struct WinDesc *cw)
                 } else {
                     (void) putchar(*cp);
                 }
-            }
-            /* columns used (counting one past a cut line, as before) */
-            ttyDisplay->curx += utf8_nwidth(lp, lim)
-#ifndef WIN32CON
-                                + (lp[lim] ? 1 : 0)
+#ifdef WIN32CON
+                /* the console API draws at curx, so it has to move on
+                   after each character, not after the line */
+                if (--cleft == 0)
+                    ttyDisplay->curx += ccols;
 #endif
-                                ;
+            }
+#ifndef WIN32CON
+            /* columns used (counting one past a cut line, as before) */
+            ttyDisplay->curx += utf8_nwidth(lp, lim) + (lp[lim] ? 1 : 0);
+#endif
             term_end_attr(attr);
         }
     }
@@ -2368,9 +2403,23 @@ tty_putstr(winid window, int attr, const char *str)
         /* as many whole characters as fit, counted in columns */
         n0 = (long) utf8_cut_cols(str, (int) ttyDisplay->cols - 1
                                        - ttyDisplay->curx);
+#ifndef WIN32CON
         ttyDisplay->curx += utf8_nwidth(str, (size_t) n0);
         while (n0-- > 0)
             (void) putchar(*str++);
+#else
+        /* the console API draws at curx, so it has to move on after each
+           character, not before them all */
+        while (n0 > 0) {
+            int cp, w, n = utf8_decode(str, &cp);
+
+            w = (n > 1) ? utf8_cpwidth(cp) : 1;
+            n0 -= n;
+            while (n-- > 0)
+                (void) putchar(*str++);
+            ttyDisplay->curx += w;
+        }
+#endif
         cw->curx = 0;
         cw->cury++;
         term_end_attr(attr);
