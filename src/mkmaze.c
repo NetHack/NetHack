@@ -1510,7 +1510,8 @@ fumaroles(void)
         }
     }
     if (snd && !Deaf)
-        Norep("You hear a %swhoosh!", loud ? "loud " : "");  /* Deaf-aware */
+        Norep(loud ? "You hear a loud whoosh!"
+                   : "You hear a whoosh!"); /* Deaf-aware */
 }
 
 /*
