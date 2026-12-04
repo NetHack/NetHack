@@ -1970,23 +1970,19 @@ optfn_language(
     int optidx, int req, boolean negated UNUSED,
     char *opts, char *op)
 {
-    int nskipped;
-
     if (req == do_init) {
         return optn_ok;
     }
     if (req == do_set) {
-        /* language:it reads lang_it.po from the data files; startup only */
+        /* language:it only records the code; lang_it.po is read by
+           i18n_load_chosen() when the data files are open; startup only */
         if ((op = string_for_env_opt(allopt[optidx].name, opts, FALSE))
             == empty_optstr)
             return optn_err;
-        if (!i18n_set_language(op)) {
+        if (!i18n_choose_language(op)) {
             config_error_add("Cannot load language '%s'.", op);
             return optn_err;
         }
-        if ((nskipped = i18n_skipped()) > 0)
-            config_error_add("Language '%s': %d bad catalog entr%s skipped.",
-                             op, nskipped, (nskipped == 1) ? "y" : "ies");
         return optn_ok;
     }
     if (req == get_val) {
@@ -1994,7 +1990,7 @@ optfn_language(
         return optn_ok;
     }
     if (req == get_cnf_val) {
-        Strcpy(opts, i18n_language());
+        Strcpy(opts, i18n_chosen());
         return optn_ok;
     }
     return optn_ok;
