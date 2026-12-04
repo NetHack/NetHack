@@ -5135,7 +5135,7 @@ msgstr "Di quale tipo di oggetti vuoi vedere le scoperte?"
 #. prompt
 #: src/o_init.c:1069
 msgid "Dump information about all artifacts?"
-msgstr "Vuoi esportare le informazioni su tutti gli artefatti?"
+msgstr ""
 
 #: src/o_init.c:1183
 msgid "None of your discoveries can be assigned names..."
@@ -6407,7 +6407,7 @@ msgstr "Il terrore ti impedisce di muoverti."
 #. prompt
 #: src/pray.c:1790
 msgid "Gift an artifact?"
-msgstr "Donare un artefatto?"
+msgstr ""
 
 #: src/pray.c:1865
 msgid "You are too impaired to perform the rite."
