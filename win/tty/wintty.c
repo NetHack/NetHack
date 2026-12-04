@@ -548,9 +548,6 @@ tty_init_nhwindows(int *argcp UNUSED, char **argv UNUSED)
     ttyDisplay->topl_utf8 = 0;
     ttyDisplay->mixed = 0;
 
-    /* menu lines may use tabs between columns; tty_end_menu() aligns them */
-    iflags.menu_tab_sep = TRUE;
-
     /* set up the default windows */
     BASE_WINDOW = tty_create_nhwindow(NHW_BASE);
     wins[BASE_WINDOW]->active = 1;
