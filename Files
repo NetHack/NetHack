@@ -474,7 +474,7 @@ Makefile.nmake      build-msys2.txt     build-nmake.txt
 build-vs.txt        console.rc          consoletty.c
 fetch.cmd           fetch.sh            guitty.c
 nethack.def         nethackrc.template  nhico.uu
-nhsetup.bat         porthelp            sysconf.template
+nhsetup.bat         porthelp            sysconf-addons.txt
 win10.c             win10.h             win32api.h
 windmain.c          windsys.c           winos.h
 
