@@ -963,10 +963,9 @@ obstructed(coordxy x, coordxy y, boolean quietly)
             char *Mn = Some_Monnam(mtmp); /* Monnam, Someone or Something */
 
             if ((mtmp->mx != x || mtmp->my != y) && canspotmon(mtmp))
-                /* s_suffix() returns a modifiable buffer */
-                Mn = strcat(s_suffix(Mn), " tail");
-
-            pline("%s blocks the way!", Mn);
+                pline("%s tail blocks the way!", s_suffix(Mn));
+            else
+                pline("%s blocks the way!", Mn);
         }
         if (!canspotmon(mtmp))
             map_invisible(x, y);
