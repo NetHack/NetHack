@@ -1177,7 +1177,9 @@ decl_globals_init(void)
     gs.stored_4bit_valuemask = (long) ((long) 0xF << (cg.long_bits - 5));
     gs.stored_4bit_removalmask = ~gs.stored_4bit_valuemask;
 
+#ifndef SFCTOOL
     init_default_menu_keys();
+#endif
 
 #if 0
     MAGICCHECK(g_init);
