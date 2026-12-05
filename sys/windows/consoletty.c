@@ -1043,7 +1043,7 @@ xputc_core_ConsoleAPI(char ch)
 
         cell.attribute_consoleAPI = console.api.attribute;
         cell.character_consoleAPI =
-            (console.has_unicode ? console.cpMap[ch] : ch);
+            (console.has_unicode ? console.cpMap[(unsigned char) ch] : ch);
         if (ccount) {
             buffer_write_ConsoleAPI(console.api.back_buffer, &cell,
                                     console.cursor);

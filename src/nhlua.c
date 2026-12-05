@@ -1094,8 +1094,10 @@ nhl_language(lua_State *L)
 
     if (argc > 1)
         nhl_error(L, "Wrong args");
-    if (argc == 1)
+    if (argc == 1) {
+        (void) i18n_choose_language(luaL_checkstring(L, 1));
         (void) i18n_set_language(luaL_checkstring(L, 1));
+    }
     lua_pushstring(L, i18n_language());
     lua_pushinteger(L, i18n_skipped());
 
