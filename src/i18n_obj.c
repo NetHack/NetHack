@@ -73,16 +73,22 @@ staticfn boolean dn_unsupported(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
 
 /* the English key for obj's noun: xname() as if single, unpoisoned,
-   undiluted and unnamed (a corpse as cxname() says it); FALSE for a fruit,
-   whose name is the player's */
+   undiluted and unnamed (a corpse as cxname() says it); FALSE for a fruit
+   whose name is the player's, or another game's in a bones file: only the
+   game's own, "slime mold", is a noun of the catalog */
 staticfn boolean
 objkey(struct obj *obj, char *key, size_t siz)
 {
     char *s, *save_oname = (char *) 0;
     unsigned save_dil = 0, save_poi = 0, save_oid;
 
-    if (obj->otyp == SLIME_MOLD)
-        return FALSE;
+    if (obj->otyp == SLIME_MOLD) {
+        struct fruit *f = fruit_from_indx(obj->spe);
+
+        /* not OBJ_NAME(): initoptions_finish() renames the type "fruit" */
+        if (!f || strcmp(f->fname, "slime mold"))
+            return FALSE;
+    }
     if (has_oname(obj) && !obj->oartifact) {
         save_oname = ONAME(obj);
         ONAME(obj) = (char *) 0;
