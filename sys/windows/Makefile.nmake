@@ -1399,39 +1399,6 @@ DLB =
 
 all :	package
 
-!IF "$(INTERNET_AVAILABLE)" == "1"
-!IF "$(GIT_AVAILABLE)" == "1"
-#
-#aka PDCDEP
-!IF "$(ADD_CURSES)" == "Y"
-$(PDCURSES_TOP)curses.h:
-	git submodule init $(SUBM)$(R_PDCDIST)
-	git submodule update $(SUBM)$(R_PDCDIST)
-#	git submodule update --remote $(SUBM)$(R_PDCDIST)
-!ENDIF
-!ELSE  # GIT_AVAILABLE no
-
-#CURLPDCSRC=https://github.com/wmcbrine/PDCurses/archive/refs/tags/3.9.zip
-CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.4.0.zip
-CURLPDCDST=$(PDCDIST).zip
-
-!IF "$(ADD_CURSES)" == "Y"
-$(PDCURSES_TOP)curses.h:
-	@if not exist $(LIBDIR)*.* mkdir $(R_LIBDIR)
-	cd $(LIBDIR)
-	curl -L $(CURLPDCSRC) -o $(CURLPDCDST)
-	if not exist $(PDCDIST)*.* mkdir $(R_PDCDIST)
-	tar -C $(R_PDCDIST) --strip-components=1 -xvf $(CURLPDCDST)
-	cd $(R_SRC)
-!ENDIF  # ADD_CURSES
-!ENDIF  # GIT_AVAILABLE
-!ELSE   # INTERNET_AVAILABLE
-$(LUASRC)lua.h:
-!IF "$(ADD_CURSES)" == "Y"
-$(PDCURSES_TOP)curses.h:
-!ENDIF
-!ENDIF  # INTERNET_AVAILABLE
-
 #==========================================
 #  Main game targets.
 #==========================================
@@ -1882,22 +1849,6 @@ cpu.tag:
 #==========================================
 #=========== SECONDARY TARGETS ============
 #==========================================
-!IF "$(ADD_CURSES)" == "Y"
-fetch-pdcurses:
-	@if not exist $(LIBDIR)*.* mkdir $(R_LIBDIR)
-	cd $(LIBDIR)
-#	curl -L -R https://codeload.github.com/wmcbrine/PDCurses/zip/master -o pdcurses.zip
-	curl -L -R https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.1.zip -o $(PDCDIST).zip
-	powershell -command "Expand-Archive -Path .\$(PDCDIST).zip -DestinationPath ./$(PDCDIST)-temp"
-	if exist .\$(PDCDIST)\* rd .\$(PDCDIST) /s /Q
-	move .\$(PDCDIST)-temp\PDCurses-master .
-	ren PDCurses-master $(PDCDIST)
-	if exist .\$(PDCDIST)-temp\* rd .\$(PDCDIST)-temp /s /Q
-	if exist .\$(PDCDIST).zip del .\$(PDCDIST).zip
-	cd $(R_SRC)
-	@echo $(PDCDIST) has been fetched into $(LIBDIR)$(PDCDIST)
-!ENDIF
-
 #https://github.com/universal-ctags/ctags/archive/refs/tags/v6.2.1.zip
 CTAGSVER=6.2.1
 CTAGSURL=https://github.com/universal-ctags/ctags/archive/refs/tags/v$(CTAGSVER).zip
@@ -2170,6 +2121,24 @@ $(PDC_WINGUI_LIB): $(PDC_PDCURSES_GUI_OBJS) $(PDC_WINGUI_OBJS) $(PDC_COMMON_SRCD
 $(OBJGUI)guitty.o: $(MSWSYS)guitty.c $(WINDHDR) $(HACK_H) $(TILE_H)
 !ENDIF
 !ENDIF
+
+#===============================================================================
+#
+#===============================================================================
+PDCNAME=pdcursesmod
+CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.4.tar.gz
+CURLPDCDST=$(PDCNAME).tar.gz
+
+fetch-pdcurses:
+	@if not exist $(LIBDIR)*.* mkdir $(R_LIBDIR)
+	cd $(LIBDIR)
+	curl -L -R $(CURLPDCSRC) -o $(CURLPDCDST)
+	if not exist $(PDCNAME)\*.* mkdir $(PDCNAME)
+	tar -C $(PDCNAME) --strip-components=1 -xvf $(CURLPDCDST)
+	@echo $(PDCDIST) has been fetched into $(LIBDIR)$(PDCNAME)
+	if exist $(PDC_WINCON_LIB) del $(PDC_WINCON_LIB)
+	if exist $(PDC_WINGUI_LIB) del $(PDC_WINGUI_LIB)
+	cd $(R_SRC)
 
 #===============================================================================
 # LUA
