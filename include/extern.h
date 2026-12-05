@@ -2270,6 +2270,8 @@ extern char *safe_typename(int);
 extern boolean obj_is_pname(struct obj *) NONNULLARG1;
 extern char *distant_name(struct obj *, char *(*)(struct obj *)) NONNULLPTRS;
 extern char *fruitname(boolean);
+extern char *fruitname_i18n(boolean);
+extern char *fruitnames_i18n(void);
 extern struct fruit *fruit_from_indx(int);
 extern struct fruit *fruit_from_name(const char *, boolean, int *) NONNULLARG1;
 extern void reorder_fruit(boolean);

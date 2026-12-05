@@ -43,6 +43,7 @@ staticfn char *safe_qbuf_va(char *, struct obj *, char *(*)(struct obj *),
                             char *(*)(struct obj *), const char *, int,
                             const char *, va_list);
 staticfn char *minimal_xname(struct obj *);
+staticfn const char *default_fruit_word(boolean, boolean);
 staticfn void add_erosion_words(struct obj *, char *);
 staticfn char *doname_base(struct obj *obj, unsigned);
 staticfn boolean singplur_lookup(char *, char *, boolean,
@@ -428,6 +429,58 @@ fruitname(
         fruit_nam = svp.pl_fruit; /* use it as is */
 
     Sprintf(buf, "%s%s", makesingular(fruit_nam), juice ? " juice" : "");
+    return buf;
+}
+
+/* the game's own fruit, "slime mold", is a word of the language; a fruit
+   the player named stays as typed.  Returns the word, Null if there is
+   none (no language, another fruit, no entry).  For the messages that
+   name a fruit, whose translation builds its own sentence around it */
+staticfn const char *
+default_fruit_word(
+    boolean juice, /* "slime mold juice" rather than "slime mold" */
+    boolean plural)
+{
+    const char *key = juice ? "slime mold juice" : "slime mold", *word;
+
+    /* the default is not OBJ_NAME(): initoptions_finish() renames the
+       type "fruit", after initoptions_init() has set pl_fruit to this */
+    if (!i18n_names() || strcmp(svp.pl_fruit, "slime mold"))
+        return (const char *) 0;
+    if (juice)
+        word = i18n_term("liquid", "slime mold juice", 1L);
+    else
+        word = i18n_term("object", "slime mold", plural ? 2L : 1L);
+    return strcmp(word, key) ? word : (const char *) 0;
+}
+
+/* fruitname() for a message the language translates: the word for the
+   default fruit, or what fruitname() says */
+char *
+fruitname_i18n(boolean juice)
+{
+    const char *word = default_fruit_word(juice, FALSE);
+    char *buf;
+
+    if (!word)
+        return fruitname(juice);
+    buf = nextobuf();
+    Strcpy(buf, word);
+    return buf;
+}
+
+/* makeplural(fruitname(FALSE)), or the language's plural of the word for
+   the default fruit */
+char *
+fruitnames_i18n(void)
+{
+    const char *word = default_fruit_word(FALSE, TRUE);
+    char *buf;
+
+    if (!word)
+        return makeplural(fruitname(FALSE));
+    buf = nextobuf();
+    Strcpy(buf, word);
     return buf;
 }
 

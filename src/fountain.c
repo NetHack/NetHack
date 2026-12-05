@@ -302,7 +302,7 @@ drinkfountain(void)
             pline_The("water is contaminated!");
             if (Poison_resistance) {
                 pline("Perhaps it is runoff from the nearby %s farm.",
-                      fruitname(FALSE));
+                      fruitname_i18n(FALSE));
                 losehp(rnd(4), "unrefrigerated sip of juice", KILLED_BY_AN);
                 break;
             }
