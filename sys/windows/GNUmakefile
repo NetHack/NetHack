@@ -93,20 +93,6 @@ PDCURSESFLAGS = -DPDC_WIDE -DPDC_RGB
 
 #
 #==============================================================================
-# Sanity checks for prerequisite Lua and pdcurses
-#
-ADD_CURSES=N
-PDCURSES_TOP=
-
-ifeq "$(ADD_CURSES)" "Y"
-$(info Your Makefile settings do not allow $(PDCURSES) to be obtained by)
-$(info git or by download, but a copy of $(PDCURSES) was found in $(PDCURSES_TOP),)
-$(info so that will be used.)
-endif  # ADD_CURSES == Y
-
-ifneq "$(ADD_CURSES)" "Y"
-$(info NetHack 5.0 will be built without support for the curses window-port.)
-endif
 
 ifneq ($(wildcard ../.git),)
 GIT := $(shell command -v git 2>/dev/null)
@@ -122,6 +108,7 @@ GITBRANCH = -DNETHACK_GIT_BRANCH=\"$(GIT_BRANCH)\"
 endif
 ifdef GIT_PREFIX
 GITPREFIX = -DNETHACK_GIT_PREFIX=\"$(GIT_PREFIX)\"
+endif
 endif
 endif
 
@@ -460,8 +447,8 @@ CLEAN_FILE += $(RTARGETS) $(ROBJS)
 #==========================================
 # PDCurses
 #==========================================
-ifeq "$(ADD_CURSES)" "Y"
-
+ifeq ($(wildcard ../lib/pdcursesmod/curses.h),)
+PDCURSES_TOP=../lib/pdcursesmod
 #https://github.com/Bill-Gray/PDCursesMod/issues/333
 PDCMOD_WORKAROUND = -std=gnu17
 
@@ -1358,7 +1345,7 @@ ifeq "$(USE_DLB)" "Y"
 TO_BINARY += $(DLB)
 endif
 
-binary: fetchpdcurses $(TO_BINARY)
+binary: $(TO_BINARY)
 ifdef CI_COMPILER
 	ls -l $(SRC)
 	ls -l $(DAT)
