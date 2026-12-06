@@ -3581,9 +3581,10 @@ print_mapseen(
                     depthstart + svd.dungeons[dnum].entry_lev - 1,
                     depthstart + svd.dungeons[dnum].dunlev_ureached - 1);
         else
-            Sprintf(buf, "%s: levels %d to %d",
-                    svd.dungeons[dnum].dname, depthstart,
-                    depthstart + svd.dungeons[dnum].dunlev_ureached - 1);
+            i18n_snprintf_fit(buf, sizeof buf, "%s: levels %d to %d",
+                              svd.dungeons[dnum].dname, depthstart,
+                              depthstart
+                              + svd.dungeons[dnum].dunlev_ureached - 1);
 
         add_menu_heading(win, buf);
     }

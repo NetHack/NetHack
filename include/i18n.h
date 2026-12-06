@@ -24,6 +24,9 @@ extern int i18n_skipped(void);    /* entries dropped by the last load */
 /* lookup; each returns its (first) msgid argument on a miss */
 extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
+/* i18n_gettext() for text that goes into a buffer of a known size: a
+   translation that would not fit in 'siz' bytes (with its NUL) is ignored */
+extern const char *i18n_gettext_fit(const char *, size_t);
 extern const char *i18n_ngettext(const char *, const char *, long);
 
 /* argument types of a format, for callers that build the arguments from
@@ -33,6 +36,13 @@ extern int i18n_fmt_types(const char *, char *, int);
 /* vsnprintf() that formats the translation of the format if it has one;
    otherwise, or if the translation does not fit, the format itself */
 extern int i18n_vsnprintf(char *, size_t, const char *, va_list);
-extern int i18n_snprintf(char *, size_t, const char *, ...);
+extern int i18n_snprintf(char *, size_t, const char *, ...) PRINTF_F(3, 4);
+/* the same for display text built into a fixed buffer: if the translation
+   does not fit it is replaced, whole, by the English format, which the call
+   site sized the buffer for; if even that does not fit it is cut off as
+   snprintf() would.  Never calls impossible() or panic(). */
+extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
+extern int i18n_snprintf_fit(char *, size_t, const char *,
+                             ...) PRINTF_F(3, 4);
 
 #endif /* I18N_H */

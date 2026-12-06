@@ -5139,7 +5139,7 @@ msgstr "Di quale tipo di oggetti vuoi vedere le scoperte?"
 #. prompt
 #: src/o_init.c:1069
 msgid "Dump information about all artifacts?"
-msgstr "Vuoi esportare le informazioni su tutti gli artefatti?"
+msgstr ""
 
 #: src/o_init.c:1183
 msgid "None of your discoveries can be assigned names..."
@@ -5499,6 +5499,11 @@ msgstr "incisioni nelle vicinanze"
 msgid "all seen or remembered engravings"
 msgstr "tutte le incisioni viste o ricordate"
 
+#. menu
+#: src/pager.c:1803
+msgid "What do you want to look at:"
+msgstr "Cosa vuoi guardare:"
+
 #. prompt
 #: src/pager.c:1844
 msgid "Specify what? (type the word)"
@@ -5545,6 +5550,11 @@ msgstr "Seleziona automaticamente ogni oggetto indossato o impugnato"
 #: src/pickup.c:1327
 msgid "Auto-select every relevant item"
 msgstr "Seleziona automaticamente ogni oggetto pertinente"
+
+#. menu
+#: src/pickup.c:1334
+msgid "    (ignored unless some other choices are also picked)"
+msgstr "    (ignorato a meno che tu non scelga anche altro)"
 
 #. menu
 #: src/pickup.c:1349
@@ -6401,7 +6411,7 @@ msgstr "Il terrore ti impedisce di muoverti."
 #. prompt
 #: src/pray.c:1790
 msgid "Gift an artifact?"
-msgstr "Donare un artefatto?"
+msgstr ""
 
 #: src/pray.c:1865
 msgid "You are too impaired to perform the rite."
@@ -9828,3 +9838,28 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+#. prompt
+#: src/uhitm.c:318
+msgid "Really attack %s?"
+msgstr "Vuoi davvero attaccare %s?"
+
+#. prompt
+#: src/do_name.c:250
+msgid "What do you want to call %s?"
+msgstr "Come vuoi chiamare %s?"
+
+#. menu
+#: src/dungeon.c:3584
+msgid "%s: levels %d to %d"
+msgstr "%1$s: livelli da %2$d a %3$d"
+
+#. menu
+#: src/iactions.c:341
+msgid "Detach this leash from %s"
+msgstr "Stacca questo guinzaglio da %s"
+
+#. putstr
+#: src/pager.c:2741
+msgid "visit our website \"%s\"."
+msgstr "visita il nostro sito web \"%s\"."

@@ -18,6 +18,11 @@ end
 
 -- no language: every function is the identity
 nh.language("");
+do
+   local s, need = nh.i18n_format_fit(4, "fit1 %s", "xy");
+   check("fit, no language", s, "fit");
+   check("fit, no language, length", need, 7);
+end
 check("language() with none set", nh.language(), "");
 check("gettext without language", nh.gettext("plain"), "plain");
 check("gettext with ctx, no language", nh.gettext("Open", "menu"), "Open");
@@ -55,7 +60,7 @@ check("bad code, capital first", nh.language("Zz"), "");
 local lang, nbad = nh.language("zz");
 check("language(zz)", lang, "zz");
 check("language() after load", nh.language(), "zz");
-check("entries dropped at load", nbad, 24);
+check("entries dropped at load", nbad, 25);
 
 -- hits and misses
 check("hit", nh.gettext("plain"), "PLAIN");
@@ -90,6 +95,30 @@ check("empty form falls back, 3", nh.ngettext("one cow", "many cows", 3),
 check("plural miss, 1", nh.ngettext("one ant", "many ants", 1), "one ant");
 check("plural miss, 2", nh.ngettext("one ant", "many ants", 2), "many ants");
 check("gettext on a plural entry", nh.gettext("one thing"), "ZZ-ONE");
+
+-- a plural entry that is a format: each form must fit msgid and msgid_plural
+check("format plural, 1", nh.ngettext("%d zebra", "%d zebras", 1),
+      "%d ZEBRA");
+check("format plural, 2", nh.ngettext("%d zebra", "%d zebras", 2),
+      "%d ZEBRAS");
+check("format plural, argument dropped, 1",
+      nh.ngettext("%d yak", "%d yaks", 1), "A YAK");
+check("format plural, argument dropped, 2",
+      nh.ngettext("%d yak", "%d yaks", 2), "%d YAKS");
+check("format plural, string for int", nh.ngettext("%d gnu", "%d gnus", 2),
+      "%d gnus");
+check("format plural, fits msgid_plural only",
+      nh.ngettext("%d ibex", "%d ibexes of %s", 2), "%d ibexes of %s");
+check("format plural, fits msgid only", nh.ngettext("%s emu", "%d emus", 1),
+      "%s emu");
+check("format plural, unknown conversion",
+      nh.ngettext("%d kiwi", "%d kiwis", 1), "%d kiwi");
+check("plain plural keeps every form, 1",
+      nh.ngettext("100% wool ball", "100% wool balls", 1), "100% PALLA");
+check("plain plural keeps every form, 2",
+      nh.ngettext("100% wool ball", "100% wool balls", 2), "100% PALLE %s");
+check("a dropped plural entry is not there for gettext",
+      nh.gettext("%d gnu"), "%d gnu");
 
 -- escapes and adjacent strings
 check("escapes", nh.gettext("tab\there\n"), "TAB\tTHERE\n\"q\" \\ done");
@@ -200,6 +229,32 @@ do
    check("long argument", s, "F4 [" .. long .. "]");
 end
 
+-- bounded formatter for fixed buffers: a translation that does not fit is
+-- replaced by the English format, never cut off in the middle
+do
+   local s, need = nh.i18n_format_fit(64, "fit1 %s", "xy");
+   check("fit, translation fits", s, "FIT1 translation much longer xy");
+   check("fit, translation fits, length", need, 31);
+   s, need = nh.i18n_format_fit(12, "fit1 %s", "xy");
+   check("fit, English instead", s, "fit1 xy");
+   check("fit, English instead, length", need, 7);
+   s, need = nh.i18n_format_fit(31, "fit1 %s", "xy");
+   check("fit, one short", s, "fit1 xy");
+   s, need = nh.i18n_format_fit(32, "fit1 %s", "xy");
+   check("fit, exact", s, "FIT1 translation much longer xy");
+   -- the English does not fit either: plain truncation, like snprintf
+   s, need = nh.i18n_format_fit(4, "fit1 %s", "xy");
+   check("fit, neither fits", s, "fit");
+   check("fit, neither fits, length", need, 7);
+   s, need = nh.i18n_format_fit(0, "fit1 %s", "xy");
+   check("fit, size 0", need, 7);
+   -- no translation, or one that fits, is what i18n_format gives
+   s, need = nh.i18n_format_fit(64, "unknown %s %d", "x", 7);
+   check("fit, miss", s, "unknown x 7");
+   s, need = nh.i18n_format_fit(64, "f1 %s and %s.", "a", "b");
+   check("fit, ordinary hit", s, "F1 a e b.");
+end
+
 -- formatter: translations that cannot be used leave English in place
 check("rejected: type mismatch", nh.i18n_format("r1 %s", "x"), "r1 x");
 check("rejected: index out of range", nh.i18n_format("r2 %s", "x"), "r2 x");
@@ -223,12 +278,50 @@ check("rejected: length modifier differs", nh.i18n_format("r12 %d", 3),
 check("rejected: index 0", nh.i18n_format("r13 %s", "x"), "r13 x");
 check("rejected: skips an index", nh.i18n_format("r14 %d %d", 1, 2),
       "r14 1 2");
--- and an English format we cannot read is not translatable at all
-check("unreadable English", nh.gettext("u1 %f"), "u1 %f");
-check("unreadable English, %zu", nh.gettext("u2 %zu"), "u2 %zu");
-check("unreadable English, positional", nh.gettext("u3 %1$s"), "u3 %1$s");
--- rejected entries are no use to gettext either
+-- an English format we cannot read is not a format to the game, so its
+-- entry is plain text: gettext returns it, the formatter would not
+check("unreadable English", nh.gettext("u1 %f"), "U1 %f");
+check("unreadable English, %zu", nh.gettext("u2 %zu"), "U2 %zu");
+check("unreadable English, positional", nh.gettext("u3 %1$s"), "U3 %1$s");
+-- but a format with conversions and a msgstr that does not fit is dropped,
+-- for gettext as for the formatter
 check("rejected entry, gettext", nh.gettext("r1 %s"), "r1 %s");
+check("rejected entry, gettext, extra", nh.gettext("r3 %s"), "r3 %s");
+check("rejected entry, gettext, mixed", nh.gettext("r5 %s %s"), "r5 %s %s");
+check("rejected entry, gettext, %n", nh.gettext("r4 %s"), "r4 %s");
+check("rejected entry, gettext, int", nh.gettext("pc5 %d"), "pc5 %d");
+-- a msgid with no conversion takes any msgstr as plain text
+check("rejected for the formatter only", nh.gettext("r9 literal"),
+      "R9 %d");
+
+-- plain text with a percent sign
+check("literal percent", nh.gettext("100% wool"), "100% lana");
+check("literal percent, ctx", nh.gettext("100% wool", "menu"),
+      "100% lana (menu)");
+check("literal percent, ctx miss", nh.gettext("100% wool", "other"),
+      "100% wool");
+check("%% in a plain string", nh.gettext("50%% off"), "50%% di sconto");
+check("%% through the formatter", nh.i18n_format("50%% off"),
+      "50% di sconto");
+check("percent in msgstr only, gettext", nh.gettext("pc1"), "PC1 100% sure");
+check("conversion in msgstr only, gettext", nh.gettext("pc2"), "PC2 %s");
+check("%% msgid, conversion msgstr, gettext", nh.gettext("pc3 100%%"),
+      "PC3 %s");
+check("format entry, gettext", nh.gettext("pc4 %s"), "PC4 %s!");
+check("format entry, formatter", nh.i18n_format("pc4 %s", "x"), "PC4 x!");
+-- the formatter must not use a msgstr that is not a valid translation
+-- of its msgid, whatever gettext may return for it (no arguments are
+-- passed here, so reading one would be a crash or garbage)
+check("formatter, no '%' in msgid, '%' in msgstr", nh.i18n_format("pc1"),
+      "pc1");
+check("formatter, conversion in msgstr only", nh.i18n_format("pc2"), "pc2");
+check("formatter, %% msgid, conversion msgstr", nh.i18n_format("pc3 100%%"),
+      "pc3 100%");
+do
+   local s, need = nh.i18n_format_n(3, "pc2");
+   check("formatter, truncated, English", s, "pc");
+   check("formatter, truncated, English length", need, 3);
+end
 
 -- reloading the same language gives the same result; "" unloads
 check("reload", nh.language("zz"), "zz");
@@ -243,6 +336,16 @@ check("ngettext after unload", nh.ngettext("one thing", "many things", 2),
 nh.language("zz");
 check("en unloads", nh.language("en"), "");
 check("gettext after en", nh.gettext("plain"), "plain");
+
+-- a prompt through getlin() with a language set: the answer is untouched
+-- (nh.pushkey takes the queued-input path, which echoes the prompt with
+-- pline)
+nh.language("zz");
+nh.pushkey("AbC");
+check("getlin with a language", nh.getlin("zz prompt?"), "AbC");
+nh.pushkey("AbC");
+check("getlin, prompt not in the catalog", nh.getlin("not there?"), "AbC");
+nh.language("");
 
 -- leave the game the way we found it
 nh.language(orig_lang);

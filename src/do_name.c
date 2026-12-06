@@ -247,8 +247,8 @@ do_mgivenname(void)
         return;
     }
     /* special case similar to the one in lookat() */
-    Sprintf(qbuf, "What do you want to call %s?",
-            distant_monnam(mtmp, ARTICLE_THE, monnambuf));
+    i18n_snprintf_fit(qbuf, sizeof qbuf, "What do you want to call %s?",
+                      distant_monnam(mtmp, ARTICLE_THE, monnambuf));
     /* use getlin() to get a name string from the player */
     if (!name_from_player(buf, qbuf,
                           has_mgivenname(mtmp) ? MGIVENNAME(mtmp) : NULL))

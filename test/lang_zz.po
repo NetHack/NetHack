@@ -50,6 +50,48 @@ msgid_plural "many cows"
 msgstr[0] "ZZ-COW"
 msgstr[1] ""
 
+# plurals that are formats: every form must fit msgid and msgid_plural
+msgid "%d zebra"
+msgid_plural "%d zebras"
+msgstr[0] "%d ZEBRA"
+msgstr[1] "%d ZEBRAS"
+
+# an argument may be dropped, in any form
+msgid "%d yak"
+msgid_plural "%d yaks"
+msgstr[0] "A YAK"
+msgstr[1] "%d YAKS"
+
+# BAD: the second form reads an int as a string
+msgid "%d gnu"
+msgid_plural "%d gnus"
+msgstr[0] "%d GNU"
+msgstr[1] "%s GNUS"
+
+# BAD: a form that fits msgid_plural (an int and a string) but not msgid
+msgid "%d ibex"
+msgid_plural "%d ibexes of %s"
+msgstr[0] "%d IBEX"
+msgstr[1] "%d IBEXES OF %s"
+
+# BAD: the first form fits msgid but not msgid_plural
+msgid "%s emu"
+msgid_plural "%d emus"
+msgstr[0] "%s EMU"
+msgstr[1] "EMUS"
+
+# BAD: a form with a conversion the formatter does not know
+msgid "%d kiwi"
+msgid_plural "%d kiwis"
+msgstr[0] "%d KIWI"
+msgstr[1] "%f KIWIS"
+
+# plain text, not formats: any form is kept
+msgid "100% wool ball"
+msgid_plural "100% wool balls"
+msgstr[0] "100% PALLA"
+msgstr[1] "100% PALLE %s"
+
 # escapes
 msgid "tab\there\n"
 msgstr "TAB\tTHERE\n\"q\" \\ done"
@@ -166,6 +208,14 @@ msgstr "F8 [%*s]"
 msgid "f8b %.*s"
 msgstr "F8B %.*s."
 
+# longer than the English, for the bounded formatter
+msgid "fit1 %s"
+msgstr "FIT1 translation much longer %s"
+
+# a prompt for the getlin test
+msgid "zz prompt?"
+msgstr "ZZ PROMPT?"
+
 # BAD: each of these must fall back to English
 msgid "r1 %s"
 msgstr "R1 %d"
@@ -212,7 +262,8 @@ msgstr "R13 %0$s"
 msgid "r14 %d %d"
 msgstr "R14 %1$d %3$d"
 
-# BAD: English formats we cannot read
+# English formats we cannot read are not formats to the game: the entry is
+# kept as plain text for gettext and never reaches the formatter
 msgid "u1 %f"
 msgstr "U1 %f"
 
@@ -221,6 +272,42 @@ msgstr "U2 %zu"
 
 msgid "u3 %1$s"
 msgstr "U3 %1$s"
+
+# ---- plain text that has a percent sign in it ----
+
+# not a format at all ("% w" is no conversion): any msgstr will do
+msgid "100% wool"
+msgstr "100% lana"
+
+# a format with no conversions, only "%%": usable by both
+msgid "50%% off"
+msgstr "50%% di sconto"
+
+# with a context
+msgctxt "menu"
+msgid "100% wool"
+msgstr "100% lana (menu)"
+
+# no '%' in the msgid but one in the msgstr: gettext may return it, the
+# formatter never uses it
+msgid "pc1"
+msgstr "PC1 100% sure"
+
+msgid "pc2"
+msgstr "PC2 %s"
+
+# "%%" only in the msgid, a conversion in the msgstr: same
+msgid "pc3 100%%"
+msgstr "PC3 %s"
+
+# a format with a conversion: gettext hands back the msgstr as it is
+msgid "pc4 %s"
+msgstr "PC4 %s!"
+
+# BAD: a format with a conversion and an incompatible msgstr is dropped,
+# gettext included, whatever the msgstr looks like
+msgid "pc5 %d"
+msgstr "PC5 %s"
 
 # BAD: msgid with no msgstr at end of file
 msgid "dangling"
