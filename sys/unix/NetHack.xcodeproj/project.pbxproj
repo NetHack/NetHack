@@ -210,6 +210,7 @@
 		F5857AA42DED032D00A8CB4F /* cfgfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = F5857AA32DED032C00A8CB4F /* cfgfiles.c */; };
 		F5857AA62DED03BB00A8CB4F /* sfbase.c in Sources */ = {isa = PBXBuildFile; fileRef = F5857AA52DED03BB00A8CB4F /* sfbase.c */; };
 		F5E18C0A2EC100010018C0A3 /* i18n.c in Sources */ = {isa = PBXBuildFile; fileRef = F5E18C0A2EC100010018C0A1 /* i18n.c */; };
+		F5E18C0A2EC100010018C0A5 /* i18n_obj.c in Sources */ = {isa = PBXBuildFile; fileRef = F5E18C0A2EC100010018C0A4 /* i18n_obj.c */; };
 		F5E1A4CF2FA2F74C0014D115 /* macuuid.m in Sources */ = {isa = PBXBuildFile; fileRef = F5E1A4CE2FA2F74C0014D115 /* macuuid.m */; };
 		F5E66A222F7D4B30000E30B7 /* earlyarg.c in Sources */ = {isa = PBXBuildFile; fileRef = F5E66A212F7D4B30000E30B7 /* earlyarg.c */; };
 /* End PBXBuildFile section */
@@ -639,6 +640,7 @@
 		F5857AA32DED032C00A8CB4F /* cfgfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = cfgfiles.c; path = ../../src/cfgfiles.c; sourceTree = "<group>"; };
 		F5857AA52DED03BB00A8CB4F /* sfbase.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = sfbase.c; path = ../../src/sfbase.c; sourceTree = "<group>"; };
 		F5E18C0A2EC100010018C0A1 /* i18n.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = i18n.c; path = ../../src/i18n.c; sourceTree = "<group>"; };
+		F5E18C0A2EC100010018C0A4 /* i18n_obj.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = i18n_obj.c; path = ../../src/i18n_obj.c; sourceTree = "<group>"; };
 		F5E18C0A2EC100010018C0A2 /* i18n.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = i18n.h; path = ../../include/i18n.h; sourceTree = "<group>"; };
 		F5E1A4CE2FA2F74C0014D115 /* macuuid.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = macuuid.m; sourceTree = "<group>"; };
 		F5E66A212F7D4B30000E30B7 /* earlyarg.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = earlyarg.c; path = ../../src/earlyarg.c; sourceTree = "<group>"; };
@@ -823,6 +825,7 @@
 				31B8A35821A238040055BD01 /* hack.c */,
 				31B8A36421A238040055BD01 /* hacklib.c */,
 				F5E18C0A2EC100010018C0A1 /* i18n.c */,
+				F5E18C0A2EC100010018C0A4 /* i18n_obj.c */,
 				5462D14723E7B19200969423 /* insight.c */,
 				31B8A33121A238010055BD01 /* invent.c */,
 				54FCE8282223261F00F393C8 /* isaac64.c */,
@@ -1888,6 +1891,7 @@
 				31B8A3AC21A238060055BD01 /* decl.c in Sources */,
 				31B8A3BE21A238060055BD01 /* hack.c in Sources */,
 				F5E18C0A2EC100010018C0A3 /* i18n.c in Sources */,
+				F5E18C0A2EC100010018C0A5 /* i18n_obj.c in Sources */,
 				31B8A3EC21A23CF20055BD01 /* posixregex.c in Sources */,
 				31B8A3C321A238060055BD01 /* steed.c in Sources */,
 				31B8A39D21A238060055BD01 /* artifact.c in Sources */,
