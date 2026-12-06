@@ -671,7 +671,7 @@ COREOBJTTY = \
 	$(OBJTTY)end.o      $(OBJTTY)engrave.o  $(OBJTTY)exper.o    $(OBJTTY)explode.o \
 	$(OBJTTY)extralev.o $(OBJTTY)files.o    $(OBJTTY)fountain.o $(OBJTTY)getpos.o \
 	$(OBJTTY)glyphs.o   $(OBJTTY)iactions.o $(OBJTTY)hack.o     $(OBJTTY)insight.o \
-	$(OBJTYY)i18n.o \
+	$(OBJTTY)i18n.o \
 	$(OBJTTY)invent.o   $(OBJTTY)isaac64.o  $(OBJTTY)light.o    $(OBJTTY)lock.o \
 	$(OBJTTY)mail.o     $(OBJTTY)makemon.o  $(OBJTTY)mcastu.o   $(OBJTTY)mhitm.o \
 	$(OBJTTY)mhitu.o    $(OBJTTY)minion.o   $(OBJTTY)mklev.o    $(OBJTTY)mkmap.o \
