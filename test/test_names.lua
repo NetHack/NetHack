@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_names.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Pin the English names of objects.  xname() and doname() are what every
 -- message about an object prints, and nothing else in test/ checks their
 -- output; a later change that translates names behind the same two

@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_lang_it.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- The shipped Italian catalog (dat/lang_it.po, installed with the game)
 -- must load without dropping an entry, its grammar section must work, and
 -- the names it has must come out in Italian.  The words are the

@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_grammar.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the grammar layer: object names in a language, and the grammar
 -- directives of translations: selectors %{1:o|a|i|e} and operators
 -- %{the}s, the grammar entries they read, and the registry of noun phrases

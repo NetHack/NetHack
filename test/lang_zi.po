@@ -1,3 +1,7 @@
+# NetHack 5.0	lang_zi.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_grammar.lua: Italian grammar rules, a handful
 # of Italian names and the messages that use them, so the test does not
 # change when dat/lang_it.po does.  Copied into the playground by tools/nhtest.py, never installed.
