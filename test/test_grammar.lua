@@ -6,10 +6,17 @@
 -- directives of translations: selectors %{1:o|a|i|e} and operators
 -- %{the}s, the grammar entries they read, and the registry of noun phrases
 -- they recognize arguments by.  test/lang_zi.po has Italian rules, a few
--- names and the messages; tools/nhtest.py copies it in.  Part of the
+-- names and the messages; test/README.md says to copy it.  Part of the
 -- noun phrases below are registered by hand with nh.i18n_note(), the rest
 -- are the real output of xname() and doname().
 
+if u.role ~= "Valkyrie" then
+   error("test_grammar.lua: the names and the hero's forms below are a"
+         .. " Valkyrie's; this game has a " .. u.role, 0);
+end
+local orig_iu = nh.get_config("implicit_uncursed");
+local orig_ww = nh.get_config("wizweight");
+nh.parse_config("OPTIONS=implicit_uncursed,!wizweight");
 local orig_lang = nh.language();
 
 local function check(what, got, want)
@@ -127,7 +134,7 @@ check("recognized with a capital first letter",
 -- a selector by gender only
 check("gender selector", nh.i18n_format("zg8 %s", gloves), "m o");
 check("gender selector, plural", nh.i18n_format("zg8 %s", rations), "f e");
--- the hero: tools/nhtest.py plays a female Valkyrie
+-- the hero, a Valkyrie, is female
 check("hero selector", nh.i18n_format("zg7 %s", "x"), "x stanca");
 -- what nobody registered is left alone, and agrees as masculine singular
 check("unknown noun", nh.i18n_format("The %s %s feebly.", "gizmo", "x"),
@@ -217,3 +224,6 @@ nh.language("");
 check("format, no language, after", nh.i18n_format("zg1 %s", "x"), "zg1 x");
 
 nh.language(orig_lang);
+nh.parse_config("OPTIONS=" .. (orig_iu == "true" and "" or "!")
+                .. "implicit_uncursed," .. (orig_ww == "true" and "" or "!")
+                .. "wizweight");

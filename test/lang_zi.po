@@ -4,7 +4,8 @@
 
 # Test catalog for test/test_grammar.lua: Italian grammar rules, a handful
 # of Italian names and the messages that use them, so the test does not
-# change when dat/lang_it.po does.  Copied into the playground by tools/nhtest.py, never installed.
+# change when dat/lang_it.po does.  Copied into the playground with the
+# tests (see test/README.md), never installed.
 # Entries marked BAD are refused on purpose.
 
 msgid ""

@@ -74,8 +74,11 @@
  * with i18n_note() and that are recognized here by their text, so they
  * survive being copied; the rules (genders, agreement classes, articles,
  * contractions, word classes) are entries with msgctxt "grammar" in the
- * catalog.  Without them, or for a phrase nobody registered, a selector
- * picks its first form and an operator leaves the argument as it is.
+ * catalog.  When the catalog is read, an entry is dropped if a selector
+ * does not have one form per agreement class or per gender (any selector,
+ * in a catalog with no genders), or if an operator names an article kind
+ * the catalog lacks.  For a phrase nobody registered, a selector picks its
+ * first form and an operator leaves the argument as it is.
  *
  * The hero selector alone is also allowed in the msgstr of an entry whose
  * msgid has no conversion, which never goes through the formatter (a

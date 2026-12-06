@@ -242,6 +242,15 @@ Example:
  nh.deltrap({ x = 10, y = 10 });
 
 
+=== i18n_female
+
+Set the gender of the hero, which selects among the forms of a hero selector in a translation. For tests.
+
+Example:
+
+ nh.i18n_female(false);
+
+
 === i18n_format
 
 Format a string through the language catalog, as messages are: if the catalog translates the format, the arguments go into the translation, otherwise into the format. Takes the format and at most three arguments, strings or integers. For tests.
@@ -267,6 +276,15 @@ Like i18n_format, into a buffer of the given size. Returns the text and the leng
 Example:
 
  local str, len = nh.i18n_format_n(8, "You see %s.", "a newt");
+
+
+=== i18n_note
+
+Register a noun phrase as the code that produces names does, so that the directives of a translation agree with it: its text, its gender as an index into the genders of the catalog, its number (0 for singular, 1 for plural) and the length of its own article in bytes, space included. Does nothing when no language is set. For tests.
+
+Example:
+
+ nh.i18n_note("spada lunga", 1, 0, 0);
 
 
 === impossible
