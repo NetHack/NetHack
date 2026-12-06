@@ -7,5 +7,6 @@
  * compile NetHack without DLB
  * install
  * copy the test lua files into the nethack playground dir
+   (and test/lang_zz.po, which test_i18n.lua needs)
  * start nethack in wizmode
  * use wizloadlua extended command to load and run one of the test files.

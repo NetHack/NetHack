@@ -1410,18 +1410,20 @@ m_consume_obj(struct monst *mtmp, struct obj *otmp)
     } else if (otmp == uchain) {
         unpunish(); /* frees uchain */
     } else {
-        boolean deadmimic, slimer;
-        int poly, grow, heal, eyes, mstone, vis = canseemon(mtmp);
-        int corpsenm = (otmp->otyp == CORPSE ? otmp->corpsenm : NON_PM);
-
-        deadmimic = (otmp->otyp == CORPSE && (corpsenm == PM_SMALL_MIMIC
-                                              || corpsenm == PM_LARGE_MIMIC
-                                              || corpsenm == PM_GIANT_MIMIC));
-        slimer = (otmp->otyp == GLOB_OF_GREEN_SLIME);
+        short otyp = otmp->otyp;
+        int poly, grow, heal, eyes, mstone, vis = canseemon(mtmp),
+            corpsenm = ((otyp == CORPSE || otyp == EGG)
+                        ? otmp->corpsenm : NON_PM);
+        boolean deadmimic = (otyp == CORPSE
+                             && (corpsenm == PM_SMALL_MIMIC
+                                 || corpsenm == PM_LARGE_MIMIC
+                                 || corpsenm == PM_GIANT_MIMIC)),
+                slimer = (otyp == GLOB_OF_GREEN_SLIME),
+                pyroegg = (otyp == EGG && corpsenm == PM_PYROLISK);
         poly = polyfood(otmp);
         grow = mlevelgain(otmp);
         heal = mhealup(otmp);
-        eyes = (otmp->otyp == CARROT);
+        eyes = (otyp == CARROT);
         mstone = mstoning(otmp);
         delobj(otmp); /* munch */
         if (poly || slimer) {
@@ -1450,9 +1452,9 @@ m_consume_obj(struct monst *mtmp, struct obj *otmp)
             mcureblindness(mtmp, canseemon(mtmp));
         if (ispet && deadmimic)
             quickmimic(mtmp);
-        if (otmp->otyp == EGG && corpsenm == PM_PYROLISK)
+        if (pyroegg)
             explode(mtmp->mx, mtmp->my, -11, d(3, 6), 0, EXPL_FIERY);
-        if (corpsenm != NON_PM)
+        if (otyp == CORPSE && corpsenm != NON_PM)
             mon_givit(mtmp, &mons[corpsenm]);
     }
 }
@@ -1615,6 +1617,9 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
         /* lastly, edible items; yum! */
         } else {
             /* devour */
+            boolean pyroegg = (otmp->otyp == EGG
+                               && otmp->corpsenm == PM_PYROLISK);
+
             ++count;
             if (cansee(mtmp->mx, mtmp->my)) {
                 /* (see above; distant_name() sometimes has side-effects */
@@ -1636,6 +1641,9 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
             ptr = mtmp->data;
             if (ptr != original_ptr)
                 return !ptr ? 2 : 1;
+            /* a pyrolisk egg's explosion can burn up otmp2, so stop */
+            if (pyroegg)
+                otmp2 = (struct obj *) 0;
         }
 
         /* Engulf & devour is instant, so don't set meating */
@@ -3218,7 +3226,8 @@ corpse_chance(
                     There("is an explosion in your %s!", body_part(STOMACH));
                     Sprintf(svk.killer.name, "%s explosion",
                             s_suffix(pmname(mdat, Mgender(mon))));
-                    losehp(Maybe_Half_Phys(tmp), svk.killer.name,
+                    losehp(Maybe_Adjust_Phys(tmp, STRANGE_OBJECT),
+                           svk.killer.name,
                            KILLED_BY_AN);
                 } else {
                     You_hear("an explosion.");

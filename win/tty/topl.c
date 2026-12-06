@@ -237,7 +237,7 @@ more(void)
     }
 
     if (ttyDisplay->toplin && cw->cury) {
-        docorner(1, cw->cury + 1, 0);
+        docorner(1, cw->cury + 1, 0, cw);
         cw->curx = cw->cury = 0;
         home();
     } else if (morc == '\033') {
@@ -277,8 +277,8 @@ update_topl(const char *bp)
         if (ttyDisplay->toplin == TOPLINE_NEED_MORE) {
             more();
         } else if (cw->cury) { /* for toplin==TOPLINE_NON_EMPTY && cury > 1 */
-            docorner(1, cw->cury + 1, 0); /* reset cury = 0 if redraw screen */
-            cw->curx = cw->cury = 0;   /* from home--cls() & docorner(1,n,0) */
+            docorner(1, cw->cury + 1, 0, cw); /* reset cury = 0 if redraw screen */
+            cw->curx = cw->cury = 0;   /* from home--cls() & docorner(1, n,0,cw) */
         }
     }
     remember_topl();
@@ -363,10 +363,18 @@ topl_putmb(const char *s, int n, int w)
 
     if (w > 0 && ttyDisplay->curx + w > CO - 1)
         topl_putsym('\n'); /* does not fit; same limit as one column */
+#ifndef WIN32CON
     ttyDisplay->curx += w;
     cw->curx = ttyDisplay->curx;
     while (n-- > 0)
         (void) putchar(*s++);
+#else
+    /* the console API draws at curx, so the character goes out first */
+    while (n-- > 0)
+        (void) putchar(*s++);
+    ttyDisplay->curx += w;
+    cw->curx = ttyDisplay->curx;
+#endif
 }
 
 void

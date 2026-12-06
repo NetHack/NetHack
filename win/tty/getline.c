@@ -275,7 +275,7 @@ hooked_tty_getlin(
                 continue;
             }
 #ifndef NEWAUTOCOMP
-            for (k = utf8_width(obufp); k > 0; --k)
+            for (k = utf8_nwidth(obufp, (size_t) (bufp - obufp)); k > 0; --k)
                 putsyms("\b \b");
             bufp = obufp;
 #else  /* NEWAUTOCOMP */

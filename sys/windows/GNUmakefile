@@ -221,6 +221,7 @@ SRC     =../src
 SSYS    =../sys/share
 SNDSYS  =../sound/windsound
 MSWSYS  =../sys/windows
+UNIXSYS =../sys/unix
 TTY     =../win/tty
 MSWIN   =../win/win32
 WCHAIN  =../win/chain
@@ -985,6 +986,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo bogusmon >> $(DLBLST)
 	echo tribute >> $(DLBLST)
 	cd $(DAT) ; ls -1 *.lua >> $(DLBLST)
+	cd $(DAT) ; ls -1 lang_*.po >> $(DLBLST)
 
 $(DLB): $(SRC)/nhdat$(NHV) | $(GAMEDIR)
 	cp $(SRC)/nhdat$(NHV) $@
@@ -1454,6 +1456,9 @@ $(GAMEDIR)/NetHack.txt: $(DOC)/nethack.txt
 
 $(GAMEDIR)/record:
 	touch $@
+
+$(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
+	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@

@@ -70,6 +70,7 @@ staticfn struct monst *next_shkp(struct monst *, boolean);
 staticfn long shop_debt(struct eshk *);
 staticfn char *shk_owns(char *, struct obj *);
 staticfn char *mon_owns(char *, struct obj *);
+staticfn void remove_ushop(char);
 staticfn void clear_unpaid_obj(struct monst *, struct obj *);
 staticfn void clear_unpaid(struct monst *, struct obj *);
 staticfn void clear_no_charge_obj(struct monst *, struct obj *);
@@ -230,6 +231,19 @@ next_shkp(struct monst *shkp, boolean withbill)
     return shkp;
 }
 
+/* Remove one shop room number from the hero's shop list. */
+staticfn void
+remove_ushop(char shoproom)
+{
+    char *p = strchr(u.ushops, shoproom);
+
+    if (p) {
+        do {
+            *p = *(p + 1);
+        } while (*++p);
+    }
+}
+
 /* called in mon.c */
 void
 shkgone(struct monst *mtmp)
@@ -237,7 +251,6 @@ shkgone(struct monst *mtmp)
     struct eshk *eshk = ESHK(mtmp);
     struct mkroom *sroom = &svr.rooms[eshk->shoproom - ROOMOFFSET];
     struct obj *otmp;
-    char *p;
     int sx, sy;
 
     /* [BUG: some of this should be done on the shop level */
@@ -257,13 +270,10 @@ shkgone(struct monst *mtmp)
 
         /* Make sure bill is set only when the
            dead shk is the resident shk. */
-        if ((p = strchr(u.ushops, eshk->shoproom)) != 0) {
+        if (strchr(u.ushops, eshk->shoproom) != 0) {
             setpaid(mtmp);
             eshk->bill_p = (struct bill_x *) 0;
-            /* remove eshk->shoproom from u.ushops */
-            do {
-                *p = *(p + 1);
-            } while (*++p);
+            remove_ushop(eshk->shoproom);
         }
     }
 }
@@ -765,7 +775,7 @@ u_entered_shop(char *enterstring)
                 != in_rooms(u.ux0, u.uy0, SHOPBASE)))
             deserted_shop(enterstring);
         Strcpy(empty_shops, u.ushops);
-        u.ushops[0] = '\0';
+        remove_ushop(*enterstring);
         return;
     }
 
@@ -777,7 +787,7 @@ u_entered_shop(char *enterstring)
         if (!strchr(empty_shops, *enterstring))
             deserted_shop(enterstring);
         Strcpy(empty_shops, u.ushops);
-        u.ushops[0] = '\0';
+        remove_ushop(*enterstring);
         return;
     }
     record_achievement(ACH_SHOP);
