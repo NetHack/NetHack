@@ -1903,7 +1903,7 @@ trapeffect_pit(
         } else if (u.umonnum == PM_PIT_VIPER || u.umonnum == PM_PIT_FIEND) {
             pline("How pitiful.  Isn't that the pits?");
         }
-        if (relevant_spikes && wearing_iron_shoes(mtmp)) {
+        if (!u.usteed && (relevant_spikes && wearing_iron_shoes(mtmp))) {
             pline("%s protects you from the sharp iron spikes.", Yname2(uarmf));
             relevant_spikes = FALSE;
         } else if (relevant_spikes) {
