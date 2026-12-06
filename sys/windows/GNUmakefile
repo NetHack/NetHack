@@ -447,7 +447,8 @@ CLEAN_FILE += $(RTARGETS) $(ROBJS)
 #==========================================
 # PDCurses
 #==========================================
-ifeq ($(wildcard ../lib/pdcursesmod/curses.h),)
+ifneq ($(wildcard ../lib/pdcursesmod/curses.h),)
+ADD_CURSES=Y
 PDCURSES_TOP=../lib/pdcursesmod
 #https://github.com/Bill-Gray/PDCursesMod/issues/333
 PDCMOD_WORKAROUND = -std=gnu17
