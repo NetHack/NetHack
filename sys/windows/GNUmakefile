@@ -447,9 +447,11 @@ CLEAN_FILE += $(RTARGETS) $(ROBJS)
 #==========================================
 # PDCurses
 #==========================================
-ifneq ($(wildcard ../lib/pdcursesmod/curses.h),)
-ADD_CURSES=Y
 PDCURSES_TOP=../lib/pdcursesmod
+PDCDEP = $(PDCURSES_TOP)/curses.h
+ifneq ("$(wildcard $(PDCDEP))","")
+$(info Curses support will be included)
+ADD_CURSES=Y
 #https://github.com/Bill-Gray/PDCursesMod/issues/333
 PDCMOD_WORKAROUND = -std=gnu17
 
@@ -467,7 +469,6 @@ PDCSRC = $(PDCURSES_TOP)/pdcurses
 PDCWINCON = $(PDCURSES_TOP)/wincon
 PDCINCL = -I$(PDCURSES_TOP) -I$(PDCSRC)
 PDCLIB = $(O)$(PDCURSES).a
-PDCDEP = $(PDCURSES_TOP)/curses.h
 
 $(PDCURSES): $(PDCLIB)
 
@@ -511,7 +512,8 @@ $(OPW):
 CLEAN_DIR += $(OPW)
 CLEAN_FILE += $(PDCWLIB) $(PDCWOBJS)
 endif
-
+else
+$(info Curses support will be skipped)
 endif
 
 #==========================================
