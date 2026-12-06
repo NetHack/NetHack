@@ -62,6 +62,22 @@ DEBUGINFO = Y
 
 CRASHREPORT = N
 
+#
+#---------------------------------------------------------------
+# Do you have a connection to the internet available that you want
+# to utilize for obtaining prerequisite Lua source code and pdcursesmod
+# source code. Defaults to Y.
+
+INTERNET_AVAILABLE = Y
+
+#
+#---------------------------------------------------------------
+# Do you have git commands available and NetHack in a git repository?
+#
+
+GIT_AVAILABLE = N
+
+#
 #---------------------------------------------------------------
 # Do you want to turn on the same gcc warnings as on Unix builds?
 #
@@ -88,15 +104,72 @@ SKIP_NETHACKW = N
 USE_LUADLL = Y
 WANT_LUAC = N
 
+ifndef LUA_VERSION
+LUAVER=5.4.8
+else
+LUAVER=$(LUA_VERSION)
+endif
+
+# if GIT=1 is passed on the make command, allow use of git and internet
+ifeq "$(GIT)" "1"
+INTERNET_AVAILABLE=Y
+GIT_AVAILABLE=Y
+endif
+ifeq "$(git)" "1"
+INTERNET_AVAILABLE=Y
+GIT_AVAILABLE=Y
+endif
+
 PDCURSES=pdcursesmod
 PDCURSESFLAGS = -DPDC_WIDE -DPDC_RGB
 
 #
 #==============================================================================
+# Sanity checks for prerequisite Lua and pdcurses
+#
+LUA_MAY_PROCEED=N
+ADD_CURSES=N
+PDCURSES_TOP=
 
-ifneq ($(wildcard ../.git),)
-GIT := $(shell command -v git 2>/dev/null)
-ifneq ($(GIT),)
+# First, Lua
+LUA_MAY_PROCEED=Y
+
+# Now, pdcurses
+ifeq "$(INTERNET_AVAILABLE)" "Y"
+ifeq "$(GIT_AVAILABLE)" "Y"
+PDCURSES_TOP=../submodules/$(PDCURSES)
+ADD_CURSES=Y
+else  # GIT_AVAILABLE
+PDCURSES_TOP=../lib/$(PDCURSES)
+ADD_CURSES=Y
+endif  # GIT_AVAILABLE
+else   # INTERNET_AVAILABLE is not Y below
+# Your Makefile settings to not allow $(PDCURSES) to be obtained by
+# git or by download). Check to see if it is available at one of
+# the expected locations already, with precedence given to ../submodules,
+# then ../lib.
+#
+ifneq ("$(wildcard ../submodules/$(PDCURSES)/curses.h)", "")
+PDCURSES_TOP=../submodules/$(PDCURSES)
+ADD_CURSES=Y
+else ifneq ("$(wildcard ../lib/$(PDCURSES)/curses.h)", "")
+PDCURSES_TOP=../lib/$(PDCURSES)
+ADD_CURSES=Y
+endif  # $(PDCURSES) sources available somewhere
+
+ifeq "$(ADD_CURSES)" "Y"
+$(info Your Makefile settings do not allow $(PDCURSES) to be obtained by)
+$(info git or by download, but a copy of $(PDCURSES) was found in $(PDCURSES_TOP),)
+$(info so that will be used.)
+endif  # ADD_CURSES == Y
+endif  # INTERNET_AVAILABLE
+
+ifneq "$(ADD_CURSES)" "Y"
+$(info NetHack 5.0 will be built without support for the curses window-port.)
+endif
+
+ifeq "$(INTERNET_AVAILABLE)" "Y"
+ifeq "$(GIT_AVAILABLE)" "Y"
 GIT_HASH := $(shell echo `git rev-parse --verify HEAD` 2>&1)
 GIT_BRANCH := $(shell echo `git rev-parse --abbrev-ref HEAD` 2>&1)
 GIT_PREFIX := $(shell echo `git config nethack.substprefix` 2>&1)
@@ -447,11 +520,8 @@ CLEAN_FILE += $(RTARGETS) $(ROBJS)
 #==========================================
 # PDCurses
 #==========================================
-PDCURSES_TOP=../lib/pdcursesmod
-PDCDEP = $(PDCURSES_TOP)/curses.h
-ifneq ("$(wildcard $(PDCDEP))","")
-$(info Curses support will be included)
-ADD_CURSES=Y
+ifeq "$(ADD_CURSES)" "Y"
+
 #https://github.com/Bill-Gray/PDCursesMod/issues/333
 PDCMOD_WORKAROUND = -std=gnu17
 
@@ -469,6 +539,7 @@ PDCSRC = $(PDCURSES_TOP)/pdcurses
 PDCWINCON = $(PDCURSES_TOP)/wincon
 PDCINCL = -I$(PDCURSES_TOP) -I$(PDCSRC)
 PDCLIB = $(O)$(PDCURSES).a
+PDCDEP = $(PDCURSES_TOP)/curses.h
 
 $(PDCURSES): $(PDCLIB)
 
@@ -512,8 +583,7 @@ $(OPW):
 CLEAN_DIR += $(OPW)
 CLEAN_FILE += $(PDCWLIB) $(PDCWOBJS)
 endif
-else
-$(info Curses support will be skipped)
+
 endif
 
 #==========================================
@@ -930,6 +1000,17 @@ CLEAN_FILE += $(DTARGETS) $(DLBOBJS) $(INCL)/date.h
 # Fetching other source files that are needed
 #============================================
 
+ifeq "$(INTERNET_AVAILABLE)" "Y"
+ifeq "$(GIT_AVAILABLE)" "Y"
+
+fetchpdcurses:
+	@if [ ! -f $(PDCURSES_TOP)/curses.h ] ; then \
+	git submodule init ../submodules/$(PDCURSES) && \
+	git submodule update ../submodules/$(PDCURSES) ; fi
+#	git submodule update --remote ../submodules/$(PDCURSES) ; fi
+else  # GIT_AVAILABLE no
+CURLLUASRC=http://www.lua.org/ftp/lua-5.4.8.tar.gz
+CURLLUADST=lua-5.4.8.tar.gz
 
 CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.4.zip
 CURLPDCDST=$(PDCURSES).zip
@@ -943,6 +1024,8 @@ fetchpdcurses:
 	/c/Windows/System32/tar -C $(PDCURSES) --strip-components=1 -xvf $(CURLPDCDST) ; \
 	cd ../src ; \
 	fi
+endif  # GIT_AVAILABLE
+endif  # INTERNET_AVAILABLE
 
 #==========================================
 # Soundlib Choices
@@ -1348,7 +1431,7 @@ ifeq "$(USE_DLB)" "Y"
 TO_BINARY += $(DLB)
 endif
 
-binary: $(TO_BINARY)
+binary: fetchpdcurses $(TO_BINARY)
 ifdef CI_COMPILER
 	ls -l $(SRC)
 	ls -l $(DAT)
