@@ -2477,6 +2477,25 @@ Ysimple_name2(struct obj *obj)
     *s = highc(*s);
     return s;
 }
+/* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
+char *
+my_your_name(struct obj *obj)
+{
+    char *s = cxname(obj);
+
+    /* leave off "your" for most of your artifacts, but prepend
+     * "your" for unique objects and "foo of bar" quest artifacts */
+    if (!carried(obj) || !obj_is_pname(obj)
+        || obj->oartifact >= ART_ORB_OF_DETECTION) {
+        char *outbuf = my_your(nextobuf(), obj);
+        int space_left = BUFSZ - 1 - Strlen(outbuf);
+
+        s = strncat(outbuf, s, space_left);
+    }
+
+    return s;
+}
+
 
     /*
      * FIXME:

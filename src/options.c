@@ -8314,7 +8314,7 @@ fruitadd(char *str, struct fruit *replace_fruit)
         }
         if (found || numeric
             /* these checks for applying food attributes to actual items
-               are case sensitive; "glob of foo" is caught by 'found'
+               are case-sensitive; "glob of foo" is caught by 'found'
                if 'foo' is a valid glob; when not valid, allow it as-is */
             || !strncmp(svp.pl_fruit, "cursed ", 7)
             || !strncmp(svp.pl_fruit, "uncursed ", 9)

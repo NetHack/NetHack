@@ -3312,9 +3312,9 @@ ttyinv_add_menu(
     if (!ignore) {
         slot_tracker[slot] = TRUE;
         /* if we need to expand inuse_only from one side to two, do so now;
-           entries are shown in row 1 thru rows_per_side (with rows 0 and
+           entries are shown in row 1 through rows_per_side (with rows 0 and
            rows_per_side+1 containing boundary lines) but stored in
-           slots 0 thru rows_per_side-1, so zero-based slot==rows_per_side
+           slots 0 through rows_per_side-1, so zero-based slot==rows_per_side
            is the entry that will be shown on first row of the second side
            (and one-base ttyinv_slots_used==rows_per_side means that on the
            previous inventory_update(), full lines filled all the rows;

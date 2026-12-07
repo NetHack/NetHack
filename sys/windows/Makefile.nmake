@@ -132,6 +132,7 @@ NETHACK_VERSION="5.0.1"
 NHV=$(NETHACK_VERSION:.=)
 NHV=$(NHV:"=)
 
+#
 #==============================================================================
 #
 #  Source directories.    Makedefs hardcodes these, don't change them.
@@ -193,7 +194,7 @@ GAMEDIR   = $(R_GAMEDIR)$(BACKSLASH)
 # Unix path variations with trailing forward slash
 #
 #U_INCL      = $(INCL:\=/)
-#U_DAT       = $(DAT:\=/)
+U_DAT       = $(DAT:\=/)
 #U_UTIL      = $(UTIL:\=/)
 #U_SRC       = $(SRC:\=/)
 #U_SSYS      = $(SSYS:\=/)
@@ -992,6 +993,12 @@ link=link.exe
 librarian=lib.exe
 rc=Rc.exe
 
+!IF EXIST("..\.git")
+!IFDEF VSINSTALLDIR
+GITEXE=$(VSINSTALLDIR)Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe
+!ENDIF
+!ENDIF
+
 # Before we get started, this section is used to determine the version of
 # Visual Studio we are using.  We set VSVER to 0000 to flag any version that
 # is too old or untested.
@@ -1448,7 +1455,7 @@ $(GAMEDIR)NetHack.exe : gamedir.tag $(OBJTTY)consoletty.o \
 			$(LUALIB) $(TTYOBJTTY) $(PDC_WINCON_LIB) $(OTTYHACKLIB)
 	@if not exist $(GAMEDIR)*.* mkdir $(R_GAMEDIR)
 	@echo Linking $(@:\=/)
-	$(link) $(LFLAGS) $(conlflags) /STACK:2048 /PDB:$(GAMEDIR)$(@B).PDB /MAP:$(OBJTTY)$(@B).MAP \
+	$(Q)$(link) $(LFLAGS) $(conlflags) /STACK:2048 /PDB:$(GAMEDIR)$(@B).PDB /MAP:$(OBJTTY)$(@B).MAP \
 		$(LIBS) $(LUALIB) $(TTYSOUNDLIBS) $(OTTYHACKLIB) \
 		$(conlibs) $(BCRYPT) $(PDC_WINCON_LIB) -out:$@ @<<$(@B).lnk
 		$(GAMEOBJTTY)
@@ -1474,7 +1481,7 @@ $(GAMEDIR)NetHackW.exe : gamedir.tag $(OBJGUI)tile.o \
 			$(LUALIB) $(PDC_WINGUI_LIB) $(OGUIHACKLIB)
 	@if not exist $(GAMEDIR)*.* mkdir $(R_GAMEDIR)
 	@echo   Linking $(@:\=/)
-	$(link) $(LFLAGS) $(guilflags) /STACK:2048 /PDB:$(GAMEDIR)$(@B).PDB \
+	$(Q)$(link) $(LFLAGS) $(guilflags) /STACK:2048 /PDB:$(GAMEDIR)$(@B).PDB \
 		/MAP:$(OBJGUI)$(@B).MAP \
 		$(LIBS) $(LUALIB) \
 		$(GUISOUNDLIBS) $(OGUIHACKLIB) \
@@ -1594,46 +1601,40 @@ $(OBJUTIL)makedefs.o: $(U)makedefs.c $(SRC)mdlib.c $(CONFIG_H) $(INCL)permonst.h
 # We build a temporary Makefile on-the-fly for compiling date.c and
 # invoke nmake again.
 #
-$(OBJTTY)date.o: $(HACKINCL) $(HACKSRC) $(HACKOBJ) $(ALLOBJTTY) $(CURSESOBJ)
-!IF "$(GIT_AVAILABLE)" == "1"
-	@git rev-parse --verify HEAD 2>&1 >$(OBJTTY)date1.tmp
-	@git rev-parse --abbrev-ref HEAD 2>&1 >$(OBJTTY)date2.tmp
-#	@git config nethack.substprefix 2>&1 >$(OBJTTY)date3.tmp
-	@echo.>date-tty.nmk
-	@echo cc = $(cc)>>date-tty.nmk
-	@echo CFLAGS = $(CFLAGS) ^\>>date-tty.nmk
-	@for /F "usebackq" %%A IN ("$(OBJTTY)date1.tmp") DO @echo.	-DNETHACK_GIT_SHA=\"%%A\" ^\>>date-tty.nmk
-	@for /F "usebackq" %%A IN ("$(OBJTTY)date2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\">>date-tty.nmk
-#	@for /F "usebackq" %%A IN ("$(OBJTTY)date2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\" ^\>>date-tty.nmk
-#	@for /F "usebackq" %%A IN ("$(OBJTTY)date3.tmp") DO @echo.	-DNETHACK_GIT_PREFIX=\"%%A\">>date-tty.nmk
-	@echo.>>date-tty.nmk
-	@echo default: ^$(OBJTTY)date.o>>date-tty.nmk
-	@echo.>>date-tty.nmk
-	@echo ^$(OBJTTY)date.o: >>date-tty.nmk
-	@echo. 	^$(cc) ^$(CFLAGS) -Fo^$@ date.c>>date-tty.nmk
-	@echo.>>date-tty.nmk
-        @$(MAKE) /NOLOGO /A OTTY=$(OBJTTY) -f date-tty.nmk
+$(OBJTTY)date.o: $(HACKINCL) $(HACKSRC) $(HACKOBJ) $(ALLOBJTTY)
+!IF EXIST("..\.git")
+	@"$(GITEXE)" rev-parse --verify HEAD 2>&1 >$(@B)1.tmp
+	@"$(GITEXE)" rev-parse --abbrev-ref HEAD 2>&1 >$(@B)2.tmp
+	@echo.>$(@B)-tty.nmk
+	@echo cc = $(cc)>>$(@B)-tty.nmk
+	@echo CFLAGS = $(CFLAGS) ^\>>$(@B)-tty.nmk
+	@for /F "usebackq" %%A IN ("$(@B)1.tmp") DO @echo.	-DNETHACK_GIT_SHA=\"%%A\" ^\>>$(@B)-tty.nmk
+	@for /F "usebackq" %%A IN ("$(@B)2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\">>$(@B)-tty.nmk
+	@echo.>>$(@B)-tty.nmk
+	@echo default: ^$(OBJTTY)date.o>>$(@B)-tty.nmk
+	@echo.>>$(@B)-tty.nmk
+	@echo ^$(OBJTTY)$(@B).o: $(@B).c>>$(@B)-tty.nmk
+	@echo. 	^$(cc) ^$(CFLAGS) -Fo^$@ $(@B).c>>date-tty.nmk
+	@echo.>>$(@B)-tty.nmk
+        @$(MAKE) /NOLOGO /A OBJTTY=$(OBJTTY) -f $(@B)-tty.nmk
 !ENDIF
 
 $(OBJGUI)date.o: $(HACKINCL) $(HACKSRC) $(HACKOBJ) $(ALLOBJGUI)
-!IF "$(GIT_AVAILABLE)" == "1"
-	@git rev-parse --verify HEAD 2>&1 >$(OBJGUI)date1.tmp
-	@git rev-parse --abbrev-ref HEAD 2>&1 >$(OBJGUI)date2.tmp
-#	@git config nethack.substprefix 2>&1 >$(OBJGUI)date3.tmp
-	@echo.>date-gui.nmk
-	@echo cc = $(cc)>>date-gui.nmk
-	@echo CFLAGS = $(CFLAGS) ^\>>date-gui.nmk
-	@for /F "usebackq" %%A IN ("$(OBJGUI)date1.tmp") DO @echo.	-DNETHACK_GIT_SHA=\"%%A\" ^\>>date-gui.nmk
-	@for /F "usebackq" %%A IN ("$(OBJGUI)date2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\">>date-gui.nmk
-#	@for /F "usebackq" %%A IN ("$(OBJGUI)date2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\" ^\>>date-gui.nmk
-#	@for /F "usebackq" %%A IN ("$(OBJGUI)date3.tmp") DO @echo.	-DNETHACK_GIT_PREFIX=\"%%A\">>date-gui.nmk
-	@echo.>>date-gui.nmk
-	@echo default: ^$(OBJGUI)date.o>>date-gui.nmk
-	@echo.>>date-gui.nmk
-	@echo ^$(OBJGUI)date.o: >>date-gui.nmk
-	@echo. 	^$(cc) ^$(CFLAGS) -Fo^$@ date.c>>date-gui.nmk
-	@echo.>>date-gui.nmk
-        @$(MAKE) /NOLOGO /A OGUI=$(OBJGUI) -f date-gui.nmk
+!IF EXIST("..\.git")
+	@"$(GITEXE)" rev-parse --verify HEAD 2>&1 >$(@B)1.tmp
+	@"$(GITEXE)" rev-parse --abbrev-ref HEAD 2>&1 >$(@B)2.tmp
+	@echo.>$(@B)-gui.nmk
+	@echo cc = $(cc)>>$(@B)-gui.nmk
+	@echo CFLAGS = $(CFLAGS) ^\>>$(@B)-gui.nmk
+	@for /F "usebackq" %%A IN ("$(@B)1.tmp") DO @echo.	-DNETHACK_GIT_SHA=\"%%A\" ^\>>$(@B)-gui.nmk
+	@for /F "usebackq" %%A IN ("$(@B)2.tmp") DO @echo.	-DNETHACK_GIT_BRANCH=\"%%A\">>$(@B)-gui.nmk
+	@echo.>>$(@B)-gui.nmk
+	@echo default: ^$(OBJGUI)date.o>>$(@B)-gui.nmk
+	@echo.>>$(@B)-gui.nmk
+	@echo ^$(OBJGUI)$(@B).o: $(@B).c>>$(@B)-gui.nmk
+	@echo. 	^$(cc) ^$(CFLAGS) -Fo^$@ $(@B).c>>date-gui.nmk
+	@echo.>>$(@B)-gui.nmk
+        @$(MAKE) /NOLOGO /A OBJGUI=$(OBJGUI) -f $(@B)-gui.nmk
 !ENDIF
 
 $(OBJGUI)sfbase.o: sfbase.c $(HACK_H) $(INCL)sfmacros.h
