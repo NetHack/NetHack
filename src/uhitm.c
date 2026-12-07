@@ -463,7 +463,7 @@ do_attack(struct monst *mtmp)
         if (!u_wield_art(ART_STORMBRINGER)) {
             /* There are some additional considerations: this won't work
              * if in a shop or Punished or you miss a random roll or
-             * if you can walk thru walls and your pet cannot (KAA) or
+             * if you can walk through walls and your pet cannot (KAA) or
              * if your pet is a long worm with a tail.
              * There's also a chance of displacing a "frozen" monster:
              * sleeping monsters might magically walk in their sleep.
