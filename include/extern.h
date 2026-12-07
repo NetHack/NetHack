@@ -2285,6 +2285,7 @@ extern char *yname(struct obj *) NONNULL NONNULLARG1;
 extern char *Yname2(struct obj *) NONNULL NONNULLARG1;
 extern char *ysimple_name(struct obj *) NONNULL NONNULLARG1;
 extern char *Ysimple_name2(struct obj *) NONNULL NONNULLARG1;
+extern char *my_your_name(struct obj *obj) NONNULL NONNULLARG1;
 extern char *simpleonames(struct obj *) NONNULL NONNULLARG1;
 extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;
 extern char *thesimpleoname(struct obj *) NONNULL NONNULLARG1;
@@ -3019,6 +3020,7 @@ extern boolean block_door(coordxy, coordxy);
 extern boolean block_entry(coordxy, coordxy);
 extern char *shk_your(char *, struct obj *) NONNULLPTRS;
 extern char *Shk_Your(char *, struct obj *) NONNULLPTRS;
+extern char *my_your(char *, struct obj *) NONNULLPTRS;
 extern void globby_bill_fixup(struct obj *, struct obj *) NONNULLARG12;
 /*extern void globby_donation(struct obj *, struct obj *); */
 extern void credit_report(struct monst *shkp, int idx,

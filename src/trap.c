@@ -548,7 +548,7 @@ maketrap(coordxy x, coordxy y, int typ)
 
         /*
          * some cases which can happen when digging
-         * down while phasing thru solid areas
+         * down while phasing through solid areas
          */
         } else if (lev->typ == STONE || lev->typ == SCORR) {
             (void) set_levltyp(x, y, CORR);
@@ -5483,7 +5483,7 @@ try_disarm(
         && bad_rock(gy.youmonst.data, ttmp->tx, u.uy)) {
         if ((gi.invent && (inv_weight() + weight_cap() > WT_TOOMUCH_DIAGONAL))
             || bigmonst(gy.youmonst.data)) {
-            /* don't allow untrap if they can't get thru to it */
+            /* don't allow untrap if they can't get through to it */
             You("are unable to reach the %s!", trapname(ttype, FALSE));
             return 0;
         }
