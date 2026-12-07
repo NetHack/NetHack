@@ -1616,7 +1616,7 @@ catch_lit(struct obj *obj)
             check_unpaid(obj);
             SetVoice(shkp, 0, 80, 0);
             verbalize("That's in addition to the cost of %s %s, of course.",
-                      yname(obj),
+                      my_your_name(obj),
                       (obj->quan == 1L) ? "itself" : "themselves");
             bill_dummy_object(obj);
         }

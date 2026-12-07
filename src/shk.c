@@ -68,7 +68,7 @@ staticfn void pacify_shk(struct monst *, boolean);
 staticfn struct bill_x *onbill(struct obj *, struct monst *, boolean);
 staticfn struct monst *next_shkp(struct monst *, boolean);
 staticfn long shop_debt(struct eshk *);
-staticfn char *shk_owns(char *, struct obj *);
+staticfn char *shk_owns(char *, struct obj *, boolean);
 staticfn char *mon_owns(char *, struct obj *);
 staticfn void remove_ushop(char);
 staticfn void clear_unpaid_obj(struct monst *, struct obj *);
@@ -5907,7 +5907,23 @@ shk_your(char *buf, struct obj *obj)
         return buf; /* skip ownership prefix and space: "Medusa's corpse" */
     else if (chk_pm && the_unique_pm(&mons[obj->corpsenm]))
         Strcpy(buf, "the"); /* override ownership: "the Oracle's corpse" */
-    else if (!shk_owns(buf, obj) && !mon_owns(buf, obj))
+    else if (!shk_owns(buf, obj, FALSE) && !mon_owns(buf, obj))
+        Strcpy(buf, the_your[carried(obj) ? 1 : 0]);
+    return strcat(buf, " ");
+}
+
+/* "your " or "My " (note the trailing space) */
+char *
+my_your(char *buf, struct obj *obj)
+{
+    boolean chk_pm = obj->otyp == CORPSE && ismnum(obj->corpsenm);
+
+    buf[0] = '\0';
+    if (chk_pm && type_is_pname(&mons[obj->corpsenm]))
+        return buf; /* skip ownership prefix and space: "Medusa's corpse" */
+    else if (chk_pm && the_unique_pm(&mons[obj->corpsenm]))
+        Strcpy(buf, "the"); /* override ownership: "the Oracle's corpse" */
+    else if (!shk_owns(buf, obj, TRUE) && !mon_owns(buf, obj))
         Strcpy(buf, the_your[carried(obj) ? 1 : 0]);
     return strcat(buf, " ");
 }
@@ -5921,7 +5937,7 @@ Shk_Your(char *buf, struct obj *obj)
 }
 
 staticfn char *
-shk_owns(char *buf, struct obj *obj)
+shk_owns(char *buf, struct obj *obj, boolean use_my)
 {
     struct monst *shkp;
     coordxy x, y;
@@ -5930,7 +5946,9 @@ shk_owns(char *buf, struct obj *obj)
         && (obj->unpaid || (obj->where == OBJ_FLOOR && !obj->no_charge
                             && costly_spot(x, y)))) {
         shkp = shop_keeper(inside_shop(x, y));
-        return strcpy(buf, shkp ? s_suffix(shkname(shkp)) : the_your[0]);
+        return strcpy(buf, (shkp && use_my) ? "my"
+                           : shkp           ? s_suffix(shkname(shkp))
+                                            : the_your[0]);
     }
     return (char *) 0;
 }
