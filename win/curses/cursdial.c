@@ -1460,10 +1460,10 @@ curs_nonselect_menu_action(
             menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
         }
         break;
-    default:
-
+    default: {
         int cmd = get_menu_key_cmd(menucmd);
-        switch (cmd) {
+
+	switch (cmd) {
         case MENUCMD_NONE:
             dismiss = TRUE;
             break;
@@ -1540,7 +1540,8 @@ curs_nonselect_menu_action(
             dismiss = TRUE;
             break;
         }
-    }
+    }   /* default */
+    }   /* switch */
 
     return dismiss;
 }
