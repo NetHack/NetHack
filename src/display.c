@@ -2642,11 +2642,9 @@ map_glyphinfo(
     boolean is_you;
     const glyph_map *gmap;
 
-    /* glyph indexes glyphmap[]; an out-of-range value -- e.g. a forged \G
-       escape in player-supplied text that reached a decoder -- would read
-       past the array here.  Map anything out of range to a valid glyph.
-       (NO_GLYPH is defined as MAX_GLYPH, which is itself out of range, so it
-       must not be used as the fallback.) */
+    /* glyph indexes glyphmap[]; map an out-of-range value (e.g. a forged \G
+       escape that reached a decoder) to a valid glyph rather than reading
+       past the array. */
     if (glyph < 0 || glyph >= MAX_GLYPH)
         glyph = GLYPH_UNEXPLORED;
 

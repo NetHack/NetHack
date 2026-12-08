@@ -78,9 +78,8 @@ hooked_tty_getlin(
 
     for (;;) {
         (void) fflush(stdout);
-        /* query can be up to QBUFSZ and obufp up to BUFSZ (a caller can
-           preload it under EDIT_GETLIN), so together they can exceed
-           gt.toplines[TBUFSZ], which is followed by gt.thrownobj */
+        /* query (QBUFSZ) plus obufp (BUFSZ, preloaded under EDIT_GETLIN)
+           can exceed gt.toplines[TBUFSZ]; truncate */
         (void) snprintf(gt.toplines, sizeof gt.toplines, "%s %s",
                         query, obufp);
         term_curs_set(1);

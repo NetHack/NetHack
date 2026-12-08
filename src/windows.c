@@ -1463,10 +1463,8 @@ decode_glyph(const char *str, int *glyph_ptr)
             } else
                 break;
         }
-        /* the value can come from text the player typed (an object name
-           or a type name, once the encoding key has been guessed); it is
-           used to index glyphmap[], so reject anything out of range and
-           let the caller treat the sequence as ordinary text */
+        /* the glyph comes from player text and indexes glyphmap[]; reject
+           an out-of-range value so the caller renders literal text */
         if (*glyph_ptr < 0 || *glyph_ptr >= MAX_GLYPH)
             return 0;
         return retval;
