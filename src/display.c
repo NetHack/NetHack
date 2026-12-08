@@ -2639,15 +2639,26 @@ map_glyphinfo(
     glyph_info *glyphinfo)
 {
     int offset;
-    boolean is_you = (u_at(x, y)
-                      /* verify hero or steed (not something underneath
-                         when hero is invisible without see invisible,
-                         or a temporary display effect like an explosion);
-                         this is only approximate, because hero might be
-                         mimicking an object (after eating mimic corpse or
-                         if polyd into mimic) or furniture (only if polyd) */
-                      && glyph_is_monster(glyph));
-    const glyph_map *gmap = &glyphmap[glyph];
+    boolean is_you;
+    const glyph_map *gmap;
+
+    /* glyph indexes glyphmap[]; an out-of-range value -- e.g. a forged \G
+       escape in player-supplied text that reached a decoder -- would read
+       past the array here.  Map anything out of range to a valid glyph.
+       (NO_GLYPH is defined as MAX_GLYPH, which is itself out of range, so it
+       must not be used as the fallback.) */
+    if (glyph < 0 || glyph >= MAX_GLYPH)
+        glyph = GLYPH_UNEXPLORED;
+
+    is_you = (u_at(x, y)
+              /* verify hero or steed (not something underneath
+                 when hero is invisible without see invisible,
+                 or a temporary display effect like an explosion);
+                 this is only approximate, because hero might be
+                 mimicking an object (after eating mimic corpse or
+                 if polyd into mimic) or furniture (only if polyd) */
+              && glyph_is_monster(glyph));
+    gmap = &glyphmap[glyph];
 
     glyphinfo->gm = *gmap; /* glyphflags, sym.symidx, sym.color, tileidx */
     /*
