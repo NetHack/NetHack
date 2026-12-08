@@ -3419,6 +3419,13 @@ add_to_billobjs(struct obj *obj)
     obj->in_use = 0;
     /* ... same for bypass by destroy_items */
     obj->bypass = 0;
+    /* bill objects are never worn; catch any path which fails to clear
+       the worn mask before the object ends up here */
+    if (obj->owornmask) {
+        impossible("add_to_billobjs: worn obj (%d: 0x%08lx)", obj->otyp,
+                   obj->owornmask);
+        obj->owornmask = 0L;
+    }
 }
 
 /* recursive billing of objects within containers. */
@@ -3712,6 +3719,7 @@ sub_one_frombill(struct obj *obj, struct monst *shkp)
             otmp->oextra = (struct oextra *) 0;
             bp->bo_id = otmp->o_id = next_ident(); /* svc.context.ident++ */
             otmp->where = OBJ_FREE;
+            otmp->owornmask = 0L;
             otmp->quan = (bp->bquan -= obj->quan);
             otmp->owt = 0; /* superfluous */
             bp->useup = TRUE;
