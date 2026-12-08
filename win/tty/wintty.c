@@ -1606,7 +1606,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                 /* count = (10 * count) + (morc - '0'); */
                 count = AppendLongDigit(count, dgt);
                 if (count < 0L) /* overflow */
-                    continue; /* reset_count is True */
+                    continue;   /* reset_count is True */
             }
             /*
              * It is debatable whether we should allow 0 to
@@ -1660,7 +1660,8 @@ process_menu_window(winid window, struct WinDesc *cw)
                     curr_page++;
                     page_start = 0;
                 } else if (morc == ' ') {
-                    /* ' ' finishes menus here, but stop '>' doing the same. */
+                    /* ' ' finishes menus here,
+                     * but stop '>' doing the same. */
                     finished = TRUE;
                 }
                 break;
@@ -1698,14 +1699,16 @@ process_menu_window(winid window, struct WinDesc *cw)
                     /* entries on the current page need screen updating */
                     set_all_on_page(window, page_start, page_end);
                     /* set the rest; entries on current page will be skipped
-                       because all of those will be 'already selected' now
-                       (some won't be if they failed menuitem_invert_test()
-                       in set_all_on_page() but those will fail it again here) */
+                     * because all of those will be 'already selected' now
+                     * (some won't be if they failed menuitem_invert_test()
+                     * in set_all_on_page() but those will fail it again
+                     * here) */
                     for (curr = cw->mlist; curr; curr = curr->next) {
                         if (!curr->identifier.a_void /* not selectable */
-                            || curr->selected /* already selected */
+                            || curr->selected        /* already selected */
                             /* FALSE: not currently selected */
-                            || !menuitem_invert_test(1, curr->itemflags, FALSE))
+                            || !menuitem_invert_test(1, curr->itemflags,
+                                                     FALSE))
                             continue;
                         curr->selected = TRUE;
                     }
@@ -1720,7 +1723,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                    unset_all_on_page() but those will fail it again here) */
                 for (curr = cw->mlist; curr; curr = curr->next) {
                     if (!curr->identifier.a_void /* not selectable */
-                        || !curr->selected /* already de-selected */
+                        || !curr->selected       /* already de-selected */
                         /* TRUE: currently selected */
                         || !menuitem_invert_test(2, curr->itemflags, TRUE))
                         continue;
@@ -1755,8 +1758,8 @@ process_menu_window(winid window, struct WinDesc *cw)
                             on_curr_page = FALSE;
                         if (curr->identifier.a_void
                             && pmatchi(searchbuf, curr->str)) {
-                            toggle_menu_curr(window, curr, lineno, on_curr_page,
-                                             counting, count);
+                            toggle_menu_curr(window, curr, lineno,
+                                             on_curr_page, counting, count);
                             if (cw->how == PICK_ONE) {
                                 finished = TRUE;
                                 break;
