@@ -545,7 +545,7 @@ tty_yn_function(
     else
         (void) key2txt(q, rtmp);
     /* addtopl(rtmp); -- rewrite gt.toplines instead */
-    Sprintf(gt.toplines, "%s%s", prompt, rtmp);
+    (void) snprintf(gt.toplines, sizeof gt.toplines, "%s%s", prompt, rtmp);
 #ifdef DUMPLOG_CORE
     dumplogmsg(gt.toplines);
 #endif
@@ -712,7 +712,8 @@ tty_putmsghistory(const char *msg, boolean restoring_msghist)
 
         /* move most recent message to history, make this become most recent */
         remember_topl();
-        Strcpy(gt.toplines, msg);
+        (void) strncpy(gt.toplines, msg, TBUFSZ - 1);
+        gt.toplines[TBUFSZ - 1] = '\0';
 #ifdef DUMPLOG_CORE
         dumplogmsg(gt.toplines);
 #endif
@@ -723,7 +724,8 @@ tty_putmsghistory(const char *msg, boolean restoring_msghist)
         /* done putting arbitrary messages in; put the snapshot ones back */
         for (idx = 0; snapshot_mesgs[idx]; ++idx) {
             remember_topl();
-            Strcpy(gt.toplines, snapshot_mesgs[idx]);
+            (void) strncpy(gt.toplines, snapshot_mesgs[idx], TBUFSZ - 1);
+            gt.toplines[TBUFSZ - 1] = '\0';
 #ifdef DUMPLOG_CORE
             dumplogmsg(gt.toplines);
 #endif
