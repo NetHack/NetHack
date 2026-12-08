@@ -4,8 +4,6 @@ NetHack may be freely redistributed.  See license for details.
 	
 General Fixes and Modified Features
 -----------------------------------
-recognize timed monster sleep when checking resistance to light-induced
-	blindness, without treating paralysis or armor delays as sleep
 fix some cross-compile package filenames that still referenced 370 instead
 	of 500
 Use NHV macro (NHV=500) for filenames in Makefiles and/or hints files to make
@@ -152,6 +150,8 @@ when snuffing out potions of oil, check for obj->quan > 1 and adjust the
 win/tty/wintty.c had a variable declaration immediately after a switch
 	"default:", which isn't allowed in C99 (pr #1766 by ameliemcm)
 Suppress price quote when object not seen up close (pr #1765 by ars3niy)
+recognize timed monster sleep when checking resistance to light-induced
+	blindness, without treating paralysis or armor delays as sleep
 
 
 Platform- and/or Interface-Specific Fixes

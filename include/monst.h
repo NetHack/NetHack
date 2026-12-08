@@ -172,7 +172,10 @@ struct monst {
     Bitfield(mspotted, 1);  /* mon is currently seen by hero */
     Bitfield(mwandexp, 1);  /* mon has experience with wands */
     Bitfield(mgenmklev, 1); /* made by the level generation */
-    /* 5 spare bits */
+    Bitfield(mtimed_sleep, 1); /* Meaningful only while mfrozen is
+				* non-zero and mcanmove is clear */
+    Bitfield(msparebit, 1);
+    /* 3 spare bits */
 
     unsigned long mstrategy; /* for monsters with mflag3: current strategy */
 #ifdef NHSTDC
@@ -198,9 +201,7 @@ struct monst {
     long mlstmv;           /* for catching up with lost time */
     long mstate;           /* debugging info on monsters stored here */
     long migflags;         /* migrating flags */
-    /* Meaningful only while mfrozen is nonzero and mcanmove is clear.
-       Reuses the former mspare1 slot without changing the save layout. */
-    long mtimed_sleep;
+    long mspare1;
     struct obj *minvent;   /* mon's inventory */
     struct obj *mw;        /* mon's weapon */
     long misc_worn_check;  /* mon's wornmask */
