@@ -144,6 +144,12 @@ fix unpaid bill when entering an untended shop
 interactive key binding read a freed binding when unbinding a key, and
 	never reported the old command when rebinding a bound key
 hero should not receive spike protection from iron shoes while riding
+shopkeepers were refering to themselves in the third person in verbalize()
+when snuffing out potions of oil, check for obj->quan > 1 and adjust the
+	messages accordingly
+win/tty/wintty.c had a variable declaration immediately after a switch
+	"default:", which isn't allowed in C99 (pr #1766 by ameliemcm)
+Suppress price quote when object not seen up close (pr #1765 by ars3niy)
 
 
 Platform- and/or Interface-Specific Fixes
@@ -253,6 +259,8 @@ Linux: add WANT_SYSTEM_LUA=1 support to the linux.501 hints files and
 	5.0.1 which bundles the appropriate version of Lua sources into
 	the NetHack source tree in the nhlua subdirectory)
 macOS: fix ncurses build with Homebrew
+m68k: rnd.c: compute rn2()'s 64-bit remainder with DIVU on 680x0
+mac68k: derive 'vers' resources from patchlevel.h
 MS-DOS: Fix custom colors in VESA BIOS mode (pr #1577 by chasonr)
 MS-DOS: VESA mode: set the viewport size correctly so the position bar
 	does not overlap the map; correctly set the size to which tiles are
@@ -317,6 +325,13 @@ Windows: support -a (alignment) -g (gender) -p (profession) -r (race)
 Windows: in the event that there is a collision between a menu group
 	accelerator and an individual menu item's accelerator, disregard
 	the group accelerator; only known collision is '$' at this time
+Windows: use sys/unix/sysconf as the starting content for Windows
+	sysconf, instead of maintaining a separate copy in sys/windows
+Windows: GUI began using new common control recently and the command
+	line nmake build required a change to NetHackW.exe.manifest in
+	order to support that and work like the visual studio IDE build
+Windows: specifying command line options "-u wizard -D" was treating
+	wizard as a role specifier; "-uwizard -D" was working correctly
 X11: obey timed_delay
 X11: improve status lines with text attributes for status hilites,
 	hitpointbar, some unicode support, 3-line status
@@ -424,4 +439,7 @@ new tree $TOP/nhlua
 Lua version in $TOP/nhlua is now 5.5.1
 don't create objects during the init decisions around what objects are needed,
 	only to then destroy the objects and try over
-
+improve the performance of ensure_way_out() (used for Bustling Town), by
+	creating a list of points once and drawing from the list with a
+	swap-to-the-end shuffle, instead of rescanning the selection and
+	its bounds on every call
