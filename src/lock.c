@@ -651,6 +651,9 @@ pick_lock(
             gx.xlock.box = 0;
         }
     }
+    if (pick && pick->oartifact) {
+        (void) arti_speak(pick);
+    }
     svc.context.move = 0;
     gx.xlock.chance = ch;
     gx.xlock.picktyp = picktyp;

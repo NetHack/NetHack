@@ -152,6 +152,8 @@ win/tty/wintty.c had a variable declaration immediately after a switch
 Suppress price quote when object not seen up close (pr #1765 by ars3niy)
 recognize timed monster sleep when checking resistance to light-induced
 	blindness, without treating paralysis or armor delays as sleep
+Master Key of Thievery for autounlock didn't behave the same as applying
+	it because the whisper of a rumor was missing
 
 
 Platform- and/or Interface-Specific Fixes
