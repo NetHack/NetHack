@@ -128,7 +128,7 @@ curses_message_win_puts(const char *message, boolean recursed)
 
     if (!recursed) {
         /* gt.toplines[TBUFSZ] is followed by gt.thrownobj; truncate */
-        (void) snprintf(gt.toplines, sizeof gt.toplines, "%s", message);
+        Snprintf(gt.toplines, sizeof gt.toplines, "%s", message);
         mesg_add_line(message);
     }
 
@@ -824,7 +824,7 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
             answer[buffer - 1] = '\0';
             /* tmpbuf is prompt + " " + up to buffer-1 chars of answer, which
                can exceed gt.toplines[TBUFSZ] (followed by gt.thrownobj) */
-            (void) snprintf(gt.toplines, sizeof gt.toplines, "%s", tmpbuf);
+            Snprintf(gt.toplines, sizeof gt.toplines, "%s", tmpbuf);
             mesg_add_line(tmpbuf);
 #if 1
             /* position at end of current line so next message will be
