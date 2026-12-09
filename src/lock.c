@@ -284,6 +284,18 @@ maybe_reset_pick(struct obj *container) /* passed from obfree() */
         reset_pick();
 }
 
+/* locking/unlocking takes multiple turns; effectiveness of the Master Key
+   of Thievery depends on its BUC state which might change during that time */
+void
+maybe_reset_magic_key(struct obj *otmp)
+{
+    /* minor BUG: if an ordinary skeleton key is in use and MKoT's BUC
+       state changes while it's carried, the locking/unlocking process in
+       progress could be affected */
+    if (otmp->oartifact && gx.xlock.picktyp == otmp->otyp)
+        gx.xlock.magic_key = is_magic_key(otmp);
+}
+
 /* pick a tool for autounlock */
 struct obj *
 autokey(boolean opening) /* True: key, pick, or card; False: key or pick */
