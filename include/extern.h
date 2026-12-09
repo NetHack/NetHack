@@ -1461,6 +1461,7 @@ extern boolean picking_at(coordxy, coordxy);
 extern void breakchestlock(struct obj *, boolean) NONNULLARG1;
 extern void reset_pick(void);
 extern void maybe_reset_pick(struct obj *);
+extern void maybe_reset_magic_key(struct obj *) NONNULLARG1;
 extern struct obj *autokey(boolean);
 extern int pick_lock(struct obj *, coordxy, coordxy, struct obj *);
 extern boolean u_have_forceable_weapon(void);
