@@ -834,7 +834,10 @@ parsesymbols(char *opts, int which_set)
     /* saved line must fit the parser's 4*BUFSZ input buffer */
     if (strlen(symname) + strlen(strval) + sizeof "ROGUESYMBOLS=:\n"
         > 4 * BUFSZ - 1) {
-        config_error_add("SYMBOLS=%s: value is too long", symname);
+        config_error_add("%s=%s: value (%zu chars) is too long",
+                         (which_set == ROGUESET) ? "ROGUESYMBOLS"
+                                                 : "SYMBOLS",
+                         symname, strlen(strval));
         return FALSE;
     }
 
