@@ -293,7 +293,7 @@ maybe_reset_magic_key(struct obj *otmp)
        state changes while it's carried, the locking/unlocking process in
        progress could be affected */
     if (otmp->oartifact && gx.xlock.picktyp == otmp->otyp)
-        gx.xlock.magic_key = is_magic_key(otmp);
+        gx.xlock.magic_key = is_magic_key(&gy.youmonst, otmp);
 }
 
 /* pick a tool for autounlock */
