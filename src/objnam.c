@@ -1688,7 +1688,7 @@ doname_base(
 
         if (price > 0L)
             record_price_quote(obj->otyp, price / obj->quan, TRUE);
-    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known) {
+    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known && dknown) {
         append_price_quote(bp, &bp_eos, obj->otyp);
     }
 

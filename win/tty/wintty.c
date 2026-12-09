@@ -377,19 +377,14 @@ winch_handler(int sig_unused UNUSED)
     }
 #endif
 
+    /* Only set the flag; tty_nhgetch() calls resize_tty() from normal
+       context.  resize_tty() is not async-signal-safe -- it frees and
+       allocates (new_status_window() destroys and recreates the status
+       window) and it writes via stdio -- so calling it from here can
+       re-enter the allocator and corrupt the heap.  The cost of deferring
+       is that a resize is applied on the next keystroke rather than
+       immediately, and that repeated resizes coalesce into one. */
     program_state.resize_pending++; /* resize_tty() will reset it */
-    /* if nethack is waiting for input, which is the most likely scenario,
-       we will go ahead and respond to the resize immediately; otherwise,
-       tty_nhgetch() will do so the next time it's called */
-    if (program_state.getting_char) {
-        resize_tty();
-#if 0   /* [this doesn't work as intended and seems to be unnecessary] */
-        if (resize_mesg) {
-            /* resize_tty() put "Press a key to continue: " on top line */
-            (void) tty_nhgetch(); /* recursion... */
-        }
-#endif
-    }
     return;
 }
 
@@ -1606,7 +1601,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                 /* count = (10 * count) + (morc - '0'); */
                 count = AppendLongDigit(count, dgt);
                 if (count < 0L) /* overflow */
-                    continue; /* reset_count is True */
+                    continue;   /* reset_count is True */
             }
             /*
              * It is debatable whether we should allow 0 to
@@ -1644,8 +1639,9 @@ process_menu_window(winid window, struct WinDesc *cw)
         case MENU_EXPLICIT_CHOICE:
             morc = really_morc;
             FALLTHROUGH;
+	    /*FALLTHRU*/
         case ' ':
-        default:
+        default: {
             int menucmd = get_menu_key_cmd(morc);
 
             if (morc == ' ')
@@ -1654,117 +1650,120 @@ process_menu_window(winid window, struct WinDesc *cw)
             switch (menucmd) {
             case MENUCMD_NONE:
                 break;
-        case MENUCMD_NEXT_PAGE:
-            if (cw->npages > 0 && curr_page != cw->npages - 1) {
-                previous_page_lines = page_lines;
-                curr_page++;
-                page_start = 0;
-            } else if (morc == ' ') {
-                /* ' ' finishes menus here, but stop '>' doing the same. */
-                finished = TRUE;
-            }
-            break;
-        case MENUCMD_PREVIOUS_PAGE:
-            if (cw->npages > 0 && curr_page != 0) {
-                --curr_page;
-                page_start = 0;
-            }
-            break;
-        case MENUCMD_FIRST_PAGE:
-            if (cw->npages > 0 && curr_page != 0) {
-                page_start = 0;
-                curr_page = 0;
-            }
-            break;
-        case MENUCMD_LAST_PAGE:
-            if (cw->npages > 0 && curr_page != cw->npages - 1) {
-                page_start = 0;
-                curr_page = cw->npages - 1;
-            }
-            break;
-        case MENUCMD_SELECT_PAGE:
-            if (cw->how == PICK_ANY)
-                set_all_on_page(window, page_start, page_end);
-            break;
-        case MENUCMD_UNSELECT_PAGE:
-            unset_all_on_page(window, page_start, page_end);
-            break;
-        case MENUCMD_INVERT_PAGE:
-            if (cw->how == PICK_ANY)
-                invert_all_on_page(window, page_start, page_end, 0, -1L);
-            break;
-        case MENUCMD_SELECT_ALL:
-            if (cw->how == PICK_ANY) {
+            case MENUCMD_NEXT_PAGE:
+                if (cw->npages > 0 && curr_page != cw->npages - 1) {
+                    previous_page_lines = page_lines;
+                    curr_page++;
+                    page_start = 0;
+                } else if (morc == ' ') {
+                    /* ' ' finishes menus here,
+                     * but stop '>' doing the same. */
+                    finished = TRUE;
+                }
+                break;
+            case MENUCMD_PREVIOUS_PAGE:
+                if (cw->npages > 0 && curr_page != 0) {
+                    --curr_page;
+                    page_start = 0;
+                }
+                break;
+            case MENUCMD_FIRST_PAGE:
+                if (cw->npages > 0 && curr_page != 0) {
+                    page_start = 0;
+                    curr_page = 0;
+                }
+                break;
+            case MENUCMD_LAST_PAGE:
+                if (cw->npages > 0 && curr_page != cw->npages - 1) {
+                    page_start = 0;
+                    curr_page = cw->npages - 1;
+                }
+                break;
+            case MENUCMD_SELECT_PAGE:
+                if (cw->how == PICK_ANY)
+                    set_all_on_page(window, page_start, page_end);
+                break;
+            case MENUCMD_UNSELECT_PAGE:
+                unset_all_on_page(window, page_start, page_end);
+                break;
+            case MENUCMD_INVERT_PAGE:
+                if (cw->how == PICK_ANY)
+                    invert_all_on_page(window, page_start, page_end, 0, -1L);
+                break;
+            case MENUCMD_SELECT_ALL:
+                if (cw->how == PICK_ANY) {
+                    /* entries on the current page need screen updating */
+                    set_all_on_page(window, page_start, page_end);
+                    /* set the rest; entries on current page will be skipped
+                     * because all of those will be 'already selected' now
+                     * (some won't be if they failed menuitem_invert_test()
+                     * in set_all_on_page() but those will fail it again
+                     * here) */
+                    for (curr = cw->mlist; curr; curr = curr->next) {
+                        if (!curr->identifier.a_void /* not selectable */
+                            || curr->selected        /* already selected */
+                            /* FALSE: not currently selected */
+                            || !menuitem_invert_test(1, curr->itemflags,
+                                                     FALSE))
+                            continue;
+                        curr->selected = TRUE;
+                    }
+                } /* if PICK_ANY */
+                break;
+            case MENUCMD_UNSELECT_ALL:
                 /* entries on the current page need screen updating */
-                set_all_on_page(window, page_start, page_end);
-                /* set the rest; entries on current page will be skipped
-                   because all of those will be 'already selected' now
-                   (some won't be if they failed menuitem_invert_test()
-                   in set_all_on_page() but those will fail it again here) */
+                unset_all_on_page(window, page_start, page_end);
+                /* unset the rest; entries on current page will be skipped
+                   because none of those will still be in 'selected' state
+                   (unless they failed the menuitem_invert_test() in
+                   unset_all_on_page() but those will fail it again here) */
                 for (curr = cw->mlist; curr; curr = curr->next) {
                     if (!curr->identifier.a_void /* not selectable */
-                        || curr->selected /* already selected */
-                        /* FALSE: not currently selected */
-                        || !menuitem_invert_test(1, curr->itemflags, FALSE))
+                        || !curr->selected       /* already de-selected */
+                        /* TRUE: currently selected */
+                        || !menuitem_invert_test(2, curr->itemflags, TRUE))
                         continue;
-                    curr->selected = TRUE;
+                    curr->selected = FALSE;
+                    curr->count = -1;
                 }
-            } /* if PICK_ANY */
-            break;
-        case MENUCMD_UNSELECT_ALL:
-            /* entries on the current page need screen updating */
-            unset_all_on_page(window, page_start, page_end);
-            /* unset the rest; entries on current page will be skipped
-               because none of those will still be in 'selected' state
-               (unless they failed the menuitem_invert_test() in
-               unset_all_on_page() but those will fail it again here) */
-            for (curr = cw->mlist; curr; curr = curr->next) {
-                if (!curr->identifier.a_void /* not selectable */
-                    || !curr->selected /* already de-selected */
-                    /* TRUE: currently selected */
-                    || !menuitem_invert_test(2, curr->itemflags, TRUE))
-                    continue;
-                curr->selected = FALSE;
-                curr->count = -1;
-            }
-            break;
-        case MENUCMD_INVERT_ALL:
-            if (cw->how == PICK_ANY)
-                invert_all(window, page_start, page_end, 0, -1L);
-            break;
-        case MENUCMD_SEARCH:
-            if (cw->how == PICK_NONE) {
-                tty_nhbell();
                 break;
-            } else {
-                char searchbuf[BUFSZ + 2], tmpbuf[BUFSZ] = DUMMY;
-                boolean on_curr_page = FALSE;
-                int lineno = 0;
-
-                tty_getlin("Search for:", tmpbuf);
-                if (!tmpbuf[0] || tmpbuf[0] == '\033')
+            case MENUCMD_INVERT_ALL:
+                if (cw->how == PICK_ANY)
+                    invert_all(window, page_start, page_end, 0, -1L);
+                break;
+            case MENUCMD_SEARCH:
+                if (cw->how == PICK_NONE) {
+                    tty_nhbell();
                     break;
-                Sprintf(searchbuf, "*%s*", tmpbuf);
+                } else {
+                    char searchbuf[BUFSZ + 2], tmpbuf[BUFSZ] = DUMMY;
+                    boolean on_curr_page = FALSE;
+                    int lineno = 0;
 
-                for (curr = cw->mlist; curr; curr = curr->next) {
-                    if (on_curr_page)
-                        lineno++;
-                    if (curr == page_start)
-                        on_curr_page = TRUE;
-                    else if (curr == page_end)
-                        on_curr_page = FALSE;
-                    if (curr->identifier.a_void
-                        && pmatchi(searchbuf, curr->str)) {
-                        toggle_menu_curr(window, curr, lineno, on_curr_page,
-                                         counting, count);
-                        if (cw->how == PICK_ONE) {
-                            finished = TRUE;
-                            break;
+                    tty_getlin("Search for:", tmpbuf);
+                    if (!tmpbuf[0] || tmpbuf[0] == '\033')
+                        break;
+                    Sprintf(searchbuf, "*%s*", tmpbuf);
+
+                    for (curr = cw->mlist; curr; curr = curr->next) {
+                        if (on_curr_page)
+                            lineno++;
+                        if (curr == page_start)
+                            on_curr_page = TRUE;
+                        else if (curr == page_end)
+                            on_curr_page = FALSE;
+                        if (curr->identifier.a_void
+                            && pmatchi(searchbuf, curr->str)) {
+                            toggle_menu_curr(window, curr, lineno,
+                                             on_curr_page, counting, count);
+                            if (cw->how == PICK_ONE) {
+                                finished = TRUE;
+                                break;
+                            }
                         }
                     }
                 }
-            }
-            break;
+                break;
             default:
                 break;
             }
@@ -1795,6 +1794,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                     break; /* from `for' loop */
                 }
             break;
+        }
         }
 
     } /* while */
@@ -4981,7 +4981,9 @@ tty_putstatusfield(const char *text, int x, int y)
 
     print_vt_code2(AVTC_SELECT_WINDOW, NHW_STATUS);
 
-    if (x < ncols && y < nrows) {
+    /* 'x' is 1-based and 'data' is 0-based, so the store below is to
+       data[y][x - 1]; x < 1 would index before the start of the row. */
+    if (x >= 1 && x < ncols && y >= 0 && y < nrows) {
         if (x != cw->curx || y != cw->cury)
             tty_curs(NHW_STATUS, x, y);
         for (i = 0; i < lth; ++i) {

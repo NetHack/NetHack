@@ -127,7 +127,8 @@ curses_message_win_puts(const char *message, boolean recursed)
     }
 
     if (!recursed) {
-        strcpy(gt.toplines, message);
+        /* gt.toplines[TBUFSZ] is followed by gt.thrownobj; truncate */
+        Snprintf(gt.toplines, sizeof gt.toplines, "%s", message);
         mesg_add_line(message);
     }
 
@@ -821,7 +822,9 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
         case '\n':
             (void) strncpy(answer, p_answer, buffer);
             answer[buffer - 1] = '\0';
-            Strcpy(gt.toplines, tmpbuf);
+            /* tmpbuf is prompt + " " + up to buffer-1 chars of answer, which
+               can exceed gt.toplines[TBUFSZ] (followed by gt.thrownobj) */
+            Snprintf(gt.toplines, sizeof gt.toplines, "%s", tmpbuf);
             mesg_add_line(tmpbuf);
 #if 1
             /* position at end of current line so next message will be
@@ -865,6 +868,11 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
             }
             break;
         default:
+            /* store plain bytes only: ignore control characters (tty's
+               getlin rejects them too) and KEY_xxx codes above 0xFF, which
+               would otherwise be truncated into an unrelated byte */
+            if (ch < ' ' || ch > 0xff)
+                break;
             p_answer[len++] = ch;
             if (len >= buffer)
                 len = buffer - 1;
