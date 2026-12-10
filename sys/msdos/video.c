@@ -91,7 +91,8 @@ get_scr_size(void)
 }
 
 #if defined(TTY_GRAPHICS) && defined(ENHANCED_SYMBOLS)
-void g_pututf8(uint8 *utf8str)
+void
+g_pututf8(uint8 *utf8str)
 {
     /* not implemented for msdos (yet) */
     nhUse(utf8str);
@@ -685,7 +686,8 @@ xputc(int ch) /* write out character (and attribute) */
 
 /* write out a glyph picture at current location */
 #ifdef TILES_IN_GLYPHMAP
-void xputg(const glyph_info *glyphinfo, const glyph_info *bkglyphinfo)
+void
+xputg(const glyph_info *glyphinfo, const glyph_info *bkglyphinfo)
 {
     if (!iflags.grmode || !iflags.tile_view) {
         (void) xputc((char) glyphinfo->ttychar);

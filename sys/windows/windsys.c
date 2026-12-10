@@ -361,7 +361,8 @@ interject(int interjection_type)
 
 #ifdef RUNTIME_PASTEBUF_SUPPORT
 
-void port_insert_pastebuf(char *buf)
+void
+port_insert_pastebuf(char *buf)
 {
     /* This implementation will utilize the windows clipboard
      * to accomplish this.
@@ -606,7 +607,8 @@ WindowsTerminalActive(void)
 
 /* nethack_enter_windows() is called from main immediately after
    initializing the window port */
-void nethack_enter_windows(void)
+void
+nethack_enter_windows(void)
 {
 }
 
@@ -680,7 +682,8 @@ winos_ascii_to_wide(WCHAR dst[3], UINT32 c)
     }
 }
 
-BOOL winos_font_support_cp437(HFONT hFont)
+BOOL
+winos_font_support_cp437(HFONT hFont)
 {
     BOOL allFound = FALSE;
     HDC hdc = GetDC(NULL);

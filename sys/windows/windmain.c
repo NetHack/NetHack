@@ -732,7 +732,8 @@ fakeconsole(void)
 #endif
     return has_fakeconsole;
 }
-void freefakeconsole(void)
+void
+freefakeconsole(void)
 {
     if (has_fakeconsole) {
         FreeConsole();

@@ -35,7 +35,9 @@ EMSCRIPTEN_KEEPALIVE
 static char *shim_callback_name = NULL;
 void shim_graphics_set_callback(char *cbName);
 
-void shim_graphics_set_callback(char *cbName) {
+void
+shim_graphics_set_callback(char *cbName)
+{
     if (shim_callback_name != NULL) free(shim_callback_name);
     if (cbName && strlen(cbName) > 0) {
         debugf("setting shim_callback_name: %s\n", cbName);
@@ -85,7 +87,9 @@ typedef void(*shim_callback_t)(const char *name, void *ret_ptr, const char *fmt,
 static shim_callback_t shim_graphics_callback = NULL;
 void shim_graphics_set_callback(shim_callback_t cb);
 
-void shim_graphics_set_callback(shim_callback_t cb) {
+void
+shim_graphics_set_callback(shim_callback_t cb)
+{
     shim_graphics_callback = cb;
 }
 
@@ -174,13 +178,17 @@ VDECLCB(shim_status_update,
 #ifdef __EMSCRIPTEN__
 /* XXX: calling repopulate_perminvent() from shim_update_inventory() causes reentrancy that breaks emscripten Asyncify */
 /* this should be fine since according to windows.doc, the only purpose of shim_update_inventory() is to call repopulate_perminvent() */
-void shim_update_inventory(int a1 UNUSED) {
+void
+shim_update_inventory(int a1 UNUSED)
+{
     if (iflags.perm_invent) {
         repopulate_perminvent();
     }
 }
 
-void shim_player_selection() {
+void
+shim_player_selection()
+{
     boolean do_genl_player_setup = shim_player_selection_or_tty();
     if (do_genl_player_setup) {
         genl_player_setup(80);

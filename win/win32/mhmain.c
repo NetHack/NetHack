@@ -1288,7 +1288,8 @@ nhlock_windows(BOOL lock)
 }
 
 void
-mswin_apply_window_style(HWND hwnd) {
+mswin_apply_window_style(HWND hwnd)
+{
     DWORD style = 0, exstyle = 0;
 
     style = GetWindowLong(hwnd, GWL_STYLE);

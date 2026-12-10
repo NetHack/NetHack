@@ -27,7 +27,8 @@ typedef struct {
 
 Win10 gWin10 = { 0 };
 
-void win10_init(void)
+void
+win10_init(void)
 {
     if (IsWindows10OrGreater())
     {
@@ -81,7 +82,8 @@ void win10_init(void)
 
 }
 
-int win10_monitor_dpi(HWND hWnd)
+int
+win10_monitor_dpi(HWND hWnd)
 {
     UINT monitorDpi = 96;
 
@@ -96,12 +98,14 @@ int win10_monitor_dpi(HWND hWnd)
     return monitorDpi;
 }
 
-double win10_monitor_scale(HWND hWnd)
+double
+win10_monitor_scale(HWND hWnd)
 {
     return (double) win10_monitor_dpi(hWnd) / 96.0;
 }
 
-void win10_monitor_info(HWND hWnd, MonitorInfo * monitorInfo)
+void
+win10_monitor_info(HWND hWnd, MonitorInfo * monitorInfo)
 {
     monitorInfo->scale = win10_monitor_scale(hWnd);
 

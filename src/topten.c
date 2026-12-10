@@ -1442,7 +1442,8 @@ tt_oname(struct obj *otmp)
 
 /* Randomly select a topten entry to mimic */
 int
-tt_doppel(struct monst *mon) {
+tt_doppel(struct monst *mon)
+{
     struct toptenentry *tt = rn2(13) ? get_rnd_toptenentry() : NULL;
     int ret;
 

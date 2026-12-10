@@ -982,7 +982,9 @@ EM_JS(void, set_const_ptr, (char *name_str, void* ptr), {
     globalThis.nethackGlobal.pointers[name] = ptr;
 });
 
-void js_constants_init() {
+void
+js_constants_init()
+{
     EM_ASM({
         globalThis.nethackGlobal = globalThis.nethackGlobal || {};
         globalThis.nethackGlobal.constants = globalThis.nethackGlobal.constants || {};
@@ -1255,7 +1257,9 @@ void js_constants_init() {
 
 void create_global (char *name, void *ptr, char *type);
 
-void js_globals_init() {
+void
+js_globals_init()
+{
     // int i;
     // char buf[BUFSZ];
 

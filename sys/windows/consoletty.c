@@ -3283,7 +3283,8 @@ nh340_numpad[PADKEYS] = {
 static struct pad keypad[PADKEYS], numpad[PADKEYS];
 static BYTE KeyState[256];
 
-void set_altkeyhandling(const char *inName)
+void
+set_altkeyhandling(const char *inName)
 {
     int i, k;
     /*backward compatibility - so people's existing config files

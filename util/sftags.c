@@ -320,7 +320,8 @@ const char *condtag[] = {
 
 DISABLE_WARNING_UNREACHABLE_CODE
 
-int main(int argc, char *argv[])
+int
+main(int argc, char *argv[])
 {
     tagcount = 0;
 #if defined(WIN32)
@@ -478,7 +479,8 @@ static char *member_array_size(struct tagstruct *tmptag, char *buf)
 }
 #endif
 
-void set_member_array_size(struct tagstruct *tmptag)
+void
+set_member_array_size(struct tagstruct *tmptag)
 {
     char buf[BUFSZ];
     /* static char result[49]; */

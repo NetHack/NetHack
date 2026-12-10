@@ -1387,7 +1387,9 @@ mswin_raw_print_accumulate(const char * str, boolean bold)
 
 #define ID_BTN_COPY 1001
 
-void CopyToClipboard(HWND hwnd, const wchar_t* text) {
+void
+CopyToClipboard(HWND hwnd, const wchar_t* text)
+{
     if (!OpenClipboard(hwnd)) return;
     EmptyClipboard();
 
