@@ -387,7 +387,7 @@ mkstemp(char *template)
     int err;
 
     err = _mktemp_s(template, strlen(template) + 1);
-    if( err != 0 )
+    if ( err != 0 )
         return -1;
     return _open(template,
                  _O_RDWR | _O_BINARY | _O_TEMPORARY | _O_CREAT,

@@ -407,7 +407,7 @@ process_options(int argc, char *argv[])
             break;
         case 'l':
 #ifdef LIVELOG
-            if(!strncmp(arg, "-loglua", 7)){
+            if (!strncmp(arg, "-loglua", 7)){
                 gl.loglua = 1;
             } else
 #endif

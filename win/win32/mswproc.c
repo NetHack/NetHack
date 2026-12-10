@@ -1270,7 +1270,7 @@ mswin_ctrl_nhwindow(
     if (!wri)
         return (win_request_info *) 0;
 
-    switch(request) {
+    switch (request) {
     case set_mode:
     case request_settings:
         break;
@@ -2242,7 +2242,7 @@ mswin_main_loop(void)
         mswin_map_update(mswin_hwnd_from_winid(WIN_MAP));
 
         if (!iflags.debug_fuzzer || PeekMessage(&msg, NULL, 0, 0, FALSE)) {
-            if(GetMessage(&msg, NULL, 0, 0) != 0) {
+            if (GetMessage(&msg, NULL, 0, 0) != 0) {
                 if (GetNHApp()->regNetHackMode
                     || !TranslateAccelerator(msg.hwnd, GetNHApp()->hAccelTable,
                                              &msg)) {
@@ -2373,7 +2373,7 @@ mswin_popup_display(HWND hWnd, int *done_indicator)
     /* go into message loop */
     while (IsWindow(hWnd) && (done_indicator == NULL || !*done_indicator)) {
         if (!iflags.debug_fuzzer || PeekMessage(&msg, NULL, 0, 0, FALSE)) {
-            if(GetMessage(&msg, NULL, 0, 0) != 0) {
+            if (GetMessage(&msg, NULL, 0, 0) != 0) {
                 if (msg.message == WM_MSNH_COMMAND ||
                     !IsDialogMessage(hWnd, &msg)) {
                     if (!TranslateAccelerator(msg.hwnd,

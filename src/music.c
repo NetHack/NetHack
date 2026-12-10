@@ -904,7 +904,7 @@ obj_to_instr(struct obj *obj SOUNDLIBONLY) {
     enum instruments ret_instr = ins_no_instrument;
 
 #if defined(SND_LIB_INTEGRATED)
-    switch(obj->otyp) {
+    switch (obj->otyp) {
         case WOODEN_FLUTE:
             ret_instr = ins_flute;
             break;

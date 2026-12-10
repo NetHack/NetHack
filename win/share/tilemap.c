@@ -547,7 +547,7 @@ tilename(int set, const int file_entry, int gend UNUSED)
         tilenum = 0; /* set-relative number */
         for (i = 0; i < 7; i++) {
             if (tilenum == file_entry)
-                switch(i) {
+                switch (i) {
                     case 0:
                         return "decal_delimiter";
                         break;

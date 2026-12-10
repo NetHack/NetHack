@@ -422,12 +422,12 @@ calculate_player_selector_layout(plsel_data_t * data)
     race_list->size.cy = list_view_height(race_list->hWnd, data->race_count);
     race_list->size.cx = list_width;
 
-    for(int i = psc_lawful_button; i <= psc_quit_button; i++) {
+    for (int i = psc_lawful_button; i <= psc_quit_button; i++) {
         data->controls[i].size.cx = button_width;
         data->controls[i].size.cy = button_height;
     }
 
-    for(int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         control_t * group_control = &data->controls[psc_name_group + i];
         control_t * inner_control = &data->controls[psc_name_box + i];
         group_control->size.cx = inner_control->size.cx + (2 * group_border);
@@ -455,7 +455,7 @@ calculate_player_selector_layout(plsel_data_t * data)
     race_group->pos.x = role_group->pos.x + role_group->size.cx + group_spacing;
     race_group->pos.y = role_group->pos.y;
 
-    for(int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         control_t * group_control = &data->controls[psc_name_group + i];
         control_t * inner_control = &data->controls[psc_name_box + i];
         inner_control->pos.x = group_control->pos.x + group_border;
@@ -465,7 +465,7 @@ calculate_player_selector_layout(plsel_data_t * data)
     alignment_group->pos.x = race_group->pos.x + race_group->size.cx + group_spacing;
     alignment_group->pos.y = race_group->pos.y;
 
-    for(int i = psc_lawful_button; i <= psc_chaotic_button; i++) {
+    for (int i = psc_lawful_button; i <= psc_chaotic_button; i++) {
         data->controls[i].pos.x = alignment_group->pos.x + group_border;
         data->controls[i].pos.y = alignment_group->pos.y + group_border + 
                                   ((i -psc_lawful_button) * button_height);
@@ -474,7 +474,7 @@ calculate_player_selector_layout(plsel_data_t * data)
     gender_group->pos.x = alignment_group->pos.x;
     gender_group->pos.y = alignment_group->pos.y + alignment_group->size.cy + group_spacing;
 
-    for(int i = psc_male_button; i <= psc_female_button; i++) {
+    for (int i = psc_male_button; i <= psc_female_button; i++) {
         data->controls[i].pos.x = gender_group->pos.x + group_border;
         data->controls[i].pos.y = gender_group->pos.y + group_border + 
                                   ((i - psc_male_button)  * button_height);
@@ -562,7 +562,7 @@ void
 move_controls(control_t * controls, int count)
 {
     control_t * control = controls;
-    while(count-- > 0) {
+    while (count-- > 0) {
         MoveWindow(control->hWnd, control->pos.x, control->pos.y,
             control->size.cx, control->size.cy, TRUE);
         control++;
@@ -589,7 +589,7 @@ plselInitDialog(struct plsel_data * data)
 
     SetWindowLongPtr(data->dialog, GWLP_USERDATA, (LONG_PTR) data);
 
-    for(int i = 0; i < psc_control_count; i++) {
+    for (int i = 0; i < psc_control_count; i++) {
         data->controls[i].id = s_psc_id[i];
         data->controls[i].hWnd = GetDlgItem(data->dialog, s_psc_id[i]);
     }
@@ -739,7 +739,7 @@ PlayerSelectorDlgProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     if (control == role_control->hWnd) {
                         flags.initrole = i;
                         plselAdjustSelections(hWnd);
-                    } else if(control == race_control->hWnd) {
+                    } else if (control == race_control->hWnd) {
                         if (ok_race(flags.initrole, i, ROLE_RANDOM, ROLE_RANDOM)) {
                             flags.initrace = i;
                             plselAdjustSelections(hWnd);
@@ -918,7 +918,7 @@ static boolean plselRandomize(plsel_data_t * data)
     flags.initalign = data->config_alignment;
 
     if (!flags.randomall) {
-        if(flags.initrole == ROLE_NONE || flags.initrace == ROLE_NONE
+        if (flags.initrole == ROLE_NONE || flags.initrace == ROLE_NONE
             || flags.initgend == ROLE_NONE || flags.initalign == ROLE_NONE)
             fully_specified = FALSE;
     }
@@ -959,7 +959,7 @@ static boolean plselRandomize(plsel_data_t * data)
         flags.initgend = ROLE_RANDOM;
     }
 
-    if(!ok_align(role, race, gender, alignment))
+    if (!ok_align(role, race, gender, alignment))
     {
         fully_specified = FALSE;
         flags.initalign = ROLE_RANDOM;

@@ -968,7 +968,7 @@ file_newer(const char *a_path, const char *b_path)
         return TRUE;
     timediff = difftime(a_sb.st_mtime, b_sb.st_mtime);
 
-    if(timediff > 0)
+    if (timediff > 0)
         return TRUE;
     return FALSE;
 }

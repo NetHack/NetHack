@@ -1101,7 +1101,7 @@ const struct const_globals cg = {
                  "decl_globals_init: %s.havestate not True.", #xx);        \
             exit(1);                                                       \
         }                                                                  \
-    } while(0);
+    } while (0);
 
 void
 program_state_init(void)

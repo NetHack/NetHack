@@ -861,12 +861,12 @@ EM_JS(void, js_helpers_init, (), {
     // convert 'ptr' to the type indicated by 'type'
     function getPointerValue(name, ptr, type) {
         // console.log("getPointerValue", name, "0x" + ptr.toString(16), type);
-        switch(type) {
+        switch (type) {
         case "s": // string
             // var value = UTF8ToString(getValue(ptr, "*"));
             return UTF8ToString(ptr);
         case "p": // pointer
-            if(!ptr) return 0; // null pointer
+            if (!ptr) return 0; // null pointer
             return getValue(ptr, "*");
         case "c": // char
             return String.fromCharCode(getValue(ptr, "i8"));
@@ -899,35 +899,35 @@ EM_JS(void, js_helpers_init, (), {
             setValue(ptr, value, "*");
             break;
         case "s":
-            if(typeof value !== "string")
+            if (typeof value !== "string")
                 throw new TypeError(`expected ${name} return type to be string`);
             // value=value?value:"(no value)";
             // var strPtr = getValue(ptr, "i32");
             stringToUTF8(value, ptr, 1024); // TODO: uhh... danger will robinson
             break;
         case "i":
-            if(typeof value !== "number" || !Number.isInteger(value))
+            if (typeof value !== "number" || !Number.isInteger(value))
                 throw new TypeError(`expected ${name} return type to be integer`);
             setValue(ptr, value, "i32");
             break;
         case "1":
-            if(typeof value !== "number" || !Number.isInteger(value))
+            if (typeof value !== "number" || !Number.isInteger(value))
                 throw new TypeError(`expected ${name} return type to be integer`);
             setValue(ptr, value, "i16");
             break;
         case "c":
-            if(typeof value !== "number" || value < 0 || value > 128)
+            if (typeof value !== "number" || value < 0 || value > 128)
                 throw new TypeError(`expected ${name} return type to be integer representing an ASCII character`);
             setValue(ptr, value, "i8");
             break;
         case "f":
-            if(typeof value !== "number" || isFloat(value))
+            if (typeof value !== "number" || isFloat(value))
                 throw new TypeError(`expected ${name} return type to be float`);
             // XXX: I'm not sure why 'double' works and 'float' doesn't
             setValue(ptr, value, "double");
             break;
         case "d":
-            if(typeof value !== "number" || isFloat(value))
+            if (typeof value !== "number" || isFloat(value))
                 throw new TypeError(`expected ${name} return type to be double`);
             setValue(ptr, value, "double");
             break;
@@ -1248,7 +1248,7 @@ void js_constants_init() {
  ***/
 #define CREATE_GLOBAL(var, type) create_global(#var, (void *)&var, type);
 #define CREATE_GLOBAL_FROM_ARRAY(base, iter, path, end_expr, type) \
-    for(iter = 0; end_expr; iter++) { \
+    for (iter = 0; end_expr; iter++) { \
         snprintf(buf, BUFSZ, #base ".%d." #path, iter); \
         create_global(buf, (void *)(&(base[iter].path)), type); \
     }

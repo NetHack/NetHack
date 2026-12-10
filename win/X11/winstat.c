@@ -246,7 +246,7 @@ condattr(long bm, unsigned long *bmarray)
     if (bm && bmarray) {
         for (i = HL_ATTCLR_BOLD; i < BL_ATTCLR_MAX; ++i) {
             if (bmarray[i] && (bm & bmarray[i])) {
-                switch(i) {
+                switch (i) {
                 case HL_ATTCLR_BOLD:
                     attr |= HL_BOLD;
                     break;

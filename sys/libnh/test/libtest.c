@@ -95,7 +95,7 @@ function setReturn(ptr, type, value = 0) {
 }
 
 function typeLookup(type, ptr) {
-    switch(type) {
+    switch (type) {
     case "s": // string
         return Module.UTF8ToString(Module.getValue(ptr, "*"));
     case "p": // pointer

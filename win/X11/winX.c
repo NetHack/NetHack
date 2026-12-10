@@ -1377,7 +1377,7 @@ X11_ctrl_nhwindow(
     if (!wri)
         return (win_request_info *) 0;
 
-    switch(request) {
+    switch (request) {
     case set_mode:
     case request_settings:
         break;

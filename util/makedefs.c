@@ -411,7 +411,7 @@ oldfunctionality(char sought)
 static void
 rafile(int whichone)
 {
-    switch(whichone) {
+    switch (whichone) {
             /*
              * post-3.6.5:
              *  File must not be empty to avoid divide by 0

@@ -1294,7 +1294,7 @@ mswin_apply_window_style(HWND hwnd) {
     style = GetWindowLong(hwnd, GWL_STYLE);
     exstyle = GetWindowLong(hwnd, GWL_EXSTYLE);
 
-    if( !GetNHApp()->bWindowsLocked ) {
+    if ( !GetNHApp()->bWindowsLocked ) {
         style = WS_CHILD|WS_CLIPSIBLINGS|WS_CAPTION|WS_SIZEBOX|(style & (WS_VISIBLE|WS_VSCROLL|WS_HSCROLL));
         exstyle = WS_EX_WINDOWEDGE;
     } else if (GetNHApp()->regNetHackMode) {

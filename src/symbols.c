@@ -149,7 +149,7 @@ get_othersym(int idx, int which_set)
         sym = go.ov_primary_syms[oidx] ? go.ov_primary_syms[oidx]
                                       : gp.primary_syms[oidx];
     if (!sym) {
-        switch(idx) {
+        switch (idx) {
             case SYM_NOTHING:
             case SYM_UNEXPLORED:
                 sym = DEF_NOTHING;

@@ -1571,7 +1571,7 @@ onListChar(HWND hWnd, HWND hwndList, WORD ch)
             || is_accelerator) {
             if (data->how == PICK_ANY || data->how == PICK_ONE) {
                 topIndex = ListView_GetTopIndex(hwndList);
-                if( topIndex < 0 || topIndex > data->menui.menu.size ) break; // impossible?
+                if ( topIndex < 0 || topIndex > data->menui.menu.size ) break; // impossible?
                 int iter = topIndex;
                 do {
                     i = iter % data->menui.menu.size;
@@ -1594,7 +1594,7 @@ onListChar(HWND hWnd, HWND hwndList, WORD ch)
                             return -2;
                         }
                     }
-                } while( (++iter % data->menui.menu.size) != topIndex );
+                } while ( (++iter % data->menui.menu.size) != topIndex );
             }
         }
         break;
@@ -1798,7 +1798,7 @@ NHMenuTextWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch(get_menu_key_cmd(wParam)) {
+        switch (get_menu_key_cmd(wParam)) {
         case MENUCMD_FIRST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_TOP, 0);
             return 0;

@@ -802,7 +802,7 @@ fix_ghostly_obj(struct obj *obj)
 {
     if (!obj->ghostly)
         return;
-    switch(obj->otyp) {
+    switch (obj->otyp) {
         /* asymmetrical weapons */
         case BOW:
         case ELVEN_BOW:

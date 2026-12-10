@@ -751,7 +751,7 @@ vesa_xputg(const glyph_info *glyphinfo, const glyph_info *bkglyphinfo UNUSED)
     if (!vesa_decals[delimdecal]) {
         vesa_decals[delimdecal] = vesa_tile(Tile_delimiter);
         /* The first pixel in Tile_delimiter is the background color */
-        switch(vesa_pixel_bytes) {
+        switch (vesa_pixel_bytes) {
         case 1:
             tilebackground = *((uint8_t *)vesa_decals[delimdecal]);
             break;
@@ -2091,7 +2091,7 @@ add_transparent_row(
      * tile set which is 100% background.
      */
     uint8_t *p_combined_row = (uint8_t *) alloc(p_row_size);
-    switch(vesa_pixel_bytes) {
+    switch (vesa_pixel_bytes) {
         case 1: {
                 uint8_t *t1 = (uint8_t *) p_row,
                         *t2 = (uint8_t *) p_overlay,

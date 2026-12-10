@@ -37,7 +37,7 @@ void shim_graphics_set_callback(char *cbName);
 
 void shim_graphics_set_callback(char *cbName) {
     if (shim_callback_name != NULL) free(shim_callback_name);
-    if(cbName && strlen(cbName) > 0) {
+    if (cbName && strlen(cbName) > 0) {
         debugf("setting shim_callback_name: %s\n", cbName);
         shim_callback_name = strdup(cbName);
     } else {
@@ -175,7 +175,7 @@ VDECLCB(shim_status_update,
 /* XXX: calling repopulate_perminvent() from shim_update_inventory() causes reentrancy that breaks emscripten Asyncify */
 /* this should be fine since according to windows.doc, the only purpose of shim_update_inventory() is to call repopulate_perminvent() */
 void shim_update_inventory(int a1 UNUSED) {
-    if(iflags.perm_invent) {
+    if (iflags.perm_invent) {
         repopulate_perminvent();
     }
 }
@@ -309,7 +309,7 @@ EM_JS(void, local_callback, (const char *cb_name, const char *shim_name, void *r
 
         function reentryMutexLock(name) {
             globalThis.nethackGlobal = globalThis.nethackGlobal || {};
-            if(globalThis.nethackGlobal.shimFunctionRunning) {
+            if (globalThis.nethackGlobal.shimFunctionRunning) {
                 console.error(`'${name}' attempting second call to 'local_callback' before '${globalThis.nethackGlobal.shimFunctionRunning}' has finished, will crash emscripten Asyncify. For details see: emscripten.org/docs/porting/asyncify.html#reentrancy`);
             }
             globalThis.nethackGlobal.shimFunctionRunning = name;
