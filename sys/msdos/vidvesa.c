@@ -2092,73 +2092,73 @@ add_transparent_row(
      */
     uint8_t *p_combined_row = (uint8_t *) alloc(p_row_size);
     switch (vesa_pixel_bytes) {
-        case 1: {
-                uint8_t *t1 = (uint8_t *) p_row,
-                        *t2 = (uint8_t *) p_overlay,
-                        *t3 = (uint8_t *) p_combined_row;
+    case 1: {
+        uint8_t *t1 = (uint8_t *) p_row,
+                *t2 = (uint8_t *) p_overlay,
+                *t3 = (uint8_t *) p_combined_row;
 
-                for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
-                    *t3 = (*t2 != transparent_pixel) ? *t2 : *t1;
-                    ++t1;
-                    ++t2;
-                    ++t3;
-                }
-            }
-            break;
-        case 2: {
-                uint16_t *t1 = (uint16_t *) p_row,
-                         *t2 = (uint16_t *) p_overlay,
-                         *t3 = (uint16_t *) p_combined_row;
+        for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
+            *t3 = (*t2 != transparent_pixel) ? *t2 : *t1;
+            ++t1;
+            ++t2;
+            ++t3;
+        }
+        }
+        break;
+    case 2: {
+        uint16_t *t1 = (uint16_t *) p_row,
+                 *t2 = (uint16_t *) p_overlay,
+                 *t3 = (uint16_t *) p_combined_row;
 
-                for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
-                    *t3 = (*t2 != transparent_pixel) ? *t2 : *t1;
-                    ++t1;
-                    ++t2;
-                    ++t3;
-                }
-            }
-            break;
-        case 3: {
-                uint8_t *t1 = (uint8_t *) p_row,
-                        *t2 = (uint8_t *) p_overlay,
-                        *t3 = (uint8_t *) p_combined_row;
-                for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
-                    uint32_t pix = ((uint32_t) t2[2] << 16)
-                                 | ((uint32_t) t2[1] <<  8)
-                                 | ((uint32_t) t2[0] <<  0);
+        for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
+            *t3 = (*t2 != transparent_pixel) ? *t2 : *t1;
+            ++t1;
+            ++t2;
+            ++t3;
+        }
+        }
+        break;
+    case 3: {
+        uint8_t *t1 = (uint8_t *) p_row,
+                *t2 = (uint8_t *) p_overlay,
+                *t3 = (uint8_t *) p_combined_row;
+        for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
+            uint32_t pix = ((uint32_t) t2[2] << 16)
+                         | ((uint32_t) t2[1] <<  8)
+                         | ((uint32_t) t2[0] <<  0);
 
-                    if (pix != transparent_pixel) {
-                        t3[0] = t2[0];
-                        t3[1] = t2[1];
-                        t3[2] = t2[2];
-                    } else {
-                        t3[0] = t1[0];
-                        t3[1] = t1[1];
-                        t3[2] = t1[2];
-                    }
-                    t1 += 3;
-                    t2 += 3;
-                    t3 += 3;
-                }
+            if (pix != transparent_pixel) {
+                t3[0] = t2[0];
+                t3[1] = t2[1];
+                t3[2] = t2[2];
+            } else {
+                t3[0] = t1[0];
+                t3[1] = t1[1];
+                t3[2] = t1[2];
             }
-            break;
-        case 4: {
-                uint32_t *t1 = (uint32_t *) p_row,
-                         *t2 = (uint32_t *) p_overlay,
-                         *t3 = (uint32_t *) p_combined_row;
+            t1 += 3;
+            t2 += 3;
+            t3 += 3;
+        }
+        }
+        break;
+    case 4: {
+        uint32_t *t1 = (uint32_t *) p_row,
+                 *t2 = (uint32_t *) p_overlay,
+                 *t3 = (uint32_t *) p_combined_row;
 
-                for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
-                    *t3 = ((*t2 & 0x00FFFFFF) != transparent_pixel) ? *t2 : *t1;
-                    ++t1;
-                    ++t2;
-                    ++t3;
-                }
-            }
-            break;
-        default:
-            /* This isn't supposed to happen */
-            memcpy(p_combined_row, p_row, p_row_size);
-            break;
+        for (unsigned i = 0; i < p_row_size; i += vesa_pixel_bytes) {
+            *t3 = ((*t2 & 0x00FFFFFF) != transparent_pixel) ? *t2 : *t1;
+            ++t1;
+            ++t2;
+            ++t3;
+        }
+        }
+        break;
+    default:
+        /* This isn't supposed to happen */
+        memcpy(p_combined_row, p_row, p_row_size);
+        break;
     }
 
     return p_combined_row;

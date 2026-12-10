@@ -905,40 +905,40 @@ obj_to_instr(struct obj *obj SOUNDLIBONLY) {
 
 #if defined(SND_LIB_INTEGRATED)
     switch (obj->otyp) {
-        case WOODEN_FLUTE:
-            ret_instr = ins_flute;
-            break;
-        case MAGIC_FLUTE:
-            ret_instr = ins_pan_flute;
-            break;
-        case TOOLED_HORN:
-            ret_instr = ins_english_horn;
-            break;
-        case FROST_HORN:
-            ret_instr = ins_french_horn;
-            break;
-        case FIRE_HORN:
-            ret_instr = ins_baritone_sax;
-            break;
-        case BUGLE:
-            ret_instr = ins_trumpet;
-            break;
-        case WOODEN_HARP:
-            ret_instr = ins_orchestral_harp;
-            break;
-        case MAGIC_HARP:
-            ret_instr = ins_cello;
-            break;
-        case BELL:
-        case BELL_OF_OPENING:
-            ret_instr = ins_tinkle_bell;
-            break;
-        case DRUM_OF_EARTHQUAKE:
-            ret_instr = ins_taiko_drum;
-            break;
-        case LEATHER_DRUM:
-            ret_instr = ins_melodic_tom;
-            break;
+    case WOODEN_FLUTE:
+        ret_instr = ins_flute;
+        break;
+    case MAGIC_FLUTE:
+        ret_instr = ins_pan_flute;
+        break;
+    case TOOLED_HORN:
+        ret_instr = ins_english_horn;
+        break;
+    case FROST_HORN:
+        ret_instr = ins_french_horn;
+        break;
+    case FIRE_HORN:
+        ret_instr = ins_baritone_sax;
+        break;
+    case BUGLE:
+        ret_instr = ins_trumpet;
+        break;
+    case WOODEN_HARP:
+        ret_instr = ins_orchestral_harp;
+        break;
+    case MAGIC_HARP:
+        ret_instr = ins_cello;
+        break;
+    case BELL:
+    case BELL_OF_OPENING:
+        ret_instr = ins_tinkle_bell;
+        break;
+    case DRUM_OF_EARTHQUAKE:
+        ret_instr = ins_taiko_drum;
+        break;
+    case LEATHER_DRUM:
+        ret_instr = ins_melodic_tom;
+        break;
     }
 #endif
     return ret_instr;

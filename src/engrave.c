@@ -300,17 +300,17 @@ engr_can_be_felt(struct engr *ep)
     boolean canfeel = FALSE;
 
     switch (ep->engr_type) {
-        case ENGRAVE:
-        case HEADSTONE:
-        case BURN:
-            canfeel = TRUE;
-            break;
-        case DUST:
-        case MARK:
-        case ENGR_BLOOD:
-        default:
-            canfeel = FALSE;
-            break;
+    case ENGRAVE:
+    case HEADSTONE:
+    case BURN:
+        canfeel = TRUE;
+        break;
+    case DUST:
+    case MARK:
+    case ENGR_BLOOD:
+    default:
+        canfeel = FALSE;
+        break;
     }
     return canfeel;
 }

@@ -1463,7 +1463,7 @@ curs_nonselect_menu_action(
     default: {
         int cmd = get_menu_key_cmd(menucmd);
 
-    switch (cmd) {
+        switch (cmd) {
         case MENUCMD_NONE:
             dismiss = TRUE;
             break;
@@ -1495,41 +1495,41 @@ curs_nonselect_menu_action(
             }
             break;
         case MENUCMD_SEARCH: {
-        char search_key[BUFSZ];
+            char search_key[BUFSZ];
 
-        if (how == PICK_NONE)
-            break;
+            if (how == PICK_NONE)
+                break;
 
-        search_key[0] = '\0';
-        curses_line_input_dialog("Search for:", search_key, BUFSZ);
+            search_key[0] = '\0';
+            curses_line_input_dialog("Search for:", search_key, BUFSZ);
 
-        refresh();
-        touchwin(win);
-        wrefresh(win);
+            refresh();
+            touchwin(win);
+            wrefresh(win);
 
-        if (!*search_key)
-            break;
+            if (!*search_key)
+                break;
 
-        menu_item_ptr = menu->entries;
+            menu_item_ptr = menu->entries;
 
-        while (menu_item_ptr != NULL) {
-            if (menu_item_ptr->identifier.a_void != NULL
-                && strstri(menu_item_ptr->str, search_key)) {
-                if (how == PICK_ONE) {
-                    menu_clear_selections(menu);
-                    menu_select_deselect(win, menu_item_ptr,
-                                         SELECT, *curpage_p);
-                    *num_selected_p = 1;
-                    dismiss = TRUE;
-                    break;
-                } else {
-                    menu_select_deselect(win, menu_item_ptr,
-                                         INVERT, *curpage_p);
+            while (menu_item_ptr != NULL) {
+                if (menu_item_ptr->identifier.a_void != NULL
+                    && strstri(menu_item_ptr->str, search_key)) {
+                    if (how == PICK_ONE) {
+                        menu_clear_selections(menu);
+                        menu_select_deselect(win, menu_item_ptr,
+                                             SELECT, *curpage_p);
+                        *num_selected_p = 1;
+                        dismiss = TRUE;
+                        break;
+                    } else {
+                        menu_select_deselect(win, menu_item_ptr,
+                                             INVERT, *curpage_p);
+                    }
                 }
+                menu_item_ptr = menu_item_ptr->next_item;
             }
-            menu_item_ptr = menu_item_ptr->next_item;
-        }
-        break;
+            break;
         } /* case MENUCMD_SEARCH */
         default:
             break;

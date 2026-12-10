@@ -803,18 +803,18 @@ fix_ghostly_obj(struct obj *obj)
     if (!obj->ghostly)
         return;
     switch (obj->otyp) {
-        /* asymmetrical weapons */
-        case BOW:
-        case ELVEN_BOW:
-        case ORCISH_BOW:
-        case YUMI:
-        case BOOMERANG:
-            You("make adjustments to %s to suit your %s hand.",
-                the(xname(obj)),
-                URIGHTY ? "right" : "left");
-            break;
-        default:
-            break;
+    /* asymmetrical weapons */
+    case BOW:
+    case ELVEN_BOW:
+    case ORCISH_BOW:
+    case YUMI:
+    case BOOMERANG:
+        You("make adjustments to %s to suit your %s hand.",
+            the(xname(obj)),
+            URIGHTY ? "right" : "left");
+        break;
+    default:
+        break;
     }
     obj->ghostly = 0;
 }

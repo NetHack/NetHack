@@ -395,17 +395,17 @@ update_label(Widget w, WidgetData *data)
             /* Place the line horizontally */
             int x = 0;
             switch (justify) {
-                case XtJustifyLeft:
-                    x = 0;
-                    break;
+            case XtJustifyLeft:
+                x = 0;
+                break;
 
-                case XtJustifyCenter:
-                    x = (width - lwidth) / 2;
-                    break;
+            case XtJustifyCenter:
+                x = (width - lwidth) / 2;
+                break;
 
-                case XtJustifyRight:
-                    x = width - lwidth;
-                    break;
+            case XtJustifyRight:
+                x = width - lwidth;
+                break;
             }
 
             /* Render the line */

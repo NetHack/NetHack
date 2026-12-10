@@ -1889,207 +1889,207 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
     long val = 0L;
 
     switch (i) {
-        case F_DUMMY:
-            val = 0L;
-            break;
-        case F_STR:
-            val = (long) ACURR(A_STR);
-            break;
-        case F_DEX:
-            val = (long) ACURR(A_DEX);
-            break;
-        case F_CON:
-            val = (long) ACURR(A_CON);
-            break;
-        case F_INT:
-            val = (long) ACURR(A_INT);
-            break;
-        case F_WIS:
-            val = (long) ACURR(A_WIS);
-            break;
-        case F_CHA:
-            val = (long) ACURR(A_CHA);
-            break;
-        /*
-         * Label stats.  With the exceptions of hunger and encumbrance
-         * these are either on or off.  Please leave the ternary operators
-         * the way they are.  I want to specify 0 or 1, not a boolean.
-         */
-        case F_HUNGER:
-            val = (long) u.uhs;
-            break;
-        case F_ENCUMBER:
-            val = (long) near_capacity();
-            break;
+    case F_DUMMY:
+        val = 0L;
+        break;
+    case F_STR:
+        val = (long) ACURR(A_STR);
+        break;
+    case F_DEX:
+        val = (long) ACURR(A_DEX);
+        break;
+    case F_CON:
+        val = (long) ACURR(A_CON);
+        break;
+    case F_INT:
+        val = (long) ACURR(A_INT);
+        break;
+    case F_WIS:
+        val = (long) ACURR(A_WIS);
+        break;
+    case F_CHA:
+        val = (long) ACURR(A_CHA);
+        break;
+    /*
+     * Label stats.  With the exceptions of hunger and encumbrance
+     * these are either on or off.  Please leave the ternary operators
+     * the way they are.  I want to specify 0 or 1, not a boolean.
+     */
+    case F_HUNGER:
+        val = (long) u.uhs;
+        break;
+    case F_ENCUMBER:
+        val = (long) near_capacity();
+        break;
 
-        case F_TRAPPED: /* belongs with non-fatal but fits with 'other' */
-            condmask = BL_MASK_TRAPPED;
-            break;
-        case F_TETHERED: /* overloaded with 'trapped' */
-            condmask = BL_MASK_TETHERED;
-            break;
-        /* 'other' status conditions */
-        case F_LEV:
-            condmask = BL_MASK_LEV;
-            break;
-        case F_FLY:
-            condmask = BL_MASK_FLY;
-            break;
-        case F_RIDE:
-            condmask = BL_MASK_RIDE;
-            break;
-        /* fatal status conditions */
-        case F_GRABBED:
-            condmask = BL_MASK_GRAB;
-            break;
-        case F_STONE:
-            condmask = BL_MASK_STONE;
-            break;
-        case F_SLIME:
-            condmask = BL_MASK_SLIME;
-            break;
-        case F_STRNGL:
-            condmask = BL_MASK_STRNGL;
-            break;
-        case F_FOODPOIS:
-            condmask = BL_MASK_FOODPOIS;
-            break;
-        case F_TERMILL:
-            condmask = BL_MASK_TERMILL;
-            break;
-        case F_IN_LAVA: /* could overload with 'trapped' but is more severe */
-            condmask = BL_MASK_INLAVA;
-            break;
-        /* non-fatal status conditions */
-        case F_HELD:
-            condmask = BL_MASK_HELD;
-            break;
-        case F_HOLDING: /* belongs with 'other' but overloads 'held' */
-            condmask = BL_MASK_HOLDING;
-            break;
-        case F_BLIND:
-            condmask = BL_MASK_BLIND;
-            break;
-        case F_DEAF:
-            condmask = BL_MASK_DEAF;
-            break;
-        case F_STUN:
-            condmask = BL_MASK_STUN;
-            break;
-        case F_CONF:
-            condmask = BL_MASK_CONF;
-            break;
-        case F_HALLU:
-            condmask = BL_MASK_HALLU;
-            break;
-        case F_BAREH:
-            condmask = BL_MASK_BAREH;
-            break;
-        case F_GLOWHANDS:
-            condmask = BL_MASK_GLOWHANDS;
-            break;
-        case F_ICY:
-            condmask = BL_MASK_ICY;
-            break;
-        case F_BUSY:
-            condmask = BL_MASK_BUSY;
-            break;
-        case F_PARALYZED:
-            condmask = BL_MASK_PARLYZ;
-            break;
-        case F_SLEEPING:
-            condmask = BL_MASK_SLEEPING;
-            break;
-        case F_UNCONSCIOUS:
-            condmask = BL_MASK_UNCONSC;
-            break;
-        case F_IRON:
-            condmask = BL_MASK_ELF_IRON;
-            break;
-        case F_SLIPPERY:
-            condmask = BL_MASK_SLIPPERY;
-            break;
-        case F_SUBMERGED:
-            condmask = BL_MASK_SUBMERGED;
-            break;
-        case F_WOUNDEDL:
-            condmask = BL_MASK_WOUNDEDL;
-            break;
+    case F_TRAPPED: /* belongs with non-fatal but fits with 'other' */
+        condmask = BL_MASK_TRAPPED;
+        break;
+    case F_TETHERED: /* overloaded with 'trapped' */
+        condmask = BL_MASK_TETHERED;
+        break;
+    /* 'other' status conditions */
+    case F_LEV:
+        condmask = BL_MASK_LEV;
+        break;
+    case F_FLY:
+        condmask = BL_MASK_FLY;
+        break;
+    case F_RIDE:
+        condmask = BL_MASK_RIDE;
+        break;
+    /* fatal status conditions */
+    case F_GRABBED:
+        condmask = BL_MASK_GRAB;
+        break;
+    case F_STONE:
+        condmask = BL_MASK_STONE;
+        break;
+    case F_SLIME:
+        condmask = BL_MASK_SLIME;
+        break;
+    case F_STRNGL:
+        condmask = BL_MASK_STRNGL;
+        break;
+    case F_FOODPOIS:
+        condmask = BL_MASK_FOODPOIS;
+        break;
+    case F_TERMILL:
+        condmask = BL_MASK_TERMILL;
+        break;
+    case F_IN_LAVA: /* could overload with 'trapped' but is more severe */
+        condmask = BL_MASK_INLAVA;
+        break;
+    /* non-fatal status conditions */
+    case F_HELD:
+        condmask = BL_MASK_HELD;
+        break;
+    case F_HOLDING: /* belongs with 'other' but overloads 'held' */
+        condmask = BL_MASK_HOLDING;
+        break;
+    case F_BLIND:
+        condmask = BL_MASK_BLIND;
+        break;
+    case F_DEAF:
+        condmask = BL_MASK_DEAF;
+        break;
+    case F_STUN:
+        condmask = BL_MASK_STUN;
+        break;
+    case F_CONF:
+        condmask = BL_MASK_CONF;
+        break;
+    case F_HALLU:
+        condmask = BL_MASK_HALLU;
+        break;
+    case F_BAREH:
+        condmask = BL_MASK_BAREH;
+        break;
+    case F_GLOWHANDS:
+        condmask = BL_MASK_GLOWHANDS;
+        break;
+    case F_ICY:
+        condmask = BL_MASK_ICY;
+        break;
+    case F_BUSY:
+        condmask = BL_MASK_BUSY;
+        break;
+    case F_PARALYZED:
+        condmask = BL_MASK_PARLYZ;
+        break;
+    case F_SLEEPING:
+        condmask = BL_MASK_SLEEPING;
+        break;
+    case F_UNCONSCIOUS:
+        condmask = BL_MASK_UNCONSC;
+        break;
+    case F_IRON:
+        condmask = BL_MASK_ELF_IRON;
+        break;
+    case F_SLIPPERY:
+        condmask = BL_MASK_SLIPPERY;
+        break;
+    case F_SUBMERGED:
+        condmask = BL_MASK_SUBMERGED;
+        break;
+    case F_WOUNDEDL:
+        condmask = BL_MASK_WOUNDEDL;
+        break;
 
-        /* pseudo-condition */
-        case F_VERS:
-            val = (long) flags.versinfo; /* 1..7 */
-            break;
+    /* pseudo-condition */
+    case F_VERS:
+        val = (long) flags.versinfo; /* 1..7 */
+        break;
 
-        case F_NAME:
-        case F_DLEVEL:
-            val = (long) 0L;
-            break; /* special */
+    case F_NAME:
+    case F_DLEVEL:
+        val = (long) 0L;
+        break; /* special */
 
-        case F_GOLD:
-            val = money_cnt(gi.invent);
-            if (val < 0L)
-                val = 0L; /* ought to issue impossible() and discard gold */
-            break;
-        case F_HP:
-            val = (long) (Upolyd ? (u.mh > 0 ? u.mh : 0)
-                                 : (u.uhp > 0 ? u.uhp : 0));
-            break;
-        case F_MAXHP:
-            val = (long) (Upolyd ? u.mhmax : u.uhpmax);
-            break;
-        case F_POWER:
-            val = (long) u.uen;
-            break;
-        case F_MAXPOWER:
-            val = (long) u.uenmax;
-            break;
-        case F_AC:
-            val = (long) u.uac;
-            break;
-        case F_XP_LEVL:
-            val = (long) (Upolyd ? mons[u.umonnum].mlevel : u.ulevel);
-            break;
-        case F_EXP_PTS:
-            val = flags.showexp ? u.uexp : 0L;
-            break;
-        case F_ALIGN:
-            val = (long) u.ualign.type;
-            break;
-        case F_TIME:
-            val = flags.time ? (long) svm.moves : 0L;
-            break;
-        case F_SCORE:
+    case F_GOLD:
+        val = money_cnt(gi.invent);
+        if (val < 0L)
+            val = 0L; /* ought to issue impossible() and discard gold */
+        break;
+    case F_HP:
+        val = (long) (Upolyd ? (u.mh > 0 ? u.mh : 0)
+                             : (u.uhp > 0 ? u.uhp : 0));
+        break;
+    case F_MAXHP:
+        val = (long) (Upolyd ? u.mhmax : u.uhpmax);
+        break;
+    case F_POWER:
+        val = (long) u.uen;
+        break;
+    case F_MAXPOWER:
+        val = (long) u.uenmax;
+        break;
+    case F_AC:
+        val = (long) u.uac;
+        break;
+    case F_XP_LEVL:
+        val = (long) (Upolyd ? mons[u.umonnum].mlevel : u.ulevel);
+        break;
+    case F_EXP_PTS:
+        val = flags.showexp ? u.uexp : 0L;
+        break;
+    case F_ALIGN:
+        val = (long) u.ualign.type;
+        break;
+    case F_TIME:
+        val = flags.time ? (long) svm.moves : 0L;
+        break;
+    case F_SCORE:
 #ifdef SCORE_ON_BOTL
-            val = flags.showscore ? botl_score() : 0L;
+        val = flags.showscore ? botl_score() : 0L;
 #else
-            val = 0L;
+        val = 0L;
 #endif
-            break;
-        case F_WEAPON:
-        case F_ARMOR:
-        case F_TERRAIN:
-            /* valstr is the value */
-            break;
-        default: {
-            /*
-             * There is a possible infinite loop that occurs with:
-             *
-             *  impossible->pline->flush_screen->bot->bot{1,2}->
-             *  putstr->adjust_status->update_other->impossible
-             *
-             * Break out with this.
-             */
-            static boolean isactive = FALSE;
+        break;
+    case F_WEAPON:
+    case F_ARMOR:
+    case F_TERRAIN:
+        /* valstr is the value */
+        break;
+    default: {
+        /*
+         * There is a possible infinite loop that occurs with:
+         *
+         *  impossible->pline->flush_screen->bot->bot{1,2}->
+         *  putstr->adjust_status->update_other->impossible
+         *
+         * Break out with this.
+         */
+        static boolean isactive = FALSE;
 
-            if (!isactive) {
-                isactive = TRUE;
-                impossible("update_other: unknown shown value");
-                isactive = FALSE;
-            }
-            val = 0L;
-            break;
-        } /* default */
+        if (!isactive) {
+            isactive = TRUE;
+            impossible("update_other: unknown shown value");
+            isactive = FALSE;
+        }
+        val = 0L;
+        break;
+    } /* default */
     } /* switch */
 
     if (condmask) {
