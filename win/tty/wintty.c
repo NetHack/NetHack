@@ -1639,7 +1639,7 @@ process_menu_window(winid window, struct WinDesc *cw)
         case MENU_EXPLICIT_CHOICE:
             morc = really_morc;
             FALLTHROUGH;
-	    /*FALLTHRU*/
+        /*FALLTHRU*/
         case ' ':
         default: {
             int menucmd = get_menu_key_cmd(morc);

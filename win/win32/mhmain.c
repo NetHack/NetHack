@@ -1028,7 +1028,7 @@ onWMCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
         if (!pFile) {
             TCHAR buf[4096];
             nh_stprintf(buf, sizeof buf,
-			TEXT("Cannot open %s for writing!"), filename);
+            TEXT("Cannot open %s for writing!"), filename);
             NHMessageBox(hWnd, buf, MB_OK | MB_ICONERROR);
             if (text)
                 free(text);

@@ -785,7 +785,7 @@ amii_create_nhwindow(int type)
             Abort(AG_OpenDev | AO_ConsoleDev);
         }
 
-	ConsoleDevice = (struct Device *) ConsoleIO.io_Device;
+    ConsoleDevice = (struct Device *) ConsoleIO.io_Device;
         KbdBuffered = 0;
 
 #ifdef HACKFONT
@@ -2043,8 +2043,8 @@ amii_print_glyph(winid win, coordxy x, coordxy y,
     } else /* AMII, or Rogue level in either version */
     {
         /* map glyph to character and color */
-	ch = glyphinfo->ttychar;
-	color = glyphinfo->gm.sym.color;
+    ch = glyphinfo->ttychar;
+    color = glyphinfo->gm.sym.color;
         if (WINVERS_AMIV) { /* implies Rogue level here */
             amii_curs(win, x, y);
             amiga_print_glyph(win, NO_COLOR, ch + 10000);

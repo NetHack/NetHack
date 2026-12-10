@@ -117,7 +117,7 @@ static const char *const relative_tiledir = "../win/share/";
 /* monsters must be first because main uses it twice */
 const char *const tilefilenames[TILESETS][5] = {
     { "monsters.txt", "objects.txt", "other.txt",
-	    "monsters.txt", "decals.txt" },
+        "monsters.txt", "decals.txt" },
 };
 
 int tilecnt[SIZE(tilefilenames[0])];
@@ -246,7 +246,7 @@ main(int argc, char *argv[])
         }
         (void) fclose_text_file();
         ++pass;
-	++filenum;
+    ++filenum;
     }
     fwrite(newbmp, bmpsize, 1, fp);
     fclose(fp);

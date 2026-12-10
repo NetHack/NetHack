@@ -816,8 +816,8 @@ get_nhuuid(void)
 #ifndef NONHUUID
 #ifdef __EMSCRIPTEN__
     uuid_available = emscripten_run_script_int(
-		    "typeof crypto !== 'undefined'"
-		    " && typeof crypto.randomUUID === 'function'");
+        "typeof crypto !== 'undefined'"
+            " && typeof crypto.randomUUID === 'function'");
     if (uuid_available) {
         uuid = emscripten_run_script_string("crypto.randomUUID()");
         if (!uuid) {
