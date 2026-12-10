@@ -161,10 +161,10 @@ get_othersym(int idx, int which_set)
             sym = DEF_INVISIBLE;
             break;
 #if 0
-            /* these intentionally have no defaults */
-            case SYM_PET_OVERRIDE:
-            case SYM_HERO_OVERRIDE:
-                break;
+        /* these intentionally have no defaults */
+        case SYM_PET_OVERRIDE:
+        case SYM_HERO_OVERRIDE:
+            break;
 #endif
         }
     }
