@@ -14,7 +14,13 @@
 -- or rank at random (vampires, the aligned cleric).  The same table must
 -- come out with no language, with a catalog with no grammar section, and,
 -- for the names that catalog does not translate, with one that has.
+-- The priests' rows name a Valkyrie's god, so the test stops at once for
+-- any other role.
 
+if u.role ~= "Valkyrie" then
+   error("test_monnames.lua: the names were recorded for a Valkyrie; this"
+         .. " game has a " .. u.role, 0);
+end
 local orig_lang = nh.language();
 
 local function check(what, got, want)

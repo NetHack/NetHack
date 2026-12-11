@@ -4,7 +4,13 @@
 -- makesingular() take the other form from the catalog, and name functions
 -- are checked with the English text of a phrase when code compares it.
 -- test/lang_zi.po has the rules and the nouns; tools/nhtest.py copies it in.
+-- The English rows are a Valkyrie's (a Priest would see the B/U/C that
+-- paydoname() shows), so the test stops at once for any other role.
 
+if u.role ~= "Valkyrie" then
+   error("test_articles.lua: the names below are a Valkyrie's; this game"
+         .. " has a " .. u.role, 0);
+end
 local orig_lang = nh.language();
 
 local function check(what, got, want)
