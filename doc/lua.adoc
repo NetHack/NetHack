@@ -53,6 +53,15 @@ Example:
  nh.callback("level_enter", "tutorial_enter", true);
 
 
+=== copynchars
+
+Copy at most the given number of bytes of a string, as copynchars() does in C: it stops at a newline, and a UTF-8 character that would be cut is left out whole. For tests.
+
+Example:
+
+ local str = nh.copynchars("caff\u{e8}", 5); -- "caff"
+
+
 === debug_flags
 
 Set debugging flags.
@@ -482,6 +491,15 @@ Example:
  nh.random(1,5); -- same as 1 + nh.random(5);
 
 
+=== rip
+
+Show the tombstone of a hero of the given name killed by the given thing, in a text window, then put the real name and cause of death back. For tests, since dying in a test game is not easy.
+
+Example:
+
+ nh.rip("Merlin", "a gnome lord");
+
+
 === rn2
 
 Generate a random number.
@@ -549,6 +567,69 @@ Show long texts in a menu window. Wordwraps automatically.
 Example:
 
  nh.text("long long long string\nwith newlines too.");
+
+
+=== utf8_cut
+
+Byte offset at which to cut a UTF-8 string so that it fits in the given number of display columns, between characters and keeping combining marks with their base. For tests, as are the other utf8 functions.
+
+Example:
+
+ local off = nh.utf8_cut("caff\u{e8} latte", 5); -- 6
+
+
+=== utf8_cutbytes
+
+Byte offset at which to cut a UTF-8 string so that it fits in the given number of bytes, between characters.
+
+Example:
+
+ local off = nh.utf8_cutbytes("caff\u{e8}", 5); -- 4
+
+
+=== utf8_decode
+
+Decode the UTF-8 character at a 0-based byte offset of a string. Returns the code point and the number of bytes it takes.
+
+Example:
+
+ local cp, n = nh.utf8_decode("\u{e8}", 0); -- 232, 2
+
+
+=== utf8_len
+
+Number of characters in a UTF-8 string.
+
+Example:
+
+ local n = nh.utf8_len("caff\u{e8}"); -- 5
+
+
+=== utf8_pad
+
+What "%-N.Ns" does, in display columns: the string cut between characters to at most the given number of columns, then padded with spaces to that number. An optional third argument is the size of the buffer, at most BUFSZ, to check cuts.
+
+Example:
+
+ local str = nh.utf8_pad("caff\u{e8}", 8); -- "caff\u{e8}   "
+
+
+=== utf8_prev
+
+Byte offset of the start of the character that ends just before a 0-based byte offset of a string.
+
+Example:
+
+ local off = nh.utf8_prev("caff\u{e8}", 6); -- 4
+
+
+=== utf8_width
+
+Display columns of a UTF-8 string, or of its first bytes when a byte count is given.
+
+Example:
+
+ local w = nh.utf8_width("caff\u{e8}"); -- 5
 
 
 === variable
