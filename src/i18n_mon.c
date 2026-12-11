@@ -126,7 +126,8 @@ i18n_monnam(
     named = ((fl & I18N_MN_NAME) && has_mgivenname(mtmp));
     has_adjectives = (adjective != 0 || (fl & I18N_MN_INVIS)
                       || ((fl & I18N_MN_SADDLE)
-                          && (mtmp->misc_worn_check & W_SADDLE) && !Blind));
+                          && (mtmp->misc_worn_check & W_SADDLE) && !Blind
+                          && !Hallucination));
     if (named) {
         /* the name replaces the noun; anything else around it is English */
         name = MGIVENNAME(mtmp);
@@ -144,7 +145,8 @@ i18n_monnam(
     if (adjective && (strchr(adjective, '%') || strlen(adjective) > 40))
         return FALSE;
     if ((fl & I18N_MN_SADDLE) && (mtmp->misc_worn_check & W_SADDLE)
-        && !Blind && !monwrap(np, sizeof np, "saddled %s", &m))
+        && !Blind && !Hallucination
+        && !monwrap(np, sizeof np, "saddled %s", &m))
         return FALSE;
     if ((fl & I18N_MN_INVIS) && !monwrap(np, sizeof np, "invisible %s", &m))
         return FALSE;
