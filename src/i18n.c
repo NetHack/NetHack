@@ -1759,7 +1759,8 @@ i18n_number(const char *s, boolean plural, char *out, size_t siz)
     size_t len;
 
     if (!i18n_hasgram || (r = i18n_reg_find(s, &len)) == 0
-        || len != strlen(s) || !r->alt[0] || strlen(r->alt) >= siz)
+        || len != strlen(s) || len >= sizeof alt || !r->alt[0]
+        || strlen(r->alt) >= siz)
         return FALSE;
     if ((r->m.number != 0) == (plural != FALSE)) {
         Snprintf(out, siz, "%s", s);
