@@ -2531,13 +2531,12 @@ char *
 ysimple_name(struct obj *obj)
 {
     char *outbuf = nextobuf();
-    char *s, *name;
+    char *s;
     int space_left;
 
     if (i18n_names()) {
         /* the owner in the language, else all of it in English */
-        int r = i18n_possessive(obj, name = minimal_xname(obj), outbuf,
-                                BUFSZ);
+        int r = i18n_possessive(obj, minimal_xname(obj), outbuf, BUFSZ);
 
         if (r > 0)
             return outbuf;
