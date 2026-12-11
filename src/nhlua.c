@@ -1343,6 +1343,7 @@ nhl_monnames(lua_State *L)
     mtmp->mtame = nhl_monopt(L, has_opts, "tame") ? 10 : 0;
     mtmp->mpeaceful = nhl_monopt(L, has_opts, "peaceful") ? 1 : 0;
     mtmp->minvis = nhl_monopt(L, has_opts, "invisible") ? 1 : 0;
+    /* set for every type, so that the names are the same in every game */
     mtmp->female = nhl_monopt(L, has_opts, "female") ? 1 : 0;
     if (nhl_monopt(L, has_opts, "saddle"))
         mtmp->misc_worn_check |= W_SADDLE;
@@ -1360,19 +1361,21 @@ nhl_monnames(lua_State *L)
         if (lua_isstring(L, -1)) {
             neweshk(mtmp);
             mtmp->isshk = 1;
-            Strcpy(ESHK(mtmp)->shknam, lua_tostring(L, -1));
+            Snprintf(ESHK(mtmp)->shknam, sizeof ESHK(mtmp)->shknam, "%s",
+                     lua_tostring(L, -1));
         }
         lua_pop(L, 1);
         lua_getfield(L, 2, "name");
         if (lua_isstring(L, -1))
             christen_monst(mtmp, lua_tostring(L, -1));
         lua_pop(L, 1);
+        /* kept after the pop: only a string the table holds will do */
         lua_getfield(L, 2, "adj");
-        if (lua_isstring(L, -1))
+        if (lua_type(L, -1) == LUA_TSTRING)
             adj = lua_tostring(L, -1);
         lua_pop(L, 1);
         lua_getfield(L, 2, "only");
-        if (lua_isstring(L, -1))
+        if (lua_type(L, -1) == LUA_TSTRING)
             only = lua_tostring(L, -1);
         lua_pop(L, 1);
     }
