@@ -59,7 +59,8 @@ msgstr ""
 "a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
 "da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
 "in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
-"su+la=sulla su+i=sui su+gli=sugli su+le=sulle"
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
 
 # nouns
 
@@ -110,6 +111,18 @@ msgid "dagger"
 msgid_plural "daggers"
 msgstr[0] "{m}pugnale"
 msgstr[1] "pugnali"
+
+msgctxt "object"
+msgid "chest"
+msgid_plural "chests"
+msgstr[0] "{f}cassa"
+msgstr[1] "casse"
+
+msgctxt "object"
+msgid "Bell of Opening"
+msgid_plural "Bells of Opening"
+msgstr[0] "{f}Campana dell'Apertura"
+msgstr[1] "Campane dell'Apertura"
 
 # BAD at use: {x} is not a declared gender, so the noun is untranslated
 msgctxt "object"
@@ -280,3 +293,130 @@ msgstr "ze10 %{u:o|%a}"
 msgctxt "menu"
 msgid "ze11 Done"
 msgstr "ze11 Fatt%{u:o|a}"
+
+# an object with an owner: the owner, then the object ("Izchak's dagger",
+# "your kitten's dagger"); used by i18n_possessive()
+msgctxt "objnam"
+msgid "%s's %s"
+msgstr "%{the}2$s %{:di}1$s"
+
+# what paydoname() puts around a container with contents
+msgctxt "objnam"
+msgid "your %s"
+msgstr "%{your}1$s"
+
+msgctxt "objnam"
+msgid "an unpaid %s"
+msgstr "%s non pagat%{1:o|a|i|e}"
+
+msgctxt "objnam"
+msgid "the contents of %s"
+msgstr "il contenuto %{:di}1$s"
+
+msgctxt "objnam"
+msgid "%s and its contents"
+msgstr "%s e il suo contenuto"
+
+# monsters: a form for each sex where the language has them, a tag on every
+# form, the plural after; "human zombie" and "Woodland-elf" are missing on
+# purpose
+
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{m}tritone"
+msgstr[1] "{m}tritoni"
+
+msgctxt "monster"
+msgid "kitten"
+msgid_plural "kittens"
+msgstr[0] "{m}gattino|{f}gattina"
+msgstr[1] "{m}gattini|{f}gattine"
+
+msgctxt "monster"
+msgid "jackal"
+msgid_plural "jackals"
+msgstr[0] "{m}sciacallo|{f}sciacalla"
+msgstr[1] "{m}sciacalli|{f}sciacalle"
+
+msgctxt "monster"
+msgid "little dog"
+msgid_plural "little dogs"
+msgstr[0] "{m}cagnolino|{f}cagnolina"
+msgstr[1] "{m}cagnolini|{f}cagnoline"
+
+msgctxt "monster"
+msgid "gnome lord"
+msgid_plural "gnome lords"
+msgstr[0] "{m}signore gnomo|{f}signora gnoma"
+msgstr[1] "{m}signori gnomi|{f}signore gnome"
+
+msgctxt "monster"
+msgid "shopkeeper"
+msgid_plural "shopkeepers"
+msgstr[0] "{m}negoziante"
+msgstr[1] "{m}negozianti"
+
+msgctxt "monster"
+msgid "Medusa"
+msgstr "{f}Medusa"
+
+msgctxt "monster"
+msgid "Wizard of Yendor"
+msgstr "{m}Mago di Yendor"
+
+msgctxt "monster"
+msgid "Oracle"
+msgstr "{m}Oracolo"
+
+# BAD at use: the second form has no tag
+msgctxt "monster"
+msgid "owlbear"
+msgid_plural "owlbears"
+msgstr[0] "{m}orsogufo"
+msgstr[1] "orsogufi"
+
+# BAD at use: {x} is not a gender
+msgctxt "monster"
+msgid "hill orc"
+msgid_plural "hill orcs"
+msgstr[0] "{x}orco"
+msgstr[1] "{x}orchi"
+
+# what stands in for a monster that cannot be seen, and the reflexives
+msgctxt "pronoun"
+msgid "it"
+msgstr "{m}qualcosa"
+
+msgctxt "pronoun"
+msgid "someone"
+msgstr "{m}qualcuno"
+
+msgctxt "pronoun"
+msgid "something"
+msgstr "{m}qualcosa"
+
+msgctxt "pronoun"
+msgid "himself"
+msgstr "{m}se stesso"
+
+msgctxt "pronoun"
+msgid "herself"
+msgstr "{f}se stessa"
+
+msgctxt "pronoun"
+msgid "itself"
+msgstr "{m}se stesso"
+
+# what a monster name says besides the noun; "angry %s" is missing
+msgctxt "monnam"
+msgid "invisible %s"
+msgstr "%s invisibile"
+
+msgctxt "monnam"
+msgid "saddled %s"
+msgstr "%s sellat%{1:o|a|i|e}"
+
+msgctxt "monnam"
+msgid "poor %s"
+msgstr "pover%{1:o|a|i|e} %s"

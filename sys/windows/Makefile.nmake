@@ -500,8 +500,8 @@ HACKCSRC = \
 	$(SRC)drawing.c  $(SRC)dungeon.c  $(SRC)earlyarg.c $(SRC)eat.c \
 	$(SRC)end.c      $(SRC)engrave.c  $(SRC)exper.c    $(SRC)explode.c \
 	$(SRC)files.c    $(SRC)fountain.c $(SRC)getpos.c   $(SRC)glyphs.c \
-	$(SRC)hack.c     $(SRC)i18n.c     $(SRC)iactions.c $(SRC)insight.c \
-	$(SRC)i18n_obj.c $(SRC)invent.c \
+	$(SRC)hack.c     $(SRC)i18n.c     $(SRC)i18n_mon.c $(SRC)i18n_obj.c \
+	$(SRC)iactions.c $(SRC)insight.c  $(SRC)invent.c \
 	$(SRC)isaac64.c  $(SRC)light.c    $(SRC)lock.c     $(SRC)mail.c \
 	$(SRC)makemon.c  $(SRC)mcastu.c   $(SRC)mdlib.c    $(SRC)mhitm.c \
 	$(SRC)mhitu.c    $(SRC)minion.c   $(SRC)mklev.c    $(SRC)mkmap.c \
@@ -672,7 +672,7 @@ COREOBJTTY = \
 	$(OBJTTY)end.o      $(OBJTTY)engrave.o  $(OBJTTY)exper.o    $(OBJTTY)explode.o \
 	$(OBJTTY)extralev.o $(OBJTTY)files.o    $(OBJTTY)fountain.o $(OBJTTY)getpos.o \
 	$(OBJTTY)glyphs.o   $(OBJTTY)iactions.o $(OBJTTY)hack.o     $(OBJTTY)insight.o \
-	$(OBJTTY)i18n.o $(OBJTTY)i18n_obj.o \
+	$(OBJTTY)i18n.o     $(OBJTTY)i18n_mon.o $(OBJTTY)i18n_obj.o \
 	$(OBJTTY)invent.o   $(OBJTTY)isaac64.o  $(OBJTTY)light.o    $(OBJTTY)lock.o \
 	$(OBJTTY)mail.o     $(OBJTTY)makemon.o  $(OBJTTY)mcastu.o   $(OBJTTY)mhitm.o \
 	$(OBJTTY)mhitu.o    $(OBJTTY)minion.o   $(OBJTTY)mklev.o    $(OBJTTY)mkmap.o \
@@ -736,7 +736,7 @@ COREOBJGUI = \
 	$(OBJGUI)end.o      $(OBJGUI)engrave.o  $(OBJGUI)exper.o    $(OBJGUI)explode.o \
 	$(OBJGUI)extralev.o $(OBJGUI)files.o    $(OBJGUI)fountain.o $(OBJGUI)getpos.o \
 	$(OBJGUI)glyphs.o   $(OBJGUI)iactions.o $(OBJGUI)hack.o     $(OBJGUI)insight.o \
-	$(OBJGUI)i18n.o $(OBJGUI)i18n_obj.o \
+	$(OBJGUI)i18n.o     $(OBJGUI)i18n_mon.o $(OBJGUI)i18n_obj.o \
 	$(OBJGUI)invent.o   $(OBJGUI)isaac64.o  $(OBJGUI)light.o    $(OBJGUI)lock.o \
 	$(OBJGUI)mail.o     $(OBJGUI)makemon.o  $(OBJGUI)mcastu.o   $(OBJGUI)mhitm.o \
 	$(OBJGUI)mhitu.o    $(OBJGUI)minion.o   $(OBJGUI)mklev.o    $(OBJGUI)mkmap.o \
@@ -3078,6 +3078,7 @@ $(OBJTTY)glyphs.o: glyphs.c $(HACK_H)
 $(OBJTTY)hack.o: hack.c $(HACK_H)
 $(OBJTTY)hacklib.o: hacklib.c $(HACK_H)
 $(OBJTTY)i18n.o: i18n.c $(HACK_H) $(INCL)dlb.h
+$(OBJTTY)i18n_mon.o: i18n_mon.c $(HACK_H)
 $(OBJTTY)i18n_obj.o: i18n_obj.c $(HACK_H)
 $(OBJTTY)iactions.o: iactions.c $(HACK_H)
 $(OBJTTY)insight.o: insight.c $(HACK_H)
@@ -3462,6 +3463,7 @@ $(OBJGUI)glyphs.o: glyphs.c $(HACK_H)
 $(OBJGUI)hack.o: hack.c $(HACK_H)
 $(OBJGUI)hacklib.o: hacklib.c $(HACK_H)
 $(OBJGUI)i18n.o: i18n.c $(HACK_H) $(INCL)dlb.h
+$(OBJGUI)i18n_mon.o: i18n_mon.c $(HACK_H)
 $(OBJGUI)i18n_obj.o: i18n_obj.c $(HACK_H)
 $(OBJGUI)iactions.o: iactions.c $(HACK_H)
 $(OBJGUI)insight.o: insight.c $(HACK_H)

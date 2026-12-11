@@ -74,6 +74,10 @@ staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
+staticfn int nhl_i18n_english(lua_State *);
+staticfn int nhl_i18n_owned(lua_State *);
+staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
+staticfn int nhl_monnames(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1222,7 +1226,8 @@ nhl_i18n_format_fit(lua_State *L)
 /* Test hook for test/test_grammar.lua: register a noun phrase as the code
    that produces names does, i18n_note(text, gender, number, artlen), where
    gender is an index into the catalog's genders, number 0 or 1, and
-   artlen the bytes of the phrase's own article, space included */
+   artlen the bytes of the phrase's own article, space included, and
+   an optional true fifth argument says it takes no article */
 staticfn int
 nhl_i18n_note(lua_State *L)
 {
@@ -1231,6 +1236,7 @@ nhl_i18n_note(lua_State *L)
     m.gender = (int) luaL_checkinteger(L, 2);
     m.number = (int) luaL_checkinteger(L, 3);
     m.artlen = (int) luaL_checkinteger(L, 4);
+    m.fixed = lua_toboolean(L, 5) ? 1 : 0;
     i18n_note(luaL_checkstring(L, 1), &m);
     return 0;
 }
@@ -1243,6 +1249,183 @@ nhl_i18n_female(lua_State *L)
 {
     flags.female = lua_toboolean(L, 1) ? TRUE : FALSE;
     return 0;
+}
+
+/* Test hook for test/test_grammar.lua: i18n_english("phrase") is the English
+   name of the noun of a remembered phrase, or nil */
+staticfn int
+nhl_i18n_english(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    if (i18n_english(luaL_checkstring(L, 1), buf, sizeof buf))
+        lua_pushstring(L, buf);
+    else
+        lua_pushnil(L);
+    return 1;
+}
+
+/* Test hook for test/test_articles.lua: i18n_owned("Izchak's ", false,
+   "pugnale glows") puts the owner shk_your() would name in front of a
+   phrase; returns the result and 1, 0 or -1 as i18n_owned() does */
+staticfn int
+nhl_i18n_owned(lua_State *L)
+{
+    char buf[BUFSZ];
+    int r;
+
+    buf[0] = '\0';
+    r = i18n_owned(luaL_checkstring(L, 1), lua_toboolean(L, 2) ? TRUE : FALSE,
+                   luaL_checkstring(L, 3), buf, sizeof buf);
+    lua_pushstring(L, buf);
+    lua_pushinteger(L, r);
+    return 2;
+}
+
+/* boolean field 'key' of the options table at stack index 2, if any */
+staticfn boolean
+nhl_monopt(lua_State *L, boolean has_opts, const char *key)
+{
+    boolean res;
+
+    if (!has_opts)
+        return FALSE;
+    lua_getfield(L, 2, key);
+    res = lua_toboolean(L, -1) ? TRUE : FALSE;
+    lua_pop(L, 1);
+    return res;
+}
+
+/* Test hook for test/test_monnames.lua: make a monster next to the hero,
+   as the options table describes it, and return a table of what the name
+   functions say about it.  monnames("kitten", { tame = true, name = "Tom",
+   invisible = true, seeinv = true, saddle = true, female = true, blind =
+   true, peaceful = true, shk = "Izchak", priest = true, hallu = true,
+   adj = "poor", only = "m_monnam" }); with only, the table has just that
+   one function's result, so it is the newest in the registry */
+staticfn int
+nhl_monnames(lua_State *L)
+{
+    static const struct {
+        const char *key;
+        char *(*f)(struct monst *);
+    } fns[] = {
+        { "mon_nam", mon_nam }, { "Monnam", Monnam },
+        { "noit_mon_nam", noit_mon_nam }, { "noit_Monnam", noit_Monnam },
+        { "some_mon_nam", some_mon_nam }, { "Some_Monnam", Some_Monnam },
+        { "a_monnam", a_monnam }, { "Amonnam", Amonnam },
+        { "y_monnam", y_monnam }, { "YMonnam", YMonnam },
+        { "m_monnam", m_monnam }, { "l_monnam", l_monnam },
+        { "noit_or_your_mon_nam", noit_or_your_mon_nam },
+        { "noit_or_your_Monnam", noit_or_your_Monnam },
+        { 0, 0 }
+    };
+    static const int arts[] = { ARTICLE_NONE, ARTICLE_THE, ARTICLE_A,
+                                ARTICLE_YOUR };
+    static const char *const artkeys[] = { "noname_none", "noname_the",
+                                           "noname_a", "noname_your" };
+    const char *name = luaL_checkstring(L, 1), *adj = "poor",
+               *only = (const char *) 0;
+    boolean has_opts = lua_istable(L, 2);
+    struct monst *mtmp;
+    char buf[BUFSZ];
+    long save_blind = HBlinded, save_hallu = HHallucination,
+         save_seeinv = HSee_invisible;
+    int mndx, i, gender = NEUTRAL;
+
+    mndx = name_to_mon(name, &gender);
+    if (!ismnum(mndx))
+        nhl_error(L, "monnames: unknown monster");
+    mtmp = makemon(&mons[mndx], u.ux, u.uy,
+                   MM_NOMSG | MM_NOCOUNTBIRTH | NO_MINVENT | MM_NOWAIT);
+    if (!mtmp)
+        nhl_error(L, "monnames: cannot make the monster");
+    mtmp->mtame = nhl_monopt(L, has_opts, "tame") ? 10 : 0;
+    mtmp->mpeaceful = nhl_monopt(L, has_opts, "peaceful") ? 1 : 0;
+    mtmp->minvis = nhl_monopt(L, has_opts, "invisible") ? 1 : 0;
+    /* set for every type, so that the names are the same in every game */
+    mtmp->female = nhl_monopt(L, has_opts, "female") ? 1 : 0;
+    if (nhl_monopt(L, has_opts, "saddle"))
+        mtmp->misc_worn_check |= W_SADDLE;
+    if (nhl_monopt(L, has_opts, "priest")) {
+        if (mtmp->isminion) { /* random renegade or not */
+            mtmp->isminion = 0;
+            free_emin(mtmp);
+        }
+        newepri(mtmp);
+        mtmp->ispriest = 1;
+        EPRI(mtmp)->shralign = A_NEUTRAL;
+    }
+    if (has_opts) {
+        lua_getfield(L, 2, "shk");
+        if (lua_isstring(L, -1)) {
+            neweshk(mtmp);
+            mtmp->isshk = 1;
+            Snprintf(ESHK(mtmp)->shknam, sizeof ESHK(mtmp)->shknam, "%s",
+                     lua_tostring(L, -1));
+        }
+        lua_pop(L, 1);
+        lua_getfield(L, 2, "name");
+        if (lua_isstring(L, -1))
+            christen_monst(mtmp, lua_tostring(L, -1));
+        lua_pop(L, 1);
+        /* kept after the pop: only a string the table holds will do */
+        lua_getfield(L, 2, "adj");
+        if (lua_type(L, -1) == LUA_TSTRING)
+            adj = lua_tostring(L, -1);
+        lua_pop(L, 1);
+        lua_getfield(L, 2, "only");
+        if (lua_type(L, -1) == LUA_TSTRING)
+            only = lua_tostring(L, -1);
+        lua_pop(L, 1);
+    }
+    /* the hero is changed only while the names are made */
+    if (nhl_monopt(L, has_opts, "blind"))
+        HBlinded = 1L;
+    if (nhl_monopt(L, has_opts, "hallu"))
+        HHallucination = 1L;
+    if (nhl_monopt(L, has_opts, "seeinv"))
+        HSee_invisible |= FROMOUTSIDE;
+    if (HBlinded != save_blind) {
+        gv.vision_full_recalc = 1;
+        vision_recalc(0);
+    }
+    lua_newtable(L);
+    for (i = 0; fns[i].key; ++i) {
+        if (only && strcmp(only, fns[i].key))
+            continue;
+        lua_pushstring(L, (*fns[i].f)(mtmp));
+        lua_setfield(L, -2, fns[i].key);
+    }
+    if (!only) {
+        for (i = 0; i < 4; ++i) {
+            lua_pushstring(L, noname_monnam(mtmp, arts[i]));
+            lua_setfield(L, -2, artkeys[i]);
+        }
+        lua_pushstring(L, Adjmonnam(mtmp, adj));
+        lua_setfield(L, -2, "Adjmonnam");
+        lua_pushstring(L, mon_nam_too(mtmp, mtmp));
+        lua_setfield(L, -2, "mon_nam_too_self");
+        lua_pushstring(L, distant_monnam(mtmp, ARTICLE_THE, buf));
+        lua_setfield(L, -2, "distant_monnam");
+        lua_pushstring(L, mon_pmname(mtmp));
+        lua_setfield(L, -2, "pmname");
+    }
+    HBlinded = save_blind;
+    HHallucination = save_hallu;
+    HSee_invisible = save_seeinv;
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    if (mtmp->isshk) {
+        mtmp->isshk = 0;
+        free_eshk(mtmp);
+    }
+    if (mtmp->ispriest) {
+        mtmp->ispriest = 0;
+        free_epri(mtmp);
+    }
+    mongone(mtmp);
+    return 1;
 }
 
 /* rn2(10) */
@@ -2216,6 +2399,9 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format_fit", nhl_i18n_format_fit },
     { "i18n_note", nhl_i18n_note },
     { "i18n_female", nhl_i18n_female },
+    { "i18n_english", nhl_i18n_english },
+    { "i18n_owned", nhl_i18n_owned },
+    { "monnames", nhl_monnames },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

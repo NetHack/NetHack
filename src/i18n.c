@@ -80,6 +80,11 @@
  * the catalog lacks.  For a phrase nobody registered, a selector picks its
  * first form and an operator leaves the argument as it is.
  *
+ * A noun phrase that is a name (a pet called Fido, "qualcosa" for a monster
+ * nobody sees) is registered as 'fixed': operators then put no article on
+ * it, whatever the kind they ask for.  Monster names are nouns with
+ * msgctxt "monster" (i18n_mnoun(), src/i18n_mon.c).
+ *
  * The hero selector alone is also allowed in the msgstr of an entry whose
  * msgid has no conversion, which never goes through the formatter (a
  * message with no arguments, a menu line).  The catalog loader expands it
@@ -95,6 +100,7 @@
 #define I18N_MAXARGS 16      /* arguments (including '*') in one format */
 #define I18N_DIRLEN 120      /* longest %{...} directive */
 #define I18N_NREG 32         /* noun phrases remembered */
+#define I18N_SHORT 96        /* longest English key or other form kept */
 
 /* flags of a conversion */
 #define CF_MINUS 1
@@ -241,8 +247,15 @@ static int i18n_suspended;              /* English fallback in progress */
 static struct i18n_reg {
     char text[BUFSZ];
     struct i18n_noun m;
+    char eng[I18N_SHORT];   /* English name of the noun, or "" */
+    char alt[I18N_SHORT];   /* the noun in the other number, or "" */
 } i18n_regs[I18N_NREG];                 /* noun phrases, a ring */
 static int i18n_regnext;
+
+staticfn struct i18n_reg *i18n_reg_find(const char *, size_t *);
+staticfn boolean i18n_put_article(char *, size_t, const char *,
+                                  const struct i18n_noun *, const char *,
+                                  boolean);
 
 void
 i18n_init(void)
@@ -1300,14 +1313,18 @@ i18n_join(char *out, size_t siz, const char *art, const char *rest)
 }
 
 /* preposition + article, contracted if the "contractions" entry says so
-   (di+la=della); 'art' may be "" */
+   (di+la=della, di+la_tua=della_tua); 'art' may be "" */
 staticfn void
 i18n_contract(char *out, size_t siz, const char *prep, const char *art)
 {
-    char key[64];
+    char key[64], *sp;
 
     if (*art) {
         Snprintf(key, sizeof key, "%s+%s", prep, art);
+        /* an article of two words (la tua) is written la_tua in the key */
+        for (sp = key; *sp; ++sp)
+            if (*sp == ' ')
+                *sp = '_';
         if (!i18n_value(i18n_gram("contractions"), key, out, siz))
             Snprintf(out, siz, "%s %s", prep, art);
     } else {
@@ -1372,6 +1389,8 @@ i18n_op(
                 art[strlen(art) - 1] = '\0';
         } else if (*op == '-') {
             art[0] = '\0';
+        } else if (m.fixed) { /* a name: no article, whatever the kind */
+            art[0] = '\0';
         } else {
             Snprintf(kind, sizeof kind, "%.*s", alen, op);
             i18n_pick_article(art, sizeof art, kind, &m, bare);
@@ -1433,7 +1452,7 @@ i18n_sel(
     size_t mlen;
     int k = 0, want, nforms;
 
-    m.gender = -1, m.number = 0, m.artlen = 0;
+    m.gender = -1, m.number = 0, m.artlen = 0, m.fixed = 0;
     if (*sel == 'u') {
         p = sel + 1;
         m.gender = i18n_hero();
@@ -1638,9 +1657,15 @@ i18n_names_suspend(int how)
         i18n_suspended = 0;
 }
 
-/* remember noun phrase 's' and what is known about it */
+/* remember noun phrase 's' and what is known about it; 'eng' is the
+   English name of its noun ("long sword", what a lookup in an English
+   file wants) and 'alt' the phrase in the other number, both optional */
 void
-i18n_note(const char *s, const struct i18n_noun *m)
+i18n_note_ex(
+    const char *s,
+    const struct i18n_noun *m,
+    const char *eng,
+    const char *alt)
 {
     struct i18n_reg *r;
 
@@ -1650,20 +1675,31 @@ i18n_note(const char *s, const struct i18n_noun *m)
     i18n_regnext = (i18n_regnext + 1) % I18N_NREG;
     Snprintf(r->text, sizeof r->text, "%s", s);
     r->m = *m;
+    r->eng[0] = r->alt[0] = '\0';
+    if (eng && strlen(eng) < sizeof r->eng)
+        Strcpy(r->eng, eng);
+    if (alt && strlen(alt) < sizeof r->alt)
+        Strcpy(r->alt, alt);
+}
+
+void
+i18n_note(const char *s, const struct i18n_noun *m)
+{
+    i18n_note_ex(s, m, (const char *) 0, (const char *) 0);
 }
 
 /* is 's', or its beginning up to a word boundary, a remembered phrase?
    the longest and then most recent match wins; the first letter is
    compared without case because callers capitalize it in place */
-boolean
-i18n_recall(const char *s, struct i18n_noun *m, size_t *len)
+staticfn struct i18n_reg *
+i18n_reg_find(const char *s, size_t *len)
 {
     int i, k, best = -1;
     size_t n, bestn = 0;
     const char *t;
 
     if (!i18n_lang[0] || !s || !*s)
-        return FALSE;
+        return (struct i18n_reg *) 0;
     for (i = 0; i < I18N_NREG; ++i) {
         k = (i18n_regnext - 1 - i + 2 * I18N_NREG) % I18N_NREG;
         t = i18n_regs[k].text;
@@ -1676,9 +1712,66 @@ i18n_recall(const char *s, struct i18n_noun *m, size_t *len)
         best = k, bestn = n;
     }
     if (best < 0)
-        return FALSE;
-    *m = i18n_regs[best].m;
+        return (struct i18n_reg *) 0;
     *len = bestn;
+    return &i18n_regs[best];
+}
+
+boolean
+i18n_recall(const char *s, struct i18n_noun *m, size_t *len)
+{
+    struct i18n_reg *r = i18n_reg_find(s, len);
+
+    if (!r)
+        return FALSE;
+    *m = r->m;
+    return TRUE;
+}
+
+/* the English name of the noun of remembered phrase 's' (what was glued
+   after the phrase is ignored), for looking it up in an English file or
+   comparing it with a name the code knows; FALSE if not known */
+boolean
+i18n_english(const char *s, char *out, size_t siz)
+{
+    struct i18n_reg *r;
+    size_t len;
+
+    if (siz)
+        *out = '\0';
+    if (!i18n_hasgram || (r = i18n_reg_find(s, &len)) == 0 || !r->eng[0]
+        || strlen(r->eng) >= siz)
+        return FALSE;
+    Strcpy(out, r->eng);
+    return TRUE;
+}
+
+/* makeplural() and makesingular() of a remembered noun: the other form
+   from the catalog (or 's' itself if it already has that number).  Only a
+   whole phrase that is a bare noun has one; anything else is English
+   code's business. */
+boolean
+i18n_number(const char *s, boolean plural, char *out, size_t siz)
+{
+    struct i18n_reg *r;
+    struct i18n_noun m;
+    char alt[I18N_SHORT], eng[I18N_SHORT];
+    size_t len;
+
+    if (!i18n_hasgram || (r = i18n_reg_find(s, &len)) == 0
+        || len != strlen(s) || len >= sizeof alt || !r->alt[0]
+        || strlen(r->alt) >= siz)
+        return FALSE;
+    if ((r->m.number != 0) == (plural != FALSE)) {
+        Snprintf(out, siz, "%s", s);
+        return TRUE;
+    }
+    m = r->m;
+    m.number = plural ? 1 : 0;
+    Strcpy(alt, s);
+    Strcpy(eng, r->eng);
+    Strcpy(out, r->alt);
+    i18n_note_ex(out, &m, eng, alt);
     return TRUE;
 }
 
@@ -1724,8 +1817,124 @@ i18n_noun(const char *ctx, const char *key, long n, int *gender)
     return s;
 }
 
-/* put the article the language wants on noun phrase 'np' (described by
-   m; its own article, if any, is replaced) into out and remember it */
+/* a monster noun translated in context "monster" (and the one "pronoun"
+   uses, key it, someone, himself...): the entry is looked up by the
+   English name pmname() gives ("kitten", "priestess"); its first form
+   starts with the gender tag like an object's, and may give a form for
+   each sex: {m}gattino|{f}gattina, of which the one for a female monster
+   is taken if there is one, else the first.  msgstr[1] is the plural.
+   Copies the form for count n into out and sets *gender; FALSE if there is
+   no entry, a form lacks a tag or has one the catalog does not declare. */
+boolean
+i18n_mnoun(
+    const char *ctx,
+    const char *key,
+    boolean female,
+    long n,
+    char *out,
+    size_t siz,
+    int *gender)
+{
+    char k[BUFSZ];
+    struct i18n_entry *e;
+    const char *s, *alt, *end, *pick = (const char *) 0;
+    int idx, g, pg = -1, first = -1;
+    const char *want = female ? "f" : "m";
+
+    if (!i18n_hasgram || strlen(ctx) + 1 + strlen(key) >= sizeof k)
+        return FALSE;
+    Sprintf(k, "%s%c%s", ctx, I18N_CTXSEP, key);
+    if ((e = i18n_find(k)) == 0 || !e->str[0])
+        return FALSE;
+    idx = (n == 1L) ? 0 : 1;
+    if (idx >= e->nforms || !e->str[idx])
+        return FALSE;
+    for (alt = e->str[idx]; ; alt = end + 1) {
+        end = alt + strcspn(alt, "|");
+        if (*alt != '{' || !(s = strchr(alt, '}')) || s > end)
+            return FALSE;
+        g = i18n_windex(i18n_gram("genders"), alt + 1,
+                        (size_t) (s - alt - 1));
+        if (g < 0)
+            return FALSE;
+        if (!pick) /* the first form is the default */
+            pick = s + 1, pg = g, first = (int) (end - s - 1);
+        if ((size_t) (s - alt - 1) == strlen(want)
+            && !strncmp(alt + 1, want, strlen(want)))
+            pick = s + 1, pg = g, first = (int) (end - s - 1);
+        if (!*end)
+            break;
+    }
+    if ((size_t) first >= siz)
+        return FALSE;
+    (void) memcpy((genericptr_t) out, (genericptr_t) pick, (size_t) first);
+    out[first] = '\0';
+    *gender = pg;
+    return TRUE;
+}
+
+/* a pronoun the language writes for English "it", "someone", "something",
+   "himself"...: the text, remembered as a phrase that takes no article;
+   FALSE if the catalog has no entry for it */
+boolean
+i18n_pronoun(const char *english, char *out, size_t siz)
+{
+    struct i18n_noun m;
+    char tmp[128];
+    int g;
+
+    if (!i18n_mnoun("pronoun", english, FALSE, 1L, tmp, sizeof tmp, &g)
+        || strlen(tmp) >= siz)
+        return FALSE;
+    m.gender = g, m.number = 0, m.artlen = 0, m.fixed = 1;
+    Strcpy(out, tmp);
+    i18n_note_ex(out, &m, english, (const char *) 0);
+    return TRUE;
+}
+
+/* put the article of kind 'kind' (the, a, your...) on noun phrase 'np'
+   (described by m; its own article, if any, is replaced) into out, and
+   remember the result; with 'strict', FALSE if the catalog has no such
+   kind of article */
+staticfn boolean
+i18n_put_article(
+    char *out,
+    size_t siz,
+    const char *np,
+    const struct i18n_noun *m,
+    const char *kind,
+    boolean strict)
+{
+    char art[64], eng[I18N_SHORT], key[64];
+    struct i18n_noun r;
+    struct i18n_reg *src;
+    const char *bare;
+    size_t len;
+
+    if (!i18n_hasgram)
+        return FALSE;
+    Snprintf(key, sizeof key, "article %s", kind);
+    if (strict && !i18n_gram(key))
+        return FALSE;
+    /* the English name carries over to the phrase with the article */
+    eng[0] = '\0';
+    if ((src = i18n_reg_find(np, &len)) != 0)
+        Strcpy(eng, src->eng);
+    bare = np + (((size_t) m->artlen <= strlen(np)) ? m->artlen : 0);
+    if (m->fixed)
+        art[0] = '\0'; /* a name takes none */
+    else
+        i18n_pick_article(art, sizeof art, kind, m, bare);
+    i18n_join(out, siz, art, bare);
+    r = *m;
+    r.artlen = (int) (strlen(out) - strlen(bare));
+    if (r.artlen < 0)
+        r.artlen = 0;
+    i18n_note_ex(out, &r, eng, (const char *) 0);
+    return TRUE;
+}
+
+/* the article the language wants on noun phrase 'np': the or a */
 boolean
 i18n_article(
     char *out,
@@ -1734,21 +1943,100 @@ i18n_article(
     const struct i18n_noun *m,
     boolean definite)
 {
-    char art[64];
-    struct i18n_noun r;
-    const char *bare;
+    return i18n_put_article(out, siz, np, m, definite ? "the" : "a", FALSE);
+}
 
-    if (!i18n_hasgram)
+/* the same for any kind the catalog has (your, this); FALSE if it has not */
+boolean
+i18n_kind(
+    char *out,
+    size_t siz,
+    const char *np,
+    const struct i18n_noun *m,
+    const char *kind)
+{
+    return i18n_put_article(out, siz, np, m, kind, TRUE);
+}
+
+/* bytes of the article (and the space after it, if any) that phrase
+   'np' of gender and number 'm' starts with, whichever kind it is, 0 if it
+   has none; for a phrase a template composed */
+int
+i18n_artlen(const char *np, const struct i18n_noun *m)
+{
+    static const char *const kinds[] = { "the", "a", "your", "this", 0 };
+    char key[64], g[16], form[64], cls[24];
+    const char *tab, *w;
+    size_t n, best = 0;
+    int k, v;
+
+    if (m->fixed || !i18n_hasgram
+        || !i18n_word(i18n_gram("genders"), (m->gender >= 0) ? m->gender : 0,
+                      g, sizeof g))
+        return 0;
+    for (k = 0; kinds[k]; ++k) {
+        Snprintf(key, sizeof key, "article %s", kinds[k]);
+        if (!(tab = i18n_gram(key)))
+            continue;
+        /* the article for this gender and number, plain or by class */
+        for (v = 0; v < 8; ++v) {
+            if (v == 0) {
+                Snprintf(key, sizeof key, "%s%c", g, m->number ? 'p' : 's');
+            } else {
+                if (!i18n_word(i18n_gram("phonology"), v - 1, cls,
+                               sizeof cls))
+                    break;
+                if ((w = strchr(cls, '=')) != 0)
+                    cls[w - cls] = '\0';
+                Snprintf(key, sizeof key, "%s%c.%s", g,
+                         m->number ? 'p' : 's', cls);
+            }
+            if (!i18n_value(tab, key, form, sizeof form) || !*form)
+                continue;
+            n = strlen(form);
+            if (n > best && !strncmp(np, form, n)
+                && (np[n] == ' ' || form[n - 1] == '\''))
+                best = n;
+        }
+    }
+    if (best && np[best] == ' ')
+        ++best;
+    return (int) best;
+}
+
+/* the same, starting from the text of a remembered phrase: the phrase
+   with the article of kind 'kind' instead of its own, glued words kept;
+   FALSE if it is not a remembered phrase or the kind is not in the
+   catalog */
+boolean
+i18n_rekind(char *out, size_t siz, const char *phrase, const char *kind)
+{
+    struct i18n_noun m;
+    size_t len;
+    char np[BUFSZ], res[BUFSZ], rest[BUFSZ];
+
+    if (!i18n_hasgram || !i18n_recall(phrase, &m, &len))
         return FALSE;
-    bare = np + (((size_t) m->artlen <= strlen(np)) ? m->artlen : 0);
-    i18n_pick_article(art, sizeof art, definite ? "the" : "a", m, bare);
-    i18n_join(out, siz, art, bare);
-    r = *m;
-    r.artlen = (int) (strlen(out) - strlen(bare));
-    if (r.artlen < 0)
-        r.artlen = 0;
-    i18n_note(out, &r);
+    Snprintf(np, sizeof np, "%.*s", (int) len, phrase);
+    Snprintf(rest, sizeof rest, "%s", phrase + len); /* out may be phrase */
+    if (!i18n_kind(res, sizeof res, np, &m, kind))
+        return FALSE;
+    Snprintf(out, siz, "%s%s", res, rest);
     return TRUE;
+}
+
+/* does the catalog have an entry with this context and msgid? */
+boolean
+i18n_known(const char *ctx, const char *msgid)
+{
+    char key[BUFSZ];
+    struct i18n_entry *e;
+
+    if (!i18n_lang[0] || strlen(ctx) + 1 + strlen(msgid) >= sizeof key)
+        return FALSE;
+    Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
+    e = i18n_find(key);
+    return (e && !e->plural && e->str[0]) ? TRUE : FALSE;
 }
 
 /* the() and an() for a phrase registered by a name producer; FALSE for

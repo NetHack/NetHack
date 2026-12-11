@@ -30,7 +30,7 @@
 
 staticfn boolean objkey(struct obj *, char *, size_t);
 staticfn boolean objnoun(struct obj *, long, char *, size_t,
-                         struct i18n_noun *);
+                         struct i18n_noun *, char *, char *);
 staticfn boolean wrap(char *, size_t, const char *,
                       const struct i18n_noun *);
 staticfn boolean erosion(struct obj *, char *, size_t,
@@ -78,26 +78,33 @@ objkey(struct obj *obj, char *key, size_t siz)
     return TRUE;
 }
 
-/* the translated noun for obj, in the form for count n */
+/* the translated noun for obj, in the form for count n; also its English
+   key and the noun in the other number, for the registry (BUFSZ each) */
 staticfn boolean
 objnoun(
     struct obj *obj,
     long n,
     char *out,
     size_t siz,
-    struct i18n_noun *m)
+    struct i18n_noun *m,
+    char *key,
+    char *alt)
 {
-    char key[BUFSZ];
-    const char *t;
-    int g;
+    const char *t, *a;
+    int g, g2;
 
-    if (!objkey(obj, key, sizeof key)
+    *alt = '\0';
+    if (!objkey(obj, key, BUFSZ)
         || (t = i18n_noun("object", key, n, &g)) == 0)
         return FALSE;
     Snprintf(out, siz, "%s", t);
     m->gender = g;
     m->number = (n != 1L);
     m->artlen = 0;
+    m->fixed = 0;
+    if ((a = i18n_noun("object", key, (n == 1L) ? 2L : 1L, &g2)) != 0
+        && g2 == g)
+        Snprintf(alt, BUFSZ, "%s", a);
     return TRUE;
 }
 
@@ -287,27 +294,32 @@ dn_state(struct obj *obj, char *st, size_t siz)
 boolean
 i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
 {
-    char np[BUFSZ], tmp[BUFSZ];
+    char np[BUFSZ], tmp[BUFSZ], key[BUFSZ], alt[BUFSZ];
     struct i18n_noun m;
     long n = (cxn_flags & CXN_SINGULAR) ? 1L : obj->quan;
-    boolean dknown;
+    boolean dknown, bare = TRUE;
 
-    if (!objnoun(obj, n, np, sizeof np, &m))
+    if (!objnoun(obj, n, np, sizeof np, &m, key, alt))
         return FALSE;
     dknown = (obj->dknown || iflags.override_ID);
-    if (obj->oclass == WEAPON_CLASS && is_poisonable(obj) && obj->opoisoned
-        && !wrap(np, sizeof np, "poisoned %s", &m))
-        return FALSE;
-    if (obj->oclass == POTION_CLASS && dknown && obj->odiluted
-        && !wrap(np, sizeof np, "diluted %s", &m))
-        return FALSE;
+    if (obj->oclass == WEAPON_CLASS && is_poisonable(obj) && obj->opoisoned) {
+        if (!wrap(np, sizeof np, "poisoned %s", &m))
+            return FALSE;
+        bare = FALSE;
+    }
+    if (obj->oclass == POTION_CLASS && dknown && obj->odiluted) {
+        if (!wrap(np, sizeof np, "diluted %s", &m))
+            return FALSE;
+        bare = FALSE;
+    }
     if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
         if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s named %s", &m, np,
                          ONAME(obj)) < 0)
             return FALSE;
         Snprintf(np, sizeof np, "%s", tmp);
+        bare = FALSE;
     }
-    i18n_note(np, &m);
+    i18n_note_ex(np, &m, key, bare ? alt : (const char *) 0);
     Snprintf(out, siz, "%s", np);
     return TRUE;
 }
@@ -322,11 +334,12 @@ i18n_doname(
     size_t siz)
 {
     char np[BUFSZ], tmp[BUFSZ], st[BUFSZ], msgid[BUFSZ], *p, *q;
+    char key[BUFSZ], alt[BUFSZ];
     struct i18n_noun m;
     boolean known, dknown, cknown, bknown, lknown;
 
     if (dn_unsupported(obj, with_price)
-        || !objnoun(obj, obj->quan, np, sizeof np, &m))
+        || !objnoun(obj, obj->quan, np, sizeof np, &m, key, alt))
         return FALSE;
     if (iflags.override_ID) {
         known = dknown = cknown = bknown = lknown = TRUE;
@@ -444,9 +457,130 @@ i18n_doname(
         if (!wrap(np, sizeof np, msgid, &m))
             return FALSE;
     }
-    i18n_note(np, &m);
+    i18n_note_ex(np, &m, key, (const char *) 0);
     Snprintf(out, siz, "%s", np);
     return TRUE;
+}
+
+/* "2 pugnali": the count in front of name 'np' (a remembered phrase, with
+   whatever is glued after it left out) by the template "%ld %s", as
+   aobjnam() puts it; FALSE if there is no template or no phrase */
+boolean
+i18n_count(const char *name, long quan, char *out, size_t siz)
+{
+    struct i18n_noun m;
+    char np[BUFSZ], eng[BUFSZ];
+    size_t len;
+
+    if (!i18n_recall(name, &m, &len))
+        return FALSE;
+    Snprintf(np, sizeof np, "%.*s", (int) len, name);
+    if (i18n_xformat(out, siz, "objnam", "%ld %s", &m, quan, np) < 0)
+        return FALSE;
+    m.number = 1;
+    m.artlen = 0;
+    if (!i18n_english(name, eng, sizeof eng))
+        eng[0] = '\0';
+    i18n_note_ex(out, &m, eng, (const char *) 0);
+    return TRUE;
+}
+
+/* template msgid of context "objnam" (one %s, a phrase) applied to the
+   remembered phrase 'name' with whatever is glued after it kept; the
+   result is remembered.  FALSE if 'name' is not a phrase or there is no
+   such template.  For code like paydoname() that decorates a name. */
+boolean
+i18n_template(const char *msgid, const char *name, char *out, size_t siz)
+{
+    struct i18n_noun m;
+    char np[BUFSZ], tmp[BUFSZ], eng[BUFSZ], rest[BUFSZ];
+    size_t len;
+
+    if (!i18n_recall(name, &m, &len))
+        return FALSE;
+    Snprintf(np, sizeof np, "%.*s", (int) len, name);
+    Snprintf(rest, sizeof rest, "%s", name + len); /* out may be name */
+    if (!i18n_english(name, eng, sizeof eng))
+        eng[0] = '\0';
+    i18n_note_ex(np, &m, eng, (const char *) 0);
+    if (i18n_xformat(tmp, sizeof tmp, "objnam", msgid, &m, np) < 0)
+        return FALSE;
+    m.artlen = i18n_artlen(tmp, &m);
+    i18n_note_ex(tmp, &m, eng, (const char *) 0);
+    Snprintf(out, siz, "%s%s", tmp, rest);
+    return TRUE;
+}
+
+/* yname(), yobjnam() and ysimple_name() in the language: the phrase 'name'
+   (what cxname() and friends returned, possibly with a verb glued after
+   it) with the owner in front, 'pre' being what shk_your() said in
+   English: "your " becomes "il tuo pugnale", "the " (not carried, not
+   owned) "il pugnale", "Izchak's " "il pugnale di Izchak" through the
+   template "%s's %s" (the owner, then the object; a monster that owns it,
+   'mon', must be a phrase of the language or all of it is English).
+   Returns 1 and the result in 'out' (remembered), 0 if 'name' is not a
+   phrase of the language and English is right, -1 if it is but the
+   language cannot say it, or if it is not and a monster owns it (whose
+   name shk_your() would give in the language): the caller then makes the
+   whole thing in English. */
+int
+i18n_owned(
+    const char *pre,
+    boolean mon,
+    const char *name,
+    char *out,
+    size_t siz)
+{
+    struct i18n_noun m, om;
+    char np[BUFSZ], owner[BUFSZ], tmp[BUFSZ], eng[BUFSZ], rest[BUFSZ];
+    size_t len, olen, n;
+
+    if (!i18n_recall(name, &m, &len))
+        return mon ? -1 : 0;
+    Snprintf(np, sizeof np, "%.*s", (int) len, name);
+    Snprintf(rest, sizeof rest, "%s", name + len); /* out may be name */
+    if (!i18n_english(name, eng, sizeof eng))
+        eng[0] = '\0';
+    if (!*pre) { /* "Medusa's corpse" has no owner word */
+        Snprintf(out, siz, "%s", name);
+        return 1;
+    }
+    if (!strcmp(pre, "your ") || !strcmp(pre, "the ")) {
+        if (!i18n_kind(tmp, sizeof tmp, np, &m,
+                       strcmp(pre, "the ") ? "your" : "the"))
+            return -1;
+    } else {
+        /* "Izchak's " or "the kitten's ", from s_suffix(): drop the 's */
+        Snprintf(owner, sizeof owner, "%s", pre);
+        n = strlen(owner);
+        while (n && owner[n - 1] == ' ')
+            owner[--n] = '\0';
+        if (n > 2 && !strcmp(owner + n - 2, "'s"))
+            owner[n - 2] = '\0';
+        else if (n > 1 && owner[n - 1] == '\'')
+            owner[n - 1] = '\0';
+        if (mon && !i18n_recall(owner, &om, &olen))
+            return -1;
+        /* newest in the registry, so that the formatter finds it */
+        i18n_note_ex(np, &m, eng, (const char *) 0);
+        if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s's %s",
+                         (const struct i18n_noun *) 0, owner, np) < 0)
+            return -1;
+        m.artlen = i18n_artlen(tmp, &m);
+        i18n_note_ex(tmp, &m, eng, (const char *) 0);
+    }
+    Snprintf(out, siz, "%s%s", tmp, rest);
+    return 1;
+}
+
+/* i18n_owned() for the owner of object obj, as shk_your() finds it */
+int
+i18n_possessive(struct obj *obj, const char *name, char *out, size_t siz)
+{
+    char pre[BUFSZ];
+
+    (void) shk_your(pre, obj);
+    return i18n_owned(pre, (obj->where == OBJ_MINVENT), name, out, siz);
 }
 
 /*i18n_obj.c*/

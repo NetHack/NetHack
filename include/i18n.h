@@ -50,6 +50,7 @@ struct i18n_noun {
     int gender;      /* index into the catalog's "genders", -1 unknown */
     int number;      /* 0 singular, 1 plural */
     int artlen;      /* bytes of the phrase's own article, space included */
+    int fixed;       /* 1: takes no article ("Fido", "qualcosa") */
 };
 
 /* names in the language: true when a language with a grammar section is
@@ -59,12 +60,36 @@ extern void i18n_names_suspend(int);    /* +1 before, -1 after */
 /* remember, and recall by content, the noun phrases the game produced */
 extern void i18n_note(const char *, const struct i18n_noun *);
 extern boolean i18n_recall(const char *, struct i18n_noun *, size_t *);
+/* i18n_note() that also keeps the English name of the noun and the
+   phrase in the other number (either may be Null) */
+extern void i18n_note_ex(const char *, const struct i18n_noun *,
+                         const char *, const char *);
+/* the English name of a remembered phrase's noun; FALSE if not known */
+extern boolean i18n_english(const char *, char *, size_t);
+/* makeplural()/makesingular() of a remembered bare noun; FALSE if the
+   catalog cannot say */
+extern boolean i18n_number(const char *, boolean, char *, size_t);
 /* a translated noun: form for count n, gender index; Null if none */
 extern const char *i18n_noun(const char *, const char *, long, int *);
+/* a monster noun, in the form for a female monster or not, and a pronoun
+   for English it, someone, himself...; see src/i18n.c */
+extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,
+                          size_t, int *);
+extern boolean i18n_pronoun(const char *, char *, size_t);
 /* the()/an(): put the language's article on a remembered phrase */
 extern boolean i18n_the(char *, size_t, const char *, boolean);
 extern boolean i18n_article(char *, size_t, const char *,
                             const struct i18n_noun *, boolean);
+/* the same for the kind of article named (your, this); FALSE if the
+   catalog has none */
+extern boolean i18n_kind(char *, size_t, const char *,
+                         const struct i18n_noun *, const char *);
+/* a remembered phrase with another kind of article instead of its own */
+extern boolean i18n_rekind(char *, size_t, const char *, const char *);
+/* is there a catalog entry with this context and msgid? */
+extern boolean i18n_known(const char *, const char *);
+/* bytes of the article a phrase starts with, 0 if none */
+extern int i18n_artlen(const char *, const struct i18n_noun *);
 /* format catalog entry ctx/msgid; the first %s argument is the noun
    phrase described by the struct; -1 (and "") if there is no entry */
 extern int i18n_xformat(char *, size_t, const char *, const char *,
@@ -73,5 +98,22 @@ extern int i18n_xformat(char *, size_t, const char *, const char *,
 /* i18n_obj.c: object names in the language; FALSE means use English */
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
 extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
+extern boolean i18n_template(const char *, const char *, char *, size_t);
+extern boolean i18n_count(const char *, long, char *, size_t);
+extern int i18n_owned(const char *, boolean, const char *, char *, size_t);
+extern int i18n_possessive(struct obj *, const char *, char *, size_t);
+
+/* i18n_mon.c: monster names in the language; FALSE means use English.
+   The flags are what x_monnam() worked out */
+#define I18N_MN_HALLU 0x01
+#define I18N_MN_INVIS 0x02
+#define I18N_MN_IT 0x04
+#define I18N_MN_SADDLE 0x08
+#define I18N_MN_MAPPEAR 0x10
+#define I18N_MN_NAME 0x20
+#define I18N_MN_AUGMENT 0x40
+extern boolean i18n_monnam(struct monst *, int, const char *, boolean,
+                           unsigned, char *, size_t);
+extern boolean i18n_reflexive(char *, size_t);
 
 #endif /* I18N_H */

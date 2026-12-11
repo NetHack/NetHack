@@ -151,6 +151,7 @@
     <ClCompile Include="$(SrcDir)glyphs.c" />
     <ClCompile Include="$(SrcDir)hack.c" />
     <ClCompile Include="$(SrcDir)i18n.c" />
+    <ClCompile Include="$(SrcDir)i18n_mon.c" />
     <ClCompile Include="$(SrcDir)i18n_obj.c" />
     <ClCompile Include="$(SrcDir)iactions.c" />
     <ClCompile Include="$(SrcDir)invent.c" />

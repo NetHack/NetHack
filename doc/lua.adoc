@@ -242,6 +242,15 @@ Example:
  nh.deltrap({ x = 10, y = 10 });
 
 
+=== i18n_english
+
+Returns the English name of the noun of a noun phrase that the code producing names registered, or nil for a phrase it does not know. For tests.
+
+Example:
+
+ local eng = nh.i18n_english("spada lunga");
+
+
 === i18n_female
 
 Set the gender of the hero, which selects among the forms of a hero selector in a translation. For tests.
@@ -280,11 +289,21 @@ Example:
 
 === i18n_note
 
-Register a noun phrase as the code that produces names does, so that the directives of a translation agree with it: its text, its gender as an index into the genders of the catalog, its number (0 for singular, 1 for plural) and the length of its own article in bytes, space included. Does nothing when no language is set. For tests.
+Register a noun phrase as the code that produces names does, so that the directives of a translation agree with it: its text, its gender as an index into the genders of the catalog, its number (0 for singular, 1 for plural) and the length of its own article in bytes, space included. An optional fifth argument true marks a phrase that takes no article, such as a name. Does nothing when no language is set. For tests.
 
 Example:
 
  nh.i18n_note("spada lunga", 1, 0, 0);
+ nh.i18n_note("Fido", 0, 0, 0, true);
+
+
+=== i18n_owned
+
+Puts an owner in front of a registered noun phrase, as yname() does in a language: the first argument is what shk_your() says in English ("your ", "the ", "Izchak's "), the second is true when a monster owns the object, the third is the phrase. Returns the result and 1; or 0 when the phrase is not one of the language and the English code is right; or -1 when the whole name must be made in English. For tests.
+
+Example:
+
+ local str, r = nh.i18n_owned("Izchak's ", false, "pugnale");
 
 
 === impossible
@@ -389,6 +408,16 @@ Example:
 
  local selected = nh.menu("prompt", default, pickX, { "a" = "option a", "b" = "option b" });
  local selected = nh.menu("prompt", default, pickX, { {key:"a", text:"option a"}, {key:"b", text:"option b"} } );
+
+
+=== monnames
+
+Makes a monster of the named kind next to the hero, in the state the options describe, and returns a table of what the monster name functions call it (mon_nam, Monnam, a_monnam, y_monnam, noname_monnam with each article, Adjmonnam and others), then removes the monster. The options: tame, peaceful, invisible, female, saddle, priest, blind, hallu and seeinv (the last three change the hero, only while the names are made) are true or false; shk is a shopkeeper's name, name a name to give the monster, adj the adjective for Adjmonnam ("poor" when not given), and only the name of the one function whose result the table holds. For tests.
+
+Example:
+
+ local t = nh.monnames("kitten", { tame = true, name = "Tom" });
+ local str = t.Monnam;
 
 
 === parse_config
@@ -1621,6 +1650,17 @@ Example:
 
  local str = o:xname();
  local str = o:xname(true);
+
+
+=== namefn
+
+Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2, or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam. A third argument true names it as if the hero knew everything about the object. For tests.
+
+Example:
+
+ local str = o:namefn("yname");
+ local str = o:namefn("yobjnam", "glow");
+ local str = o:namefn("simpleonames", nil, true);
 
 
 == Map characters

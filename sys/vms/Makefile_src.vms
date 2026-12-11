@@ -116,7 +116,8 @@ HACKFILES := allmain alloc apply artifact attrib ball bones botl \
 	   calendar cfgfiles cmd coloratt dbridge decl detect \
 	   dig display dlb do do_name do_wear dog dogmove dokick \
            dothrow drawing dungeon earlyarg eat end engrave exper explode \
-	   extralev files fountain getpos glyphs hack hacklib i18n i18n_obj iactions \
+	   extralev files fountain getpos glyphs hack hacklib \
+	   i18n i18n_mon i18n_obj iactions \
 	   insight invent isaac64 light lock mail makemon mcastu mdlib mhitm \
 	   mhitu minion mklev mkmap mkmaze mkobj mkroom mon \
 	   mondata monmove monst mplayer mthrowu muse music \
@@ -701,6 +702,7 @@ $(TARGETPFX)glyphs.obj: glyphs.c $(HACK_H)
 $(TARGETPFX)hack.obj: hack.c $(HACK_H)
 $(TARGETPFX)hacklib.obj: hacklib.c $(HACK_H)
 $(TARGETPFX)i18n.obj: i18n.c $(HACK_H) $(INCL)dlb.h
+$(TARGETPFX)i18n_mon.obj: i18n_mon.c $(HACK_H)
 $(TARGETPFX)i18n_obj.obj: i18n_obj.c $(HACK_H)
 $(TARGETPFX)iactions.obj: iactions.c $(HACK_H)
 $(TARGETPFX)insight.obj: insight.c $(HACK_H)

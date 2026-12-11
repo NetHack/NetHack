@@ -5458,7 +5458,16 @@ display_minventory(
 staticfn char *
 cinv_doname(struct obj *obj)
 {
-    char *result = doname(obj);
+    unsigned save_tknown = obj->tknown, save_dknown = obj->dknown;
+    char *result;
+
+    /* the language's doname() has "trapped" as a template and cannot be
+       edited as text below, so let it say so itself */
+    if (i18n_names() && obj->otrapped && Is_box(obj))
+        obj->tknown = obj->dknown = 1;
+    result = doname(obj);
+    obj->tknown = save_tknown;
+    obj->dknown = save_dknown;
 
     /* doname() includes "trapped" when the trap status is known; only
        insert it here when doname() couldn't, to avoid "trapped trapped" */
@@ -5491,8 +5500,10 @@ cinv_ansimpleoname(struct obj *obj)
 {
     char *result = ansimpleoname(obj);
 
-    /* result is an obuf[] so we know this will always fit */
-    if (obj->otrapped) {
+    /* result is an obuf[] so we know this will always fit; in the language
+       it is not English text, so leave it (this is only a shorter name for
+       a long one) */
+    if (obj->otrapped && !i18n_names()) {
         if (strncmp(result, "a ", 2))
             (void) strsubst(result, "a ", "a trapped ");
         else if (strncmp(result, "an ", 3))

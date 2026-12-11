@@ -2009,6 +2009,10 @@ killer_xname(struct obj *obj)
     if (obj->oartifact)
         return bare_artifactname(obj);
 
+    /* the killer's name goes into the record and the tombstone, which are
+       English; so is this (and its article), whatever the language */
+    i18n_names_suspend(1);
+
     /* remember original settings for core of the object;
        oextra structs other than oname don't matter here--since they
        aren't modified they don't need to be saved and restored */
@@ -2060,6 +2064,7 @@ killer_xname(struct obj *obj)
     *obj = save_obj; /* restore object's core settings */
     if (!obj->oartifact && save_oname)
         ONAME(obj) = save_oname;
+    i18n_names_suspend(-1);
 
     return buf;
 }
@@ -2311,8 +2316,16 @@ aobjnam(struct obj *otmp, const char *verb)
     char *bp = cxname(otmp);
 
     if (otmp->quan != 1L) {
-        Sprintf(prefix, "%ld ", otmp->quan);
-        bp = strprepend(bp, prefix);
+        char *cbuf = i18n_names() ? nextobuf() : (char *) 0;
+
+        if (cbuf && i18n_count(bp, otmp->quan, cbuf, BUFSZ)) {
+            bp = cbuf;
+        } else {
+            if (cbuf)
+                releaseobuf(cbuf);
+            Sprintf(prefix, "%ld ", otmp->quan);
+            bp = strprepend(bp, prefix);
+        }
     }
     if (verb) {
         const char *vt = otense(otmp, verb);
@@ -2338,8 +2351,25 @@ yobjnam(struct obj *obj, const char *verb)
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj->oartifact >= ART_ORB_OF_DETECTION) {
-        char *outbuf = shk_your(nextobuf(), obj);
-        int space_left = BUFSZ - 1 - Strlen(outbuf);
+        char *outbuf = nextobuf();
+        int space_left;
+
+        if (i18n_names()) {
+            /* the owner in the language, else all of it in English */
+            int r = i18n_possessive(obj, s, outbuf, BUFSZ);
+
+            if (r > 0)
+                return outbuf;
+            if (r < 0) {
+                releaseobuf(outbuf);
+                i18n_names_suspend(1);
+                s = yobjnam(obj, verb);
+                i18n_names_suspend(-1);
+                return s;
+            }
+        }
+        (void) shk_your(outbuf, obj);
+        space_left = BUFSZ - 1 - Strlen(outbuf);
 
         s = strncat(outbuf, s, space_left);
     }
@@ -2387,6 +2417,13 @@ paydoname(struct obj *obj)
     char *p;
     unsigned save_cknown = obj->cknown;
     boolean save_wizweight = iflags.wizweight;
+    /* in the language, a container's decorations are templates; without
+       all of them, the whole name is English, never half translated */
+    boolean english = (Has_contents(obj) && i18n_names()
+                       && !(i18n_known("objnam", "your %s")
+                            && i18n_known("objnam", "an unpaid %s")
+                            && i18n_known("objnam", "%s and its contents")
+                            && i18n_known("objnam", "the contents of %s")));
 
     if (Has_contents(obj))
         obj->cknown = 0;
@@ -2394,25 +2431,40 @@ paydoname(struct obj *obj)
     iflags.wizweight = FALSE;
     /* suppress invent-style price; caller will add billing-style price */
     iflags.suppress_price++;
+    if (english)
+        i18n_names_suspend(1);
     p = doname_base(obj, 0U);
+    if (english)
+        i18n_names_suspend(-1);
     iflags.suppress_price--;
     iflags.wizweight = save_wizweight;
 
     if (Has_contents(obj)) {
+        char *lp = (i18n_names() && !english && p != 0) ? nextobuf()
+                                                        : (char *) 0;
         /* buy_container() sets no_charge for a container that has just
            been purchased so that when paydoname() is called by
            shk_names_obj(), we'll provide "a/an <container>" instead of
            "your <container>" */
         if (!obj->no_charge) {
-            if (!strncmp(p, "a ", 2))
-                p += 2;
-            else if (!strncmp(p, "an ", 3))
-                p += 3;
-            p = strprepend(p, obj->unpaid ? "an unpaid " : "your ");
+            if (lp && i18n_template(obj->unpaid ? "an unpaid %s" : "your %s",
+                                    p, lp + PREFIX, BUFSZ - PREFIX)) {
+                p = lp + PREFIX;
+            } else {
+                if (!strncmp(p, "a ", 2))
+                    p += 2;
+                else if (!strncmp(p, "an ", 3))
+                    p += 3;
+                p = strprepend(p, obj->unpaid ? "an unpaid " : "your ");
+            }
         }
 
         if (!obj->cknown) {
-            if (obj->unpaid) {
+            if (lp && i18n_template(obj->unpaid ? "%s and its contents"
+                                                : "the contents of %s",
+                                    p, lp + PREFIX, BUFSZ - PREFIX)) {
+                p = lp + PREFIX;
+            } else if (obj->unpaid) {
                 if ((int) strlen(p) + sizeof and_contents - 1
                     < BUFSZ - PREFIX)
                     Strcat(p, and_contents);
@@ -2435,8 +2487,25 @@ yname(struct obj *obj)
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj->oartifact >= ART_ORB_OF_DETECTION) {
-        char *outbuf = shk_your(nextobuf(), obj);
-        int space_left = BUFSZ - 1 - Strlen(outbuf);
+        char *outbuf = nextobuf();
+        int space_left;
+
+        if (i18n_names()) {
+            /* the owner in the language, else all of it in English */
+            int r = i18n_possessive(obj, s, outbuf, BUFSZ);
+
+            if (r > 0)
+                return outbuf;
+            if (r < 0) {
+                releaseobuf(outbuf);
+                i18n_names_suspend(1);
+                s = yname(obj);
+                i18n_names_suspend(-1);
+                return s;
+            }
+        }
+        (void) shk_your(outbuf, obj);
+        space_left = BUFSZ - 1 - Strlen(outbuf);
 
         s = strncat(outbuf, s, space_left);
     }
@@ -2462,8 +2531,25 @@ char *
 ysimple_name(struct obj *obj)
 {
     char *outbuf = nextobuf();
-    char *s = shk_your(outbuf, obj); /* assert( s == outbuf ); */
-    int space_left = BUFSZ - 1 - Strlen(s);
+    char *s;
+    int space_left;
+
+    if (i18n_names()) {
+        /* the owner in the language, else all of it in English */
+        int r = i18n_possessive(obj, minimal_xname(obj), outbuf, BUFSZ);
+
+        if (r > 0)
+            return outbuf;
+        if (r < 0) {
+            releaseobuf(outbuf);
+            i18n_names_suspend(1);
+            s = ysimple_name(obj);
+            i18n_names_suspend(-1);
+            return s;
+        }
+    }
+    s = shk_your(outbuf, obj); /* assert( s == outbuf ); */
+    space_left = BUFSZ - 1 - Strlen(s);
 
     return strncat(s, minimal_xname(obj), space_left);
 }
@@ -2537,6 +2623,7 @@ ansimpleoname(struct obj *obj)
 {
     char *obufp, *simpleoname = simpleonames(obj);
     int otyp = obj->otyp;
+    char engbuf[BUFSZ];
 
     /* prefix with "the" if a unique item, or a fake one imitating same,
        has been formatted with its actual name (we let minimal_xname() handle
@@ -2544,7 +2631,11 @@ ansimpleoname(struct obj *obj)
     if (otyp == FAKE_AMULET_OF_YENDOR)
         otyp = AMULET_OF_YENDOR;
     if (objects[otyp].oc_unique && OBJ_NAME(objects[otyp])
-        && !strcmp(simpleoname, OBJ_NAME(objects[otyp]))) {
+        && (!strcmp(simpleoname, OBJ_NAME(objects[otyp]))
+            /* in the language, compare the English name of its noun */
+            || (i18n_names() && i18n_english(simpleoname, engbuf,
+                                             sizeof engbuf)
+                && !strcmp(engbuf, OBJ_NAME(objects[otyp]))))) {
         /* the() will allocate another obuf[]; we want to avoid using two */
         obufp = the(simpleoname);
         Strcpy(simpleoname, obufp);
@@ -2938,6 +3029,8 @@ makeplural(const char *oldstr)
         Strcpy(str, "s");
         return str;
     }
+    if (i18n_names() && i18n_number(oldstr, TRUE, str, BUFSZ))
+        return str;
     /* makeplural() is sometimes used on monsters rather than objects
        and sometimes pronouns are used for monsters, so check those;
        unfortunately, "her" (which matches genders[1].him and [1].his)
@@ -3138,6 +3231,8 @@ makesingular(const char *oldstr)
         str[0] = '\0';
         return str;
     }
+    if (i18n_names() && i18n_number(oldstr, FALSE, str, BUFSZ))
+        return str;
     /* makeplural() of pronouns isn't reversible but at least we can
        force a singular value */
     *str = '\0';

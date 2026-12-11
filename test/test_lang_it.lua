@@ -31,6 +31,72 @@ check("doname", obj.new("blessed +2 long sword"):doname(true),
       "una spada lunga benedetta +2");
 check("xname, plural", obj.new("3 uncursed food rations"):xname(true),
       "razioni di cibo");
+-- messages with one object argument: the agreement follows the object, and
+-- the verb glued on by Tobjnam() is cut
+local sword = obj.new("uncursed +0 long sword");
+local daggers = obj.new("2 uncursed +0 daggers");
+u.giveobj(sword);
+u.giveobj(daggers);
+local function tob(o, v) return o:namefn("Tobjnam", v, true) end
+local function yob(o, v) return o:namefn("Yobjnam2", v, true) end
+check("Tobjnam, singular", nh.i18n_format("%s shattered!", tob(sword, "have")),
+      "La spada lunga si \u{e8} frantumata!");
+check("Tobjnam, plural", nh.i18n_format("%s shattered!", tob(daggers, "have")),
+      "I pugnali si sono frantumati!");
+check("Yobjnam2", nh.i18n_format("%s less effective.", yob(sword, "seem")),
+      "La tua spada lunga sembra meno efficace.");
+check("Yobjnam2, plural and count",
+      nh.i18n_format("%s less effective.", yob(daggers, "seem")),
+      "I tuoi 2 pugnali sembrano meno efficaci.");
+check("yname", nh.i18n_format("You snuff out %s.",
+                              sword:namefn("yname", nil, true)),
+      "Spegni la tua spada lunga.");
+check("yname, contracted",
+      nh.i18n_format("The grease on %s washes off.",
+                     sword:namefn("yname", nil, true)),
+      "Il grasso sulla tua spada lunga viene lavato via.");
+check("the, contracted",
+      nh.i18n_format("A coating wears off %s.",
+                     sword:namefn("thesimpleoname", nil, true)),
+      "Un rivestimento si stacca dalla spada lunga.");
+-- monsters: the noun with its article, the sex of the monster, a name
+-- takes none, what cannot be seen is "qualcosa", and an untranslated kind
+-- is English; the verb of the message agrees with the noun
+local function mon(sp, opts, key) return nh.monnames(sp, opts)[key]; end
+check("monster", mon("newt", nil, "mon_nam"), "il tritone");
+check("monster, a", mon("newt", nil, "a_monnam"), "un tritone");
+check("monster, female", mon("jackal", { female = true }, "mon_nam"),
+      "la sciacalla");
+check("pet", mon("kitten", { tame = true }, "y_monnam"), "il tuo gattino");
+check("pet, female", mon("little dog", { tame = true, female = true },
+                         "y_monnam"), "la tua cagnolina");
+check("pet, saddled", mon("pony", { tame = true, saddle = true },
+                          "y_monnam"), "il tuo pony sellato");
+check("pet with a name", mon("kitten", { tame = true, name = "Tom" },
+                             "y_monnam"), "Tom");
+check("unseen", mon("newt", { blind = true }, "Monnam"), "Qualcosa");
+check("shopkeeper", mon("shopkeeper", { shk = "Izchak" }, "Monnam"),
+      "Izchak");
+-- (the seed has no owlbear or soldier ant)
+check("no entry, the", mon("owlbear", nil, "mon_nam"), "the owlbear");
+check("no entry, a", mon("soldier ant", nil, "a_monnam"), "a soldier ant");
+local function msg(fmt, sp, opts, key)
+   return nh.i18n_format(fmt, mon(sp, opts, key));
+end
+check("message", msg("%s dies!", "newt", nil, "Monnam"), "Il tritone muore!");
+check("message, participle", msg("%s is destroyed!", "gnome lord", nil,
+                                 "Monnam"), "Il signore gnomo \u{e8} distrutto!");
+check("message, participle, female", msg("%s is frightened.", "jackal",
+                                         { female = true }, "Monnam"),
+      "La sciacalla \u{e8} spaventata.");
+check("message, unseen", msg("%s blinds you!", "newt", { blind = true },
+                             "Monnam"), "Qualcosa ti acceca!");
+check("message, article kept", msg("You strike %s from behind!", "dwarf",
+                                   nil, "mon_nam"),
+      "Colpisci il nano alle spalle!");
+check("message, a name", msg("%s gets angry!", "kitten",
+                             { tame = true, name = "Tom" }, "Monnam"),
+      "Tom si arrabbia!");
 nh.language("");
 check("English again", obj.new("blessed +2 long sword"):doname(true),
       "a blessed +2 long sword");
