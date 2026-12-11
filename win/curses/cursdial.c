@@ -806,10 +806,9 @@ curs_menu_set_bottom_heavy(winid wid)
     return;
 }
 
-/* Menu lines may have fields separated by tabs (iflags.menu_tab_sep, which
-   curses_init_nhwindows() sets).  Replace the tabs by spaces so that the
-   fields of all such lines line up; hacklib.c does the arithmetic, shared
-   with tty. */
+/* Menu lines may have fields separated by tabs (iflags.menu_tab_sep, a
+   wizard-mode option).  Replace the tabs by spaces so that the fields of
+   all such lines line up; hacklib.c does the arithmetic, shared with tty. */
 static void
 curs_tab_columns(nhmenu *menu)
 {
