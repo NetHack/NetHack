@@ -765,7 +765,10 @@ staticfn boolean
 cnf_line_NAME(char *bufp)
 {
     /* [a character which would be cut in half is left out] */
-    (void) strncpy(svp.plname, bufp, utf8_cut_bytes(bufp, PL_NSIZ - 1));
+    size_t n = utf8_cut_bytes(bufp, PL_NSIZ - 1);
+
+    (void) strncpy(svp.plname, bufp, n);
+    svp.plname[n] = '\0'; /* strncpy() does not end a cut copy */
     return TRUE;
 }
 
