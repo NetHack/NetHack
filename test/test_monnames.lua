@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_monnames.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Pin the English names of monsters.  x_monnam() and everything built on it
 -- (mon_nam, Monnam, a_monnam, y_monnam, noit_*, some_*, noname_monnam,
 -- Adjmonnam, m_monnam, l_monnam, mon_nam_too, distant_monnam) is what every

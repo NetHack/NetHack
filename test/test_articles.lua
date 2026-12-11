@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_articles.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the possessive and article family with a language: yname() and
 -- friends put the language's "your" (or the owner) in front of a noun
 -- phrase, aobjnam() counts with the catalog's template, makeplural() and
