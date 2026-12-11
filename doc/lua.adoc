@@ -493,7 +493,7 @@ Example:
 
 === rip
 
-Show the tombstone of a hero of the given name killed by the given thing, in a text window, then put the real name and cause of death back. For tests, since dying in a test game is not easy.
+Show the tombstone of a hero of the given name killed by the given thing, in a text window, then put the real name and cause of death back. Like any text window it waits for a key. For tests that look at the screen, since dying in a test game is not easy; a script that calls it can be run with `#wizloadlua`.
 
 Example:
 

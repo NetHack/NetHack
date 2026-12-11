@@ -1071,8 +1071,9 @@ nhl_copynchars(lua_State *L)
 }
 
 /* rip("name", "killer"): show the tombstone of a hero called "name" who
-   was killed by "killer", in a text window; for test/test_*.lua, since
-   dying in a test game is not easy */
+   was killed by "killer", in a text window, which waits for a key; for
+   tests that look at the screen, since dying in a test game is not easy
+   (run with #wizloadlua, say) */
 staticfn int
 nhl_rip(lua_State *L)
 {
