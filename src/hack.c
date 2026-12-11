@@ -861,13 +861,15 @@ dosinkfall(void)
         ELevitation = HLevitation = 0L;
         You("crash to the floor!");
         dmg = rn1(8, 25 - (int) ACURR(A_CON));
-        losehp(Maybe_Half_Phys(dmg), fell_on_sink, NO_KILLER_PREFIX);
+        losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), fell_on_sink,
+               NO_KILLER_PREFIX);
         exercise(A_DEX, FALSE);
         selftouch("Falling, you");
         for (obj = svl.level.objects[u.ux][u.uy]; obj; obj = obj->nexthere)
             if (obj->oclass == WEAPON_CLASS || is_weptool(obj)) {
                 You("fell on %s.", doname(obj));
-                losehp(Maybe_Half_Phys(rnd(3)), fell_on_sink,
+                losehp(Maybe_Adjust_Phys(rnd(3), STRANGE_OBJECT),
+                       fell_on_sink,
                        NO_KILLER_PREFIX);
                 exercise(A_CON, FALSE);
             }
@@ -3577,7 +3579,32 @@ in_town(coordxy x, coordxy y)
     for (sroom = &svr.rooms[0]; sroom->hx > 0; sroom++) {
         if (sroom->nsubrooms > 0) {
             has_subrooms = TRUE;
+#if 0
+            /*
+             * Since 8e6cf38, a special-level room that gets
+             * subrooms is flagged irregular, and inside_room() then
+             * only matches squares whose roomno is the parent room's.
+             * Shops, temples and houses in a nested des.room Minetown
+             * (Town Square, Alley Town, College Town, Bazaar Town)
+             * have their own roomno, and their walls and doors are
+             * edges, so in_town() returned FALSE on all of them.
+             * is_izchak() therefore failed while Izchak stood in his
+             * shop: #chat gave the generic shoplifter line,
+             * "Always Talk To The Wise Old Man" was never awarded,
+             * and the Devteam Office hint for missing code scrolls
+             * never appeared. The town watch also ignored kicked,
+             * dug or picked building doors and walls there. The
+             * TNNT code checks the town room's bounding box, which
+             * is what inside_room() did for these rooms before they
+             * became irregular.
+             */
             if (inside_room(sroom, x, y))
+#else
+            /* TNNT - not inside_room(): a room with subrooms is flagged
+                irregular, which would leave out the town's buildings */
+            if (x >= sroom->lx - 1 && x <= sroom->hx + 1 && y >= sroom->ly - 1
+                && y <= sroom->hy + 1)
+#endif
                 return TRUE;
         }
     }

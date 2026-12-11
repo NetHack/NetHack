@@ -1,33 +1,45 @@
+-- NetHack 5.0	test_names.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Pin the English names of objects.  xname() and doname() are what every
--- message about an object prints, and nothing upstream checks their output;
--- the grammar layer (test_grammar.lua) builds names of its own behind the
--- same two functions, and must leave English exactly as it is.
+-- message about an object prints, and nothing else in test/ checks their
+-- output; a later change that translates names behind the same two
+-- functions must leave English exactly as it is.
 --
 -- Two recorded tables at the end of this file (Lua cannot read a data file
 -- from the sandbox, so they live here):
 --   golden_special: 64 hand picked objects with the states the name code
 --     treats specially (erosion, poison, grease, partly eaten, named,
 --     corpses, statues, containers...), each in four views;
---   golden_types: every object type, in quantity 1 and, where the type
---     merges, 2, blessed, uncursed and cursed, in the same four views.
+--   golden_types: 421 object types, in quantity 1 and, where the type
+--     merges, 2, blessed, uncursed and cursed, in the same four views
+--     (1659 rows).
 -- The four views of an object o: o:doname() and o:xname() as the hero sees
 -- it, and o:doname(true) and o:xname(true) as if the hero knew everything
 -- (iflags.override_ID).  The first two show the random appearances of
 -- potions, scrolls, wands, rings, amulets, spellbooks, and the cloaks,
 -- boots, gloves and helmets that have one, which differ from game to game;
--- golden_types records them as false for the types that have one and
+-- golden_types records them as false for those 172 types (663 rows) and
 -- leaves them out of the comparison.  Everything else was identical in 40
--- games (172 of the rows, nearly all potions, scrolls and the like).  Not covered: corpses, statues, figurines, tins, eggs, novels,
+-- games.  Not covered: corpses, statues, figurines, tins, eggs, novels,
 -- globs and poisonable missiles (their name depends on a random monster,
 -- title or poisoning; golden_special has some of them in a fixed state),
 -- and objects the hero has learned about (price, uses, named, called).
--- Recorded for a Valkyrie, which is what tools/nhtest.py plays: a role
--- that starts out knowing more types shows fewer appearances.
 --
--- Recorded on the game as it was before any language code touched
--- xname()/doname(), and checked again with no language, with a catalog
--- that has no grammar section, and, for the names it does not translate,
--- with one that has.
+-- What the hero sees depends on the character: a Valkyrie starts out
+-- knowing the non-magic weapons and armor, a Priest sees B/U/C, a Samurai
+-- gets Japanese names, and a slime mold takes the name of the fruit
+-- option.  The rows hold for a Valkyrie with the default fruit, so the
+-- test stops at once for any other.  It turns implicit_uncursed on and
+-- wizweight off for its run, since both change doname(), and puts them
+-- back after.
+--
+-- The rows were printed by these same calls on the game as it was before
+-- any language code touched xname()/doname(), and they are checked with no
+-- language, with a catalog that has no grammar section, and, for the names
+-- it does not translate, with one that has.  A deliberate change to a name
+-- means editing its rows.
 
 local orig_lang = nh.language();
 
@@ -1942,30 +1954,48 @@ golden_types = {
 
 -- ---- run ----
 
-nh.language("");
-english();
--- a catalog with no grammar section changes nothing either
-local lang = nh.language("zz");
-check("language(zz)", lang, "zz");
-english();
--- a catalog with a grammar section and a few names: everything it has no
--- noun for is still wholly English, with no half translated phrase
--- (test/lang_zi.po, see test_grammar.lua for what it does translate)
-lang = nh.language("zi");
-check("language(zi)", lang, "zi");
--- (parts of the names it has, which also cover their plurals)
-local translated = { "long sword", "small shield", "leather armor",
-                     "food ration", "leather gloves", "clove", "sprig",
-                     "dagger" };
-english(function(xname_id)
-   for _, t in ipairs(translated) do
-      if xname_id:find(t, 1, true) then
-         return true;
-      end
-   end
-   return false;
-end);
-nh.language("");
-english();
+if u.role ~= "Valkyrie" or nh.get_config("fruit") ~= "slime mold" then
+   error("test_names.lua: the names were recorded for a Valkyrie with the"
+         .. " default fruit, slime mold; this game has a " .. u.role
+         .. " and " .. tostring(nh.get_config("fruit")), 0);
+end
+local orig_iu = nh.get_config("implicit_uncursed");
+local orig_ww = nh.get_config("wizweight");
+nh.parse_config("OPTIONS=implicit_uncursed,!wizweight");
 
+local function run()
+   nh.language("");
+   english();
+   -- a catalog with no grammar section changes nothing either
+   local lang = nh.language("zz");
+   check("language(zz)", lang, "zz");
+   english();
+   -- a catalog with a grammar section and a few names: everything it has no
+   -- noun for is still wholly English, with no half translated phrase
+   -- (test/lang_zi.po, see test_grammar.lua for what it does translate)
+   lang = nh.language("zi");
+   check("language(zi)", lang, "zi");
+   -- (parts of the names it has, which also cover their plurals)
+   local translated = { "long sword", "small shield", "leather armor",
+                        "food ration", "leather gloves", "clove", "sprig",
+                        "dagger" };
+   english(function(xname_id)
+      for _, t in ipairs(translated) do
+         if xname_id:find(t, 1, true) then
+            return true;
+         end
+      end
+      return false;
+   end);
+   nh.language("");
+   english();
+end
+
+local ok, err = pcall(run);
 nh.language(orig_lang);
+nh.parse_config("OPTIONS=" .. (orig_iu == "true" and "" or "!")
+                .. "implicit_uncursed," .. (orig_ww == "true" and "" or "!")
+                .. "wizweight");
+if not ok then
+   error(err, 0);
+end

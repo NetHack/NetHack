@@ -316,6 +316,7 @@ struct _create_particular_data {
     int which;
     int fem;        /* -1, MALE, FEMALE, NEUTRAL */
     int genderconf;    /* conflicting gender */
+    int worm_segs;
     char monclass;
     boolean randmonst;
     boolean maketame, makepeaceful, makehostile;
@@ -472,6 +473,7 @@ struct entity {
 struct enum_dump {
     int val;
     const char *nm;
+    const char *comment;
 };
 
 /*
@@ -963,6 +965,21 @@ struct autopickup_exception {
     struct autopickup_exception *next;
 };
 
+enum pseudoobj_indices {
+    pseudo_nothing,
+    pseudo_hands,
+    pseudo_terrain,
+    pseudo_failedwish,
+    pseudo_failedterrain,
+    pseudo_max
+};
+#define Is_pseudoobj(o) \
+    ((o) == &pseudoobj[pseudo_nothing]           \
+     || (o) == &pseudoobj[pseudo_hands]          \
+     || (o) == &pseudoobj[pseudo_terrain]        \
+     || (o) == &pseudoobj[pseudo_failedwish]     \
+     || (o) == &pseudoobj[pseudo_failedterrain])
+
 /* at most one of `door' and `box' should be non-null at any given time */
 struct xlock_s {
     struct rm *door;
@@ -1253,7 +1270,7 @@ typedef uint32_t mmflags_nht;     /* makemon MM_ flags */
  * need to retain the dmg value beyond that call scope.
  * Take care to ensure it doesn't get used more than once in other instances.
  */
-#define Maybe_Half_Phys(dmg) \
+#define Maybe_Adjust_Phys(dmg, otyp) \
     ((Half_physical_damage) ? (((dmg) + 1) / 2) : (dmg))
 
 /* flags for special ggetobj status returns */
