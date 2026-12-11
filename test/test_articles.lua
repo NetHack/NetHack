@@ -86,6 +86,8 @@ local _, r = nh.i18n_owned("your kitten's ", true, "pugnale");
 check("owner, monster in English: all English", r, -1);
 local _, r2 = nh.i18n_owned("your ", false, "gizmo");
 check("not a phrase of the language: English", r2, 0);
+local _, r2m = nh.i18n_owned("il gattino's ", true, "gizmo");
+check("not a phrase, a monster's: all English", r2m, -1);
 nh.i18n_note("spada lunga", 1, 0, 0);
 local s3, r3 = nh.i18n_owned("", false, "spada lunga");
 check("no owner word", s3 .. r3, "spada lunga1");
