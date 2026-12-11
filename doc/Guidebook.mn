@@ -6394,7 +6394,7 @@ large unless it is actively maintained.
 .
 .lp
 CRASHREPORTURL\ =\ If set to
-\f(CRhttps://www.nethack.org/links/cr-5.0.1.html\fP
+\f(CRhttps://www.nethack.org/links/cr-5.0.0.html\fP
 and support is compiled in, brings up a browser window pre-populated with
 the information needed to report a problem if the game panics or ends
 up in an internally inconsistent state, or if the #bugreport command is
