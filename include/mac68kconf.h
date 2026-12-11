@@ -131,7 +131,7 @@ extern int macunlink(const char *);
 
 /*
  * Define PORT_HELP to be the name of the port-specfic help file.
- * This file is included into the resource fork of the application.
+ * The packaging rules ship it next to nhdat, where dlb_fopen() finds it.
  */
 #define PORT_HELP "MacHelp"
 

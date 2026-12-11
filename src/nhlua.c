@@ -69,6 +69,7 @@ staticfn int nhl_rip(lua_State *);
 staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
+staticfn void nhl_i18n_check_args(lua_State *, int, const char *);
 staticfn int nhl_language(lua_State *);
 staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
@@ -145,6 +146,7 @@ typedef struct nhl_user_data {
 
 #ifdef NHL_SANDBOX
     jmp_buf jb;
+    int pcall_depth;    /* nhl_pcall() calls in progress */
 #endif
 } nhl_user_data;
 
@@ -1125,6 +1127,26 @@ nhl_ngettext(lua_State *L)
     return 1;
 }
 
+/* the format of nh.i18n_format goes to a printf, so what it expects must be
+   exactly what it gets: a Lua string where it reads a char *, a Lua integer
+   where it reads an int, and nothing it cannot read (%n, %f, ...); raise a
+   Lua error otherwise, before anything is formatted */
+staticfn void
+nhl_i18n_check_args(lua_State *L, int fmtidx, const char *fmt)
+{
+    char types[3];
+    int i, n = lua_gettop(L) - fmtidx;
+
+    if (i18n_fmt_types(fmt, types, 3) != n)
+        nhl_error(L, "Bad format or wrong number of args");
+    for (i = 0; i < n; ++i) {
+        if (types[i] == 's' ? lua_type(L, fmtidx + 1 + i) != LUA_TSTRING
+            : ((types[i] != 'i' && types[i] != 'u')
+               || !lua_isinteger(L, fmtidx + 1 + i)))
+            nhl_error(L, "Arg does not match the format");
+    }
+}
+
 /* language() returns the current language code, "" for none;
    language("it") loads that language first; the second result is the
    number of catalog entries that could not be used */
@@ -1135,8 +1157,10 @@ nhl_language(lua_State *L)
 
     if (argc > 1)
         nhl_error(L, "Wrong args");
-    if (argc == 1)
+    if (argc == 1) {
+        (void) i18n_choose_language(luaL_checkstring(L, 1));
         (void) i18n_set_language(luaL_checkstring(L, 1));
+    }
     lua_pushstring(L, i18n_language());
     lua_pushinteger(L, i18n_skipped());
 
@@ -1158,6 +1182,7 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     int (*snp)(char *, size_t, const char *, ...)
         = fit ? i18n_snprintf_fit : i18n_snprintf;
 
+    nhl_i18n_check_args(L, fmtidx, fmt);
     if (n > 3)
         nhl_error(L, "Wrong args");
     for (i = 0; i < n; ++i) {
@@ -1374,6 +1399,7 @@ nhl_monnames(lua_State *L)
     mtmp->mtame = nhl_monopt(L, has_opts, "tame") ? 10 : 0;
     mtmp->mpeaceful = nhl_monopt(L, has_opts, "peaceful") ? 1 : 0;
     mtmp->minvis = nhl_monopt(L, has_opts, "invisible") ? 1 : 0;
+    /* set for every type, so that the names are the same in every game */
     mtmp->female = nhl_monopt(L, has_opts, "female") ? 1 : 0;
     if (nhl_monopt(L, has_opts, "saddle"))
         mtmp->misc_worn_check |= W_SADDLE;
@@ -1391,19 +1417,21 @@ nhl_monnames(lua_State *L)
         if (lua_isstring(L, -1)) {
             neweshk(mtmp);
             mtmp->isshk = 1;
-            Strcpy(ESHK(mtmp)->shknam, lua_tostring(L, -1));
+            Snprintf(ESHK(mtmp)->shknam, sizeof ESHK(mtmp)->shknam, "%s",
+                     lua_tostring(L, -1));
         }
         lua_pop(L, 1);
         lua_getfield(L, 2, "name");
         if (lua_isstring(L, -1))
             christen_monst(mtmp, lua_tostring(L, -1));
         lua_pop(L, 1);
+        /* kept after the pop: only a string the table holds will do */
         lua_getfield(L, 2, "adj");
-        if (lua_isstring(L, -1))
+        if (lua_type(L, -1) == LUA_TSTRING)
             adj = lua_tostring(L, -1);
         lua_pop(L, 1);
         lua_getfield(L, 2, "only");
-        if (lua_isstring(L, -1))
+        if (lua_type(L, -1) == LUA_TSTRING)
             only = lua_tostring(L, -1);
         lua_pop(L, 1);
     }
@@ -2684,17 +2712,30 @@ nhl_pcall(lua_State *L, int nargs, int nresults, const char *name)
             nud->steps = nud->perpcall;
             nud->statctr = 0;
         }
-        if (setjmp(nud->jb)) {
-            /* panic, because we don't know if the game state is corrupt */
-            /* XXX can we get a lua stack trace as well? */
-            panic("Lua time exceeded %d:%s", nud->sid,
-                  nud->name ? nud->name : "(unknown)");
+        /* only the outermost call sets the jump: a nested call (a
+           selection iterator's callback, a des.room contents function)
+           has returned, and its frame is gone, by the time the outer
+           chunk can run out of steps */
+        if (!nud->pcall_depth) {
+            if (setjmp(nud->jb)) {
+                /* panic, because we don't know if the game state is
+                   corrupt */
+                /* XXX can we get a lua stack trace as well? */
+                panic("Lua time exceeded %d:%s", nud->sid,
+                      nud->name ? nud->name : "(unknown)");
+            }
         }
     }
+    if (nud)
+        nud->pcall_depth++;
 #endif
 
     rv = lua_pcall(L, nargs, nresults, 1);
 
+#ifdef NHL_SANDBOX
+    if (nud)
+        nud->pcall_depth--;
+#endif
     lua_remove(L, 1); /* remove handler */
 
 #ifdef NHL_SANDBOX
@@ -3575,6 +3616,9 @@ nhlL_newstate(nhl_sandbox_info *sbi, const char *name)
             return 0;
         nud->L = NULL;
         nud->memlimit = sbi->memlimit;
+#ifdef NHL_SANDBOX
+        nud->pcall_depth = 0;
+#endif
         nud->perpcall = 0; /* set up below, if needed */
         nud->steps = 0;
         nud->osteps = 0;

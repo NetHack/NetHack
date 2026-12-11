@@ -48,7 +48,7 @@ extern char *build_dlb_filename(const char *);
 #endif
 #endif
 #ifndef FILENAME_CMP
-#define FILENAME_CMP strcmp /* case sensitive */
+#define FILENAME_CMP strcmp /* case-sensitive */
 #endif
 
 #endif /* DLBLIB */

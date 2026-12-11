@@ -1,5 +1,5 @@
-/* NetHack 5.0 i18n_obj.c */
-/* Copyright (c) NetHack i18n contributors, 2026. */
+/* NetHack 5.0	i18n_obj.c	*/
+/* Copyright (c) Gabriele Brosulo, 2026. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
@@ -520,8 +520,9 @@ i18n_template(const char *msgid, const char *name, char *out, size_t siz)
    'mon', must be a phrase of the language or all of it is English).
    Returns 1 and the result in 'out' (remembered), 0 if 'name' is not a
    phrase of the language and English is right, -1 if it is but the
-   language cannot say it: the caller then makes the whole thing in
-   English. */
+   language cannot say it, or if it is not and a monster owns it (whose
+   name shk_your() would give in the language): the caller then makes the
+   whole thing in English. */
 int
 i18n_owned(
     const char *pre,
@@ -535,7 +536,7 @@ i18n_owned(
     size_t len, olen, n;
 
     if (!i18n_recall(name, &m, &len))
-        return 0;
+        return mon ? -1 : 0;
     Snprintf(np, sizeof np, "%.*s", (int) len, name);
     Snprintf(rest, sizeof rest, "%s", name + len); /* out may be name */
     if (!i18n_english(name, eng, sizeof eng))

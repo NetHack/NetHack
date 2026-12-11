@@ -2118,7 +2118,7 @@ level_difficulty(void)
     return res;
 }
 
-/* within same branch, or else main dungeon <-> gehennom */
+/* within same branch, or else main dungeon <-> Gehennom */
 #define dlev_in_current_branch(dlev) \
     (dlev.dnum == u.uz.dnum                     \
      || (u.uz.dnum == valley_level.dnum         \

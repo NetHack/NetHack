@@ -57,7 +57,7 @@ FNR == 1	{ output_dep()			#finish previous file
 		  #[3.4.0: gnomehack headers currently aren't in include]
 		  #[3.6.2: Qt4 headers aren't in include either]
 		  #[3.6.2: curses headers likewise]
-		  #[NetHack 5.0.0: Qt headers have moved; process 'moc' files]
+		  #[NetHack 5.0: Qt headers have moved; process 'moc' files]
 		  if (incl ~ /[.]h$/) {
 		    if (incl ~ "curses[.]h")
 		      incl = ""	# skip "curses.h"; it should be <curses.h>
