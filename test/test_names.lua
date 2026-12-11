@@ -64,10 +64,11 @@ end
 
 -- { what, quantity, blessed/uncursed/cursed, doname, xname, identified
 --   doname, identified xname }; what is the end of the wish, "empty
---   unlocked" and the +0 are put in front so no state is random
+--   unlocked untrapped" and the +0 are put in front so no state is random
 local function check_type(g)
-   local wish = (g[2] > 1 and (g[2] .. " ") or "") .. "empty unlocked "
-                .. buc_word[g[3]] .. " +0 " .. g[1];
+   local wish = (g[2] > 1 and (g[2] .. " ") or "")
+                .. "empty unlocked untrapped " .. buc_word[g[3]]
+                .. " +0 " .. g[1];
    local o = obj.new(wish);
    check("quantity of " .. wish, o:totable().quan, g[2]);
    if g[4] then
@@ -207,7 +208,7 @@ golden_special = {
    { "empty uncursed sack",
      "a bag", "bag",
      "an empty uncursed sack", "sack" },
-   { "empty locked large box",
+   { "empty locked untrapped large box",
      "a large box", "large box",
      "an empty uncursed locked large box", "large box" },
    { "empty broken chest",
