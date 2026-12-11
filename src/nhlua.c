@@ -1076,14 +1076,16 @@ nhl_copynchars(lua_State *L)
 staticfn int
 nhl_rip(lua_State *L)
 {
+    const char *name = luaL_checkstring(L, 1),
+               *killer = luaL_checkstring(L, 2);
     char savedname[PL_NSIZ];
     struct kinfo savedk = svk.killer;
     winid win;
 
+    /* both arguments read first: a missing one ends the call at once */
     Strcpy(savedname, svp.plname);
-    copynchars(svp.plname, luaL_checkstring(L, 1), PL_NSIZ - 1);
-    copynchars(svk.killer.name, luaL_checkstring(L, 2),
-               (int) sizeof svk.killer.name - 1);
+    copynchars(svp.plname, name, PL_NSIZ - 1);
+    copynchars(svk.killer.name, killer, (int) sizeof svk.killer.name - 1);
     svk.killer.format = KILLED_BY;
     win = create_nhwindow(NHW_TEXT);
     outrip(win, DIED, getnow());
