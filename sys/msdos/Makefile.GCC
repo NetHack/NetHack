@@ -1408,7 +1408,7 @@ $(TARGETPFX)files.o: files.c $(HACK_H) ../include/dlb.h ../include/wintty.h \
 $(TARGETPFX)fountain.o: fountain.c $(HACK_H)
 $(TARGETPFX)hack.o: hack.c $(HACK_H)
 $(TARGETPFX)hacklib.o: hacklib.c $(HACK_H)
-$(TARGETPFX)i18n.o: i18n.c $(HACK_H)
+$(TARGETPFX)i18n.o: i18n.c $(HACK_H) ../include/dlb.h
 $(TARGETPFX)i18n_mon.o: i18n_mon.c $(HACK_H)
 $(TARGETPFX)i18n_obj.o: i18n_obj.c $(HACK_H)
 $(TARGETPFX)iactions.o: iactions.c $(HACK_H)
