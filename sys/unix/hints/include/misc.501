@@ -67,12 +67,17 @@ CPLUSPLUS_NEEDED = 1
 endif
 endif
 
+ifdef MAKEFILE_DOC
 ifdef USE_MANDOC
 NROFF = mandoc
 MAN2TXTPRE = -T ascii
 MAN2TXTPOST= | col -b
 else
 #
+# First detect whether nroff is a valid command on this system
+NROFFEXISTS := $(shell command -v nroff 2>/dev/null)
+ifdef NROFFEXISTS
+NROFF = nroff
 # Detect groff.
 NROFFISGROFF := $(shell echo `nroff --version | grep -c 'GNU.*groff.*version'`)
 #$(info NROFFISGROFF=$(NROFFISGROFF))
@@ -105,7 +110,11 @@ else
 MAN2TXTPRE += -c
 endif  # end groff less than 1.23
 endif  # end groff-specific
+else
+#$(info There is no nroff, only zuul)
+endif  # NROFFEXISTS
 endif  # not USE_MANDOC
+endif  # MAKEFILE_DOC
 
 #end of hints/include/misc
 #==============================================================================
