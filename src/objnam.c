@@ -2417,6 +2417,13 @@ paydoname(struct obj *obj)
     char *p;
     unsigned save_cknown = obj->cknown;
     boolean save_wizweight = iflags.wizweight;
+    /* in the language, a container's decorations are templates; without
+       all of them, the whole name is English, never half translated */
+    boolean english = (Has_contents(obj) && i18n_names()
+                       && !(i18n_known("objnam", "your %s")
+                            && i18n_known("objnam", "an unpaid %s")
+                            && i18n_known("objnam", "%s and its contents")
+                            && i18n_known("objnam", "the contents of %s")));
 
     if (Has_contents(obj))
         obj->cknown = 0;
@@ -2424,20 +2431,17 @@ paydoname(struct obj *obj)
     iflags.wizweight = FALSE;
     /* suppress invent-style price; caller will add billing-style price */
     iflags.suppress_price++;
+    if (english)
+        i18n_names_suspend(1);
     p = doname_base(obj, 0U);
+    if (english)
+        i18n_names_suspend(-1);
     iflags.suppress_price--;
     iflags.wizweight = save_wizweight;
 
     if (Has_contents(obj)) {
-        /* in the language, the decorations are templates (all of them
-           or none, so that a name is never half translated) */
-        char *lp = (i18n_names() && p != 0) ? nextobuf() : (char *) 0;
-
-        if (lp && !(i18n_known("objnam", "your %s")
-                    && i18n_known("objnam", "an unpaid %s")
-                    && i18n_known("objnam", "%s and its contents")
-                    && i18n_known("objnam", "the contents of %s")))
-            releaseobuf(lp), lp = (char *) 0;
+        char *lp = (i18n_names() && !english && p != 0) ? nextobuf()
+                                                        : (char *) 0;
         /* buy_container() sets no_charge for a container that has just
            been purchased so that when paydoname() is called by
            shk_names_obj(), we'll provide "a/an <container>" instead of
