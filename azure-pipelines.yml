@@ -209,7 +209,6 @@ steps:
     ls -d /Applications/Xcode*
     sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
     xcodebuild -version
-  displayName: 'Select Xcode 26'
     brew install groff
     cd sys/unix
     sh setup.sh hints/macos.501
