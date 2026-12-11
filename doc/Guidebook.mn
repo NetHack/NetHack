@@ -6362,7 +6362,7 @@ Allows the following placeholders:
 .PL \f(CR%%\fP
 literal \(oq\f(CR%\fP\(cq
 .PL \f(CR%v\fP
-version (eg. \(lq\f(CR5.0.0\-0\fP\(rq)
+version (eg. \(lq\f(CR5.0.1\-0\fP\(rq)
 .PL \f(CR%u\fP
 game UID
 .PL \f(CR%t\fP
