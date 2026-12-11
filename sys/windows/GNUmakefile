@@ -221,6 +221,7 @@ SRC     =../src
 SSYS    =../sys/share
 SNDSYS  =../sound/windsound
 MSWSYS  =../sys/windows
+UNIXSYS =../sys/unix
 TTY     =../win/tty
 MSWIN   =../win/win32
 WCHAIN  =../win/chain
@@ -985,6 +986,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo bogusmon >> $(DLBLST)
 	echo tribute >> $(DLBLST)
 	cd $(DAT) ; ls -1 *.lua >> $(DLBLST)
+	cd $(DAT) ; ls -1 lang_*.po >> $(DLBLST)
 
 $(DLB): $(SRC)/nhdat$(NHV) | $(GAMEDIR)
 	cp $(SRC)/nhdat$(NHV) $@
@@ -1011,7 +1013,7 @@ else  # GIT_AVAILABLE no
 CURLLUASRC=http://www.lua.org/ftp/lua-5.4.8.tar.gz
 CURLLUADST=lua-5.4.8.tar.gz
 
-CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.1.zip
+CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.4.zip
 CURLPDCDST=$(PDCURSES).zip
 
 fetchpdcurses:
@@ -1167,7 +1169,7 @@ COREOBJS = $(addsuffix .o, allmain alloc apply artifact attrib ball bones botl \
 	   dbridge decl detect dig display dlb do do_name do_wear \
 	   dog dogmove dokick dothrow drawing dungeon \
 	   earlyarg eat end engrave exper explode extralev files fountain \
-	   getpos glyphs hack i18n iactions insight invent isaac64 light lock \
+	   getpos glyphs hack i18n i18n_obj iactions insight invent isaac64 light lock \
 	   mail makemon mcastu mdlib mhitm mhitu minion mklev mkmap mkmaze mkobj mkroom \
 	   mon mondata monmove monst mplayer mthrowu muse music \
 	   nhlobj nhlsel nhlua windsound o_init objects objnam options \
@@ -1454,6 +1456,9 @@ $(GAMEDIR)/NetHack.txt: $(DOC)/nethack.txt
 
 $(GAMEDIR)/record:
 	touch $@
+
+$(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
+	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@

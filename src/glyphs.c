@@ -847,7 +847,7 @@ shuffle_customizations(void)
         for (i = 0; i < NUM_OBJECTS; i++) {
             duplicate[i] = -1;
 #ifdef ENHANCED_SYMBOLS
-            tmp_u[i] = (struct unicode_representation *) 0;
+            tmp_u[i] =  (struct unicode_representation *) 0;
 #endif
             tmp_customcolor[i] = 0;
             tmp_color256idx[i] = 0;
@@ -871,21 +871,25 @@ shuffle_customizations(void)
                 tmp_customcolor[i] = other_customcolor;
                 tmp_color256idx[i] = other_color256idx;
 #ifdef ENHANCED_SYMBOLS
-                if (other) {
+                if (other && other->utf8str) {
                     tmp_u[i] = (struct unicode_representation *) alloc(
                         sizeof *tmp_u[i]);
-                    *tmp_u[i] = *other;
-                    if (other->utf8str != NULL) {
-                        tmp_u[i]->utf8str =
+                    tmp_u[i]->utf8str =
                             (uint8 *) dupstr((const char *) other->utf8str);
-                    }
+                    tmp_u[i]->utf32ch = other->utf32ch;
                 }
 #endif
             } else {
                 tmp_customcolor[i] = obj_glyphs[idx].customcolor;
                 tmp_color256idx[i] = obj_glyphs[idx].color256idx;
 #ifdef ENHANCED_SYMBOLS
-                tmp_u[i] = obj_glyphs[idx].u;
+                if (obj_glyphs[idx].u && obj_glyphs[idx].u->utf8str) {
+                    tmp_u[i] = (struct unicode_representation *) alloc(
+                        sizeof *tmp_u[i]);
+                    tmp_u[i]->utf8str = (uint8 *) dupstr(
+                        (const char *) obj_glyphs[idx].u->utf8str);
+                    tmp_u[i]->utf32ch = obj_glyphs[idx].u->utf32ch;
+                }
 #endif
                 if (
 #ifdef ENHANCED_SYMBOLS
@@ -905,10 +909,18 @@ shuffle_customizations(void)
             /* Some glyphmaps may not have been transferred */
 #ifdef ENHANCED_SYMBOLS
             if (obj_glyphs[i].u != NULL) {
-                free(obj_glyphs[i].u->utf8str);
-                free(obj_glyphs[i].u);
+                free((genericptr_t) obj_glyphs[i].u->utf8str);
+                free((genericptr_t) obj_glyphs[i].u);
             }
-            obj_glyphs[i].u = tmp_u[i];
+            if (tmp_u[i] != NULL && tmp_u[i]->utf8str) {
+                obj_glyphs[i].u = (struct unicode_representation *) alloc(
+                    sizeof *obj_glyphs[i].u);
+                obj_glyphs[i].u->utf8str =
+                    (uint8 *) dupstr((const char *) tmp_u[i]->utf8str);
+                obj_glyphs[i].u->utf32ch = tmp_u[i]->utf32ch;
+                free((genericptr_t) tmp_u[i]->utf8str);
+                free((genericptr_t) tmp_u[i]);
+            }
 #endif
             obj_glyphs[i].customcolor = tmp_customcolor[i];
             obj_glyphs[i].color256idx = tmp_color256idx[i];
@@ -1070,11 +1082,19 @@ parse_id(
         return 0;
     }
     if (dump_ids) {
+        if (nomakedefs.git_sha) {
+            Fprintf(fp, "NetHack Git SHA: %s\n\n",
+                       nomakedefs.git_sha);
+        }
+
         /* iterate and dump every named glyph */
         for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
             if (compose_glyph_name(glyph, buf, sizeof buf))
                 Fprintf(fp, "(%04d) %s\n", glyph, buf);
         }
+#if defined(WIN32) && !defined(WIN32CON)
+        wait_synch();
+#endif
         return 1;
     }
     if (is_S) {

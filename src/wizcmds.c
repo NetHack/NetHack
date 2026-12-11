@@ -444,12 +444,23 @@ wiz_load_lua(void)
         nhl_sandbox_info sbi = {NHL_SB_SAFE | NHL_SB_DEBUGGING,
                 16*1024*1024, 0, 16*1024*1024};
 
+        size_t blen;
+
         buf[0] = '\0';
         getlin("Load which lua file?", buf);
         if (buf[0] == '\033' || buf[0] == '\0')
             return ECMD_CANCEL;
-        if (!strchr(buf, '.'))
-            strcat(buf, ".lua");
+        /* require a .lua suffix: a dot anywhere is not enough (it let
+           "foo.txt" or a path fragment through), and appending must not
+           overflow buf */
+        blen = strlen(buf);
+        if (blen < 4 || strcmp(buf + blen - 4, ".lua") != 0) {
+            if (blen + 4 >= sizeof buf) {
+                pline("That file name is too long.");
+                return ECMD_CANCEL;
+            }
+            Strcat(buf, ".lua");
+        }
         (void) load_lua(buf, &sbi);
     } else
         pline(unavailcmd, ecname_from_fn(wiz_load_lua));
@@ -462,13 +473,21 @@ wiz_load_splua(void)
 {
     if (wizard) {
         char buf[BUFSZ];
+        size_t blen;
 
         buf[0] = '\0';
         getlin("Load which des lua file?", buf);
         if (buf[0] == '\033' || buf[0] == '\0')
             return ECMD_CANCEL;
-        if (!strchr(buf, '.'))
-            strcat(buf, ".lua");
+        /* require a .lua suffix; appending must not overflow buf */
+        blen = strlen(buf);
+        if (blen < 4 || strcmp(buf + blen - 4, ".lua") != 0) {
+            if (blen + 4 >= sizeof buf) {
+                pline("That file name is too long.");
+                return ECMD_CANCEL;
+            }
+            Strcat(buf, ".lua");
+        }
 
         lspo_reset_level(NULL);
         (void) load_special(buf);

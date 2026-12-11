@@ -1028,7 +1028,10 @@ TODO: add set_impossible(), impossible -> func pointer,
                    (n < 0) ? "format error" : "overflow",
                    func, line);
 #endif
-        str[size - 1] = '\0'; /* make sure it is nul terminated */
+        /* make sure it is nul terminated; with a size of 0 nothing was
+           written, and str[-1] would be outside the buffer */
+        if (size > 0)
+            str[size - 1] = '\0';
     }
 }
 
@@ -1078,7 +1081,7 @@ unicodeval_to_utf8str(int uval, uint8 *buffer, size_t bufsz)
 
 /*
  * UTF-8 decoding and display width.  These are deliberately independent of
- * wchar.h, wcwidth() and the locale; the tty port never calls setlocale().
+ * wchar.h, wcwidth() and the locale; ports differ in calling setlocale().
  * All of them accept arbitrary bytes: anything that is not well-formed UTF-8
  * is treated as single bytes of width 1, so every loop over a string makes
  * progress and nothing reads past the terminating NUL.
