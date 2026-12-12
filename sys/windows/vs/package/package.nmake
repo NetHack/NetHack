@@ -33,6 +33,7 @@ UTIL    = $(ROOTDIR)\util        # Utility source
 SRC     = $(ROOTDIR)\src         # Main source
 SSYS    = $(ROOTDIR)\sys\share   # Shared system files
 MSWSYS  = $(ROOTDIR)\sys\windows # MS windows specific files
+UNIXSYS = $(ROOTDIR)\sys\unix    # Unix specific files
 TTY     = $(ROOTDIR)\win\tty     # window port files (tty)
 MSWIN   = $(ROOTDIR)\win\win32   # window port files (win32)
 WCURSES = $(ROOTDIR)\win\curses  # window port files (curses)
@@ -109,16 +110,17 @@ $(VSBINDIR)\symbols.template: $(BinDir)\symbols.template
 	copy /Y $(BinDir)\symbols.template $@
 $(VSBINDIR)\nethackrc.template: $(BinDir)\nethackrc.template
 	copy /Y $(BinDir)\nethackrc.template $@
-$(VSBINDIR)\sysconf.template: $(BinDir)\sysconf.template
-	copy /Y $(BinDir)\sysconf.template $@
+$(VSBINDIR)\sysconf.template: $(UNIXSYS)\sysconf $(MSWSYS)\sysconf-addons.txt
+	copy /Y $(UNIXSYS)\sysconf+$(MSWSYS)\sysconf-addons.txt $@
+
 $(VSBINDIR)\record:
 	-if not exist $(VSBINDIR)\record. goto>$(VSBINDIR)\record.
 
 showvar:
-	@echo BinDir=[$(BinDir)]
-	@echo Platform=[$(Platform)]
-	@echo PlatformShortName=[$(PlatformShortName)]
-	@echo Configuration=[$(Configuration)]
+	@echo "BinDir=[$(BinDir)]"
+	@echo "Platform=[$(Platform)]"
+	@echo "PlatformShortName=[$(PlatformShortName)]"
+	@echo "Configuration=[$(Configuration)]"
 
 vspackagedir:
 	@if not exist $(VSPACKAGEDIR)\*.* echo creating directory $(VSPACKAGEDIR:\=/)

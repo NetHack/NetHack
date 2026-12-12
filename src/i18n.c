@@ -1,5 +1,5 @@
-/* NetHack 5.0 i18n.c */
-/* Copyright (c) NetHack i18n contributors, 2026. */
+/* NetHack 5.0	i18n.c	*/
+/* Copyright (c) Gabriele Brosulo, 2026. */
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
@@ -26,7 +26,7 @@
  * The table is a chained hash keyed like gettext's: msgid alone, or
  * context + '\004' + msgid.
  *
- * i18n_vsnprintf() is vsnprintf() for formats that have a translation.  A
+ * i18n_vsnprintf() is vsnprintf() for formats that have no translation.  A
  * translated format is never handed to the C library: the English format
  * says what type each argument is, the arguments are read from the va_list
  * in that order, and the translation is rendered one conversion at a time.
@@ -74,8 +74,11 @@
  * with i18n_note() and that are recognized here by their text, so they
  * survive being copied; the rules (genders, agreement classes, articles,
  * contractions, word classes) are entries with msgctxt "grammar" in the
- * catalog.  Without them, or for a phrase nobody registered, a selector
- * picks its first form and an operator leaves the argument as it is.
+ * catalog.  When the catalog is read, an entry is dropped if a selector
+ * does not have one form per agreement class or per gender (any selector,
+ * in a catalog with no genders), or if an operator names an article kind
+ * the catalog lacks.  For a phrase nobody registered, a selector picks its
+ * first form and an operator leaves the argument as it is.
  *
  * A noun phrase that is a name (a pet called Fido, "qualcosa" for a monster
  * nobody sees) is registered as 'fixed': operators then put no article on
@@ -247,6 +250,7 @@ staticfn void i18n_agree(char *, size_t, const char *,
                          const struct i18n_noun *);
 
 static char i18n_lang[I18N_CODELEN];    /* "" when no language is set */
+static char i18n_want[I18N_CODELEN];    /* what the option asked for */
 static struct i18n_entry **i18n_tab;    /* hash buckets, a power of two */
 static unsigned i18n_ntab, i18n_nent;
 static int i18n_nskipped;               /* entries dropped by last load */
@@ -292,6 +296,49 @@ i18n_set_language(const char *code)
     i18n_check_grammar();
     Strcpy(i18n_lang, code);
     return TRUE;
+}
+
+/* record the language the player asked for, without reading the catalog
+   (the data library may not be open yet); FALSE if the code is not usable */
+boolean
+i18n_choose_language(const char *code)
+{
+    if (!code || !*code || !strcmp(code, "en")) {
+        i18n_want[0] = '\0';
+        return TRUE;
+    }
+    if (!i18n_valid_code(code))
+        return FALSE;
+    Strcpy(i18n_want, code);
+    return TRUE;
+}
+
+/* read the catalog of the recorded language; called once the data library
+   is open and before the game windows exist, so a failure is reported
+   with raw_printf() and the game goes on in English */
+void
+i18n_load_chosen(void)
+{
+    int nskipped;
+
+    if (!*i18n_want || !strcmp(i18n_want, i18n_lang))
+        return;
+    if (!i18n_set_language(i18n_want)) {
+        raw_printf("Cannot load language '%s'.", i18n_want);
+        wait_synch();
+    } else if ((nskipped = i18n_skipped()) > 0) {
+        raw_printf("Language '%s': %d bad catalog entr%s skipped.",
+                   i18n_want, nskipped, (nskipped == 1) ? "y" : "ies");
+        wait_synch();
+    }
+}
+
+/* the code recorded by i18n_choose_language(), "" for none; it is what
+   gets saved, so it survives a catalog that would not load */
+const char *
+i18n_chosen(void)
+{
+    return i18n_want;
 }
 
 const char *
@@ -803,6 +850,30 @@ i18n_slots(const struct i18n_conv *cvs, int ncv, enum i18n_atype *slots)
     return n;
 }
 
+/* for a caller that builds the argument list itself: the type of each
+   argument 'fmt' takes, in order, '*' included, as one character each in
+   'types' (not a string): i int (also %c), u unsigned, l long, L unsigned
+   long, q long long, Q unsigned long long, s char *, p void *.  Returns how
+   many, or -1 if the format is not one i18n_vsnprintf() reads (including
+   %n and positional ones) or takes more than 'maxn' arguments */
+int
+i18n_fmt_types(const char *fmt, char *types, int maxn)
+{
+    static const char tchar[] = "iulLqQsp"; /* in enum i18n_atype order */
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    int ncv, n, i;
+    boolean positional;
+
+    if (!i18n_scan(fmt, cvs, &ncv, &positional, FALSE,
+                   (const enum i18n_atype *) 0, 0) || positional
+        || (n = i18n_slots(cvs, ncv, slots)) < 0 || n > maxn)
+        return -1;
+    for (i = 0; i < n; ++i)
+        types[i] = tchar[slots[i]];
+    return n;
+}
+
 /* can the translation 'tr' be rendered from the arguments of English
    format 'eng'? */
 staticfn boolean
@@ -1092,8 +1163,6 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
                        (const struct i18n_noun *const *) 0);
 }
 
-RESTORE_WARNING_FORMAT_NONLITERAL
-
 /* i18n_vsnprintf() for text that goes into a buffer sized for the English:
    a translation that does not fit is dropped for the English, so the player
    sees a complete sentence in one language, not half of one */
@@ -1135,6 +1204,8 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
     va_end(ap);
     return ret;
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* ---- grammar ---- */
 
@@ -1779,7 +1850,8 @@ i18n_number(const char *s, boolean plural, char *out, size_t siz)
     int altg;
 
     if (!i18n_hasgram || (r = i18n_reg_find(s, &len)) == 0
-        || len != strlen(s) || !r->alt[0] || strlen(r->alt) >= siz)
+        || len != strlen(s) || len >= sizeof alt || !r->alt[0]
+        || strlen(r->alt) >= siz)
         return FALSE;
     if ((r->m.number != 0) == (plural != FALSE)) {
         Snprintf(out, siz, "%s", s);
@@ -2565,8 +2637,6 @@ i18n_load(const char *code)
     int c;
 
     Sprintf(fname, "lang_%s.po", code);
-    /* startup reads options before the data library is opened */
-    dlb_init();
     fp = dlb_fopen(fname, RDTMODE);
     if (!fp)
         return FALSE;

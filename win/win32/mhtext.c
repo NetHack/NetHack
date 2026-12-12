@@ -330,17 +330,17 @@ NHEditHookWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch(wParam) {
-        case MENU_FIRST_PAGE:
+        switch(get_menu_key_cmd(wParam)) {
+        case MENUCMD_FIRST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_TOP, 0);
             return 0;
-        case MENU_LAST_PAGE:
+        case MENUCMD_LAST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_BOTTOM, 0);
             return 0;
-        case MENU_NEXT_PAGE:
+        case MENUCMD_NEXT_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_PAGEDOWN, 0);
             return 0;
-        case MENU_PREVIOUS_PAGE:
+        case MENUCMD_PREVIOUS_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_PAGEUP, 0);
             return 0;
         }

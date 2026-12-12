@@ -37,8 +37,8 @@ static void draw_horizontal(boolean);
 static void curs_HPbar(char *, int);
 static void curs_stat_conds(int, int, int *, int *, char *, boolean *);
 static void curs_vert_status_vals(int);
-#ifdef STATUS_HILITES
 static void fit_cols(char *, size_t, const char *, int);
+#ifdef STATUS_HILITES
 static int condcolor(long, unsigned long *);
 static int condattr(long, unsigned long *);
 static int nhattr2curses(int);

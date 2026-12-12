@@ -49,8 +49,10 @@ static int keyq_count = 0;
 static boolean key_is_cont = FALSE;
 
 static int utf8_tail_len(int);
+#ifndef PDCURSES
 static void keyq_append(int, boolean);
 static void keyq_unget(int);
+#endif
 static void queue_utf8_tail(int);
 static int curses_getch_raw(void);
 
@@ -68,6 +70,7 @@ utf8_tail_len(int lead)
     return 0;
 }
 
+#ifndef PDCURSES /* where the queue gets no bytes and gives no keys back */
 static void
 keyq_append(int key, boolean cont)
 {
@@ -94,6 +97,7 @@ keyq_unget(int key)
     keyq_cont[0] = FALSE;
     ++keyq_count;
 }
+#endif /* !PDCURSES */
 
 /* 'lead' has just been read; if it starts a UTF-8 character, read the
    bytes which should follow it (a terminal sends them together, so a
@@ -937,7 +941,12 @@ curses_get_count(int first_digit)
                               * number rather than waiting until 2nd digit */
                              GC_ECHOFIRST);
 
+#ifdef PDCURSES
+    /* its dialogs read with wgetch(), which does not see the queue */
+    ungetch(current_char);
+#else
     keyq_unget(current_char);
+#endif
     if (current_char == '\033') {     /* Cancelled with escape */
         current_count = -1;
     }

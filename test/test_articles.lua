@@ -1,10 +1,20 @@
+-- NetHack 5.0	test_articles.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the possessive and article family with a language: yname() and
 -- friends put the language's "your" (or the owner) in front of a noun
 -- phrase, aobjnam() counts with the catalog's template, makeplural() and
 -- makesingular() take the other form from the catalog, and name functions
 -- are checked with the English text of a phrase when code compares it.
--- test/lang_zi.po has the rules and the nouns; tools/nhtest.py copies it in.
+-- test/lang_zi.po has the rules and the nouns (see test/README.md).
+-- The English rows are a Valkyrie's (a Priest would see the B/U/C that
+-- paydoname() shows), so the test stops at once for any other role.
 
+if u.role ~= "Valkyrie" then
+   error("test_articles.lua: the names below are a Valkyrie's; this game"
+         .. " has a " .. u.role, 0);
+end
 local orig_lang = nh.language();
 
 local function check(what, got, want)
@@ -86,6 +96,8 @@ local _, r = nh.i18n_owned("your kitten's ", true, "pugnale");
 check("owner, monster in English: all English", r, -1);
 local _, r2 = nh.i18n_owned("your ", false, "gizmo");
 check("not a phrase of the language: English", r2, 0);
+local _, r2m = nh.i18n_owned("il gattino's ", true, "gizmo");
+check("not a phrase, a monster's: all English", r2m, -1);
 nh.i18n_note("spada lunga", 1, 0, 0);
 local s3, r3 = nh.i18n_owned("", false, "spada lunga");
 check("no owner word", s3 .. r3, "spada lunga1");

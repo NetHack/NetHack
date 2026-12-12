@@ -815,6 +815,8 @@ status_shown(int fld, const char *val, char *buf, size_t siz)
         || (fld != BL_LEVELDESC && fld != BL_HUNGER && fld != BL_CAP
             && fld != BL_ALIGN))
         return val;
+    if (strlen(val) >= sizeof key) /* never from the core; a test hook */
+        return val;
     Strcpy(key, val);
     if (fld == BL_LEVELDESC) {
         /* "Dlvl:12 ", "Tutorial:1 ", "Home 3", "Fort Ludios", "Air" */
@@ -2744,13 +2746,18 @@ boolean
 parse_status_hl1(char *op, boolean from_configfile)
 {
 #define MAX_THRESH 21
-    char hsbuf[MAX_THRESH][QBUFSZ];
+    /* one extra row that is never written and so always empty:
+       parse_status_hl2() and parse_condition() walk s[] until an empty
+       field and also look one past the current one, so a line that fills
+       all MAX_THRESH fields must still be followed by an empty row, or they
+       read -- and Strcpy() into a BUFSZ stack buffer -- past the array */
+    char hsbuf[MAX_THRESH + 1][QBUFSZ];
     boolean rslt, badopt = FALSE;
     int i, fldnum, ccount = 0;
     char c;
 
     fldnum = 0;
-    for (i = 0; i < MAX_THRESH; ++i) {
+    for (i = 0; i <= MAX_THRESH; ++i) {
         hsbuf[i][0] = '\0';
     }
     while (*op && fldnum < MAX_THRESH && ccount < (QBUFSZ - 2)) {
@@ -2770,7 +2777,7 @@ parse_status_hl1(char *op, boolean from_configfile)
                     break;
                 }
             }
-            for (i = 0; i < MAX_THRESH; ++i) {
+            for (i = 0; i <= MAX_THRESH; ++i) {
                 hsbuf[i][0] = '\0';
             }
             fldnum = 0;
@@ -4384,7 +4391,9 @@ status_hilite_menu_add(int origfld)
  choose_color:
     clr = query_color(colorqry, NO_COLOR);
     if (clr == -1) {
-        if (behavior != BL_TH_ALWAYS_HILITE)
+        if (behavior == BL_TH_VAL_PERCENTAGE
+            || behavior == BL_TH_VAL_ABSOLUTE
+            || (behavior == BL_TH_UPDOWN && initblstats[fld].anytype != ANY_STR))
             goto choose_value;
         else
             goto choose_behavior;
@@ -4552,7 +4561,7 @@ status_hilite_menu_fld(int fld)
         any = cg.zeroany;
         any.a_int = -1;
         add_menu(tmpwin, &nul_glyphinfo, &any, 'X', 0, ATR_NONE, clr,
-                 "Remove selected hilites", MENU_ITEMFLAGS_NONE);
+                 "Remove selected hilites", MENU_ITEMFLAGS_SKIPINVERT);
     }
 
 #ifndef SCORE_ON_BOTL
@@ -4568,7 +4577,7 @@ status_hilite_menu_fld(int fld)
         any = cg.zeroany;
         any.a_int = -2;
         add_menu(tmpwin, &nul_glyphinfo, &any, 'Z', 0, ATR_NONE,
-                 clr, "Add new hilites", MENU_ITEMFLAGS_NONE);
+                 clr, "Add new hilites", MENU_ITEMFLAGS_SKIPINVERT);
     }
 
     Sprintf(buf, "Current %s hilites:", initblstats[fld].fldname);
