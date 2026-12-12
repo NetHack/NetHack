@@ -1,8 +1,12 @@
+# NetHack 5.0	lang_zs.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_status.lua: the status-line entries of the
 # Italian catalog (labels, hunger, encumbrance, alignment, dungeon level,
 # conditions) and the minimum of grammar that the hero selector needs, so
 # the test does not change when dat/lang_it.po does.  Copied into the
-# playground by tools/nhtest.py, never installed.
+# playground with the tests (see test/README.md), never installed.
 
 msgid ""
 msgstr ""

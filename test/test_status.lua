@@ -1,9 +1,13 @@
+-- NetHack 5.0	test_status.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Status line text in a language: the labels, hunger, encumbrance,
 -- alignment, dungeon level and condition words that the core hands to the
 -- window ports are translated (contexts "status", "status1", "status2"),
 -- while what the core compares (hilite_status rules) stays English.  With
 -- no language nothing changes.  test/lang_zs.po has the entries and the
--- hero selector's grammar; tools/nhtest.py copies it in.
+-- hero selector's grammar (see test/README.md).
 
 local orig_lang = nh.language();
 local fields = { "title", "strength", "dexterity", "constitution",
