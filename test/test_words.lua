@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_words.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the words the game produces that are neither objects nor monsters:
 -- body parts (body_part(), mbodypart()), colors (hcolor(), rndcolor()),
 -- liquids (hliquid()), surfaces (surface(), ceiling(), waterbody_name()),
@@ -11,7 +15,7 @@
 -- as it was before any language code touched it, and the same with a
 -- catalog that has no grammar section.  The random words of hallucination
 -- are checked as members of the lists in the source.  test/lang_zn.po has
--- the Italian rules and words; tools/nhtest.py copies it in.
+-- the Italian rules and words (see test/README.md).
 
 local orig_lang = nh.language();
 
