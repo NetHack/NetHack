@@ -32369,7 +32369,7 @@ msgstr "{m}Chirurgo|{f}Chirurga"
 
 msgctxt "rank"
 msgid "Gallant"
-msgstr "{m}Paggio|{f}Paggia"
+msgstr "{m}Paggio|{f}Damigella"
 
 msgctxt "rank"
 msgid "Esquire"
@@ -32545,7 +32545,7 @@ msgstr "{m}Novellino|{f}Novellina"
 
 msgctxt "rank"
 msgid "Lookout"
-msgstr "{m}Vedetta|{f}Vedetta"
+msgstr "{f}Vedetta"
 
 msgctxt "rank"
 msgid "Trailblazer"
@@ -32665,7 +32665,7 @@ msgstr "{m}Avventuriero|{f}Avventuriera"
 
 msgctxt "rank"
 msgid "Stripling"
-msgstr "{m}Recluta|{f}Recluta"
+msgstr "{f}Recluta"
 
 msgctxt "rank"
 msgid "Skirmisher"
@@ -32774,7 +32774,7 @@ msgstr "{m}gnomo|{f}gnoma"
 
 msgctxt "race"
 msgid "orc"
-msgstr "{m}orco|{f}orca"
+msgstr "{m}orco|{f}orchessa"
 
 msgctxt "raceadj"
 msgid "human"
@@ -32794,7 +32794,7 @@ msgstr "gnomo|gnoma|gnomi|gnome"
 
 msgctxt "raceadj"
 msgid "orcish"
-msgstr "orco|orca|orchi|orche"
+msgstr "orco|orchessa|orchi|orchesse"
 
 msgctxt "racecoll"
 msgid "humanity"
@@ -33135,7 +33135,7 @@ msgstr "{f}massa informe"
 
 msgctxt "symbol"
 msgid "cockatrice"
-msgstr "{m}cockatrice"
+msgstr "{f}cocatrice"
 
 msgctxt "symbol"
 msgid "dog or other canine"
@@ -33171,7 +33171,7 @@ msgstr "{m}coboldo"
 
 msgctxt "symbol"
 msgid "leprechaun"
-msgstr "{m}leprecauno"
+msgstr "{m}leprechaun"
 
 msgctxt "symbol"
 msgid "mimic"
@@ -33203,7 +33203,7 @@ msgstr "{m}aracnide o centopiedi"
 
 msgctxt "symbol"
 msgid "trapper or lurker above"
-msgstr "{m}trapper o lurker above"
+msgstr "{m}trappolatore o predatore dall'alto"
 
 msgctxt "symbol"
 msgid "unicorn or horse"
@@ -33267,7 +33267,7 @@ msgstr "{m}mostro invisibile"
 
 msgctxt "symbol"
 msgid "jabberwock"
-msgstr "{m}jabberwock"
+msgstr "{m}ciciarampa"
 
 msgctxt "symbol"
 msgid "Keystone Kop"
@@ -33283,11 +33283,11 @@ msgstr "{f}mummia"
 
 msgctxt "symbol"
 msgid "naga"
-msgstr "{m}naga"
+msgstr "{f}naga"
 
 msgctxt "symbol"
 msgid "ogre"
-msgstr "{m}orco gigante"
+msgstr "{m}ogre"
 
 msgctxt "symbol"
 msgid "pudding or ooze"
@@ -33331,7 +33331,7 @@ msgstr "{f}creatura scimmiesca"
 
 msgctxt "symbol"
 msgid "zombie"
-msgstr "{m}zombi"
+msgstr "{m}zombie"
 
 msgctxt "symbol"
 msgid "human or elf"
