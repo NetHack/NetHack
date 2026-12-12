@@ -35,8 +35,9 @@ Hendrickson, Izchak Miller, Eric S. Raymond, John Rupley, Mike Threepoint e
 Janet Walz, per produrre NetHack 3.0c.
 
 NetHack 3.0 fu portato sull'Atari da Eric R. Smith, su OS/2 da Timo Hakulinen
-e su VMS da David Gentzel.  I tre si unirono poi al gruppo principale del
-NetHack Development Team per produrre le revisioni successive della 3.0.
+e su VMS da David Gentzel.  I tre, insieme a Kevin Darcy, si unirono poi al
+gruppo principale del NetHack Development Team per produrre le revisioni
+successive della 3.0.
 
 Olaf Seibert portò NetHack 2.3 e 3.0 sull'Amiga.  Norm Meluch, Stephen
 Spackman e Pierre Martineau progettarono il codice di overlay per PC NetHack
@@ -165,7 +166,7 @@ Allison che si aggiunse poco prima del rilascio di NetHack 3.4.0 nel marzo
 2002.
 
 Come per la versione 3.3, varie persone contribuirono al gioco nel suo
-complesso e al supporto delle porte sulle diverse piattaforme su cui gira
+complesso e al supporto dei port sulle diverse piattaforme su cui gira
 NetHack:
 
 Pat Rankin mantenne la 3.4 per VMS.
@@ -173,21 +174,21 @@ Pat Rankin mantenne la 3.4 per VMS.
 Michael Allison mantenne NetHack 3.4 per la piattaforma MS-DOS.  Paul Winner e
 Yitzhak Sapir diedero incoraggiamento.
 
-Dean Luick, Mark Modrall e Kevin Hugo mantennero e potenziarono la porta per
+Dean Luick, Mark Modrall e Kevin Hugo mantennero e potenziarono il port per
 Macintosh della 3.4.
 
 Michael Allison, David Cohrs, Alex Kompel, Dion Nicolaas e Yitzhak Sapir
 mantennero e potenziarono la 3.4 per la piattaforma Microsoft Windows.  Alex
-Kompel contribuì con una nuova interfaccia grafica per la porta Windows.  Alex
-Kompel contribuì anche con una porta per Windows CE per la 3.4.1.
+Kompel contribuì con una nuova interfaccia grafica per il port Windows.  Alex
+Kompel contribuì anche con un port per Windows CE per la 3.4.1.
 
 Ron Van Iwaarden è stato l'unico responsabile di NetHack per OS/2 nelle ultime
 release.  Purtroppo l'ultima macchina OS/2 di Ron smise di funzionare
 all'inizio del 2006.  Un grandissimo grazie a Ron per aver tenuto vivo NetHack
 su OS/2 in tutti questi anni.
 
-Janne Salmijarvi e Teemu Suikki mantennero e potenziarono la porta per Amiga
-della 3.4 dopo che Janne Salmijarvi la riportò in vita per la 3.3.1.
+Janne Salmijarvi e Teemu Suikki mantennero e potenziarono il port per Amiga
+della 3.4 dopo che Janne Salmijarvi lo riportò in vita per la 3.3.1.
 
 Christian "Marvin" Bressler mantenne la 3.4 per l'Atari dopo averla riportata
 in vita per la 3.3.1.
@@ -233,19 +234,19 @@ Il NetHack Development Team, insieme a Steve VanDevender e Kevin Smolkowski,
 fece in modo che NetHack 3.6 continuasse a funzionare su vari tipi di UNIX e
 mantenne l'interfaccia X11.
 
-Ken Lorber, Haoyang Wang, Pat Rankin e Dean Luick mantennero la porta di
+Ken Lorber, Haoyang Wang, Pat Rankin e Dean Luick mantennero il port di
 NetHack 3.6 per MacOS.
 
 Michael Allison, David Cohrs, Bart House, Pasi Kallinen, Alex Kompel, Dion
-Nicolaas, Derek S. Ray e Yitzhak Sapir mantennero la porta di NetHack 3.6 per
+Nicolaas, Derek S. Ray e Yitzhak Sapir mantennero il port di NetHack 3.6 per
 Microsoft Windows.
 
-Pat Rankin tentò di tenere in funzione la porta VMS per NetHack 3.6,
-ostacolato dall'accesso limitato.  Kevin Smolkowski l'ha aggiornata e
-collaudata per la versione più recente di OpenVMS (V8.4 al momento in cui si
+Pat Rankin tentò di tenere in funzione il port VMS per NetHack 3.6,
+ostacolato dall'accesso limitato.  Kevin Smolkowski l'ha aggiornato e
+collaudato per la versione più recente di OpenVMS (V8.4 al momento in cui si
 scrive) su Alpha e Integrity (detto anche Itanium o IA64) ma non su VAX.
 
-Ray Chason fece risorgere la porta MS-DOS per la 3.6 e mise gli aggiornamenti
+Ray Chason fece risorgere il port MS-DOS per la 3.6 e mise gli aggiornamenti
 necessari a disposizione della comunità in generale.
 
 Alla fine di aprile 2018, diverse centinaia di correzioni di bug della 3.6.0 e
@@ -256,7 +257,7 @@ Pasi Kallinen, Ken Lorber, Dean Luick, Patric Mueller, Pat Rankin, Derek S.
 Ray, Alex Smith, Mike Stephenson, Janet Walz e Paul Winner.
 
 All'inizio di maggio 2019, altre 320 correzioni di bug insieme ad alcuni
-miglioramenti e alla porta della finestra curses adottata furono rilasciate
+miglioramenti e al port dell'interfaccia curses adottato furono rilasciate
 come 3.6.2.
 
 Bart House, che aveva contribuito al gioco per decenni come partecipante al
@@ -325,19 +326,19 @@ Stephenson, Janet Walz, Paul Winner.
 Ken Lorber, Pat Rankin, Patrick Mueller e Michael Allison contribuirono a
 garantire che NetHack 5.0 girasse su macOS.
 
-Ingo Paschke è riuscito in qualche modo a far rivivere una porta di NetHack
+Ingo Paschke è riuscito in qualche modo a far rivivere un port di NetHack
 5.0 per l'Amiga, usando un cross-compilatore su una piattaforma moderna.  Il
 suo lavoro è stato condiviso in modo che altri possano produrre senza
 difficoltà NetHack 5.0 per l'Amiga grazie ai suoi sforzi.
 
-Ray Chason ha contribuito alla maggior parte del lavoro di manutenzione della
-porta MS-DOS di NetHack 5.0, compreso il porting dell'interfaccia curses.
+Ray Chason ha contribuito alla maggior parte del lavoro di manutenzione del
+port MS-DOS di NetHack 5.0, compreso il porting dell'interfaccia curses.
 Michael Allison ha fatto in modo che le modifiche al nucleo di NetHack 5.0
-continuassero a funzionare con la porta msdos e la tenessero in vita.  La
-cross-compilazione della porta MS-DOS ha contribuito a renderlo possibile e
+continuassero a funzionare con il port msdos e lo tenessero in vita.  La
+cross-compilazione del port MS-DOS ha contribuito a renderlo possibile e
 per lo più indolore.
 
-Le persone che hanno contribuito alla porta Windows di NetHack 5.0 da quando è
+Le persone che hanno contribuito al port Windows di NetHack 5.0 da quando è
 iniziato lo sviluppo di NetHack 5.0, più di undici anni fa, comprendono
 Michael Allison, David Cohrs, Bart House, Pasi Kallinen, Alex Kompel, Dion
 Nicolaas, Derek S. Ray e Yitzhak Sapir.

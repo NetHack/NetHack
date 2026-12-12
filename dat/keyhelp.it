@@ -53,5 +53,5 @@
 	premuto il tasto <control> o <ctrl> come un Maiusc e poi digitare 'x'.
 	I caratteri di controllo sono tutti implicitamente maiuscoli, ma non
 	serve premere Maiusc mentre li digiti.  Il contrario vale per i
-	caratteri meta:  possono essere in entrambi i casi, quindi devi usare
+	caratteri meta:  possono essere maiuscoli o minuscoli, quindi devi usare
 	Maiusc oltre a <meta> o <alt> per generare un carattere meta maiuscolo.

@@ -121,8 +121,9 @@ _     travel    raggiungi con il percorso più breve un punto della mappa
                 mappa (per un mostro sopra uno o più oggetti descrive solo
                 il mostro; per una pila di oggetti solo quello in cima)
 
-Le tastiere con un tasto meta (alcune usano Alt) possono usare questi comandi
-estesi anche tramite il modificatore meta, in alternativa al prefisso #.
+Le tastiere con un tasto meta (alcune usano Alt, quindi Alt premuto come
+Maiusc insieme a 'e' genera 'M-e') possono usare questi comandi estesi anche
+tramite il modificatore meta, in alternativa al prefisso #.
 A differenza dei caratteri di controllo, i caratteri meta distinguono maiuscole
 e minuscole: M-a è diverso da M-A.  Digita il secondo con due tasti usati
 come Maiusc, Meta+Maiusc+a.

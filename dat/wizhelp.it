@@ -15,7 +15,7 @@ Riferimento rapido della modalità debug:
                    errore; trasforma gli avvisi impossible in panic
 #levelchange    == imposta il livello di esperienza dell'eroe
 #lightsources   == mostra le sorgenti di luce mobili
-#migratemons    == mostra i mostri in migrazione; [Opt] ne crea alcuni
+#migratemons    == mostra i mostri in migrazione; [Opt] può crearne alcuni
 #panic          == test di panic (attenzione: la partita in corso termina)
 #polyself       == trasforma te stesso
 #stats          == mostra le statistiche di memoria
