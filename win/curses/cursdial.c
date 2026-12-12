@@ -1249,10 +1249,10 @@ menu_display_page(
         for (count = 0; count < num_lines; count++) {
             tmpstr = curses_break_str(menu->prompt, menu->width, count + 1);
             curses_menu_color_attr(win, curses_menu_promptstyle.color,
-			             curses_menu_promptstyle.attr, ON);
+                               curses_menu_promptstyle.attr, ON);
             mvwprintw(win, count + 1, 1, "%s", tmpstr);
             curses_menu_color_attr(win, curses_menu_promptstyle.color,
-			             curses_menu_promptstyle.attr, OFF);
+                               curses_menu_promptstyle.attr, OFF);
             free(tmpstr);
         }
     }
@@ -1321,12 +1321,12 @@ menu_display_page(
             entry_cols -= 2;
             start_col += 2;
         }
-	color = menu_item_ptr->color;
+        color = menu_item_ptr->color;
         if (color == NO_COLOR)
             color = NONE;
-	attr = menu_item_ptr->attr;
-	/* attr is already a curses attr (A_ not ATR_) */
-	if (color != NONE || attr != A_NORMAL)
+        attr = menu_item_ptr->attr;
+        /* attr is already a curses attr (A_ not ATR_) */
+        if (color != NONE || attr != A_NORMAL)
             curses_menu_color_attr(win, color, attr, ON);
 
         num_lines = curses_num_lines(menu_item_ptr->str, entry_cols);
@@ -1463,7 +1463,7 @@ curs_nonselect_menu_action(
     default: {
         int cmd = get_menu_key_cmd(menucmd);
 
-	switch (cmd) {
+        switch (cmd) {
         case MENUCMD_NONE:
             dismiss = TRUE;
             break;
@@ -1495,41 +1495,41 @@ curs_nonselect_menu_action(
             }
             break;
         case MENUCMD_SEARCH: {
-        char search_key[BUFSZ];
+            char search_key[BUFSZ];
 
-        if (how == PICK_NONE)
-            break;
+            if (how == PICK_NONE)
+                break;
 
-        search_key[0] = '\0';
-        curses_line_input_dialog("Search for:", search_key, BUFSZ);
+            search_key[0] = '\0';
+            curses_line_input_dialog("Search for:", search_key, BUFSZ);
 
-        refresh();
-        touchwin(win);
-        wrefresh(win);
+            refresh();
+            touchwin(win);
+            wrefresh(win);
 
-        if (!*search_key)
-            break;
+            if (!*search_key)
+                break;
 
-        menu_item_ptr = menu->entries;
+            menu_item_ptr = menu->entries;
 
-        while (menu_item_ptr != NULL) {
-            if (menu_item_ptr->identifier.a_void != NULL
-                && strstri(menu_item_ptr->str, search_key)) {
-                if (how == PICK_ONE) {
-                    menu_clear_selections(menu);
-                    menu_select_deselect(win, menu_item_ptr,
-                                         SELECT, *curpage_p);
-                    *num_selected_p = 1;
-                    dismiss = TRUE;
-                    break;
-                } else {
-                    menu_select_deselect(win, menu_item_ptr,
-                                         INVERT, *curpage_p);
+            while (menu_item_ptr != NULL) {
+                if (menu_item_ptr->identifier.a_void != NULL
+                    && strstri(menu_item_ptr->str, search_key)) {
+                    if (how == PICK_ONE) {
+                        menu_clear_selections(menu);
+                        menu_select_deselect(win, menu_item_ptr,
+                                             SELECT, *curpage_p);
+                        *num_selected_p = 1;
+                        dismiss = TRUE;
+                        break;
+                    } else {
+                        menu_select_deselect(win, menu_item_ptr,
+                                             INVERT, *curpage_p);
+                    }
                 }
+                menu_item_ptr = menu_item_ptr->next_item;
             }
-            menu_item_ptr = menu_item_ptr->next_item;
-        }
-        break;
+            break;
         } /* case MENUCMD_SEARCH */
         default:
             break;

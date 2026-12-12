@@ -6037,16 +6037,16 @@ untrap(
                                      " here.  Check it for traps?", otmp,
                                      doname, ansimpleoname, "a box");
                 switch (ynq(qbuf)) {
-                    case 'q':
-                        return 0;
-                    case 'y':
-                        if (otmp->tknown && otmp->otrapped && otmp->dknown)
-                            disarm_box(otmp, force, confused);
-                        else
-                            untrap_box(otmp, force, confused);
-                        return 1; /* even for 'no' at "Disarm it?" prompt */
-                    }
-                    /* 'n' => continue to next box */
+                case 'q':
+                    return 0;
+                case 'y':
+                    if (otmp->tknown && otmp->otrapped && otmp->dknown)
+                        disarm_box(otmp, force, confused);
+                    else
+                        untrap_box(otmp, force, confused);
+                    return 1; /* even for 'no' at "Disarm it?" prompt */
+                }
+                /* 'n' => continue to next box */
             }
             There("are no other chests or boxes here.");
         }

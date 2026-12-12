@@ -1454,7 +1454,7 @@ get_saved_games(void)
         if (n > 0) {
             result = (char **) alloc((n + 1) * sizeof (char *)); /* at most */
             (void) memset((genericptr_t) result, 0, (n + 1) * sizeof (char *));
-            for(i = 0; i < n; i++) {
+            for (i = 0; i < n; i++) {
                 char *r;
                 if (!wizard)
                     utd_flags_to_pass_downstream = UTD_QUIETLY;

@@ -248,7 +248,7 @@ LayoutText(HWND hWnd)
     /* get window coordinates */
     GetClientRect(hWnd, &clrt);
 
-    if( !GetNHApp()->regNetHackMode ) {
+    if ( !GetNHApp()->regNetHackMode ) {
         /* set window placements */
         GetWindowRect(btn_ok, &rt);
         sz_ok.cx = clrt.right - clrt.left;
@@ -330,7 +330,7 @@ NHEditHookWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch(get_menu_key_cmd(wParam)) {
+        switch (get_menu_key_cmd(wParam)) {
         case MENUCMD_FIRST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_TOP, 0);
             return 0;

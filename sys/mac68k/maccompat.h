@@ -24,11 +24,11 @@
 #undef InvalWindowRect
 #define InvalWindowRect(win, r)   do { \
     GrafPtr _igp; GetPort(&_igp); SetPort((GrafPtr)(win)); \
-    InvalRect(r); SetPort(_igp); } while(0)
+    InvalRect(r); SetPort(_igp); } while (0)
 #undef InvalWindowRgn
 #define InvalWindowRgn(win, rgn)  do { \
     GrafPtr _igp; GetPort(&_igp); SetPort((GrafPtr)(win)); \
-    InvalRgn(rgn); SetPort(_igp); } while(0)
+    InvalRgn(rgn); SetPort(_igp); } while (0)
 
 /* The canonical way to hand a (B&W or color) port to CopyBits: CopyBits
  * detects a CGrafPort via the rowBytes high bits overlapping portBits. */

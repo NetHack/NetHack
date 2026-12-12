@@ -1013,7 +1013,7 @@ explode_oil(struct obj *obj, coordxy x, coordxy y)
 int
 adtyp_to_expltype(const int adtyp)
 {
-    switch(adtyp) {
+    switch (adtyp) {
     case AD_ELEC:
         /* Electricity isn't magical, but there currently isn't an electric
          * explosion type. Magical is the next best thing. */

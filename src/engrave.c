@@ -300,17 +300,17 @@ engr_can_be_felt(struct engr *ep)
     boolean canfeel = FALSE;
 
     switch (ep->engr_type) {
-        case ENGRAVE:
-        case HEADSTONE:
-        case BURN:
-            canfeel = TRUE;
-            break;
-        case DUST:
-        case MARK:
-        case ENGR_BLOOD:
-        default:
-            canfeel = FALSE;
-            break;
+    case ENGRAVE:
+    case HEADSTONE:
+    case BURN:
+        canfeel = TRUE;
+        break;
+    case DUST:
+    case MARK:
+    case ENGR_BLOOD:
+    default:
+        canfeel = FALSE;
+        break;
     }
     return canfeel;
 }
@@ -436,7 +436,7 @@ make_engr_at(
     ep->engr_txt[actual_text] = engr_text_space(ep);
     ep->engr_txt[remembered_text] = ep->engr_txt[actual_text] + smem;
     ep->engr_txt[pristine_text] = ep->engr_txt[remembered_text] + smem;
-    for(i = 0; i < text_states; ++i)
+    for (i = 0; i < text_states; ++i)
         Strcpy(ep->engr_txt[i], s);
     if (havepristine)
         Strcpy(ep->engr_txt[pristine_text], pristine_s);

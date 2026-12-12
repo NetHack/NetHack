@@ -348,7 +348,7 @@ dither_fs(RGB *rgb, int w, int h,
                             rgb[ni].g = clamp(rgb[ni].g + eg*(frac)/16); \
                             rgb[ni].b = clamp(rgb[ni].b + eb*(frac)/16); \
                         } \
-                    } while(0)
+                    } while (0)
 
                     DIFFUSE( 1, 0, 7);
                     DIFFUSE(-1, 1, 3);
@@ -460,7 +460,7 @@ dither_atkinson(RGB *rgb, int w, int h,
                             rgb[ni].g = clamp(rgb[ni].g + eg); \
                             rgb[ni].b = clamp(rgb[ni].b + eb); \
                         } \
-                    } while(0)
+                    } while (0)
 
                     ATK( 1, 0);
                     ATK( 2, 0);

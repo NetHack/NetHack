@@ -547,28 +547,28 @@ tilename(int set, const int file_entry, int gend UNUSED)
         tilenum = 0; /* set-relative number */
         for (i = 0; i < 7; i++) {
             if (tilenum == file_entry)
-                switch(i) {
-                    case 0:
-                        return "decal_delimiter";
-                        break;
-                    case 1:
-                        return "decal_pet";
-                        break;
-                    case 2:
-                        return "decal_pile";
-                        break;
-                    case 3:
-                        return "decal_blackframe";
-                        break;
-                    case 4:
-                        return "decal_redframe";
-                        break;
-                    case 5:
-                        return "decal_blueframe";
-                        break;
-                    case 6:
-                        return "decal_greenframe";
-                        break;
+                switch (i) {
+                case 0:
+                    return "decal_delimiter";
+                    break;
+                case 1:
+                    return "decal_pet";
+                    break;
+                case 2:
+                    return "decal_pile";
+                    break;
+                case 3:
+                    return "decal_blackframe";
+                    break;
+                case 4:
+                    return "decal_redframe";
+                    break;
+                case 5:
+                    return "decal_blueframe";
+                    break;
+                case 6:
+                    return "decal_greenframe";
+                    break;
                 }
             tilenum++;
         }

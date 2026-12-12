@@ -28,18 +28,18 @@ void centerOnMain(QWidget *);
 NetHackQtStringRequestor::NetHackQtStringRequestor(QWidget *parent,
         const char *p, const char *cancelstr, const char *okaystr) :
     QDialog(parent),
-    prompt(QString::fromLatin1(p),this),
-    input(this,"input")
+    prompt(QString::fromLatin1(p) ,this),
+    input(this, "input")
 {
     if (qt_settings)
         input.setFont(qt_settings->normalFixedFont());
 
-    cancel=new QPushButton(cancelstr,this);
-    connect(cancel,SIGNAL(clicked()),this,SLOT(reject()));
+    cancel = new QPushButton(cancelstr,this);
+    connect(cancel, SIGNAL(clicked()), this, SLOT(reject()));
 
     okay = new QPushButton(okaystr, this);
-    connect(okay,SIGNAL(clicked()),this,SLOT(accept()));
-    connect(&input,SIGNAL(returnPressed()),this,SLOT(accept()));
+    connect(okay, SIGNAL(clicked()), this, SLOT(accept()));
+    connect(&input, SIGNAL(returnPressed()), this, SLOT(accept()));
     okay->setDefault(true);
 
     setFocusPolicy(Qt::StrongFocus);
@@ -47,8 +47,8 @@ NetHackQtStringRequestor::NetHackQtStringRequestor(QWidget *parent,
 
 void NetHackQtStringRequestor::resizeEvent(QResizeEvent*)
 {
-    const int margin=5;
-    const int gutter=5;
+    const int margin = 5;
+    const int gutter = 5;
 
     int h = (height() - margin * 2 - gutter);
     int w = (width() - margin * 2 - gutter);
@@ -82,7 +82,7 @@ bool NetHackQtStringRequestor::Get(char *buffer, int maxchar, int minchar)
 
     const QString &txt = prompt.text();
     int pw = fontMetrics().QFM_WIDTH(txt),
-        ww = minchar * input.fontMetrics().QFM_WIDTH(QChar('X'));
+    ww = minchar * input.fontMetrics().QFM_WIDTH(QChar('X'));
     int heightfactor = ((txt.size() > 16) ? 3 : 2) * 2; // 2 or 3 lines high
     int widthfudge = (((txt.size() > 16) ? 1 : 2) * 5) * 2; // 5: margn, guttr
     resize(pw + ww + widthfudge, fontMetrics().height() * heightfactor);
@@ -104,9 +104,9 @@ bool NetHackQtStringRequestor::Get(char *buffer, int maxchar, int minchar)
 
     if (result()) {
         str_copy(buffer, input.text().toLatin1().constData(), maxchar);
-	return true;
+        return true;
     } else {
-	return false;
+        return false;
     }
 }
 

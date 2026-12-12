@@ -14,19 +14,19 @@ namespace nethack_qt_ {
 
 class NetHackQtStringRequestor : QDialog {
 private:
-	QLabel prompt;
-	NetHackQtLineEdit input;
-	QPushButton* okay;
-	QPushButton* cancel;
+    QLabel prompt;
+    NetHackQtLineEdit input;
+    QPushButton* okay;
+    QPushButton* cancel;
 
 public:
-        NetHackQtStringRequestor(QWidget *parent, const char *p,
-                                 const char *cancelstr = "Cancel",
-                                 const char *okaystr = "Okay");
-        void SetDefault(const char *);
-        // maxchar is size of buffer[], minchar is size of line edit widget
-        bool Get(char *buffer, int maxchar = 80, int minchar = 20);
-        virtual void resizeEvent(QResizeEvent *);
+    NetHackQtStringRequestor(QWidget *parent, const char *p,
+                             const char *cancelstr = "Cancel",
+                             const char *okaystr = "Okay");
+    void SetDefault(const char *);
+    // maxchar is size of buffer[], minchar is size of line edit widget
+    bool Get(char *buffer, int maxchar = 80, int minchar = 20);
+    virtual void resizeEvent(QResizeEvent *);
 };
 
 } // namespace nethack_qt_

@@ -320,7 +320,8 @@ const char *condtag[] = {
 
 DISABLE_WARNING_UNREACHABLE_CODE
 
-int main(int argc, char *argv[])
+int
+main(int argc, char *argv[])
 {
     tagcount = 0;
 #if defined(WIN32)
@@ -478,7 +479,8 @@ static char *member_array_size(struct tagstruct *tmptag, char *buf)
 }
 #endif
 
-void set_member_array_size(struct tagstruct *tmptag)
+void
+set_member_array_size(struct tagstruct *tmptag)
 {
     char buf[BUFSZ];
     /* static char result[49]; */
@@ -664,7 +666,7 @@ static char *stripspecial(char *st)
     char *out = stripbuf;
     *out = '\0';
     if (!st) return st;
-    while(*st) {
+    while (*st) {
         if (*st >= SPACE)
             *out++ = *st++;
         else
@@ -680,7 +682,7 @@ static char *deblank(char *st)
     char *out = stripbuf;
     *out = '\0';
     if (!st) return st;
-    while(*st) {
+    while (*st) {
         if (*st == SPACE) {
             *out++ = '_';
             st++;
@@ -696,7 +698,7 @@ static char *deeol(char *st)
     char *out = stripbuf;
     *out = '\0';
     if (!st) return st;
-    while(*st) {
+    while (*st) {
         if ((*st == '\r') || (*st == '\n')) {
             st++;
         } else
@@ -711,7 +713,7 @@ static void showthem(void)
 {
     char buf[BUFSZ], *tmp;
     struct tagstruct *t = first;
-    while(t) {
+    while (t) {
         printf("%-28s %c, %-16s %-10s", t->tag, t->tagtype,
             t->parent, t->parenttype);
 #if 0
@@ -776,7 +778,7 @@ findtype(char *st, char *tag)
             ++tmp1;
         }
         if (!strncmp(tmp1, tag, strlen(tag))) {
-            if(strlen(tag) == 1) {
+            if (strlen(tag) == 1) {
                 char *sc = tmp1;
                 /* Kludge: single char match is too iffy,
                    check to make sure its a complete
@@ -989,7 +991,7 @@ static void output_types(FILE *fp1)
         }
     }
     cnt = 0;
-    while(t) {
+    while (t) {
         if (listed(t) && ((t->tagtype == 's') || (t->tagtype == 'u'))) {
             if (!strcmp(t->tag, "any")) {
                 t = t->next;
@@ -1120,7 +1122,7 @@ static void generate_c_files(void)
 
     k = 0;
     did_i = FALSE;
-    while(k < SIZE(readtagstypes)) {
+    while (k < SIZE(readtagstypes)) {
       boolean insert_const = FALSE;
       suppress_count = TRUE;
 
@@ -1159,7 +1161,7 @@ static void generate_c_files(void)
 
         pt = (const char *) 0;
         t = first;
-        while(t) {
+        while (t) {
             if (!strcmp(t->tag, readtagstypes[k].dtype)) {
                 pt = (t->tagtype == 'u') ? "union" : "struct";
                 break;
@@ -1261,7 +1263,7 @@ static void generate_c_files(void)
         t = first;
         normalize_param_used = FALSE;
 
-        while(t) {
+        while (t) {
             x = 0;
             okeydokey = 0;
 /*
@@ -1281,7 +1283,7 @@ static void generate_c_files(void)
             }
 
             /************insert opening conditional if needed ********/
-            while(condtag[x]) {
+            while (condtag[x]) {
                 if (!strcmp(condtag[x],readtagstypes[k].dtype) &&
                     !strcmp(condtag[x+1],t->tag)) {
                     okeydokey = 1;
@@ -1711,7 +1713,7 @@ dtmacro(const char *str,
         *c = '\0';
         c--;
     }
-    while(isspace(*c)) {
+    while (isspace(*c)) {
         c--;
     }
     *(c+1) = '\0';
@@ -1772,7 +1774,7 @@ dtfn(const char *str,
         *c = '\0';
         c--;
     }
-    while(isspace(*c)) {
+    while (isspace(*c)) {
         c--;
     }
     *(c+1) = '\0';

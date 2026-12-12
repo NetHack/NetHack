@@ -33,7 +33,8 @@ void back_buffer_allocate(back_buffer_t * back_buffer, int width, int height);
 void back_buffer_size(back_buffer_t * back_buffer, int width, int height);
 void back_buffer_init(back_buffer_t * back_buffer, HWND hWnd, int width, int height);
 
-void back_buffer_free(back_buffer_t * back_buffer)
+void
+back_buffer_free(back_buffer_t * back_buffer)
 {
     if (back_buffer->bm != NULL) {
         SelectObject(back_buffer->hdc, back_buffer->orig_bm);
@@ -42,7 +43,8 @@ void back_buffer_free(back_buffer_t * back_buffer)
     }
 }
 
-void back_buffer_allocate(back_buffer_t * back_buffer, int width, int height)
+void
+back_buffer_allocate(back_buffer_t * back_buffer, int width, int height)
 {
     HDC hdc = GetDC(back_buffer->hWnd);
     back_buffer->bm = CreateCompatibleBitmap(hdc, width, height);
@@ -52,7 +54,8 @@ void back_buffer_allocate(back_buffer_t * back_buffer, int width, int height)
     ReleaseDC(back_buffer->hWnd, hdc);
 }
 
-void back_buffer_size(back_buffer_t * back_buffer, int width, int height)
+void
+back_buffer_size(back_buffer_t * back_buffer, int width, int height)
 {
     if (back_buffer->bm == NULL || back_buffer->width != width
                                 || back_buffer->height != height) {
@@ -61,7 +64,8 @@ void back_buffer_size(back_buffer_t * back_buffer, int width, int height)
     }
 }
 
-void back_buffer_init(back_buffer_t * back_buffer, HWND hWnd, int width, int height)
+void
+back_buffer_init(back_buffer_t * back_buffer, HWND hWnd, int width, int height)
 {
     back_buffer->hWnd = hWnd;
     back_buffer->hdc = CreateCompatibleDC(NULL);

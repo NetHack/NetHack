@@ -11,30 +11,30 @@
 namespace nethack_qt_ {
 
 class NetHackQtYnDialog : QDialog {
-	Q_OBJECT
+    Q_OBJECT
 private:
-	QString question;
-	const char* choices;
-	char def;
-	char keypress;
-        bool allow_count;
-        QLineEdit *le;
-        QPushButton *y_btn;
+    QString question;
+    const char* choices;
+    char def;
+    char keypress;
+    bool allow_count;
+    QLineEdit *le;
+    QPushButton *y_btn;
 
-        // arbitrary size; might need to be more sophisticated someday
-        char alt_answer[26 + 1], alt_result[26 + 1];
+    // arbitrary size; might need to be more sophisticated someday
+    char alt_answer[26 + 1], alt_result[26 + 1];
 
 protected:
-	virtual void keyPressEvent(QKeyEvent*);
-        void AltChoice(char answer, char result);
+    virtual void keyPressEvent(QKeyEvent*);
+    void AltChoice(char answer, char result);
 
 private slots:
-	void doneItem(int);
+    void doneItem(int);
 
 public:
-	NetHackQtYnDialog(QWidget *,const QString&,const char*,char);
+    NetHackQtYnDialog(QWidget *,const QString&,const char*,char);
 
-	char Exec();
+    char Exec();
 };
 
 } // namespace nethack_qt_

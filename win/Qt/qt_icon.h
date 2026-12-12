@@ -17,47 +17,47 @@ enum CompareMode {
 
 class NetHackQtLabelledIcon : public QWidget {
 public:
-        NetHackQtLabelledIcon(QWidget *parent, const char *label);
-        NetHackQtLabelledIcon(QWidget *parent, const char *label,
-                              const QPixmap &icon);
+    NetHackQtLabelledIcon(QWidget *parent, const char *label);
+    NetHackQtLabelledIcon(QWidget *parent, const char *label,
+                          const QPixmap &icon);
 
-        enum { NoNum = -99999L };
-        void setLabel(const QString &, bool lower=true); // string
-        void setLabel(const QString &, long, const QString &tail=""); // number
-        void setLabel(const QString &, long show_value,
-                      long comparative_value, const QString &tail="");
-        void setIcon(const QPixmap &, const QString &tooltip=NULL);
-        virtual void setFont(const QFont &);
-        //QString labelText() { return QString(this->label->text()); }
+    enum { NoNum = -99999L };
+    void setLabel(const QString &, bool lower=true); // string
+    void setLabel(const QString &, long, const QString &tail=""); // number
+    void setLabel(const QString &, long show_value,
+                  long comparative_value, const QString &tail="");
+    void setIcon(const QPixmap &, const QString &tooltip=NULL);
+    virtual void setFont(const QFont &);
+    //QString labelText() { return QString(this->label->text()); }
 
-	void highlightWhenChanging();
-        void setCompareMode(int newmode);
-	void dissipateHighlight();
-        void ForceResize();
+    void highlightWhenChanging();
+    void setCompareMode(int newmode);
+    void dissipateHighlight();
+    void ForceResize();
 
-	virtual void show();
-	virtual QSize sizeHint() const;
-	virtual QSize minimumSizeHint() const;
+    virtual void show();
+    virtual QSize sizeHint() const;
+    virtual QSize minimumSizeHint() const;
 
-        QLabel *label;
-        QLabel *icon;
+    QLabel *label;
+    QLabel *icon;
 
 protected:
-	void resizeEvent(QResizeEvent*);
+    void resizeEvent(QResizeEvent*);
 
 private:
-	void initHighlight();
-	void setAlignments();
-	void highlight(const QString& highlight);
-	void unhighlight();
+    void initHighlight();
+    void setAlignments();
+    void highlight(const QString& highlight);
+    void unhighlight();
 
-        int comp_mode;          /* compareMode; default is BiggerIsBetter */
-        long prev_value;
-        long turn_count;        /* last time the value changed */
+    int comp_mode;          /* compareMode; default is BiggerIsBetter */
+    long prev_value;
+    long turn_count;        /* last time the value changed */
 
-        QString hl_better;
-        QString hl_worse;
-        QString hl_changd;
+    QString hl_better;
+    QString hl_worse;
+    QString hl_changd;
 };
 
 } // namespace nethack_qt_

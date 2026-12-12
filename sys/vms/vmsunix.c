@@ -164,7 +164,8 @@ getlock(void)
 }
 
 /* normalize file name */
-void regularize(char *s)
+void
+regularize(char *s)
 {
     char *lp;
 

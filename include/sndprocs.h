@@ -208,14 +208,14 @@ SoundAchievement(0, sa2_xpleveldown, level);
         if (iflags.sounds && !Deaf && soundprocs.sound_play_usersound         \
             && ((soundprocs.sound_triggers & SOUND_TRIGGER_USERSOUNDS) != 0)) \
             (*soundprocs.sound_play_usersound)((filename), (vol), (idx));     \
-    } while(0)
+    } while (0)
 
 #define Soundeffect(seid, vol) \
     do {                                                                      \
         if (iflags.sounds && !Deaf && soundprocs.sound_soundeffect            \
           && ((soundprocs.sound_triggers & SOUND_TRIGGER_SOUNDEFFECTS) != 0)) \
             (*soundprocs.sound_soundeffect)(emptystr, (seid), (vol));         \
-    } while(0)
+    } while (0)
 
 /* Player's perspective, not the hero's; no Deaf suppression */
 #define SoundeffectEvenIfDeaf(seid, vol) \
@@ -223,14 +223,14 @@ SoundAchievement(0, sa2_xpleveldown, level);
         if (iflags.sounds && !soundprocs.sound_soundeffect                    \
           && ((soundprocs.sound_triggers & SOUND_TRIGGER_SOUNDEFFECTS) != 0)) \
             (*soundprocs.sound_soundeffect)(emptystr, (seid), (vol));         \
-    } while(0)
+    } while (0)
 
 #define Hero_playnotes(instrument, str, vol) \
     do {                                                                     \
         if (iflags.sounds && !Deaf && soundprocs.sound_hero_playnotes        \
             && ((soundprocs.sound_triggers & SOUND_TRIGGER_HEROMUSIC) != 0)) \
             (*soundprocs.sound_hero_playnotes)((instrument), (str), (vol));  \
-    } while(0)
+    } while (0)
 
 /* Player's perspective, not the hero's; no Deaf suppression */
 #define SoundAchievement(arg1, arg2, avals) \
@@ -238,7 +238,7 @@ SoundAchievement(0, sa2_xpleveldown, level);
         if (iflags.sounds && soundprocs.sound_achievement                     \
           && ((soundprocs.sound_triggers & SOUND_TRIGGER_ACHIEVEMENTS) != 0)) \
             (*soundprocs.sound_achievement)((arg1), (arg2), (avals));         \
-    } while(0)
+    } while (0)
 
 /* sound_speak is in sound.c */
 #define SoundSpeak(text) \
@@ -247,13 +247,13 @@ SoundAchievement(0, sa2_xpleveldown, level);
             && soundprocs.sound_verbal && iflags.voices                      \
             && ((soundprocs.sound_triggers & SOUND_TRIGGER_VERBAL) != 0))    \
             sound_speak(text);                                               \
-    } while(0)
+    } while (0)
 
 /* set_voice is in sound.c */
 #define SetVoice(mon, tone, vol, moreinfo) \
     do {                                                                     \
         set_voice(mon, tone, vol, moreinfo);                                 \
-    } while(0)
+    } while (0)
 
 /*  void (*sound_achievement)(schar, schar, int32_t); */
 

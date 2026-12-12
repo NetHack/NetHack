@@ -438,7 +438,7 @@ objtyp_is_callable(int i)
     if (objects[i].oc_uname)
         return TRUE;
 
-    switch(objects[i].oc_class) {
+    switch (objects[i].oc_class) {
     case AMULET_CLASS:
         /* 5.0: calling these used to be allowed but that enabled the
            player to tell whether two unID'd amulets of yendor were both

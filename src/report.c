@@ -324,7 +324,7 @@ submit_web_report(int cos, const char *msg, const char *why)
         SWR_ADD_URIcoded(gc.crash_name);
     }
 
-    if(gc.crash_email) {
+    if (gc.crash_email) {
         SWR_ADD("&email=");
         SWR_ADD_URIcoded(gc.crash_email);
     }

@@ -188,7 +188,8 @@ txt_clear_screen(void)
 }
 
 /* clear to end of line */
-void txt_cl_end(int col, int row)
+void
+txt_cl_end(int col, int row)
 {
     union REGS regs;
 #ifndef PC9800
@@ -317,7 +318,8 @@ txt_xputs(const char *s, int col, int row)
 }
 
 /* write out character (and attribute) */
-void txt_xputc(char ch, int attr)
+void
+txt_xputc(char ch, int attr)
 {
 #ifdef PC9800
     union REGS regs;
@@ -420,7 +422,8 @@ static void txt_get_cursor(int *x, int *y)
     }
 }
 
-void txt_hide_cursor(void)
+void
+txt_hide_cursor(void)
 {
     union REGS regs;
 
@@ -432,7 +435,8 @@ void txt_hide_cursor(void)
         (void) int86(VIDEO_BIOS, &regs, &regs);
 }
 
-void txt_show_cursor(void)
+void
+txt_show_cursor(void)
 {
     union REGS regs;
 

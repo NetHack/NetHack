@@ -490,12 +490,12 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
         prompt->setText("#"); // reset to empty ('#' is always present)
         enableButtons();
     } else if (uc == '\b' || uc == '\177') {
-	if (promptstr != "#")
-	    prompt->setText(promptstr.left(promptstr.size() - 1));
+    if (promptstr != "#")
+        prompt->setText(promptstr.left(promptstr.size() - 1));
         enableButtons();
     } else if ((uc < ' ' && !(uc == '\n' || uc == '\r'))
                || uc > std::max('z', 'Z')) {
-	reject(); // done()
+    reject(); // done()
     } else {
         /*
          * <return> or <space> is necessary if one command is a
@@ -551,9 +551,9 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
                         break;
                     matchindx = i;
                 }
-	    }
-	}
-	if (matches == 1) {
+        }
+    }
+    if (matches == 1) {
             done(matchindx + 1);
         } else if (checkexact) {
             // <return> or <space> without a pending exact match; cancel
@@ -626,7 +626,7 @@ int NetHackQtExtCmdRequestor::get()
         // else unknown or ambiguous; let the popup deal with it
     }
     if (result() == xcmdNone)
-	exec();
+    exec();
 
     int ret = result() - 1;
     return ret;

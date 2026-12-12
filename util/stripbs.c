@@ -18,7 +18,8 @@
 #define UNUSED
 #endif
 
-int main(int argc UNUSED, char *argv[] UNUSED)
+int
+main(int argc UNUSED, char *argv[] UNUSED)
 {
     int stop = 0, trouble = 0;
     char buf[2];

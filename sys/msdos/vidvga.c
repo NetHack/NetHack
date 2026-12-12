@@ -301,7 +301,8 @@ vga_clear_screen(int colour)
 }
 
 /* clear to end of line */
-void vga_cl_end(int col, int row)
+void
+vga_cl_end(int col, int row)
 {
     int count;
 
@@ -316,7 +317,8 @@ void vga_cl_end(int col, int row)
 }
 
 /* clear to end of screen */
-void vga_cl_eos(int cy)
+void
+vga_cl_eos(int cy)
 {
     int count;
 
@@ -382,7 +384,8 @@ vga_xputs(const char *s, int col, int row)
 }
 
 /* write out character (and attribute) */
-void vga_xputc(char ch, int attr)
+void
+vga_xputc(char ch, int attr)
 {
     int col, row;
 

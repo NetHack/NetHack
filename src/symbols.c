@@ -149,22 +149,22 @@ get_othersym(int idx, int which_set)
         sym = go.ov_primary_syms[oidx] ? go.ov_primary_syms[oidx]
                                       : gp.primary_syms[oidx];
     if (!sym) {
-        switch(idx) {
-            case SYM_NOTHING:
-            case SYM_UNEXPLORED:
-                sym = DEF_NOTHING;
-                break;
-            case SYM_BOULDER:
-                sym = def_oc_syms[ROCK_CLASS].sym;
-                break;
-            case SYM_INVISIBLE:
-                sym = DEF_INVISIBLE;
-                break;
+        switch (idx) {
+        case SYM_NOTHING:
+        case SYM_UNEXPLORED:
+            sym = DEF_NOTHING;
+            break;
+        case SYM_BOULDER:
+            sym = def_oc_syms[ROCK_CLASS].sym;
+            break;
+        case SYM_INVISIBLE:
+            sym = DEF_INVISIBLE;
+            break;
 #if 0
-            /* these intentionally have no defaults */
-            case SYM_PET_OVERRIDE:
-            case SYM_HERO_OVERRIDE:
-                break;
+        /* these intentionally have no defaults */
+        case SYM_PET_OVERRIDE:
+        case SYM_HERO_OVERRIDE:
+            break;
 #endif
         }
     }

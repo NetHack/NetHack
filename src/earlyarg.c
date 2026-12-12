@@ -579,7 +579,7 @@ argcheck(int argc, char *argv[], enum earlyarg e_arg)
 
         if (!extended_opt)
             extended_opt = strchr(userea, '=');
-        switch(e_arg) {
+        switch (e_arg) {
         case ARG_DEBUG:
             if (extended_opt) {
                 char *cpy_extended_opt;

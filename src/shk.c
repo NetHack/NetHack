@@ -446,7 +446,8 @@ setpaid(struct monst *shkp)
 /* Remembers that a shopkeeper has quoted a particular price for a
    particular type of object. */
 void
-record_price_quote(int otyp, unsigned long price, boolean buyprice) {
+record_price_quote(int otyp, unsigned long price, boolean buyprice)
+{
     struct objclass *oc = &objects[otyp];
     if (buyprice) {
         if (price > oc->oc_buy_maxseen) oc->oc_buy_maxseen = price;
@@ -461,7 +462,8 @@ record_price_quote(int otyp, unsigned long price, boolean buyprice) {
    given end of string position. *eos mut be buf + strlen(buf). If the
    update would make bug longer than BUFSZ, instead does nothing. */
 void
-append_price_quote(char *buf, char **eos, int otyp) {
+append_price_quote(char *buf, char **eos, int otyp)
+{
     char buf2[BUFSZ];
     char *eos2 = buf2;
     const char *sep = "";

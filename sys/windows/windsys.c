@@ -361,7 +361,8 @@ interject(int interjection_type)
 
 #ifdef RUNTIME_PASTEBUF_SUPPORT
 
-void port_insert_pastebuf(char *buf)
+void
+port_insert_pastebuf(char *buf)
 {
     /* This implementation will utilize the windows clipboard
      * to accomplish this.
@@ -606,7 +607,8 @@ WindowsTerminalActive(void)
 
 /* nethack_enter_windows() is called from main immediately after
    initializing the window port */
-void nethack_enter_windows(void)
+void
+nethack_enter_windows(void)
 {
 }
 
@@ -650,7 +652,7 @@ WCHAR *
 winos_ascii_to_wide_str(const unsigned char * src, WCHAR * dst, size_t dstLength)
 {
     size_t i = 0;
-    while(i < dstLength - 1 && src[i] != 0) {
+    while (i < dstLength - 1 && src[i] != 0) {
         dst[i] = cp437[src[i]];
         i++;
     }
@@ -680,7 +682,8 @@ winos_ascii_to_wide(WCHAR dst[3], UINT32 c)
     }
 }
 
-BOOL winos_font_support_cp437(HFONT hFont)
+BOOL
+winos_font_support_cp437(HFONT hFont)
 {
     BOOL allFound = FALSE;
     HDC hdc = GetDC(NULL);
@@ -1295,7 +1298,7 @@ static void
 btecb_fn(void *us0, const char *msg, int errnum){
     struct userstate *us = us0;
     us->error_count++;
-    if(errnum < 0){
+    if (errnum < 0){
 printf("E1: M=%s e=%d\n",msg,errnum);
         // XXX save error message
     } else {
@@ -1327,7 +1330,7 @@ win32_cr_gettrace(int maxframes USED_IF_BACKTRACE,
         DWORD rv = GetModuleFileNameA(NULL, binfile, sizeof(binfile));
     struct backtrace_state *state
         = backtrace_create_state(binfile, 0, btecb_fn, &userstate);
-    if(!state) return userstate.error_count + userstate.good_count;
+    if (!state) return userstate.error_count + userstate.good_count;
     rv=backtrace_full(state, 0, btfcb_fn, btecb_fn, &userstate);
 printf("rv=%d\n",rv);
     // XXX rv not checked
@@ -1353,27 +1356,27 @@ win32_cr_gettrace(int maxframes, char *out, int outsize){
     SetLastError(0);
         // XXX may need to pass the binary's dir
         //XXX check for different flags
-    if(!SymInitialize(me, NULL, TRUE)){
+    if (!SymInitialize(me, NULL, TRUE)){
         snprintf(buf, BSIZE, "no stack trace: SymInitialize: %d\n",
                 (int) GetLastError());
         return 1;
     }
     int fcount = CaptureStackBackTrace(0, maxframes,frames,NULL);
-    if(!fcount)goto finish;
+    if (!fcount)goto finish;
     char symbol_info_space[sizeof(SYMBOL_INFO)+MAX_SYM_SIZE];
     SYMBOL_INFO *si = (SYMBOL_INFO *)symbol_info_space;
     si->MaxNameLen = MAX_SYM_SIZE;
     si->SizeOfStruct = sizeof(SYMBOL_INFO);
 
-    for(x=0;x<fcount;x++){
+    for (x=0;x<fcount;x++){
         DWORD64 disp64 =0 ;
         DWORD64 adr = (DWORD64)(frames[x]);
-        if(!adr) break;
-        if(SymFromAddr(me, adr, &disp64, si)){
+        if (!adr) break;
+        if (SymFromAddr(me, adr, &disp64, si)){
 //printf("A %x\n",GetLastError());fflush(stdout);
             tmp = snprintf(buf, BSIZE, "%d %p %s+%lld\n",
                         x, frames[x], &si->Name[0], (long long int)disp64);
-            if(swr_add_uricoded(buf, &out, &outsize, mark))
+            if (swr_add_uricoded(buf, &out, &outsize, mark))
                 goto finish;
 
 #if 1
@@ -1395,10 +1398,10 @@ win32_cr_gettrace(int maxframes, char *out, int outsize){
             // "I can't find any info for this address".
             tmp = snprintf(buf, BSIZE, "%d %p (error %d)\n",
                         x, frames[x], (int) GetLastError());
-            if(swr_add_uricoded(buf, &out, &outsize, mark))
+            if (swr_add_uricoded(buf, &out, &outsize, mark))
                 goto finish;
         }
-        if(tmp < 0 || tmp >= outsize){   // XXX is test now wrong?
+        if (tmp < 0 || tmp >= outsize){   // XXX is test now wrong?
 //printf("FAIL tmp=%d\n",tmp);
                 fcount = x+1;
                 goto finish;

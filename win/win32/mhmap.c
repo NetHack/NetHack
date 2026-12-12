@@ -495,7 +495,8 @@ mswin_map_mode(HWND hWnd, int mode)
     return oldMode;
 }
 
-void mswin_map_update(HWND hWnd)
+void
+mswin_map_update(HWND hWnd)
 {
     PNHMapWindow data = (PNHMapWindow)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 

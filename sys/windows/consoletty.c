@@ -3118,7 +3118,7 @@ VA_DECL(const char *, fmt)
         fprintf(stdout, "%s", buf);
     else {
 #ifdef TTY_GRAPHICS
-        if(!init_ttycolor_completed)
+        if (!init_ttycolor_completed)
             init_ttycolor();
         /* if we have generated too many messages ... ask the user to
          * confirm and then clear.
@@ -3283,7 +3283,8 @@ nh340_numpad[PADKEYS] = {
 static struct pad keypad[PADKEYS], numpad[PADKEYS];
 static BYTE KeyState[256];
 
-void set_altkeyhandling(const char *inName)
+void
+set_altkeyhandling(const char *inName)
 {
     int i, k;
     /*backward compatibility - so people's existing config files
@@ -3298,7 +3299,7 @@ void set_altkeyhandling(const char *inName)
     for (i = default_keyhandling; i < SIZE(legal_key_handling); i++) {
         if (!strcmpi(inName, legal_key_handling[i])) {
             iflags.key_handling = keyh[i];
-            switch(iflags.key_handling) {
+            switch (iflags.key_handling) {
             case ray_keyhandling:
                 keyboard_handling.khid = ray_keyhandling;
                 keyboard_handling.pProcessKeystroke = ray_processkeystroke;

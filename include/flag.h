@@ -230,11 +230,11 @@ struct accessibility_data {
    noticing the monsters in the vision code - perhaps the game
    needs to output some other messages in between.
    Call notice_all_mons() afterwards to catch up. */
-#define notice_mon_off() do { a11y.mon_notices_blocked++; } while(0)
+#define notice_mon_off() do { a11y.mon_notices_blocked++; } while (0)
 #define notice_mon_on()  do { if (--a11y.mon_notices_blocked < 0) { \
             impossible("mon_notices_blocked<0");                    \
             a11y.mon_notices_blocked = 0;                           \
-        } } while(0)
+        } } while (0)
 
 enum debug_fuzzer_states {
     fuzzer_off,
