@@ -44,6 +44,7 @@ staticfn boolean u_can_engrave(void);
 staticfn void doengrave_ctx_init(struct _doengrave_ctx *);
 staticfn void doengrave_sfx_item_WAN(struct _doengrave_ctx *);
 staticfn boolean doengrave_sfx_item(struct _doengrave_ctx *);
+staticfn void doengrave_towel_gets(struct _doengrave_ctx *);
 staticfn void doengrave_ctx_verb(struct _doengrave_ctx *);
 staticfn int engrave(void);
 staticfn const char *blengr(void);
@@ -580,6 +581,21 @@ doengrave_ctx_init(struct _doengrave_ctx *de)
     de->frosted = is_ice(u.ux, u.uy);
 }
 
+/* "Your towel gets frosty" or "gets dusty"; Yobjnam2() with no verb is
+   "Your <towel>" (or "Your 2 towels"), the verb is chosen here */
+staticfn void
+doengrave_towel_gets(struct _doengrave_ctx *de)
+{
+    boolean many = is_plural(de->otmp);
+
+    if (de->frosted)
+        pline(many ? "%s get frosty." : "%s gets frosty.",
+              Yobjnam2(de->otmp, (char *) 0));
+    else
+        pline(many ? "%s get dusty." : "%s gets dusty.",
+              Yobjnam2(de->otmp, (char *) 0));
+}
+
 /* special engraving effects for WAND objects */
 staticfn void
 doengrave_sfx_item_WAN(struct _doengrave_ctx *de)
@@ -780,8 +796,8 @@ doengrave_sfx_item(struct _doengrave_ctx *de)
     case FOOD_CLASS:
     case SCROLL_CLASS:
     case SPBOOK_CLASS:
-        pline("%s would get %s.", Yname2(de->otmp),
-              de->frosted ? "all frosty" : "too dirty");
+        pline(de->frosted ? "%s would get all frosty."
+                          : "%s would get too dirty.", Yname2(de->otmp));
         de->ptext = FALSE;
         break;
     case RANDOM_CLASS: /* This should mean fingers */
@@ -865,16 +881,14 @@ doengrave_sfx_item(struct _doengrave_ctx *de)
                     if (!Blind)
                         You("wipe out the message here.");
                     else
-                        pline("%s %s.", Yobjnam2(de->otmp, "get"),
-                              de->frosted ? "frosty" : "dusty");
+                        doengrave_towel_gets(de);
                     de->dengr = TRUE;
                 } else {
                     pline("%s can't wipe out this engraving.",
                           Yname2(de->otmp));
                 }
             } else {
-                pline("%s %s.", Yobjnam2(de->otmp, "get"),
-                      de->frosted ? "frosty" : "dusty");
+                doengrave_towel_gets(de);
             }
             break;
         default:

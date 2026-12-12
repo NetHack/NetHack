@@ -555,8 +555,8 @@ invault(void)
         umoney = money_cnt(gi.invent);
         if (!umoney && !hidden_gold(TRUE)) {
             if (Deaf) {
-                pline("%s stomps%s.", noit_Monnam(guard),
-                      (Blind) ? "" : " and beckons");
+                pline(Blind ? "%s stomps." : "%s stomps and beckons.",
+                      noit_Monnam(guard));
             } else {
                 SetVoice(guard, 0, 80, 0);
                 verbalize("Please follow me.");

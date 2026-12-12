@@ -283,6 +283,10 @@ extern void status_finish(void);
 extern boolean exp_percent_changing(void);
 extern int stat_cap_indx(void);
 extern int stat_hunger_indx(void);
+extern const char *status_tr(int, const char *);
+extern const char *status_shown(int, const char *, char *, size_t);
+extern const char *cond_text(int, int);
+extern boolean status_test_field(const char *, int *, const char **, int *);
 extern const char *bl_idx_to_fldname(int);
 extern void repad_with_dashes(char *);
 extern void condopt(int, boolean *, boolean);
@@ -1560,7 +1564,7 @@ extern void rustm(struct monst *, struct obj *);
 /* ### mhitu.c ### */
 
 extern void hitmsg(struct monst *, struct attack *) NONNULLARG12;
-extern const char *mswings_verb(struct obj *, boolean) NONNULLARG1;
+extern int mswings_verb(struct obj *, boolean) NONNULLARG1;
 extern const char *mpoisons_subj(struct monst *, struct attack *) NONNULLARG12;
 extern void u_slow_down(void);
 extern struct monst *cloneu(void);

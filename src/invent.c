@@ -1545,9 +1545,13 @@ static const char *const currencies[] = {
 const char *
 currency(long amount)
 {
-    const char *res;
+    const char *res, *word;
 
     res = Hallucination ? ROLL_FROM(currencies) : "zorkmid";
+    /* the language's word, in the number the amount asks for */
+    word = i18n_term("currency", res, amount);
+    if (word != res)
+        return word;
     if (amount != 1L)
         res = makeplural(res);
     return res;
@@ -2770,8 +2774,9 @@ identify_pack(
     int n, unid_cnt = count_unidentified(gi.invent);
 
     if (!unid_cnt) {
-        You("have already identified %s of your possessions.",
-            !learning_id ? "all" : "the rest");
+        You(!learning_id ? "have already identified all of your possessions."
+                         : "have already identified the rest of your "
+                           "possessions.");
     } else if (!id_limit || id_limit >= unid_cnt) {
         /* identify everything */
         /* TODO:  use fully_identify_obj and cornline/menu/whatever here */
@@ -2956,7 +2961,7 @@ xprname(
 {
     static char li[BUFSZ];
     char suffix[80]; /* plenty of room for count and hallucinatory currency */
-    int sfxlen, txtlen; /* signed int for %*s formatting */
+    int sfxlen, txtlen, padlen = 0; /* signed int for %*s formatting */
     const char *fmt;
     boolean use_invlet = (flags.invlet_constant && obj != NULL
                           && let != CONTAINED_SYM && let != HANDS_SYM);
@@ -2972,7 +2977,7 @@ xprname(
      *  *  Then obj == null and we are printing a total amount.
      *  >  Then the object is contained and doesn't have an inventory letter.
      */
-    fmt = "%c - %.*s%s";
+    fmt = "%c - %.*s%*s%s"; /* %*s: padding, if any */
     if (!txt) {
         assert(obj != NULL);
         txt = doname(obj);
@@ -2986,9 +2991,11 @@ xprname(
         Sprintf(suffix, "%c%6ld %.50s", iflags.menu_tab_sep ? '\t' : ' ',
                 cost, currency(cost));
         if (!iflags.menu_tab_sep) {
-            fmt = "%c - %-45.*s%s";
-            if (txtlen < 45)
-                txtlen = 45;
+            /* pad the name to 45 columns, which are not 45 bytes if it
+               has any UTF-8 in it */
+            padlen = 45 - utf8_width(txt);
+            if (padlen < 0)
+                padlen = 0;
         }
     } else {
         /* ordinary inventory display or pickup message */
@@ -2998,8 +3005,11 @@ xprname(
     }
     sfxlen = (int) strlen(suffix);
     if (txtlen > BUFSZ - 1 - (4 + sfxlen)) /* 4: "c - " prefix */
-        txtlen = BUFSZ - 1 - (4 + sfxlen);
-    Sprintf(li, fmt, let, txtlen, txt, suffix);
+        txtlen = (int) utf8_cut_bytes(txt,
+                                      (size_t) (BUFSZ - 1 - (4 + sfxlen)));
+    if (padlen > BUFSZ - 1 - (4 + sfxlen) - txtlen)
+        padlen = BUFSZ - 1 - (4 + sfxlen) - txtlen;
+    Sprintf(li, fmt, let, txtlen, txt, padlen, "", suffix);
 
     if (savequan)
         obj->quan = savequan;
@@ -4003,8 +4013,8 @@ dotypeinv(void)
         if (billx)
             (void) doinvbill(1);
         else
-            pline("No used-up objects%s.",
-                  any_unpaid ? " on your shopping bill" : "");
+            pline(any_unpaid ? "No used-up objects on your shopping bill."
+                             : "No used-up objects.");
         goto doI_done;
     }
     if (c == 'u' || (c == 'U' && any_unpaid && !ucnt)) {
@@ -4268,8 +4278,17 @@ look_here(
             You("try to feel what is %s%s.", drift ? "floating here" : where,
                 drift ? "" : onwhat);
 
-            if (dfeature && !drift && !strcmp(dfeature, surf))
-                skip_dfeature = TRUE; /* terrain feature already identified */
+            if (dfeature && !drift) {
+                const char *eng = surf;
+
+                if (i18n_names()) { /* dfeature is English */
+                    i18n_names_suspend(1);
+                    eng = surface(u.ux, u.uy);
+                    i18n_names_suspend(-1);
+                }
+                if (!strcmp(dfeature, eng)) /* feature already identified */
+                    skip_dfeature = TRUE;
+            }
         }
         trap = t_at(u.ux, u.uy);
         if (!can_reach_floor(trap && is_pit(trap->ttyp))) {
@@ -4315,14 +4334,21 @@ look_here(
             pline1(fbuf);
         read_engr_at(u.ux, u.uy); /* Eric Backus */
         if (obj_cnt == 1 && otmp->quan == 1L)
-            There("is %s object here.", picked_some ? "another" : "an");
+            There(picked_some ? "is another object here."
+                              : "is an object here.");
         else
-            There("are %s%s objects here.",
-                  (obj_cnt == 2) ? "two"
-                  : (obj_cnt < 5) ? "a few"
-                    : (obj_cnt < 10) ? "several"
-                      : "many",
-                  picked_some ? " more" : "");
+            if (obj_cnt == 2)
+                There(picked_some ? "are two more objects here."
+                                  : "are two objects here.");
+            else if (obj_cnt < 5)
+                There(picked_some ? "are a few more objects here."
+                                  : "are a few objects here.");
+            else if (obj_cnt < 10)
+                There(picked_some ? "are several more objects here."
+                                  : "are several objects here.");
+            else
+                There(picked_some ? "are many more objects here."
+                                  : "are many objects here.");
         for (; otmp; otmp = otmp->nexthere)
             if (otmp->otyp == CORPSE && will_feel_cockatrice(otmp, FALSE)) {
                 pline("%s %s%s.",
@@ -5054,8 +5080,8 @@ doorganize(void) /* inventory organizer by Del Lamb */
     /* when no invent, or just gold in '$' slot, there's nothing to adjust */
     if (!gi.invent || (gi.invent->oclass == COIN_CLASS
                       && gi.invent->invlet == GOLD_SYM && !gi.invent->nobj)) {
-        You("aren't carrying anything %s.",
-            !gi.invent ? "to adjust" : "adjustable");
+        You(!gi.invent ? "aren't carrying anything to adjust."
+                       : "aren't carrying anything adjustable.");
         return ECMD_OK;
     }
 
@@ -5584,7 +5610,8 @@ display_binventory(coordxy x, coordxy y, boolean as_if_seen)
         if (!obj->nexthere) {
             boolean more_than_1 = is_plural(obj);
 
-            There("%s %s under the %s here.", more_than_1 ? "are" : "is",
+            There(more_than_1 ? "are %s under the %s here."
+                              : "is %s under the %s here.",
                   doname(obj), seen_liquid);
             n2 = 1;
             /* "pair of boots" is singular but "beneath it" sounds strange */

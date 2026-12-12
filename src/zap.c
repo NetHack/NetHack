@@ -419,17 +419,18 @@ bhitm(struct monst *mtmp, struct obj *otmp)
                 abuse_dog(mtmp);
             }
         } else if ((obj = which_armor(mtmp, W_SADDLE)) != 0) {
-            char buf[BUFSZ];
+            const char *saddle = distant_name(obj, xname);
 
-            Sprintf(buf, "%s %s", s_suffix(Monnam(mtmp)),
-                    distant_name(obj, xname));
+            /* the possessive and the saddle are separate arguments */
             if (cansee(mtmp->mx, mtmp->my)) {
                 if (!canspotmon(mtmp))
-                    Strcpy(buf, An(distant_name(obj, xname)));
-                pline("%s falls to the %s.", buf,
-                      surface(mtmp->mx, mtmp->my));
+                    pline("%s falls to the %s.", An(saddle),
+                          surface(mtmp->mx, mtmp->my));
+                else
+                    pline("%s %s falls to the %s.", s_suffix(Monnam(mtmp)),
+                          saddle, surface(mtmp->mx, mtmp->my));
             } else if (canspotmon(mtmp)) {
-                pline("%s falls off.", buf);
+                pline("%s %s falls off.", s_suffix(Monnam(mtmp)), saddle);
             }
             mdrop_obj(mtmp, obj, FALSE);
         }
@@ -459,8 +460,9 @@ bhitm(struct monst *mtmp, struct obj *otmp)
                     } else
                         mimic_hit_msg(mtmp, otyp);
                 } else
-                    pline("%s looks%s better.", Monnam(mtmp),
-                          otyp == SPE_EXTRA_HEALING ? " much" : "");
+                    pline(otyp == SPE_EXTRA_HEALING ? "%s looks much better."
+                                                    : "%s looks better.",
+                          Monnam(mtmp));
             }
             if (mtmp->mtame && Role_if(PM_HEALER) && (delta > 0)) {
                 more_experienced(min(delta, healamt), 0);
@@ -605,14 +607,11 @@ release_hold(void)
         set_ustuck((struct monst *) 0);
         You("release %s.", mon_nam(mtmp));
     } else { /* held but not swallowed */
-        char relbuf[BUFSZ];
-
         unstuck(u.ustuck);
         if (!nohands(mtmp->data))
-            Sprintf(relbuf, "from %s grasp", s_suffix(mon_nam(mtmp)));
+            You("are released from %s grasp.", s_suffix(mon_nam(mtmp)));
         else
-            Sprintf(relbuf, "by %s", mon_nam(mtmp));
-        You("are released %s.", relbuf);
+            You("are released by %s.", mon_nam(mtmp));
     }
 }
 
@@ -3073,7 +3072,8 @@ lightdamage(
             dmg = 10 + rnd(dmg - 10);
         if (dmg > 20)
             dmg = 20;
-        pline("Ow, that light hurts%c", (dmg > 2 || u.mh <= 5) ? '!' : '.');
+        pline((dmg > 2 || u.mh <= 5) ? "Ow, that light hurts!"
+                                     : "Ow, that light hurts.");
         /* [composing killer/reason is superfluous here; if fatal, cause
            of death will always be "killed while stuck in creature form"] */
         if (obj->oclass == SCROLL_CLASS || obj->oclass == SPBOOK_CLASS)
@@ -3603,16 +3603,64 @@ hit(
                              && (cansee(gb.bhitpos.x, gb.bhitpos.y)
                                  || canspotmon(mtmp) || engulfing_u(mtmp))));
 
-    pline("%s %s %s%s", The(str), vtense(str, "hit"),
-          verbosely ? mon_nam(mtmp) : "it", force);
+    /* "hits" for one subject, "hit" for several */
+    boolean one = !strcmp(vtense(str, "hit"), "hits");
+
+    /* one whole format per verb form and ending, so that a translation
+       can see and reorder the sentence; any other 'force' is a caller's
+       fragment */
+    if (!strcmp(force, "!")) {
+        if (verbosely)
+            pline(one ? "%s hits %s!" : "%s hit %s!", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it!" : "%s hit it!", The(str));
+    } else if (!strcmp(force, ".")) {
+        if (verbosely)
+            pline(one ? "%s hits %s." : "%s hit %s.", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it." : "%s hit it.", The(str));
+    } else if (!strcmp(force, "?")) {
+        if (verbosely)
+            pline(one ? "%s hits %s?" : "%s hit %s?", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it?" : "%s hit it?", The(str));
+    } else if (!strcmp(force, " but does no harm.")) {
+        if (verbosely)
+            pline(one ? "%s hits %s but does no harm."
+                      : "%s hit %s but does no harm.",
+                  The(str), mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it but does no harm."
+                      : "%s hit it but does no harm.", The(str));
+    } else if (!strcmp(force, " but doesn't hurt.")) {
+        if (verbosely)
+            pline(one ? "%s hits %s but doesn't hurt."
+                      : "%s hit %s but doesn't hurt.",
+                  The(str), mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it but doesn't hurt."
+                      : "%s hit it but doesn't hurt.", The(str));
+    } else {
+        pline("%s %s %s%s", The(str), vtense(str, "hit"),
+              verbosely ? mon_nam(mtmp) : "it", force);
+    }
 }
 
 void
 miss(const char *str, struct monst *mtmp)
 {
-    pline("%s %s %s.", The(str), vtense(str, "miss"),
-          ((cansee(gb.bhitpos.x, gb.bhitpos.y) || canspotmon(mtmp))
-           && flags.verbose) ? ((mtmp->mtame) ? noit_mon_nam(mtmp) : mon_nam(mtmp)) : "it");
+    /* "misses" for one subject, "miss" for several */
+    boolean one = !strcmp(vtense(str, "miss"), "misses");
+
+    if ((cansee(gb.bhitpos.x, gb.bhitpos.y) || canspotmon(mtmp))
+        && flags.verbose)
+        pline(one ? "%s misses %s." : "%s miss %s.", The(str),
+              mtmp->mtame ? noit_mon_nam(mtmp) : mon_nam(mtmp));
+    else
+        pline(one ? "%s misses it." : "%s miss it.", The(str));
 }
 
 staticfn void
@@ -5400,15 +5448,17 @@ zap_over_floor(
                 break;
             if ((lev->wall_info & W_NONDIGGABLE) != 0) {
                 if (see_it)
-                    Norep("The %s %s somewhat but remain intact.",
-                          defsyms[S_bars].explanation,
-                          (damgtype == ZT_ACID) ? "corrode" : "melt");
+                    Norep((damgtype == ZT_ACID)
+                          ? "The %s corrode somewhat but remain intact."
+                          : "The %s melt somewhat but remain intact.",
+                          defsyms[S_bars].explanation);
                 /* but nothing actually happens... */
             } else {
                 rangemod -= 3;
                 if (see_it)
-                    Norep("The %s %s.", defsyms[S_bars].explanation,
-                          (damgtype == ZT_ACID) ? "corrode away" : "melt");
+                    Norep((damgtype == ZT_ACID) ? "The %s corrode away."
+                                                : "The %s melt.",
+                          defsyms[S_bars].explanation);
                 dissolve_bars(x, y);
                 if (*in_rooms(x, y, SHOPBASE)) {
                     add_damage(x, y, (type >= 0) ? SHOP_BARS_COST : 0L);

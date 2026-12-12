@@ -282,11 +282,14 @@ attack_checks(
             Strcpy(lmonbuf, l_monnam(mtmp));
             /* might be unseen if invisible and hero can't see invisible */
             notseen = !strcmp(lmonbuf, "it"); /* note: not strcmpi() */
-            if (!Blind && Hallucination)
-                pline("A %s %s %s!", mtmp->mtame ? "tame" : "wild",
-                      notseen ? "creature" : (const char *) lmonbuf,
-                      notseen ? "is present" : "appears");
-            else if (Blind || (is_pool(mtmp->mx, mtmp->my) && !Underwater))
+            if (!Blind && Hallucination) {
+                if (notseen)
+                    pline(mtmp->mtame ? "A tame creature is present!"
+                                      : "A wild creature is present!");
+                else
+                    pline(mtmp->mtame ? "A tame %s appears!"
+                                      : "A wild %s appears!", lmonbuf);
+            } else if (Blind || (is_pool(mtmp->mx, mtmp->my) && !Underwater))
                 pline("Wait!  There's a hidden monster there!");
             else if ((obj = svl.level.objects[mtmp->mx][mtmp->my]) != 0)
                 pline("Wait!  There's %s hiding under %s!",
@@ -542,11 +545,17 @@ do_attack(struct monst *mtmp)
         if (flags.verbose) {
             if (uwep)
                 You("begin bashing monsters with %s.", yname(uwep));
-            else if (!cantwield(gy.youmonst.data))
-                You("begin %s monsters with your %s %s.",
-                    ing_suffix(Role_if(PM_MONK) ? "strike" : "bash"),
-                    uarmg ? "gloved" : "bare", /* Del Lamb */
-                    makeplural(body_part(HAND)));
+            else if (!cantwield(gy.youmonst.data)) {
+                /* "gloved" or "bare", by Del Lamb */
+                if (Role_if(PM_MONK))
+                    You(uarmg ? "begin striking monsters with your gloved %s."
+                              : "begin striking monsters with your bare %s.",
+                        makeplural(body_part(HAND)));
+                else
+                    You(uarmg ? "begin bashing monsters with your gloved %s."
+                              : "begin bashing monsters with your bare %s.",
+                        makeplural(body_part(HAND)));
+            }
         }
     }
     exercise(A_STR, TRUE); /* you're exercising muscles */
@@ -1279,21 +1288,33 @@ hmon_hitmon_misc_obj(
                 pline(obj->otyp == CREAM_PIE ? "Splat!"
                       : "Splash!");
             } else if (obj->otyp == BLINDING_VENOM) {
-                pline_The("venom blinds %s%s!", mon_nam(mon),
-                          mon->mcansee ? "" : " further");
+                if (mon->mcansee)
+                    pline_The("venom blinds %s!", mon_nam(mon));
+                else
+                    pline_The("venom blinds %s further!", mon_nam(mon));
             } else {
                 char *whom = mon_nam(mon);
                 char *what = The(xname(obj));
+                const char *face = (const char *) 0;
+                boolean one;
 
                 if (!hmd->thrown && obj->quan > 1L)
                     what = An(singular(obj, xname));
-                /* note: s_suffix returns a modifiable buffer */
+                /* "the goblin's face": passed as two arguments, the
+                   possessive and the body part */
                 if (haseyes(hmd->mdat)
-                    && hmd->mdat != &mons[PM_FLOATING_EYE])
-                    whom = strcat(strcat(s_suffix(whom), " "),
-                                  mbodypart(mon, FACE));
-                pline("%s %s over %s!", what,
-                      vtense(what, "splash"), whom);
+                    && hmd->mdat != &mons[PM_FLOATING_EYE]) {
+                    whom = s_suffix(whom);
+                    face = mbodypart(mon, FACE);
+                }
+                /* "splashes" for one object, "splash" for several */
+                one = !strcmp(vtense(what, "splash"), "splashes");
+                if (face)
+                    pline(one ? "%s splashes over %s %s!"
+                              : "%s splash over %s %s!", what, whom, face);
+                else
+                    pline(one ? "%s splashes over %s!"
+                              : "%s splash over %s!", what, whom);
             }
             setmangry(mon, TRUE);
             mon->mcansee = 0;
@@ -1553,7 +1574,11 @@ hmon_hitmon_jousting(
     struct obj *obj) /* lance; obj is not NULL */
 {
     hmd->dmg += d(2, (obj == uwep) ? 10 : 2); /* [was in dmgval()] */
-    You("joust %s%s", mon_nam(mon), canseemon(mon) ? exclam(hmd->dmg) : ".");
+    /* hmd->dmg is not negative here, so exclam() is "." or "!" */
+    if (canseemon(mon) && *exclam(hmd->dmg) == '!')
+        You("joust %s!", mon_nam(mon));
+    else
+        You("joust %s.", mon_nam(mon));
     /* if this hit just broke the never-hit-with-wielded-weapon conduct
        (handled by caller...), give a livelog message for that now */
     if (u.uconduct.weaphit <= 1)
@@ -1657,15 +1682,20 @@ hmon_hitmon_msg_hit(
             hit(mshot_xname(obj), mon, exclam(hmd->dmg));
         else if (!flags.verbose)
             You("hit it.");
-        else /* hand_to_hand */
-            You("%s %s%s",
-                (obj && (is_shield(obj)
-                         || obj->otyp == HEAVY_IRON_BALL)) ? "bash"
-                : (obj && (objects[obj->otyp].oc_skill == P_WHIP
-                           || is_wet_towel(obj))) ? "lash"
-                  : Role_if(PM_BARBARIAN) ? "smite"
-                    : "hit",
-                mon_nam(mon), canseemon(mon) ? exclam(hmd->dmg) : ".");
+        else { /* hand_to_hand */
+            /* hmd->dmg is never negative here, so exclam() is "." or "!" */
+            boolean bang = canseemon(mon) && *exclam(hmd->dmg) == '!';
+
+            if (obj && (is_shield(obj) || obj->otyp == HEAVY_IRON_BALL))
+                You(bang ? "bash %s!" : "bash %s.", mon_nam(mon));
+            else if (obj && (objects[obj->otyp].oc_skill == P_WHIP
+                             || is_wet_towel(obj)))
+                You(bang ? "lash %s!" : "lash %s.", mon_nam(mon));
+            else if (Role_if(PM_BARBARIAN))
+                You(bang ? "smite %s!" : "smite %s.", mon_nam(mon));
+            else
+                You(bang ? "hit %s!" : "hit %s.", mon_nam(mon));
+        }
     }
 }
 
@@ -2090,15 +2120,24 @@ m_slips_free(struct monst *mdef, struct attack *mattk)
        protection might fail (33% chance) when the armor is cursed */
     if (obj && (obj->greased || obj->otyp == OILSKIN_CLOAK)
         && (!obj->cursed || rn2(3))) {
-        You("%s %s %s %s!",
-            (mattk->adtyp == AD_WRAP) ? "slip off of"
-                                      : "grab, but cannot hold onto",
-            s_suffix(mon_nam(mdef)), obj->greased ? "greased" : "slippery",
-            /* avoid "slippery slippery cloak"
-               for undiscovered oilskin cloak */
-            (obj->greased || objects[obj->otyp].oc_name_known)
-                ? xname(obj)
-                : cloak_simple_name(obj));
+        char *owner = s_suffix(mon_nam(mdef));
+        /* avoid "slippery slippery cloak" for undiscovered oilskin cloak */
+        const char *aname = (obj->greased || objects[obj->otyp].oc_name_known)
+                            ? xname(obj) : cloak_simple_name(obj);
+
+        if (mattk->adtyp == AD_WRAP) {
+            if (obj->greased)
+                You("slip off of %s greased %s!", owner, aname);
+            else
+                You("slip off of %s slippery %s!", owner, aname);
+        } else {
+            if (obj->greased)
+                You("grab, but cannot hold onto %s greased %s!",
+                    owner, aname);
+            else
+                You("grab, but cannot hold onto %s slippery %s!",
+                    owner, aname);
+        }
 
         if (obj->greased && !rn2(2)) {
             pline_The("grease wears off.");
@@ -2306,8 +2345,9 @@ mhitm_ad_rust(
         if (completelyrusts(pd)) { /* iron golem */
             /* note: the life-saved case is hypothetical because
                life-saving doesn't work for golems */
-            pline("%s %s to pieces!", Monnam(mdef),
-                  !mlifesaver(mdef) ? "falls" : "starts to fall");
+            pline(!mlifesaver(mdef) ? "%s falls to pieces!"
+                                    : "%s starts to fall to pieces!",
+                  Monnam(mdef));
             xkilled(mdef, XKILL_NOMSG);
             mhm->hitflags |= M_ATTK_DEF_DIED;
         }
@@ -2331,9 +2371,13 @@ mhitm_ad_rust(
         if (magr->mcan)
             return;
         if (completelyrusts(pd)) { /* PM_IRON_GOLEM */
-            if (gv.vis && canseemon(mdef))
-                pline_mon(mdef, "%s %s to pieces!", Monnam(mdef),
-                      !mlifesaver(mdef) ? "falls" : "starts to fall");
+            if (gv.vis && canseemon(mdef)) {
+                if (!mlifesaver(mdef))
+                    pline_mon(mdef, "%s falls to pieces!", Monnam(mdef));
+                else
+                    pline_mon(mdef, "%s starts to fall to pieces!",
+                              Monnam(mdef));
+            }
             monkilled(mdef, (char *) 0, AD_RUST);
             if (!DEADMONSTER(mdef)) {
                 mhm->hitflags = M_ATTK_MISS;
@@ -2386,8 +2430,9 @@ mhitm_ad_dcay(
     if (magr == &gy.youmonst) {
         /* uhitm */
         if (completelyrots(pd)) { /* wood golem or leather golem */
-            pline("%s %s to pieces!", Monnam(mdef),
-                  !mlifesaver(mdef) ? "falls" : "starts to fall");
+            pline(!mlifesaver(mdef) ? "%s falls to pieces!"
+                                    : "%s starts to fall to pieces!",
+                  Monnam(mdef));
             xkilled(mdef, XKILL_NOMSG);
         }
         erode_armor(mdef, ERODE_ROT);
@@ -2411,9 +2456,13 @@ mhitm_ad_dcay(
         if (completelyrots(pd)) { /* PM_WOOD_GOLEM || PM_LEATHER_GOLEM */
             /* note: the life-saved case is hypothetical because
                life-saving doesn't work for golems */
-            if (gv.vis && canseemon(mdef))
-                pline_mon(mdef, "%s %s to pieces!", Monnam(mdef),
-                      !mlifesaver(mdef) ? "falls" : "starts to fall");
+            if (gv.vis && canseemon(mdef)) {
+                if (!mlifesaver(mdef))
+                    pline_mon(mdef, "%s falls to pieces!", Monnam(mdef));
+                else
+                    pline_mon(mdef, "%s starts to fall to pieces!",
+                              Monnam(mdef));
+            }
             monkilled(mdef, (char *) 0, AD_DCAY);
             if (!DEADMONSTER(mdef)) {
                 mhm->done = TRUE;
@@ -2483,8 +2532,8 @@ mhitm_ad_drli(
                rather than drop to level -1; note: some non-living creatures
                (golems, vortices) are subject to life-drain */
             if (DEADMONSTER(mdef) || !mdef->m_lev) {
-                pline("%s %s!", Monnam(mdef),
-                      nonliving(mdef->data) ? "expires" : "dies");
+                pline(nonliving(mdef->data) ? "%s expires!" : "%s dies!",
+                      Monnam(mdef));
                 xkilled(mdef, XKILL_NOMSG);
             } else
                 mdef->m_lev--;
@@ -2554,9 +2603,9 @@ mhitm_ad_fire(
             if (!Blind)
                 /* note: the life-saved case is hypothetical because
                    life-saving doesn't work for golems */
-                pline("%s %s!", Monnam(mdef),
-                      !mlifesaver(mdef) ? "burns completely"
-                                        : "is totally engulfed in flames");
+                pline(!mlifesaver(mdef) ? "%s burns completely!"
+                                        : "%s is totally engulfed in flames!",
+                      Monnam(mdef));
             else
                 You("smell burning%s.",
                     (pd == &mons[PM_PAPER_GOLEM]) ? " paper"
@@ -2613,9 +2662,9 @@ mhitm_ad_fire(
             /* note: the life-saved case is hypothetical because
                life-saving doesn't work for golems */
             if (gv.vis && canseemon(mdef))
-                pline_mon(mdef, "%s %s!", Monnam(mdef),
-                      !mlifesaver(mdef) ? "burns completely"
-                                        : "is totally engulfed in flames");
+                pline_mon(mdef, !mlifesaver(mdef) ? "%s burns completely!"
+                                : "%s is totally engulfed in flames!",
+                          Monnam(mdef));
             monkilled(mdef, (char *) 0, AD_FIRE);
             if (!DEADMONSTER(mdef)) {
                 mhm->hitflags = M_ATTK_MISS;
@@ -3929,8 +3978,9 @@ mhitm_ad_halu(
         /* mhitm */
         if (!magr->mcan && haseyes(pd) && mdef->mcansee) {
             if (gv.vis && canseemon(mdef))
-                pline_mon(mdef, "%s looks %sconfused.", Monnam(mdef),
-                      mdef->mconf ? "more " : "");
+                pline_mon(mdef, mdef->mconf ? "%s looks more confused."
+                                            : "%s looks confused.",
+                          Monnam(mdef));
             mdef->mconf = 1;
             mdef->mstrategy &= ~STRAT_WAITFORU;
         }
@@ -4528,12 +4578,12 @@ mhitm_ad_dgst(
         /* eating a Rider or its corpse is fatal */
         if (is_rider(pd)) {
             if (gv.vis && canseemon(magr))
-                pline_mon(magr, "%s %s!", Monnam(magr),
-                      (pd == &mons[PM_FAMINE])
-                          ? "belches feebly, shrivels up and dies"
-                          : (pd == &mons[PM_PESTILENCE])
-                                ? "coughs spasmodically and collapses"
-                                : "vomits violently and drops dead");
+                pline_mon(magr, (pd == &mons[PM_FAMINE])
+                      ? "%s belches feebly, shrivels up and dies!"
+                      : (pd == &mons[PM_PESTILENCE])
+                        ? "%s coughs spasmodically and collapses!"
+                        : "%s vomits violently and drops dead!",
+                          Monnam(magr));
             mondied(magr);
             if (!DEADMONSTER(magr)) {
                 mhm->hitflags = M_ATTK_MISS; /* lifesaved */
@@ -4662,11 +4712,13 @@ mhitm_ad_sedu(
                       is disabled, it would be changed to another damage
                       type, but when defending, it remains as-is */
                    || dmgtype(gy.youmonst.data, AD_SSEX)) {
-            pline_mon(magr, "%s %s.", Monnam(magr),
-                  Deaf ? "says something but you can't hear it"
-                  : magr->minvent
-                    ? "brags about the goods some dungeon explorer provided"
-                  : "makes some remarks about how difficult theft is lately");
+            pline_mon(magr, Deaf ? "%s says something but you can't hear it."
+                      : magr->minvent
+                        ? "%s brags about the goods some dungeon explorer "
+                          "provided."
+                        : "%s makes some remarks about how difficult theft "
+                          "is lately.",
+                      Monnam(magr));
             if (!tele_restrict(magr))
                 (void) rloc(magr, RLOC_MSG);
             mhm->hitflags = M_ATTK_AGR_DONE; /* return 3??? */
@@ -4956,9 +5008,12 @@ start_engulf(struct monst *mdef)
         tmp_at(DISP_ALWAYS, mon_to_glyph(&gy.youmonst, rn2_on_display_rng));
         tmp_at(mdef->mx, mdef->my);
     }
-    You("%s %s%s!",
-        u_digest ? "swallow" : u_enfold ? "enclose" : "engulf",
-        mon_nam(mdef), u_digest ? " whole" : "");
+    if (u_digest)
+        You("swallow %s whole!", mon_nam(mdef));
+    else if (u_enfold)
+        You("enclose %s!", mon_nam(mdef));
+    else
+        You("engulf %s!", mon_nam(mdef));
     nh_delay_output();
     nh_delay_output();
 }
@@ -5040,7 +5095,10 @@ gulpum(struct monst *mdef, struct attack *mattk)
 
             if (!type_is_pname(pd))
                 mnam = an(mnam);
-            You("%s %s.", u_digest ? "englut" : "engulf", mon_nam(mdef));
+            if (u_digest)
+                You("englut %s.", mon_nam(mdef));
+            else
+                You("engulf %s.", mon_nam(mdef));
             Sprintf(kbuf, "%s %s%s",
                     u_digest ? "swallowing"
                     : u_enfold ? "enclosing"
@@ -5130,9 +5188,10 @@ gulpum(struct monst *mdef, struct attack *mattk)
                         pline("%s seems unharmed.", Monnam(mdef));
                     }
                 } else {
-                    pline("%s is %s!", Monnam(mdef),
-                          enfolds(gy.youmonst.data) ? "being squashed"
-                            : "pummeled with your debris");
+                    pline(enfolds(gy.youmonst.data)
+                            ? "%s is being squashed!"
+                            : "%s is pummeled with your debris!",
+                          Monnam(mdef));
                 }
                 break;
             case AD_ACID:
@@ -5202,7 +5261,12 @@ gulpum(struct monst *mdef, struct attack *mattk)
                 if (DEADMONSTER(mdef)) /* not lifesaved */
                     return M_ATTK_DEF_DIED;
             }
-            You("%s %s!", expel_verb, mon_nam(mdef));
+            if (u_digest)
+                You("regurgitate %s!", mon_nam(mdef));
+            else if (u_enfold)
+                You("release %s!", mon_nam(mdef));
+            else
+                You("expel %s!", mon_nam(mdef));
             if ((Slow_digestion || is_animal(gy.youmonst.data)) && u_digest) {
                 pline("Obviously, you didn't like %s taste.",
                       s_suffix(mon_nam(mdef)));
@@ -5596,11 +5660,14 @@ hmonas(struct monst *mon)
                 if (!u.uswallow
                     && (compat = could_seduce(&gy.youmonst, mon, mattk))
                        != 0) {
-                    You("%s %s %s.",
-                        (mon->mcansee && haseyes(mon->data)) ? "smile at"
-                                                             : "talk to",
-                        mon_nam(mon),
-                        (compat == 2) ? "engagingly" : "seductively");
+                    if (mon->mcansee && haseyes(mon->data))
+                        You((compat == 2) ? "smile at %s engagingly."
+                                          : "smile at %s seductively.",
+                            mon_nam(mon));
+                    else
+                        You((compat == 2) ? "talk to %s engagingly."
+                                          : "talk to %s seductively.",
+                            mon_nam(mon));
                     /* doesn't anger it; no wakeup() */
                     sum[i] = damageum(mon, mattk, 0);
                     break;
@@ -5673,9 +5740,27 @@ hmonas(struct monst *mon)
                     if (mattk->aatyp == AT_TENT) {
                         Your("tentacles suck %s.", mon_nam(mon));
                     } else {
-                        if (mattk->aatyp == AT_CLAW)
-                            verb = "hit"; /* not "claws" */
-                        You("%s %s.", verb, mon_nam(mon));
+                        /* the verb is "hit" for claws, not "claws" */
+                        switch (mattk->aatyp) {
+                        case AT_TUCH:
+                            You("touch %s.", mon_nam(mon));
+                            break;
+                        case AT_KICK:
+                            You("kick %s.", mon_nam(mon));
+                            break;
+                        case AT_BUTT:
+                            You("head butt %s.", mon_nam(mon));
+                            break;
+                        case AT_BITE:
+                            You("bite %s.", mon_nam(mon));
+                            break;
+                        case AT_STNG:
+                            You("sting %s.", mon_nam(mon));
+                            break;
+                        default:
+                            You("hit %s.", mon_nam(mon));
+                            break;
+                        }
                         if (silverhit && flags.verbose)
                             silver_sears(&gy.youmonst, mon, silverhit);
                     }
@@ -5754,10 +5839,17 @@ hmonas(struct monst *mon)
                 break;
             /* hug attack against ordinary foe */
             if (mon == u.ustuck) {
-                pline("%s is being %s%s.", Monnam(mon),
-                      byhand ? "throttled" : "crushed",
-                      /* extra feedback for non-breather being choked */
-                      unconcerned ? " but doesn't seem concerned" : "");
+                /* extra feedback for non-breather being choked */
+                if (byhand)
+                    pline(unconcerned ? "%s is being throttled but doesn't "
+                                        "seem concerned."
+                                      : "%s is being throttled.",
+                          Monnam(mon));
+                else
+                    pline(unconcerned ? "%s is being crushed but doesn't "
+                                        "seem concerned."
+                                      : "%s is being crushed.",
+                          Monnam(mon));
                 if (silverhit && flags.verbose)
                     silver_sears(&gy.youmonst, mon, silverhit);
                 sum[i] = damageum(mon, mattk, specialdmg);
@@ -6444,9 +6536,9 @@ light_hits_gremlin(struct monst *mon, int dmg)
 {
     if (!Deaf && mdistu(mon) <= 90) {
         /* cry of pain can be heard somewhat farther than the waking radius */
-        pline_mon(mon, "%s %s!", Monnam(mon),
-                  (dmg > mon->mhp / 2) ? "wails in agony"
-                                       : "cries out in pain");
+        pline_mon(mon, (dmg > mon->mhp / 2) ? "%s wails in agony!"
+                                            : "%s cries out in pain!",
+                  Monnam(mon));
     } else if (canseemon(mon)) {
         pline_mon(mon, "%s recoils from the light!", Monnam(mon));
     }

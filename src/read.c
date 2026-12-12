@@ -1289,8 +1289,12 @@ seffect_enchant_armor(struct obj **sobjp)
 
     if ((otmp->spe > (special_armor ? 5 : 3))
         && (special_armor || !rn2(7)))
-        pline("%s %s.", Yobjnam2(otmp, "suddenly vibrate"),
-              Blind ? "again" : "unexpectedly");
+        pline(is_plural(otmp)
+                  ? (Blind ? "%s suddenly vibrate again."
+                           : "%s suddenly vibrate unexpectedly.")
+                  : (Blind ? "%s suddenly vibrates again."
+                           : "%s suddenly vibrates unexpectedly."),
+              Yobjnam2(otmp, (char *) 0));
 }
 
 /* destroy a random cursed armor worn by hero */
@@ -1590,8 +1594,8 @@ seffect_remove_curse(struct obj **sobjp)
                 /* like rndcurse(sit.c), effect on regular inventory
                    doesn't show things glowing but saddle does */
                 if (!Blind) {
-                    pline("%s %s.", Yobjnam2(obj, "glow"),
-                              hcolor("amber"));
+                    pline(is_plural(obj) ? "%s glow %s." : "%s glows %s.",
+                          Yobjnam2(obj, (char *) 0), hcolor("amber"));
                     obj->bknown = Hallucination ? 0 : 1;
                 } else {
                     obj->bknown = 0; /* skip set_bknown() */

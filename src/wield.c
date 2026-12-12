@@ -184,9 +184,12 @@ ready_weapon(struct obj *wep)
         /* hero must have been life-saved to get here; use a turn */
         res = ECMD_TIME; /* corpse won't be wielded */
     } else if (uarms && bimanual(wep)) {
-        You("cannot wield a two-handed %s while wearing a shield.",
-            is_sword(wep) ? "sword" : wep->otyp == BATTLE_AXE ? "axe"
-                                                              : "weapon");
+        if (is_sword(wep))
+            You("cannot wield a two-handed sword while wearing a shield.");
+        else if (wep->otyp == BATTLE_AXE)
+            You("cannot wield a two-handed axe while wearing a shield.");
+        else
+            You("cannot wield a two-handed weapon while wearing a shield.");
         res = ECMD_FAIL;
     } else if (!retouch_object(&wep, FALSE)) {
         res = ECMD_TIME; /* takes a turn even though it doesn't get wielded */
@@ -722,7 +725,8 @@ wield_tool(struct obj *obj,
         return FALSE;
     }
     if (cantwield(gy.youmonst.data)) {
-        You_cant("hold %s strongly enough.", more_than_1 ? "them" : "it");
+        You_cant(more_than_1 ? "hold them strongly enough."
+                             : "hold it strongly enough.");
         return FALSE;
     }
     /* check shield */
@@ -775,13 +779,13 @@ can_twoweapon(void)
                   makeplural((flags.female && gu.urole.name.f)
                              ? gu.urole.name.f : gu.urole.name.m));
     } else if (!uwep || !uswapwep) {
-        const char *hand_s = body_part(HAND);
-
-        if (!uwep && !uswapwep)
-            hand_s = makeplural(hand_s);
         /* "your hands are empty" or "your {left|right} hand is empty" */
-        Your("%s%s %s empty.", uwep ? "left " : uswapwep ? "right " : "",
-             hand_s, vtense(hand_s, "are"));
+        if (!uwep && !uswapwep)
+            Your("%s are empty.", makeplural(body_part(HAND)));
+        else if (uwep)
+            Your("left %s is empty.", body_part(HAND));
+        else
+            Your("right %s is empty.", body_part(HAND));
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
         pline("%s %s suitable %s weapon%s.", Yname2(otmp),
@@ -956,8 +960,8 @@ chwepon(struct obj *otmp, int amount)
     if (uwep->otyp == WORM_TOOTH && amount >= 0) {
         multiple = (uwep->quan > 1L);
         /* order: message, transformation, shop handling */
-        Your("%s %s much sharper now.", simpleonames(uwep),
-             multiple ? "fuse, and become" : "is");
+        Your(multiple ? "%s fuse, and become much sharper now."
+                      : "%s is much sharper now.", simpleonames(uwep));
         uwep->otyp = CRYSKNIFE;
         uwep->oerodeproof = 0;
         if (multiple) {
@@ -977,8 +981,8 @@ chwepon(struct obj *otmp, int amount)
     } else if (uwep->otyp == CRYSKNIFE && amount < 0) {
         multiple = (uwep->quan > 1L);
         /* order matters: message, shop handling, transformation */
-        Your("%s %s much duller now.", simpleonames(uwep),
-             multiple ? "fuse, and become" : "is");
+        Your(multiple ? "%s fuse, and become much duller now."
+                      : "%s is much duller now.", simpleonames(uwep));
         costly_alteration(uwep, COST_DEGRD); /* DECHNT? other? */
         uwep->otyp = WORM_TOOTH;
         uwep->oerodeproof = 0;
@@ -997,7 +1001,9 @@ chwepon(struct obj *otmp, int amount)
         wepname = ONAME(uwep);
     if (amount < 0 && uwep->oartifact && restrict_name(uwep, wepname)) {
         if (!Blind)
-            pline("%s %s.", Yobjnam2(uwep, "faintly glow"), color);
+            pline(is_plural(uwep) ? "%s faintly glow %s."
+                                  : "%s faintly glows %s.",
+                  Yobjnam2(uwep, (char *) 0), color);
         return 1;
     }
     /* there is a (soft) upper and lower limit to uwep->spe */
@@ -1039,8 +1045,9 @@ chwepon(struct obj *otmp, int amount)
      * spe dependent.  Give an obscure clue here.
      */
     if (u_wield_art(ART_MAGICBANE) && uwep->spe >= 0) {
-        Your("right %s %sches!", body_part(HAND),
-             (((amount > 1) && (uwep->spe > 1)) ? "flin" : "it"));
+        Your(((amount > 1) && (uwep->spe > 1)) ? "right %s flinches!"
+                                               : "right %s itches!",
+             body_part(HAND));
     }
 
     /* an elven magic clue, cookie@keebler */
