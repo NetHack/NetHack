@@ -5,8 +5,9 @@
 # Test catalog for test/test_roles.lua: the grammar rules of lang_zi.po and a
 # frozen copy of the role, race, rank, gender, alignment, greeting and
 # whole-format entries of the Italian batch, so the test does not change
-# when dat/lang_it.po does.  Copied into the playground by tools/nhtest.py,
-# never installed.  Entries marked BAD are refused or fall back on purpose.
+# when dat/lang_it.po does.  Copied into the playground with the tests
+# (see test/README.md), never installed.  Entries marked BAD are refused or
+# fall back on purpose.
 
 msgid ""
 msgstr ""

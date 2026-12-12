@@ -6,7 +6,7 @@
 # and Italian words for the dungeon features (msgctxt "feature"), as
 # cmap_name(), featname() and dfeature_at() give them, and messages that use
 # them, so the test does not change when dat/lang_it.po does.  Copied into
-# the playground by tools/nhtest.py, never installed.
+# the playground with the tests (see test/README.md), never installed.
 
 msgid ""
 msgstr ""

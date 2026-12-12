@@ -8,11 +8,11 @@
 -- the status line title and the farewell at the end of the game.
 -- golden: with no language each says what the game said before any
 -- language code touched it, byte for byte; with test/lang_zr.po (a frozen
--- copy of the Italian batch, copied in by tools/nhtest.py) each gives the
--- language's words and sentences, and an entry that is not well formed
--- leaves the English word.  The expected text is that of the hero of
--- tools/nhtest.py, a neutral human Valkyrie called "wizard" (wizard mode);
--- with another the test stops at once and says so.
+-- copy of the Italian batch, see test/README.md) each gives the language's
+-- words and sentences, and an entry that is not well formed leaves the
+-- English word.  The expected text is that of a neutral human Valkyrie
+-- (role:Valkyrie, race:human, align:neutral), called "wizard" as wizard
+-- mode names the hero; with another the test stops at once and says so.
 -- Indexes are those of the C tables: roles Arc 0, Bar 1, Cav 2, Hea 3,
 -- Kni 4, Mon 5, Pri 6, Rog 7, Ran 8, Sam 9, Tou 10, Val 11, Wiz 12; races
 -- human 0, elf 1, dwarf 2, gnome 3, orc 4; genders male 0, female 1;
@@ -80,14 +80,13 @@ local function english(tag)
          "wizard the Stripling" .. string.rep(" ", 10));
 end
 
--- the expected text names the hero: stop at once with another than the
--- one tools/nhtest.py makes
+-- the expected text names the hero: stop at once with another
 nh.language("");
 local HERO = "Velkommen wizard, welcome to NetHack!  You are a neutral human "
    .. "Valkyrie.";
 if nh.welcome_text(true) ~= HERO then
    nh.language(orig_lang);
-   error("needs the hero of tools/nhtest.py: " .. HERO);
+   error("needs a neutral human Valkyrie in wizard mode: " .. HERO);
 end
 english("no language");
 

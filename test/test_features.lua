@@ -10,8 +10,8 @@
 --
 -- golden: the explanation of each symbol, taken from include/defsym.h, and
 -- what the game says with no language and with a catalog that knows no
--- features.  test/lang_zf.po has the Italian rules and words; tools/nhtest.py
--- copies it in.
+-- features.  test/lang_zf.po has the Italian rules and words (see
+-- test/README.md).
 
 local orig_lang = nh.language();
 
