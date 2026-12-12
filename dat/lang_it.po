@@ -13236,10 +13236,6 @@ msgstr "All'improvviso non riesci più a vederti."
 msgid "Your body seems to unfade completely."
 msgstr "Il tuo corpo sembra tornare del tutto visibile."
 
-#: src/do_wear.c:1403
-msgid "Your body seems to unfade.."
-msgstr "Il tuo corpo sembra tornare visibile.."
-
 #: src/do_wear.c:1473
 msgid "You can't see any more."
 msgstr "Non vedi più nulla."
