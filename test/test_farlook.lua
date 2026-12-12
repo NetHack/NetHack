@@ -36,8 +36,9 @@ des.door("closed", 16, 5);
 des.monster({ id = "gnome", x = 17, y = 5, peaceful = 1, asleep = 0, female = false });
 des.monster({ id = "gnome", x = 18, y = 5, peaceful = 0, asleep = 1 });
 des.monster({ id = "kitten", x = 19, y = 5, asleep = 0, female = false });
-des.object({ id = "long sword", x = 20, y = 5 });
-des.object({ id = "dagger", x = 21, y = 5 });
+-- a dagger, which no artifact is made from: a long sword can come out
+-- named, and then farlook says so
+des.object({ id = "dagger", x = 20, y = 5 });
 des.trap("bear", 23, 5);
 des.monster({ id = "gnome", x = 23, y = 5, peaceful = 0, asleep = 0 });
 
@@ -86,7 +87,7 @@ text = nh.farlook(19, 5);
 check("tame leashed monster", text,
       "a cat or other feline (tame kitten, leashed to you)");
 text = nh.farlook(20, 5);
-check("object", text, "a weapon (a long sword)");
+check("object", text, "a weapon (a dagger)");
 
 nh.setmon(23, 5, { trapped = true });
 text = nh.farlook(23, 5);

@@ -117,8 +117,8 @@ des.teleport_region({ region = { 10, 5, 10, 5 }, region_islev = true,
                       dir = "both" });
 des.finalize_level();
 
--- { what to put under the hero, English, Italian }; the god of the altars
--- is the Valkyrie's
+-- { what to put under the hero, English, Italian }; an altar's god is the
+-- hero's, so %G stands for the name the English gives
 local spots = {
    { function() des.terrain(u.ux, u.uy, "{"); end, "fountain", "fontana" },
    { function() des.terrain(u.ux, u.uy, "\\"); end, "opulent throne",
@@ -139,33 +139,39 @@ local spots = {
      "porta chiusa" },
    { function() des.altar({ x = u.ux, y = u.uy, align = "law",
                             type = "shrine" }); end,
-     "altar to Tyr (lawful)", "altare di Tyr (legale)" },
+     "altar to %G (lawful)", "altare di %G (legale)" },
    { function() des.altar({ x = u.ux, y = u.uy, align = "chaos",
                             type = "altar" }); end,
-     "altar to Loki (chaotic)", "altare di Loki (caotico)" },
+     "altar to %G (chaotic)", "altare di %G (caotico)" },
 };
 for _, s in ipairs(spots) do
    nh.language("");
    s[1]();
    local en, loc = nh.dfeature();
-   check("dfeature, English: " .. s[2], en, s[2]);
-   check("dfeature, no language: " .. s[2], loc, s[2]);
+   local god = tostring(en):match("^altar to (.+) %(") or "";
+   local want_en = s[2]:gsub("%%G", god);
+   local want_it = s[3]:gsub("%%G", god);
+   check("dfeature, English: " .. s[2], en, want_en);
+   check("dfeature, no language: " .. s[2], loc, want_en);
    nh.language("zz");
    en, loc = nh.dfeature();
-   check("dfeature, no feature words: " .. s[2], loc, s[2]);
+   check("dfeature, no feature words: " .. s[2], loc, want_en);
    nh.language("zf");
    en, loc = nh.dfeature();
-   check("dfeature, English with a language: " .. s[2], en, s[2]);
-   check("dfeature, Italian: " .. s[2], loc, s[3]);
+   check("dfeature, English with a language: " .. s[2], en, want_en);
+   check("dfeature, Italian: " .. s[2], loc, want_it);
 end
 -- the phrase carries the gender of its first word
-nh.language("zf");
+nh.language("");
 des.altar({ x = u.ux, y = u.uy, align = "law", type = "shrine" });
+local lawgod = tostring(nh.dfeature()):match("^altar to (.+) %(") or "";
+nh.language("zf");
 local _, loc = nh.dfeature();
-check("an() on a phrase, masculine", nh.an(loc), "un altare di Tyr (legale)");
+check("an() on a phrase, masculine", nh.an(loc),
+      "un altare di " .. lawgod .. " (legale)");
 check("format, a phrase",
       nh.i18n_format("There is %s here.", nh.an(loc)),
-      "Qui c'\u{e8} un altare di Tyr (legale).");
+      "Qui c'\u{e8} un altare di " .. lawgod .. " (legale).");
 -- stairs last: a stairway stays under the hero
 des.stair("down", u.ux, u.uy);
 nh.language("");
