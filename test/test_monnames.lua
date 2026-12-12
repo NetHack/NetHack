@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_monnames.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Pin the English names of monsters.  x_monnam() and everything built on it
 -- (mon_nam, Monnam, a_monnam, y_monnam, noit_*, some_*, noname_monnam,
 -- Adjmonnam, m_monnam, l_monnam, mon_nam_too, distant_monnam) is what every
@@ -7,14 +11,21 @@
 --
 -- golden: for each spec below (a monster type and the state nh.monnames()
 -- gives it: tame, a given name, invisible and seen anyway, saddled, blind
--- hero, shopkeeper, priest...) the strings of 22 name functions, in the
--- order of 'keys'.  Recorded on the game as it was before any language
--- code touched x_monnam(), identical in three games.  Not covered:
--- hallucination (the names are random), and the monsters that change shape
--- or rank at random (vampires, the aligned cleric).  The same table must
--- come out with no language, with a catalog with no grammar section, and,
--- for the names that catalog does not translate, with one that has.
+-- hero, shopkeeper, priest...) the 22 strings of 19 name functions, in
+-- the order of 'keys'.  Recorded on the game as it was before any
+-- language code touched x_monnam(), the same from game to game.  The hook
+-- makes every monster male unless the spec says female, Medusa too
+-- ("himself").  Not covered: hallucination (the names are random), and
+-- the monsters that change shape or rank at random (vampires, the aligned
+-- cleric).  The same table must come out with no language, with a catalog
+-- with no grammar section, and, for the names that catalog does not
+-- translate, with one that has.  The priests' rows name a Valkyrie's god,
+-- so the test stops at once for any other role.
 
+if u.role ~= "Valkyrie" then
+   error("test_monnames.lua: the names were recorded for a Valkyrie; this"
+         .. " game has a " .. u.role, 0);
+end
 local orig_lang = nh.language();
 
 local function check(what, got, want)

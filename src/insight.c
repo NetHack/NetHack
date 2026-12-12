@@ -237,6 +237,7 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
 
     /* caller has verified u.utrap */
     *outbuf = '\0';
+    i18n_names_suspend(1); /* the status text is built in English */
     switch (u.utraptype) {
     case TT_BURIEDBALL:
         Strcpy(outbuf, "tethered to something buried");
@@ -249,13 +250,11 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
         break;
     default: /* TT_BEARTRAP, TT_PIT, or TT_WEB */
         Strcpy(outbuf, "trapped");
-        if ((t = t_at(u.ux, u.uy)) != 0) { /* should never be null */
-            i18n_names_suspend(1); /* the status text is built in English */
+        if ((t = t_at(u.ux, u.uy)) != 0) /* should never be null */
             Sprintf(eos(outbuf), " in %s", an(trapname(t->ttyp, FALSE)));
-            i18n_names_suspend(-1);
-        }
         break;
     }
+    i18n_names_suspend(-1);
     if (wizxtra) { /* give extra information for wizard mode enlightenment */
         /* curly braces: u.utrap is an escape attempt counter rather than a
            turn timer so use different ornamentation than usual parentheses */
@@ -2185,9 +2184,9 @@ show_conduct(int final)
     }
 
     if (!u.uconduct.wishes) {
-        you_have_X("used no wishes");
+        you_have_X("attempted no wishes");
     } else {
-        Sprintf(buf, "used %ld wish%s", u.uconduct.wishes,
+        Sprintf(buf, "attempted %ld wish%s", u.uconduct.wishes,
                 (u.uconduct.wishes > 1L) ? "es" : "");
         if (u.uconduct.wisharti) {
             /* if wisharti == wishes
@@ -2208,6 +2207,11 @@ show_conduct(int final)
             Sprintf(eos(buf), "for %s)",
                     (u.uconduct.wisharti == 1L) ? "an artifact"
                                                 : "artifacts");
+            if (u.uconduct.failed_wishes) {
+                Sprintf(eos(buf), ", %ld failed wish%s",
+                        u.uconduct.failed_wishes,
+                        (u.uconduct.failed_wishes > 1L) ? "es" : "");
+            }
         }
         you_have_X(buf);
 

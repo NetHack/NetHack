@@ -108,6 +108,8 @@ replace generic gem tile asterisk with a cut gem shape with shadow,
 fix impossible and use-after-free in lava_effects
 fix accessing deleted magic trap destroyed by ice turning into water
 fix chameleon shape change working on petrified monster
+apply normal touch-petrification checks when a blind hero inspects
+	corpses through traditional pickup or container-looting prompts
 fix checking if dungeon has too many dungeons or levels
 fix long key name overflowing unlock prompt buffer
 fix exploding named box buffer overflow
@@ -117,6 +119,41 @@ menu for interactively setting status fields to highlight listed
 	picking one affected the others
 fix #therecmdmenu directional inputs and when used with mouse
 zombifying corpses are considered completely rotten when eaten
+give feedback message when chatting with a silent monster
+fix possible buffer underrun in nh_snprintf with long item call name
+fix crash when book is destroyed in the middle of studying
+fix monsters eating pyrolisk eggs
+fix destroyed weapon used in attacks
+fix infinite loop on cancel in status_hilite_menu_add (pr #1639 by satokiyon)
+avoid asking for confirmation for unambiguous char combos at start
+	(pr #1667 by aoeixsz4)
+name the container in loot prompts (pr #1672 by crissman)
+fix zapped wand used after god's bolt destroyed it
+fix zapped wand freed mid-zap
+fix lava death loop reading a used-up amulet
+allow wizgenesis to create long worms of specific length
+fix drawbridge stranding long worm's tail
+fix panic when landmine scattered saddle burns in lava
+fix farlook buffer overflow on a long engraving
+fix panic when bag of holding blows up and falls through a trap door
+fix panic when exploding bag causes hero to change position
+fix impossible when shape changer reverted before placed on the map
+fix nested lua calls breaking time limit
+add tutorial texts for #droptype and #showspells
+fix unpaid bill when entering an untended shop
+interactive key binding read a freed binding when unbinding a key, and
+	never reported the old command when rebinding a bound key
+hero should not receive spike protection from iron shoes while riding
+shopkeepers were refering to themselves in the third person in verbalize()
+when snuffing out potions of oil, check for obj->quan > 1 and adjust the
+	messages accordingly
+win/tty/wintty.c had a variable declaration immediately after a switch
+	"default:", which isn't allowed in C99 (pr #1766 by ameliemcm)
+Suppress price quote when object not seen up close (pr #1765 by ars3niy)
+recognize timed monster sleep when checking resistance to light-induced
+	blindness, without treating paralysis or armor delays as sleep
+Master Key of Thievery for autounlock didn't behave the same as applying
+	it because the whisper of a rumor was missing
 
 
 Platform- and/or Interface-Specific Fixes
@@ -226,6 +263,8 @@ Linux: add WANT_SYSTEM_LUA=1 support to the linux.501 hints files and
 	5.0.1 which bundles the appropriate version of Lua sources into
 	the NetHack source tree in the nhlua subdirectory)
 macOS: fix ncurses build with Homebrew
+m68k: rnd.c: compute rn2()'s 64-bit remainder with DIVU on 680x0
+mac68k: derive 'vers' resources from patchlevel.h
 MS-DOS: Fix custom colors in VESA BIOS mode (pr #1577 by chasonr)
 MS-DOS: VESA mode: set the viewport size correctly so the position bar
 	does not overlap the map; correctly set the size to which tiles are
@@ -290,6 +329,13 @@ Windows: support -a (alignment) -g (gender) -p (profession) -r (race)
 Windows: in the event that there is a collision between a menu group
 	accelerator and an individual menu item's accelerator, disregard
 	the group accelerator; only known collision is '$' at this time
+Windows: use sys/unix/sysconf as the starting content for Windows
+	sysconf, instead of maintaining a separate copy in sys/windows
+Windows: GUI began using new common control recently and the command
+	line nmake build required a change to NetHackW.exe.manifest in
+	order to support that and work like the visual studio IDE build
+Windows: specifying command line options "-u wizard -D" was treating
+	wizard as a role specifier; "-uwizard -D" was working correctly
 X11: obey timed_delay
 X11: improve status lines with text attributes for status hilites,
 	hitpointbar, some unicode support, 3-line status
@@ -309,6 +355,11 @@ X11: remove the limit on the number of widgets managed in winlabel.c; it was
 	(pr #1668 by chasonr)
 Unix: don't complain about MAXPLAYERS with unknown command line param
 Qt: menus and toolbar buttons did not work correctly with ext cmd filtering
+Qt: menu windows in the Qt interface opened far too small — often a few rows
+	of a long inventory — and the inventory window was keeping whatever
+	size it had the first time it was shown, because the core reuses one
+	window for WIN_INVEN and the layout's cached size hint was never
+	invalidated (pr #1671 by crissman)
 
 
 General New Features
@@ -332,7 +383,7 @@ NCURSES_CFLAGS was being ignored when using hints/linux.500 with only
 added a hints file netbsd.500 for NetBSD (pr #1519 by SirWumpus)
 rewrite of the Tourist quest text for more Pratchetty feel
 	(pr #1596 by robindouglasjohnson)
-
+curses: OPTIONS=wraptext support (pr #1576 by avgas3)
 
 
 Code Cleanup and Reorganization
@@ -390,4 +441,9 @@ new tree $TOP/nhlua
 	$TOP/nhlua/lua	    - lua source tree
 	$TOP/nhlua/nhlua-update.sh - script for dealing with a new Lua tarball
 Lua version in $TOP/nhlua is now 5.5.1
-
+don't create objects during the init decisions around what objects are needed,
+	only to then destroy the objects and try over
+improve the performance of ensure_way_out() (used for Bustling Town), by
+	creating a list of points once and drawing from the list with a
+	swap-to-the-end shuffle, instead of rescanning the selection and
+	its bounds on every call

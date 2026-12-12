@@ -1,0 +1,36 @@
+
+# *** LOCATIONS ***
+# IMPORTANT: If you change any of these locations, the directories they
+# point at must exist.  NetHack will not create them for you.
+#
+# Before adjusting, you can verify the default locations for files with:
+#       nethack --showpaths
+#
+# The location that users can adjust their config file startup options
+#CONFIGDIR=%USERPROFILE%\NetHack
+#
+# The location that a record of game aborts and self-diagnosed game problems
+# is kept (default=HACKDIR, writeable)
+#TROUBLEDIR=%USERPROFILE%\NetHack\5.0
+#
+# The location that documentation and helps files are placed
+#HACKDIR=%USERPROFILE%\NetHack\5.0
+#
+# The location that level files in progress are stored (writeable)
+#LEVELDIR=%USERPROFILE%\AppData\Local\NetHack\5.0
+#
+# The location where saved games are kept (writeable)
+#SAVEDIR=%USERPROFILE%\AppData\Local\NetHack\5.0
+#
+# The location that bones files are kept (writeable)
+#BONESDIR=c:\ProgramData\NetHack\5.0
+#
+# The location that score files are kept (writeable)
+#SCOREDIR=c:\ProgramData\NetHack\5.0
+#
+# The location that file synchronization locks are stored (writeable)
+#LOCKDIR=c:\ProgramData\NetHack\5.0
+
+# URL loaded for creating reports to the NetHack DevTeam
+#CRASHREPORTURL=https://nethack.org/links/cr-5.0.1.html
+

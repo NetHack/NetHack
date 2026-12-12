@@ -238,6 +238,7 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
     Widget hbar, vbar;
     char ch;
     int count;
+    int menucmd;
     boolean selected_something,
             perminv_scrolling = (event == &fake_perminv_event);
     Cardinal in_nparams = (num_params ? *num_params : 0);
@@ -272,7 +273,7 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
             }
         }
 
-        ch = map_menu_cmd(ch);
+        menucmd = get_menu_key_cmd(ch);
         if (ch == '\033') { /* quit */
             if (menu_info->counting || perminv_scrolling) {
                 /* when there's a count in progress, ESC discards it
@@ -299,36 +300,36 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
             if (menu_info->menu_count != 0L) /* ignore leading zeros */
                 menu_info->counting = TRUE;
             return;
-        } else if (ch == MENU_SEARCH) { /* search */
+        } else if (menucmd == MENUCMD_SEARCH) { /* search */
             search_menu(wp);
             if (menu_info->how == PICK_ANY)
                 return;
-        } else if (ch == MENU_SELECT_ALL || ch == MENU_SELECT_PAGE) {
+        } else if (menucmd == MENUCMD_SELECT_ALL || menucmd == MENUCMD_SELECT_PAGE) {
             if (menu_info->how == PICK_ANY)
                 select_all(wp);
             else
                 X11_nhbell();
             return;
-        } else if (ch == MENU_UNSELECT_ALL || ch == MENU_UNSELECT_PAGE) {
+        } else if (menucmd == MENUCMD_UNSELECT_ALL || menucmd == MENUCMD_UNSELECT_PAGE) {
             if (menu_info->how == PICK_ANY)
                 select_none(wp);
             else
                 X11_nhbell();
             return;
-        } else if (ch == MENU_INVERT_ALL || ch == MENU_INVERT_PAGE) {
+        } else if (menucmd == MENUCMD_INVERT_ALL || menucmd == MENUCMD_INVERT_PAGE) {
             if (menu_info->how == PICK_ANY)
                 invert_all(wp);
             else
                 X11_nhbell();
             return;
-        } else if (ch == MENU_FIRST_PAGE || ch == MENU_LAST_PAGE) {
-            float top = (ch == MENU_FIRST_PAGE) ? 0.0 : 1.0;
+        } else if (menucmd == MENUCMD_FIRST_PAGE || menucmd == MENUCMD_LAST_PAGE) {
+            float top = (menucmd == MENUCMD_FIRST_PAGE) ? 0.0 : 1.0;
 
             find_scrollbars(wp->w, wp->popup, &hbar, &vbar);
             if (vbar)
                 XtCallCallbacks(vbar, XtNjumpProc, &top);
             return;
-        } else if (ch == MENU_NEXT_PAGE || ch == MENU_PREVIOUS_PAGE) {
+        } else if (menucmd == MENUCMD_NEXT_PAGE || menucmd == MENUCMD_PREVIOUS_PAGE) {
             find_scrollbars(wp->w, wp->popup, &hbar, &vbar);
             if (vbar) {
                 float shown, top;
@@ -337,11 +338,11 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
                 XtSetArg(arg[0], nhStr(XtNshown), &shown);
                 XtSetArg(arg[1], nhStr(XtNtopOfThumb), &top);
                 XtGetValues(vbar, arg, TWO);
-                top += ((ch == MENU_NEXT_PAGE) ? shown : -shown);
+                top += ((menucmd == MENUCMD_NEXT_PAGE) ? shown : -shown);
                 XtCallCallbacks(vbar, XtNjumpProc, &top);
             }
             return;
-        } else if (ch == MENU_SHIFT_RIGHT || ch == MENU_SHIFT_LEFT) {
+        } else if (menucmd == MENUCMD_SHIFT_RIGHT || menucmd == MENUCMD_SHIFT_LEFT) {
             find_scrollbars(wp->w, wp->popup, &hbar, &vbar);
             if (hbar) {
                 float shown, halfshown, left;
@@ -351,7 +352,7 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
                 XtSetArg(arg[1], nhStr(XtNtopOfThumb), &left);
                 XtGetValues(hbar, arg, TWO);
                 halfshown = shown * 0.5;
-                left += ((ch == MENU_SHIFT_RIGHT) ? halfshown : -halfshown);
+                left += ((menucmd == MENUCMD_SHIFT_RIGHT) ? halfshown : -halfshown);
                 XtCallCallbacks(hbar, XtNjumpProc, &left);
             }
             return;

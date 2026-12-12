@@ -22,8 +22,10 @@
 #ifndef __BORLANDC__
 #include <direct.h>
 #endif
+#ifndef SFCTOOL
 #ifdef TTY_GRAPHICS
 #include "wintty.h"
+#endif
 #endif
 #include <inttypes.h>
 #include <errno.h>

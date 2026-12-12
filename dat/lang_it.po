@@ -1,3 +1,7 @@
+# NetHack 5.0	lang_it.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Italian messages for NetHack.
 #
 # Usage: OPTIONS=language:it in the config file or NETHACKOPTIONS.
@@ -13270,10 +13274,6 @@ msgstr "All'improvviso non riesci più a vederti."
 msgid "Your body seems to unfade completely."
 msgstr "Il tuo corpo sembra tornare del tutto visibile."
 
-#: src/do_wear.c:1403
-msgid "Your body seems to unfade.."
-msgstr "Il tuo corpo sembra tornare visibile.."
-
 #: src/do_wear.c:1473
 msgid "You can't see any more."
 msgstr "Non vedi più nulla."
@@ -17918,13 +17918,13 @@ msgstr "%1$s sferza %4$s con un%{3:o|a|o|a} %{the:di}3$s."
 #: src/mhitm.c:1318
 #, c-format
 msgid "%s thrusts %s %s at %s."
-msgstr "%1$s affonda %{the}3$s in direzione di %4$s."
+msgstr "%1$s affonda %{the}3$s in direzione %{:di}4$s."
 
 #. %1$s = Monnam(magr), %2$s = mhis(magr), %3$s = xname(otemp), %4$s = mon_nam(mdef)
 #: src/mhitm.c:1318
 #, c-format
 msgid "%s thrusts one of %s %s at %s."
-msgstr "%1$s affonda un%{3:o|a|o|a} %{the:di}3$s in direzione di %4$s."
+msgstr "%1$s affonda un%{3:o|a|o|a} %{the:di}3$s in direzione %{:di}4$s."
 
 #. FRAGMENT?
 #. %1$s = Monnam(magr), %2$s = mhis(magr), %3$s = xname(otemp), %4$s = mon_nam(mdef)
@@ -20552,7 +20552,7 @@ msgstr "Di quale tipo di oggetti vuoi vedere le scoperte?"
 #. prompt
 #: src/o_init.c:1069
 msgid "Dump information about all artifacts?"
-msgstr "Vuoi esportare le informazioni su tutti gli artefatti?"
+msgstr ""
 
 #: src/o_init.c:1183
 msgid "None of your discoveries can be assigned names..."
@@ -24197,7 +24197,7 @@ msgstr "Il terrore ti impedisce di muoverti."
 #. prompt
 #: src/pray.c:1790
 msgid "Gift an artifact?"
-msgstr "Donare un artefatto?"
+msgstr ""
 
 #: src/pray.c:1865
 msgid "You are too impaired to perform the rite."

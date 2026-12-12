@@ -25,6 +25,10 @@
 #endif
 #endif
 
+#if defined(__clang__) && (defined(__aarch64__) || defined(__arm64__))
+#include <arm_acle.h>
+#endif
+
 #if defined(__cplusplus)
 
 #ifdef __clang__

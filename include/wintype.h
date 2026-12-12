@@ -148,20 +148,44 @@ typedef struct glyphinfo {
 
 /* menu window keyboard commands (may be mapped); menu_shift_right and
    menu_shift_left are for interacting with persistent inventory window */
+enum menu_keyb_cmds {
+    MENUCMD_NONE = 0,
+    MENUCMD_FIRST_PAGE,
+    MENUCMD_LAST_PAGE,
+    MENUCMD_NEXT_PAGE,
+    MENUCMD_PREVIOUS_PAGE,
+    MENUCMD_SHIFT_RIGHT,
+    MENUCMD_SHIFT_LEFT,
+    MENUCMD_SELECT_ALL,
+    MENUCMD_UNSELECT_ALL,
+    MENUCMD_INVERT_ALL,
+    MENUCMD_SELECT_PAGE,
+    MENUCMD_UNSELECT_PAGE,
+    MENUCMD_INVERT_PAGE,
+    MENUCMD_SEARCH,
+
+    NUM_MENUCMDS
+};
+
+struct menucmd_map {
+    int key;
+    enum menu_keyb_cmds cmd;
+};
+
 /* clang-format off */
-#define MENU_FIRST_PAGE         '^'
-#define MENU_LAST_PAGE          '|'
-#define MENU_NEXT_PAGE          '>'
-#define MENU_PREVIOUS_PAGE      '<'
-#define MENU_SHIFT_RIGHT        '}'
-#define MENU_SHIFT_LEFT         '{'
-#define MENU_SELECT_ALL         '.'
-#define MENU_UNSELECT_ALL       '-'
-#define MENU_INVERT_ALL         '@'
-#define MENU_SELECT_PAGE        ','
-#define MENU_UNSELECT_PAGE      '\\'
-#define MENU_INVERT_PAGE        '~'
-#define MENU_SEARCH             ':'
+#define DEF_MENUCH_FIRST_PAGE         '^'
+#define DEF_MENUCH_LAST_PAGE          '|'
+#define DEF_MENUCH_NEXT_PAGE          '>'
+#define DEF_MENUCH_PREVIOUS_PAGE      '<'
+#define DEF_MENUCH_SHIFT_RIGHT        '}'
+#define DEF_MENUCH_SHIFT_LEFT         '{'
+#define DEF_MENUCH_SELECT_ALL         '.'
+#define DEF_MENUCH_UNSELECT_ALL       '-'
+#define DEF_MENUCH_INVERT_ALL         '@'
+#define DEF_MENUCH_SELECT_PAGE        ','
+#define DEF_MENUCH_UNSELECT_PAGE      '\\'
+#define DEF_MENUCH_INVERT_PAGE        '~'
+#define DEF_MENUCH_SEARCH             ':'
 
 #define MENU_ITEMFLAGS_NONE           0x0000000U
 #define MENU_ITEMFLAGS_SELECTED       0x0000001U
