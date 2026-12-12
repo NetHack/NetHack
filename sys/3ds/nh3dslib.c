@@ -1,5 +1,5 @@
 /* $NHDT-Header: NetHack 5.0 nh3dslib.c 2026/11/06_12:55:00 NetHack-5.0:1.1 $ */
-/* Copyright (c) the NetHack 3DS port contributors, 2026.                */
+/* Copyright (c) Joris Goosen 2026.                                      */
 /* NetHack may be freely redistributed.  See license for details.        */
 
 /* newlib gap-fillers for the devkitARM (3DS) build.

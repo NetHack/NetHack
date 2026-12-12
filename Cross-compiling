@@ -2,7 +2,7 @@
 # Copyright (c) Michael Allison 2019.
 # NetHack may be freely redistributed.  See license for details.
 
-Cross-compiling NetHack 5.0 Last edit: April 26, 2026
+Cross-compiling NetHack 5.0 Last edit: December 12, 2026
 
 The NetHack 5.0 build process differs from the build process of previous
 versions in some important ways. Those differences make it possible to use
@@ -25,6 +25,7 @@ Part B Contents:
     B5. Case sample: amiga
     B6. Case sample: Web Assembly, libnh
     B7. Case sample: mips
+    B8. Case sample: Nintendo 3DS
 
 --------------------------------------------------------------------------------
  Part A - Cross-compiling NetHack
@@ -726,5 +727,61 @@ Cross-compiler url:
     hints/linux.501 or hints/macOS.501.
 
 
----
+  +--------------------------------+
+  | B8. Case sample: Nintendo 3DS  |
+  +--------------------------------+
+
+Cross-compiler used: devkitARM (devkitPro), libctru, citro2d
+Cross-compiler url:  https://devkitpro.org/wiki/Getting_Started
+
+    The Nintendo 3DS port (sys/3ds) is cross-compiled on a Linux or
+    macOS host through the cross-compile framework (CROSS_TO_3DS=1),
+    using the devkitPro toolchain: devkitARM, libctru, and
+    citro2d/citro3d.
+
+    Obtaining the toolchain, way 1 - devkitPro pacman (system install):
+        Follow https://devkitpro.org/wiki/Getting_Started to install
+        devkitPro's package manager and the 3ds-dev group (devkitARM,
+        libctru, 3dstools), then put DEVKITPRO and DEVKITARM in the
+        environment (for example, source /opt/devkitpro/env.sh).
+
+    Obtaining the toolchain, way 2 - pinned tarballs, no system dir:
+        The devkitPro pacman packages are plain tarballs.  Download the
+        pinned set listed in sys/3ds/toolchain.sha256 into an empty
+        directory, verify the SHA256 checksums, and extract them there
+        (no root access needed, and nothing outside the directory):
+
+            sha256sum -c /path/to/sys/3ds/toolchain.sha256
+            for f in *.pkg.tar.zst ; do tar -I zstd -xf $f ; done
+
+        (download each file from
+         https://pkg.devkitpro.org/packages/<filename>, or
+         https://pkg.devkitpro.org/packages/linux/x86_64/<filename>
+         for the x86_64 host-tool packages).  Afterwards set
+         DEVKITPRO=$PWD/opt/devkitpro and
+         DEVKITARM=$DEVKITPRO/devkitARM.
+
+    The GitHub Actions cross-3ds job in .github/workflows/build.yml
+    instead runs inside devkitPro's devkitpro/devkitarm docker image,
+    pinned by digest, which comes with the toolchain preinstalled at
+    /opt/devkitpro.  (Direct tarball downloads in CI turned out to be
+    unreliable: the package server's bot filtering rejects some
+    perfectly ordinary curl versions.)
+
+    On your linux host, prepare to cross-compile NetHack as follows:
+        cd sys/unix ; sh setup.sh hints/linux.501 ; cd ../..
+
+    Then, cross-compile to targets/3ds as follows:
+        make CROSS_TO_3DS=1 all
+        make CROSS_TO_3DS=1 3dspkg
+
+    The last step produces targets/3ds/nh5013ds.zip (the .3dsx plus the
+    data files to install into sdmc:/3ds/nethack on the SD card);
+    make CROSS_TO_3DS=1 3dscia additionally wraps the build as an
+    installable Home-menu title and needs makerom on PATH.  See
+    sys/3ds/README.md and sys/3ds/README.3ds for details.
+
+    The cross-compiler hints additions are enclosed inside ifdef sections
+    and shouldn't interfere with the non-cross-compile builds using
+    hints/linux.501 or hints/macOS.501.
 

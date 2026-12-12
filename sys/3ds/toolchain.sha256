@@ -1,0 +1,22 @@
+# NetHack 3DS cross-compile toolchain pins.
+#
+# devkitPro pacman packages (plain tarballs) verified by SHA256, for use
+# with the pinned local-install route described in the top-level
+# Cross-compiling file (section B8).  (The GitHub Actions cross-3ds job
+# uses devkitPro's docker image pinned by digest instead -- direct
+# tarball downloads from pkg.devkitpro.org are subject to bot filtering
+# that rejects some perfectly ordinary curl versions.)
+#
+# any-arch packages:    https://pkg.devkitpro.org/packages/<filename>
+# x86_64-host packages: https://pkg.devkitpro.org/packages/linux/x86_64/<filename>
+#
+# devkitARM r68 / gcc 16.1.0 / newlib 4.6.0.20260123, libctru 2.7.0,
+# citro2d 1.7.0 (+ citro3d 1.7.1), 3dstools 1.3.1 (3dsxtool, smdhtool).
+94253eab6b72dfd24cc2273662d67a07bd1a0c274ea71c3eba280fa63d6cad73  3dstools-1.3.1-3-x86_64.pkg.tar.zst
+f239175cc3d114081187b790d9098dd670717f6e701318202266fc8c25a36cd4  citro2d-1.7.0-1-any.pkg.tar.zst
+8c9a7caa7c8dc6d641f33dfac5e2ac6aee671c0bd4f1beb5a208b66d27757354  citro3d-1.7.1-2-any.pkg.tar.zst
+fbca692c5b30008bef6b54c6b6cb48b6a03a656d7cc07beafa4dc7fdaa5838cf  devkitarm-binutils-2.46.0-1-x86_64.pkg.tar.zst
+65faf10f62c219a1a8a3a182b0c4c56da7992599035ea32b3d79e39e79f964bb  devkitarm-crtls-1.2.6-1-any.pkg.tar.zst
+289be1a7a42321e02d8dad037acfdfbbe73cfe283b685b4d3860a2e946ea92d0  devkitarm-gcc-16.1.0-1-x86_64.pkg.tar.zst
+d314c644c143bd5b104bd82cdc27602f6449cf907cb9c37ccfb8c0707182f89d  devkitarm-newlib-4.6.0.20260123-5-any.pkg.tar.zst
+6bdf9734dbaea38f457d037793f9c39d8e778ac3b3c5904c583c8e2b96bada2d  libctru-2.7.0-1-any.pkg.tar.zst

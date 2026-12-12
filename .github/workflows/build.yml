@@ -66,3 +66,34 @@ jobs:
 
       - name: Check Lua scripts
         run: make check-lua-syntax
+
+  cross-3ds:
+    name: 3DS cross-compile
+    runs-on: ubuntu-latest
+    container:
+      # devkitPro's own build image (Debian-based, DEVKITPRO=/opt/devkitpro
+      # with devkitARM, libctru and citro2d preinstalled), pinned by digest;
+      # a newer image digest updates the toolchain deliberately.
+      image: devkitpro/devkitarm@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install host build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bison flex
+
+      - name: Generate makefiles
+        run: sh sys/unix/setup.sh sys/unix/hints/linux.501
+
+      - name: Compile 3DS package
+        run: |
+          make CROSS_TO_3DS=1 -j"$(nproc)" all
+          make CROSS_TO_3DS=1 3dspkg
+
+      - name: Upload 3DS package
+        uses: actions/upload-artifact@v7
+        with:
+          name: NetHack3ds
+          path: targets/3ds/nh5013ds.zip
