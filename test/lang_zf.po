@@ -1,3 +1,7 @@
+# NetHack 5.0	lang_zf.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_features.lua: the grammar rules of lang_zn.po
 # and Italian words for the dungeon features (msgctxt "feature"), as
 # cmap_name(), featname() and dfeature_at() give them, and messages that use

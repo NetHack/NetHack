@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_features.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the names of dungeon features: cmap_name() for each map symbol, the
 -- feature words of dfeature_at() and the farlook of a map location.  With a
 -- language that has a grammar section each is a word of context "feature",

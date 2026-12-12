@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_roles.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the words of the role tables as they are shown (roles, races,
 -- genders, alignments, rank titles, greetings) and the sentences built
 -- from them: the role selection header and prompt, the welcome message,

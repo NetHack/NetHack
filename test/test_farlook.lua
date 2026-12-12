@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_farlook.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test farlook: what ';' says about a map location, a monster and an
 -- object.  The words of the description come from the grammar layer: a
 -- feature is a word of context "feature", the pieces of the description of

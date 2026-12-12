@@ -1,3 +1,7 @@
+# NetHack 5.0	lang_zr.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_roles.lua: the grammar rules of lang_zi.po and a
 # frozen copy of the role, race, rank, gender, alignment, greeting and
 # whole-format entries of the Italian batch, so the test does not change
