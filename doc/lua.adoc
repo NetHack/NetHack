@@ -107,6 +107,15 @@ Example:
  nh.debug_flags({ mongen = false, hunger = false });
 
 
+=== dfeature
+
+Return what `look_here` would call the dungeon feature under the hero: the English word, and the word in the language. Nothing when there is no feature to name. For tests.
+
+Example:
+
+ local eng, shown = nh.dfeature();
+
+
 === dnum_name
 
 Returns the full dungeon name (as defined in dungeon.lua) for the dungeon
@@ -157,6 +166,24 @@ command name, if it is not bound to any key.
 Example:
 
  local k = nh.eckey("help");
+
+
+=== farlook
+
+Return what `;` says about the map location at x, y as the hero sees it, without the symbol in front, and then what the autodescribe line says about it. For tests.
+
+Example:
+
+ local said, auto = nh.farlook(x, y);
+
+
+=== features
+
+Return a table of what the game calls each map symbol, from `S_stone` to `S_water`, in the language, indexed from 1. For tests.
+
+Example:
+
+ local names = nh.features();
 
 
 === flip_level
@@ -259,6 +286,15 @@ Example:
 
  local t1 = nh.gettrap(x, y);
  local t2 = nh.gettrap({ x = 10, y = 15 });
+
+
+=== goodbye_text
+
+Return the farewell at the end of the game, "Goodbye ...": for a death, or for the way the game ends given by its number (that of `ASCENDED` for a win). In the language. For tests.
+
+Example:
+
+ local s = nh.goodbye_text();
 
 
 === has_timer_at
@@ -532,6 +568,15 @@ Example:
  nh.pline("Waiting for user.", true);
 
 
+=== plsel
+
+Return a line of the role selection: with `"header"`, a name and role, race, gender and alignment indexes (-1 for none), the line that heads the menus; with `"prompt"` and the four indexes, the question "Shall I pick ... for you?". In the language. For tests.
+
+Example:
+
+ local s = nh.plsel("prompt", 11, -1, -1, -1);
+
+
 === pushkey
 
 Push a key into the command queue.
@@ -578,6 +623,15 @@ Example:
  local str = nh.rndcolor(true);
 
 
+=== rolewords
+
+Return a word of the role tables as it is shown, in the language, with the indexes of the C tables: `"role"`, index, female; `"race"`, index, form (0 the noun, 1 the adjective, 2 the collective), female; `"gender"`, index; `"align"`, index; `"rank"`, role, experience level, female; `"urole"`, female and `"urace"`, form for the hero's own. For tests.
+
+Example:
+
+ local s = nh.rolewords("rank", 11, 1, true);
+
+
 === s_suffix
 
 Return a string converted to possessive.
@@ -613,6 +667,15 @@ Example:
 
  local was = nh.status_refresh(2);
  nh.status_refresh(was);
+
+
+=== setmon
+
+Change the monster at x, y as the table says (`tame`, `leashed`, `trapped`, `holds`, `free`); return true if there is a monster there. For tests.
+
+Example:
+
+ nh.setmon(x, y, { tame = true, leashed = true });
 
 
 === stairways
@@ -768,6 +831,15 @@ Show the text in the message area as if someone said it, obeying eg. hero's deaf
 Example:
 
  nh.verbalize("Message to say.");
+
+
+=== welcome_text
+
+Return the message the game greets the hero with: for a new game when the argument is true, for a restored one otherwise. In the language. For tests.
+
+Example:
+
+ local s = nh.welcome_text(true);
 
 
 == Special level functions
