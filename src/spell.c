@@ -174,7 +174,8 @@ cursed_book(struct obj *bp)
             pline("As you read the book, it %s in your %s!", explodes,
                   body_part(FACE));
             dmg = 2 * rnd(10) + 5;
-            losehp(Maybe_Half_Phys(dmg), "exploding rune", KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "exploding rune",
+                   KILLED_BY_AN);
         }
         return TRUE;
     default:
@@ -360,6 +361,15 @@ learn(void)
     char splname[BUFSZ];
     boolean costly = TRUE, faded_to_blank = FALSE;
     struct obj *book = svc.context.spbook.book;
+
+    /* the book can be destroyed mid-study without interrupting the hero
+       (burned by a fire explosion, for one); book_disappears() has
+       cleared the pointer, so just stop */
+    if (!book) {
+        svc.context.spbook.delay = 0;
+        svc.context.spbook.o_id = 0;
+        return 0;
+    }
 
     /* JDS: lenses give 50% faster reading; 33% smaller read time */
     if (svc.context.spbook.delay && ublindf
@@ -1503,7 +1513,7 @@ spelleffects(int spell_otyp, boolean atme, boolean force)
 
                     Sprintf(buf, "zapped %sself with a spell", uhim());
                     if (physical_damage)
-                        damage = Maybe_Half_Phys(damage);
+                        damage = Maybe_Adjust_Phys(damage, STRANGE_OBJECT);
                     losehp(damage, buf, NO_KILLER_PREFIX);
                 }
             } else

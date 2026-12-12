@@ -3063,7 +3063,7 @@ mac_select_menu(winid win, int how, menu_item **selected_list)
     mac_display_nhwindow(win, FALSE);
 
     for (;;) {
-        c = map_menu_cmd(mac_nhgetch());
+        c = mac_nhgetch();
         if (c == CHAR_ESC) {
             /* deselect everything */
             aWin->miSelLen = 0;
