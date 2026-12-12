@@ -17661,13 +17661,13 @@ msgstr "%1$s sferza %4$s con un%{3:o|a|o|a} %{the:di}3$s."
 #: src/mhitm.c:1318
 #, c-format
 msgid "%s thrusts %s %s at %s."
-msgstr "%1$s affonda %{the}3$s in direzione di %4$s."
+msgstr "%1$s affonda %{the}3$s in direzione %{:di}4$s."
 
 #. %1$s = Monnam(magr), %2$s = mhis(magr), %3$s = xname(otemp), %4$s = mon_nam(mdef)
 #: src/mhitm.c:1318
 #, c-format
 msgid "%s thrusts one of %s %s at %s."
-msgstr "%1$s affonda un%{3:o|a|o|a} %{the:di}3$s in direzione di %4$s."
+msgstr "%1$s affonda un%{3:o|a|o|a} %{the:di}3$s in direzione %{:di}4$s."
 
 #. FRAGMENT?
 #. %1$s = Monnam(magr), %2$s = mhis(magr), %3$s = xname(otemp), %4$s = mon_nam(mdef)
