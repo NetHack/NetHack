@@ -126,8 +126,11 @@ use_towel(struct obj *obj)
         case 2:
             old = (Glib & TIMEOUT);
             make_glib((int) old + rn1(10, 3)); /* + 3..12 */
-            Your("%s %s!", makeplural(body_part(HAND)),
-                 (old ? "are filthier than ever" : "get slimy"));
+            if (old)
+                Your("%s are filthier than ever!",
+                     makeplural(body_part(HAND)));
+            else
+                Your("%s get slimy!", makeplural(body_part(HAND)));
             if (is_wet_towel(obj))
                 dry_a_towel(obj, -1, drying_feedback);
             return ECMD_TIME;
@@ -826,13 +829,14 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
     if (!spotmon && !glyph_is_invisible(levl[cc->x][cc->y].glyph)) {
         /* for the unleash case, we don't verify whether this unseen
            monster is the creature attached to the current leash */
-        You("fail to %sleash something.", obj->leashmon ? "un" : "");
+        You(obj->leashmon ? "fail to unleash something."
+                          : "fail to leash something.");
         /* trying again will work provided the monster is tame
            (and also that it doesn't change location by retry time) */
         map_invisible(cc->x, cc->y);
     } else if (!mtmp->mtame) {
-        pline("%s %s leashed!", Monnam(mtmp),
-              (!obj->leashmon) ? "cannot be" : "is not");
+        pline((!obj->leashmon) ? "%s cannot be leashed!"
+                               : "%s is not leashed!", Monnam(mtmp));
     } else if (!obj->leashmon) {
         /* applying a leash which isn't currently in use */
         if (mtmp->mleashed) {
@@ -909,8 +913,8 @@ mleashed_next2u(struct monst *mtmp)
             mtmp->mleashed = 0;
             otmp->leashmon = 0;
             update_inventory();
-            You_feel("%s leash go slack.",
-                     (number_leashed() > 1) ? "a" : "the");
+            You_feel((number_leashed() > 1) ? "a leash go slack."
+                                            : "the leash go slack.");
         }
     }
     return FALSE;
@@ -1444,7 +1448,7 @@ use_candle(struct obj **optr)
         if (otmp->lamplit && !was_lamplit)
             pline_The("new %s magically %s!", s, vtense(s, "ignite"));
         else if (!otmp->lamplit && was_lamplit)
-            pline("%s out.", (obj->quan > 1L) ? "They go" : "It goes");
+            pline((obj->quan > 1L) ? "They go out." : "It goes out.");
         if (obj->unpaid) {
             struct monst *shkp VOICEONLY
                                = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE));
@@ -1456,8 +1460,9 @@ use_candle(struct obj **optr)
                       (obj->quan > 1L) ? "them" : "it");
         }
         if (obj->quan < 7L && otmp->spe == 7)
-            pline("%s now has seven%s candles attached.", The(xname(otmp)),
-                  otmp->lamplit ? " lit" : "");
+            pline(otmp->lamplit ? "%s now has seven lit candles attached."
+                                : "%s now has seven candles attached.",
+                  The(xname(otmp)));
         /* candelabrum's light range might increase */
         if (otmp->lamplit)
             obj_merge_light_sources(otmp, otmp);
@@ -1601,10 +1606,11 @@ catch_lit(struct obj *obj)
         if (obj->where == OBJ_INVENT || cansee(x, y)) {
             if (obj->where == OBJ_FLOOR && cansee(x, y))
                 set_msg_xy(x, y);
-            pline("%s %s %s", Yname2(obj),
-                  /* "catches light!" or "feels warm." */
-                  otense(obj, Blind ? "feel" : "catch"),
-                  Blind ? "warm." : "light!");
+            /* "catches light!" or "feels warm." */
+            if (Blind)
+                pline("%s %s warm.", Yname2(obj), otense(obj, "feel"));
+            else
+                pline("%s %s light!", Yname2(obj), otense(obj, "catch"));
         }
         if (obj->otyp == POT_OIL)
             makeknown(obj->otyp);
@@ -1651,9 +1657,8 @@ use_lamp(struct obj *obj)
         return;
     }
     if (Underwater) {
-        pline("%s.",
-              !Is_candle(obj) ? "This is not a diving lamp"
-                              : "Sorry, fire and water don't mix");
+        pline(!Is_candle(obj) ? "This is not a diving lamp."
+                              : "Sorry, fire and water don't mix.");
         return;
     }
     /* magic lamps with an spe == 0 (wished for) cannot be lit */
@@ -1847,7 +1852,7 @@ dorub(void)
             makeknown(MAGIC_LAMP);
             update_inventory();
         } else if (rn2(2)) {
-            You("%s smoke.", !Blind ? "see a puff of" : "smell");
+            You(!Blind ? "see a puff of smoke." : "smell smoke.");
         } else
             pline1(nothing_happens);
     } else if (obj->otyp == BRASS_LANTERN) {
@@ -2140,13 +2145,14 @@ jump(int magic) /* 0=Physical, otherwise skill level */
             }
             /* jumping in place on a trap will trigger it */
             if ((t = t_at(cc.x, cc.y)) != 0) {
-                You("jump up and %s back down.", !Flying ? "come" : "fly");
+                You(!Flying ? "jump up and come back down."
+                            : "jump up and fly back down.");
                 dotrap(t, FORCETRAP | TOOKPLUNGE);
                 return ECMD_TIME;
             }
             /* jumping in place takes no time and doesn't exercise anything */
-            You("%s.", Hallucination ? "hop up and down a bit"
-                                     : "decide not to jump after all");
+            You(Hallucination ? "hop up and down a bit."
+                              : "decide not to jump after all.");
             return ECMD_OK;
         }
 
@@ -2294,8 +2300,8 @@ use_unicorn_horn(struct obj **optr)
             break;
         case 2:
             if (!Confusion)
-                You("suddenly feel %s.",
-                    Hallucination ? "trippy" : "confused");
+                You(Hallucination ? "suddenly feel trippy."
+                                  : "suddenly feel confused.");
             make_confused((HConfusion & TIMEOUT) + lcount, TRUE);
             break;
         case 3:
@@ -2544,8 +2550,9 @@ figurine_location_checks(struct obj *obj, coord *cc, boolean quietly)
     if (IS_OBSTRUCTED(levl[x][y].typ)
         && !(passes_walls(&mons[obj->corpsenm]) && may_passwall(x, y))) {
         if (!quietly)
-            You("cannot place a figurine in %s!",
-                IS_TREE(levl[x][y].typ) ? "a tree" : "solid rock");
+            You(IS_TREE(levl[x][y].typ)
+                ? "cannot place a figurine in a tree!"
+                : "cannot place a figurine in solid rock!");
         return FALSE;
     }
     if (sobj_at(BOULDER, x, y) && !passes_walls(&mons[obj->corpsenm])
@@ -2729,8 +2736,9 @@ use_stone(struct obj *tstone)
         else if (Hallucination)
             pline("Oh, wow, look at the pretty shards.");
         else
-            pline("A sharp crack shatters %s%s.",
-                  (obj->quan > 1L) ? "one of " : "", the(xname(obj)));
+            pline((obj->quan > 1L) ? "A sharp crack shatters one of %s."
+                                   : "A sharp crack shatters %s.",
+                  the(xname(obj)));
         useup(obj);
         return ECMD_TIME;
     }
@@ -3603,8 +3611,9 @@ use_cream_pie(struct obj *obj)
         u.ucreamed += blindinc;
         make_blinded(BlindedTimeout + (long) blindinc, FALSE);
         if (!Blind || (Blind && wasblind))
-            pline("There's %ssticky goop all over your %s.",
-                  wascreamed ? "more " : "", body_part(FACE));
+            pline(wascreamed ? "There's more sticky goop all over your %s."
+                             : "There's sticky goop all over your %s.",
+                  body_part(FACE));
         else /* Blind  && !wasblind */
             You_cant("see through all the sticky goop on your %s.",
                      body_part(FACE));
@@ -4265,10 +4274,12 @@ doapply(void)
         } else if (!ublindf) {
             Blindf_on(obj);
         } else {
-            You("are already %s.",
-                (ublindf->otyp == TOWEL) ? "covered by a towel"
-                : (ublindf->otyp == BLINDFOLD) ? "wearing a blindfold"
-                  : "wearing lenses");
+            if (ublindf->otyp == TOWEL)
+                You("are already covered by a towel.");
+            else if (ublindf->otyp == BLINDFOLD)
+                You("are already wearing a blindfold.");
+            else
+                You("are already wearing lenses.");
         }
         break;
     case CREAM_PIE:
@@ -4331,7 +4342,9 @@ doapply(void)
             /* sometimes the blessing will be worn off */
             if (!rn2(49)) {
                 if (!Blind) {
-                    pline("%s %s.", Yobjnam2(obj, "glow"), hcolor("brown"));
+                    /* Yobjnam2() with no verb gives "Your <obj>" */
+                    pline(is_plural(obj) ? "%s glow %s." : "%s glows %s.",
+                          Yobjnam2(obj, (char *) 0), hcolor("brown"));
                     set_bknown(obj, 1);
                 }
                 unbless(obj);
@@ -4500,22 +4513,20 @@ flip_through_book(struct obj *obj)
             if (!Hallucination) {
                 Soundeffect(se_rustling_paper, 50);
             }
-            You_hear("the pages make an unpleasant %s sound.",
-                     Hallucination ? "chuckling"
-                                   : "rustling");
+            You_hear(Hallucination
+                     ? "the pages make an unpleasant chuckling sound."
+                     : "the pages make an unpleasant rustling sound.");
         } else if (!Blind) {
             You_see("the pages glow faintly %s.", hcolor(NH_RED));
         } else {
             You_feel("the pages tremble.");
         }
     } else if (Blind) {
-        pline("The pages feel %s.",
-              Hallucination ? "freshly picked"
-                            : "rough and dry");
+        pline(Hallucination ? "The pages feel freshly picked."
+                            : "The pages feel rough and dry.");
     } else if (obj->otyp == SPE_BLANK_PAPER) {
-        pline("This spellbook %s.",
-              Hallucination ? "doesn't have much of a plot"
-                            : "has nothing written in it");
+        pline(Hallucination ? "This spellbook doesn't have much of a plot."
+                            : "This spellbook has nothing written in it.");
         makeknown(obj->otyp);
     } else if (Hallucination) {
         You("enjoy the animated initials.");
@@ -4566,7 +4577,7 @@ flip_coin(struct obj *obj)
                         /* edge case */
                        : "The coin miraculously lands on its edge!");
     } else {
-        pline("It comes up %s.", rn2(2) ? "heads" : "tails");
+        pline(rn2(2) ? "It comes up heads." : "It comes up tails.");
     }
     return ECMD_TIME;
 }

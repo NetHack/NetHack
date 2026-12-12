@@ -1,0 +1,364 @@
+# NetHack 5.0	lang_zn.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
+# Test catalog for test/test_words.lua: the grammar rules of lang_zi.po and
+# a few Italian words of each family the game produces besides objects and
+# monsters (body parts, colors, liquids, surfaces, traps, currency, garment
+# names), and messages that use them, so the test does not change when
+# dat/lang_it.po does.  Copied into the playground with the tests (see
+# test/README.md), never installed.  Entries marked BAD are refused on
+# purpose.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
+
+# A noun starts with its gender tag; msgstr[1] is the plural.  The plural of
+# dito is feminine, which the tag of msgstr[1] says.  A tag ending in a plus
+# is a word that is plural as it stands (the English "feathers").
+msgctxt "body"
+msgid "hand"
+msgid_plural "hands"
+msgstr[0] "{f}mano"
+msgstr[1] "mani"
+
+msgctxt "body"
+msgid "finger"
+msgid_plural "fingers"
+msgstr[0] "{m}dito"
+msgstr[1] "{f}dita"
+
+msgctxt "body"
+msgid "eye"
+msgid_plural "eyes"
+msgstr[0] "{m}occhio"
+msgstr[1] "occhi"
+
+msgctxt "body"
+msgid "arm"
+msgid_plural "arms"
+msgstr[0] "{m}braccio"
+msgstr[1] "{f}braccia"
+
+msgctxt "body"
+msgid "foot"
+msgid_plural "feet"
+msgstr[0] "{m}piede"
+msgstr[1] "piedi"
+
+msgctxt "body"
+msgid "neck"
+msgid_plural "necks"
+msgstr[0] "{m}collo"
+msgstr[1] "colli"
+
+msgctxt "body"
+msgid "paw"
+msgid_plural "paws"
+msgstr[0] "{f}zampa"
+msgstr[1] "zampe"
+
+msgctxt "body"
+msgid "fur"
+msgstr "{f}pelliccia"
+
+msgctxt "body"
+msgid "feathers"
+msgstr "{f+}piume"
+
+msgctxt "body"
+msgid "blood"
+msgstr "{m}sangue"
+
+# an adjective part: one form for each agreement class
+msgctxt "body"
+msgid "light headed"
+msgstr "stordito|stordita|storditi|stordite"
+
+# BAD: a noun whose gender nobody declared
+msgctxt "body"
+msgid "head"
+msgid_plural "heads"
+msgstr[0] "{x}testa"
+msgstr[1] "teste"
+
+# BAD: a plural with no form
+msgctxt "body"
+msgid "leg"
+msgid_plural "legs"
+msgstr[0] "{f}gamba"
+
+# Messages that use them.
+msgid "Your %s is sore!"
+msgstr "%{^your}1$s %{1:è|è|sono|sono} indolenzit%{1:o|a|i|e}!"
+
+msgid "You feel rather %s."
+msgstr "Ti senti piuttosto %{=u}1$s."
+
+msgid "Your %s feels %s."
+msgstr "%{^your}1$s %{1:è|è|sono|sono} %{=1}2$s."
+
+msgid "A %s glow surrounds you."
+msgstr "Una luce %{=fs}1$s ti circonda."
+
+msgid "The %s are %s."
+msgstr "%{^the}1$s %{1:è|è|sono|sono} %{=mp}2$s."
+
+# BAD: agreement with an argument that does not exist, with a number that
+# is not a string argument, with a class the catalog does not have
+msgid "Bad one %s."
+msgstr "Brutto %{=2}1$s."
+
+msgid "Bad two %s %d."
+msgstr "Brutto %{=2}1$s %2$d."
+
+msgid "Bad three %s."
+msgstr "Brutto %{=zz}1$s."
+
+# colors
+msgctxt "color"
+msgid "red"
+msgstr "rosso|rossa|rossi|rosse"
+
+msgctxt "color"
+msgid "blue"
+msgstr "blu"
+
+msgctxt "color"
+msgid "green"
+msgstr "verde|verde|verdi|verdi"
+
+# colors that only the hallucination list has: the others stay English
+msgctxt "color"
+msgid "infrared"
+msgstr "infrarosso|infrarossa|infrarossi|infrarosse"
+
+msgctxt "color"
+msgid "salty"
+msgstr "salato|salata|salati|salate"
+
+msgctxt "color"
+msgid "amber"
+msgstr "ambra"
+
+msgctxt "color"
+msgid "light blue"
+msgstr "azzurro|azzurra|azzurri|azzurre"
+
+msgctxt "color"
+msgid "colorless"
+msgstr "incolore"
+
+msgid "Your %s glows %s!"
+msgstr "%{^your}1$s emette un bagliore %2$s!"
+
+msgid "You are surrounded by %s aura."
+msgstr "Sei circondato da un'aura %{=fs}1$s."
+
+# terrain: what surface(), ceiling() and waterbody_name() say, whole phrases
+msgctxt "terrain"
+msgid "floor"
+msgstr "{m}pavimento"
+
+msgctxt "terrain"
+msgid "ground"
+msgstr "{m}terreno"
+
+msgctxt "terrain"
+msgid "ceiling"
+msgstr "{m}soffitto"
+
+msgctxt "terrain"
+msgid "rock cavern"
+msgstr "{f}caverna di roccia"
+
+msgctxt "terrain"
+msgid "sky"
+msgstr "{m}cielo"
+
+msgctxt "terrain"
+msgid "altar"
+msgstr "{m}altare"
+
+msgctxt "terrain"
+msgid "pool of water"
+msgstr "{f}pozza d'acqua"
+
+msgctxt "terrain"
+msgid "moat"
+msgstr "{m}fossato"
+
+msgctxt "terrain"
+msgid "ice"
+msgstr "{m}ghiaccio"
+
+msgctxt "terrain"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
+msgctxt "terrain"
+msgid "wall of water"
+msgstr "{m}muro d'acqua"
+
+msgctxt "terrain"
+msgid "doorway"
+msgstr "{m}varco"
+
+msgctxt "terrain"
+msgid "wall"
+msgstr "{m}muro"
+
+# liquids, also what surface() says over a pool
+msgctxt "liquid"
+msgid "water"
+msgstr "{f}acqua"
+
+msgctxt "liquid"
+msgid "lava"
+msgstr "{f}lava"
+
+msgctxt "liquid"
+msgid "yoghurt"
+msgstr "{m}yogurt"
+
+
+msgid "The %s here is cold."
+msgstr "%{^the}1$s qui è fredd%{1:o|a|i|e}."
+
+msgid "You splash some %s around."
+msgstr "Spruzzi %{the}1$s intorno."
+
+# trap names, as trapname() says them
+msgctxt "trap"
+msgid "arrow trap"
+msgstr "{f}trappola a freccia"
+
+msgctxt "trap"
+msgid "bear trap"
+msgstr "{f}tagliola"
+
+msgctxt "trap"
+msgid "pit"
+msgstr "{f}fossa"
+
+msgctxt "trap"
+msgid "trap door"
+msgstr "{f}botola"
+
+msgctxt "trap"
+msgid "web"
+msgstr "{f}ragnatela"
+
+msgctxt "trap"
+msgid "anti-magic field"
+msgstr "{m}campo antimagia"
+
+msgctxt "trap"
+msgid "weeping gas trap"
+msgstr "{f}trappola di gas lacrimogeno"
+
+msgid "You find %s."
+msgstr "Trovi %s."
+
+msgid "You are released from %s."
+msgstr "Sei liberat%{u:o|a} %{the:da}1$s."
+
+# currency: the singular, and msgstr[1] for any other amount
+msgctxt "currency"
+msgid "zorkmid"
+msgid_plural "zorkmids"
+msgstr[0] "{m}fiorino"
+msgstr[1] "fiorini"
+
+msgctxt "currency"
+msgid "quatloo"
+msgid_plural "quatloos"
+msgstr[0] "{m}quatloo"
+msgstr[1] "quatloo"
+
+msgid "You have %ld %s."
+msgstr "Hai %1$ld %2$s."
+
+# garment kinds (gloves_simple_name() and its kin); the plural ones have a plus
+msgctxt "garment"
+msgid "gloves"
+msgstr "{m+}guanti"
+
+msgctxt "garment"
+msgid "suit"
+msgstr "{f}armatura"
+
+msgctxt "garment"
+msgid "shield"
+msgstr "{m}scudo"
+
+msgctxt "garment"
+msgid "helm"
+msgstr "{m}elmo"
+
+msgctxt "garment"
+msgid "dragon scales"
+msgstr "{f+}scaglie di drago"
+
+msgctxt "garment"
+msgid "robe"
+msgstr "{f}veste"
+
+msgid "Your %s are too slippery."
+msgstr "%{^your}1$s %{1:è|è|sono|sono} troppo scivolos%{1:o|a|i|e}."
+
+# BAD: three forms are neither the genders nor the agreement classes
+msgctxt "color"
+msgid "black"
+msgstr "nero|nera|neri"

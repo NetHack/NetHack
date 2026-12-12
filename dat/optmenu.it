@@ -1,0 +1,42 @@
+ Come funziona l'impostazione dinamica delle opzioni:
+
+ Il menu semplice delle opzioni mostra un sottoinsieme relativamente piccolo
+ di opzioni e applica subito ogni tua scelta, poi viene riproposto per
+ permettere altre modifiche.
+
+ Il menu completo delle opzioni mostra il valore attuale di tutte le opzioni
+ e ti lascia scegliere quelle che vuoi cambiare.  Sceglierle però non cambia
+ nulla.  I cambiamenti avvengono quando chiudi il menu.  Nella maggior parte
+ delle interfacce di NetHack il menu si chiude premendo il tasto <invio> o
+ <return>; altre potrebbero richiedere di fare clic su [ok].  Premendo il
+ tasto <esc> o facendo clic su [cancel] si chiude il menu e si scartano le
+ modifiche in sospeso.
+
+ Il menu delle opzioni è troppo lungo per stare in una sola schermata.
+ Alcune interfacce lo dividono in pagine; usa il tasto '>' per avanzare di
+ una pagina e '<' per tornare indietro.  Di solito riutilizzano le lettere di
+ selezione (a-z) in ogni pagina.  Altre usano un'unica pagina lunga e
+ bisogna usare una barra di scorrimento; superate a-z e A-Z, le voci non hanno
+ più lettere di selezione e si scelgono facendo clic su di esse.
+
+ Per attivare o disattivare le opzioni booleane (True/False oppure On/Off)
+ basta sceglierle.  Per le opzioni composte (che richiedono un numero, la
+ scelta tra alcuni valori particolari o qualcosa di più complesso, e sono
+ elencate in una seconda sezione dopo quelle booleane), ti verrà chiesto di
+ fornire un nuovo valore.
+
+ All'inizio di ciascuna delle due sezioni ci sono i valori di alcune opzioni
+ non selezionabili, che si possono impostare solo prima dell'inizio della
+ partita.  Dopo la sezione delle opzioni composte ci sono alcune opzioni
+ "altre" che richiedono un insieme di più valori e tendono a essere più
+ complicate da gestire.
+
+ Alcune modifiche durano solo fino a quando salvi (o abbandoni) la partita in
+ corso.  Di solito riguardano cose che potrebbero non essere adatte se
+ ripristinassi la partita salvata su un altro computer con capacità diverse.
+ Altre opzioni saranno incluse nel file di salvataggio di questa partita e
+ manterranno le loro impostazioni dopo il ripristino.  Nessuna di quelle
+ impostate nel menu delle opzioni influirà su altre partite, già salvate o
+ nuove.  Per questo devi aggiornare il tuo file di configurazione e indicare
+ lì le impostazioni volute.  Anche così, il ripristino di partite esistenti
+ che contengono valori di opzioni salvati userà quelli salvati.

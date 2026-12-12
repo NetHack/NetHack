@@ -1,0 +1,228 @@
+        Benvenuto in NetHack!              ( descrizione della versione 3.6 )
+
+        NetHack è un gioco sul genere di Dungeons and Dragons in cui tu
+(l'avventuriero) scendi nelle profondità del dungeon in cerca dell'Amuleto di
+Yendor, che si dice sia nascosto da qualche parte sotto il ventesimo livello.
+Inizi l'avventura con un animale domestico che può aiutarti in molti modi e
+che si può addestrare a fare ogni sorta di cose.  Lungo la strada troverai
+oggetti utili (o inutili), molto probabilmente con proprietà magiche, e
+mostri di vario genere.  Puoi attaccare un mostro cercando di muoverti sulla
+casella in cui si trova (ma spesso è molto più saggio lasciarlo in pace).
+
+        A differenza della maggior parte dei giochi d'avventura, che ti danno
+una descrizione a parole del luogo in cui ti trovi, NetHack ti dà
+un'immagine visiva del livello del dungeon in cui sei.
+
+        NetHack usa i seguenti simboli:
+
+        - oppure |
+                 Le pareti di una stanza, forse anche porte aperte o una tomba.
+        .        Il pavimento di una stanza o un varco.
+        #        Un corridoio, o sbarre di ferro, o un albero, o forse un
+                 lavello (se nel tuo dungeon ci sono lavelli), o un ponte
+                 levatoio.
+        >        Scale che scendono: una via per il livello successivo.
+        <        Scale che salgono: una via per il livello precedente.
+        @        Tu (di solito), o un altro essere umano.
+        )        Un'arma di qualche tipo.
+        [        Un'armatura o un suo pezzo.
+        %        Qualcosa di commestibile (non necessariamente sano).
+        /        Una bacchetta.
+        =        Un anello.
+        ?        Una pergamena.
+        !        Una pozione.
+        (        Un altro oggetto utile (piccone, chiave, lampada...)
+        $        Un mucchio d'oro.
+        *        Una gemma o un sasso (forse prezioso, forse senza valore).
+        +        Una porta chiusa, o un libro di incantesimi contenente un
+                 incantesimo che puoi imparare.
+        ^        Una trappola (dopo che l'hai scoperta).
+        "        Un amuleto, o una ragnatela.
+        0        Una palla di ferro.
+        _        Un altare, o una catena di ferro.
+        {        Una fontana.
+        }        Una pozza d'acqua, o un fossato, o una pozza di lava.
+        \        Un trono sontuoso.
+        `        Un masso o una statua.
+        A-Z, a-z, e molti altri:  Mostri.
+        I        L'ultima posizione nota di un mostro invisibile o non visto
+
+                 Puoi scoprire che cosa rappresenta un simbolo digitando
+                 '/' e seguendo le istruzioni per spostare il cursore
+                 sul simbolo in questione.  Per esempio, una 'd' potrebbe
+                 rivelarsi un cane.
+
+
+y k u   7 8 9   Comandi di movimento:
+ \|/     \|/            yuhjklbn: fai un passo nella direzione indicata
+h-.-l   4-.-6           YUHJKLBN: vai nella direzione indicata finché non
+ /|\     /|\                      urti un muro o qualcosa
+b j n   1 2 3           g<dir>:   corri in direzione <dir> finché non vedi
+     tastierino                   qualcosa di interessante
+                        G<dir>,   come sopra, ma un corridoio che si
+ <  su                  ^<dir>:     biforca non è considerato interessante
+ >  giù                             (qui ^ indica il tasto Control, non
+                                    l'accento circonflesso)
+                        m<dir>:   muoviti senza raccogliere oggetti
+                        F<dir>:   combatti anche se non senti un mostro
+                Se l'opzione number_pad è attiva, i tasti numerici muovono.
+                A seconda della piattaforma, Maiusc+numero (sul tastierino),
+                Meta+numero o Alt+numero eseguono i comandi YUHJKLBN.
+                Control+<dir> potrebbe non funzionare con number_pad attivo,
+                a seconda delle capacità della piattaforma.
+                Il tasto '5' agisce come prefisso 'G', a meno che number_pad
+                non valga 2: in quel caso agisce come 'g'.
+                Se number_pad vale 3, i ruoli di 1,2,3 e 7,8,9 sono scambiati;
+                se vale 4, si comporta come 3 insieme a 2.
+                Se number_pad vale -1 si usano i comandi di movimento a
+                lettere, ma 'y' e 'z' sono scambiati.
+
+Comandi:
+        NetHack conosce i seguenti comandi:
+        ?       Menu di aiuto.
+        /       What-is, dice che cosa rappresenta un simbolo.  Puoi scegliere
+                di indicare una posizione o di dare un simbolo come argomento.
+                Se attivi l'opzione autodescribe avrai informazioni sul
+                simbolo in ogni posizione su cui sposti il cursore.
+        &       Dice che cosa fa un comando.
+        <       Sali una rampa di scale (se ci sei sopra).
+        >       Scendi una rampa di scale (se ci sei sopra).
+        .       Riposa, non fare nulla per un turno.
+        _       Viaggia con il percorso più breve verso un punto della mappa.
+        a       Applica (usa) un attrezzo (piccone, chiave, lampada...).
+        A       Togli tutta l'armatura.
+        ^A      Ripeti il comando precedente.
+        c       Chiudi una porta.
+        C       Dai un nome a un mostro, a un singolo oggetto o a un tipo di
+                oggetto.
+        d       Lascia cadere qualcosa.  d7a:  lascia sette oggetti a.
+        D       Lascia cadere più oggetti.  Questo comando funziona in due
+                modi diversi.  Il primo è:
+                "D" mostra l'elenco di tutti i tuoi oggetti, da cui puoi
+                scegliere quali lasciare.  Un "+" accanto a un oggetto
+                significa che verrà lasciato, un "-" che non verrà lasciato.
+                Per selezionare/deselezionare un oggetto digita la lettera
+                accanto alla sua descrizione.  Seleziona tutti gli oggetti
+                con "+", deseleziona tutti gli oggetti con "=".  La
+                <BARRA SPAZIATRICE> passa da una pagina dell'elenco alla
+                successiva.
+                Il secondo modo è:
+                "D" chiederà quali tipi di cose vuoi lasciare cadere
+                [!%= au].  Digita zero o più simboli di oggetti, seguiti
+                eventualmente da 'a' e/o 'u'.
+                Da - lascia tutti gli oggetti, senza chiedere conferma.
+                Du - lascia solo gli oggetti non pagati (in un negozio).
+                D%u - lascia solo il cibo non pagato.
+        ^D      Calcia (di solito per le porte).
+        e       Mangia del cibo.
+        E       Incidi un messaggio sul pavimento.
+                E- - scrivi nella polvere con le dita.
+        f       Spara le munizioni dalla faretra.
+        F       Seguito da una direzione, combatti un mostro (anche se non
+                lo senti).
+        i       Mostra il tuo inventario.
+        I       Mostra parti scelte del tuo inventario, come in
+                I* - elenca tutte le gemme dell'inventario.
+                Iu - elenca tutti gli oggetti non pagati.
+                Ix - elenca tutti gli oggetti consumati che sono nel conto.
+                I$ - conta il tuo denaro.
+        o       Apri una porta.
+        O       Rivedi le opzioni attuali ed eventualmente cambiale.
+                Viene mostrato un menu con le impostazioni delle opzioni e
+                la maggior parte si può cambiare scegliendone semplicemente
+                la voce.  Di solito le opzioni si impostano prima della
+                partita con la variabile d'ambiente NETHACKOPTIONS o con un
+                file di configurazione (defaults.nh, NetHack Defaults,
+                nethack.cnf, ~/.nethackrc, ecc.) anziché con il comando 'O'.
+        p       Paga il conto del negozio.
+        P       Indossa un accessorio (anello, amuleto, ecc.).
+        ^P      Ripeti l'ultimo messaggio (^P successivi ripetono i messaggi
+                precedenti).  Il comportamento si può variare con l'opzione
+                msg_window.
+        q       Bevi qualcosa (pozione, acqua, ecc.).
+        Q       Scegli le munizioni per la faretra.
+        #quit   Esci dal programma senza salvare la partita in corso.
+        r       Leggi una pergamena o un libro di incantesimi.
+        R       Togli un accessorio (anello, amuleto, ecc.).
+        ^R      Ridisegna lo schermo.
+        s       Cerca porte segrete e trappole intorno a te.
+        S       Salva la partita.  Esce anche dal programma.
+                [Per riprenderla, gioca di nuovo con lo stesso nome.]
+                [Non esiste "salva i dati attuali ma continua a giocare".]
+        t       Lancia un oggetto o scaglia un proiettile.
+        T       Togli un'armatura.
+        ^T      Teletrasportati, se ne sei capace.
+        v       Mostra il numero di versione.
+        V       Mostra un'identificazione più lunga della versione, compresa
+                la storia del gioco.
+        w       Impugna un'arma.  w- significa non impugnare nulla, usa le
+                mani nude.
+        W       Indossa un'armatura.
+        x       Scambia l'arma impugnata e quella secondaria.
+        X       Attiva o disattiva il combattimento con due armi.
+        ^X      Mostra le tue caratteristiche.
+        #explore  Passa alla modalità esplorazione (detta anche modalità
+                scoperta) in cui si può evitare di morire e di cancellare il
+                file di salvataggio durante il ripristino.
+        z       Usa una bacchetta.  (Usa y al posto di z se number_pad è -1.)
+        Z       Lancia un incantesimo.  (Usa Y al posto di Z se number_pad
+                è -1.)
+        ^Z      Sospendi il gioco.  (^Y al posto di ^Z se number_pad è -1.)
+                [Per riprendere, usa il comando della shell 'fg'.]
+        :       Guarda che cosa c'è qui.
+        ;       Guarda che cosa c'è in un altro punto.
+        ,       Raccogli qualcosa.
+        @       Attiva o disattiva l'opzione pickup.
+        ^       Chiedi il tipo di una trappola trovata in precedenza.
+        )       Dice quale arma stai impugnando.
+        [       Dice quale armatura stai indossando.
+        =       Dice quali anelli stai indossando.
+        "       Dice quale amuleto stai indossando.
+        (       Dice quali attrezzi stai usando.
+        *       Dice quale equipaggiamento stai usando; unisce i cinque
+                precedenti.
+        $       Conta i tuoi pezzi d'oro.
+        +       Elenca gli incantesimi che conosci; se vuoi, riordinali.
+        \       Mostra i tipi di oggetti che hai scoperto.
+        `       Mostra i tipi scoperti di una classe di oggetti.
+        !       Passa a una shell, se la tua versione e il tuo sistema lo
+                supportano.
+                [Per riprendere a giocare, termina la shell con 'exit'.]
+        #       Introduce uno dei comandi "estesi".  Per avere l'elenco dei
+                comandi utilizzabili con "#" digita "#?".  I comandi estesi
+                che puoi usare dipendono dalle opzioni con cui il gioco è
+                stato compilato, dalla tua classe e dal tipo di mostro a cui
+                assomigli di più in un dato momento.  Se la tua tastiera ha
+                un tasto meta (che, premuto insieme a un altro tasto, lo
+                modifica impostando il bit 'meta', l'ottavo o 'alto'), questi
+                comandi estesi si possono invocare premendo meta più la
+                prima lettera del comando.  Un tasto alt può avere un effetto
+                simile.
+
+        Se l'opzione "number_pad" è attiva, sono disponibili alcuni comandi
+        a lettera in più:
+
+        h       mostra il menu di aiuto, come '?'
+        j       Salta in un altro punto.
+        k       Calcia (di solito per le porte).
+        l       Fruga in una cassa sul pavimento.
+        n       seguito da un numero, ripete il comando successivo.
+        N       Dai un nome a un mostro, a un singolo oggetto o a un tipo di
+                oggetto.
+        u       Disinnesca un oggetto o una porta con una trappola.
+
+        Puoi mettere un numero davanti a un comando per ripeterlo quel numero
+        di volte, come in "40." o "20s".  Se l'opzione number_pad è attiva,
+        devi digitare 'n' prima del numero, come in "n40." o "n20s".
+
+
+        Alcune informazioni sono mostrate nella riga in basso o forse in un
+        riquadro, a seconda della piattaforma che usi.  Vedi le tue
+        caratteristiche, il tuo allineamento, a che livello del dungeon ti
+        trovi, quanti punti ferita hai ora (e quanti ne avrai a guarigione
+        completa), qual è la tua classe d'armatura (più è bassa meglio è), il
+        tuo livello di esperienza e lo stato del tuo stomaco.  Facoltativamente
+        potresti vedere anche altre informazioni, come i punti magia, quanto
+        oro possiedi, ecc.
+
+        Buon divertimento, e Happy Hacking!

@@ -64,20 +64,36 @@ staticfn int nhl_utf8_len(lua_State *);
 staticfn int nhl_utf8_cut(lua_State *);
 staticfn int nhl_utf8_cutbytes(lua_State *);
 staticfn int nhl_utf8_prev(lua_State *);
+staticfn int nhl_utf8_pad(lua_State *);
+staticfn int nhl_rip(lua_State *);
+staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
-staticfn void nhl_i18n_check_args(lua_State *, int, const char *);
+staticfn boolean nhl_i18n_check_args(lua_State *, int, const char *);
 staticfn int nhl_language(lua_State *);
+staticfn int nhl_datafile(lua_State *);
 staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
+staticfn int nhl_status_field(lua_State *);
+staticfn int nhl_status_cond(lua_State *);
+staticfn int nhl_status_refresh(lua_State *);
 staticfn int nhl_i18n_english(lua_State *);
 staticfn int nhl_i18n_owned(lua_State *);
 staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
 staticfn int nhl_monnames(lua_State *);
+staticfn long nhl_hallu_on(boolean);
+staticfn int nhl_i18n_term(lua_State *);
+staticfn int nhl_bodyparts(lua_State *);
+staticfn int nhl_hcolor(lua_State *);
+staticfn int nhl_rndcolor(lua_State *);
+staticfn int nhl_hliquid(lua_State *);
+staticfn int nhl_terrain(lua_State *);
+staticfn int nhl_trapnames(lua_State *);
+staticfn int nhl_currency(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
 staticfn int nhl_level_difficulty(lua_State *);
@@ -1038,6 +1054,62 @@ nhl_utf8_prev(lua_State *L)
     return 1;
 }
 
+/* padded = utf8_pad("str", columns [, bufsize]) */
+staticfn int
+nhl_utf8_pad(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer cols = luaL_checkinteger(L, 2);
+    lua_Integer siz = luaL_optinteger(L, 3, (lua_Integer) sizeof buf);
+
+    luaL_argcheck(L, siz >= 1 && siz <= (lua_Integer) sizeof buf, 3,
+                  "bad buffer size");
+    lua_pushstring(L, utf8_padcols(buf, (size_t) siz, str, (int) cols));
+    return 1;
+}
+
+/* copied = copynchars("str", n) */
+staticfn int
+nhl_copynchars(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer n = luaL_checkinteger(L, 2);
+
+    luaL_argcheck(L, n >= 0 && n < (lua_Integer) sizeof buf, 2, "bad count");
+    copynchars(buf, str, (int) n);
+    lua_pushstring(L, buf);
+    return 1;
+}
+
+/* rip("name", "killer"): show the tombstone of a hero called "name" who
+   was killed by "killer", in a text window, which waits for a key; for
+   tests that look at the screen, since dying in a test game is not easy
+   (run with #wizloadlua, say) */
+staticfn int
+nhl_rip(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1),
+               *killer = luaL_checkstring(L, 2);
+    char savedname[PL_NSIZ];
+    struct kinfo savedk = svk.killer;
+    winid win;
+
+    /* both arguments read first: a missing one ends the call at once */
+    Strcpy(savedname, svp.plname);
+    copynchars(svp.plname, name, PL_NSIZ - 1);
+    copynchars(svk.killer.name, killer, (int) sizeof svk.killer.name - 1);
+    svk.killer.format = KILLED_BY;
+    win = create_nhwindow(NHW_TEXT);
+    outrip(win, DIED, getnow());
+    display_nhwindow(win, TRUE);
+    destroy_nhwindow(win);
+    svk.killer = savedk;
+    Strcpy(svp.plname, savedname);
+    return 0;
+}
+
 /* gettext("msgid") or gettext("msgid", "context") */
 staticfn int
 nhl_gettext(lua_State *L)
@@ -1073,22 +1145,31 @@ nhl_ngettext(lua_State *L)
 
 /* the format of nh.i18n_format goes to a printf, so what it expects must be
    exactly what it gets: a Lua string where it reads a char *, a Lua integer
-   where it reads an int, and nothing it cannot read (%n, %f, ...); raise a
-   Lua error otherwise, before anything is formatted */
-staticfn void
+   where it reads an int or a long, and nothing it cannot read (%n, %f, ...);
+   raise a Lua error otherwise, before anything is formatted.  The integers
+   all go as one type, so a format that reads both an int and a long is
+   refused too.  Returns TRUE if they go as long */
+staticfn boolean
 nhl_i18n_check_args(lua_State *L, int fmtidx, const char *fmt)
 {
     char types[3];
-    int i, n = lua_gettop(L) - fmtidx;
+    int i, kinds = 0, n = lua_gettop(L) - fmtidx;
 
     if (i18n_fmt_types(fmt, types, 3) != n)
         nhl_error(L, "Bad format or wrong number of args");
     for (i = 0; i < n; ++i) {
+        boolean lng = (types[i] == 'l' || types[i] == 'L'),
+                integer = (lng || types[i] == 'i' || types[i] == 'u');
+
         if (types[i] == 's' ? lua_type(L, fmtidx + 1 + i) != LUA_TSTRING
-            : ((types[i] != 'i' && types[i] != 'u')
-               || !lua_isinteger(L, fmtidx + 1 + i)))
+            : (!integer || !lua_isinteger(L, fmtidx + 1 + i)))
             nhl_error(L, "Arg does not match the format");
+        if (integer)
+            kinds |= lng ? 2 : 1;
     }
+    if (kinds == 3)
+        nhl_error(L, "Format reads both an int and a long");
+    return (kinds == 2);
 }
 
 /* language() returns the current language code, "" for none;
@@ -1111,6 +1192,17 @@ nhl_language(lua_State *L)
     return 2;
 }
 
+/* datafile("help") returns the file name display_file() would open for
+   that data file in the current language: "help.it", or "help" */
+staticfn int
+nhl_datafile(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    lua_pushstring(L, i18n_datafile(luaL_checkstring(L, 1), buf, sizeof buf));
+    return 1;
+}
+
 /* Test hook for test/test_i18n.lua: format through i18n_vsnprintf(); Lua
    strings are passed as char *, integers as int, at most three of them.
    The first of these returns the text; the second takes a buffer size
@@ -1122,11 +1214,13 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     char buf[BUFSZ * 10];
     const char *fmt = luaL_checkstring(L, fmtidx), *sv[3] = { 0, 0, 0 };
     int iv[3] = { 0, 0, 0 };
+    long lv[3] = { 0L, 0L, 0L };
     int i, mask = 0, ret = 0, n = lua_gettop(L) - fmtidx;
+    boolean lng;
     int (*snp)(char *, size_t, const char *, ...)
         = fit ? i18n_snprintf_fit : i18n_snprintf;
 
-    nhl_i18n_check_args(L, fmtidx, fmt);
+    lng = nhl_i18n_check_args(L, fmtidx, fmt);
     if (n > 3)
         nhl_error(L, "Wrong args");
     for (i = 0; i < n; ++i) {
@@ -1134,7 +1228,8 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
             mask |= 1 << i;
             sv[i] = lua_tostring(L, fmtidx + 1 + i);
         } else {
-            iv[i] = (int) luaL_checkinteger(L, fmtidx + 1 + i);
+            lv[i] = (long) luaL_checkinteger(L, fmtidx + 1 + i);
+            iv[i] = (int) lv[i];
         }
     }
     if (siz > sizeof buf)
@@ -1146,18 +1241,22 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
         break;
     case 1:
         ret = (mask & 1) ? snp(buf, siz, fmt, sv[0])
-                         : snp(buf, siz, fmt, iv[0]);
+              : lng ? snp(buf, siz, fmt, lv[0])
+              : snp(buf, siz, fmt, iv[0]);
         break;
     case 2:
         switch (mask) {
         case 0:
-            ret = snp(buf, siz, fmt, iv[0], iv[1]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1])
+                      : snp(buf, siz, fmt, iv[0], iv[1]);
             break;
         case 1:
-            ret = snp(buf, siz, fmt, sv[0], iv[1]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1])
+                      : snp(buf, siz, fmt, sv[0], iv[1]);
             break;
         case 2:
-            ret = snp(buf, siz, fmt, iv[0], sv[1]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1])
+                      : snp(buf, siz, fmt, iv[0], sv[1]);
             break;
         default:
             ret = snp(buf, siz, fmt, sv[0], sv[1]);
@@ -1167,25 +1266,32 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     default:
         switch (mask) {
         case 0:
-            ret = snp(buf, siz, fmt, iv[0], iv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1], lv[2])
+                      : snp(buf, siz, fmt, iv[0], iv[1], iv[2]);
             break;
         case 1:
-            ret = snp(buf, siz, fmt, sv[0], iv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1], lv[2])
+                      : snp(buf, siz, fmt, sv[0], iv[1], iv[2]);
             break;
         case 2:
-            ret = snp(buf, siz, fmt, iv[0], sv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1], lv[2])
+                      : snp(buf, siz, fmt, iv[0], sv[1], iv[2]);
             break;
         case 3:
-            ret = snp(buf, siz, fmt, sv[0], sv[1], iv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], sv[1], lv[2])
+                      : snp(buf, siz, fmt, sv[0], sv[1], iv[2]);
             break;
         case 4:
-            ret = snp(buf, siz, fmt, iv[0], iv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], lv[1], sv[2])
+                      : snp(buf, siz, fmt, iv[0], iv[1], sv[2]);
             break;
         case 5:
-            ret = snp(buf, siz, fmt, sv[0], iv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, sv[0], lv[1], sv[2])
+                      : snp(buf, siz, fmt, sv[0], iv[1], sv[2]);
             break;
         case 6:
-            ret = snp(buf, siz, fmt, iv[0], sv[1], sv[2]);
+            ret = lng ? snp(buf, siz, fmt, lv[0], sv[1], sv[2])
+                      : snp(buf, siz, fmt, iv[0], sv[1], sv[2]);
             break;
         default:
             ret = snp(buf, siz, fmt, sv[0], sv[1], sv[2]);
@@ -1242,13 +1348,76 @@ nhl_i18n_note(lua_State *L)
 }
 
 /* Test hook for test/test_grammar.lua: i18n_female(bool) sets the gender of
-   the hero, which selects among the forms of a hero selector; the test
-   must put it back */
+   the hero, which selects among the forms of a hero selector, and returns
+   the one it replaced; the test must put it back */
 staticfn int
 nhl_i18n_female(lua_State *L)
 {
+    boolean was = flags.female ? TRUE : FALSE;
+
     flags.female = lua_toboolean(L, 1) ? TRUE : FALSE;
+    lua_pushboolean(L, was);
+    return 1;
+}
+
+/* Test hooks for test/test_status.lua.
+   status_field("hunger", "Hungry  ") returns the format and the text a
+   window port gets for that field when its English value is the second
+   argument (the hero's own gender and the language apply), and the color
+   of the field's hilite rule as of the last status_refresh(), -1 for none;
+   status_cond("Blind", 1) is the name of that condition at shrink level
+   0..2; status_refresh([hs]) makes the core evaluate every status field
+   now, after putting hunger state hs (SATIATED..STARVED of hack.h) in
+   u.uhs, and returns the state it replaced (the test must put it back) */
+staticfn int
+nhl_status_field(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1), *fmt;
+    char buf[BUFSZ];
+    int fld, color;
+
+    if (!status_test_field(name, &fld, &fmt, &color))
+        nhl_error(L, "Unknown status field");
+    lua_pushstring(L, fmt);
+    lua_pushstring(L, status_shown(fld, luaL_optstring(L, 2, ""), buf,
+                                   sizeof buf));
+    lua_pushinteger(L, color);
+    return 3;
+}
+
+staticfn int
+nhl_status_cond(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    int lvl = (int) luaL_checkinteger(L, 2), i;
+
+    if (lvl < 0 || lvl > 2)
+        nhl_error(L, "Wrong args");
+    for (i = 0; i < CONDITION_COUNT; ++i)
+        if (!strcmp(name, conditions[i].text[0])) {
+            lua_pushstring(L, cond_text(i, lvl));
+            return 1;
+        }
+    nhl_error(L, "Unknown condition");
     return 0;
+}
+
+staticfn int
+nhl_status_refresh(lua_State *L)
+{
+    int was = (int) u.uhs;
+
+    if (lua_gettop(L) > 0) {
+        lua_Integer hs = luaL_checkinteger(L, 1);
+
+        if (hs < SATIATED || hs > STARVED)
+            nhl_error(L, "Wrong args");
+        u.uhs = (unsigned) hs;
+    }
+    gu.update_all = TRUE;
+    bot();
+    lua_pushinteger(L, was);
+    return 1;
 }
 
 /* Test hook for test/test_grammar.lua: i18n_english("phrase") is the English
@@ -1425,6 +1594,169 @@ nhl_monnames(lua_State *L)
         free_epri(mtmp);
     }
     mongone(mtmp);
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: i18n_term("body", "hand", 1), the
+   language's word for an English one, or the English word itself */
+staticfn int
+nhl_i18n_term(lua_State *L)
+{
+    lua_pushstring(L, i18n_term(luaL_checkstring(L, 1), luaL_checkstring(L, 2),
+                                (long) luaL_optinteger(L, 3, 1L)));
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: bodyparts("kitten") is a table of
+   what mbodypart() says for each of the 19 parts of that kind of monster;
+   with no argument, what body_part() says for the hero */
+staticfn int
+nhl_bodyparts(lua_State *L)
+{
+    struct monst fake;
+    int i, mndx, gender = NEUTRAL;
+    const char *name = lua_isnoneornil(L, 1) ? (const char *) 0
+                                             : luaL_checkstring(L, 1);
+
+    if (name) {
+        mndx = name_to_mon(name, &gender);
+        if (!ismnum(mndx))
+            nhl_error(L, "bodyparts: unknown monster");
+        fake = cg.zeromonst;
+        fake.data = &mons[mndx];
+    }
+    lua_newtable(L);
+    for (i = ARM; i <= STOMACH; ++i) {
+        lua_pushstring(L, name ? mbodypart(&fake, i) : body_part(i));
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
+/* the hero is hallucinating, as the flag says, until put back; callers
+   check their arguments first, as a Lua error would leave the flag set */
+staticfn long
+nhl_hallu_on(boolean on)
+{
+    long save = HHallucination;
+
+    if (on)
+        HHallucination = 1L;
+    return save;
+}
+
+/* Test hook for test/test_words.lua: hcolor("blue" or nil, hallucinating) */
+staticfn int
+nhl_hcolor(lua_State *L)
+{
+    const char *color = lua_isnoneornil(L, 1) ? (const char *) 0
+                                              : luaL_checkstring(L, 1);
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, hcolor(color));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: rndcolor(hallucinating) */
+staticfn int
+nhl_rndcolor(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 1));
+
+    lua_pushstring(L, rndcolor());
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: hliquid("water" or nil, hallucinating) */
+staticfn int
+nhl_hliquid(lua_State *L)
+{
+    const char *liquid = lua_isnoneornil(L, 1) ? (const char *) 0
+                                               : luaL_checkstring(L, 1);
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, hliquid(liquid));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: currency(amount, hallucinating) */
+staticfn int
+nhl_currency(lua_State *L)
+{
+    long amount = (long) luaL_checkinteger(L, 1),
+         save = nhl_hallu_on(lua_toboolean(L, 2));
+
+    lua_pushstring(L, currency(amount));
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: terrain("pool", hallucinating) is a
+   table {surface, ceiling, water} of what surface(), ceiling() and
+   waterbody_name() say for a spot next to the hero (not stairs) when it is
+   that terrain (restored afterwards) */
+staticfn int
+nhl_terrain(lua_State *L)
+{
+    static const struct {
+        const char *name;
+        int typ;
+    } types[] = {
+        { "room", ROOM }, { "corr", CORR }, { "pool", POOL },
+        { "moat", MOAT }, { "lava", LAVAPOOL }, { "ice", ICE },
+        { "altar", ALTAR }, { "grave", GRAVE }, { "fountain", FOUNTAIN },
+        { "wall", VWALL }, { "door", DOOR }, { "air", AIR },
+        { "cloud", CLOUD }, { "bridge", DRAWBRIDGE_DOWN }, { "stone", STONE },
+        { "waterwall", WATER }, { "lavawall", LAVAWALL }, { 0, 0 }
+    };
+    const char *name = luaL_checkstring(L, 1);
+    long save;
+    schar save_typ;
+    coordxy x = u.ux, y = u.uy;
+    int i, dx;
+
+    for (i = 0; types[i].name; ++i)
+        if (!strcmp(types[i].name, name))
+            break;
+    if (!types[i].name)
+        nhl_error(L, "terrain: unknown type");
+    save = nhl_hallu_on(lua_toboolean(L, 2));
+    for (dx = -1; dx <= 1; dx += 2)
+        if (isok(u.ux + dx, u.uy) && !On_stairs(u.ux + dx, u.uy)) {
+            x = u.ux + dx;
+            break;
+        }
+    save_typ = levl[x][y].typ;
+    levl[x][y].typ = (schar) types[i].typ;
+    lua_newtable(L);
+    lua_pushstring(L, surface(x, y));
+    lua_setfield(L, -2, "surface");
+    lua_pushstring(L, ceiling(x, y));
+    lua_setfield(L, -2, "ceiling");
+    lua_pushstring(L, waterbody_name(x, y));
+    lua_setfield(L, -2, "water");
+    levl[x][y].typ = save_typ;
+    HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_words.lua: trapnames(override, hallucinating) is
+   a table of trapname() for every trap type */
+staticfn int
+nhl_trapnames(lua_State *L)
+{
+    long save = nhl_hallu_on(lua_toboolean(L, 2));
+    int t;
+
+    lua_newtable(L);
+    for (t = NO_TRAP + 1; t < TRAPNUM; ++t) {
+        lua_pushstring(L, trapname(t, lua_toboolean(L, 1) ? TRUE : FALSE));
+        lua_rawseti(L, -2, t);
+    }
+    HHallucination = save;
     return 1;
 }
 
@@ -2391,17 +2723,32 @@ static const struct luaL_Reg nhl_functions[] = {
     { "utf8_cut", nhl_utf8_cut },
     { "utf8_cutbytes", nhl_utf8_cutbytes },
     { "utf8_prev", nhl_utf8_prev },
+    { "utf8_pad", nhl_utf8_pad },
+    { "rip", nhl_rip },
+    { "copynchars", nhl_copynchars },
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
+    { "datafile", nhl_datafile },
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },
     { "i18n_note", nhl_i18n_note },
     { "i18n_female", nhl_i18n_female },
+    { "status_field", nhl_status_field },
+    { "status_cond", nhl_status_cond },
+    { "status_refresh", nhl_status_refresh },
     { "i18n_english", nhl_i18n_english },
     { "i18n_owned", nhl_i18n_owned },
     { "monnames", nhl_monnames },
+    { "i18n_term", nhl_i18n_term },
+    { "bodyparts", nhl_bodyparts },
+    { "hcolor", nhl_hcolor },
+    { "rndcolor", nhl_rndcolor },
+    { "hliquid", nhl_hliquid },
+    { "terrain", nhl_terrain },
+    { "trapnames", nhl_trapnames },
+    { "currency", nhl_currency },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },
     { "level_difficulty", nhl_level_difficulty },

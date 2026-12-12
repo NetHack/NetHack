@@ -175,8 +175,11 @@ trap_description(char *outbuf, int tnum, coordxy x, coordxy y)
         Strcpy(outbuf, "trapped chest"); /* might actually be a large box */
     else if (trapped_door_at(tnum, x, y))
         Strcpy(outbuf, "trapped door"); /* not "trap door"... */
-    else
+    else {
+        i18n_names_suspend(1); /* farlook is built in English */
         Strcpy(outbuf, trapname(tnum, FALSE));
+        i18n_names_suspend(-1);
+    }
     return;
 }
 
@@ -471,7 +474,9 @@ look_at_monster(
 
         /* newsym lets you know of the trap, so mention it here */
         if (tt == BEAR_TRAP || is_pit(tt) || tt == WEB) {
+            i18n_names_suspend(1); /* the monster line is built in English */
             Sprintf(eos(buf), ", trapped in %s", an(trapname(tt, FALSE)));
+            i18n_names_suspend(-1);
             t->tseen = 1;
         }
     }
@@ -557,8 +562,23 @@ look_at_monster(
 /* describe a pool location's contents; might return a static buffer so
    caller should use it or copy it before calling waterbody_name() again
    [5.0: moved here from mkmaze.c] */
+staticfn const char *waterbody_english(coordxy, coordxy);
+
+/* the pool as the language names it, whole or not at all: a phrase made
+   with a hallucinated liquid has no entry and stays English */
 const char *
 waterbody_name(coordxy x, coordxy y)
+{
+    const char *what;
+
+    i18n_names_suspend(1);
+    what = waterbody_english(x, y);
+    i18n_names_suspend(-1);
+    return i18n_term("terrain", what, 1L);
+}
+
+staticfn const char *
+waterbody_english(coordxy x, coordxy y)
 {
     static char pooltype[40];
     schar ltyp;
@@ -631,7 +651,9 @@ ice_descr(coordxy x, coordxy y, char *outbuf)
     } else if ((distu(x, y) > neardist
                 || (!cansee(x, y) && (!u_at(x, y) || Levitation)))
                && !gd.decor_levitate_override) { /* probe_decor(pickup.c) */
+        i18n_names_suspend(1); /* farlook is built in English */
         Strcpy(outbuf, waterbody_name(x, y)); /* "ice" or "frozen <liquid>" */
+        i18n_names_suspend(-1);
     } else {
         long time_left = spot_time_left(x, y, MELT_ICE_AWAY);
 
@@ -643,8 +665,10 @@ ice_descr(coordxy x, coordxy y, char *outbuf)
                                 : (time_left > 50L) ? 3   /* unsteady */
                                   : (time_left > 14L) ? 4 /* thin */
                                     : 5;                  /* slushy */
+        i18n_names_suspend(1); /* farlook is built in English */
         Sprintf(outbuf, "%s %s", icetyp[(int) iflags.ice_rating],
                 waterbody_name(x, y));
+        i18n_names_suspend(-1);
     }
     return outbuf;
 }
@@ -770,7 +794,9 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
         case S_lava:
         case S_lavawall:
         case S_ice: /* for hallucination; otherwise defsyms[] would be fine */
+            i18n_names_suspend(1); /* farlook is built in English */
             Strcpy(buf, waterbody_name(x, y));
+            i18n_names_suspend(-1);
             break;
         case S_engroom:
         case S_engrcorr:
@@ -1186,7 +1212,9 @@ add_cmap_descr(
                                        : ICE;
         }
         EHalluc_resistance = 1;
+        i18n_names_suspend(1); /* farlook is built in English */
         Strcpy(mbuf, waterbody_name(cc.x, cc.y));
+        i18n_names_suspend(-1);
         EHalluc_resistance = save_prop;
         levl[cc.x][cc.y].typ = save_ltyp;
 
@@ -2112,7 +2140,9 @@ look_traps(boolean nearby)
                           clouds except when hero has direct line of sight */
                        && ((!Is_waterlevel(&u.uz) && !Is_airlevel(&u.uz))
                            || couldsee(x, y))) {
+                i18n_names_suspend(1); /* farlook is built in English */
                 Strcpy(lookbuf, trapname(t->ttyp, FALSE));
+                i18n_names_suspend(-1);
                 Sprintf(eos(lookbuf), ", obscured by %s", encglyph(glyph));
                 glyph = trap_to_glyph(t);
                 ++count;
@@ -2435,10 +2465,10 @@ staticfn void
 whatdoes_help(void)
 {
     dlb *fp;
-    char *p, buf[BUFSZ];
+    char *p, buf[BUFSZ], fnbuf[QBUFSZ];
     winid tmpwin;
 
-    fp = dlb_fopen(KEYHELP, "r");
+    fp = dlb_fopen(i18n_datafile(KEYHELP, fnbuf, sizeof fnbuf), "r");
     if (!fp) {
         pline("Cannot open \"%s\" data file!", KEYHELP);
         display_nhwindow(WIN_MESSAGE, TRUE);

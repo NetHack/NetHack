@@ -628,7 +628,8 @@ rndcurse(void)
         else
             curse(otmp);
         if (!Blind) {
-            pline("%s %s.", Yobjnam2(otmp, "glow"),
+            pline(is_plural(otmp) ? "%s glow %s." : "%s glows %s.",
+                  Yobjnam2(otmp, (char *) 0),
                   hcolor(otmp->cursed ? NH_BLACK : (const char *) "brown"));
             otmp->bknown = Hallucination ? 0 : 1; /* bypass set_bknown() */
         } else {

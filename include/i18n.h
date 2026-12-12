@@ -21,6 +21,10 @@ extern const char *i18n_chosen(void); /* "" when none */
 extern const char *i18n_language(void);    /* "" when none */
 extern int i18n_skipped(void);    /* entries dropped by the last load */
 
+/* data files: with a language set, name.<lang> if that file exists and is
+   not empty, else name itself (in buf, or name, whichever is returned) */
+extern const char *i18n_datafile(const char *, char *, size_t);
+
 /* lookup; each returns its (first) msgid argument on a miss */
 extern const char *i18n_gettext(const char *);
 extern const char *i18n_pgettext(const char *, const char *);
@@ -71,6 +75,10 @@ extern boolean i18n_english(const char *, char *, size_t);
 extern boolean i18n_number(const char *, boolean, char *, size_t);
 /* a translated noun: form for count n, gender index; Null if none */
 extern const char *i18n_noun(const char *, const char *, long, int *);
+/* a word that is not an object or a monster (a body part, a color, a
+   trap...) in the language, in context ctx, for count n (1: singular);
+   the English key itself if the language has no good entry for it */
+extern const char *i18n_term(const char *, const char *, long);
 /* a monster noun, in the form for a female monster or not, and a pronoun
    for English it, someone, himself...; see src/i18n.c */
 extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,

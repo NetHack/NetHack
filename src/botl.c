@@ -15,6 +15,7 @@ const char *const enc_stat[] = {
 
 staticfn const char *rank(void);
 staticfn void bot_via_windowport(void);
+staticfn const char *status_fmt(int);
 staticfn void stat_update_time(void);
 
 char *
@@ -57,7 +58,7 @@ do_statusline1(void)
     Strcpy(newbot1, svp.plname);
     if ('a' <= newbot1[0] && newbot1[0] <= 'z')
         newbot1[0] += 'A' - 'a';
-    newbot1[BOTL_NSIZ] = 0;
+    newbot1[utf8_cut_cols(newbot1, BOTL_NSIZ)] = 0;
     Sprintf(nb = eos(newbot1), " the ");
 
     if (Upolyd) {
@@ -78,7 +79,7 @@ do_statusline1(void)
 
     Sprintf(nb = eos(nb), "  ");
     i = gm.mrank_sz + 15;
-    j = (int) ((nb + 2) - newbot1); /* strlen(newbot1) but less computation */
+    j = utf8_width(newbot1); /* strlen(newbot1) in columns */
     if ((i - j) > 0)
         Sprintf(nb = eos(nb), "%*s", i - j, " "); /* pad with spaces */
 
@@ -405,9 +406,12 @@ max_rank_sz(void)
     size_t r, maxr = 0;
 
     for (i = 0; i < 9; i++) {
-        if (gu.urole.rank[i].m && (r = strlen(gu.urole.rank[i].m)) > maxr)
+        /* display columns, since this pads the title on the status line */
+        if (gu.urole.rank[i].m
+            && (r = (size_t) utf8_width(gu.urole.rank[i].m)) > maxr)
             maxr = r;
-        if (gu.urole.rank[i].f && (r = strlen(gu.urole.rank[i].f)) > maxr)
+        if (gu.urole.rank[i].f
+            && (r = (size_t) utf8_width(gu.urole.rank[i].f)) > maxr)
             maxr = r;
     }
     gm.mrank_sz = (int) maxr;
@@ -744,6 +748,147 @@ static struct istat_s initblstats[MAXBLSTATS] = {
 #undef INIT_BLSTAT
 #undef INIT_THRESH
 
+/*
+ * Status text in the language.  What the core compares (hilite_status
+ * rules, the value kept in blstats[][].val) is always the English text;
+ * only what is handed to the window ports is translated.  Words are
+ * looked up in context "status" (labels such as "Dlvl:", the hunger,
+ * encumbrance and alignment words, the conditions' full names), "status1"
+ * and "status2" (the shorter forms of conditions, encumbrance and "Dlvl:"
+ * that the tty port falls back to when a line does not fit; same numbers
+ * as its cond_shrinklvl), keyed by the English text.  With no language,
+ * or no entry, the English text comes back unchanged.
+ */
+const char *
+status_tr(int lvl, const char *english)
+{
+    static const char *const ctx[3] = { "status", "status1", "status2" };
+    const char *tr = i18n_pgettext(ctx[lvl], english);
+
+    /* a status word is short; refuse what would overrun the callers'
+       buffers, which are sized for English */
+    return (tr != english && strlen(tr) > 40) ? english : tr;
+}
+
+/* format for field i of initblstats[]: the translated label in place of
+   one like "St:", keeping the leading spaces and the "%s" after it; the
+   English format if there is none, or if it is not a label */
+staticfn const char *
+status_fmt(int i)
+{
+    static char fmts[MAXBLSTATS][24];
+    const char *fmt = initblstats[i].fldfmt, *lbl, *tr;
+    char key[24];
+    size_t sp, n;
+
+    if (!*i18n_language())
+        return fmt;
+    sp = strspn(fmt, " ");
+    lbl = fmt + sp;
+    n = strcspn(lbl, "%");
+    if (n < 2 || n >= sizeof key || lbl[n - 1] != ':'
+        || strcmp(lbl + n, "%s"))
+        return fmt;
+    (void) strncpy(key, lbl, n);
+    key[n] = '\0';
+    tr = status_tr(0, key);
+    if (tr == key || strchr(tr, '%')
+        || sp + strlen(tr) + sizeof "%s" > sizeof fmts[i])
+        return fmt;
+    Sprintf(fmts[i], "%.*s%s%%s", (int) sp, fmt, tr);
+    return fmts[i];
+}
+
+/* what a window port is given for field fld, whose English value is val:
+   val itself, or the translation put in buf (a hunger word keeps the
+   trailing blanks that pad English ones to a common width); a translation
+   that does not fit the field's own value width is not used */
+const char *
+status_shown(int fld, const char *val, char *buf, size_t siz)
+{
+    char key[BUFSZ];
+    const char *tr, *rest = "";
+    size_t n, ntrail, limit = siz;
+    int i, pad = 0;
+
+    if (!*i18n_language() || !*val
+        || (fld != BL_LEVELDESC && fld != BL_HUNGER && fld != BL_CAP
+            && fld != BL_ALIGN))
+        return val;
+    if (strlen(val) >= sizeof key) /* never from the core; a test hook */
+        return val;
+    Strcpy(key, val);
+    if (fld == BL_LEVELDESC) {
+        /* "Dlvl:12 ", "Tutorial:1 ", "Home 3", "Fort Ludios", "Air" */
+        static const char *const lead[] = { "Dlvl:", "Tutorial:", "Home" };
+
+        for (i = 0; i < SIZE(lead); ++i) {
+            n = strlen(lead[i]);
+            if (!strncmp(val, lead[i], n)) {
+                key[n] = '\0';
+                rest = val + n;
+                break;
+            }
+        }
+    }
+    n = strlen(key);
+    while (n > 0 && key[n - 1] == ' ')
+        key[--n] = '\0';
+    tr = status_tr(0, key);
+    if (tr == key)
+        return val;
+    for (i = 0; i < SIZE(initblstats); ++i)
+        if (initblstats[i].fld == fld && initblstats[i].valwidth > 0
+            && (size_t) initblstats[i].valwidth < limit)
+            limit = (size_t) initblstats[i].valwidth;
+    /* trailing blanks of the English word (hunger) keep the field's width */
+    ntrail = strlen(val) - n - strlen(rest);
+    if (ntrail > 0) {
+        pad = utf8_width(key) + (int) ntrail - utf8_width(tr);
+        if (pad < 0)
+            pad = 0;
+    }
+    if (strlen(tr) + (size_t) pad + strlen(rest) >= limit)
+        return val;
+    Sprintf(buf, "%s%*s%s", tr, pad, "", rest);
+    return buf;
+}
+
+/* for test/test_status.lua: look up the field called 'name' (as in a
+   hilite_status rule); gives its format as the window port gets it and,
+   once the status has been refreshed, the color of its hilite rule, -1 if
+   it has none */
+boolean
+status_test_field(
+    const char *name,
+    int *fld,
+    const char **fmt,
+    int *color)
+{
+    int i;
+    struct hilite_s *rule;
+
+    for (i = 0; i < SIZE(initblstats); ++i) {
+        if (strcmp(name, initblstats[i].fldname))
+            continue;
+        *fld = (int) initblstats[i].fld;
+        *fmt = status_fmt(i);
+        rule = gb.blinit ? gb.blstats[gn.now_or_before_idx][*fld].hilite_rule
+                         : (struct hilite_s *) 0;
+        *color = rule ? (rule->coloridx & 0x00FF) : -1;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* name of condition conditions[idx] in the language, at shrink level lvl
+   (0: full, 1 and 2: shorter) */
+const char *
+cond_text(int idx, int lvl)
+{
+    return status_tr(lvl, conditions[idx].text[lvl]);
+}
+
 #ifdef STATUS_HILITES
 
 static const struct condmap condition_aliases[] = {
@@ -989,13 +1134,14 @@ bot_via_windowport(void)
     Strcpy(nb = buf, svp.plname);
     nb[0] = highc(nb[0]);
     titl = !Upolyd ? rank() : pmname(&mons[u.umonnum], Ugender);
-    i = (int) (strlen(buf) + sizeof " the " + strlen(titl) - sizeof "");
+    i = utf8_width(buf) + (int) (sizeof " the " - sizeof "")
+        + utf8_width(titl);
     /* if "Name the Rank/monster" is too long, we truncate the name but
        always keep at least BOTL_NSIZ characters of it; when hitpointbar is
        enabled, anything beyond 30 (long monster name) will be truncated */
     if (i > 30) {
-        i = 30 - (int) (sizeof " the " + strlen(titl) - sizeof "");
-        nb[max(i, BOTL_NSIZ)] = '\0';
+        i = 30 - (int) (sizeof " the " - sizeof "") - utf8_width(titl);
+        nb[utf8_cut_cols(nb, max(i, BOTL_NSIZ))] = '\0';
     }
     Strcpy(nb = eos(nb), " the ");
     Strcpy(nb = eos(nb), titl);
@@ -1004,7 +1150,10 @@ bot_via_windowport(void)
             if (i == 0 || nb[i - 1] == ' ')
                 nb[i] = highc(nb[i]);
     }
-    Sprintf(gb.blstats[idx][BL_TITLE].val, "%-30s", buf);
+    /* pad to 30 columns; a longer title is not cut */
+    (void) utf8_padcols(gb.blstats[idx][BL_TITLE].val,
+                        (size_t) gb.blstats[idx][BL_TITLE].valwidth, buf,
+                        max(30, utf8_width(buf)));
     gv.valset[BL_TITLE] = TRUE; /* indicate val already set */
 
     /* Strength */
@@ -1586,6 +1735,8 @@ eval_notify_windowport_field(
             (void) anything_to_s(curr->val, &curr->a, anytype);
 
         if (anytype != ANY_MASK32) {
+            char shown[BUFSZ];
+
 #ifdef STATUS_HILITES
             if (chg || *curr->val) {
                 /* if Xp percentage changed, we set 'chg' to 1 above;
@@ -1604,7 +1755,9 @@ eval_notify_windowport_field(
                 }
             }
 #endif /* STATUS_HILITES */
-            status_update(fld, (genericptr_t) curr->val,
+            status_update(fld,
+                          (genericptr_t) status_shown(fld, curr->val, shown,
+                                                      sizeof shown),
                           chg, pc, color, (unsigned long *) 0);
         } else {
             /* Color for conditions is done through gc.cond_hilites[] */
@@ -1712,7 +1865,7 @@ status_initialize(
 
         fieldname = initblstats[i].fldname;
         fieldfmt = (fld == BL_TITLE && iflags.wc2_hitpointbar) ? "%-30.30s"
-                   : initblstats[i].fldfmt;
+                   : status_fmt(i);
         status_enablefield(fld, fieldname, fieldfmt, fldenabl);
     }
     gu.update_all = TRUE;
