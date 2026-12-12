@@ -4344,8 +4344,8 @@ wake_msg(struct monst *mtmp, boolean interesting)
 {
     if (mtmp->msleeping && canseemon(mtmp)) {
         if (mtmp->data == &mons[PM_FLESH_GOLEM])
-            pline_mon(mtmp, interesting ? "%s wakes up!  It's alive!"
-                                        : "%s wakes up.  It's alive!",
+            pline_mon(mtmp, interesting ? "%s wakes up! It's alive!"
+                                        : "%s wakes up. It's alive!",
                       Monnam(mtmp));
         else
             pline_mon(mtmp, interesting ? "%s wakes up!" : "%s wakes up.",

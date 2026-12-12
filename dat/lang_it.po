@@ -19283,13 +19283,13 @@ msgstr "L'incisione sotto di te svanisce."
 #. %1$s = Monnam(mtmp)
 #: src/mon.c:4336
 #, c-format
-msgid "%s wakes up!  It's alive!"
+msgid "%s wakes up! It's alive!"
 msgstr "%s si sveglia!  È vivo!"
 
 #. %1$s = Monnam(mtmp)
 #: src/mon.c:4336
 #, c-format
-msgid "%s wakes up.  It's alive!"
+msgid "%s wakes up. It's alive!"
 msgstr "%s si sveglia.  È vivo!"
 
 #. %1$s = Monnam(mtmp)
