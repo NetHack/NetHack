@@ -64,6 +64,8 @@ staticfn void topten_print(const char *);
 staticfn void topten_print_bold(const char *);
 staticfn void outheader(void);
 staticfn void outentry(int, struct toptenentry *, boolean);
+staticfn int line_col(const char *, const char *);
+staticfn void pad_to_eol(char *, char *);
 staticfn void discardexcess(FILE *);
 staticfn void readentry(FILE *, struct toptenentry *);
 staticfn void writeentry(FILE *, struct toptenentry *);
@@ -78,6 +80,7 @@ staticfn char *encode_extended_conducts(char *);
 #endif
 staticfn void free_ttlist(struct toptenentry *);
 staticfn int classmon(char *);
+staticfn boolean same_name(const char *, const char *);
 staticfn int score_wanted(boolean, int, struct toptenentry *, int,
                         const char **, int);
 #ifdef NO_SCAN_BRACK
@@ -130,6 +133,9 @@ formatkiller(
      * so make sure that that text can't confuse field splitting when
      * record, logfile, or xlogfile is re-read at some later point.
      */
+    /* if it does not fit, leave out a character which would be cut */
+    if (siz > 0 && strlen(kname) >= siz)
+        siz = (unsigned) utf8_cut_bytes(kname, siz - 1) + 1;
     while (--siz > 0) {
         c = *kname++;
         if (!c)
@@ -783,7 +789,7 @@ topten(int how, time_t when)
         if (t1->points == 0)
             break;
         if ((sysopt.pers_is_uid ? t1->uid == t0->uid
-                                : strncmp(t1->name, t0->name, NAMSZ) == 0)
+                                : same_name(t1->name, svp.plname))
             && !strncmp(t1->plrole, t0->plrole, ROLESZ) && --occ_cnt <= 0) {
             if (rank0 < 0) {
                 rank0 = 0;
@@ -861,7 +867,7 @@ topten(int how, time_t when)
                 && rank <= rank0 + flags.end_around)
             || (flags.end_own && (sysopt.pers_is_uid
                                   ? t1->uid == t0->uid
-                                  : !strncmp(t1->name, t0->name, NAMSZ)))) {
+                                  : same_name(t1->name, svp.plname)))) {
             if (rank == rank0 - flags.end_around
                 && rank0 > flags.end_top + flags.end_around + 1
                 && !flags.end_own)
@@ -939,6 +945,25 @@ outheader(void)
     topten_print(linebuf);
 }
 
+/* display column of 'p', a pointer into 'line' */
+staticfn int
+line_col(const char *line, const char *p)
+{
+    return utf8_nwidth(line, (size_t) (p - line));
+}
+
+/* end the line at 'bp', padded with blanks to the last column of the
+   screen (a line shown in standout mode is a solid bar) */
+staticfn void
+pad_to_eol(char *linebuf, char *bp)
+{
+    int cols = line_col(linebuf, bp);
+
+    for (; cols < COLNO - 1; cols++)
+        *bp++ = ' ';
+    *bp = '\0';
+}
+
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* so>0: standout line; so=0: ordinary line */
@@ -956,8 +981,8 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     else
         Strcat(linebuf, "   ");
 
-    Sprintf(eos(linebuf), " %10ld  %.10s", t1->points ? t1->points : u.urexp,
-            t1->name);
+    Sprintf(eos(linebuf), " %10ld  %.*s", t1->points ? t1->points : u.urexp,
+            (int) utf8_cut_cols(t1->name, 10), t1->name);
     Sprintf(eos(linebuf), "-%s", t1->plrole);
     if (t1->plrace[0] != '?')
         Sprintf(eos(linebuf), "-%s", t1->plrace);
@@ -1050,7 +1075,7 @@ outentry(int rank, struct toptenentry *t1, boolean so)
         (void) strsubst(bp, "; the ", ", the ");
     }
 
-    lngr = (int) strlen(linebuf);
+    lngr = utf8_width(linebuf);
     if (t1->hp <= 0)
         hpbuf[0] = '-', hpbuf[1] = '\0';
     else
@@ -1058,11 +1083,13 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     /* beginning of hp column after padding (not actually padded yet) */
     hppos = COLNO - (int) (sizeof "  Hp [max]" - sizeof "");
     while (lngr >= hppos) {
-        for (bp = eos(linebuf); !(*bp == ' ' && bp - linebuf < hppos); bp--)
+        for (bp = eos(linebuf);
+             !(*bp == ' ' && line_col(linebuf, bp) < hppos);
+             bp--)
             ;
         /* special case: word is too long, wrap in the middle */
-        if (linebuf + 15 >= bp)
-            bp = linebuf + hppos - 1;
+        if (line_col(linebuf, bp) <= 15)
+            bp = linebuf + utf8_cut_cols(linebuf, hppos - 1);
         /* special case: if about to wrap in the middle of maximum
            dungeon depth reached, wrap in front of it instead */
         if (bp > linebuf + 5 && !strncmp(bp - 5, " [max", 5))
@@ -1073,22 +1100,20 @@ outentry(int rank, struct toptenentry *t1, boolean so)
             Strcpy(linebuf3, bp + 1);
         *bp = '\0';
         if (so) {
-            while (bp < linebuf + (COLNO - 1))
-                *bp++ = ' ';
-            *bp = '\0';
+            pad_to_eol(linebuf, bp);
             topten_print_bold(linebuf);
         } else
             topten_print(linebuf);
         Snprintf(linebuf, sizeof(linebuf), "%15s %s", "", linebuf3);
-        lngr = Strlen(linebuf);
+        lngr = utf8_width(linebuf);
     }
     /* beginning of hp column not including padding */
     hppos = COLNO - 7 - (int) strlen(hpbuf);
     bp = eos(linebuf);
 
-    if (bp <= linebuf + hppos) {
+    if (utf8_width(linebuf) <= hppos) {
         /* pad any necessary blanks to the hit point entry */
-        while (bp < linebuf + hppos)
+        for (lngr = utf8_width(linebuf); lngr < hppos; lngr++)
             *bp++ = ' ';
         Strcpy(bp, hpbuf);
         Sprintf(eos(bp), " %s[%d]",
@@ -1097,16 +1122,27 @@ outentry(int rank, struct toptenentry *t1, boolean so)
     }
 
     if (so) {
-        bp = eos(linebuf);
-        while (bp < linebuf + (COLNO - 1))
-            *bp++ = ' ';
-        *bp = '\0';
+        pad_to_eol(linebuf, eos(linebuf));
         topten_print_bold(linebuf);
     } else
         topten_print(linebuf);
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* is name the player of a score entry?  The entry holds the name cut
+   to NAMSZ bytes by copynchars(), which does not cut a character in
+   half; entries written before that end where the byte count did */
+staticfn boolean
+same_name(const char *entryname, const char *name)
+{
+    char buf[NAMSZ + 1];
+
+    if (!strncmp(entryname, name, NAMSZ))
+        return TRUE;
+    copynchars(buf, name, NAMSZ);
+    return !strcmp(entryname, buf);
+}
 
 staticfn int
 score_wanted(
@@ -1172,11 +1208,11 @@ score_wanted(
                 || (arg[1] == 'r' && str2race(nxt) == str2race(t1->plrace))
                 /* handle '-u name' */
                 || (arg[1] == 'u' && (!strcmp(nxt, "all")
-                                      || !strncmp(t1->name, nxt, NAMSZ))))
+                                      || same_name(t1->name, nxt))))
                 return 1;
             i++;
         } else if (!strcmp(arg, "all")
-                   || !strncmp(t1->name, arg, NAMSZ)
+                   || same_name(t1->name, arg)
                    || (arg[0] == '-' && arg[1] == t1->plrole[0] && !arg[2])
                    || (digit(arg[0]) && rank <= atoi(arg)))
             return 1;

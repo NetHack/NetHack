@@ -64,6 +64,9 @@ staticfn int nhl_utf8_len(lua_State *);
 staticfn int nhl_utf8_cut(lua_State *);
 staticfn int nhl_utf8_cutbytes(lua_State *);
 staticfn int nhl_utf8_prev(lua_State *);
+staticfn int nhl_utf8_pad(lua_State *);
+staticfn int nhl_rip(lua_State *);
+staticfn int nhl_copynchars(lua_State *);
 staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn void nhl_i18n_check_args(lua_State *, int, const char *);
@@ -1036,6 +1039,62 @@ nhl_utf8_prev(lua_State *L)
     luaL_argcheck(L, off >= 0 && (size_t) off <= len, 2, "bad offset");
     lua_pushinteger(L, utf8_prev(str, str + off) - str);
     return 1;
+}
+
+/* padded = utf8_pad("str", columns [, bufsize]) */
+staticfn int
+nhl_utf8_pad(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer cols = luaL_checkinteger(L, 2);
+    lua_Integer siz = luaL_optinteger(L, 3, (lua_Integer) sizeof buf);
+
+    luaL_argcheck(L, siz >= 1 && siz <= (lua_Integer) sizeof buf, 3,
+                  "bad buffer size");
+    lua_pushstring(L, utf8_padcols(buf, (size_t) siz, str, (int) cols));
+    return 1;
+}
+
+/* copied = copynchars("str", n) */
+staticfn int
+nhl_copynchars(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *str = luaL_checkstring(L, 1);
+    lua_Integer n = luaL_checkinteger(L, 2);
+
+    luaL_argcheck(L, n >= 0 && n < (lua_Integer) sizeof buf, 2, "bad count");
+    copynchars(buf, str, (int) n);
+    lua_pushstring(L, buf);
+    return 1;
+}
+
+/* rip("name", "killer"): show the tombstone of a hero called "name" who
+   was killed by "killer", in a text window, which waits for a key; for
+   tests that look at the screen, since dying in a test game is not easy
+   (run with #wizloadlua, say) */
+staticfn int
+nhl_rip(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1),
+               *killer = luaL_checkstring(L, 2);
+    char savedname[PL_NSIZ];
+    struct kinfo savedk = svk.killer;
+    winid win;
+
+    /* both arguments read first: a missing one ends the call at once */
+    Strcpy(savedname, svp.plname);
+    copynchars(svp.plname, name, PL_NSIZ - 1);
+    copynchars(svk.killer.name, killer, (int) sizeof svk.killer.name - 1);
+    svk.killer.format = KILLED_BY;
+    win = create_nhwindow(NHW_TEXT);
+    outrip(win, DIED, getnow());
+    display_nhwindow(win, TRUE);
+    destroy_nhwindow(win);
+    svk.killer = savedk;
+    Strcpy(svp.plname, savedname);
+    return 0;
 }
 
 /* gettext("msgid") or gettext("msgid", "context") */
@@ -2391,6 +2450,9 @@ static const struct luaL_Reg nhl_functions[] = {
     { "utf8_cut", nhl_utf8_cut },
     { "utf8_cutbytes", nhl_utf8_cutbytes },
     { "utf8_prev", nhl_utf8_prev },
+    { "utf8_pad", nhl_utf8_pad },
+    { "rip", nhl_rip },
+    { "copynchars", nhl_copynchars },
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
