@@ -641,6 +641,16 @@ Example:
  local str = nh.s_suffix("foo");
 
 
+=== setmon
+
+Change the monster at x, y as the table says; return true if there is a monster there. For tests. `tame` tames it as taming magic does; `leashed` (with no leash) and `holds` (from any distance) make states the game does not, so undo them with `free` before a turn passes; `free` also takes the monster out of a trap.
+
+Example:
+
+ nh.setmon(x, y, { tame = true, leashed = true });
+ nh.setmon(x, y, { free = true });
+
+
 === status_cond
 
 Return the name of a condition, given by its English name, at one of the three widths of the status line (0 the full name, 1 and 2 the shorter ones), in the language. For tests.
@@ -667,15 +677,6 @@ Example:
 
  local was = nh.status_refresh(2);
  nh.status_refresh(was);
-
-
-=== setmon
-
-Change the monster at x, y as the table says (`tame`, `leashed`, `trapped`, `holds`, `free`); return true if there is a monster there. For tests.
-
-Example:
-
- nh.setmon(x, y, { tame = true, leashed = true });
 
 
 === stairways

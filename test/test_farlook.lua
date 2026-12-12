@@ -109,5 +109,9 @@ text = nh.farlook(19, 5);
 check("tame leashed monster, Italian", text,
       "a cat or other feline (gattino domestico, al tuo guinzaglio)");
 
+-- leave the game as it was: no leash with no leash, no trapped gnome
+nh.setmon(19, 5, { free = true });
+nh.setmon(23, 5, { free = true });
+
 nh.language("");
 nh.language(orig_lang);

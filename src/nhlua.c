@@ -1939,7 +1939,11 @@ nhl_popbool(lua_State *L)
 
 /* Test hook for test/test_farlook.lua: setmon(x, y, { tame = true,
    leashed = true, trapped = true, holds = true, free = true }) changes the
-   monster at that spot as the options say; true if there is one */
+   monster at that spot as the options say; true if there is one.  'tame'
+   tames it as taming magic does; 'leashed' and 'holds' make states the
+   game makes otherwise (no leash object, a holder that need not be next
+   to the hero), so a test undoes them with 'free' before a turn passes;
+   'free' also takes it out of a trap */
 staticfn int
 nhl_setmon(lua_State *L)
 {
@@ -1956,15 +1960,19 @@ nhl_setmon(lua_State *L)
         return 1;
     }
     if (NHL_SETOPT("tame"))
-        mtmp->mtame = 10, mtmp->mpeaceful = 1;
+        (void) tamedog(mtmp, (struct obj *) 0, FALSE);
     if (NHL_SETOPT("leashed"))
         mtmp->mleashed = 1;
     if (NHL_SETOPT("trapped"))
         mtmp->mtrapped = 1;
     if (NHL_SETOPT("holds"))
-        u.ustuck = mtmp;
-    if (NHL_SETOPT("free") && u.ustuck == mtmp)
-        u.ustuck = (struct monst *) 0;
+        u.ustuck = mtmp; /* not set_ustuck(): it may be far away */
+    if (NHL_SETOPT("free")) {
+        mtmp->mleashed = 0;
+        mtmp->mtrapped = 0;
+        if (u.ustuck == mtmp)
+            set_ustuck((struct monst *) 0);
+    }
 #undef NHL_SETOPT
     lua_pushboolean(L, 1);
     return 1;
