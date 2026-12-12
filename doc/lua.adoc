@@ -53,6 +53,15 @@ Example:
  nh.callback("level_enter", "tutorial_enter", true);
 
 
+=== copynchars
+
+Copy at most the given number of bytes of a string, as copynchars() does in C: it stops at a newline, and a UTF-8 character that would be cut is left out whole. For tests.
+
+Example:
+
+ local str = nh.copynchars("caff\u{e8}", 5); -- "caff"
+
+
 === debug_flags
 
 Set debugging flags.
@@ -242,6 +251,70 @@ Example:
  nh.deltrap({ x = 10, y = 10 });
 
 
+=== i18n_english
+
+Returns the English name of the noun of a noun phrase that the code producing names registered, or nil for a phrase it does not know. For tests.
+
+Example:
+
+ local eng = nh.i18n_english("spada lunga");
+
+
+=== i18n_female
+
+Set the gender of the hero, which selects among the forms of a hero selector in a translation. For tests.
+
+Example:
+
+ nh.i18n_female(false);
+
+
+=== i18n_format
+
+Format a string through the language catalog, as messages are: if the catalog translates the format, the arguments go into the translation, otherwise into the format. Takes the format and at most three arguments, strings or integers. For tests.
+
+Example:
+
+ local str = nh.i18n_format("You see %s.", "a newt");
+
+
+=== i18n_format_fit
+
+Like i18n_format_n, but a translation that does not fit in the buffer gives way to the English format, whole, as for menus and prompts.
+
+Example:
+
+ local str, len = nh.i18n_format_fit(40, "You see %s.", "a newt");
+
+
+=== i18n_format_n
+
+Like i18n_format, into a buffer of the given size. Returns the text and the length the whole text would have had.
+
+Example:
+
+ local str, len = nh.i18n_format_n(8, "You see %s.", "a newt");
+
+
+=== i18n_note
+
+Register a noun phrase as the code that produces names does, so that the directives of a translation agree with it: its text, its gender as an index into the genders of the catalog, its number (0 for singular, 1 for plural) and the length of its own article in bytes, space included. An optional fifth argument true marks a phrase that takes no article, such as a name. Does nothing when no language is set. For tests.
+
+Example:
+
+ nh.i18n_note("spada lunga", 1, 0, 0);
+ nh.i18n_note("Fido", 0, 0, 0, true);
+
+
+=== i18n_owned
+
+Puts an owner in front of a registered noun phrase, as yname() does in a language: the first argument is what shk_your() says in English ("your ", "the ", "Izchak's "), the second is true when a monster owns the object, the third is the phrase. Returns the result and 1; or 0 when the phrase is not one of the language and the English code is right; or -1 when the whole name must be made in English. For tests.
+
+Example:
+
+ local str, r = nh.i18n_owned("Izchak's ", false, "pugnale");
+
+
 === impossible
 
 Issue an impossible, signaling a possible error in the code.
@@ -287,6 +360,15 @@ Is specific monster type genocided?  Returns a boolean value.
 Example:
 
  local x = nh.is_genocided("vampire");
+
+
+=== language
+
+Returns the current language code, an empty string for none, and the number of catalog entries that could not be used. With an argument, loads that language first; an empty string goes back to English.
+
+Example:
+
+ local lang, skipped = nh.language("it");
 
 
 === level_difficulty
@@ -335,6 +417,16 @@ Example:
 
  local selected = nh.menu("prompt", default, pickX, { "a" = "option a", "b" = "option b" });
  local selected = nh.menu("prompt", default, pickX, { {key:"a", text:"option a"}, {key:"b", text:"option b"} } );
+
+
+=== monnames
+
+Makes a monster of the named kind next to the hero, in the state the options describe, and returns a table of what the monster name functions call it (mon_nam, Monnam, a_monnam, y_monnam, noname_monnam with each article, Adjmonnam and others), then removes the monster. The options: tame, peaceful, invisible, female, saddle, priest, blind, hallu and seeinv (the last three change the hero, only while the names are made) are true or false; shk is a shopkeeper's name, name a name to give the monster, adj the adjective for Adjmonnam ("poor" when not given), and only the name of the one function whose result the table holds. For tests.
+
+Example:
+
+ local t = nh.monnames("kitten", { tame = true, name = "Tom" });
+ local str = t.Monnam;
 
 
 === parse_config
@@ -397,6 +489,15 @@ Example:
 
  nh.random(10);  -- returns a number between 0 and 9, inclusive.
  nh.random(1,5); -- same as 1 + nh.random(5);
+
+
+=== rip
+
+Show the tombstone of a hero of the given name killed by the given thing, in a text window, then put the real name and cause of death back. Like any text window it waits for a key. For tests that look at the screen, since dying in a test game is not easy; a script that calls it can be run with `#wizloadlua`.
+
+Example:
+
+ nh.rip("Merlin", "a gnome lord");
 
 
 === rn2
@@ -466,6 +567,69 @@ Show long texts in a menu window. Wordwraps automatically.
 Example:
 
  nh.text("long long long string\nwith newlines too.");
+
+
+=== utf8_cut
+
+Byte offset at which to cut a UTF-8 string so that it fits in the given number of display columns, between characters and keeping combining marks with their base. For tests, as are the other utf8 functions.
+
+Example:
+
+ local off = nh.utf8_cut("caff\u{e8} latte", 5); -- 6
+
+
+=== utf8_cutbytes
+
+Byte offset at which to cut a UTF-8 string so that it fits in the given number of bytes, between characters.
+
+Example:
+
+ local off = nh.utf8_cutbytes("caff\u{e8}", 5); -- 4
+
+
+=== utf8_decode
+
+Decode the UTF-8 character at a 0-based byte offset of a string. Returns the code point and the number of bytes it takes.
+
+Example:
+
+ local cp, n = nh.utf8_decode("\u{e8}", 0); -- 232, 2
+
+
+=== utf8_len
+
+Number of characters in a UTF-8 string.
+
+Example:
+
+ local n = nh.utf8_len("caff\u{e8}"); -- 5
+
+
+=== utf8_pad
+
+What "%-N.Ns" does, in display columns: the string cut between characters to at most the given number of columns, then padded with spaces to that number. An optional third argument is the size of the buffer, at most BUFSZ, to check cuts.
+
+Example:
+
+ local str = nh.utf8_pad("caff\u{e8}", 8); -- "caff\u{e8}   "
+
+
+=== utf8_prev
+
+Byte offset of the start of the character that ends just before a 0-based byte offset of a string.
+
+Example:
+
+ local off = nh.utf8_prev("caff\u{e8}", 6); -- 4
+
+
+=== utf8_width
+
+Display columns of a UTF-8 string, or of its first bytes when a byte count is given.
+
+Example:
+
+ local w = nh.utf8_width("caff\u{e8}"); -- 5
 
 
 === variable
@@ -1547,6 +1711,37 @@ Example:
 
  local ogone = o:bury();
  local ogone = o:bury(5, 5);
+
+
+=== doname
+
+Returns the name of the object as the inventory shows it, with its count, BUC and enchantment as far as the hero knows them. With true, as if the hero knew everything about the object. Like printing the name in the game, it can mark the object as seen.
+
+Example:
+
+ local str = o:doname();
+ local str = o:doname(true);
+
+
+=== xname
+
+Returns the short name of the object, which messages build on: no count, article, BUC, erosion or enchantment, and the type as far as the hero knows it. With true, as if the hero knew everything about the object. Like printing the name in the game, it can mark the object as seen.
+
+Example:
+
+ local str = o:xname();
+ local str = o:xname(true);
+
+
+=== namefn
+
+Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2, or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam. A third argument true names it as if the hero knew everything about the object. For tests.
+
+Example:
+
+ local str = o:namefn("yname");
+ local str = o:namefn("yobjnam", "glow");
+ local str = o:namefn("simpleonames", nil, true);
 
 
 == Map characters

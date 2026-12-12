@@ -766,13 +766,15 @@ void
 savedsym_strbuf(strbuf_t *sbuf)
 {
     struct _savedsym *tmp = saved_symbols;
-    char buf[BUFSZ];
 
     while (tmp) {
-        Sprintf(buf, "%sSYMBOLS=%s:%s\n",
-                (tmp->which_set == ROGUESET) ? "ROGUE" : "",
-                tmp->name, tmp->val);
-        strbuf_append(sbuf, buf);
+        /* name and val can both be longer than BUFSZ */
+        strbuf_append(sbuf, (tmp->which_set == ROGUESET) ? "ROGUESYMBOLS="
+                                                         : "SYMBOLS=");
+        strbuf_append(sbuf, tmp->name);
+        strbuf_append(sbuf, ":");
+        strbuf_append(sbuf, tmp->val);
+        strbuf_append(sbuf, "\n");
         tmp = tmp->next;
     }
 }
@@ -828,6 +830,16 @@ parsesymbols(char *opts, int which_set)
     /* strip leading and trailing white space from symname and strval */
     mungspaces(symname);
     mungspaces(strval);
+
+    /* saved line must fit the parser's 4*BUFSZ input buffer */
+    if (strlen(symname) + strlen(strval) + sizeof "ROGUESYMBOLS=:\n"
+        > 4 * BUFSZ - 1) {
+        config_error_add("%s=%s: value (%zu chars) is too long",
+                         (which_set == ROGUESET) ? "ROGUESYMBOLS"
+                                                 : "SYMBOLS",
+                         symname, strlen(strval));
+        return FALSE;
+    }
 
     symp = match_sym(symname);
     if (!symp && symname[0] == 'G' && symname[1] == '_') {

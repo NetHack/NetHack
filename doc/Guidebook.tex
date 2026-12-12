@@ -4594,6 +4594,16 @@ Persistent.
 %.lp ""
 If you use menu coloring, you may want to turn this off.
 %.lp
+\item[language]
+The code of the language of the game's messages
+(for example, ``\texttt{language:it}'').
+The game reads the catalog \texttt{lang\textunderscore <code>.po} from its
+data files; if the option is unset or is ``\texttt{en}'', messages are in
+English.
+Can only be set when the game starts, in the run-time configuration file
+or in \texttt{NETHACKOPTIONS}.
+Cannot be set with the `\texttt{O}' command.
+%.lp
 \item[legacy]
 Display an introductory message when starting the game (default on).
 Persistent.

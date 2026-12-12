@@ -709,6 +709,9 @@ init_sound_disp_gamewindows(void)
 {
     int menu_behavior = MENU_BEHAVE_STANDARD;
 
+    /* the data library is open now; the message window is not yet */
+    i18n_load_chosen();
+
     activate_chosen_soundlib();
 
     if (iflags.wc_splash_screen && !flags.randomall) {

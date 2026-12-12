@@ -80,6 +80,7 @@ staticfn char *encode_extended_conducts(char *);
 #endif
 staticfn void free_ttlist(struct toptenentry *);
 staticfn int classmon(char *);
+staticfn boolean same_name(const char *, const char *);
 staticfn int score_wanted(boolean, int, struct toptenentry *, int,
                         const char **, int);
 #ifdef NO_SCAN_BRACK
@@ -788,7 +789,7 @@ topten(int how, time_t when)
         if (t1->points == 0)
             break;
         if ((sysopt.pers_is_uid ? t1->uid == t0->uid
-                                : strncmp(t1->name, t0->name, NAMSZ) == 0)
+                                : same_name(t1->name, svp.plname))
             && !strncmp(t1->plrole, t0->plrole, ROLESZ) && --occ_cnt <= 0) {
             if (rank0 < 0) {
                 rank0 = 0;
@@ -866,7 +867,7 @@ topten(int how, time_t when)
                 && rank <= rank0 + flags.end_around)
             || (flags.end_own && (sysopt.pers_is_uid
                                   ? t1->uid == t0->uid
-                                  : !strncmp(t1->name, t0->name, NAMSZ)))) {
+                                  : same_name(t1->name, svp.plname)))) {
             if (rank == rank0 - flags.end_around
                 && rank0 > flags.end_top + flags.end_around + 1
                 && !flags.end_own)
@@ -1129,6 +1130,20 @@ outentry(int rank, struct toptenentry *t1, boolean so)
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
+/* is name the player of a score entry?  The entry holds the name cut
+   to NAMSZ bytes by copynchars(), which does not cut a character in
+   half; entries written before that end where the byte count did */
+staticfn boolean
+same_name(const char *entryname, const char *name)
+{
+    char buf[NAMSZ + 1];
+
+    if (!strncmp(entryname, name, NAMSZ))
+        return TRUE;
+    copynchars(buf, name, NAMSZ);
+    return !strcmp(entryname, buf);
+}
+
 staticfn int
 score_wanted(
     boolean current_ver,
@@ -1193,11 +1208,11 @@ score_wanted(
                 || (arg[1] == 'r' && str2race(nxt) == str2race(t1->plrace))
                 /* handle '-u name' */
                 || (arg[1] == 'u' && (!strcmp(nxt, "all")
-                                      || !strncmp(t1->name, nxt, NAMSZ))))
+                                      || same_name(t1->name, nxt))))
                 return 1;
             i++;
         } else if (!strcmp(arg, "all")
-                   || !strncmp(t1->name, arg, NAMSZ)
+                   || same_name(t1->name, arg)
                    || (arg[0] == '-' && arg[1] == t1->plrole[0] && !arg[2])
                    || (digit(arg[0]) && rank <= atoi(arg)))
             return 1;
