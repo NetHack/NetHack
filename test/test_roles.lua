@@ -166,7 +166,7 @@ check("goodbye, ascended", nh.goodbye_text(ASCENDED),
 local pad = string.rep(" ", 30 - 17);
 check("title", title("wizard the Stripling" .. string.rep(" ", 10)),
       "wizard la Recluta" .. pad);
-check("title, long name keeps 16 characters",
+check("title, a long name is cut to fit 30 columns",
       title("abcdefghijklmnopqrstuvwxyzabcd the Stripling"),
       "abcdefghijklmnopqrs la Recluta");
 check("title, not what it should be", title("somebody else"),
