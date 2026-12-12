@@ -719,6 +719,15 @@ check("format, singular",
 
 nh.language("");
 english("no language, after");
+-- a bad argument is refused before the hook makes the hero hallucinate
+for _, bad in ipairs({ { "hcolor", nh.hcolor, {} },
+                       { "hliquid", nh.hliquid, {} },
+                       { "currency", nh.currency, "x" },
+                       { "terrain", nh.terrain, "nonsense" } }) do
+   check("bad argument to " .. bad[1], pcall(bad[2], bad[3], true), false);
+   check("not hallucinating after a bad " .. bad[1], nh.hcolor("blue"),
+         "blue");
+end
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");
 
 nh.language(orig_lang);

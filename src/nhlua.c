@@ -1555,7 +1555,8 @@ nhl_bodyparts(lua_State *L)
     return 1;
 }
 
-/* the hero is hallucinating, as the flag says, until put back */
+/* the hero is hallucinating, as the flag says, until put back; callers
+   check their arguments first, as a Lua error would leave the flag set */
 staticfn long
 nhl_hallu_on(boolean on)
 {
@@ -1570,10 +1571,11 @@ nhl_hallu_on(boolean on)
 staticfn int
 nhl_hcolor(lua_State *L)
 {
+    const char *color = lua_isnoneornil(L, 1) ? (const char *) 0
+                                              : luaL_checkstring(L, 1);
     long save = nhl_hallu_on(lua_toboolean(L, 2));
 
-    lua_pushstring(L, hcolor(lua_isnoneornil(L, 1) ? (const char *) 0
-                                                   : luaL_checkstring(L, 1)));
+    lua_pushstring(L, hcolor(color));
     HHallucination = save;
     return 1;
 }
@@ -1593,10 +1595,11 @@ nhl_rndcolor(lua_State *L)
 staticfn int
 nhl_hliquid(lua_State *L)
 {
+    const char *liquid = lua_isnoneornil(L, 1) ? (const char *) 0
+                                               : luaL_checkstring(L, 1);
     long save = nhl_hallu_on(lua_toboolean(L, 2));
 
-    lua_pushstring(L, hliquid(lua_isnoneornil(L, 1) ? (const char *) 0
-                                                    : luaL_checkstring(L, 1)));
+    lua_pushstring(L, hliquid(liquid));
     HHallucination = save;
     return 1;
 }
@@ -1605,9 +1608,10 @@ nhl_hliquid(lua_State *L)
 staticfn int
 nhl_currency(lua_State *L)
 {
-    long save = nhl_hallu_on(lua_toboolean(L, 2));
+    long amount = (long) luaL_checkinteger(L, 1),
+         save = nhl_hallu_on(lua_toboolean(L, 2));
 
-    lua_pushstring(L, currency((long) luaL_checkinteger(L, 1)));
+    lua_pushstring(L, currency(amount));
     HHallucination = save;
     return 1;
 }
@@ -1631,7 +1635,7 @@ nhl_terrain(lua_State *L)
         { "waterwall", WATER }, { "lavawall", LAVAWALL }, { 0, 0 }
     };
     const char *name = luaL_checkstring(L, 1);
-    long save = nhl_hallu_on(lua_toboolean(L, 2));
+    long save;
     schar save_typ;
     coordxy x = u.ux, y = u.uy;
     int i, dx;
@@ -1641,6 +1645,7 @@ nhl_terrain(lua_State *L)
             break;
     if (!types[i].name)
         nhl_error(L, "terrain: unknown type");
+    save = nhl_hallu_on(lua_toboolean(L, 2));
     for (dx = -1; dx <= 1; dx += 2)
         if (isok(u.ux + dx, u.uy) && !On_stairs(u.ux + dx, u.uy)) {
             x = u.ux + dx;
