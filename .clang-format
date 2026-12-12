@@ -61,4 +61,6 @@ CommentPragmas:  '^ NetHack 3'
 ForEachMacros:   [ foreach, Q_FOREACH, BOOST_FOREACH ]
 SpaceBeforeParens: ControlStatements
 DisableFormat:   false
+SortIncludes: Never
+ReflowComments: false
 ...

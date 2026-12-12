@@ -206,7 +206,9 @@ steps:
   workingDirectory: $(Agent.BuildDirectory)/$(netHackPath)
 
 - bash: |
-    brew install groff
+    ls -d /Applications/Xcode*
+    sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+    xcodebuild -version
     cd sys/unix
     sh setup.sh hints/macos.501
     cd ../..

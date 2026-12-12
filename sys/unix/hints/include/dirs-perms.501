@@ -7,6 +7,13 @@ ifndef WANT_SHARED_INSTALL
 PREFIX=$(abspath $(NHSROOT))
 SOURCEINSTALL=1
 
+ifndef GAMEUID
+GAMEUID  = $(USER)
+endif
+ifndef GAMEGRP
+GAMEGRP  = $(GAMEUID)
+endif
+
 # =========================================
 # This is for the Linux source tree install
 # =========================================
@@ -58,6 +65,14 @@ endif  # not WANT_SHARED_INSTALL
 
 ifneq "$(SOURCEINSTALL)" "1"
 ifdef WANT_SHARED_INSTALL
+
+ifndef GAMEUID
+GAMEUID  = games
+endif
+ifndef GAMEGRP
+GAMEGRP  = games
+endif
+
 ifeq "$(WHICH_OS)" "Linux"
 # =========================================
 # This is for the Linux system-wide install
