@@ -4997,9 +4997,13 @@ void
 back_on_ground(boolean rescued)
 {
     const char *preposit = (Levitation || Flying) ? "over" : "on",
-               *surf = surface(u.ux, u.uy), *you_are_back;
+               *surf, *you_are_back;
     char icebuf[QBUFSZ];
 
+    /* the sentence is built in English from the name of the surface */
+    i18n_names_suspend(1);
+    surf = surface(u.ux, u.uy);
+    i18n_names_suspend(-1);
     if (is_ice(u.ux, u.uy)) {
         /* "on ice" */
         surf = ice_descr(u.ux, u.uy, icebuf);
@@ -5196,7 +5200,9 @@ drown(void)
     for (i = 0; i < 2; i++) {
         /* killer format and name are reconstructed every iteration
            because lifesaving resets them */
+        i18n_names_suspend(1); /* the cause of death stays English */
         pool_of_water = waterbody_name(u.ux, u.uy);
+        i18n_names_suspend(-1);
         svk.killer.format = KILLED_BY_AN;
         /* avoid "drowned in [a] water" */
         if (!strcmp(pool_of_water, "water"))
@@ -7135,10 +7141,20 @@ maybe_finish_sokoban(void)
     }
 }
 
+staticfn const char *trapname_english(int, boolean);
+
+/* the name of the trap type in the language, if it has a word for it: each
+   English name of the lists below is a key in context "trap" */
+const char *
+trapname(int ttyp, boolean override)
+{
+    return i18n_term("trap", trapname_english(ttyp, override), 1L);
+}
+
 /* Return the string name of the trap type passed in, unless the player is
    hallucinating, in which case return a random or hallucinatory trap name. */
-const char *
-trapname(
+staticfn const char *
+trapname_english(
     int ttyp,
     boolean override) /* if True, ignore Hallucination */
 {

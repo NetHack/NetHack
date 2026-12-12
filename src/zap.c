@@ -3603,16 +3603,64 @@ hit(
                              && (cansee(gb.bhitpos.x, gb.bhitpos.y)
                                  || canspotmon(mtmp) || engulfing_u(mtmp))));
 
-    pline("%s %s %s%s", The(str), vtense(str, "hit"),
-          verbosely ? mon_nam(mtmp) : "it", force);
+    /* "hits" for one subject, "hit" for several */
+    boolean one = !strcmp(vtense(str, "hit"), "hits");
+
+    /* one whole format per verb form and ending, so that a translation
+       can see and reorder the sentence; any other 'force' is a caller's
+       fragment */
+    if (!strcmp(force, "!")) {
+        if (verbosely)
+            pline(one ? "%s hits %s!" : "%s hit %s!", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it!" : "%s hit it!", The(str));
+    } else if (!strcmp(force, ".")) {
+        if (verbosely)
+            pline(one ? "%s hits %s." : "%s hit %s.", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it." : "%s hit it.", The(str));
+    } else if (!strcmp(force, "?")) {
+        if (verbosely)
+            pline(one ? "%s hits %s?" : "%s hit %s?", The(str),
+                  mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it?" : "%s hit it?", The(str));
+    } else if (!strcmp(force, " but does no harm.")) {
+        if (verbosely)
+            pline(one ? "%s hits %s but does no harm."
+                      : "%s hit %s but does no harm.",
+                  The(str), mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it but does no harm."
+                      : "%s hit it but does no harm.", The(str));
+    } else if (!strcmp(force, " but doesn't hurt.")) {
+        if (verbosely)
+            pline(one ? "%s hits %s but doesn't hurt."
+                      : "%s hit %s but doesn't hurt.",
+                  The(str), mon_nam(mtmp));
+        else
+            pline(one ? "%s hits it but doesn't hurt."
+                      : "%s hit it but doesn't hurt.", The(str));
+    } else {
+        pline("%s %s %s%s", The(str), vtense(str, "hit"),
+              verbosely ? mon_nam(mtmp) : "it", force);
+    }
 }
 
 void
 miss(const char *str, struct monst *mtmp)
 {
-    pline("%s %s %s.", The(str), vtense(str, "miss"),
-          ((cansee(gb.bhitpos.x, gb.bhitpos.y) || canspotmon(mtmp))
-           && flags.verbose) ? ((mtmp->mtame) ? noit_mon_nam(mtmp) : mon_nam(mtmp)) : "it");
+    /* "misses" for one subject, "miss" for several */
+    boolean one = !strcmp(vtense(str, "miss"), "misses");
+
+    if ((cansee(gb.bhitpos.x, gb.bhitpos.y) || canspotmon(mtmp))
+        && flags.verbose)
+        pline(one ? "%s misses %s." : "%s miss %s.", The(str),
+              mtmp->mtame ? noit_mon_nam(mtmp) : mon_nam(mtmp));
+    else
+        pline(one ? "%s misses it." : "%s miss it.", The(str));
 }
 
 staticfn void

@@ -29,52 +29,71 @@ void
 hitmsg(struct monst *mtmp, struct attack *mattk)
 {
     int compat;
-    const char *verb = 0, *again, *punct = "!";
+    boolean again;
     char *Monst_name = Monnam(mtmp);
 
     /* Note: if opposite gender, "seductively";
        if same gender, "engagingly" for nymph, normal msg for others. */
     if ((compat = could_seduce(mtmp, &gy.youmonst, mattk)) != 0
         && !mtmp->mcan && !mtmp->mspec_used) {
-        pline_mon(mtmp, "%s %s you %s.", Monst_name,
-              !Blind ? "smiles at" : !Deaf ? "talks to" : "touches",
-              (compat == 2) ? "engagingly" : "seductively");
+        if (!Blind)
+            pline_mon(mtmp, (compat == 2) ? "%s smiles at you engagingly."
+                                          : "%s smiles at you seductively.",
+                      Monst_name);
+        else if (!Deaf)
+            pline_mon(mtmp, (compat == 2) ? "%s talks to you engagingly."
+                                          : "%s talks to you seductively.",
+                      Monst_name);
+        else
+            pline_mon(mtmp, (compat == 2) ? "%s touches you engagingly."
+                                          : "%s touches you seductively.",
+                      Monst_name);
     } else {
-        switch (mattk->aatyp) {
-        case AT_BITE:
-            verb = "bites";
-            break;
-        case AT_KICK:
-            if (thick_skinned(gy.youmonst.data))
-                punct = ".";
-            verb = "kicks";
-            break;
-        case AT_STNG:
-            verb = "stings";
-            break;
-        case AT_BUTT:
-            verb = "butts";
-            break;
-        case AT_TUCH:
-            verb = "touches you";
-            break;
-        case AT_TENT:
-            verb = "tentacles suck your brain";
-            Monst_name = s_suffix(Monst_name);
-            break;
-        case AT_EXPL:
-        case AT_BOOM:
-            verb = "explodes";
-            break;
-        default:
-            verb = "hits";
-        }
         /* if a monster hits more than once with similar attack, say so */
         again = (mtmp->m_id == gh.hitmsg_mid
                  && gh.hitmsg_prev != NULL
                  && mattk == gh.hitmsg_prev + 1
-                 && mattk->aatyp == gh.hitmsg_prev->aatyp) ? " again" : "";
-        pline_mon(mtmp, "%s %s%s%s", Monst_name, verb, again, punct);
+                 && mattk->aatyp == gh.hitmsg_prev->aatyp);
+        switch (mattk->aatyp) {
+        case AT_BITE:
+            pline_mon(mtmp, again ? "%s bites again!" : "%s bites!",
+                      Monst_name);
+            break;
+        case AT_KICK:
+            if (thick_skinned(gy.youmonst.data))
+                pline_mon(mtmp, again ? "%s kicks again." : "%s kicks.",
+                          Monst_name);
+            else
+                pline_mon(mtmp, again ? "%s kicks again!" : "%s kicks!",
+                          Monst_name);
+            break;
+        case AT_STNG:
+            pline_mon(mtmp, again ? "%s stings again!" : "%s stings!",
+                      Monst_name);
+            break;
+        case AT_BUTT:
+            pline_mon(mtmp, again ? "%s butts again!" : "%s butts!",
+                      Monst_name);
+            break;
+        case AT_TUCH:
+            pline_mon(mtmp, again ? "%s touches you again!"
+                                  : "%s touches you!", Monst_name);
+            break;
+        case AT_TENT:
+            pline_mon(mtmp, again ? "%s tentacles suck your brain again!"
+                                  : "%s tentacles suck your brain!",
+                      s_suffix(Monst_name));
+            break;
+        case AT_EXPL:
+        case AT_BOOM:
+            pline_mon(mtmp, again ? "%s explodes again!" : "%s explodes!",
+                      Monst_name);
+            break;
+        default:
+            pline_mon(mtmp, again ? "%s hits again!" : "%s hits!",
+                      Monst_name);
+            break;
+        }
     }
     gh.hitmsg_mid = mtmp->m_id;
     gh.hitmsg_prev = mattk;
@@ -92,21 +111,23 @@ missmu(struct monst *mtmp, boolean nearmiss, struct attack *mattk)
 
     if (could_seduce(mtmp, &gy.youmonst, mattk) && !mtmp->mcan)
         pline_mon(mtmp, "%s pretends to be friendly.", Monnam(mtmp));
+    else if (nearmiss && flags.verbose)
+        pline_mon(mtmp, "%s just misses!", Monnam(mtmp));
     else
-        pline_mon(mtmp, "%s %smisses!", Monnam(mtmp),
-                  (nearmiss && flags.verbose) ? "just " : "");
+        pline_mon(mtmp, "%s misses!", Monnam(mtmp));
 
     stop_occupation();
 }
 
 /* strike types P|S|B: Pierce (pointed: stab) => "thrusts",
-   Slash (edged: slice) or whack (blunt: Bash) => "swings" */
-const char *
+   Slash (edged: slice) or whack (blunt: Bash) => "swings";
+   returns which verb the caller's message needs, MSWINGS_xxx */
+int
 mswings_verb(
     struct obj *mwep, /* attacker's weapon */
     boolean bash)     /* True: using polearm while too close */
 {
-    const char *verb;
+    int verb;
     int otyp = mwep->otyp,
         /* (monsters don't actually wield towels, wet or otherwise) */
         lash = (objects[otyp].oc_skill == P_WHIP || is_wet_towel(mwep)),
@@ -115,10 +136,10 @@ mswings_verb(
         thrust = ((objects[otyp].oc_dir & PIERCE) != 0
                   && ((objects[otyp].oc_dir & ~PIERCE) == 0 || !rn2(2)));
 
-    verb = bash ? "bashes with" /*sigh*/
-           : lash ? "lashes"
-             : thrust ? "thrusts"
-               : "swings";
+    verb = bash ? MSWINGS_BASH /* "bashes with", sigh */
+           : lash ? MSWINGS_LASH
+             : thrust ? MSWINGS_THRUST
+               : MSWINGS_SWING;
     /* (might have caller also pass attacker's formatted name so that
        if hallucination makes that be plural, we could use vtense() to
        adjust the result to match) */
@@ -133,10 +154,30 @@ mswings(
     boolean bash)       /* True: polearm used at too close range */
 {
     if (flags.verbose && !Blind && mon_visible(mtmp)) {
-        pline_mon(mtmp, "%s %s %s%s %s.", Monnam(mtmp),
-                  mswings_verb(otemp, bash),
-                  (otemp->quan > 1L) ? "one of " : "",
-                  mhis(mtmp), xname(otemp));
+        boolean several = (otemp->quan > 1L);
+
+        switch (mswings_verb(otemp, bash)) {
+        case MSWINGS_BASH:
+            pline_mon(mtmp, several ? "%s bashes with one of %s %s."
+                                    : "%s bashes with %s %s.",
+                      Monnam(mtmp), mhis(mtmp), xname(otemp));
+            break;
+        case MSWINGS_LASH:
+            pline_mon(mtmp, several ? "%s lashes one of %s %s."
+                                    : "%s lashes %s %s.",
+                      Monnam(mtmp), mhis(mtmp), xname(otemp));
+            break;
+        case MSWINGS_THRUST:
+            pline_mon(mtmp, several ? "%s thrusts one of %s %s."
+                                    : "%s thrusts %s %s.",
+                      Monnam(mtmp), mhis(mtmp), xname(otemp));
+            break;
+        default: /* MSWINGS_SWING */
+            pline_mon(mtmp, several ? "%s swings one of %s %s."
+                                    : "%s swings %s %s.",
+                      Monnam(mtmp), mhis(mtmp), xname(otemp));
+            break;
+        }
     }
 }
 
@@ -205,46 +246,55 @@ wildmiss(struct monst *mtmp, struct attack *mattk)
 
     set_msg_xy(mtmp->mx, mtmp->my);
     if (unotseen) { /* !mtmp->cansee || (Invis && !perceives(mtmp->data)) */
-        const char *swings = (mattk->aatyp == AT_BITE) ? "snaps"
-                             : (mattk->aatyp == AT_KICK) ? "kicks"
-                               : (mattk->aatyp == AT_STNG
-                                  || mattk->aatyp == AT_BUTT
-                                  || nolimbs(mtmp->data)) ? "lunges"
-                                 : "swings";
-
         if (compat) {
             pline("%s tries to touch you and misses!", Monst_name);
         } else {
             switch (rn2(3)) {
             case 0:
-                pline("%s %s wildly and misses!", Monst_name, swings);
+                if (mattk->aatyp == AT_BITE)
+                    pline("%s snaps wildly and misses!", Monst_name);
+                else if (mattk->aatyp == AT_KICK)
+                    pline("%s kicks wildly and misses!", Monst_name);
+                else if (mattk->aatyp == AT_STNG || mattk->aatyp == AT_BUTT
+                         || nolimbs(mtmp->data))
+                    pline("%s lunges wildly and misses!", Monst_name);
+                else
+                    pline("%s swings wildly and misses!", Monst_name);
                 break;
             case 1:
                 pline("%s attacks a spot beside you.", Monst_name);
                 break;
-            case 2:
-                pline("%s strikes at %s!", Monst_name,
-                      is_waterwall(mtmp->mux,mtmp->muy)
-                        ? "empty water"
-                        : "thin air");
-                break;
-            default:
-                pline("%s %s wildly!", Monst_name, swings);
+            default: /* 2 */
+                if (is_waterwall(mtmp->mux, mtmp->muy))
+                    pline("%s strikes at empty water!", Monst_name);
+                else
+                    pline("%s strikes at thin air!", Monst_name);
                 break;
             }
         }
     } else if (unotthere) { /* Displaced */
         /* give 'displaced' message even if hero is Blind */
-        if (compat)
-            pline("%s smiles %s at your %sdisplaced image...", Monst_name,
-                  (compat == 2) ? "engagingly" : "seductively",
-                  Invis ? "invisible " : "");
+        /* Note:  if you're both invisible and displaced, only
+         * monsters which see invisible will attack your displaced
+         * image, since the displaced image is also invisible. */
+        if (compat && Invis)
+            pline((compat == 2)
+                    ? "%s smiles engagingly at your invisible displaced "
+                      "image..."
+                    : "%s smiles seductively at your invisible displaced "
+                      "image...",
+                  Monst_name);
+        else if (compat)
+            pline((compat == 2)
+                    ? "%s smiles engagingly at your displaced image..."
+                    : "%s smiles seductively at your displaced image...",
+                  Monst_name);
+        else if (Invis)
+            pline("%s strikes at your invisible displaced image and "
+                  "misses you!", Monst_name);
         else
-            pline("%s strikes at your %sdisplaced image and misses you!",
-                  /* Note:  if you're both invisible and displaced, only
-                   * monsters which see invisible will attack your displaced
-                   * image, since the displaced image is also invisible. */
-                  Monst_name, Invis ? "invisible " : "");
+            pline("%s strikes at your displaced image and misses you!",
+                  Monst_name);
 
     } else if (usubmerged) { /* Underwater */
         /* monsters may miss especially on water level where
@@ -1319,25 +1369,29 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             char buf[BUFSZ];
 
             Strcpy(buf, mon_nam(u.usteed));
-            urgent_pline("%s %s forward and plucks you off %s!",
-                         Some_Monnam(mtmp),
-                         /* 't', purple 'w' */
-                         is_animal(mtmp->data) ? "lunges"
-                           /* 'v', air 'E' */
-                           : is_whirly(mtmp->data) ? "whirls"
-                             /* none (some 'v', already whirling) */
-                             : unsolid(mtmp->data) ? "flows"
-                               /* ochre 'j', Juiblex */
-                               : amorphous(mtmp->data) ? "oozes"
-                                 /* none (all AT_ENGL are already covered) */
-                                 : "surges",
-                         buf);
+            if (is_animal(mtmp->data)) /* 't', purple 'w' */
+                urgent_pline("%s lunges forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (is_whirly(mtmp->data)) /* 'v', air 'E' */
+                urgent_pline("%s whirls forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (unsolid(mtmp->data)) /* none (some 'v', whirling) */
+                urgent_pline("%s flows forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else if (amorphous(mtmp->data)) /* ochre 'j', Juiblex */
+                urgent_pline("%s oozes forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
+            else /* none (all AT_ENGL are already covered) */
+                urgent_pline("%s surges forward and plucks you off %s!",
+                             Some_Monnam(mtmp), buf);
             dismount_steed(DISMOUNT_ENGULFED);
         } else {
-            urgent_pline("%s %s!", Monnam(mtmp),
-                         digests(mtmp->data) ? "swallows you whole"
-                         : enfolds(mtmp->data) ? "folds itself around you"
-                           : "engulfs you");
+            if (digests(mtmp->data))
+                urgent_pline("%s swallows you whole!", Monnam(mtmp));
+            else if (enfolds(mtmp->data))
+                urgent_pline("%s folds itself around you!", Monnam(mtmp));
+            else
+                urgent_pline("%s engulfs you!", Monnam(mtmp));
         }
         stop_occupation();
         reset_occupations(); /* behave as if you had moved */
@@ -1431,9 +1485,12 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             if (Half_physical_damage)
                 tmp *= 2; /* sorry */
         } else {
-            pline("%s%s digests you!", Monnam(mtmp),
-                  (u.uswldtim == 2) ? " thoroughly"
-                                    : (u.uswldtim == 1) ? " utterly" : "");
+            if (u.uswldtim == 2)
+                pline("%s thoroughly digests you!", Monnam(mtmp));
+            else if (u.uswldtim == 1)
+                pline("%s utterly digests you!", Monnam(mtmp));
+            else
+                pline("%s digests you!", Monnam(mtmp));
             exercise(A_STR, FALSE);
         }
         break;
@@ -1450,8 +1507,8 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             if ((Amphibious || Breathless) && !flaming(gy.youmonst.data))
                 tmp = 0;
         } else {
-            You("are %s!", enfolds(mtmp->data) ? "being squashed"
-                                               : "pummeled with debris");
+            You(enfolds(mtmp->data) ? "are being squashed!"
+                                    : "are pummeled with debris!");
             exercise(A_STR, FALSE);
         }
         break;
@@ -1571,19 +1628,24 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
     if (!u.uswallow) {
         ; /* life-saving has already expelled swallowed hero */
     } else if (touch_petrifies(gy.youmonst.data) && !resists_ston(mtmp)) {
-        pline("%s very hurriedly %s you!", Monnam(mtmp),
-              digests(mtmp->data) ? "regurgitates"
-              : enfolds(mtmp->data) ? "releases"
-                : "expels");
+        if (digests(mtmp->data))
+            pline("%s very hurriedly regurgitates you!", Monnam(mtmp));
+        else if (enfolds(mtmp->data))
+            pline("%s very hurriedly releases you!", Monnam(mtmp));
+        else
+            pline("%s very hurriedly expels you!", Monnam(mtmp));
         expels(mtmp, mtmp->data, FALSE);
     } else if (!u.uswldtim || gy.youmonst.data->msize >= MZ_HUGE) {
         /* As of 3.6.2: u.uswldtim used to be set to 0 by life-saving but it
            expels now so the !u.uswldtim case is no longer possible;
            however, polymorphing into a huge form while already
            swallowed is still possible */
-        You("get %s!", digests(mtmp->data) ? "regurgitated"
-                       : enfolds(mtmp->data) ? "released"
-                         : "expelled");
+        if (digests(mtmp->data))
+            You("get regurgitated!");
+        else if (enfolds(mtmp->data))
+            You("get released!");
+        else
+            You("get expelled!");
         if (flags.verbose
             && (digests(mtmp->data) && Slow_digestion))
             pline("Obviously %s doesn't like your taste.", mon_nam(mtmp));
