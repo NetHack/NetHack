@@ -815,6 +815,8 @@ status_shown(int fld, const char *val, char *buf, size_t siz)
         || (fld != BL_LEVELDESC && fld != BL_HUNGER && fld != BL_CAP
             && fld != BL_ALIGN))
         return val;
+    if (strlen(val) >= sizeof key) /* never from the core; a test hook */
+        return val;
     Strcpy(key, val);
     if (fld == BL_LEVELDESC) {
         /* "Dlvl:12 ", "Tutorial:1 ", "Home 3", "Fort Ludios", "Air" */

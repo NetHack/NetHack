@@ -302,11 +302,12 @@ Example:
 
 === i18n_female
 
-Set the gender of the hero, which selects among the forms of a hero selector in a translation. For tests.
+Set the gender of the hero, which selects among the forms of a hero selector in a translation, and return the one it replaced. For tests.
 
 Example:
 
- nh.i18n_female(false);
+ local was = nh.i18n_female(false);
+ nh.i18n_female(was);
 
 
 === i18n_format
@@ -575,6 +576,34 @@ Return a string converted to possessive.
 Example:
 
  local str = nh.s_suffix("foo");
+
+
+=== status_cond
+
+Return the name of a condition, given by its English name, at one of the three widths of the status line (0 the full name, 1 and 2 the shorter ones), in the language. For tests.
+
+Example:
+
+ local s = nh.status_cond("Blind", 1);
+
+
+=== status_field
+
+Return, for a status field named as in a `hilite_status` rule, the format a window port is given for it, the text it is given when the field's English value is the second argument (in the language, for the hero's gender), and the color of the field's hilite rule as of the last `status_refresh`, -1 for none. For tests.
+
+Example:
+
+ local fmt, shown, color = nh.status_field("hunger", "Hungry  ");
+
+
+=== status_refresh
+
+Make the core evaluate every status field now. With an argument, first put that hunger state (0 for satiated to 6 for starved) in the hero's; return the state it replaced. For tests.
+
+Example:
+
+ local was = nh.status_refresh(2);
+ nh.status_refresh(was);
 
 
 === stairways

@@ -101,6 +101,12 @@ msgctxt "status"
 msgid "Stressed"
 msgstr "Sotto uno sforzo molto molto molto molto lungo"
 
+# too wide: 27 bytes, under the cap of 40 but wider than the
+# value width of carrying-capacity (20)
+msgctxt "status"
+msgid "Strained"
+msgstr "Affaticato fino allo stremo"
+
 msgctxt "status"
 msgid "Lawful"
 msgstr "Legale"

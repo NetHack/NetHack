@@ -7,7 +7,9 @@
 -- window ports are translated (contexts "status", "status1", "status2"),
 -- while what the core compares (hilite_status rules) stays English.  With
 -- no language nothing changes.  test/lang_zs.po has the entries and the
--- hero selector's grammar (see test/README.md).
+-- hero selector's grammar (see test/README.md).  Any hero, on dungeon
+-- level 1, with no hilite_status rules of the player's own for hunger,
+-- alignment or the dungeon level; the test adds three and leaves them.
 
 local orig_lang = nh.language();
 local fields = { "title", "strength", "dexterity", "constitution",
@@ -66,7 +68,7 @@ check("not a label (dungeon-level)", fmt("dungeon-level"), "%s");
 
 -- the value the core compares is not touched: the translation is only in
 -- what status_field() calls "shown"
-nh.i18n_female(false);
+local orig_female = nh.i18n_female(false);
 check("hunger, male", shown("hunger", "Hungry  "), "Affamato");
 check("hunger keeps its width", #shown("hunger", "Weak    "), 8);
 check("weak", shown("hunger", "Weak    "), "Debole  ");
@@ -76,6 +78,8 @@ check("empty stays empty", shown("hunger", ""), "");
 check("encumbrance", shown("carrying-capacity", "Burdened"), "Appesantito");
 check("long word refused", shown("carrying-capacity", "Stressed"),
       "Stressed");
+check("word wider than the field refused",
+      shown("carrying-capacity", "Strained"), "Strained");
 check("alignment", shown("alignment", "Lawful"), "Legale");
 check("level", shown("dungeon-level", "Dlvl:3  "), "Liv:3  ");
 check("level, two digits", shown("dungeon-level", "Dlvl:12 "), "Liv:12 ");
@@ -102,22 +106,25 @@ check("encumbrance, female", shown("carrying-capacity", "Burdened"),
       "Appesantita");
 check("condition, female", nh.status_cond("Blind", 0), "Cieca");
 check("condition, female, medium", nh.status_cond("Blind", 1), "Cie");
-nh.i18n_female(false);
+nh.i18n_female(orig_female);
 
 -- hilite_status keeps matching the English values while the display is
 -- translated: a rule on the hunger state, on the alignment text, and on
 -- the dungeon level text
-nh.status_refresh();
-check("no rule, no color", select(3, nh.status_field("hunger")), -1);
+local orig_uhs = nh.status_refresh();
+check("no hunger rule of the player's own", select(3,
+      nh.status_field("hunger")), -1);
 nh.parse_config("OPTIONS=hilite_status:hunger/hungry/yellow");
-nh.parse_config("OPTIONS=hilite_status:alignment/neutral/red");
+for _, a in ipairs({ "lawful", "neutral", "chaotic" }) do
+   nh.parse_config("OPTIONS=hilite_status:alignment/" .. a .. "/red");
+end
 nh.parse_config("OPTIONS=hilite_status:dungeon-level/dlvl:1/green");
 nh.status_refresh(2);   -- HUNGRY
 check("hunger rule matches", select(3, nh.status_field("hunger")), 11);
-check("alignment text rule matches (hero is neutral)",
+check("alignment text rule matches",
       select(3, nh.status_field("alignment")), 1);
 check("dungeon-level text rule matches", select(3,
       nh.status_field("dungeon-level")), 2);
--- put things back: NOT_HUNGRY, the game's own language
-nh.status_refresh(1);
+-- put things back: the hero's hunger, the game's own language
+nh.status_refresh(orig_uhs);
 nh.language(orig_lang);

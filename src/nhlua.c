@@ -1336,13 +1336,16 @@ nhl_i18n_note(lua_State *L)
 }
 
 /* Test hook for test/test_grammar.lua: i18n_female(bool) sets the gender of
-   the hero, which selects among the forms of a hero selector; the test
-   must put it back */
+   the hero, which selects among the forms of a hero selector, and returns
+   the one it replaced; the test must put it back */
 staticfn int
 nhl_i18n_female(lua_State *L)
 {
+    boolean was = flags.female ? TRUE : FALSE;
+
     flags.female = lua_toboolean(L, 1) ? TRUE : FALSE;
-    return 0;
+    lua_pushboolean(L, was);
+    return 1;
 }
 
 /* Test hooks for test/test_status.lua.
@@ -1352,8 +1355,8 @@ nhl_i18n_female(lua_State *L)
    of the field's hilite rule as of the last status_refresh(), -1 for none;
    status_cond("Blind", 1) is the name of that condition at shrink level
    0..2; status_refresh([hs]) makes the core evaluate every status field
-   now, after putting hunger state hs (the HUNGRY of hack.h...) in u.uhs
-   (the test must put NOT_HUNGRY back) */
+   now, after putting hunger state hs (SATIATED..STARVED of hack.h) in
+   u.uhs, and returns the state it replaced (the test must put it back) */
 staticfn int
 nhl_status_field(lua_State *L)
 {
@@ -1390,11 +1393,19 @@ nhl_status_cond(lua_State *L)
 staticfn int
 nhl_status_refresh(lua_State *L)
 {
-    if (lua_gettop(L) > 0)
-        u.uhs = (unsigned) luaL_checkinteger(L, 1);
+    int was = (int) u.uhs;
+
+    if (lua_gettop(L) > 0) {
+        lua_Integer hs = luaL_checkinteger(L, 1);
+
+        if (hs < SATIATED || hs > STARVED)
+            nhl_error(L, "Wrong args");
+        u.uhs = (unsigned) hs;
+    }
     gu.update_all = TRUE;
     bot();
-    return 0;
+    lua_pushinteger(L, was);
+    return 1;
 }
 
 /* Test hook for test/test_grammar.lua: i18n_english("phrase") is the English
