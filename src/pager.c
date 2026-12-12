@@ -1769,11 +1769,13 @@ do_screen_description(
                                             FALSE);
                 {
                     /* a long engraving can fill temp_buf; leave room for
-                       ')' within what out_str can still take */
+                       ')' within what out_str can still take, cutting
+                       between characters as the text may be translated */
                     int room = BUFSZ - 2 - (int) strlen(out_str);
 
                     if ((int) strlen(temp_buf) > room)
-                        temp_buf[max(room, 0)] = '\0';
+                        temp_buf[utf8_cut_bytes(temp_buf,
+                                                (size_t) max(room, 0))] = '\0';
                 }
                 Strcat(temp_buf, ")");
                 (void) strncat(out_str, temp_buf,
@@ -1834,7 +1836,9 @@ add_quoted_engraving(
                           headstone ? " whose headstone you haven't read"
                                     : " that you haven't read");
 
-    (void) strncat(buf, temp_buf, BUFSZ - strlen(buf) - 1);
+    /* what does not fit is cut between characters */
+    temp_buf[utf8_cut_bytes(temp_buf, BUFSZ - strlen(buf) - 1)] = '\0';
+    Strcat(buf, temp_buf);
     return TRUE;
 }
 
