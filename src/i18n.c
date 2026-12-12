@@ -101,6 +101,8 @@
 #define I18N_DIRLEN 120      /* longest %{...} directive */
 #define I18N_NREG 32         /* noun phrases remembered */
 #define I18N_SHORT 96        /* longest English key or other form kept */
+#define I18N_CTXLEN 12       /* longest context of a word (i18n_term) */
+#define I18N_NTERM 24        /* words handed out before a buffer is reused */
 
 /* flags of a conversion */
 #define CF_MINUS 1
@@ -236,6 +238,16 @@ staticfn boolean i18n_hero_expand(struct i18n_entry *);
 staticfn const char *i18n_text(const struct i18n_entry *);
 staticfn void i18n_check_grammar(void);
 staticfn const char *i18n_tag(const char *, int *);
+staticfn boolean i18n_tag_plural(const char *);
+staticfn struct i18n_reg *i18n_reg_last(void);
+staticfn const char *i18n_term_form(struct i18n_entry *, int, int *, int *);
+staticfn boolean i18n_agree_ok(const char *, int, const enum i18n_atype *,
+                               int);
+staticfn void i18n_target(const char *, int, const struct i18n_arg *, int,
+                          const struct i18n_noun *const *,
+                          struct i18n_noun *);
+staticfn void i18n_agree(char *, size_t, const char *,
+                         const struct i18n_noun *);
 
 static char i18n_lang[I18N_CODELEN];    /* "" when no language is set */
 static char i18n_want[I18N_CODELEN];    /* what the option asked for */
@@ -249,6 +261,8 @@ static struct i18n_reg {
     struct i18n_noun m;
     char eng[I18N_SHORT];   /* English name of the noun, or "" */
     char alt[I18N_SHORT];   /* the noun in the other number, or "" */
+    int altg;               /* gender of alt, -1 if the same */
+    char ctx[I18N_CTXLEN];  /* catalog context of a word, or "" */
 } i18n_regs[I18N_NREG];                 /* noun phrases, a ring */
 static int i18n_regnext;
 
@@ -706,6 +720,36 @@ i18n_sel_ok(const char *sel, int len, const enum i18n_atype *slots, int ns)
     return (memchr(p, '|', (size_t) (end - p)) != 0);
 }
 
+/* is AGREE, the inside of %{=target}s, usable with an English format whose
+   argument types are slots[0..ns-1]?  The target is the number of a string
+   argument, u for the hero, or an agreement class like fs; whether the
+   catalog has that class is checked after loading */
+staticfn boolean
+i18n_agree_ok(
+    const char *agree,
+    int len,
+    const enum i18n_atype *slots,
+    int ns)
+{
+    const char *end = agree + len, *p = agree + 1;
+    int k = 0;
+
+    if (p >= end)
+        return FALSE;
+    if (*p >= '0' && *p <= '9') {
+        for (; p < end && *p >= '0' && *p <= '9' && k < 100; ++p)
+            k = k * 10 + (*p - '0');
+        return (p == end && k >= 1 && slots && k <= ns
+                && slots[k - 1] == AT_STR);
+    }
+    if (end - p == 1 && *p == 'u')
+        return TRUE;
+    for (; p < end; ++p)
+        if (!(*p >= 'a' && *p <= 'z'))
+            return FALSE;
+    return (end - agree >= 3);
+}
+
 /* parse every conversion in 'fmt' (not counting "%%"); FALSE if any is
    unsupported, there are too many, or sequential and positional ones are
    mixed; *positional says which kind they are; with 'ext' (a translation)
@@ -738,7 +782,8 @@ i18n_scan(
                     return FALSE;
                 continue; /* a selector consumes no argument */
             }
-            if (!i18n_op_ok(dir, dirlen))
+            if (*dir == '=' ? !i18n_agree_ok(dir, dirlen, slots, ns)
+                            : !i18n_op_ok(dir, dirlen))
                 return FALSE;
         }
         if (!i18n_conv(&p, &cv))
@@ -1049,7 +1094,14 @@ i18n_render(
         idx = cv.pos ? cv.pos - 1 : next++;
         if (idx >= nargs || args[idx].type != cv.type)
             continue; /* cannot happen either */
-        if (op) {
+        if (op && *op == '=') {
+            struct i18n_noun am;
+
+            i18n_target(op + 1, oplen - 1, args, nargs, metas, &am);
+            i18n_agree(opbuf, sizeof opbuf,
+                       args[idx].v.s ? args[idx].v.s : "(null)", &am);
+            i18n_lit(buf, siz, &total, opbuf, strlen(opbuf));
+        } else if (op) {
             i18n_op(opbuf, sizeof opbuf, op, oplen,
                     args[idx].v.s ? args[idx].v.s : "(null)",
                     metas ? metas[idx] : (const struct i18n_noun *) 0);
@@ -1618,6 +1670,15 @@ i18n_check_grammar(void)
                     if (!memchr(p, '|', (size_t) (q - p))) {
                         /* an operator: its article kind must exist */
                         p += 2 + (p[2] == '^');
+                        if (*p == '=') {
+                            /* agreement with a class: it must exist */
+                            k = (int) strcspn(p, "}") - 1;
+                            if (k > 1 && !(p[1] >= '0' && p[1] <= '9')
+                                && i18n_windex(i18n_gram("agreement"),
+                                               p + 1, (size_t) k) < 0)
+                                bad = TRUE;
+                            continue;
+                        }
                         k = (int) strcspn(p, ":}");
                         if (k > 32 || (k == 1 && *p == '-'))
                             continue;
@@ -1675,7 +1736,8 @@ i18n_note_ex(
     i18n_regnext = (i18n_regnext + 1) % I18N_NREG;
     Snprintf(r->text, sizeof r->text, "%s", s);
     r->m = *m;
-    r->eng[0] = r->alt[0] = '\0';
+    r->eng[0] = r->alt[0] = r->ctx[0] = '\0';
+    r->altg = -1;
     if (eng && strlen(eng) < sizeof r->eng)
         Strcpy(r->eng, eng);
     if (alt && strlen(alt) < sizeof r->alt)
@@ -1755,8 +1817,9 @@ i18n_number(const char *s, boolean plural, char *out, size_t siz)
 {
     struct i18n_reg *r;
     struct i18n_noun m;
-    char alt[I18N_SHORT], eng[I18N_SHORT];
+    char alt[I18N_SHORT], eng[I18N_SHORT], ctx[I18N_CTXLEN];
     size_t len;
+    int altg;
 
     if (!i18n_hasgram || (r = i18n_reg_find(s, &len)) == 0
         || len != strlen(s) || len >= sizeof alt || !r->alt[0]
@@ -1768,23 +1831,46 @@ i18n_number(const char *s, boolean plural, char *out, size_t siz)
     }
     m = r->m;
     m.number = plural ? 1 : 0;
+    if (r->altg >= 0)
+        m.gender = r->altg;
     Strcpy(alt, s);
     Strcpy(eng, r->eng);
+    Strcpy(ctx, r->ctx);
+    altg = r->m.gender;
     Strcpy(out, r->alt);
     i18n_note_ex(out, &m, eng, alt);
+    r = &i18n_regs[(i18n_regnext + I18N_NREG - 1) % I18N_NREG];
+    r->altg = altg;
+    Strcpy(r->ctx, ctx);
     return TRUE;
 }
 
-/* if 's' starts with a gender tag like {f}, set *g and skip it */
+/* if 's' starts with a gender tag like {f}, set *g and skip it; a tag may
+   end in a plus, {f+}, for a word that is plural as it stands (the English
+   "scales", "gloves") */
 staticfn const char *
 i18n_tag(const char *s, int *g)
 {
     const char *close;
+    size_t len;
 
     if (*s != '{' || (close = strchr(s, '}')) == 0)
         return s;
-    *g = i18n_windex(i18n_gram("genders"), s + 1, (size_t) (close - s - 1));
+    len = (size_t) (close - s - 1);
+    if (len > 1 && s[len] == '+')
+        --len;
+    *g = i18n_windex(i18n_gram("genders"), s + 1, len);
     return close + 1;
+}
+
+/* does the gender tag 's' starts with end in a plus? */
+staticfn boolean
+i18n_tag_plural(const char *s)
+{
+    const char *close;
+
+    return (*s == '{' && (close = strchr(s, '}')) != 0 && close > s + 2
+            && close[-1] == '+');
 }
 
 /* a noun translated in context 'ctx' (msgctxt "object" and so on): the
@@ -1815,6 +1901,176 @@ i18n_noun(const char *ctx, const char *key, long n, int *gender)
         return (const char *) 0; /* not a gender the catalog declares */
     *gender = g;
     return s;
+}
+
+/* the registry slot of the phrase noted last */
+staticfn struct i18n_reg *
+i18n_reg_last(void)
+{
+    return &i18n_regs[(i18n_regnext + I18N_NREG - 1) % I18N_NREG];
+}
+
+/* the text of form 'idx' of entry e without its gender tag; Null if the
+   entry has no such form or it is empty; *g is the tag's gender (left
+   alone without a tag) and *pl whether the tag ends in a plus */
+staticfn const char *
+i18n_term_form(struct i18n_entry *e, int idx, int *g, int *pl)
+{
+    const char *s;
+
+    if (idx >= e->nforms || idx >= I18N_MAXFORMS || !e->str[idx])
+        return (const char *) 0;
+    s = i18n_tag(e->str[idx], g);
+    *pl = i18n_tag_plural(e->str[idx]);
+    return *s ? s : (const char *) 0;
+}
+
+/* a word of the game that is neither an object nor a monster, in the
+   language: what body_part(), hcolor(), surface(), trapname(), currency()
+   and the like return.  'key' is the English word they would return and
+   'ctx' the family (msgctxt "body", "color", "terrain", "liquid", "trap",
+   "currency", "garment").  A noun's first form starts with its gender tag,
+   {f}mano, and msgstr[1] is the plural; a word that is plural in English
+   has a plus on its tag, {f+}piume, and no msgid_plural.  An adjective
+   (a color) has no tag: one form, or one for each agreement class,
+   rosso|rossa|rossi|rosse, of which the first is returned and %{=1}2$s in
+   a translation picks the one that agrees with argument 1.  The word is
+   remembered like a noun phrase.  For n == 1 the singular is asked for,
+   otherwise the plural (a currency).  Returns 'key' itself, so the caller
+   uses English, if there is no language, no entry, or the entry is not
+   well formed: never half of one. */
+const char *
+i18n_term(const char *ctx, const char *key, long n)
+{
+    static char bufs[I18N_NTERM][I18N_SHORT];
+    static int next;
+    char k[BUFSZ], *out;
+    struct i18n_entry *e;
+    struct i18n_noun m;
+    struct i18n_reg *r;
+    const char *s, *alt = (const char *) 0, *f;
+    int idx, g = -1, g0 = -1, g2, pl, pl0, nforms;
+
+    if (!i18n_names() || !key || !*key || !ctx
+        || strlen(ctx) >= I18N_CTXLEN
+        || strlen(ctx) + 1 + strlen(key) >= sizeof k)
+        return key;
+    Sprintf(k, "%s%c%s", ctx, I18N_CTXSEP, key);
+    if ((e = i18n_find(k)) == 0 || !e->str[0])
+        return key;
+    out = bufs[next];
+    m.gender = -1, m.number = 0, m.artlen = 0, m.fixed = 0;
+    if (*e->str[0] == '{') {
+        /* a noun */
+        if (!i18n_term_form(e, 0, &g0, &pl0) || g0 < 0)
+            return key;
+        idx = (n == 1L || pl0) ? 0 : 1;
+        g = g0;
+        if ((s = i18n_term_form(e, idx, &g, &pl)) == 0 || g < 0)
+            return key;
+        m.gender = g;
+        m.number = (idx || pl0) ? 1 : 0;
+        g2 = g;
+        if (pl0)
+            alt = s; /* nothing to change for makeplural() */
+        else if ((alt = i18n_term_form(e, idx ? 0 : 1, &g2, &pl)) != 0
+                 && g2 < 0)
+            alt = (const char *) 0; /* a gender the catalog lacks */
+        if (strlen(s) >= I18N_SHORT || (alt && strlen(alt) >= I18N_SHORT)
+            || (e->plural && !alt))
+            return key; /* too long, or a countable noun with one number */
+        Strcpy(out, s);
+        i18n_note_ex(out, &m, key, alt);
+        r = i18n_reg_last();
+        r->altg = (alt && !pl0 && g2 != g) ? g2 : -1;
+    } else {
+        /* an adjective: one form, or one for each agreement class */
+        nforms = 1;
+        for (f = e->str[0]; *f; ++f)
+            if (*f == '|')
+                ++nforms;
+        if (nforms != 1 && nforms != i18n_nwords(i18n_gram("agreement"))
+            && nforms != i18n_nwords(i18n_gram("genders")))
+            return key;
+        f = e->str[0];
+        idx = (int) strcspn(f, "|");
+        if (!idx || idx >= I18N_SHORT)
+            return key;
+        (void) memcpy((genericptr_t) out, (genericptr_t) f, (size_t) idx);
+        out[idx] = '\0';
+        m.fixed = 1;
+        i18n_note_ex(out, &m, key, (const char *) 0);
+        r = i18n_reg_last();
+    }
+    Strcpy(r->ctx, ctx);
+    next = (next + 1) % I18N_NTERM;
+    return out;
+}
+
+/* the gender and number that the target of an agreement, %{=target}s,
+   names: the number of a string argument (what was registered for its
+   text), u for the hero, or a class like fs */
+staticfn void
+i18n_target(
+    const char *spec,
+    int len,
+    const struct i18n_arg *args,
+    int nargs,
+    const struct i18n_noun *const *metas,
+    struct i18n_noun *m)
+{
+    const char *end = spec + len;
+    size_t mlen;
+    int k = 0;
+
+    m->gender = -1, m->number = 0, m->artlen = 0, m->fixed = 0;
+    if (len == 1 && *spec == 'u') {
+        m->gender = i18n_hero();
+    } else if (len > 0 && *spec >= '0' && *spec <= '9') {
+        for (; spec < end && *spec >= '0' && *spec <= '9'; ++spec)
+            k = k * 10 + (*spec - '0');
+        if (k >= 1 && k <= nargs && args[k - 1].type == AT_STR) {
+            if (metas && metas[k - 1])
+                *m = *metas[k - 1];
+            else if (args[k - 1].v.s)
+                (void) i18n_recall(args[k - 1].v.s, m, &mlen);
+        }
+    } else if (len >= 2 && (spec[len - 1] == 's' || spec[len - 1] == 'p')) {
+        m->gender = i18n_windex(i18n_gram("genders"), spec, (size_t) len - 1);
+        m->number = (spec[len - 1] == 'p');
+    }
+}
+
+/* adjective 'arg', as i18n_term() gave it, in the form that agrees with a
+   noun like 'm'; anything else comes out as it is */
+staticfn void
+i18n_agree(char *out, size_t siz, const char *arg, const struct i18n_noun *m)
+{
+    struct i18n_reg *r;
+    struct i18n_entry *e;
+    char k[BUFSZ];
+    const char *f;
+    size_t len;
+    int nforms = 1, want;
+
+    Snprintf(out, siz, "%s", arg);
+    if (!i18n_hasgram || (r = i18n_reg_find(arg, &len)) == 0
+        || len != strlen(arg) || !r->ctx[0] || !r->eng[0]
+        || strlen(r->ctx) + 1 + strlen(r->eng) >= sizeof k)
+        return;
+    Sprintf(k, "%s%c%s", r->ctx, I18N_CTXSEP, r->eng);
+    if ((e = i18n_find(k)) == 0 || !e->str[0] || *e->str[0] == '{')
+        return;
+    for (f = e->str[0]; *f; ++f)
+        if (*f == '|')
+            ++nforms;
+    for (want = i18n_form(nforms, m->gender, m->number), f = e->str[0];
+         want > 0; ++f)
+        if (*f == '|')
+            --want;
+    if (!(len = strcspn(f, "|")))
+        return; /* an empty form: keep the one we have */
+    Snprintf(out, siz, "%.*s", (int) len, f);
 }
 
 /* a monster noun translated in context "monster" (and the one "pronoun"

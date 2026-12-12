@@ -1545,9 +1545,13 @@ static const char *const currencies[] = {
 const char *
 currency(long amount)
 {
-    const char *res;
+    const char *res, *word;
 
     res = Hallucination ? ROLL_FROM(currencies) : "zorkmid";
+    /* the language's word, in the number the amount asks for */
+    word = i18n_term("currency", res, amount);
+    if (word != res)
+        return word;
     if (amount != 1L)
         res = makeplural(res);
     return res;
@@ -2956,7 +2960,7 @@ xprname(
 {
     static char li[BUFSZ];
     char suffix[80]; /* plenty of room for count and hallucinatory currency */
-    int sfxlen, txtlen; /* signed int for %*s formatting */
+    int sfxlen, txtlen, padlen = 0; /* signed int for %*s formatting */
     const char *fmt;
     boolean use_invlet = (flags.invlet_constant && obj != NULL
                           && let != CONTAINED_SYM && let != HANDS_SYM);
@@ -2972,7 +2976,7 @@ xprname(
      *  *  Then obj == null and we are printing a total amount.
      *  >  Then the object is contained and doesn't have an inventory letter.
      */
-    fmt = "%c - %.*s%s";
+    fmt = "%c - %.*s%*s%s"; /* %*s: padding, if any */
     if (!txt) {
         assert(obj != NULL);
         txt = doname(obj);
@@ -2986,9 +2990,11 @@ xprname(
         Sprintf(suffix, "%c%6ld %.50s", iflags.menu_tab_sep ? '\t' : ' ',
                 cost, currency(cost));
         if (!iflags.menu_tab_sep) {
-            fmt = "%c - %-45.*s%s";
-            if (txtlen < 45)
-                txtlen = 45;
+            /* pad the name to 45 columns, which are not 45 bytes if it
+               has any UTF-8 in it */
+            padlen = 45 - utf8_width(txt);
+            if (padlen < 0)
+                padlen = 0;
         }
     } else {
         /* ordinary inventory display or pickup message */
@@ -2998,8 +3004,11 @@ xprname(
     }
     sfxlen = (int) strlen(suffix);
     if (txtlen > BUFSZ - 1 - (4 + sfxlen)) /* 4: "c - " prefix */
-        txtlen = BUFSZ - 1 - (4 + sfxlen);
-    Sprintf(li, fmt, let, txtlen, txt, suffix);
+        txtlen = (int) utf8_cut_bytes(txt,
+                                      (size_t) (BUFSZ - 1 - (4 + sfxlen)));
+    if (padlen > BUFSZ - 1 - (4 + sfxlen) - txtlen)
+        padlen = BUFSZ - 1 - (4 + sfxlen) - txtlen;
+    Sprintf(li, fmt, let, txtlen, txt, padlen, "", suffix);
 
     if (savequan)
         obj->quan = savequan;
@@ -4268,8 +4277,17 @@ look_here(
             You("try to feel what is %s%s.", drift ? "floating here" : where,
                 drift ? "" : onwhat);
 
-            if (dfeature && !drift && !strcmp(dfeature, surf))
-                skip_dfeature = TRUE; /* terrain feature already identified */
+            if (dfeature && !drift) {
+                const char *eng = surf;
+
+                if (i18n_names()) { /* dfeature is English */
+                    i18n_names_suspend(1);
+                    eng = surface(u.ux, u.uy);
+                    i18n_names_suspend(-1);
+                }
+                if (!strcmp(dfeature, eng)) /* feature already identified */
+                    skip_dfeature = TRUE;
+            }
         }
         trap = t_at(u.ux, u.uy);
         if (!can_reach_floor(trap && is_pit(trap->ttyp))) {
