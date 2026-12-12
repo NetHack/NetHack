@@ -1,6 +1,12 @@
+-- NetHack 5.0	test_datafile.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- A translated data file is named <file>.<lang>; the game opens it when a
 -- language is set and it exists, and the plain <file> otherwise.
--- nh.datafile(name) returns the name that would be opened.
+-- nh.datafile(name) returns the name that would be opened.  Needs the
+-- Italian data files installed (make install puts them in the playground)
+-- and test/lang_zz.po copied in, as test/README.md says.
 
 local orig_lang = nh.language();
 
