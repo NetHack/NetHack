@@ -276,7 +276,8 @@ macopen(const char *name, int flags, long fileType)
 
         if (openErr == fnfErr) {
             /* No HFS file: fall back to a read-only copy embedded as a
-               resource in the application ('File' resources, see Files.r). */
+               'File' resource in the application, if one exists (the
+               current build embeds none, so this normally fails). */
             return OpenHandleFile(s, fileType);
         } else if (openErr != noErr) {
             /* Locked, already open, etc.: a real error, not a cue to use

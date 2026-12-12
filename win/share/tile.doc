@@ -7,8 +7,8 @@ symbols) found in this directory.  They are distributed in a text format
 with routines to help in converting them to a system's preferred format
 and using them there.  The original tiles were provided by Warwick Allison.
 
-The tile distribution format for monsters.txt, objects.txt, and other.txt
-starts with a palette header like:
+The tile distribution format for monsters.txt, objects.txt, other.txt,
+decals.txt, starts with a palette header like:
 
 A = (0, 0, 0)
 ...

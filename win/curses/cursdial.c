@@ -806,10 +806,9 @@ curs_menu_set_bottom_heavy(winid wid)
     return;
 }
 
-/* Menu lines may have fields separated by tabs (iflags.menu_tab_sep, which
-   curses_init_nhwindows() sets).  Replace the tabs by spaces so that the
-   fields of all such lines line up; hacklib.c does the arithmetic, shared
-   with tty. */
+/* Menu lines may have fields separated by tabs (iflags.menu_tab_sep, a
+   wizard-mode option).  Replace the tabs by spaces so that the fields of
+   all such lines line up; hacklib.c does the arithmetic, shared with tty. */
 static void
 curs_tab_columns(nhmenu *menu)
 {
@@ -1500,8 +1499,7 @@ curs_nonselect_menu_action(
     nhmenu_item *menu_item_ptr;
     nhmenu *menu = (nhmenu *) menu_v;
     boolean dismiss = FALSE;
-    int menucmd = (curletter <= 0 || curletter >= 255) ? curletter
-                  : (int) (uchar) map_menu_cmd(curletter);
+    int menucmd = curletter;
 
     switch (menucmd) {
     case KEY_ESC:
@@ -1541,7 +1539,6 @@ curs_nonselect_menu_action(
 #endif /*NCURSES_MOUSE_VERSION*/
     case KEY_RIGHT:
     case KEY_NPAGE:
-    case MENU_NEXT_PAGE:
     case ' ':
         if (*curpage_p < menu->num_pages) {
             ++(*curpage_p);
@@ -1553,27 +1550,58 @@ curs_nonselect_menu_action(
         break;
     case KEY_LEFT:
     case KEY_PPAGE:
-    case MENU_PREVIOUS_PAGE:
         if (*curpage_p > 1) {
             --(*curpage_p);
             menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
         }
         break;
     case KEY_END:
-    case MENU_LAST_PAGE:
         if (*curpage_p != menu->num_pages) {
             *curpage_p = menu->num_pages;
             menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
         }
         break;
     case KEY_HOME:
-    case MENU_FIRST_PAGE:
         if (*curpage_p != 1) {
             *curpage_p = 1;
             menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
         }
         break;
-    case MENU_SEARCH: {
+    default: {
+        int cmd = get_menu_key_cmd(menucmd);
+
+	switch (cmd) {
+        case MENUCMD_NONE:
+            dismiss = TRUE;
+            break;
+        case MENUCMD_FIRST_PAGE:
+            if (*curpage_p != 1) {
+                *curpage_p = 1;
+                menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
+            }
+            break;
+        case MENUCMD_LAST_PAGE:
+            if (*curpage_p != menu->num_pages) {
+                *curpage_p = menu->num_pages;
+                menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
+            }
+            break;
+        case MENUCMD_NEXT_PAGE:
+            if (*curpage_p < menu->num_pages) {
+                ++(*curpage_p);
+                menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
+            } else if (menucmd == ' ') {
+                dismiss = TRUE;
+                break;
+            }
+            break;
+        case MENUCMD_PREVIOUS_PAGE:
+            if (*curpage_p > 1) {
+                --(*curpage_p);
+                menu_display_page(win, menu, *curpage_p, selectors, (char *) 0);
+            }
+            break;
+        case MENUCMD_SEARCH: {
         char search_key[BUFSZ];
 
         if (how == PICK_NONE)
@@ -1609,14 +1637,18 @@ curs_nonselect_menu_action(
             menu_item_ptr = menu_item_ptr->next_item;
         }
         break;
-    } /* case MENU_SEARCH */
-    default:
+        } /* case MENUCMD_SEARCH */
+        default:
+            break;
+        }
+
         if (how == PICK_NONE) {
             *num_selected_p = 0;
             dismiss = TRUE;
             break;
         }
-    }
+    }   /* default */
+    }   /* switch */
 
     return dismiss;
 }
@@ -1664,25 +1696,26 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
         case PICK_ANY:
             if (curletter <= 0 || curletter >= 256
                 || (!selectors[curletter] && !groupaccels[curletter])) {
-                menucmd = (curletter <= 0 || curletter >= 255) ? curletter
-                          : (int) (uchar) map_menu_cmd(curletter);
-                switch (menucmd) {
-                case MENU_SELECT_PAGE:
+                menucmd = curletter;
+                switch (get_menu_key_cmd(menucmd)) {
+                case MENUCMD_NONE:
+                    break;
+                case MENUCMD_SELECT_PAGE:
                     (void) menu_operation(win, menu, SELECT, curpage);
                     break;
-                case MENU_SELECT_ALL:
+                case MENUCMD_SELECT_ALL:
                     curpage = menu_operation(win, menu, SELECT, 0);
                     break;
-                case MENU_UNSELECT_PAGE:
+                case MENUCMD_UNSELECT_PAGE:
                     (void) menu_operation(win, menu, DESELECT, curpage);
                     break;
-                case MENU_UNSELECT_ALL:
+                case MENUCMD_UNSELECT_ALL:
                     curpage = menu_operation(win, menu, DESELECT, 0);
                     break;
-                case MENU_INVERT_PAGE:
+                case MENUCMD_INVERT_PAGE:
                     (void) menu_operation(win, menu, INVERT, curpage);
                     break;
-                case MENU_INVERT_ALL:
+                case MENUCMD_INVERT_ALL:
                     curpage = menu_operation(win, menu, INVERT, 0);
                     break;
                 }

@@ -7030,7 +7030,7 @@
        ing placeholders:
 
            %% - literal `%'
-           %v - version (eg. "5.0.0-0")
+           %v - version (eg. "5.0.1-0")
            %u - game UID
            %t - game start time, UNIX timestamp format
            %T - current time, UNIX timestamp format
@@ -7051,7 +7051,7 @@
        extremely large unless it is actively maintained.
 
        CRASHREPORTURL = If                      set                      to
-       https://www.nethack.org/links/cr-5.0.0.html  and support is compiled
+       https://www.nethack.org/links/cr-5.0.1.html  and support is compiled
        in, brings up a browser window pre-populated  with  the  information
        needed  to  report  a  problem  if  the game panics or ends up in an
 

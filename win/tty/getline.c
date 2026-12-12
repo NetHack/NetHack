@@ -113,7 +113,10 @@ hooked_tty_getlin(
 
     for (;;) {
         (void) fflush(stdout);
-        Strcat(strcat(strcpy(gt.toplines, query), " "), obufp);
+        /* query (QBUFSZ) plus obufp (BUFSZ, preloaded under
+           EDIT_GETLIN) can exceed gt.toplines[TBUFSZ]; truncate */
+        Snprintf(gt.toplines, sizeof gt.toplines, "%s %s",
+                        query, obufp);
         term_curs_set(1);
         c = getlin_getc();
         /* a multibyte character is collected here, before anything is
@@ -275,7 +278,7 @@ hooked_tty_getlin(
                 continue;
             }
 #ifndef NEWAUTOCOMP
-            for (k = utf8_width(obufp); k > 0; --k)
+            for (k = utf8_nwidth(obufp, (size_t) (bufp - obufp)); k > 0; --k)
                 putsyms("\b \b");
             bufp = obufp;
 #else  /* NEWAUTOCOMP */

@@ -256,6 +256,7 @@
     <DlbList Include = "$(DatDir)wizhelp"/>
     <DlbList Include = "$(DatDir)license"/>
     <DlbList Include = "$(DatDir)*.lua"/>
+    <DlbList Include = "$(DatDir)lang_*.po"/>
   </ItemGroup>
   <ItemGroup>
     <Lua Include="$(LuaDir)lapi.c"/>

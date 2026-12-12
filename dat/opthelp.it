@@ -17,14 +17,14 @@ bones          permette di caricare i file bones                   [True]
 clicklook      guarda la mappa con il clic destro del mouse       [False]
 cmdassist      aiuta con gli errori su direzioni e altri comandi   [True]
 color          colori diversi per gli oggetti          [True per i micro]
-confirm        chiede conferma prima di colpire mostri             [True]
+confirm        chiede prima di colpire mostri domestici o pacifici [True]
 dark_room      mostra in un altro colore il pavimento non in vista [True]
 dropped_nopick esclude gli oggetti lasciati da autopickup          [True]
 eight_bit_tty  invia caratteri a 8 bit direttamente al terminale  [False]
 extmenu        tty, curses: usa un menu per # (comandi estesi)    [False]
                X11: menu con tutti i comandi (T) o il sottoinsieme classico (F)
 female         obsoleta; usa l'opzione composta gender:female     [False]
-fixinv         tenta di mantenere la stessa lettera per lo stesso  [True]
+fixinv         mantiene la stessa lettera per lo stesso oggetto    [True]
 force_invmenu  i comandi che chiedono un oggetto mostrano un menu [False]
 goldX          filtrando gli oggetti per stato di benedizione,    [False]
                se classificare l'oro come X (ignoto) o U (non maledetto)
@@ -170,7 +170,7 @@ Le opzioni composte si scrivono come nome_opzione:valore_opzione.
 
 Le opzioni composte che si possono impostare durante il gioco sono:
 
-autounlock    se tenti di aprire una porta chiusa a chiave o       [Apply-Key]
+autounlock    se tenti di aprire una porta chiusa a chiave o    [Apply-Key]
               di frugare in un contenitore chiuso, specifica
               un'azione da compiere: può essere None, oppure uno o più di
               Untrap + Apply-Key + Kick + Force;
@@ -187,7 +187,7 @@ boulder       sostituisce il simbolo predefinito del masso              [`]
 crash_email   indirizzo email da usare nei rapporti di crash             []
 crash_name    nome da usare nei rapporti di crash                        []
 crash_urlmax  lunghezza dell'url più lungo per un rapporto di crash      []
-disclose      i tipi di informazione che vuoi            [ni na nv ng nc no]
+disclose      i tipi di informazione che vuoi           [ni na nv ng nc no]
               ti vengano offerti alla fine della partita
               (elenco separato da spazi di valori di due caratteri;
               prefisso: '+' rivela sempre, '-' non rivela mai,
@@ -225,14 +225,14 @@ menu_objsyms  se includere nei menu i simboli delle classi di oggetti:  [4]
               5 - one-or-other -- 1 e 4 insieme;
               le scelte 0 e 1 dovrebbero funzionare con ogni interfaccia;
               da 2 a 5 sono supportate da tty e curses
-msg_window    comportamento del richiamo dei messaggi con ^P per tty:   [s]
+msg_window    richiamo dei messaggi con ^P, interfaccia tty:            [s]
               single      -- un messaggio alla volta
               full        -- finestra piena con tutti i messaggi salvati
                              della riga superiore
               reverse     -- piena con i messaggi dal più recente
               combination -- i primi due ^P consecutivi mostrano
                              singoli messaggi, il terzo l'insieme completo
-msg_window    comportamento del richiamo dei messaggi con ^P per curses: [r]
+msg_window    richiamo dei messaggi con ^P, interfaccia curses:         [r]
               reverse     -- finestra piena, dal più recente
               full        -- piena con i messaggi dal meno recente,
                              posizionata all'inizio sull'ultima pagina per
@@ -249,12 +249,12 @@ number_pad    controllo del movimento alfabetico o numerico:            [0]
               Impostare number_pad (a un valore positivo) cambia il modo
               in cui sono gestiti tutti i tasti numerici, non solo quelli
               del tastierino numerico.
-packorder     un elenco di simboli predefiniti per i tipi di [")[%?+!=/(*`0_]
+packorder     elenco di simboli predefiniti per i tipi di  [")[%?+!=/(*`0_]
               oggetti che dà l'ordine in cui il tuo inventario (e
               altre cose) viene mostrato se l'opzione 'sortpack' è attiva
               (Se specifichi solo alcuni tipi di oggetti, gli altri
               dell'ordine predefinito saranno aggiunti in fondo.)
-paranoid_confirmation  elenco separato da spazi    [paranoid_confirm:pray swim]
+paranoid_confirmation  lista separata da spazi [paranoid_confirm:pray swim]
               di situazioni in cui si vuole una richiesta alternativa
               Confirm -- quando richiede "yes", richiede anche "no" per
                       rifiutare; richiede yes e non y anche per pray, trap,
@@ -284,7 +284,7 @@ paranoid_confirmation  elenco separato da spazi    [paranoid_confirm:pray swim]
                       menu di filtro per classe è scelta la voce 'A';
               Remove  -- sceglie sempre dall'inventario per 'R' e 'T' anche
                       se indossi un solo oggetto da togliere o rimuovere
-perminv_mode  se l'interfaccia supporta una finestra d'inventario      [a]
+perminv_mode  se l'interfaccia supporta una finestra d'inventario       [a]
               fisso e l'opzione perm_invent è true, controlla che cosa
               verrà mostrato:
               none/off -- si comporta come se perm_invent fosse false
@@ -302,7 +302,7 @@ pickup_types  un elenco di simboli predefiniti per i tipi di oggetti da  []
 pile_limit    per il riscontro quando cammini su oggetti a terra,       [5]
               la soglia oltre cui si mostra "ci sono oggetti qui"
               invece di elencarli.  (0 significa "elenca sempre".)
-runmode       controlla ogni quanto si aggiorna la finestra della    [run]
+runmode       controlla ogni quanto si aggiorna la finestra della     [run]
               mappa nei movimenti a più passi (vari modi di corsa o il
               comando di viaggio):
               teleport -- non aggiorna la mappa finché il movimento non
@@ -338,12 +338,12 @@ statushilites se mostrare le evidenziazioni di stato (se non zero) e    [0]
 statuslines   se usare le righe di stato estese (3) o condensate (2)    [2]
               (per tty e curses; 2 è tradizionale, 3 è consigliato;
               vale anche per Qt, dove 3 è tradizionale e 2 è consigliato)
-suppress_alert disattiva vari avvisi specifici di versione su cambiamenti []
-              del gioco o dell'interfaccia, come la notifica data
-              per il comando 'Q' che ora si esce con #quit
-              (es. usa suppress_alert:3.3.1 per fermare quella e ogni altra
-              notifica aggiunta in quella versione o precedenti)
-versinfo      sceglie quali informazioni mostrare quando showvers  [1 o 4]
+suppress_alert disattiva avvisi specifici di versione sui cambiamenti    []
+              del gioco o dell'interfaccia, come quello del comando 'Q'
+              che avverte che ora si esce dal gioco con #quit
+              (es. usa suppress_alert:3.3.1 per fermare quello e ogni altro
+              avviso aggiunto in quella versione o precedenti)
+versinfo      sceglie quali informazioni mostrare quando showvers   [1 o 4]
               è true (il valore predefinito dipende dallo stato di
               sviluppo del programma)
 whatis_coord  controlla se includere le coordinate della mappa quando   [n]
@@ -365,19 +365,19 @@ whatis_filter controlla come filtrare le coordinate della mappa idonee  [n]
 
 Le opzioni composte che si possono impostare solo all'avvio sono:
 
-align      Il tuo allineamento iniziale (lawful, neutral, chaotic,  [random]
+align      Il tuo allineamento iniziale (lawful, neutral, chaotic, [random]
            o random).  Molti ruoli limitano la scelta a un sottoinsieme.
            Puoi specificare solo la prima lettera.
-catname    nome del tuo animale iniziale se è un gattino              [none]
-dogname    nome del tuo animale iniziale se è un cagnolino            [none]
+catname    nome del tuo animale iniziale se è un gattino             [none]
+dogname    nome del tuo animale iniziale se è un cagnolino           [none]
            Diversi ruoli che iniziano con un cane ne hanno uno con il
            nome già fissato (per esempio "Hachi" per i Samurai), ma quel
            nome sarà sostituito se specifichi dogname.
-gender     Il tuo sesso iniziale (male, female o random).           [random]
+gender     Il tuo sesso iniziale (male, female o random).          [random]
            Puoi specificare solo la prima lettera.  Anche se puoi ancora
            indicare il tuo sesso con le vecchie opzioni booleane "male" e
            "female", l'opzione "gender" ha la precedenza.
-horsename  nome del tuo animale iniziale se è un pony                 [none]
+horsename  nome del tuo animale iniziale se è un pony                [none]
 menu_*     specificano acceleratori a carattere singolo per i comandi dei
            menu.  Ecco l'elenco di tutti i comandi con il loro tasto
            predefinito, seguito dall'elenco delle interfacce che li
@@ -409,12 +409,12 @@ name       il nome del tuo personaggio     [per impostazione predefinita
            comando (di solito con 'nethack -u mionome', a seconda del tipo
            di sistema e del metodo di accesso), quel nome ha la precedenza
            sull'opzione 'name'.
-pettype    il tipo di animale che preferisci (cat, dog, horse, random, [random]
+pettype    l'animale che preferisci (cat, dog, horse, random,      [random]
            o none), se il tuo ruolo ne ammette più di uno (o se vuoi
            evitare un animale iniziale).  La maggior parte dei ruoli ammette
            cane o gatto ma non cavallo.  Per i ruoli che impongono un tipo
            particolare, pettype è ignorato a meno che specifichi 'none'.
-playmode   gioco normale o modalità esplorazione senza punteggio o   [normal]
+playmode   gioco normale o modalità esplorazione senza punteggio o [normal]
            modalità debug
 race       La tua razza iniziale (es. race:Human, race:Elf).       [random]
            La maggior parte dei ruoli limita la scelta della razza.

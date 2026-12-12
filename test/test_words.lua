@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_words.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the words the game produces that are neither objects nor monsters:
 -- body parts (body_part(), mbodypart()), colors (hcolor(), rndcolor()),
 -- liquids (hliquid()), surfaces (surface(), ceiling(), waterbody_name()),
@@ -11,7 +15,7 @@
 -- as it was before any language code touched it, and the same with a
 -- catalog that has no grammar section.  The random words of hallucination
 -- are checked as members of the lists in the source.  test/lang_zn.po has
--- the Italian rules and words; tools/nhtest.py copies it in.
+-- the Italian rules and words (see test/README.md).
 
 local orig_lang = nh.language();
 
@@ -715,6 +719,15 @@ check("format, singular",
 
 nh.language("");
 english("no language, after");
+-- a bad argument is refused before the hook makes the hero hallucinate
+for _, bad in ipairs({ { "hcolor", nh.hcolor, {} },
+                       { "hliquid", nh.hliquid, {} },
+                       { "currency", nh.currency, "x" },
+                       { "terrain", nh.terrain, "nonsense" } }) do
+   check("bad argument to " .. bad[1], pcall(bad[2], bad[3], true), false);
+   check("not hallucinating after a bad " .. bad[1], nh.hcolor("blue"),
+         "blue");
+end
 check("term, no language", nh.i18n_term("body", "hand", 1), "hand");
 
 nh.language(orig_lang);

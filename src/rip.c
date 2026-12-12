@@ -137,9 +137,10 @@ genl_outrip(winid tmpwin, int how, time_t when)
             for (i = lim - 1; i > 0; --i)
                 if (dpx[i] == ' ')
                     break;
-            /* no space (or only at the second character, which has
+            /* no space (or only in the second column, which has
                always been treated like none): cut in the middle */
-            i0 = (i > 1) ? i : (int) utf8_cut_cols(dpx, STONE_LINE_LEN);
+            i0 = (i > (int) utf8_cut_cols(dpx, 1)) ? i
+                     : (int) utf8_cut_cols(dpx, STONE_LINE_LEN);
         }
         tmpchar = dpx[i0];
         dpx[i0] = 0;

@@ -26,7 +26,7 @@ typedef struct s_level { /* special dungeon level element */
     struct s_level *next;
     d_level dlevel; /* dungeon & level numbers */
     char proto[15]; /* name of prototype file (eg. "tower") */
-    char boneid;    /* character to id level in bones files */
+    char boneid;    /* character to ID level in bones files */
     uchar rndlevs;  /* no. of randomly available similar levels */
     d_flags flags;  /* type flags */
 } s_level;
@@ -63,7 +63,7 @@ typedef struct dungeon {   /* basic dungeon identifier */
     char proto[15];        /* name of prototype file (eg. "tower") */
     char fill_lvl[15];     /* name of "fill" level protype file */
     char themerms[15];     /* lua file name containing themed rooms */
-    char boneid;           /* character to id dungeon in bones files */
+    char boneid;           /* character to ID dungeon in bones files */
     d_flags flags;         /* dungeon flags */
     xint16 entry_lev;       /* entry level */
     xint16 num_dunlevs;     /* number of levels in this dungeon */
@@ -137,7 +137,7 @@ typedef struct branch {
 #define Is_sokoend_level(x) (Lcheck(x, &sokoend_level))
 
 #define In_sokoban(x) ((x)->dnum == sokoban_dnum)
-#define Inhell In_hell(&u.uz) /* now gehennom */
+#define Inhell In_hell(&u.uz) /* now Gehennom */
 #define In_endgame(x) ((x)->dnum == astral_level.dnum)
 #define In_tutorial(x) ((x)->dnum == tutorial_dnum)
 

@@ -1824,6 +1824,7 @@ ec_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
 {
     char ch;
     int i, pass;
+    int menucmd;
     float shown, top;
     Arg arg[2];
     Widget hbar, vbar;
@@ -1833,6 +1834,7 @@ ec_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
     nhUse(num_params);
 
     ch = key_event_to_char(xkey);
+    menucmd = get_menu_key_cmd(ch);
 
     if (ch == '\0') { /* don't accept nul char/modifier event */
         /* don't beep */
@@ -1856,20 +1858,20 @@ ec_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
         exit_x_event = TRUE; /* leave event loop */
         ec_active = FALSE;
         return;
-    } else if (ch == MENU_FIRST_PAGE || ch == MENU_LAST_PAGE) {
+    } else if (menucmd == MENUCMD_FIRST_PAGE || menucmd == MENUCMD_LAST_PAGE) {
         find_scrollbars(w, (Widget) 0, &hbar, &vbar);
         if (vbar) {
-            top = (ch == MENU_FIRST_PAGE) ? 0.0 : 1.0;
+            top = (menucmd == MENUCMD_FIRST_PAGE) ? 0.0 : 1.0;
             XtCallCallbacks(vbar, XtNjumpProc, &top);
         }
         return;
-    } else if (ch == MENU_NEXT_PAGE || ch == MENU_PREVIOUS_PAGE) {
+    } else if (menucmd == MENUCMD_NEXT_PAGE || menucmd == MENUCMD_PREVIOUS_PAGE) {
         find_scrollbars(w, (Widget) 0, &hbar, &vbar);
         if (vbar) {
             XtSetArg(arg[0], nhStr(XtNshown), &shown);
             XtSetArg(arg[1], nhStr(XtNtopOfThumb), &top);
             XtGetValues(vbar, arg, TWO);
-            top += ((ch == MENU_NEXT_PAGE) ? shown : -shown);
+            top += ((menucmd == MENUCMD_NEXT_PAGE) ? shown : -shown);
             XtCallCallbacks(vbar, XtNjumpProc, &top);
         }
         return;

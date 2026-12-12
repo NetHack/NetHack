@@ -44,6 +44,7 @@ $	spec_files = "air.lua,asmodeus.lua,astral.lua,baalz.lua,"	-
 		+ "valley.lua,water.lua,wizard%.lua"
 $	qstl_files = "%%%-goal.lua,%%%-fil%.lua,%%%-loca.lua,%%%-strt.lua"
 $	dngn_files = "dungeon.lua"
+$	lang_files = "lang_*.po"
 $!
 $!	spec_files = "AIR.LEV,ASMODEUS.LEV,ASTRAL.LEV,BAALZ.LEV,BIGRM-%.LEV," -
 $!		   + "CASTLE.LEV,EARTH.LEV,FAKEWIZ%.LEV,FIRE.LEV," -
@@ -62,7 +63,8 @@ $!	dngn_files = "DUNGEON."
 $!	dngn_input = "dungeon.pdf"
 $!
 $	dlb_files  = help_files + "," + data_files + "," -
-		   + spec_files + "," + qstl_files + "," + dngn_files
+		   + spec_files + "," + qstl_files + "," + dngn_files + "," -
+		   + lang_files
 $	data_libry = "nh-data.dlb"
 $	xtrn_files = "LICENSE.,HISTORY.,OPTIONS.,SYMBOLS."
 $ makedefs := $sys$disk:[-.util]makedefs

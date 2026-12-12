@@ -133,6 +133,10 @@ int TILE_stone = 0,       /* will get set to correct tile later */
     TILE_delimiter = 0,   /* reference tile to indicate the two below exist */
     TILE_petmark = 0,     /* tile to overlay on another tile to mark pet */
     TILE_pilemark = 0,    /* tile to overlay on another tile to mark piletop */
+    TILE_blackframe = 0,  /* a black frame around a tile */
+    TILE_redframe = 0,    /* a red frame around a tile */
+    TILE_blueframe = 0,   /* a blue frame around a tile */
+    TILE_greenframe = 0,  /* a green frame around a tile */
     TILE_very_last_tile = 0;
 
 /* prototypes for functions in this file */
@@ -541,7 +545,7 @@ tilename(int set, const int file_entry, int gend UNUSED)
     } /* OTH_GLYPH */
     if (decal_flag) {
         tilenum = 0; /* set-relative number */
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 7; i++) {
             if (tilenum == file_entry)
                 switch(i) {
                     case 0:
@@ -553,10 +557,23 @@ tilename(int set, const int file_entry, int gend UNUSED)
                     case 2:
                         return "decal_pile";
                         break;
+                    case 3:
+                        return "decal_blackframe";
+                        break;
+                    case 4:
+                        return "decal_redframe";
+                        break;
+                    case 5:
+                        return "decal_blueframe";
+                        break;
+                    case 6:
+                        return "decal_greenframe";
+                        break;
                 }
             tilenum++;
         }
     } /* DECALS */
+
     Sprintf(buf, "unknown %d %d", set, file_entry);
     return buf; 
 }
@@ -584,8 +601,8 @@ int lastmontile, lastobjtile, lastothtile, laststatuetile;
 int lastmontile, lastobjtile, lastothtile;
 #endif
 
-/* Number of tiles for invisible monsters */
-#define NUM_INVIS_TILES 1
+/* Number of tiles for invisible monsters before corpse tile */
+#define NUM_INVIS_TILES_BEFORE_CORPSE 1
 
 #define TILEMAPPINGS_LST "tilemappings.lst"
 
@@ -691,12 +708,12 @@ init_tilemap(void)
 
     corpsetile = NUMMONS                                   /* MON_MALE */
                + NUMMONS                                   /* MON_FEM */
-               + NUM_INVIS_TILES                           /* INVIS */
+               + NUM_INVIS_TILES_BEFORE_CORPSE             /* INVIS */
                + CORPSE;                                   /* within OBJ */
 
     swallowbase = NUMMONS                                  /* MON_MALE */
                 + NUMMONS                                  /* MON_FEM */
-                + NUM_INVIS_TILES                          /* INVIS */
+                + NUM_INVIS_TILES_BEFORE_CORPSE            /* INVIS */
                 + NUM_OBJECTS                              /* Objects */
                 + 1                                        /* Stone */
                 + ((S_trwall - S_vwall) + 1)               /* main walls */
@@ -1332,6 +1349,10 @@ init_tilemap(void)
     TILE_delimiter = tilenum++;   /* Used to init nul_glyphinfo tileidx entry */
     TILE_petmark = tilenum++;
     TILE_pilemark = tilenum++;
+    TILE_blackframe = tilenum++;
+    TILE_redframe = tilenum++;
+    TILE_blueframe = tilenum++;
+    TILE_greenframe = tilenum++;
 #if defined(OBTAIN_TILEMAP)
     add_tileref(TILE_delimiter, NO_GLYPH, decals_file, file_entry++,
                 "decal_delimiter","");
@@ -1339,7 +1360,16 @@ init_tilemap(void)
                 "decal_petmark","");
     add_tileref(TILE_pilemark, NO_GLYPH, decals_file, file_entry++,
                 "decal_pilemark","");
+    add_tileref(TILE_blackframe, NO_GLYPH, decals_file, file_entry++,
+                "decal_blackframe","");
+    add_tileref(TILE_redframe, NO_GLYPH, decals_file, file_entry++,
+                "decal_redframe","");
+    add_tileref(TILE_blueframe, NO_GLYPH, decals_file, file_entry++,
+                "decal_blueframe","");
+    add_tileref(TILE_greenframe, NO_GLYPH, decals_file, file_entry++,
+                "decal_greenframe","");
 #endif
+
     TILE_very_last_tile = tilenum;
 
 #if defined(OBTAIN_TILEMAP)
@@ -1399,7 +1429,11 @@ main(int argc, char *argv[])
     Fprintf(ofp, "    TILE_UNEXPLORED = %d,\n", TILE_unexplored);
     Fprintf(ofp, "    TILE_DELIMITER = %d,\n", TILE_delimiter);
     Fprintf(ofp, "    TILE_PETMARK = %d,\n", TILE_petmark);
-    Fprintf(ofp, "    TILE_PILEMARK = %d\n", TILE_pilemark);
+    Fprintf(ofp, "    TILE_PILEMARK = %d,\n", TILE_pilemark);
+    Fprintf(ofp, "    TILE_BLACKFRAME = %d,\n", TILE_blackframe);
+    Fprintf(ofp, "    TILE_REDFRAME = %d,\n", TILE_redframe);
+    Fprintf(ofp, "    TILE_BLUEFRAME = %d,\n", TILE_blueframe);
+    Fprintf(ofp, "    TILE_GREENFRAME = %d,\n", TILE_greenframe);
     Fprintf(ofp, "};\n");
     Fprintf(ofp, "\nint total_tiles_used = %d,\n", TILE_very_last_tile);
     Fprintf(ofp, "%sTile_corr = TILE_CORR,\n", indent); /* X11 uses it */
@@ -1408,6 +1442,10 @@ main(int argc, char *argv[])
     Fprintf(ofp, "%sTile_delimiter = TILE_DELIMITER,\n", indent);
     Fprintf(ofp, "%sTile_petmark = TILE_PETMARK,\n", indent);
     Fprintf(ofp, "%sTile_pilemark = TILE_PILEMARK,\n", indent);
+    Fprintf(ofp, "%sTile_blackframe = TILE_BLACKFRAME,\n", indent);
+    Fprintf(ofp, "%sTile_redframe = TILE_REDFRAME,\n", indent);
+    Fprintf(ofp, "%sTile_blueframe = TILE_BLUEFRAME,\n", indent);
+    Fprintf(ofp, "%sTile_greenframe = TILE_GREENFRAME,\n", indent);
     Fprintf(ofp, "%smaxmontile = %d,\n", indent, lastmontile);
     Fprintf(ofp, "%smaxobjtile = %d,\n", indent, lastobjtile);
     Fprintf(ofp, "%smaxothtile = %d;\n\n", indent, lastothtile);

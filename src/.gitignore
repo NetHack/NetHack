@@ -28,7 +28,10 @@ objtty/*
 objutil/*
 objlua/*
 objpdc/*
+objpdcwincon/*
+objpdcwingui/*
 bundle/*
+
 GNUmakefile
 GNUmakefile.depend
 .*.c

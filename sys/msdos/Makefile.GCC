@@ -585,6 +585,7 @@ else
 	@$(subst /,\,copy $(DAT)/*. $(GAMEDIR))
 	@$(subst /,\,copy $(DAT)/*.dat $(GAMEDIR))
 	@$(subst /,\,copy $(DAT)/*.lua $(GAMEDIR))
+	@$(subst /,\,copy $(DAT)/lang_*.po $(GAMEDIR))
 	@$(subst /,\,copy $(MSYS)/msdoshlp.txt $(GAMEDIR))
 	@$(subst /,\,if exist $(GAMEDIR)/makefile. del $(GAMEDIR)/makefile.)
 endif
@@ -909,6 +910,7 @@ $(DAT)/nhdat:	$(U)dlb_main.exe $(DAT)/data $(DAT)/rumors \
 	@$(LS) cmdhelp history opthelp optmenu wizhelp license msdoshlp.txt >>dlb.lst
 	@$(LS) bogusmon engrave epitaph tribute >>dlb.lst
 	$(LS) $(subst /,\,*.lua) >>dlb.lst
+	@$(LS) lang_*.po >>dlb.lst
 	@$(subst /,\,$(U)dlb_main cvIf dlb.lst nhdat)
 	@$(subst /,\,cd $(SRC))
 
@@ -1406,7 +1408,7 @@ $(TARGETPFX)files.o: files.c $(HACK_H) ../include/dlb.h ../include/wintty.h \
 $(TARGETPFX)fountain.o: fountain.c $(HACK_H)
 $(TARGETPFX)hack.o: hack.c $(HACK_H)
 $(TARGETPFX)hacklib.o: hacklib.c $(HACK_H)
-$(TARGETPFX)i18n.o: i18n.c $(HACK_H)
+$(TARGETPFX)i18n.o: i18n.c $(HACK_H) ../include/dlb.h
 $(TARGETPFX)i18n_mon.o: i18n_mon.c $(HACK_H)
 $(TARGETPFX)i18n_obj.o: i18n_obj.c $(HACK_H)
 $(TARGETPFX)iactions.o: iactions.c $(HACK_H)

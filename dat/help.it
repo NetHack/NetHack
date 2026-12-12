@@ -15,7 +15,8 @@ un'immagine visiva del livello del dungeon in cui sei.
 
         NetHack usa i seguenti simboli:
 
-        - e |    Le pareti di una stanza, forse anche porte aperte o una tomba.
+        - oppure |
+                 Le pareti di una stanza, forse anche porte aperte o una tomba.
         .        Il pavimento di una stanza o un varco.
         #        Un corridoio, o sbarre di ferro, o un albero, o forse un
                  lavello (se nel tuo dungeon ci sono lavelli), o un ponte

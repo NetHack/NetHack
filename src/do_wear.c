@@ -1401,7 +1401,7 @@ Ring_off_or_gone(struct obj *obj, boolean gone)
         if (!Invis && !BInvis && !Blind) {
             newsym(u.ux, u.uy);
             Your(See_invisible ? "body seems to unfade completely."
-                               : "body seems to unfade..");
+                               : "body seems to unfade...");
             learnring(obj, TRUE);
         }
         break;

@@ -96,7 +96,7 @@
 
 #ifdef QT_GRAPHICS
 #ifndef DEFAULT_WC_TILED_MAP
-#define DEFAULT_WC_TILED_MAP /* Default to tiles if users doesn't request
+#define DEFAULT_WC_TILED_MAP /* Default to tiles if user doesn't request
                               * wc_ascii_map */
 #endif
 #ifndef USE_XPM

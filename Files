@@ -349,12 +349,10 @@ README.md  libtest.c  run.sh
 
 sys/mac68k:
 (files for 68K Macintosh versions)
-BUILD.md            Files.r             Install.mw
-MacHelp             NHDeflts            NHrsrc.hqx
-NHsound.hqx         README              ReadMe.txt
-carbon.plist        dprintf.c           macalloc.c
-maccompat.h         maccurs.c           macerrs.c
-macfile.c           machelp.hqx         macmain.c
+BUILD.md            MacHelp             NHDeflts
+NHrsrc.hqx          ReadMe.txt          dprintf.c
+macalloc.c          maccompat.h         maccurs.c
+macerrs.c           macfile.c           macmain.c
 macmap.c            macmap.h            macmenu.c
 macprefs.c          macstat.c           mactile.c
 mactile.h           mactopl.c           mactty.c
@@ -366,9 +364,9 @@ nhtitle.r           nhvers.r            scsidriver.bin
 
 sys/mac68k/tools:
 (files for 68K Macintosh versions)
-decode_hqx.py          dump_rsrc.py           encode_hqx.py
-make_info.py           make_scsi_image2.py    retro68_elf2mac.patch
-rsrc_to_rez.py         strip_rsrc.py          wav2snd.py
+decode_hqx.py        dump_rsrc.py         encode_hqx.py
+make_info.py         make_scsi_image2.py  rsrc_to_rez.py
+strip_rsrc.py        wav2snd.py
 
 sys/msdos:
 (files for MSDOS version)
@@ -476,7 +474,7 @@ Makefile.nmake      build-msys2.txt     build-nmake.txt
 build-vs.txt        console.rc          consoletty.c
 fetch.cmd           fetch.sh            guitty.c
 nethack.def         nethackrc.template  nhico.uu
-nhsetup.bat         porthelp            sysconf.template
+nhsetup.bat         porthelp            sysconf-addons.txt
 win10.c             win10.h             win32api.h
 windmain.c          windsys.c           winos.h
 

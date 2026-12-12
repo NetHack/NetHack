@@ -75,6 +75,7 @@ struct window_procs curses_procs = {
      | WC2_STATUSLINES | WC2_WINDOWBORDERS | WC2_PETATTR | WC2_GUICOLOR
      | WC2_SUPPRESS_HIST | WC2_URGENT_MESG | WC2_MENU_SHIFT
      | WC2_EXTRASTATUS
+     | WC2_WRAPTEXT
     ),
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, /* color availability */
     curses_init_nhwindows,
@@ -279,9 +280,6 @@ curses_init_nhwindows(
     getmaxyx(base_term, term_rows, term_cols);
     counting = FALSE;
     curses_init_options();
-    /* menu lines may use tabs between columns; curses_finalize_nhmenu()
-       aligns them */
-    iflags.menu_tab_sep = TRUE;
     if (term_rows < 15 || term_cols < 40) {
         panic("Terminal is too small; must have at least %s%s%s.",
               (term_rows < 15) ? "15 rows" : "",

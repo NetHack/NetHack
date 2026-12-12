@@ -1,9 +1,14 @@
+# NetHack 5.0	lang_zn.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_words.lua: the grammar rules of lang_zi.po and
 # a few Italian words of each family the game produces besides objects and
 # monsters (body parts, colors, liquids, surfaces, traps, currency, garment
 # names), and messages that use them, so the test does not change when
-# dat/lang_it.po does.  Copied into the playground by tools/nhtest.py, never
-# installed.  Entries marked BAD are refused on purpose.
+# dat/lang_it.po does.  Copied into the playground with the tests (see
+# test/README.md), never installed.  Entries marked BAD are refused on
+# purpose.
 
 msgid ""
 msgstr ""

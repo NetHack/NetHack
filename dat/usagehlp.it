@@ -46,8 +46,9 @@ nethack -p Ppp -r Rrr [-@]
   -K o -Kni[ght], -M o -Mon[k], -P o -Pri[est] o -Prieste[ss],
   -Ran[ger], -R o -Rog[ue], -S o -Sam[urai], -T o -Tou[rist],
   -V o -Val[kyrie], -W o -Wiz[ard].  La forma con una sola lettera deve
-  essere maiuscola, quella con tre o più lettere può essere in qualsiasi
-  caso.  Per il ruolo Ranger non esiste l'opzione a lettera singola.
+  essere maiuscola, quella con tre o più lettere può essere scritta in
+  maiuscolo o minuscolo.  Per il ruolo Ranger non esiste l'opzione a
+  lettera singola.
 
 nethack -DEC[graphics]
 nethack -IBM[graphics]
@@ -55,7 +56,7 @@ nethack -IBM[graphics]
   linee in una mappa di testo; potrebbe essere ignorato a seconda
   dell'interfaccia, o inefficace o persino confuso a seconda delle capacità
   dello schermo; -DECgraphics e -IBMgraphics si escludono a vicenda;
-  possono essere in qualsiasi caso ma devono usare almeno tre lettere.
+  vanno bene maiuscole o minuscole, ma servono almeno tre lettere.
 
 nethack -wIii
 nethack --windowtype:Iii
@@ -64,7 +65,7 @@ nethack --windowtype:Iii
   '#version' del gioco lo rivela); ha la precedenza su
   OPTIONS=windowtype:Iii nel file di configurazione e sul valore
   predefinito di compilazione; '-w' o '--windowtype' deve essere minuscolo,
-  il nome dell'interfaccia può essere in qualsiasi caso; funzionano anche
+  il nome dell'interfaccia può essere maiuscolo o minuscolo; funzionano anche
   le varianti '--windowtype Iii' e '-w Iii'.
 
   Su Windows, nethack.exe supporta tty o curses o entrambi, a seconda delle
@@ -143,5 +144,5 @@ nethack --help
 
 *******
 
-Questo testo è disponibile durante il gioco nel menu del comando '?' o si
-può leggere con 'nethack --usage | more' al prompt della shell.
+Questo testo è disponibile durante il gioco nel menu del comando '?' o, in
+inglese, con 'nethack --usage | more' al prompt della shell.

@@ -1490,8 +1490,7 @@ doname_base(
                    || obj->otyp == BRASS_LANTERN || Is_candle(obj)) {
             if (Is_candle(obj)) {
                 anything timer;
-                long full_burn_time = 20L * (long) objects[obj->otyp].oc_cost,
-                     turns_left = obj->age;
+                long turns_left = obj->age;
 
                 if (obj->lamplit) {
                     timer = cg.zeroany;
@@ -1504,7 +1503,7 @@ doname_base(
                        not partly used after all) */
                     turns_left += peek_timer(BURN_OBJECT, &timer) - svm.moves;
                 }
-                if (turns_left < full_burn_time)
+                if (turns_left < candle_max_burn_time(obj))
                     Strcat(prefix, "partly used ");
             }
             if (obj->lamplit)
@@ -1721,7 +1720,7 @@ doname_base(
 
         if (price > 0L)
             record_price_quote(obj->otyp, price / obj->quan, TRUE);
-    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known) {
+    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known && dknown) {
         append_price_quote(bp, &bp_eos, obj->otyp);
     }
 
@@ -2418,6 +2417,13 @@ paydoname(struct obj *obj)
     char *p;
     unsigned save_cknown = obj->cknown;
     boolean save_wizweight = iflags.wizweight;
+    /* in the language, a container's decorations are templates; without
+       all of them, the whole name is English, never half translated */
+    boolean english = (Has_contents(obj) && i18n_names()
+                       && !(i18n_known("objnam", "your %s")
+                            && i18n_known("objnam", "an unpaid %s")
+                            && i18n_known("objnam", "%s and its contents")
+                            && i18n_known("objnam", "the contents of %s")));
 
     if (Has_contents(obj))
         obj->cknown = 0;
@@ -2425,20 +2431,17 @@ paydoname(struct obj *obj)
     iflags.wizweight = FALSE;
     /* suppress invent-style price; caller will add billing-style price */
     iflags.suppress_price++;
+    if (english)
+        i18n_names_suspend(1);
     p = doname_base(obj, 0U);
+    if (english)
+        i18n_names_suspend(-1);
     iflags.suppress_price--;
     iflags.wizweight = save_wizweight;
 
     if (Has_contents(obj)) {
-        /* in the language, the decorations are templates (all of them
-           or none, so that a name is never half translated) */
-        char *lp = (i18n_names() && p != 0) ? nextobuf() : (char *) 0;
-
-        if (lp && !(i18n_known("objnam", "your %s")
-                    && i18n_known("objnam", "an unpaid %s")
-                    && i18n_known("objnam", "%s and its contents")
-                    && i18n_known("objnam", "the contents of %s")))
-            releaseobuf(lp), lp = (char *) 0;
+        char *lp = (i18n_names() && !english && p != 0) ? nextobuf()
+                                                        : (char *) 0;
         /* buy_container() sets no_charge for a container that has just
            been purchased so that when paydoname() is called by
            shk_names_obj(), we'll provide "a/an <container>" instead of
@@ -2528,13 +2531,12 @@ char *
 ysimple_name(struct obj *obj)
 {
     char *outbuf = nextobuf();
-    char *s, *name;
+    char *s;
     int space_left;
 
     if (i18n_names()) {
         /* the owner in the language, else all of it in English */
-        int r = i18n_possessive(obj, name = minimal_xname(obj), outbuf,
-                                BUFSZ);
+        int r = i18n_possessive(obj, minimal_xname(obj), outbuf, BUFSZ);
 
         if (r > 0)
             return outbuf;
@@ -2561,6 +2563,25 @@ Ysimple_name2(struct obj *obj)
     *s = highc(*s);
     return s;
 }
+/* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
+char *
+my_your_name(struct obj *obj)
+{
+    char *s = cxname(obj);
+
+    /* leave off "your" for most of your artifacts, but prepend
+     * "your" for unique objects and "foo of bar" quest artifacts */
+    if (!carried(obj) || !obj_is_pname(obj)
+        || obj->oartifact >= ART_ORB_OF_DETECTION) {
+        char *outbuf = my_your(nextobuf(), obj);
+        int space_left = BUFSZ - 1 - Strlen(outbuf);
+
+        s = strncat(outbuf, s, space_left);
+    }
+
+    return s;
+}
+
 
     /*
      * FIXME:
@@ -3749,8 +3770,9 @@ wizterrainwish(struct _readobjnam_data *d)
                   (trap != MAGIC_PORTAL) ? "" : " to nowhere");
         } else {
             pline("Creation of %s failed.", an(tname));
+            return &pseudoobj[pseudo_failedterrain];
         }
-        return &hands_obj;
+        return &pseudoobj[pseudo_terrain];
     }
 
     /* furniture and terrain (use at your own risk; can clobber stairs
@@ -4081,10 +4103,9 @@ wizterrainwish(struct _readobjnam_data *d)
            while in xorn form and replacing solid stone with furniture) */
         switch_terrain();
     }
-    if (madeterrain || badterrain)
-        return &hands_obj;
-
-    return (struct obj *) 0;
+    return (madeterrain)  ? &pseudoobj[pseudo_terrain]
+           : (badterrain) ? &pseudoobj[pseudo_failedterrain]
+                          : (struct obj *) 0;
 }
 
 /* message common to several wizterrainwish() results */
@@ -5072,13 +5093,16 @@ readobjnam_postparse3(struct _readobjnam_data *d)
     return 0;
 }
 
-
 /*
  * Return something wished for.  Specifying a null pointer for
  * the user request string results in a random object.  Otherwise,
  * if asking explicitly for "nothing" (or "nil") return no_wish;
- * if not an object return &hands_obj; if an error (no matching object),
- * return null.
+ * if not an object return:
+ *     &pseudoobj[pseudo_nothing] if explicit nothing;
+ *     &pseudoobj[pseudo_terrain]  if terrain;
+ *     &pseudoobj[pseudo_failedwish] if failed on wish attempt;
+ *     &pseudoobj[pseudo_failedterrain] if failed on trap attempt;
+ * if an error (no matching object), return null.
  */
 struct obj *
 readobjnam(char *bp, struct obj *no_wish)
@@ -5548,9 +5572,10 @@ readobjnam(char *bp, struct obj *no_wish)
          || (d.otmp->oartifact && rn2(nartifact_exist()) > 1)) && !wizard) {
         artifact_exists(d.otmp, safe_oname(d.otmp), FALSE, ONAME_NO_FLAGS);
         obfree(d.otmp, (struct obj *) 0);
-        d.otmp = &hands_obj;
+        d.otmp = &pseudoobj[pseudo_failedwish];
         pline("For a moment, you feel %s in your %s, but it disappears!",
               something, makeplural(body_part(HAND)));
+        u.uconduct.failed_wishes++;
         return d.otmp;
     }
 

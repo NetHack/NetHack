@@ -122,7 +122,7 @@ struct flag {
      *
      * If the user wishes to select a role, race, gender, and/or alignment
      * during startup, the choices should be recorded here.  This
-     * might be specified through command-line options, environmental
+     * might be specified through command-line options, environment
      * variables, a popup dialog box, menus, etc.
      *
      * These values are each an index into an array.  They are not

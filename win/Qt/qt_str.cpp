@@ -5,6 +5,7 @@
 
 // qt_str.cpp -- some string functions
 
+#include "qt_pre.h"
 #include <QtCore/QString>
 #include <QtCore/QStringList>
 #include <cstdarg>

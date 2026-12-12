@@ -116,20 +116,29 @@ QSize NetHackQtMenuListBox::sizeHint() const
     return QSize(TotalWidth() + vsize, TotalHeight() + hsize);
 }
 
-//
-//  FIXME:
-//      Inventory displays reuse the same menu window and so far this
-//      is not updating the size as intended.  The size of the first
-//      instance persists.
-//
-
 // resize current menu window and the table (rows of entries) inside it
 void NetHackQtMenuWindow::MenuResize()
 {
-    // when this was just 'adjustSize()', our sizeHints() was not
-    // being called so explicitly indicate the table widget
-    table->adjustSize();
-    this->adjustSize();
+    // The layout caches the table's size hint and nothing invalidated
+    // that cache when the contents changed, so a reused window (the
+    // core's WIN_INVEN) kept the size of the first menu shown in it.
+    // Invalidate explicitly, then size from the fresh hint.  Resizing
+    // here instead of via adjustSize() also drops the latter's
+    // two-thirds-of-screen cap, which is too small for a long inventory
+    // in a large font.
+    table->updateGeometry();
+    if (layout())
+        layout()->invalidate();
+    QSize want = sizeHint();
+#if QT_VERSION < 0x060000
+    QRect avail = QApplication::desktop()->availableGeometry(this);
+#else
+    QRect avail = screen()->availableGeometry();
+#endif
+    int maxw = avail.width() * 9 / 10, maxh = avail.height() * 9 / 10;
+    if (want.height() > maxh) // vertical scroll bar will be needed
+        want.rwidth() += table->verticalScrollBar()->sizeHint().width();
+    resize(std::min(want.width(), maxw), std::min(want.height(), maxh));
 
     // Temporary? workaround for scrolling becoming wedged if using
     // all/none/invert removes all counts so we narrow a non-empty
@@ -698,19 +707,34 @@ void NetHackQtMenuWindow::keyPressEvent(QKeyEvent *key_event)
                || (key == '#' && !counting)
                || key == '\b' || key == '\177') {
         InputCount(key);
-    } else if (key == MENU_SELECT_ALL || key == MENU_SELECT_PAGE) {
-        All();
-    } else if (key == MENU_INVERT_ALL || key == MENU_INVERT_PAGE) {
-        Invert();
-    } else if (key == MENU_UNSELECT_ALL || key == MENU_UNSELECT_PAGE) {
-        ChooseNone();
-    } else if (key == MENU_SEARCH) {
-        Search();
     } else {
-        // multiple matches are possible with gch
-        for (int row = 0; row < itemcount; ++row)
-            if (key == (uchar) itemlist[row].gch)
-                ToggleSelect(row, false);
+        int menucmd = get_menu_key_cmd(key);
+
+        switch (menucmd) {
+        case MENUCMD_SELECT_ALL:
+        case MENUCMD_SELECT_PAGE:
+            All();
+            break;
+        case MENUCMD_INVERT_ALL:
+        case MENUCMD_INVERT_PAGE:
+            Invert();
+            break;
+        case MENUCMD_UNSELECT_ALL:
+        case MENUCMD_UNSELECT_PAGE:
+            ChooseNone();
+            break;
+        case MENUCMD_SEARCH:
+            Search();
+            break;
+        case MENUCMD_NONE:
+        default:
+            // multiple matches are possible with gch
+            for (int row = 0; row < itemcount; ++row)
+                if (key == (uchar) itemlist[row].gch)
+                    ToggleSelect(row, false);
+            break;
+        }
+
     }
 }
 
@@ -1127,7 +1151,16 @@ void NetHackQtTextWindow::Display(bool block UNUSED)
         showNormal();
     } else {
 	move(0, 0);
-	adjustSize();
+	// size to content, capped at 90% of the screen rather than
+	// adjustSize()'s two thirds
+	QSize want = sizeHint();
+#if QT_VERSION < 0x060000
+	QRect avail = QApplication::desktop()->availableGeometry(this);
+#else
+	QRect avail = screen()->availableGeometry();
+#endif
+	resize(std::min(want.width(), avail.width() * 9 / 10),
+	       std::min(want.height(), avail.height() * 9 / 10));
 	centerOnMain(this);
 	show();
     }
@@ -1216,8 +1249,9 @@ void NetHackQtTextWindow::Search()
 void NetHackQtTextWindow::keyPressEvent(QKeyEvent *key_event)
 {
     uchar key = keyValue(key_event);
+    int menucmd = get_menu_key_cmd(key);
 
-    if (key == MENU_SEARCH) {
+    if (menucmd == MENUCMD_SEARCH) {
         if (!use_rip)
             Search();
     } else if (key == '\n' || key == '\r' || key == ' ') {

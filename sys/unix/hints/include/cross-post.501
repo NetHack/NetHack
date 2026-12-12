@@ -406,9 +406,9 @@ $(TARGETPFX)Recover: $(TARGETPFX)mrecover.o
 # UI resource compiles -- standalone rules so editing a .r recompiles just
 # its .rsrc (and the mac68kpkg merge re-runs).  nhtiles.rsrc stays in the
 # recipe below: it needs the tile2pict-generated nhtiles_data.r first.
-$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r
+$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r ../include/patchlevel.h
 	@mkdir -p $(dir $@)
-	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r \
+	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I ../include \
 		-I $(RETRO68)/multiversal/RIncludes -o $@
 $(TARGETPFX)nhsize.rsrc : ../sys/mac68k/nhsize.r
 	@mkdir -p $(dir $@)
@@ -493,6 +493,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	tr '\n' '\r' < ../sys/mac68k/ReadMe.txt > "$(TARGETPFX)pkg/Read Me"
 	tr '\n' '\r' < ../dat/license > $(TARGETPFX)pkg/license
 	tr '\n' '\r' < ../dat/symbols > $(TARGETPFX)pkg/symbols
+	tr '\n' '\r' < ../sys/mac68k/MacHelp > $(TARGETPFX)pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > $(TARGETPFX)pkg/Guidebook
 	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/NetHack Defaults"
 	@echo "=== Building SCSI disk image (emulator/BlueSCSI) ==="
@@ -505,6 +506,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	hcopy -r "$(TARGETPFX)pkg/Read Me" ":Read Me" && hattrib -t TEXT -c ttxt "Read Me"
 	hcopy -r $(TARGETPFX)pkg/license :license && hattrib -t TEXT -c ttxt license
 	hcopy -r $(TARGETPFX)pkg/symbols :symbols && hattrib -t TEXT -c nh50 symbols
+	hcopy -r $(TARGETPFX)pkg/MacHelp :MacHelp && hattrib -t TEXT -c ttxt MacHelp
 	hcopy -r $(TARGETPFX)pkg/Guidebook :Guidebook && hattrib -t TEXT -c ttxt Guidebook
 	hcopy -r "$(TARGETPFX)pkg/NetHack Defaults" ":NetHack Defaults" && hattrib -t TEXT -c ttxt "NetHack Defaults"
 	hcopy -r /dev/null :record && hattrib -t TEXT -c nh50 record
@@ -525,6 +527,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 		"$(TARGETPFX)pkg/NetHack Defaults" \
 		$(TARGETPFX)pkg/license \
 		$(TARGETPFX)pkg/symbols \
+		$(TARGETPFX)pkg/MacHelp \
 		"$(TARGETPFX)pkg/Read Me" ; \
 	else \
 	  echo "sit not found: skipping the StuffIt archive (see sys/mac68k/BUILD.md)"; \
@@ -578,9 +581,9 @@ $(GAMEBIN) : $(HOBJ) $(DATE_O) $(TARGET_HACKLIB) $(LUACROSSLIB)
 	$(HOBJ) $(DATE_O) $(TARGET_HACKLIB) $(LUACROSSLIB) $(WINLIB) $(TARGET_LIBS)
 
 # === PPC UI resource compiles (mirror of the 68k rules) ===
-$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r
+$(TARGETPFX)nhvers.rsrc : ../sys/mac68k/nhvers.r ../include/patchlevel.h
 	@mkdir -p $(dir $@)
-	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I $(RETRO68)/multiversal/RIncludes -o $@
+	$(RETRO68)/bin/Rez ../sys/mac68k/nhvers.r -I ../include -I $(RETRO68)/multiversal/RIncludes -o $@
 $(TARGETPFX)nhsize.rsrc : ../sys/mac68k/nhsize.r
 	@mkdir -p $(dir $@)
 	$(RETRO68)/bin/Rez ../sys/mac68k/nhsize.r -o $@
@@ -663,6 +666,7 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	tr '\n' '\r' < ../sys/mac68k/ReadMe.txt > "$(TARGETPFX)pkg/Read Me"
 	tr '\n' '\r' < ../dat/license > $(TARGETPFX)pkg/license
 	tr '\n' '\r' < ../dat/symbols > $(TARGETPFX)pkg/symbols
+	tr '\n' '\r' < ../sys/mac68k/MacHelp > $(TARGETPFX)pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > $(TARGETPFX)pkg/Guidebook
 	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/NetHack Defaults"
 	@echo "=== Creating StuffIt archive (distribution) ==="
@@ -676,6 +680,7 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 		"$(TARGETPFX)pkg/NetHack Defaults" \
 		$(TARGETPFX)pkg/license \
 		$(TARGETPFX)pkg/symbols \
+		$(TARGETPFX)pkg/MacHelp \
 		"$(TARGETPFX)pkg/Read Me" ; \
 	else \
 	  echo "sit not found: skipping the StuffIt archive (see sys/mac68k/BUILD.md)"; \
@@ -728,6 +733,7 @@ macfatpkg: macppcpkg
 	tr '\n' '\r' < ../sys/mac68k/ReadMe.txt > "../targets/macfat/pkg/Read Me"
 	tr '\n' '\r' < ../dat/license > ../targets/macfat/pkg/license
 	tr '\n' '\r' < ../dat/symbols > ../targets/macfat/pkg/symbols
+	tr '\n' '\r' < ../sys/mac68k/MacHelp > ../targets/macfat/pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > ../targets/macfat/pkg/Guidebook
 	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "../targets/macfat/pkg/NetHack Defaults"
 	@echo "=== Creating fat StuffIt archive ==="
@@ -741,6 +747,7 @@ macfatpkg: macppcpkg
 		"../targets/macfat/pkg/NetHack Defaults" \
 		../targets/macfat/pkg/license \
 		../targets/macfat/pkg/symbols \
+		../targets/macfat/pkg/MacHelp \
 		"../targets/macfat/pkg/Read Me" ; \
 	else \
 	  echo "sit not found: skipping the StuffIt archive (see sys/mac68k/BUILD.md)"; \

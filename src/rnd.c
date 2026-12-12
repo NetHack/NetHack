@@ -9,6 +9,7 @@
 
 staticfn int whichrng(int (*fn)(int));
 staticfn int RND(int);
+staticfn int rng_mod(uint64_t, int);
 staticfn void set_random(unsigned long, int (*)(int));
 
 #if 0
@@ -57,10 +58,43 @@ init_isaac64(unsigned long seed, int (*fn)(int))
                  (int) sizeof seed);
 }
 
+/* v % x for the RNG.  The 680x0 has no 64-bit divide, so the compiler
+   calls a generic 64/64-bit library routine that costs about 1 ms per
+   rn2() on an 8 MHz 68000.  For 0 < x <= 0xFFFF the same remainder
+   comes from four native 32/16-bit DIVU steps, one per 16 bits of v:
+   the running remainder r stays below x, so (r << 16 | next 16 bits) / x
+   always fits DIVU's 16-bit quotient.  The result is identical. */
+#if defined(__GNUC__) && defined(__mc68000__) && !defined(__mcoldfire__)
+#define DIVU_REM(r, n, x) \
+    do {                                                             \
+        uint32_t n_ = (n);                                           \
+        __asm__("divu.w %1,%0" : "+d"(n_) : "dm"(x) : "cc");         \
+        (r) = n_ >> 16;                                              \
+    } while (0)
+#endif
+
+staticfn int
+rng_mod(uint64_t v, int x)
+{
+#ifdef DIVU_REM
+    if (x > 0 && x <= 0xFFFF) {
+        uint16_t d = (uint16_t) x;
+        uint32_t hi = (uint32_t) (v >> 32), lo = (uint32_t) v, r;
+
+        DIVU_REM(r, hi >> 16, d);
+        DIVU_REM(r, (r << 16) | (hi & 0xFFFF), d);
+        DIVU_REM(r, (r << 16) | (lo >> 16), d);
+        DIVU_REM(r, (r << 16) | (lo & 0xFFFF), d);
+        return (int) r;
+    }
+#endif
+    return (int) (v % x);
+}
+
 staticfn int
 RND(int x)
 {
-    return (isaac64_next_uint64(&rnglist[CORE].rng_state) % x);
+    return rng_mod(isaac64_next_uint64(&rnglist[CORE].rng_state), x);
 }
 
 /* 0 <= rn2(x) < x, but on a different sequence from the "main" rn2;
@@ -69,7 +103,7 @@ RND(int x)
 int
 rn2_on_display_rng(int x)
 {
-    return (isaac64_next_uint64(&rnglist[DISP].rng_state) % x);
+    return rng_mod(isaac64_next_uint64(&rnglist[DISP].rng_state), x);
 }
 
 #else   /* USE_ISAAC64 */

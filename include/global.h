@@ -11,7 +11,7 @@
  * a dlb container file).
  */
 
-#define RECORD "record"         /* file containing list of topscorers */
+#define RECORD "record"         /* file containing list of top scorers */
 #define HELP "help"             /* file containing command descriptions */
 #define SHELP "hh"              /* abbreviated form of the same */
 #define KEYHELP "keyhelp"       /* explanatory text for 'whatdoes' command */
@@ -20,7 +20,7 @@
 #define ORACLEFILE "oracles"    /* file with oracular information */
 #define DATAFILE "data"         /* file giving the meaning of symbols used */
 #define CMDHELPFILE "cmdhelp"   /* file telling what commands do */
-#define HISTORY "history"       /* file giving nethack's history */
+#define HISTORY "history"       /* file giving NetHack's history */
 #define LICENSE "license"       /* file with license information */
 #define OPTIONFILE "opthelp"    /* file explaining runtime options */
 #define OPTMENUHELP "optmenu"   /* file explaining #options command */
@@ -41,7 +41,7 @@
 #define MD_PAD_RUMORS 60u /* for RUMORFILE, EPITAPHFILE, and ENGRAVEFILE */
 #define MD_PAD_BOGONS 20u /* for BOGUSMONFILE */
 
-/* Assorted definitions that may depend on selections in config.h. */
+/* Assorted definitions that may depend on selections in config.h */
 
 /*
  * for DUMB preprocessor and compiler, e.g., cpp and pcc supplied

@@ -2019,16 +2019,31 @@ print_queue(winid win, timer_element *base)
     } else {
         putstr(win, 0, "timeout  id   kind   call");
         for (curr = base; curr; curr = curr->next) {
+            if (curr->func_index == ROT_CORPSE) {
+                struct obj *obj = curr->arg.a_obj;
+                int otyp = ismnum(obj->corpsenm) ? obj->corpsenm : NON_PM;
+
+                Sprintf(buf, " %4ld   %4ld  %-6s %s(%s %s)", curr->timeout,
+                        curr->tid, kind_name(curr->kind),
+                        timeout_funcs[curr->func_index].name,
+                        fmt_ptr((genericptr_t) curr->arg.a_void),
+                        (otyp != NON_PM)
+                            ? mons[obj->corpsenm].pmnames[NEUTRAL]
+                            : "");
+            } else {
 #ifdef VERBOSE_TIMER
-            Sprintf(buf, " %4ld   %4ld  %-6s %s(%s)", curr->timeout,
-                    (long) curr->tid, kind_name(curr->kind),
-                    timeout_funcs[curr->func_index].name,
-                    fmt_ptr((genericptr_t) curr->arg.a_void));
+                Sprintf(buf, " %4ld   %4ld  %-6s %s(%s)", curr->timeout,
+                        (long) curr->tid, kind_name(curr->kind),
+                        timeout_funcs[curr->func_index].name,
+                        fmt_ptr((genericptr_t) curr->arg.a_void));
 #else
-            Sprintf(buf, " %4ld   %4ld  %-6s #%d(%s)", curr->timeout,
-                    curr->tid, kind_name(curr->kind), curr->func_index,
-                    fmt_ptr((genericptr_t) curr->arg.a_void));
+
+                Sprintf(buf, " %4ld   %4ld  %-6s #%d(%s)", curr->timeout,
+                        curr->tid, kind_name(curr->kind), curr->func_index,
+                        fmt_ptr((genericptr_t) curr->arg.a_void));
+
 #endif
+            }
             putstr(win, 0, buf);
         }
     }

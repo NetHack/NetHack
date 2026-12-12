@@ -181,7 +181,6 @@ Gem_init_nhwindows(int *argcp, char **argv)
     CO = 80;
     LI = 25;
 
-    add_menu_cmd_alias(' ', MENU_NEXT_PAGE);
     mar_set_no_glyph(NO_GLYPH);
 }
 

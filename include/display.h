@@ -153,7 +153,7 @@
 /*
  * is_safemon(mon)
  *
- * A special case check used in attack() and domove().  Placing the
+ * A special-case check used in attack() and domove().  Placing the
  * definition here is convenient.  No longer limited to pets.
  */
 #define _is_safemon(mon) \
@@ -190,7 +190,7 @@
  * what_obj()
  * what_mon()
  *
- * If hallucinating, choose a random object/monster, otherwise, use the one
+ * If hallucinating, choose a random object/monster; otherwise, use the one
  * given. Use the given rng to handle hallucination.
  */
 #define what_obj(obj, rng) (Hallucination ? random_object(rng) : obj)
@@ -264,7 +264,7 @@
  *
  * A glyph is an abstraction that represents a _unique_ monster, object,
  * dungeon part, or effect.  The uniqueness is important.  For example,
- * It is not enough to have four (one for each "direction") zap beam glyphs,
+ * It is not enough to have four (one for each "direction") zap beam glyphs;
  * we need a set of four for each beam type.  Why go to so much trouble?
  * Because it is possible that any given window dependent display driver
  * [print_glyph()] can produce something different for each type of glyph.
