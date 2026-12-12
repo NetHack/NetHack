@@ -1896,7 +1896,10 @@ dopay(void)
         rouse_shk(shkp, TRUE);
 
     if (helpless(shkp)) { /* still asleep/paralyzed */
-        pline(rn2(2) ? "%s seems to be napping." : "%s doesn't respond.",
+        /* draw before Shknam(), which draws too when hallucinating */
+        boolean napping = rn2(2) ? TRUE : FALSE;
+
+        pline(napping ? "%s seems to be napping." : "%s doesn't respond.",
               Shknam(shkp));
         return ECMD_OK;
     }
