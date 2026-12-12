@@ -17211,7 +17211,7 @@ msgstr "Rinunci al tentativo di forzare la serratura."
 #: src/lock.c:234
 #, c-format
 msgid "One of your %s broke!"
-msgstr "Uno dei tuoi %1$s si è rott%{1:o|a|o|a}!"
+msgstr "Un%{1:o|a|o|a} %{1:dei|delle|dei|delle} tu%{1:oi|e|oi|e} %1$s si è rott%{1:o|a|o|a}!"
 
 #. %1$s = xname(uwep)
 #: src/lock.c:234
@@ -25374,7 +25374,7 @@ msgstr "%s fulmina con lo sguardo il tuo piccone!"
 #: src/shk.c:942
 #, c-format
 msgid "%s is dismayed because of your pick!"
-msgstr "%s è sgomento a causa del tuo piccone!"
+msgstr "%1$s guarda il tuo piccone con sgomento!"
 
 #: src/shk.c:1012
 msgid "You have no credit or debt in here."
@@ -31763,7 +31763,7 @@ msgstr "Neutrale"
 #: src/botl.c
 msgctxt "status"
 msgid "Chaotic"
-msgstr "Caotico"
+msgstr "Caotic%{u:o|a}"
 
 #. status word, width 0 (full): hu_stat[] (hunger; the English is padded with blanks, trimmed here)
 #. status line: hunger
