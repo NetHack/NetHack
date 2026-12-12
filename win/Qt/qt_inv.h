@@ -22,15 +22,15 @@ public:
     virtual QSize sizeHint(void) const;
 
 protected:
-        virtual bool event(QEvent *event);
+    virtual bool event(QEvent *event);
     virtual void mousePressEvent(QMouseEvent *event);
 
 private:
-        void drawWorn(QPainter &painter, obj *nhobj, int x, int y,
-                      const char *alttip, int flags = dollNoFlag);
-        bool tooltip_event(QHelpEvent *tipevent);
+    void drawWorn(QPainter &painter, obj *nhobj, int x, int y,
+                  const char *alttip, int flags = dollNoFlag);
+    bool tooltip_event(QHelpEvent *tipevent);
 
-        char *tips[3][6]; // PAPERDOLL is a grid of 3x6 cells for tiles
+    char *tips[3][6]; // PAPERDOLL is a grid of 3x6 cells for tiles
 };
 
 } // namespace nethack_qt_

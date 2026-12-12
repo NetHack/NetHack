@@ -20,24 +20,24 @@ class NetHackQtMainWindow;
 class NetHackQtSettings : public QDialog {
     Q_OBJECT
 public:
-        int tileWidth = 16, tileHeight = 16;
+    int tileWidth = 16, tileHeight = 16;
 #ifdef ENHANCED_PAPERDOLL
-        int dollWidth = 32, dollHeight = 32;
-        bool doll_is_shown = true;
+    int dollWidth = 32, dollHeight = 32;
+    bool doll_is_shown = true;
 #endif
-        bool xcmd_by_row = false;
-        int xcmd_set = 0; // all_cmds
+    bool xcmd_by_row = false;
+    int xcmd_set = 0; // all_cmds
 
     // dialog box for Qt-specific settings
     NetHackQtSettings();
 
-        void updateXcmd(bool by_row, int which_set);
+    void updateXcmd(bool by_row, int which_set);
 
     NetHackQtGlyphs& glyphs();
     const QFont& normalFont();
     const QFont& normalFixedFont();
     const QFont& largeFont();
-        const QFont& smallFont();
+    const QFont& smallFont();
 
     bool ynInMessages();
 
@@ -50,8 +50,8 @@ public slots:
     void setGlyphSize(bool);
 #ifdef ENHANCED_PAPERDOLL
     void toggleDollShown();
-        void setDollShown(bool);
-        void resizeDoll();
+    void setDollShown(bool);
+    void resizeDoll();
 #endif
 
 private:
@@ -73,15 +73,15 @@ private:
 
     QComboBox fontsize;
 
-        QFont normal, normalfixed, large, small;
+    QFont normal, normalfixed, large, small;
 
     NetHackQtGlyphs* theglyphs;
 #if 0
-        void updateInventory()
-        {
-            static_cast <NetHackQtMainWindow *> (NetHackQtBind::mainWidget())
-                ->updateInventory();
-        }
+    void updateInventory()
+    {
+        static_cast <NetHackQtMainWindow *> (NetHackQtBind::mainWidget())
+            ->updateInventory();
+    }
 #endif
 
 private slots:

@@ -31,7 +31,7 @@ public:
     int TopAscii() const;
     Qt::KeyboardModifiers TopState() const;
 
-        void Drain();
+    void Drain();
 
 private:
     enum { maxkey=64 };

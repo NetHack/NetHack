@@ -367,7 +367,7 @@ read_info_header(FILE *fp, struct BitmapInfoHeader *header)
         header->ProfileSize = read_u32(buf + 116);
         header->ProfileData = read_u32(buf + 112);
         header->Intent = read_u32(buf + 108);
-    FALLTHROUGH;
+        FALLTHROUGH;
         /*FALLTHRU */
 
     case 108: /* BITMAPV4INFOHEADER */
@@ -384,12 +384,12 @@ read_info_header(FILE *fp, struct BitmapInfoHeader *header)
         header->Endpoints.ciexyzRed.ciexyzY = read_u32(buf + 64);
         header->Endpoints.ciexyzRed.ciexyzX = read_u32(buf + 60);
         header->CSType = read_u32(buf + 56);
-    FALLTHROUGH;
+        FALLTHROUGH;
         /*FALLTHRU*/
 
     case 56: /* BITMAPV3INFOHEADER */
         header->AlphaMask = read_u32(buf + 52);
-    FALLTHROUGH;
+        FALLTHROUGH;
         /*FALLTHRU*/
 
     case 52: /* BITMAPV2INFOHEADER */
@@ -397,7 +397,7 @@ read_info_header(FILE *fp, struct BitmapInfoHeader *header)
         header->GreenMask = read_u32(buf + 44);
         header->RedMask = read_u32(buf + 40);
         have_color_mask = TRUE;
-    FALLTHROUGH;
+        FALLTHROUGH;
         /*FALLTHRU*/
 
     case 40: /* BITMAPINFOHEADER */

@@ -62,21 +62,21 @@ public:
 
     void fadeHighlighting(bool before_key);
 
-        void FuncAsCommand(int (*func)(void));
-        // this is unconditional in case qt_main.h comes before qt_set.h
-        void resizePaperDoll(bool); // ENHANCED_PAPERDOLL
+    void FuncAsCommand(int (*func)(void));
+    // this is unconditional in case qt_main.h comes before qt_set.h
+    void resizePaperDoll(bool); // ENHANCED_PAPERDOLL
 #ifdef DYNAMIC_STATUSLINES
-        // called when 'statuslines' option has been changed
-        NetHackQtWindow *redoStatus();
+    // called when 'statuslines' option has been changed
+    NetHackQtWindow *redoStatus();
 #endif
 
 public slots:
     void doMenuItem(QAction *);
     void doQtSettings(bool);
     void doAbout(bool);
-        void doQuit(bool);
+    void doQuit(bool);
     //RLC void doGuidebook(bool);
-        void doKeys(const char *);
+    void doKeys(const char *);
     void doKeys(const QString&);
 
 protected:
@@ -92,14 +92,14 @@ private slots:
     void raiseMessages();
     void raiseStatus();
 #ifdef CTRL_V_HACK
-        void CtrlV();
+    void CtrlV();
 #endif
 
 private:
     void ShowIfReady();
-        void AddToolButton(QToolBar *toolbar, QSignalMapper *sm,
-                           const char *name, int (*func)(void), QPixmap xpm);
-        static bool ok_for_command();
+    void AddToolButton(QToolBar *toolbar, QSignalMapper *sm,
+                       const char *name, int (*func)(void), QPixmap xpm);
+    static bool ok_for_command();
 
 #ifdef KDE
     KMenuBar* menubar;

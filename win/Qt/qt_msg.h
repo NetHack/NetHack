@@ -23,25 +23,25 @@ public:
     virtual QWidget* Widget();
     virtual void Clear();
     virtual void Display(bool block);
-        virtual const char *GetStr(bool init);
+    virtual const char *GetStr(bool init);
     virtual void PutStr(int attr, const QString& text);
 
     void Scroll(int dx, int dy);
-        void ClearMessages();
+    void ClearMessages();
 
     void setMap(NetHackQtMapWindow2*);
 
-        void RehighlightPrompt();
-        bool hilit_mesgs();
-        void unhighlight_mesgs();
-        // for adding the answer for y_n() to its prompt string
-        void AddToStr(const char *answerbuf);
+    void RehighlightPrompt();
+    bool hilit_mesgs();
+    void unhighlight_mesgs();
+    // for adding the answer for y_n() to its prompt string
+    void AddToStr(const char *answerbuf);
 
 private:
-        QListWidget *list;
-        QScrollArea *scrollarea;
-        bool changed;
-        int currgetmsg;
+    QListWidget *list;
+    QScrollArea *scrollarea;
+    bool changed;
+    int currgetmsg;
     NetHackQtMapWindow2* map;
     char historybuf[BUFSZ];
 

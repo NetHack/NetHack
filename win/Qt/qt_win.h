@@ -30,21 +30,21 @@ public:
     virtual void Clear();
     virtual void Display(bool block);
     virtual bool Destroy();
-        virtual void CursorTo(int x, int y);
+    virtual void CursorTo(int x, int y);
     virtual void PutStr(int attr, const QString& text);
-        void PutStr(int attr, const char *text)
-        {
-            PutStr(attr, QString::fromUtf8(text).replace(QChar(0x200B), ""));
-        }
+    void PutStr(int attr, const char *text)
+    {
+        PutStr(attr, QString::fromUtf8(text).replace(QChar(0x200B), ""));
+    }
     virtual void StartMenu(bool using_WIN_INVEN = false);
-        virtual void AddMenu(int glyph, const ANY_P* identifier,
-                             char ch, char gch, int attr, int clr,
-                             const QString& str, unsigned itemflags);
+    virtual void AddMenu(int glyph, const ANY_P* identifier,
+                         char ch, char gch, int attr, int clr,
+                         const QString& str, unsigned itemflags);
     virtual void EndMenu(const QString& prompt);
     virtual int SelectMenu(int how, MENU_ITEM_P **menu_list);
-        virtual void ClipAround(int x, int y);
-        virtual void PrintGlyph(int x, int y, const glyph_info *glyphinfo,
-                                const glyph_info *bkglyphinfo);
+    virtual void ClipAround(int x, int y);
+    virtual void PrintGlyph(int x, int y, const glyph_info *glyphinfo,
+                            const glyph_info *bkglyphinfo);
     virtual void UseRIP(int how, time_t when);
 
     int nhid;

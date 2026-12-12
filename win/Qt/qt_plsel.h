@@ -22,11 +22,11 @@ public:
 public slots:
     void Quit();
     void Random();
-        void Randomize();
-        void plnamePlayVsQuit();
+    void Randomize();
+    void plnamePlayVsQuit();
 
-        void populate_roles();
-        void populate_races();
+    void populate_roles();
+    void populate_races();
 
     void selectName(const QString& n);
     void selectRole(int current, int, int previous, int);
@@ -45,14 +45,14 @@ private:
     QRadioButton **alignment;
 
     bool fully_specified_role;
-        int chosen_gend;
-        int chosen_align;
-        int cleric_role_row;
-        int human_race_row;
+    int chosen_gend;
+    int chosen_align;
+    int cleric_role_row;
+    int human_race_row;
 
-        QPushButton *rand_btn;
-        QPushButton *play_btn;
-        QPushButton *quit_btn;
+    QPushButton *rand_btn;
+    QPushButton *play_btn;
+    QPushButton *quit_btn;
 };
 
 } // namespace nethack_qt_

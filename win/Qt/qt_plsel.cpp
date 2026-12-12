@@ -94,31 +94,31 @@ public:
 
     void setGlyph(int g, int tileidx)
     {
-    NetHackQtGlyphs& glyphs = qt_settings->glyphs();
-    int gw = glyphs.width();
-    int gh = glyphs.height();
-    QPixmap pm(gw,gh);
-    QPainter p(&pm);
-        glyphs.drawGlyph(p, g, tileidx, 0, 0, false);
-    p.end();
-    setIcon(QIcon(pm));
-    //RLC setHeight(std::max(pm.height()+1,height()));
+        NetHackQtGlyphs& glyphs = qt_settings->glyphs();
+        int gw = glyphs.width();
+        int gh = glyphs.height();
+        QPixmap pm(gw,gh);
+        QPainter p(&pm);
+            glyphs.drawGlyph(p, g, tileidx, 0, 0, false);
+        p.end();
+        setIcon(QIcon(pm));
+        //RLC setHeight(std::max(pm.height()+1,height()));
     }
 
 #if 0 //RLC
     void paintCell( QPainter *p, const QColorGroup &cg,
             int column, int width, int alignment )
     {
-    if ( isSelectable() ) {
-        QTableWidgetItem::paintCell( p, cg, column, width, alignment );
-    } else {
-        QColorGroup disabled(
-        cg.foreground().light(),
-        cg.button().light(),
-        cg.light(), cg.dark(), cg.mid(),
-        Qt::gray, cg.base() );
-        QTableWidgetItem::paintCell( p, disabled, column, width, alignment );
-    }
+        if ( isSelectable() ) {
+            QTableWidgetItem::paintCell( p, cg, column, width, alignment );
+        } else {
+            QColorGroup disabled(
+            cg.foreground().light(),
+            cg.button().light(),
+            cg.light(), cg.dark(), cg.mid(),
+            Qt::gray, cg.base() );
+            QTableWidgetItem::paintCell( p, disabled, column, width, alignment );
+        }
     }
 #endif
 };
@@ -134,10 +134,10 @@ public:
 #endif
     )
     {
-    glyph_info gi;
-    int glyph = monnum_to_glyph(roles[id].mnum, MALE);
-    map_glyphinfo(0, 0, glyph, 0, &gi);
-    setGlyph(glyph, gi.gm.tileidx);
+        glyph_info gi;
+        int glyph = monnum_to_glyph(roles[id].mnum, MALE);
+        map_glyphinfo(0, 0, glyph, 0, &gi);
+        setGlyph(glyph, gi.gm.tileidx);
     }
 };
 
@@ -152,10 +152,10 @@ public:
 #endif
     )
     {
-    glyph_info gi;
-    int glyph = monnum_to_glyph(races[id].mnum, MALE);
-    map_glyphinfo(0, 0, glyph, 0, &gi);
-    setGlyph(glyph, gi.gm.tileidx);
+        glyph_info gi;
+        int glyph = monnum_to_glyph(races[id].mnum, MALE);
+        map_glyphinfo(0, 0, glyph, 0, &gi);
+        setGlyph(glyph, gi.gm.tileidx);
     }
 };
 
@@ -164,34 +164,34 @@ public:
     NhPSListView( QWidget* parent ) :
     QTableWidget(parent)
     {
-    setColumnCount(1);
-    verticalHeader()->hide();
+        setColumnCount(1);
+        verticalHeader()->hide();
 #if QT_VERSION >= 0x050000
-    horizontalHeader()->setSectionsClickable(false);
+        horizontalHeader()->setSectionsClickable(false);
 #else
-    horizontalHeader()->setClickable(false);
+        horizontalHeader()->setClickable(false);
 #endif
     }
 
     QSizePolicy sizePolicy() const
     {
-    return QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+        return QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     }
 
     QSize minimumSizeHint() const
     {
-    return sizeHint();
+        return sizeHint();
     }
 
     QSize sizeHint() const
     {
-    return QSize(columnWidth(0), QTableWidget::sizeHint().height());
+        return QSize(columnWidth(0), QTableWidget::sizeHint().height());
     }
 };
 
 // constructor for player's name+role/race/gender/alignment selection
 NetHackQtPlayerSelector::NetHackQtPlayerSelector(
-        NetHackQtKeyBuffer& ks UNUSED) :
+    NetHackQtKeyBuffer& ks UNUSED) :
     QDialog(NetHackQtBind::mainWidget()),
     fully_specified_role(true),
     chosen_gend(ROLE_NONE),
@@ -355,9 +355,9 @@ NetHackQtPlayerSelector::NetHackQtPlayerSelector(
     genderbox->layout()->addWidget(gendlabel);
     gender = new QRadioButton*[ROLE_GENDERS];
     for (i=0; i<ROLE_GENDERS; i++) {
-    gender[i] = new QRadioButton( genders[i].adj, genderbox );
-    genderbox->layout()->addWidget(gender[i]);
-    gendergroup->addButton(gender[i], i);
+        gender[i] = new QRadioButton( genders[i].adj, genderbox );
+        genderbox->layout()->addWidget(gender[i]);
+        gendergroup->addButton(gender[i], i);
     }
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
     connect(gendergroup, SIGNAL(idClicked(int)),
@@ -371,9 +371,9 @@ NetHackQtPlayerSelector::NetHackQtPlayerSelector(
     alignbox->layout()->addWidget(alignlabel);
     alignment = new QRadioButton*[ROLE_ALIGNS];
     for (i=0; i<ROLE_ALIGNS; i++) {
-    alignment[i] = new QRadioButton( aligns[i].adj, alignbox );
-    alignbox->layout()->addWidget(alignment[i]);
-    aligngroup->addButton(alignment[i], i);
+        alignment[i] = new QRadioButton( aligns[i].adj, alignbox );
+        alignbox->layout()->addWidget(alignment[i]);
+        aligngroup->addButton(alignment[i], i);
     }
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
     connect(aligngroup, SIGNAL(idClicked(int)),
@@ -485,17 +485,17 @@ void NetHackQtPlayerSelector::Randomize()
     // Randomize race and role, unless specified in config
     int ro = flags.initrole;
     if (ro == ROLE_NONE || ro == ROLE_RANDOM) {
-    ro = rn2(nrole);
-    if (flags.initrole != ROLE_RANDOM) {
-        fully_specified_role = false;
-    }
+        ro = rn2(nrole);
+        if (flags.initrole != ROLE_RANDOM) {
+            fully_specified_role = false;
+        }
     }
     int ra = flags.initrace;
     if (ra == ROLE_NONE || ra == ROLE_RANDOM) {
-    ra = rn2(nrace);
-    if (flags.initrace != ROLE_RANDOM) {
-        fully_specified_role = false;
-    }
+        ra = rn2(nrace);
+        if (flags.initrace != ROLE_RANDOM) {
+            fully_specified_role = false;
+        }
     }
 
     // make sure we have a valid combination, honoring
@@ -504,7 +504,7 @@ void NetHackQtPlayerSelector::Randomize()
 #ifdef QT_CHOOSE_RACE_FIRST
     choose_race_first = true;
     if (flags.initrole >= 0 && flags.initrace < 0) {
-    choose_race_first = false;
+        choose_race_first = false;
     }
 #else
     choose_race_first = false;
@@ -513,37 +513,37 @@ void NetHackQtPlayerSelector::Randomize()
     }
 #endif
     while (!validrace(ro,ra)) {
-    if (choose_race_first) {
-        ro = rn2(nrole);
-        if (flags.initrole != ROLE_RANDOM) {
-            fully_specified_role = false;
+        if (choose_race_first) {
+            ro = rn2(nrole);
+            if (flags.initrole != ROLE_RANDOM) {
+                fully_specified_role = false;
+            }
+        } else {
+            ra = rn2(nrace);
+            if (flags.initrace != ROLE_RANDOM) {
+                fully_specified_role = false;
+            }
         }
-    } else {
-        ra = rn2(nrace);
-        if (flags.initrace != ROLE_RANDOM) {
-            fully_specified_role = false;
-        }
-    }
     }
 
     int g = flags.initgend;
     if (g < 0) {
-    g = rn2(ROLE_GENDERS);
-    fully_specified_role = false;
+        g = rn2(ROLE_GENDERS);
+        fully_specified_role = false;
     }
     while (!validgend(ro,ra,g)) {
-    g = rn2(ROLE_GENDERS);
+        g = rn2(ROLE_GENDERS);
     }
     gender[g]->setChecked(true);
     selectGender(g);
 
     int a = flags.initalign;
     if (a < 0) {
-    a = rn2(ROLE_ALIGNS);
-    fully_specified_role = false;
+        a = rn2(ROLE_ALIGNS);
+        fully_specified_role = false;
     }
     while (!validalign(ro,ra,a)) {
-    a = rn2(ROLE_ALIGNS);
+        a = rn2(ROLE_ALIGNS);
     }
     alignment[a]->setChecked(true);
     selectAlignment(a);
@@ -600,17 +600,17 @@ void NetHackQtPlayerSelector::selectRole(int crow, int ccol,
     QTableWidgetItem *i = role->currentItem();
     QTableWidgetItem *valid = 0;
     for (int j = 0; roles[j].name.m; ++j) {
-    if (!valid && (ra < 0 || validrace(j, ra))) {
+        if (!valid && (ra < 0 || validrace(j, ra))) {
             valid = role->item(j, 0);
             break;
         }
     }
     if (!validrace(role->currentRow(), ra))
-    i = valid;
+        i = valid;
     role->setCurrentItem(i, 0);
     for (int j = 0; roles[j].name.m; ++j) {
-    item = role->item(j, 0);
-    item->setSelected(item == i);
+        item = role->item(j, 0);
+        item->setSelected(item == i);
         /* used to call setFlags here, but setupOthers() -> selectGender()
            (and selectAlignment()) -> populate_roles() takes care of that */
     }
@@ -640,16 +640,16 @@ void NetHackQtPlayerSelector::selectRace(int crow, int ccol,
     QTableWidgetItem *i = race->currentItem();
     QTableWidgetItem *valid = 0;
     for (int j = 0; races[j].noun; ++j) {
-    if (!valid && (ro < 0 || validrace(ro, j))) {
+        if (!valid && (ro < 0 || validrace(ro, j))) {
             valid = race->item(j, 0);
             break;
         }
     }
     if (!validrace(ro, race->currentRow()))
-    i = valid;
+        i = valid;
     for (int j = 0; races[j].noun; ++j) {
-    item = race->item(j, 0);
-    item->setSelected(item == i);
+        item = race->item(j, 0);
+        item->setSelected(item == i);
         /* used to call setFlags here, but setupOthers() -> selectGender()
            (and selectAlignment()) -> populate_races() takes care of that */
     }
@@ -666,36 +666,38 @@ void NetHackQtPlayerSelector::setupOthers()
 {
     int ro = role->currentRow();
     int ra = race->currentRow();
-    int valid=-1;
-    int c=0;
+    int valid = -1;
+    int c = 0;
     int j;
-    for (j=0; j<ROLE_GENDERS; j++) {
-    bool v = validgend(ro,ra,j);
-    if ( gender[j]->isChecked() )
-        c = j;
-    gender[j]->setEnabled(v);
-    if ( valid<0 && v ) valid = j;
+    for (j = 0; j < ROLE_GENDERS; j++) {
+        bool v = validgend(ro, ra, j);
+        if (gender[j]->isChecked())
+            c = j;
+        gender[j]->setEnabled(v);
+        if (valid < 0 && v)
+            valid = j;
     }
-    if ( !validgend(ro,ra,c) )
-    c = valid;
+    if (!validgend(ro, ra, c))
+        c = valid;
     int k;
-    for (k=0; k<ROLE_GENDERS; k++) {
-    gender[k]->setChecked(c==k);
+    for (k = 0; k < ROLE_GENDERS; k++) {
+        gender[k]->setChecked(c == k);
     }
     selectGender(c);
 
-    valid=-1;
-    for (j=0; j<ROLE_ALIGNS; j++) {
-    bool v = validalign(ro,ra,j);
-    if ( alignment[j]->isChecked() )
-        c = j;
-    alignment[j]->setEnabled(v);
-    if ( valid<0 && v ) valid = j;
+    valid = -1;
+    for (j = 0; j < ROLE_ALIGNS; j++) {
+        bool v = validalign(ro, ra, j);
+        if (alignment[j]->isChecked())
+            c = j;
+        alignment[j]->setEnabled(v);
+        if (valid  <0 && v)
+            valid = j;
     }
-    if ( !validalign(ro,ra,c) )
-    c = valid;
-    for (k=0; k<ROLE_ALIGNS; k++) {
-    alignment[k]->setChecked(c==k);
+    if (!validalign(ro, ra, c))
+        c = valid;
+    for (k = 0; k < ROLE_ALIGNS; k++) {
+        alignment[k]->setChecked(c==k);
     }
     selectAlignment(c);
 }
@@ -733,23 +735,23 @@ bool NetHackQtPlayerSelector::Choose()
         return true;
 
 #if defined(QWS) // probably safe with Qt 3, too (where show!=exec in QDialog).
-    if ( qt_compact_mode ) {
-    showMaximized();
+    if (qt_compact_mode) {
+        showMaximized();
     } else
 #endif
     {
-    adjustSize();
-    centerOnMain(this);
+        adjustSize();
+        centerOnMain(this);
     }
 
-    if ( exec() ) {
+    if (exec()) {
         flags.initrace = race->currentRow();
         flags.initrole = role->currentRow();
         flags.initgend = chosen_gend;
         flags.initalign = chosen_align;
-    return true;
+        return true;
     } else {
-    return false;
+        return false;
     }
 }
 
