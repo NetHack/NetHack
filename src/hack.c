@@ -1062,9 +1062,9 @@ test_move(
                                                    : -1;
 
                     if (sym == S_stone)
-                        Strcpy(buf, "solid stone");
+                        Strcpy(buf, featname("solid stone"));
                     else if (sym >= 0)
-                        Strcpy(buf, an(defsyms[sym].explanation));
+                        Strcpy(buf, an(cmap_name(sym)));
                     else
                         Sprintf(buf, "impossible [background glyph=%d]",
                                 glyph);
@@ -2307,7 +2307,7 @@ domove_fight_empty(coordxy x, coordxy y)
             if (levl[x][y].seenv || IS_STWALL(levl[x][y].typ)
                 || levl[x][y].typ == SDOOR || levl[x][y].typ == SCORR) {
                 glyph = back_to_glyph(x, y);
-                Strcpy(buf, the(defsyms[glyph_to_cmap(glyph)].explanation));
+                Strcpy(buf, the(cmap_name(glyph_to_cmap(glyph))));
             } else {
                 Strcpy(buf, unknown_obstacle);
             }

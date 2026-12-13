@@ -2364,7 +2364,6 @@ reveal_terrain(
     } else {
         coordxy x, y;
         int glyph, default_glyph;
-        char buf[BUFSZ];
         /* there is a TER_MAP bit too; we always show map regardless of it */
         boolean keep_traps = (which_subset & TER_TRP) != 0,
                 keep_objs = (which_subset & TER_OBJ) != 0,
@@ -2386,22 +2385,38 @@ reveal_terrain(
         /* hero's location is not highlighted, but getpos() starts with
            cursor there, and after moving it anywhere '@' moves it back */
         flush_screen(1);
-        if (full) {
-            Strcpy(buf, "underlying terrain");
-        } else {
-            Strcpy(buf, "known terrain");
-            if (keep_traps)
-                Sprintf(eos(buf), "%s traps",
-                        (keep_objs || keep_mons) ? "," : " and");
-            if (keep_objs)
-                Sprintf(eos(buf), "%s%s objects",
-                        (keep_traps || keep_mons) ? "," : "",
-                        keep_mons ? "" : " and");
-            if (keep_mons)
-                Sprintf(eos(buf), "%s and monsters",
-                        (keep_traps || keep_objs) ? "," : "");
+        /* one whole sentence for each set of things kept on the map */
+        switch (full ? 8 : (keep_traps ? 1 : 0) | (keep_objs ? 2 : 0)
+                         | (keep_mons ? 4 : 0)) {
+        case 8:
+            pline("Showing underlying terrain only...");
+            break;
+        case 0:
+            pline("Showing known terrain only...");
+            break;
+        case 1:
+            pline("Showing known terrain and traps only...");
+            break;
+        case 2:
+            pline("Showing known terrain and objects only...");
+            break;
+        case 4:
+            pline("Showing known terrain and monsters only...");
+            break;
+        case 3:
+            pline("Showing known terrain, traps, and objects only...");
+            break;
+        case 5:
+            pline("Showing known terrain, traps, and monsters only...");
+            break;
+        case 6:
+            pline("Showing known terrain, objects, and monsters only...");
+            break;
+        default:
+            pline("Showing known terrain, traps, objects, and monsters "
+                  "only...");
+            break;
         }
-        pline("Showing %s only...", buf);
 
         /* allow player to move cursor around and get autodescribe feedback
            based on what is visible now rather than what is on 'real' map */

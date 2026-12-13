@@ -50,7 +50,10 @@ staticfn void domenucontrols(void);
 extern void port_help(void);
 #endif
 staticfn char *setopt_cmd(char *) NONNULL NONNULLARG1;
-staticfn boolean add_quoted_engraving(coordxy, coordxy, char *, boolean)
+staticfn const char *cmap_word(int, const char *);
+staticfn const char *farlook_first(const char *);
+staticfn const char *symword(const char *);
+staticfn boolean add_quoted_engraving(coordxy, coordxy, char *, int, boolean)
                                                                   NONNULLARG3;
 
 enum checkfileflags {
@@ -81,7 +84,7 @@ is_swallow_sym(int c)
 staticfn int
 append_str(char *buf, const char *new_str)
 {
-    static const char sep[] = " or ";
+    char sep[32];
     size_t oldlen, space_left;
 
     if (strstri(buf, new_str))
@@ -97,9 +100,10 @@ append_str(char *buf, const char *new_str)
 
     /* some space available, but not necessarily enough for full append */
     space_left = BUFSZ - 1 - oldlen;  /* space remaining in buf */
+    i18n_snprintf_fit(sep, sizeof sep, " or ");
     (void) strncat(buf, sep, space_left);
-    if (space_left > sizeof sep - 1)
-        (void) strncat(buf, new_str, space_left - (sizeof sep - 1));
+    if (space_left > strlen(sep))
+        (void) strncat(buf, new_str, space_left - strlen(sep));
     return 1; /* something was appended, possibly just part of " or " */
 }
 
@@ -108,25 +112,42 @@ char *
 self_lookat(char *outbuf)
 {
     char race[QBUFSZ], trapbuf[QBUFSZ];
+    const char *who;
+    boolean invis;
 
     /* include race with role unless polymorphed */
     race[0] = '\0';
     if (!Upolyd)
-        Sprintf(race, "%s ", gu.urace.adj);
-    Sprintf(outbuf, "%s%s%s called %s",
-            /* being blinded may hide invisibility from self */
-            (Invis && (senseself() || !Blind)) ? "invisible " : "", race,
-            pmname(&mons[u.umonnum], Ugender), svp.plname);
+        Strcpy(race, urace_shown(RW_ADJ, flags.female));
+    /* the monster the hero is: the role's own when not polymorphed */
+    who = i18n_sexterm("monster", pmname(&mons[u.umonnum], Ugender),
+                       Ugender == FEMALE);
+    /* being blinded may hide invisibility from self */
+    invis = (Invis && (senseself() || !Blind));
+    if (invis && *race)
+        i18n_snprintf_fit(outbuf, BUFSZ, "invisible %s %s called %s", race,
+                          who, svp.plname);
+    else if (invis)
+        i18n_snprintf_fit(outbuf, BUFSZ, "invisible %s called %s",
+                          who, svp.plname);
+    else if (*race)
+        i18n_snprintf_fit(outbuf, BUFSZ, "%s %s called %s", race,
+                          who, svp.plname);
+    else
+        i18n_snprintf_fit(outbuf, BUFSZ, "%s called %s",
+                          who, svp.plname);
     if (u.usteed)
-        Sprintf(eos(outbuf), ", mounted on %s", y_monnam(u.usteed));
+        i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
+                          ", mounted on %s", y_monnam(u.usteed));
     if (u.uundetected || (Upolyd && U_AP_TYPE)
         || visible_region_at(u.ux, u.uy))
         mhidden_description(&gy.youmonst,
                             MHID_PREFIX | MHID_ARTICLE | MHID_REGION,
                             eos(outbuf));
     if (Punished)
-        Sprintf(eos(outbuf), ", chained to %s",
-                uball ? ansimpleoname(uball) : "nothing?");
+        i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
+                          ", chained to %s",
+                          uball ? ansimpleoname(uball) : "nothing?");
     if (u.utrap) /* bear trap, pit, web, in-floor, in-lava, tethered */
         Sprintf(eos(outbuf), ", %s", trap_predicament(trapbuf, 0, FALSE));
     return outbuf;
@@ -172,14 +193,12 @@ trap_description(char *outbuf, int tnum, coordxy x, coordxy y)
      * traps now (defined trap types but not part of ftrap chain).
      */
     if (trapped_chest_at(tnum, x, y))
-        Strcpy(outbuf, "trapped chest"); /* might actually be a large box */
+        /* might actually be a large box */
+        Strcpy(outbuf, cmap_name(S_trapped_chest));
     else if (trapped_door_at(tnum, x, y))
-        Strcpy(outbuf, "trapped door"); /* not "trap door"... */
-    else {
-        i18n_names_suspend(1); /* farlook is built in English */
+        Strcpy(outbuf, cmap_name(S_trapped_door)); /* not "trap door"... */
+    else
         Strcpy(outbuf, trapname(tnum, FALSE));
-        i18n_names_suspend(-1);
-    }
     return;
 }
 
@@ -208,9 +227,9 @@ mhidden_description(
     if (M_AP_TYPE(mon) == M_AP_FURNITURE
         || M_AP_TYPE(mon) == M_AP_OBJECT) {
         if (incl_prefix)
-            Strcpy(outbuf, ", mimicking ");
+            i18n_snprintf_fit(outbuf, BUFSZ, ", mimicking ");
         if (M_AP_TYPE(mon) == M_AP_FURNITURE) {
-            what = defsyms[mon->mappearance].explanation;
+            what = cmap_name(mon->mappearance);
             if (incl_article)
                 what = an(what);
             Strcat(outbuf, what);
@@ -237,27 +256,31 @@ mhidden_description(
     } else if (M_AP_TYPE(mon) == M_AP_MONSTER) {
         if (show_altmon) {
             if (incl_prefix)
-                Strcat(outbuf, ", masquerading as ");
+                i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
+                                  ", masquerading as ");
             what = pmname(&mons[mon->mappearance], Mgender(mon));
             if (incl_prefix)
                 what = an(what);
             Strcat(outbuf, what);
         }
     } else if (isyou ? u.uundetected : mon->mundetected) {
-        Strcpy(outbuf, ", hiding");
+        i18n_snprintf_fit(outbuf, BUFSZ, ", hiding");
         if (hides_under(mon->data)) {
-            Strcat(outbuf, " under ");
+            i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf), " under ");
             /* remembered glyph, not glyph_at() which is 'mon' */
             if (glyph_is_object(glyph))
                 goto objfrommap;
             Strcat(outbuf, something);
         } else if (is_hider(mon->data)) {
-            Sprintf(eos(outbuf), " on the %s",
-                    ceiling_hider(mon->data) ? "ceiling"
-                       : surface(x, y)); /* trapper */
+            i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
+                              " on the %s",
+                              ceiling_hider(mon->data)
+                                  ? i18n_term("terrain", "ceiling", 1L)
+                                  : surface(x, y)); /* trapper */
         } else {
             if (mon->data->mlet == S_EEL && is_pool(x, y))
-                Strcat(outbuf, " in murky water");
+                i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
+                                  " in murky water");
         }
     }
 
@@ -276,8 +299,9 @@ mhidden_description(
             boolean poison_gas = (glyph_is_cmap(rglyph)
                                   && glyph_to_cmap(rglyph) == S_poisoncloud);
 
-            Snprintf(eos(outbuf), BUFSZ - buflen, ", in a cloud of %s",
-                     poison_gas ? "poison gas" : "vapor");
+            i18n_snprintf_fit(eos(outbuf), BUFSZ - buflen,
+                              poison_gas ? ", in a cloud of poison gas"
+                                         : ", in a cloud of vapor");
         }
     }
 }
@@ -387,6 +411,7 @@ look_at_object(
 {
     struct obj *otmp = 0;
     boolean fakeobj = object_from_map(glyph, x, y, &otmp);
+    char name[BUFSZ];
 
     if (otmp) {
         Strcpy(buf, (otmp->otyp != STRANGE_OBJECT)
@@ -401,23 +426,29 @@ look_at_object(
         Strcpy(buf, something); /* sanity precaution */
     }
 
+    /* where it is: each way is a whole format around the name, so that
+       a language can put the words where it needs them */
+    Strcpy(name, buf);
     if (otmp && otmp->where == OBJ_BURIED)
-        Strcat(buf, " (buried)");
+        i18n_snprintf_fit(buf, BUFSZ, "%s (buried)", name);
     /* check TREE before STONE due to level.flags.arboreal */
     else if (IS_TREE(levl[x][y].typ))
         /* "dangling": "hanging" could imply that it's growing on this tree */
-        Snprintf(eos(buf), BUFSZ - strlen(buf), " %s in a tree",
-                 (otmp && is_treefruit(otmp)) ? "dangling" : "stuck");
+        i18n_snprintf_fit(buf, BUFSZ,
+                          (otmp && is_treefruit(otmp))
+                              ? "%s dangling in a tree"
+                              : "%s stuck in a tree", name);
     else if (levl[x][y].typ == STONE || levl[x][y].typ == SCORR)
-        Strcat(buf, " embedded in stone");
+        i18n_snprintf_fit(buf, BUFSZ, "%s embedded in stone", name);
     else if (IS_WALL(levl[x][y].typ) || levl[x][y].typ == SDOOR)
-        Strcat(buf, " embedded in a wall");
+        i18n_snprintf_fit(buf, BUFSZ, "%s embedded in a wall", name);
     else if (closed_door(x, y))
-        Strcat(buf, " embedded in a door");
+        i18n_snprintf_fit(buf, BUFSZ, "%s embedded in a door", name);
     else if (is_pool(x, y))
-        Strcat(buf, " in water");
+        i18n_snprintf_fit(buf, BUFSZ, "%s in water", name);
     else if (is_lava(x, y))
-        Strcat(buf, " in molten lava"); /* [can this ever happen?] */
+        /* [can this ever happen?] */
+        i18n_snprintf_fit(buf, BUFSZ, "%s in molten lava", name);
     return;
 }
 
@@ -428,29 +459,48 @@ look_at_monster(
     coordxy x, coordxy y)
 {
     char *name, monnambuf[BUFSZ], healthbuf[BUFSZ];
+    const char *health;
     boolean accurate = !Hallucination;
+    int tail, how; /* tail: 0 no, 1 of a, 2 of; how: 1 tame, 2 peaceful */
 
     name = (mtmp->data == &mons[PM_COYOTE] && accurate)
               ? coyotename(mtmp, monnambuf)
               : distant_monnam(mtmp, ARTICLE_NONE, monnambuf);
-    Sprintf(buf, "%s%s%s%s",
-            (mtmp->mx != x || mtmp->my != y)
-                ? ((mtmp->isshk && accurate) ? "tail of " : "tail of a ")
-                : "",
-            accurate ? monhealthdescr(mtmp, TRUE, healthbuf) : "",
-            (mtmp->mtame && accurate)
-                ? "tame "
-                : (mtmp->mpeaceful && accurate)
-                    ? "peaceful "
-                    : "",
-            name);
+    tail = (mtmp->mx != x || mtmp->my != y) ? ((mtmp->isshk && accurate)
+                                               ? 2 : 1) : 0;
+    how = (mtmp->mtame && accurate) ? 1
+          : (mtmp->mpeaceful && accurate) ? 2 : 0;
+    health = accurate ? monhealthdescr(mtmp, TRUE, healthbuf) : "";
+    if (*health) {
+        /* [disabled] health goes between the tail and the rest, in English */
+        Sprintf(buf, "%s%s%s%s",
+                tail ? (tail == 2 ? "tail of " : "tail of a ") : "", health,
+                how == 1 ? "tame " : how == 2 ? "peaceful " : "", name);
+    } else if (how == 1) {
+        i18n_snprintf_fit(buf, BUFSZ, tail == 0 ? "tame %s"
+                                      : tail == 1 ? "tail of a tame %s"
+                                        : "tail of tame %s", name);
+    } else if (how == 2) {
+        i18n_snprintf_fit(buf, BUFSZ, tail == 0 ? "peaceful %s"
+                                      : tail == 1 ? "tail of a peaceful %s"
+                                        : "tail of peaceful %s", name);
+    } else if (tail == 1) {
+        i18n_snprintf_fit(buf, BUFSZ, "tail of a %s", name);
+    } else if (tail == 2) {
+        i18n_snprintf_fit(buf, BUFSZ, "tail of %s", name);
+    } else {
+        Strcpy(buf, name);
+    }
     if (u.ustuck == mtmp) {
         if (u.uswallow || iflags.save_uswallow) /* monster detection */
-            Strcat(buf, digests(mtmp->data) ? ", swallowing you"
-                                            : ", engulfing you");
+            i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf),
+                              digests(mtmp->data) ? ", swallowing you"
+                                                  : ", engulfing you");
+        else if (Upolyd && sticks(gy.youmonst.data))
+            i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf), ", being held");
         else
-            Strcat(buf, (Upolyd && sticks(gy.youmonst.data))
-                          ? ", being held" : ", holding you");
+            i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf),
+                              ", holding you");
     }
     /* if mtmp isn't able to move (other than because it is a type of
        monster that never moves), say so [excerpt from mstatusline() for
@@ -458,25 +508,25 @@ look_at_monster(
     if (mtmp->mfrozen)
         /* unfortunately mfrozen covers temporary sleep and being busy
            (donning armor, for instance) as well as paralysis */
-        Strcat(buf, ", can't move (paralyzed or sleeping or busy)");
+        i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf),
+                          ", can't move (paralyzed or sleeping or busy)");
     else if (mtmp->msleeping)
         /* sleeping for an indeterminate duration */
-        Strcat(buf, ", asleep");
+        i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf), ", asleep");
     else if ((mtmp->mstrategy & STRAT_WAITMASK) != 0)
         /* arbitrary reason why it isn't moving */
-        Strcat(buf, ", meditating");
+        i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf), ", meditating");
 
     if (mtmp->mleashed)
-        Strcat(buf, ", leashed to you");
+        i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf), ", leashed to you");
     if (mtmp->mtrapped && cansee(mtmp->mx, mtmp->my)) {
         struct trap *t = t_at(mtmp->mx, mtmp->my);
         int tt = t ? t->ttyp : NO_TRAP;
 
         /* newsym lets you know of the trap, so mention it here */
         if (tt == BEAR_TRAP || is_pit(tt) || tt == WEB) {
-            i18n_names_suspend(1); /* the monster line is built in English */
-            Sprintf(eos(buf), ", trapped in %s", an(trapname(tt, FALSE)));
-            i18n_names_suspend(-1);
+            i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf),
+                              ", trapped in %s", an(trapname(tt, FALSE)));
             t->tseen = 1;
         }
     }
@@ -557,6 +607,35 @@ look_at_monster(
             }
         } /* seen by something other than normal vision */
     } /* monbuf is non-null */
+}
+
+/* what the player calls a map symbol: its explanation, or the language's
+   word for it.  Traps are words of context "trap" (as trapname() says
+   them), everything else of context "feature"; the key is the English
+   explanation.  This is for display only: code that compares what a
+   symbol is called keeps reading defsyms[].explanation */
+const char *
+cmap_name(int idx)
+{
+    return cmap_word(idx, defsyms[idx].explanation);
+}
+
+/* the word for the map symbol idx (or its negative, for the alternate
+   description of S_pool) whose English name is 'what': a description built
+   from the explanation, like the shortened "pool" or "lava" of farlook */
+staticfn const char *
+cmap_word(int idx, const char *what)
+{
+    return i18n_term(is_cmap_trap(abs(idx)) ? "trap" : "feature", what, 1L);
+}
+
+/* the language's word for a dungeon feature the game names in English with
+   a string of its own ("broken door", "set of iron bars", "solid ice"),
+   or the English one */
+const char *
+featname(const char *what)
+{
+    return i18n_term("feature", what, 1L);
 }
 
 /* describe a pool location's contents; might return a static buffer so
@@ -727,7 +806,7 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
     } else if (u.uswallow) {
         /* when swallowed, we're only called for spots adjacent to hero,
            and blindness doesn't prevent hero from feeling what holds him */
-        Sprintf(buf, "interior of %s", mon_nam(u.ustuck));
+        i18n_snprintf_fit(buf, BUFSZ, "interior of %s", mon_nam(u.ustuck));
         pm = u.ustuck->data;
     } else if (glyph_is_monster(glyph)) {
         if ((mtmp = m_at(x, y)) != 0) {
@@ -750,75 +829,87 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
     } else if (glyph_is_invisible(glyph)) {
         Strcpy(buf, invisexplain); /* redundant; handled by caller */
     } else if (glyph_is_nothing(glyph)) {
-        Strcpy(buf, "dark part of a room");
+        Strcpy(buf, featname("dark part of a room"));
     } else if (glyph_is_unexplored(glyph)) {
         if (Underwater && !Is_waterlevel(&u.uz)) {
             /* "unknown" == previously mapped but not visible when
                submerged; better terminology appreciated... */
-            Strcpy(buf, (next2u(x, y)) ? "land" : "unknown");
+            Strcpy(buf, featname((next2u(x, y)) ? "land" : "unknown"));
         } else {
-            Strcpy(buf, "unexplored area");
+            Strcpy(buf, featname("unexplored area"));
         }
     } else if (glyph_is_cmap(glyph)) {
         int amsk;
         aligntyp algn;
         short symidx = glyph_to_cmap(glyph);
+        const char *aligned, *word;
 
         switch (symidx) {
         case S_altar:
             amsk = altarmask_at(x, y);
             algn = Amask2align(amsk & AM_MASK);
-            Sprintf(buf, "%s %saltar",
-                    /* like endgame high priests, endgame high altars
-                       are only recognizable when immediately adjacent */
-                    (Is_astralevel(&u.uz) && !next2u(x, y)
-                     && (amsk & AM_SANCTUM))
-                        ? "aligned"
-                        : align_str(algn),
-                    (amsk & AM_SANCTUM) ? "high " : "");
+            /* like endgame high priests, endgame high altars
+               are only recognizable when immediately adjacent */
+            aligned = (Is_astralevel(&u.uz) && !next2u(x, y)
+                       && (amsk & AM_SANCTUM))
+                          ? "aligned" : align_str(algn);
+            i18n_snprintf_fit(buf, BUFSZ,
+                              (amsk & AM_SANCTUM) ? "%s high altar"
+                                                  : "%s altar",
+                              i18n_term("align", aligned, 1L));
             break;
         case S_ndoor:
             if (is_drawbridge_wall(x, y) >= 0)
-                Strcpy(buf, "open drawbridge portcullis");
+                Strcpy(buf, featname("open drawbridge portcullis"));
             else if ((levl[x][y].doormask & ~D_TRAPPED) == D_BROKEN)
-                Strcpy(buf, "broken door");
+                Strcpy(buf, featname("broken door"));
             else
-                Strcpy(buf, "doorway");
+                Strcpy(buf, featname("doorway"));
             break;
         case S_cloud:
-            Strcpy(buf,
-                   Is_airlevel(&u.uz) ? "cloudy area" : "fog/vapor cloud");
+            Strcpy(buf, featname(Is_airlevel(&u.uz) ? "cloudy area"
+                                                    : "fog/vapor cloud"));
             break;
         case S_pool:
         case S_water: /* was Plane of Water, now that or "wall of water" */
         case S_lava:
         case S_lavawall:
         case S_ice: /* for hallucination; otherwise defsyms[] would be fine */
-            i18n_names_suspend(1); /* farlook is built in English */
+            /* the phrase is English until it is looked up */
+            i18n_names_suspend(1);
             Strcpy(buf, waterbody_name(x, y));
             i18n_names_suspend(-1);
+            if (!strcmp(buf, "ice")) /* say how thick it is */
+                (void) ice_descr(x, y, buf);
+            word = featname(buf);
+            if (word != buf)
+                Strcpy(buf, word);
             break;
         case S_engroom:
         case S_engrcorr:
-            Strcpy(buf, "engraving");
+            Strcpy(buf, featname("engraving"));
             break;
         case S_stone:
             if (!levl[x][y].seenv) {
-                Strcpy(buf, "unexplored");
+                Strcpy(buf, featname("unexplored"));
                 break;
             } else if (Underwater && !Is_waterlevel(&u.uz)) {
                 /* "unknown" == previously mapped but not visible when
                    submerged; better terminology appreciated... */
-                Strcpy(buf, (next2u(x, y)) ? "land" : "unknown");
+                Strcpy(buf, featname((next2u(x, y)) ? "land" : "unknown"));
                 break;
             } else if (levl[x][y].typ == STONE || levl[x][y].typ == SCORR) {
-                Strcpy(buf, "stone");
+                Strcpy(buf, featname("stone"));
                 break;
             }
             FALLTHROUGH;
             /*FALLTHRU*/
         default:
-            Strcpy(buf, defsyms[symidx].explanation);
+            if (symidx == S_dnstair && on_level(&u.uz, &qstart_level)
+                && !ok_to_quest())
+                Strcpy(buf, featname("blocked staircase down"));
+            else
+                Strcpy(buf, cmap_name(symidx));
             break;
         }
     } else { /* not mon, obj, trap, or cmap */
@@ -1157,6 +1248,28 @@ checkfile(
     return res;
 }
 
+/* *firstmatch must outlive the word it points to, which the language's word
+   (made by i18n_term()) does not, so keep a copy of it */
+staticfn const char *
+farlook_first(const char *word)
+{
+    static char keep[BUFSZ];
+
+    if (!i18n_names())
+        return word;
+    Snprintf(keep, sizeof keep, "%s", word);
+    return keep;
+}
+
+/* the language's word for what a symbol stands for, the explanation of a
+   monster or object class ("dog or other canine", "iron chain"): a word of
+   context "symbol" under its English explanation */
+staticfn const char *
+symword(const char *what)
+{
+    return i18n_term("symbol", what, 1L);
+}
+
 /* extracted from do_screen_description() */
 staticfn int
 add_cmap_descr(
@@ -1173,7 +1286,7 @@ add_cmap_descr(
     char *out_str)      /* input/output: current description gets appended */
 {
     char *mbuf = NULL;
-    const char *p;
+    const char *p, *lx;
     int absidx = abs(idx);
 
     if (glyph == NO_GLYPH) {
@@ -1245,17 +1358,21 @@ add_cmap_descr(
                     );
     }
 
+    /* what is said is the language's word; the decisions above and below
+       are made on the English one */
+    lx = cmap_word(idx, x_str);
+
     if (!found) {
         /* this is the first match */
         if (is_cmap_trap(idx) && idx != S_vibrating_square) {
-            Sprintf(out_str, "%sa trap", prefix);
+            Sprintf(out_str, "%s%s", prefix, an(featname("trap")));
             *hit_trap = TRUE;
         } else {
-            Sprintf(out_str, "%s%s", prefix, (article == 2) ? the(x_str)
-                                             : (article == 1) ? an(x_str)
-                                               : x_str);
+            Sprintf(out_str, "%s%s", prefix, (article == 2) ? the(lx)
+                                             : (article == 1) ? an(lx)
+                                               : lx);
         }
-        *firstmatch = x_str;
+        *firstmatch = farlook_first(lx);
         found = 1;
     } else if (!(*hit_trap && is_cmap_trap(idx))
                && !(found >= 3 && is_cmap_drawbridge(idx))
@@ -1265,9 +1382,9 @@ add_cmap_descr(
                    || (glyph_is_trap(glyph)
                        && glyph_to_trap(glyph) == VIBRATING_SQUARE))) {
         /* append unless out_str already contains the string to append */
-        found += append_str(out_str, (article == 2) ? the(x_str)
-                                     : (article == 1) ? an(x_str)
-                                       : x_str);
+        found += append_str(out_str, (article == 2) ? the(lx)
+                                     : (article == 1) ? an(lx)
+                                       : lx);
         if (is_cmap_trap(idx) && idx != S_vibrating_square)
             *hit_trap = TRUE;
     }
@@ -1341,11 +1458,11 @@ do_screen_description(
         /* we know 'found' is zero here, but guard against some other
            special case being inserted ahead of us someday */
         if (!found) {
-            Sprintf(out_str, "%s%s", prefix, x_str);
-            *firstmatch = x_str;
+            Sprintf(out_str, "%s%s", prefix, featname(x_str));
+            *firstmatch = farlook_first(featname(x_str));
             found++;
         } else {
-            found += append_str(out_str, x_str); /* not 'an(x_str)' */
+            found += append_str(out_str, featname(x_str)); /* not an() */
         }
         /* for is_swallow_sym(), we want to list the current symbol's
            other possibilities (wand for '/', throne for '\\', &c) so
@@ -1366,11 +1483,13 @@ do_screen_description(
                 need_to_look = TRUE;
                 if (!found) {
                     Sprintf(out_str, "%s%s",
-                            prefix, an(def_monsyms[i].explain));
-                    *firstmatch = def_monsyms[i].explain;
+                            prefix, an(symword(def_monsyms[i].explain)));
+                    *firstmatch
+                        = farlook_first(symword(def_monsyms[i].explain));
                     found++;
                 } else {
-                    found += append_str(out_str, an(def_monsyms[i].explain));
+                    found += append_str(out_str,
+                                        an(symword(def_monsyms[i].explain)));
                 }
             }
         }
@@ -1381,7 +1500,7 @@ do_screen_description(
                        && u_at(cc.x, cc.y))
                     : (sym == def_monsyms[S_HUMAN].sym && !flags.showrace))
             && !(Race_if(PM_HUMAN) || Race_if(PM_ELF)) && !Upolyd)
-            found += append_str(out_str, "you"); /* tack on "or you" */
+            found += append_str(out_str, symword("you")); /* "or you" */
     }
 
     /* Now check for objects */
@@ -1420,15 +1539,15 @@ do_screen_description(
                     continue;
                 }
                 if (!found) {
-                    Sprintf(out_str, "%s%s", prefix, an(oc_ptr));
+                    Sprintf(out_str, "%s%s", prefix, an(symword(oc_ptr)));
                     /* note: if the value assigned to *firstmatch ever
                        becomes dynamically constructed, it will need to be
                        copied into a static buffer; as of now, all alternate
                        values are string literals and implicitly static */
-                    *firstmatch = oc_ptr;
+                    *firstmatch = farlook_first(symword(oc_ptr));
                     found++;
                 } else {
-                    found += append_str(out_str, an(oc_ptr));
+                    found += append_str(out_str, an(symword(oc_ptr)));
                 }
             }
         }
@@ -1441,22 +1560,22 @@ do_screen_description(
                                                        : invisexplain;
 
         if (!found) {
-            Sprintf(out_str, "%s%s", prefix, an(unseen_explain));
-            *firstmatch = unseen_explain;
+            Sprintf(out_str, "%s%s", prefix, an(symword(unseen_explain)));
+            *firstmatch = farlook_first(symword(unseen_explain));
             found++;
         } else {
-            found += append_str(out_str, an(unseen_explain));
+            found += append_str(out_str, an(symword(unseen_explain)));
         }
     }
     if ((glyph && glyph_is_nothing(glyph))
         || (looked && sym == gs.showsyms[SYM_NOTHING + SYM_OFF_X])) {
         x_str = "the dark part of a room";
         if (!found) {
-            Sprintf(out_str, "%s%s", prefix, x_str);
-            *firstmatch = x_str;
+            Sprintf(out_str, "%s%s", prefix, featname(x_str));
+            *firstmatch = farlook_first(featname(x_str));
             found++;
         } else {
-            found += append_str(out_str, x_str);
+            found += append_str(out_str, featname(x_str));
         }
     }
     if ((glyph && glyph_is_unexplored(glyph))
@@ -1465,11 +1584,11 @@ do_screen_description(
         if (submerged)
             x_str = "land"; /* replace "unexplored" */
         if (!found) {
-            Sprintf(out_str, "%s%s", prefix, x_str);
-            *firstmatch = x_str;
+            Sprintf(out_str, "%s%s", prefix, featname(x_str));
+            *firstmatch = farlook_first(featname(x_str));
             found++;
         } else {
-            found += append_str(out_str, x_str);
+            found += append_str(out_str, featname(x_str));
         }
     }
     /* Now check for graphics symbols */
@@ -1562,11 +1681,11 @@ do_screen_description(
     if (skipped_venom && found < 2) {
         x_str = def_oc_syms[VENOM_CLASS].explain;
         if (!found) {
-            Sprintf(out_str, "%s%s", prefix, an(x_str));
-            *firstmatch = x_str;
+            Sprintf(out_str, "%s%s", prefix, an(symword(x_str)));
+            *firstmatch = farlook_first(symword(x_str));
             found++;
         } else {
-            found += append_str(out_str, an(x_str));
+            found += append_str(out_str, an(symword(x_str)));
         }
     }
 
@@ -1613,11 +1732,14 @@ do_screen_description(
      * an ambiguous explanation by something more detailed.
      */
 
-    if (found > 4)
+    if (found > 4) {
         /* 3.6.3: this used to be "That can be many things" (without prefix)
            which turned it into a sentence that lacked its terminating period;
            we could add one below but reinstating the prefix here is better */
-        Sprintf(out_str, "%scan be many things", prefix);
+        Strcpy(out_str, prefix);
+        i18n_snprintf_fit(eos(out_str), BUFSZ - strlen(out_str),
+                          "can be many things");
+    }
 
  didlook:
     if (looked) {
@@ -1627,27 +1749,33 @@ do_screen_description(
             char monbuf[BUFSZ];
             char temp_buf[BUFSZ];
 
+            int ekind = 0; /* 1: engraving, 2: grave, as the map shows it */
+
             pm = lookat(cc.x, cc.y, look_buf, monbuf);
             if (pm && for_supplement)
                 *for_supplement = pm;
-            if (!strcmp(look_buf, "ice"))
-                (void) ice_descr(cc.x, cc.y, look_buf);
-            if (!strcmp(look_buf, "staircase down")
-                && on_level(&u.uz, &qstart_level) && !ok_to_quest())
-                Strcpy(look_buf, "blocked staircase down");
+            if (glyph_is_cmap(glyph)) {
+                int sidx = glyph_to_cmap(glyph);
+
+                ekind = is_cmap_engraving(sidx) ? 1
+                        : (sidx == S_grave) ? 2 : 0;
+            }
 
             if (look_buf[0] != '\0')
                 *firstmatch = look_buf;
             if (*(*firstmatch)) {
                 Snprintf(temp_buf, sizeof temp_buf, " (%s", *firstmatch);
-                (void) add_quoted_engraving(cc.x, cc.y, temp_buf, FALSE);
+                (void) add_quoted_engraving(cc.x, cc.y, temp_buf, ekind,
+                                            FALSE);
                 {
                     /* a long engraving can fill temp_buf; leave room for
-                       ')' within what out_str can still take */
+                       ')' within what out_str can still take, cutting
+                       between characters as the text may be translated */
                     int room = BUFSZ - 2 - (int) strlen(out_str);
 
                     if ((int) strlen(temp_buf) > room)
-                        temp_buf[max(room, 0)] = '\0';
+                        temp_buf[utf8_cut_bytes(temp_buf,
+                                                (size_t) max(room, 0))] = '\0';
                 }
                 Strcat(temp_buf, ")");
                 (void) strncat(out_str, temp_buf,
@@ -1658,7 +1786,8 @@ do_screen_description(
 		found = 1; /* we have something to look up */
             }
             if (monbuf[0]) {
-                Snprintf(temp_buf, sizeof temp_buf, " [seen: %s]", monbuf);
+                i18n_snprintf_fit(temp_buf, sizeof temp_buf, " [seen: %s]",
+                                  monbuf);
                 (void) strncat(out_str, temp_buf,
                                BUFSZ - strlen(out_str) - 1);
             }
@@ -1673,22 +1802,23 @@ staticfn boolean
 add_quoted_engraving(
     coordxy x, coordxy y,
     char *buf,
+    int what,      /* 1: the map location shows an engraving, 2: a grave */
     boolean force) /* True: '/e' or '/E', False: '//' or ';' */
 {
     char temp_buf[BUFSZ];
     struct engr *ep = engr_at(x, y);
-    boolean floorengr = !strcmp(buf, " (engraving"),
-            headstone = !strcmp(buf, " (grave");
+    boolean floorengr = (what == 1), headstone = (what == 2);
 
     /*
      * If there is no engraving here, there's nothing to do; just return.
      *
-     * When buf[] is " (engraving" or " (grave" then we're looking at an
-     * engraving and we'll add its text.  Caller supplies the closing paren.
+     * When the location shows an engraving or a grave then we're looking
+     * at an engraving and we'll add its text (the caller says so; buf[]
+     * may be in the language).  Caller supplies the closing paren.
      *
-     * If buf[] contains anything else, we're looking at something (monster
-     * or object) that happens to be on top of an engraving, so we won't
-     * append the engraving text.
+     * Otherwise we're looking at something (monster or object) that
+     * happens to be on top of an engraving, so we won't append the
+     * engraving text.
      */
     if (!ep)
         return FALSE;
@@ -1697,14 +1827,18 @@ add_quoted_engraving(
         return FALSE;
 
     if (ep->eread)
-        Snprintf(temp_buf, sizeof temp_buf, " with %s: \"%s\"",
-                 headstone ? "headstone reading" : "remembered text",
-                 ep->engr_txt[remembered_text]);
+        i18n_snprintf_fit(temp_buf, sizeof temp_buf,
+                          headstone ? " with headstone reading: \"%s\""
+                                    : " with remembered text: \"%s\"",
+                          ep->engr_txt[remembered_text]);
     else
-        Snprintf(temp_buf, sizeof temp_buf, " %s you haven't read",
-                 headstone ? "whose headstone" : "that");
+        i18n_snprintf_fit(temp_buf, sizeof temp_buf,
+                          headstone ? " whose headstone you haven't read"
+                                    : " that you haven't read");
 
-    (void) strncat(buf, temp_buf, BUFSZ - strlen(buf) - 1);
+    /* what does not fit is cut between characters */
+    temp_buf[utf8_cut_bytes(temp_buf, BUFSZ - strlen(buf) - 1)] = '\0';
+    Strcat(buf, temp_buf);
     return TRUE;
 }
 
@@ -1987,6 +2121,21 @@ do_look(int mode, coord *click_cc)
 
                 supplemental_name[0] = '\0';
                 Strcpy(temp_buf, firstmatch);
+                if (i18n_names()) {
+                    /* the data file is English: look up what farlook says
+                       with the language suspended, not what it said */
+                    char out2[BUFSZ];
+                    const char *first2 = "";
+
+                    i18n_names_suspend(1);
+                    (void) do_screen_description(cc, (from_screen
+                                                      || clicklook), sym,
+                                                 out2, &first2,
+                                                 (struct permonst **) 0);
+                    i18n_names_suspend(-1);
+                    if (*first2)
+                        Strcpy(temp_buf, first2);
+                }
                 (void) checkfile(temp_buf, pm,
                                  (ans == LOOK_VERBOSE) ? chkfilDontAsk
                                                        : chkfilNone,
@@ -2212,7 +2361,11 @@ look_engrs(boolean nearby)
                 continue;
             is_headstone = IS_GRAVE(svl.lastseentyp[x][y]);
             Sprintf(lookbuf, " (%s", is_headstone ? "grave" : "engraving");
-            (void) add_quoted_engraving(x, y, lookbuf, TRUE);
+            /* the text is cut and pasted below as English */
+            i18n_names_suspend(1);
+            (void) add_quoted_engraving(x, y, lookbuf, is_headstone ? 2 : 1,
+                                        TRUE);
+            i18n_names_suspend(-1);
             /* the paren is used by farlook and add_quoted_engraving()
                expected to see it; we don't want it here */
             if (is_headstone) {

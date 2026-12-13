@@ -252,6 +252,11 @@ extern const struct Role roles[]; /* table of available roles */
 #define ROLE_NONE (-1)
 #define ROLE_RANDOM (-2)
 
+/* which word of a race race_shown() gives */
+#define RW_NOUN 0 /* human, elf */
+#define RW_ADJ 1  /* human, elven */
+#define RW_COLL 2 /* humanity, elvenkind */
+
 /*** Unified structure specifying race information ***/
 
 struct Race {

@@ -182,7 +182,9 @@ known_branch_stairs(stairway *sway)
     return (sway && sway->tolev.dnum != u.uz.dnum && sway->u_traversed);
 }
 
-/* describe staircase 'sway' based on whether hero knows the destination */
+/* describe staircase 'sway' based on whether hero knows the destination;
+   in the language, if it has the words, put together by catalog formats;
+   outbuf must hold BUFSZ bytes */
 char *
 stairs_description(
     stairway *sway, /* stairs/ladder to describe */
@@ -193,6 +195,7 @@ stairs_description(
 {
     d_level tolev;
     const char *stairs, *updown;
+    char key[BUFSZ];
 
     tolev = sway->tolev;
     stairs = sway->isladder ? "ladder" : stcase ? "staircase" : "stairs";
@@ -200,36 +203,46 @@ stairs_description(
 
     if (!known_branch_stairs(sway)) {
         /* ordinary stairs or branch stairs to not-yet-visited branch */
-        Sprintf(outbuf, "%s %s", stairs, updown);
+        Sprintf(key, "%s %s", stairs, updown);
+        Strcpy(outbuf, featname(key));
         if (sway->u_traversed) {
             boolean specialdepth = (tolev.dnum == quest_dnum
                                     || single_level_branch(&tolev)); /* knox */
             int to_dlev = specialdepth ? dunlev(&tolev) : depth(&tolev);
 
-            Sprintf(eos(outbuf), " to level %d", to_dlev);
+            Strcpy(key, outbuf);
+            i18n_snprintf_fit(outbuf, BUFSZ, "%s to level %d", key, to_dlev);
         }
     } else if (u.uz.dnum == 0 && u.uz.dlevel == 1 && sway->up) {
         /* stairs up from level one are a special case; they are marked
            as having been traversed because the hero obviously started
            the game by coming down them, but the remote side varies
            depending on whether the Amulet is being carried */
-        Sprintf(outbuf, "%s%s %s %s",
-                !u.uhave.amulet ? "" : "branch ",
-                stairs, updown,
-                !u.uhave.amulet ? "out of the dungeon"
-                /* minimize our expectations about what comes next */
-                : (on_level(&tolev, &earth_level)
-                   || on_level(&tolev, &air_level)
-                   || on_level(&tolev, &fire_level)
-                   || on_level(&tolev, &water_level))
-                  ? "to the Elemental Planes"
-                  : "to the end game");
+        Sprintf(key, "%s%s %s", !u.uhave.amulet ? "" : "branch ",
+                stairs, updown);
+        Strcpy(outbuf, featname(key));
+        Strcpy(key, outbuf);
+        i18n_snprintf_fit(outbuf, BUFSZ,
+                          !u.uhave.amulet ? "%s out of the dungeon"
+                          /* minimize our expectations about what comes
+                             next */
+                          : (on_level(&tolev, &earth_level)
+                             || on_level(&tolev, &air_level)
+                             || on_level(&tolev, &fire_level)
+                             || on_level(&tolev, &water_level))
+                            ? "%s to the Elemental Planes"
+                            : "%s to the end game", key);
     } else {
         /* known branch stairs; tacking on destination level is too verbose */
-        Sprintf(outbuf, "branch %s %s to %s",
-                stairs, updown, svd.dungeons[tolev.dnum].dname);
+        char dname[BUFSZ];
+
+        Sprintf(key, "branch %s %s", stairs, updown);
+        Strcpy(outbuf, featname(key));
+        Strcpy(key, outbuf);
         /* dungeons[].dname is capitalized; undo that for "The <Branch>" */
-        (void) strsubst(outbuf, "The ", "the ");
+        Strcpy(dname, svd.dungeons[tolev.dnum].dname);
+        (void) strsubst(dname, "The ", "the ");
+        i18n_snprintf_fit(outbuf, BUFSZ, "%s to %s", key, dname);
     }
     return outbuf;
 }

@@ -1165,13 +1165,18 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
 
 /* i18n_vsnprintf() for text that goes into a buffer sized for the English:
    a translation that does not fit is dropped for the English, so the player
-   sees a complete sentence in one language, not half of one */
+   sees a complete sentence in one language, not half of one.  While names
+   are suspended (an English pass over code that builds display text, to get
+   the words it would compare) the format is not translated either */
 int
 i18n_vsnprintf_fit(char *buf, size_t siz, const char *fmt, va_list ap)
 {
     va_list ap2;
     int n;
 
+    /* in an English pass (i18n_names_suspend()) nothing is translated */
+    if (i18n_suspended)
+        return vsnprintf(buf, siz, fmt, ap);
     va_copy(ap2, ap);
     n = i18n_vsnprintf(buf, siz, fmt, ap);
     if (i18n_lang[0] && n >= 0 && (size_t) n >= siz)
@@ -2035,6 +2040,39 @@ i18n_term(const char *ctx, const char *key, long n)
     return out;
 }
 
+/* a word that has a form for each sex, like a role or a rank title:
+   i18n_term() for entries {m}Archeologo|{f}Archeologa, the way monster
+   nouns are written; the form for a female hero if 'female' and the entry
+   has one, else the first.  Context "role", "rank" and "race" use it.
+   The word is remembered like a noun phrase; the English key itself comes
+   back if there is no language or no entry, so a caller tells by comparing
+   the pointer */
+const char *
+i18n_sexterm(const char *ctx, const char *key, boolean female)
+{
+    static char bufs[I18N_NTERM][I18N_SHORT];
+    static int next;
+    char tmp[I18N_SHORT];
+    struct i18n_noun m;
+    struct i18n_reg *r;
+    int g;
+
+    if (!i18n_names() || !key || !*key || !ctx
+        || strlen(ctx) >= I18N_CTXLEN
+        || !i18n_mnoun(ctx, key, female, 1L, tmp, sizeof tmp, &g)
+        || !*tmp)
+        return key;
+    m.gender = g, m.number = 0, m.artlen = 0, m.fixed = 0;
+    Strcpy(bufs[next], tmp);
+    i18n_note_ex(bufs[next], &m, key, (const char *) 0);
+    r = i18n_reg_last();
+    r->altg = -1;
+    Strcpy(r->ctx, ctx);
+    g = next;
+    next = (next + 1) % I18N_NTERM;
+    return bufs[g];
+}
+
 /* the gender and number that the target of an agreement, %{=target}s,
    names: the number of a string argument (what was registered for its
    text), u for the hero, or a class like fs */
@@ -2383,6 +2421,45 @@ i18n_xformat(
             break;
         }
     return i18n_render(buf, siz, e->str[0], args, nslots, metas);
+}
+
+/* format catalog entry ctx/msgid, a text that only a translation has (the
+   English code builds the sentence another way): the msgid is a format
+   with sequential conversions, the msgstr may order them as it likes
+   (%2$s) and use the directives.  -1, with buf empty, if there is no
+   language or no entry, and the caller then does it the English way */
+int
+i18n_pformat(
+    char *buf,
+    size_t siz,
+    const char *ctx,
+    const char *msgid,
+    ...)
+{
+    struct i18n_entry *e;
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    struct i18n_arg args[I18N_MAXARGS];
+    char key[BUFSZ];
+    int ncv, nslots;
+    boolean positional;
+    va_list ap;
+
+    if (siz)
+        *buf = '\0';
+    if (!i18n_names() || strlen(ctx) + 1 + strlen(msgid) >= sizeof key)
+        return -1;
+    Sprintf(key, "%s%c%s", ctx, I18N_CTXSEP, msgid);
+    if ((e = i18n_find(key)) == 0 || e->plural || !e->str[0] || !e->fmt
+        || !i18n_scan(msgid, cvs, &ncv, &positional, FALSE,
+                      (const enum i18n_atype *) 0, 0) || positional
+        || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
+        return -1;
+    va_start(ap, msgid);
+    i18n_fetch(args, slots, nslots, ap);
+    va_end(ap);
+    return i18n_render(buf, siz, i18n_text(e), args, nslots,
+                       (const struct i18n_noun *const *) 0);
 }
 
 /* ---- reading a catalog ---- */

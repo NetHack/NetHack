@@ -1,0 +1,1089 @@
+# NetHack 5.0	lang_zr.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
+# Test catalog for test/test_roles.lua: the grammar rules of lang_zi.po and a
+# frozen copy of the role, race, rank, gender, alignment, greeting and
+# whole-format entries of the Italian batch, so the test does not change
+# when dat/lang_it.po does.  Copied into the playground with the tests
+# (see test/README.md), never installed.  Entries marked BAD are refused or
+# fall back on purpose.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
+
+# --- roles: context "role", key = roles[].name.m or .f; one form for each sex
+
+msgctxt "role"
+msgid "Archeologist"
+msgstr "{m}Archeologo|{f}Archeologa"
+
+msgctxt "role"
+msgid "Barbarian"
+msgstr "{m}Barbaro|{f}Barbara"
+
+msgctxt "role"
+msgid "Caveman"
+msgstr "{m}Cavernicolo|{f}Cavernicola"
+
+msgctxt "role"
+msgid "Cavewoman"
+msgstr "{f}Cavernicola"
+
+msgctxt "role"
+msgid "Healer"
+msgstr "{m}Guaritore|{f}Guaritrice"
+
+msgctxt "role"
+msgid "Knight"
+msgstr "{m}Cavaliere|{f}Cavaliera"
+
+msgctxt "role"
+msgid "Priest"
+msgstr "{m}Sacerdote|{f}Sacerdotessa"
+
+msgctxt "role"
+msgid "Priestess"
+msgstr "{f}Sacerdotessa"
+
+msgctxt "role"
+msgid "Rogue"
+msgstr "{m}Ladro|{f}Ladra"
+
+msgctxt "role"
+msgid "Ranger"
+msgstr "{m}Ranger|{f}Ranger"
+
+msgctxt "role"
+msgid "Samurai"
+msgstr "{m}Samurai|{f}Samurai"
+
+msgctxt "role"
+msgid "Tourist"
+msgstr "{m}Turista|{f}Turista"
+
+msgctxt "role"
+msgid "Valkyrie"
+msgstr "{m}Valchiria|{f}Valchiria"
+
+msgctxt "role"
+msgid "Wizard"
+msgstr "{m}Mago|{f}Maga"
+
+#. not a role: the word the role selection prompt uses before a role is chosen
+msgctxt "role"
+msgid "character"
+msgstr "{m}personaggio"
+
+#. the title of an ascended hero (end.c)
+msgctxt "role"
+msgid "Demigod"
+msgstr "{m}Semidio"
+
+msgctxt "role"
+msgid "Demigoddess"
+msgstr "{f}Semidea"
+
+# --- rank titles: context "rank", key = roles[].rank[].m or .f
+
+msgctxt "rank"
+msgid "Digger"
+msgstr "{m}Scavatore|{f}Scavatrice"
+
+msgctxt "rank"
+msgid "Field Worker"
+msgstr "{m}Operaio di scavo|{f}Operaia di scavo"
+
+msgctxt "rank"
+msgid "Investigator"
+msgstr "{m}Investigatore|{f}Investigatrice"
+
+msgctxt "rank"
+msgid "Exhumer"
+msgstr "{m}Esumatore|{f}Esumatrice"
+
+msgctxt "rank"
+msgid "Excavator"
+msgstr "{m}Escavatore|{f}Escavatrice"
+
+msgctxt "rank"
+msgid "Spelunker"
+msgstr "{m}Esploratore di grotte|{f}Esploratrice di grotte"
+
+msgctxt "rank"
+msgid "Speleologist"
+msgstr "{m}Speleologo|{f}Speleologa"
+
+msgctxt "rank"
+msgid "Collector"
+msgstr "{m}Collezionista|{f}Collezionista"
+
+msgctxt "rank"
+msgid "Curator"
+msgstr "{m}Curatore|{f}Curatrice"
+
+msgctxt "rank"
+msgid "Plunderer"
+msgstr "{m}Predatore|{f}Predatrice"
+
+msgctxt "rank"
+msgid "Plunderess"
+msgstr "{f}Predatrice"
+
+msgctxt "rank"
+msgid "Pillager"
+msgstr "{m}Saccheggiatore|{f}Saccheggiatrice"
+
+msgctxt "rank"
+msgid "Bandit"
+msgstr "{m}Bandito|{f}Bandita"
+
+msgctxt "rank"
+msgid "Brigand"
+msgstr "{m}Brigante|{f}Brigantessa"
+
+msgctxt "rank"
+msgid "Raider"
+msgstr "{m}Razziatore|{f}Razziatrice"
+
+msgctxt "rank"
+msgid "Reaver"
+msgstr "{m}Predone|{f}Predona"
+
+msgctxt "rank"
+msgid "Slayer"
+msgstr "{m}Sterminatore|{f}Sterminatrice"
+
+msgctxt "rank"
+msgid "Chieftain"
+msgstr "{m}Capotribù|{f}Capotribù"
+
+msgctxt "rank"
+msgid "Chieftainess"
+msgstr "{f}Capotribù"
+
+msgctxt "rank"
+msgid "Conqueror"
+msgstr "{m}Conquistatore|{f}Conquistatrice"
+
+msgctxt "rank"
+msgid "Conqueress"
+msgstr "{f}Conquistatrice"
+
+msgctxt "rank"
+msgid "Troglodyte"
+msgstr "{m}Troglodita|{f}Troglodita"
+
+msgctxt "rank"
+msgid "Aborigine"
+msgstr "{m}Aborigeno|{f}Aborigena"
+
+msgctxt "rank"
+msgid "Wanderer"
+msgstr "{m}Errabondo|{f}Errabonda"
+
+msgctxt "rank"
+msgid "Vagrant"
+msgstr "{m}Vagabondo|{f}Vagabonda"
+
+msgctxt "rank"
+msgid "Wayfarer"
+msgstr "{m}Viandante|{f}Viandante"
+
+msgctxt "rank"
+msgid "Roamer"
+msgstr "{m}Errante|{f}Errante"
+
+msgctxt "rank"
+msgid "Nomad"
+msgstr "{m}Nomade|{f}Nomade"
+
+msgctxt "rank"
+msgid "Rover"
+msgstr "{m}Vagante|{f}Vagante"
+
+msgctxt "rank"
+msgid "Pioneer"
+msgstr "{m}Pioniere|{f}Pioniera"
+
+msgctxt "rank"
+msgid "Rhizotomist"
+msgstr "{m}Rizotomo|{f}Rizotoma"
+
+msgctxt "rank"
+msgid "Empiric"
+msgstr "{m}Empirico|{f}Empirica"
+
+msgctxt "rank"
+msgid "Embalmer"
+msgstr "{m}Imbalsamatore|{f}Imbalsamatrice"
+
+msgctxt "rank"
+msgid "Dresser"
+msgstr "{m}Medicatore|{f}Medicatrice"
+
+msgctxt "rank"
+msgid "Medicus ossium"
+msgstr "{m}Medicus ossium|{f}Medica ossium"
+
+msgctxt "rank"
+msgid "Medica ossium"
+msgstr "{f}Medica ossium"
+
+msgctxt "rank"
+msgid "Herbalist"
+msgstr "{m}Erborista|{f}Erborista"
+
+msgctxt "rank"
+msgid "Magister"
+msgstr "{m}Magister|{f}Magistra"
+
+msgctxt "rank"
+msgid "Magistra"
+msgstr "{f}Magistra"
+
+msgctxt "rank"
+msgid "Physician"
+msgstr "{m}Medico|{f}Medica"
+
+msgctxt "rank"
+msgid "Chirurgeon"
+msgstr "{m}Chirurgo|{f}Chirurga"
+
+msgctxt "rank"
+msgid "Gallant"
+msgstr "{m}Paggio|{f}Paggia"
+
+msgctxt "rank"
+msgid "Esquire"
+msgstr "{m}Scudiero|{f}Scudiera"
+
+msgctxt "rank"
+msgid "Bachelor"
+msgstr "{m}Baccelliere|{f}Baccelliera"
+
+msgctxt "rank"
+msgid "Sergeant"
+msgstr "{m}Sergente|{f}Sergente"
+
+msgctxt "rank"
+msgid "Knight"
+msgstr "{m}Cavaliere|{f}Cavaliera"
+
+msgctxt "rank"
+msgid "Banneret"
+msgstr "{m}Banderese|{f}Banderese"
+
+msgctxt "rank"
+msgid "Chevalier"
+msgstr "{m}Chevalier|{f}Chevaliere"
+
+msgctxt "rank"
+msgid "Chevaliere"
+msgstr "{f}Chevaliere"
+
+msgctxt "rank"
+msgid "Seignieur"
+msgstr "{m}Signore|{f}Dama"
+
+msgctxt "rank"
+msgid "Dame"
+msgstr "{f}Dama"
+
+msgctxt "rank"
+msgid "Paladin"
+msgstr "{m}Paladino|{f}Paladina"
+
+msgctxt "rank"
+msgid "Novice"
+msgstr "{m}Novizio|{f}Novizia"
+
+msgctxt "rank"
+msgid "Initiate"
+msgstr "{m}Iniziato|{f}Iniziata"
+
+msgctxt "rank"
+msgid "Student of Stones"
+msgstr "{m}Discepolo delle Pietre|{f}Discepola delle Pietre"
+
+msgctxt "rank"
+msgid "Student of Waters"
+msgstr "{m}Discepolo delle Acque|{f}Discepola delle Acque"
+
+msgctxt "rank"
+msgid "Student of Metals"
+msgstr "{m}Discepolo dei Metalli|{f}Discepola dei Metalli"
+
+msgctxt "rank"
+msgid "Student of Winds"
+msgstr "{m}Discepolo dei Venti|{f}Discepola dei Venti"
+
+msgctxt "rank"
+msgid "Student of Fire"
+msgstr "{m}Discepolo del Fuoco|{f}Discepola del Fuoco"
+
+msgctxt "rank"
+msgid "Master"
+msgstr "{m}Maestro|{f}Maestra"
+
+msgctxt "rank"
+msgid "Aspirant"
+msgstr "{m}Aspirante|{f}Aspirante"
+
+msgctxt "rank"
+msgid "Acolyte"
+msgstr "{m}Accolito|{f}Accolita"
+
+msgctxt "rank"
+msgid "Adept"
+msgstr "{m}Adepto|{f}Adepta"
+
+msgctxt "rank"
+msgid "Priest"
+msgstr "{m}Sacerdote|{f}Sacerdotessa"
+
+msgctxt "rank"
+msgid "Priestess"
+msgstr "{f}Sacerdotessa"
+
+msgctxt "rank"
+msgid "Curate"
+msgstr "{m}Curato|{f}Curata"
+
+msgctxt "rank"
+msgid "Canon"
+msgstr "{m}Canonico|{f}Canonichessa"
+
+msgctxt "rank"
+msgid "Canoness"
+msgstr "{f}Canonichessa"
+
+msgctxt "rank"
+msgid "Lama"
+msgstr "{m}Lama|{f}Lama"
+
+msgctxt "rank"
+msgid "Patriarch"
+msgstr "{m}Patriarca|{f}Matriarca"
+
+msgctxt "rank"
+msgid "Matriarch"
+msgstr "{f}Matriarca"
+
+msgctxt "rank"
+msgid "High Priest"
+msgstr "{m}Sommo Sacerdote|{f}Somma Sacerdotessa"
+
+msgctxt "rank"
+msgid "High Priestess"
+msgstr "{f}Somma Sacerdotessa"
+
+msgctxt "rank"
+msgid "Footpad"
+msgstr "{m}Grassatore|{f}Grassatrice"
+
+msgctxt "rank"
+msgid "Cutpurse"
+msgstr "{m}Tagliaborse|{f}Tagliaborse"
+
+msgctxt "rank"
+msgid "Rogue"
+msgstr "{m}Furfante|{f}Furfante"
+
+msgctxt "rank"
+msgid "Pilferer"
+msgstr "{m}Ladruncolo|{f}Ladruncola"
+
+msgctxt "rank"
+msgid "Robber"
+msgstr "{m}Rapinatore|{f}Rapinatrice"
+
+msgctxt "rank"
+msgid "Burglar"
+msgstr "{m}Scassinatore|{f}Scassinatrice"
+
+msgctxt "rank"
+msgid "Filcher"
+msgstr "{m}Sgraffignatore|{f}Sgraffignatrice"
+
+msgctxt "rank"
+msgid "Magsman"
+msgstr "{m}Truffatore|{f}Truffatrice"
+
+msgctxt "rank"
+msgid "Magswoman"
+msgstr "{f}Truffatrice"
+
+msgctxt "rank"
+msgid "Thief"
+msgstr "{m}Ladro|{f}Ladra"
+
+msgctxt "rank"
+msgid "Tenderfoot"
+msgstr "{m}Novellino|{f}Novellina"
+
+msgctxt "rank"
+msgid "Lookout"
+msgstr "{m}Vedetta|{f}Vedetta"
+
+msgctxt "rank"
+msgid "Trailblazer"
+msgstr "{m}Battistrada|{f}Battistrada"
+
+msgctxt "rank"
+msgid "Reconnoiterer"
+msgstr "{m}Ricognitore|{f}Ricognitrice"
+
+msgctxt "rank"
+msgid "Reconnoiteress"
+msgstr "{f}Ricognitrice"
+
+msgctxt "rank"
+msgid "Scout"
+msgstr "{m}Scout|{f}Scout"
+
+msgctxt "rank"
+msgid "Arbalester"
+msgstr "{m}Balestriere|{f}Balestriera"
+
+msgctxt "rank"
+msgid "Archer"
+msgstr "{m}Arciere|{f}Arciera"
+
+msgctxt "rank"
+msgid "Sharpshooter"
+msgstr "{m}Tiratore scelto|{f}Tiratrice scelta"
+
+msgctxt "rank"
+msgid "Marksman"
+msgstr "{m}Cecchino|{f}Cecchina"
+
+msgctxt "rank"
+msgid "Markswoman"
+msgstr "{f}Cecchina"
+
+msgctxt "rank"
+msgid "Hatamoto"
+msgstr "{m}Hatamoto|{f}Hatamoto"
+
+msgctxt "rank"
+msgid "Ronin"
+msgstr "{m}Ronin|{f}Ronin"
+
+msgctxt "rank"
+msgid "Ninja"
+msgstr "{m}Ninja|{f}Kunoichi"
+
+msgctxt "rank"
+msgid "Kunoichi"
+msgstr "{f}Kunoichi"
+
+msgctxt "rank"
+msgid "Joshu"
+msgstr "{m}Joshu|{f}Joshu"
+
+msgctxt "rank"
+msgid "Ryoshu"
+msgstr "{m}Ryoshu|{f}Ryoshu"
+
+msgctxt "rank"
+msgid "Kokushu"
+msgstr "{m}Kokushu|{f}Kokushu"
+
+msgctxt "rank"
+msgid "Daimyo"
+msgstr "{m}Daimyo|{f}Daimyo"
+
+msgctxt "rank"
+msgid "Kuge"
+msgstr "{m}Kuge|{f}Kuge"
+
+msgctxt "rank"
+msgid "Shogun"
+msgstr "{m}Shogun|{f}Shogun"
+
+msgctxt "rank"
+msgid "Rambler"
+msgstr "{m}Gitante|{f}Gitante"
+
+msgctxt "rank"
+msgid "Sightseer"
+msgstr "{m}Visitatore|{f}Visitatrice"
+
+msgctxt "rank"
+msgid "Excursionist"
+msgstr "{m}Escursionista|{f}Escursionista"
+
+msgctxt "rank"
+msgid "Peregrinator"
+msgstr "{m}Pellegrino|{f}Pellegrina"
+
+msgctxt "rank"
+msgid "Peregrinatrix"
+msgstr "{f}Pellegrina"
+
+msgctxt "rank"
+msgid "Traveler"
+msgstr "{m}Viaggiatore|{f}Viaggiatrice"
+
+msgctxt "rank"
+msgid "Journeyer"
+msgstr "{m}Girovago|{f}Girovaga"
+
+msgctxt "rank"
+msgid "Voyager"
+msgstr "{m}Navigante|{f}Navigante"
+
+msgctxt "rank"
+msgid "Explorer"
+msgstr "{m}Esploratore|{f}Esploratrice"
+
+msgctxt "rank"
+msgid "Adventurer"
+msgstr "{m}Avventuriero|{f}Avventuriera"
+
+msgctxt "rank"
+msgid "Stripling"
+msgstr "{m}Recluta|{f}Recluta"
+
+msgctxt "rank"
+msgid "Skirmisher"
+msgstr "{m}Scaramucciatore|{f}Scaramucciatrice"
+
+msgctxt "rank"
+msgid "Fighter"
+msgstr "{m}Combattente|{f}Combattente"
+
+msgctxt "rank"
+msgid "Man-at-arms"
+msgstr "{m}Uomo d'armi|{f}Donna d'armi"
+
+msgctxt "rank"
+msgid "Woman-at-arms"
+msgstr "{f}Donna d'armi"
+
+msgctxt "rank"
+msgid "Warrior"
+msgstr "{m}Guerriero|{f}Guerriera"
+
+msgctxt "rank"
+msgid "Swashbuckler"
+msgstr "{m}Spadaccino|{f}Spadaccina"
+
+msgctxt "rank"
+msgid "Hero"
+msgstr "{m}Eroe|{f}Eroina"
+
+msgctxt "rank"
+msgid "Heroine"
+msgstr "{f}Eroina"
+
+msgctxt "rank"
+msgid "Champion"
+msgstr "{m}Campione|{f}Campionessa"
+
+msgctxt "rank"
+msgid "Lord"
+msgstr "{m}Signore|{f}Signora"
+
+msgctxt "rank"
+msgid "Lady"
+msgstr "{f}Signora"
+
+msgctxt "rank"
+msgid "Evoker"
+msgstr "{m}Evocatore|{f}Evocatrice"
+
+msgctxt "rank"
+msgid "Conjurer"
+msgstr "{m}Incantatore|{f}Incantatrice"
+
+msgctxt "rank"
+msgid "Thaumaturge"
+msgstr "{m}Taumaturgo|{f}Taumaturga"
+
+msgctxt "rank"
+msgid "Magician"
+msgstr "{m}Illusionista|{f}Illusionista"
+
+msgctxt "rank"
+msgid "Enchanter"
+msgstr "{m}Ammaliatore|{f}Ammaliatrice"
+
+msgctxt "rank"
+msgid "Enchantress"
+msgstr "{f}Ammaliatrice"
+
+msgctxt "rank"
+msgid "Sorcerer"
+msgstr "{m}Stregone|{f}Strega"
+
+msgctxt "rank"
+msgid "Sorceress"
+msgstr "{f}Strega"
+
+msgctxt "rank"
+msgid "Necromancer"
+msgstr "{m}Negromante|{f}Negromante"
+
+msgctxt "rank"
+msgid "Wizard"
+msgstr "{m}Mago|{f}Maga"
+
+msgctxt "rank"
+msgid "Mage"
+msgstr "{m}Arcimago|{f}Arcimaga"
+
+# --- races
+
+msgctxt "race"
+msgid "human"
+msgstr "{m}umano|{f}umana"
+
+msgctxt "race"
+msgid "elf"
+msgstr "{m}elfo|{f}elfa"
+
+msgctxt "race"
+msgid "dwarf"
+msgstr "{m}nano|{f}nana"
+
+msgctxt "race"
+msgid "gnome"
+msgstr "{m}gnomo|{f}gnoma"
+
+msgctxt "race"
+msgid "orc"
+msgstr "{m}orco|{f}orca"
+
+msgctxt "raceadj"
+msgid "human"
+msgstr "umano|umana|umani|umane"
+
+msgctxt "raceadj"
+msgid "elven"
+msgstr "elfo|elfa|elfi|elfe"
+
+msgctxt "raceadj"
+msgid "gnomish"
+msgstr "gnomo|gnoma|gnomi|gnome"
+
+msgctxt "raceadj"
+msgid "orcish"
+msgstr "orco|orca|orchi|orche"
+
+msgctxt "racecoll"
+msgid "humanity"
+msgstr "{f}umanità"
+
+msgctxt "racecoll"
+msgid "elvenkind"
+msgstr "{f}stirpe elfica"
+
+msgctxt "racecoll"
+msgid "dwarvenkind"
+msgstr "{f}stirpe nanica"
+
+msgctxt "racecoll"
+msgid "gnomehood"
+msgstr "{f}stirpe gnomesca"
+
+msgctxt "racecoll"
+msgid "orcdom"
+msgstr "{f}stirpe orchesca"
+
+# --- genders and alignments
+
+msgctxt "gender"
+msgid "male"
+msgstr "maschile|maschile|maschili|maschili"
+
+msgctxt "gender"
+msgid "female"
+msgstr "femminile|femminile|femminili|femminili"
+
+msgctxt "gender"
+msgid "neuter"
+msgstr "neutro|neutra|neutri|neutre"
+
+msgctxt "align"
+msgid "lawful"
+msgstr "legale|legale|legali|legali"
+
+msgctxt "align"
+msgid "neutral"
+msgstr "neutrale|neutrale|neutrali|neutrali"
+
+msgctxt "align"
+msgid "chaotic"
+msgstr "caotico|caotica|caotici|caotiche"
+
+msgctxt "align"
+msgid "unaligned"
+msgstr "senza allineamento"
+
+#. aligns[].noun, not shown anywhere yet
+msgctxt "align"
+msgid "law"
+msgstr "{f}legge"
+
+msgctxt "align"
+msgid "balance"
+msgstr "{m}equilibrio"
+
+msgctxt "align"
+msgid "chaos"
+msgstr "{m}caos"
+
+msgctxt "align"
+msgid "evil"
+msgstr "{m}male"
+
+# --- greetings (Hello() and Goodbye() of role.c)
+
+msgctxt "greeting"
+msgid "Hello"
+msgstr "Ciao"
+
+msgctxt "greeting"
+msgid "Salutations"
+msgstr "Salve"
+
+msgctxt "greeting"
+msgid "Goodbye"
+msgstr "Arrivederci"
+
+msgctxt "greeting"
+msgid "Fare thee well"
+msgstr "Addio"
+
+# --- words of the selection prompt and of the attributes screen
+
+msgctxt "plsel"
+msgid "<role>"
+msgstr "<ruolo>"
+
+msgctxt "plsel"
+msgid "<race>"
+msgstr "<razza>"
+
+msgctxt "plsel"
+msgid "<gender>"
+msgstr "<genere>"
+
+msgctxt "plsel"
+msgid "<alignment>"
+msgstr "<allineamento>"
+
+msgctxt "plsel"
+msgid "race"
+msgstr "razza"
+
+msgctxt "plsel"
+msgid "role"
+msgstr "ruolo"
+
+msgctxt "plsel"
+msgid "gender"
+msgstr "genere"
+
+msgctxt "plsel"
+msgid "alignment"
+msgstr "allineamento"
+
+msgctxt "plsel"
+msgid "and"
+msgstr "e"
+
+msgctxt "enl"
+msgid "actually "
+msgstr "in realtà "
+
+msgctxt "enl"
+msgid "currently "
+msgstr "attualmente "
+
+msgctxt "enl"
+msgid "temporarily "
+msgstr "temporaneamente "
+
+msgctxt "enl"
+msgid "now "
+msgstr "ora "
+
+msgctxt "enl"
+msgid "belatedly "
+msgstr "in seguito "
+
+msgctxt "enl"
+msgid "nominally "
+msgstr "nominalmente "
+
+# --- whole formats that only a translation uses (context "rolefmt")
+
+#. %1$s = alignment adjective, %2$s = gender adjective, %3$s = race adjective (the race noun in the noun's place if no role), %4$s = role noun or race noun or "character"; the English code builds this phrase another way
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s %s %s"
+msgstr "%4$s %{=4}3$s %{=4}1$s"
+
+#. role selection summary: %1$s = name, %2$s = alignment, %3$s = gender, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s the %s %s %s %s"
+msgstr "%1$s, %5$s %{=5}4$s %{=5}2$s"
+
+#. %1$s = the list of what is not chosen yet: race, role, gender and alignment
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick character's %s for you? [ynaq] "
+msgstr "Scelgo io %1$s per te? [ynaq] "
+
+#. %1$s = what is chosen so far (Valchiria umana legale), %2$s = the list of what is not
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick your %s's %s for you? [ynaq] "
+msgstr "Scelgo io %2$s per %{your}1$s? [ynaq] "
+
+#. %1$s = alignment and gender chosen, no race or role (personaggio legale), %2$s = the list
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick a %s's %s for you? [ynaq] "
+msgstr "Scelgo io %2$s per %{a}1$s? [ynaq] "
+
+#. %1$s = greeting, %2$s = name, %3$s = alignment, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, welcome to NetHack!  You are a %s %s %s."
+msgstr "%1$s %2$s, benvenut%{u:o|a} in NetHack!  Sei %{a}5$s %{=5}4$s %{=5}3$s."
+
+#. %1$s = greeting, %2$s = name, %3$s = race adjective, %4$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the %s %s, welcome back to NetHack!"
+msgstr "%1$s %2$s, %{the}4$s %{=4}3$s, bentornat%{u:o|a} in NetHack!"
+
+#. %1$s = greeting, %2$s = name, %3$s = alignment, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the %s %s %s, welcome back to NetHack!"
+msgstr "%1$s %2$s, %{the}5$s %{=5}4$s %{=5}3$s, bentornat%{u:o|a} in NetHack!"
+
+#. alignment changed by a helm; same arguments
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the adrift %s %s %s, welcome back to NetHack!"
+msgstr "%1$s %2$s, %{the}5$s %{=5}4$s, per ora %{=5}3$s, bentornat%{u:o|a} in NetHack!"
+
+#. status line title: %1$s = name, %2$s = rank title or the monster's name
+#, c-format
+msgctxt "rolefmt"
+msgid "%s the %s"
+msgstr "%1$s %{the}2$s"
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, level %d %s%s."
+msgstr "Sei %1$s%{a}2$s, %{a}5$s di livello %3$d."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race adjective, %6$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, a level %d %s%s %s."
+msgstr "Sei %1$s%{a}2$s, %{a}6$s %{=6}5$s di livello %3$d."
+
+#. ^X: %1$s = adverb (currently, now...), %2$s = alignment, %3$s = the hero's god
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, on a mission for %s."
+msgstr "Sei %1$s%{=u}2$s, in missione per %3$s."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, level %d %s%s."
+msgstr "Eri %1$s%{a}2$s, %{a}5$s di livello %3$d."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race adjective, %6$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, a level %d %s%s %s."
+msgstr "Eri %1$s%{a}2$s, %{a}6$s %{=6}5$s di livello %3$d."
+
+#. ^X: %1$s = adverb (currently, now...), %2$s = alignment, %3$s = the hero's god
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, on a mission for %s."
+msgstr "Eri %1$s%{=u}2$s, in missione per %3$s."
+
+#. ^X: the other two gods and their alignments
+#, c-format
+msgctxt "rolefmt"
+msgid "Its opponents are %s (%s) and %s (%s)."
+msgstr "I suoi avversari sono %1$s (%2$s) e %3$s (%4$s)."
+
+#. ^X: the other two gods and their alignments
+#, c-format
+msgctxt "rolefmt"
+msgid "Its opponents were %s (%s) and %s (%s)."
+msgstr "I suoi avversari erano %1$s (%2$s) e %3$s (%4$s)."
+
+# --- plain texts (menus, prompts, sentences with real English formats)
+
+#. %1$s = name, %2$s = role
+#, c-format
+msgid "%s the %s's attributes:"
+msgstr "Attributi di %1$s, %{the}2$s:"
+
+#. game over: %1$s = Goodbye(), %2$s = name, %3$s = role or Demigod
+#, c-format
+msgid "%s %s the %s..."
+msgstr "%1$s %2$s, %{the}3$s..."
+
+msgid "Pick a role or profession"
+msgstr "Scegli un ruolo o una professione"
+
+msgid "Pick a race or species"
+msgstr "Scegli una razza o una specie"
+
+msgid "Pick a gender or sex"
+msgstr "Scegli un genere o un sesso"
+
+msgid "Pick an alignment or creed"
+msgstr "Scegli un allineamento o un credo"
+
+msgid "Is this ok? [ynaq]"
+msgstr "Va bene? [ynaq]"
+
+msgid "Is this ok? [ynq]"
+msgstr "Va bene? [ynq]"
+
+msgid "Pick all that apply"
+msgstr "Seleziona tutto ciò che vale"
+
+msgid "Pick all that apply and/or unpick any that no longer apply"
+msgstr "Seleziona tutto ciò che vale e/o deseleziona ciò che non vale più"
+
+msgid "Pick name first"
+msgstr "Scegli prima il nome"
+
+msgid "Pick another name first"
+msgstr "Scegli prima un altro nome"
+
+msgid "Pick role first"
+msgstr "Scegli prima il ruolo"
+
+msgid "Pick another role first"
+msgstr "Scegli prima un altro ruolo"
+
+msgid "Pick race first"
+msgstr "Scegli prima la razza"
+
+msgid "Pick another race first"
+msgstr "Scegli prima un'altra razza"
+
+msgid "Pick gender first"
+msgstr "Scegli prima il genere"
+
+msgid "Pick another gender first"
+msgstr "Scegli prima un altro genere"
+
+msgid "Pick alignment first"
+msgstr "Scegli prima l'allineamento"
+
+msgid "Pick another alignment first"
+msgstr "Scegli prima un altro allineamento"
+
+msgid "filter forces role"
+msgstr "il filtro impone il ruolo"
+
+msgid "filter forces race"
+msgstr "il filtro impone la razza"
+
+msgid "filter forces gender"
+msgstr "il filtro impone il genere"
+
+msgid "filter forces alignment"
+msgstr "il filtro impone l'allineamento"
+
+msgid "Reset role/race/&c filtering"
+msgstr "Azzera il filtro su ruolo, razza e altro"
+
+msgid "Set role/race/&c filtering"
+msgstr "Imposta il filtro su ruolo, razza e altro"
+
+#, c-format
+msgid "role forces %s"
+msgstr "il ruolo impone %s"
+
+#, c-format
+msgid "race forces %s"
+msgstr "la razza impone %s"
+
+
+# BAD: a role without a gender tag stays English, whole
+msgctxt "role"
+msgid "Monk"
+msgstr "Monaco"
+
+# BAD: a rank whose second form has no tag
+msgctxt "rank"
+msgid "Candidate"
+msgstr "{m}Candidato|Candidata"
+
+# BAD: an adjective with three forms
+msgctxt "raceadj"
+msgid "dwarven"
+msgstr "nano|nana|nani"

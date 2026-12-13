@@ -701,6 +701,84 @@ const struct Align aligns[] = {
     { "evil", "unaligned", "Una", 0, A_NONE }
 };
 
+/*
+ * The words of the tables above, as the player sees them.  Everything that
+ * is typed or compared (the role:, race:, gender: and align: options, the
+ * record file, bones, dumplog) keeps the English strings of the tables;
+ * where a word is shown it comes from here, looked up in the catalog under
+ * the English word: contexts "role" and "race" (nouns with a form for each
+ * sex, {m}Archeologo|{f}Archeologa), "raceadj", "racecoll", "gender" and
+ * "align" (adjectives, one form for each agreement class).  Without a
+ * language, or without an entry, each returns the table's own string.
+ */
+
+/* name of a role, for the hero's sex or for a male one */
+const char *
+role_shown(int rolenum, boolean female)
+{
+    const struct Role *r;
+
+    if (!validrole(rolenum))
+        return "";
+    r = &roles[rolenum];
+    return i18n_sexterm("role", (female && r->name.f) ? r->name.f
+                                                      : r->name.m, female);
+}
+
+/* a race: RW_NOUN "human", RW_ADJ "human"/"elven", RW_COLL "humanity" */
+const char *
+race_shown(int racenum, int what, boolean female)
+{
+    const struct Race *r;
+
+    if (!IndexOkT(racenum, races) || !races[racenum].noun)
+        return "";
+    r = &races[racenum];
+    if (what == RW_ADJ)
+        return i18n_term("raceadj", r->adj, 1L);
+    if (what == RW_COLL)
+        return i18n_term("racecoll", r->coll, 1L);
+    return i18n_sexterm("race", r->noun, female);
+}
+
+/* "male", "female", "neuter" */
+const char *
+gender_shown(int gend)
+{
+    return IndexOkT(gend, genders)
+               ? i18n_term("gender", genders[gend].adj, 1L) : "";
+}
+
+/* the adjective of an alignment: "lawful" (aligns[] index 0 to 3) */
+const char *
+alignidx_shown(int algn)
+{
+    return IndexOkT(algn, aligns)
+               ? i18n_term("align", aligns[algn].adj, 1L) : "";
+}
+
+/* the hero's own role and race, which role_init() copied into gu.urole
+   and gu.urace */
+const char *
+urole_shown(boolean female)
+{
+    return i18n_sexterm("role", (female && gu.urole.name.f)
+                                    ? gu.urole.name.f : gu.urole.name.m,
+                        female);
+}
+
+const char *
+urace_shown(int what, boolean female)
+{
+    if (what == RW_ADJ)
+        return i18n_term("raceadj", gu.urace.adj, 1L);
+    if (what == RW_COLL)
+        return i18n_term("racecoll", gu.urace.coll, 1L);
+    return i18n_sexterm("race", gu.urace.noun, female);
+}
+
+staticfn boolean plsel_who_i18n(char *, size_t, int);
+staticfn boolean plsel_prompt_i18n(char *, size_t, int);
 staticfn int randrole_filtered(void);
 staticfn char *promptsep(char *, int);
 staticfn int role_gendercount(int);
@@ -1427,6 +1505,14 @@ race_alignmentcount(int racenum)
     return aligncount;
 }
 
+/* what root_plselection_prompt() put into its phrase, for the language's
+   own version of the prompt: an index, -1 for none */
+static struct {
+    int algn, gend, race, role;
+    boolean racenoun;   /* race is the noun (no role), not the adjective */
+    boolean character;  /* the phrase ends in the word "character" */
+} plsel_who;
+
 char *
 root_plselection_prompt(
     char *suppliedbuf, int buflen,
@@ -1437,6 +1523,8 @@ root_plselection_prompt(
     static char err_ret[] = " character's";
     boolean donefirst = FALSE;
 
+    plsel_who.algn = plsel_who.gend = plsel_who.race = plsel_who.role = -1;
+    plsel_who.racenoun = plsel_who.character = FALSE;
     if (!suppliedbuf || buflen < 1)
         return err_ret;
 
@@ -1465,6 +1553,7 @@ root_plselection_prompt(
         if (donefirst)
             Strcat(buf, " ");
         Strcat(buf, aligns[alignnum].adj);
+        plsel_who.algn = alignnum;
         donefirst = TRUE;
     } else {
         /* in case we got here by failing the ok_align() test */
@@ -1496,12 +1585,14 @@ root_plselection_prompt(
                 if (donefirst)
                     Strcat(buf, " ");
                 Strcat(buf, genders[gendnum].adj);
+                plsel_who.gend = gendnum;
                 donefirst = TRUE;
             }
         } else {
             if (donefirst)
                 Strcat(buf, " ");
             Strcat(buf, genders[gendnum].adj);
+            plsel_who.gend = gendnum;
             donefirst = TRUE;
         }
     } else {
@@ -1523,11 +1614,15 @@ root_plselection_prompt(
                 Strcat(buf, " ");
             Strcat(buf, (rolenum == ROLE_NONE) ? races[racenum].noun
                                                : races[racenum].adj);
+            plsel_who.race = racenum;
+            plsel_who.racenoun = (rolenum == ROLE_NONE);
             donefirst = TRUE;
         } else if (!validrole(rolenum)) {
             if (donefirst)
                 Strcat(buf, " ");
             Strcat(buf, races[racenum].noun);
+            plsel_who.race = racenum;
+            plsel_who.racenoun = TRUE;
             donefirst = TRUE;
         } else {
             gr.role_pa[BP_RACE] = 1;
@@ -1556,6 +1651,7 @@ root_plselection_prompt(
             } else
                 Strcat(buf, roles[rolenum].name.m);
         }
+        plsel_who.role = rolenum;
         donefirst = TRUE;
     } else if (rolenum == ROLE_NONE) {
         gr.role_pa[BP_ROLE] = 1;
@@ -1567,6 +1663,7 @@ root_plselection_prompt(
         if (donefirst)
             Strcat(buf, " ");
         Strcat(buf, "character");
+        plsel_who.character = TRUE;
         /*donefirst = TRUE;*/
     }
     /* <your lawful female gnomish cavewoman> || <your lawful female gnome>
@@ -1577,6 +1674,103 @@ root_plselection_prompt(
         return suppliedbuf;
     } else
         return err_ret;
+}
+
+/* the phrase root_plselection_prompt() described, in the language's word
+   order and with agreement ("Valchiria umana legale"); the noun is first
+   so the article of %{your}s goes on it.  FALSE if the catalog cannot */
+staticfn boolean
+plsel_who_i18n(char *out, size_t siz, int gendnum)
+{
+    const char *noun, *adj = "", *tr;
+    char tmp[BUFSZ], *p, *q;
+    boolean female = (gendnum == 1);
+    struct i18n_noun nm;
+    size_t nlen;
+
+    if (plsel_who.role >= 0) {
+        noun = role_shown(plsel_who.role, female);
+        if (plsel_who.race >= 0)
+            adj = race_shown(plsel_who.race, RW_ADJ, female);
+    } else if (plsel_who.race >= 0) {
+        noun = race_shown(plsel_who.race, RW_NOUN, female);
+    } else if (plsel_who.character) {
+        noun = i18n_sexterm("role", "character", female);
+    } else {
+        return FALSE;
+    }
+    tr = (plsel_who.algn >= 0) ? alignidx_shown(plsel_who.algn) : "";
+    if (i18n_pformat(tmp, sizeof tmp, "rolefmt", "%s %s %s %s",
+                     tr,
+                     (plsel_who.gend >= 0) ? gender_shown(plsel_who.gend)
+                                           : "",
+                     (plsel_who.role < 0) ? "" : adj, noun) < 0)
+        return FALSE;
+    /* an empty piece leaves two spaces */
+    for (p = q = tmp; *p; ++p)
+        if (*p != ' ' || (q > tmp && q[-1] != ' '))
+            *q++ = *p;
+    if (q > tmp && q[-1] == ' ')
+        --q;
+    *q = '\0';
+    if (strlen(tmp) >= siz)
+        return FALSE;
+    Strcpy(out, tmp);
+    /* the phrase has the noun's gender, so an article can go on it whole */
+    if (i18n_recall(noun, &nm, &nlen)) {
+        nm.artlen = 0;
+        i18n_note(out, &nm);
+    }
+    return TRUE;
+}
+
+/* the whole prompt in the language, "Scelgo io razza e ruolo per la tua
+   Valchiria legale? [ynaq] ", or FALSE for the English one */
+staticfn boolean
+plsel_prompt_i18n(char *out, size_t siz, int gendnum)
+{
+    static const char *const attr[NUM_BP] = { "alignment", "gender", "race",
+                                              "role" };
+    static const int order[NUM_BP] = { BP_RACE, BP_ROLE, BP_GEND, BP_ALIGN };
+    char who[BUFSZ], list[BUFSZ], tmp[BUFSZ];
+    boolean bare = (plsel_who.role < 0 && plsel_who.race < 0
+                    && plsel_who.algn < 0 && plsel_who.gend < 0);
+    const char *conj = i18n_pgettext("plsel", "and");
+    int i, n = 0, k = 0;
+
+    for (i = 0; i < NUM_BP; ++i)
+        if (gr.role_pa[i])
+            ++n;
+    if (!n)
+        return FALSE;
+    list[0] = '\0';
+    for (i = 0; i < NUM_BP; ++i) {
+        if (!gr.role_pa[order[i]])
+            continue;
+        if (k > 0)
+            Strcat(list, (k == n - 1) ? " " : ", ");
+        if (k > 0 && k == n - 1)
+            Sprintf(eos(list), "%s ", conj);
+        Strcat(list, i18n_pgettext("plsel", attr[order[i]]));
+        ++k;
+    }
+    if (bare || !plsel_who_i18n(who, sizeof who, gendnum)) {
+        /* nobody yet: "Shall I pick character's race, role... for you?" */
+        if (i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                         "Shall I pick character's %s for you? [ynaq] ",
+                         list) < 0)
+            return FALSE;
+    } else if (i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                            (plsel_who.race >= 0 || plsel_who.role >= 0)
+                              ? "Shall I pick your %s's %s for you? [ynaq] "
+                              : "Shall I pick a %s's %s for you? [ynaq] ",
+                            who, list) < 0) {
+        return FALSE;
+    }
+    if (strlen(tmp) >= siz)
+        return FALSE;
+    Strcpy(out, tmp);
+    return TRUE;
 }
 
 char *
@@ -1649,6 +1843,15 @@ build_plselection_prompt(
         if (gr.role_pa[BP_ALIGN]) {
             (void) promptsep(eos(buf), num_post_attribs);
             Strcat(buf, "alignment");
+        }
+    }
+    if (i18n_names()) {
+        char tr[BUFSZ];
+
+        if (plsel_prompt_i18n(tr, sizeof tr, gendnum)
+            && strlen(tr) < (size_t) buflen) {
+            Strcpy(buf, tr);
+            return buf;
         }
     }
     Strcat(buf, " for you? [ynaq] ");
@@ -1855,7 +2058,7 @@ role_menu_extra(int which, winid where, boolean preselect)
                 c = 0; /* races[human] */
             if (c >= 0) {
                 constrainer = "role";
-                forcedvalue = races[c].noun;
+                forcedvalue = race_shown(c, RW_NOUN, FALSE);
             } else if (f >= 0 && ((allowmask & ~gr.rfilter.mask)
                                   == races[f].selfmask)) {
                 /* if there is only one race choice available due to user
@@ -1877,7 +2080,7 @@ role_menu_extra(int which, winid where, boolean preselect)
                 gend = 1; /* genders[female] */
             if (gend >= 0) {
                 constrainer = "role";
-                forcedvalue = genders[gend].adj;
+                forcedvalue = gender_shown(gend);
             } else if (f >= 0 && ((allowmask & ~gr.rfilter.mask)
                                   == genders[f].allow)) {
                 /* if there is only one gender choice available due to user
@@ -1921,29 +2124,52 @@ role_menu_extra(int which, winid where, boolean preselect)
             forcedvalue = "alignment";
         }
         if (a >= 0)
-            forcedvalue = aligns[a].adj;
+            forcedvalue = alignidx_shown(a);
         break;
     }
 
     any = cg.zeroany; /* zero out all bits */
     if (constrainer) {
         any.a_int = 0;
-        /* use four spaces of padding to fake a grayed out menu choice */
-        Sprintf(buf, "%4s%s forces %s", "", constrainer, forcedvalue);
+        /* use four spaces of padding to fake a grayed out menu choice;
+           what forces a value is the filter, the role or the race, whole
+           sentences so that a language can word each */
+        if (!strcmp(constrainer, "filter")) {
+            Sprintf(buf, "%4s%s", "",
+                    i18n_gettext(!strcmp(forcedvalue, "role")
+                                 ? "filter forces role"
+                                 : !strcmp(forcedvalue, "race")
+                                   ? "filter forces race"
+                                   : !strcmp(forcedvalue, "gender")
+                                     ? "filter forces gender"
+                                     : "filter forces alignment"));
+        } else {
+            Sprintf(buf, "%4s", "");
+            i18n_snprintf(eos(buf), sizeof buf - 4,
+                          !strcmp(constrainer, "role") ? "role forces %s"
+                                                       : "race forces %s",
+                          forcedvalue);
+        }
         add_menu_str(where, buf);
     } else if (what) {
+        static const char *const pickfirst[5][2] = {
+            { "Pick name first", "Pick another name first" },
+            { "Pick role first", "Pick another role first" },
+            { "Pick race first", "Pick another race first" },
+            { "Pick gender first", "Pick another gender first" },
+            { "Pick alignment first", "Pick another alignment first" }
+        };
+
         any.a_int = RS_menu_arg(which);
-        Sprintf(buf, "Pick%s %s first", (f >= 0) ? " another" : "", what);
+        Strcpy(buf, pickfirst[which][(f >= 0) ? 1 : 0]);
         add_menu(where, &nul_glyphinfo, &any, RS_menu_let[which], 0,
                  ATR_NONE, clr, buf, MENU_ITEMFLAGS_NONE);
     } else if (which == RS_filter) {
-        char setfiltering[40];
-
         any.a_int = RS_menu_arg(RS_filter);
-        Sprintf(setfiltering, "%s role/race/&c filtering",
-                gotrolefilter() ? "Reset" : "Set");
-        add_menu(where, &nul_glyphinfo, &any, '~', 0, ATR_NONE,
-                 clr, setfiltering, MENU_ITEMFLAGS_NONE);
+        add_menu(where, &nul_glyphinfo, &any, '~', 0, ATR_NONE, clr,
+                 gotrolefilter() ? "Reset role/race/&c filtering"
+                                 : "Set role/race/&c filtering",
+                 MENU_ITEMFLAGS_NONE);
     } else if (which == ROLE_RANDOM) {
         any.a_int = ROLE_RANDOM;
         add_menu(where, &nul_glyphinfo, &any, '*', 0,
@@ -2119,9 +2345,11 @@ role_init(void)
 const char *
 Hello(struct monst *mtmp)
 {
+    /* the English greetings have words in the language (context
+       "greeting"); Aloha and the other foreign ones are the same in all */
     switch (Role_switch) {
     case PM_KNIGHT:
-        return "Salutations"; /* Olde English */
+        return i18n_term("greeting", "Salutations", 1L); /* Olde English */
     case PM_SAMURAI:
         return (mtmp && mtmp->data == &mons[PM_SHOPKEEPER])
                     ? "Irasshaimase"
@@ -2135,7 +2363,7 @@ Hello(struct monst *mtmp)
 #endif
                "Velkommen"; /* Norse */
     default:
-        return "Hello";
+        return i18n_term("greeting", "Hello", 1L);
     }
 }
 
@@ -2144,7 +2372,7 @@ Goodbye(void)
 {
     switch (Role_switch) {
     case PM_KNIGHT:
-        return "Fare thee well"; /* Olde English */
+        return i18n_term("greeting", "Fare thee well", 1L); /* Olde English */
     case PM_SAMURAI:
         return "Sayonara"; /* Japanese */
     case PM_TOURIST:
@@ -2152,7 +2380,7 @@ Goodbye(void)
     case PM_VALKYRIE:
         return "Farvel"; /* Norse */
     default:
-        return "Goodbye";
+        return i18n_term("greeting", "Goodbye", 1L);
     }
 }
 
@@ -2674,8 +2902,8 @@ genl_player_setup(int screenheight)
         any.a_int = -1;
         add_menu(win, &nul_glyphinfo, &any, 'q', 0,
                  ATR_NONE, clr, "Quit", MENU_ITEMFLAGS_NONE);
-        Sprintf(pbuf, "Is this ok? [yn%sq]", iflags.renameallowed ? "a" : "");
-        end_menu(win, pbuf);
+        end_menu(win, iflags.renameallowed ? "Is this ok? [ynaq]"
+                                           : "Is this ok? [ynq]");
         n = select_menu(win, PICK_ONE, &selected);
         /* [pick-one menus with a preselected entry behave oddly...] */
         choice = (n > 0) ? selected[n - 1].item.a_int : (n == 0) ? 1 : -1;
@@ -2733,7 +2961,6 @@ reset_role_filtering(void)
 {
     winid win;
     int i, n;
-    char filterprompt[QBUFSZ];
     menu_item *selected = 0;
 
     win = create_nhwindow(NHW_MENU);
@@ -2755,9 +2982,10 @@ reset_role_filtering(void)
     add_menu_str(win, "Unacceptable alignments");
     setup_algnmenu(win, FALSE, ROLE_NONE, ROLE_NONE, ROLE_NONE);
 
-    Sprintf(filterprompt, "Pick all that apply%s",
-            gotrolefilter() ? " and/or unpick any that no longer apply" : "");
-    end_menu(win, filterprompt);
+    end_menu(win, gotrolefilter()
+                  ? "Pick all that apply and/or unpick any that no longer "
+                    "apply"
+                  : "Pick all that apply");
     n = select_menu(win, PICK_ANY, &selected);
 
     if (n >= 0) { /* n==0: clear current filters and don't set new ones */
@@ -2805,37 +3033,55 @@ maybe_skip_seps(int rows, int aspect)
     return 0;
 }
 
+/* the line that shows the role aspects chosen so far: "<role> <race>
+   <gender> <alignment>" with the missing ones in angle brackets, or, when
+   all are chosen, "<name> the <alignment> <gender> <race> <role>" */
+char *
+plsel_header(
+    char *buf,
+    size_t siz,
+    const char *name,
+    int role, int race, int gend, int algn)
+{
+    const char *rolename, *racename;
+    boolean female = (gend == 1);
+
+    rolename = (role < 0) ? i18n_pgettext("plsel", "<role>")
+                          : role_shown(role, female);
+    if (!*name || role < 0 || race < 0 || gend < 0 || algn < 0) {
+        /* "<role> <race.noun> <gender> <alignment>" */
+        racename = (race < 0) ? i18n_pgettext("plsel", "<race>")
+                              : race_shown(race, RW_NOUN, female);
+        Snprintf(buf, siz, "%.20s %.20s %.20s %.20s",
+                 rolename, racename,
+                 (gend < 0) ? i18n_pgettext("plsel", "<gender>")
+                            : gender_shown(gend),
+                 (algn < 0) ? i18n_pgettext("plsel", "<alignment>")
+                            : alignidx_shown(algn));
+    } else if (i18n_pformat(buf, siz, "rolefmt", "%s the %s %s %s %s", name,
+                            alignidx_shown(algn), gender_shown(gend),
+                            race_shown(race, RW_ADJ, female), rolename) < 0) {
+        /* "<name> the <alignment> <gender> <race.adjective> <role>" */
+        Snprintf(buf, siz, "%.20s the %.20s %.20s %.20s %.20s",
+                 name, alignidx_shown(algn), gender_shown(gend),
+                 race_shown(race, RW_ADJ, female), rolename);
+    }
+    return buf;
+}
+
 /* start a menu; show role aspects specified so far as a header line */
 staticfn winid
 plsel_startmenu(int ttyrows, int aspect)
 {
     char qbuf[QBUFSZ];
     winid win;
-    const char *rolename;
 
     /* whatever aspect was just chosen might force others (Orc => chaotic,
        Samurai => Human+lawful, Valkyrie => female) */
     rigid_role_checks();
 
-    rolename = (ROLE < 0) ? "<role>"
-               : (GEND == 1 && roles[ROLE].name.f) ? roles[ROLE].name.f
-                 : roles[ROLE].name.m;
-    if (!svp.plname[0] || ROLE < 0 || RACE < 0 || GEND < 0 || ALGN < 0) {
-        /* "<role> <race.noun> <gender> <alignment>" */
-        Sprintf(qbuf, "%.20s %.20s %.20s %.20s",
-                rolename,
-                (RACE < 0) ? "<race>" : races[RACE].noun,
-                (GEND < 0) ? "<gender>" : genders[GEND].adj,
-                (ALGN < 0) ? "<alignment>" : aligns[ALGN].adj);
-    } else {
-        /* "<name> the <alignment> <gender> <race.adjective> <role>" */
-        Sprintf(qbuf, "%.20s the %.20s %.20s %.20s %.20s",
-                svp.plname,
-                aligns[ALGN].adj,
-                genders[GEND].adj,
-                races[RACE].adj,
-                rolename);
-    }
+    (void) plsel_header(qbuf, sizeof qbuf, svp.plname, ROLE, RACE, GEND,
+                        ALGN);
 
     win = create_nhwindow(NHW_MENU);
     if (win == WIN_ERR)
@@ -2895,10 +3141,21 @@ setup_rolemenu(
                 Strcat(rolenamebuf, roles[i].name.f);
             }
         }
+        /* the letters stay those of the English names, which the player
+           can also type as an option; a role the language names has no
+           article in the menu, and shows both sexes' names if it has two */
+        if (role_shown(i, FALSE) != roles[i].name.m) {
+            const char *mn = role_shown(i, FALSE), *fn = role_shown(i, TRUE);
+
+            Strcpy(rolenamebuf, (gend == 1) ? fn : mn);
+            if (gend < 0 && strcmp(mn, fn))
+                Sprintf(eos(rolenamebuf), "/%s", fn);
+        }
         /* !filtering implies reset_role_filtering() where we want to
            mark this role as preselected if current filter excludes it */
-        add_menu(win, &nul_glyphinfo, &any, thisch, 0,
-                 ATR_NONE, clr, an(rolenamebuf),
+        add_menu(win, &nul_glyphinfo, &any, thisch, 0, ATR_NONE, clr,
+                 (role_shown(i, FALSE) != roles[i].name.m)
+                     ? rolenamebuf : an(rolenamebuf),
                  (!filtering && !role_ok)
                     ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
         lastch = thisch;
@@ -2937,7 +3194,7 @@ setup_racemenu(
         add_menu(win, &nul_glyphinfo, &any,
                  filtering ? this_ch : highc(this_ch),
                  filtering ? highc(this_ch) : 0,
-                 ATR_NONE, clr, races[i].noun,
+                 ATR_NONE, clr, race_shown(i, RW_NOUN, FALSE),
                  (!filtering && !race_ok)
                     ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
     }
@@ -2973,7 +3230,7 @@ setup_gendmenu(
         add_menu(win, &nul_glyphinfo, &any,
                  filtering ? this_ch : highc(this_ch),
                  filtering ? highc(this_ch) : 0,
-                 ATR_NONE, clr, genders[i].adj,
+                 ATR_NONE, clr, gender_shown(i),
                  (!filtering && !gend_ok)
                     ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
     }
@@ -3009,7 +3266,7 @@ setup_algnmenu(
         add_menu(win, &nul_glyphinfo, &any,
                  filtering ? this_ch : highc(this_ch),
                  filtering ? highc(this_ch) : 0,
-                 ATR_NONE, clr, aligns[i].adj,
+                 ATR_NONE, clr, alignidx_shown(i),
                  (!filtering && !algn_ok)
                     ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
     }

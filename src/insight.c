@@ -25,6 +25,9 @@ staticfn boolean cause_known(int);
 staticfn char *attrval(int, int, char *);
 staticfn char *fmt_elapsed_time(char *, int);
 staticfn char *N_times(long, char *) NONNULL NONNULLARG2;
+staticfn boolean enl_role_i18n(char *, size_t, int, int, const char *,
+                               const char *, const char *);
+staticfn boolean enl_align_i18n(int, const char *);
 staticfn void background_enlightenment(int, int);
 staticfn void basics_enlightenment(int, int);
 staticfn void characteristics_enlightenment(int, int);
@@ -398,10 +401,8 @@ enlightenment(
     *tmpbuf = highc(*tmpbuf); /* same adjustment as bottom line */
     /* as in background_enlightenment, when poly'd we need to use the saved
        gender in u.mfemale rather than the current you-as-monster gender */
-    Snprintf(buf, sizeof(buf), "%s the %s's attributes:", tmpbuf,
-             ((Upolyd ? u.mfemale : flags.female) && gu.urole.name.f)
-                ? gu.urole.name.f
-                : gu.urole.name.m);
+    (void) i18n_snprintf(buf, sizeof buf, "%s the %s's attributes:", tmpbuf,
+                         urole_shown(Upolyd ? u.mfemale : flags.female));
 
     /* title */
     enlght_out(buf); /* "Conan the Archeologist's attributes:" */
@@ -465,12 +466,91 @@ enlightenment(
     ge.en_win = WIN_ERR;
 }
 
+/* the line "You are a Stripling, a level 1 human Valkyrie." in the
+   language, whole, into buf; the pieces are the rank, level, role, race
+   and, when poly'd, "actually".  FALSE if there is no such format, or the
+   hero is not a plain one */
+staticfn boolean
+enl_role_i18n(
+    char *buf,
+    size_t siz,
+    int final,
+    int innategend,
+    const char *rank_titl,
+    const char *role_titl,
+    const char *gendword)
+{
+    const char *rank, *role, *advb;
+    char tmp[BUFSZ];
+    int r;
+
+    if (!i18n_names())
+        return FALSE;
+    rank = rank_shown(rank_titl, innategend);
+    role = urole_shown(innategend);
+    if (rank == rank_titl || role == role_titl)
+        return FALSE;
+    advb = Upolyd ? i18n_pgettext("enl", "actually ") : "";
+    if (!strcmpi(rank_titl, role_titl))
+        r = i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                         !final ? "You are %s%s, level %d %s%s."
+                                : "You were %s%s, level %d %s%s.",
+                         advb, rank, u.ulevel, gendword,
+                         urace_shown(RW_NOUN, innategend));
+    else
+        r = i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                         !final ? "You are %s%s, a level %d %s%s %s."
+                                : "You were %s%s, a level %d %s%s %s.",
+                         advb, rank, u.ulevel, gendword,
+                         urace_shown(RW_ADJ, innategend), role);
+    if (r < 0 || strlen(tmp) + 2 > siz)
+        return FALSE;
+    Sprintf(buf, " %s", tmp);
+    return TRUE;
+}
+
+/* the two lines about the hero's alignment and god, whole, in the
+   language; FALSE if there is no format for them (nothing shown then) */
+staticfn boolean
+enl_align_i18n(int final, const char *advb)
+{
+    static const aligntyp all[3] = { A_LAWFUL, A_NEUTRAL, A_CHAOTIC };
+    const char *other[2], *oname[2];
+    char buf[BUFSZ], tmp[BUFSZ], tmp2[BUFSZ];
+    int i, n = 0;
+
+    if (!i18n_names()
+        || (u.ualign.type != A_LAWFUL && u.ualign.type != A_NEUTRAL
+            && u.ualign.type != A_CHAOTIC))
+        return FALSE;
+    for (i = 0; i < 3; ++i)
+        if (all[i] != u.ualign.type) {
+            oname[n] = align_gname(all[i]);
+            other[n++] = align_shown(all[i]);
+        }
+    if (i18n_pformat(buf, sizeof buf, "rolefmt",
+                     !final ? "You are %s%s, on a mission for %s."
+                            : "You were %s%s, on a mission for %s.",
+                     i18n_pgettext("enl", advb),
+                     align_shown(u.ualign.type), u_gname()) < 0
+        || i18n_pformat(tmp, sizeof tmp, "rolefmt",
+                        !final ? "Its opponents are %s (%s) and %s (%s)."
+                               : "Its opponents were %s (%s) and %s (%s).",
+                        oname[0], other[0], oname[1], other[1]) < 0)
+        return FALSE;
+    Snprintf(tmp2, sizeof tmp2, " %s", buf);
+    enlght_out(tmp2);
+    Snprintf(tmp2, sizeof tmp2, " %s", tmp);
+    enlght_out(tmp2);
+    return TRUE;
+}
+
 /*ARGSUSED*/
 /* display role, race, alignment and such to en_win */
 staticfn void
 background_enlightenment(int unused_mode UNUSED, int final)
 {
-    const char *role_titl, *rank_titl;
+    const char *role_titl, *rank_titl, *advb;
     int innategend, difgend, difalgn;
     char buf[BUFSZ], tmpbuf[BUFSZ];
 
@@ -519,22 +599,24 @@ background_enlightenment(int unused_mode UNUSED, int final)
     buf[0] = '\0';
     if (Upolyd)
         Strcpy(buf, "actually "); /* "You are actually a ..." */
-    if (!strcmpi(rank_titl, role_titl)) {
+    if (enl_role_i18n(buf, sizeof buf, final, innategend, rank_titl,
+                      role_titl, tmpbuf)) {
+        enlght_out(buf);
+    } else if (!strcmpi(rank_titl, role_titl)) {
         /* omit role when rank title matches it */
         Sprintf(eos(buf), "%s, level %d %s%s", an(rank_titl), u.ulevel,
                 tmpbuf, gu.urace.noun);
+        you_are(buf, "");
     } else {
         Sprintf(eos(buf), "%s, a level %d %s%s %s", an(rank_titl), u.ulevel,
                 tmpbuf, gu.urace.adj, role_titl);
+        you_are(buf, "");
     }
-    you_are(buf, "");
 
     /* report alignment (bypass you_are() in order to omit ending period);
        adverb is used to distinguish between temporary change (helm of opp.
        alignment), permanent change (one-time conversion), and original */
-    Sprintf(buf, " %s%s%s, %son a mission for %s",
-            You_, !final ? are : were,
-            align_str(u.ualign.type),
+    advb =
             /* helm of opposite alignment (might hide conversion) */
             (u.ualign.type != u.ualignbase[A_CURRENT])
                /* what's the past tense of "currently"? if we used "formerly"
@@ -550,25 +632,32 @@ background_enlightenment(int unused_mode UNUSED, int final)
                   : (!u.uconduct.gnostic && svm.moves > 1000L)
                      ? "nominally "
                      /* lastly, normal case */
-                     : "",
-            u_gname());
-    enlght_out(buf);
-    /* show the rest of this game's pantheon (finishes previous sentence)
-       [appending "also Moloch" at the end would allow for straightforward
-       trailing "and" on all three aligned entries but looks too verbose] */
-    Sprintf(buf, " who %s opposed by", !final ? "is" : "was");
-    if (u.ualign.type != A_LAWFUL)
-        Sprintf(eos(buf), " %s (%s) and", align_gname(A_LAWFUL),
-                align_str(A_LAWFUL));
-    if (u.ualign.type != A_NEUTRAL)
-        Sprintf(eos(buf), " %s (%s)%s", align_gname(A_NEUTRAL),
-                align_str(A_NEUTRAL),
-                (u.ualign.type != A_CHAOTIC) ? " and" : "");
-    if (u.ualign.type != A_CHAOTIC)
-        Sprintf(eos(buf), " %s (%s)", align_gname(A_CHAOTIC),
-                align_str(A_CHAOTIC));
-    Strcat(buf, "."); /* terminate sentence */
-    enlght_out(buf);
+                     : "";
+    if (enl_align_i18n(final, advb)) {
+        ; /* both lines shown */
+    } else {
+        Sprintf(buf, " %s%s%s, %son a mission for %s",
+                You_, !final ? are : were,
+                align_str(u.ualign.type), advb, u_gname());
+        enlght_out(buf);
+        /* show the rest of this game's pantheon (finishes previous
+           sentence) [appending "also Moloch" at the end would allow for
+           straightforward trailing "and" on all three aligned entries but
+           looks too verbose] */
+        Sprintf(buf, " who %s opposed by", !final ? "is" : "was");
+        if (u.ualign.type != A_LAWFUL)
+            Sprintf(eos(buf), " %s (%s) and", align_gname(A_LAWFUL),
+                    align_str(A_LAWFUL));
+        if (u.ualign.type != A_NEUTRAL)
+            Sprintf(eos(buf), " %s (%s)%s", align_gname(A_NEUTRAL),
+                    align_str(A_NEUTRAL),
+                    (u.ualign.type != A_CHAOTIC) ? " and" : "");
+        if (u.ualign.type != A_CHAOTIC)
+            Sprintf(eos(buf), " %s (%s)", align_gname(A_CHAOTIC),
+                    align_str(A_CHAOTIC));
+        Strcat(buf, "."); /* terminate sentence */
+        enlght_out(buf);
+    }
 
     /* show original alignment,gender,race,role if any have been changed;
        giving separate message for temporary alignment change bypasses need
@@ -3207,6 +3296,13 @@ align_str(aligntyp alignment)
     return "unknown";
 }
 
+/* align_str() in the language, for what is shown to the player */
+const char *
+align_shown(aligntyp alignment)
+{
+    return i18n_term("align", align_str(alignment), 1L);
+}
+
 staticfn char *
 size_str(int msize)
 {
@@ -3323,10 +3419,13 @@ mstatusline(struct monst *mtmp)
     /* a stethoscope exposes mimic before getting here so this
        won't be relevant for it, but wand of probing doesn't */
     if (mtmp->mundetected || mtmp->m_ap_type
-        || visible_region_at(gb.bhitpos.x, gb.bhitpos.y))
+        || visible_region_at(gb.bhitpos.x, gb.bhitpos.y)) {
+        i18n_names_suspend(1); /* the probe line is built in English */
         mhidden_description(mtmp,
                        MHID_PREFIX | MHID_ARTICLE | MHID_ALTMON | MHID_REGION,
                             eos(info));
+        i18n_names_suspend(-1);
+    }
     if (mtmp->mcan)
         Strcat(info, ", cancelled");
     if (mtmp->mconf)

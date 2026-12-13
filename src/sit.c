@@ -524,18 +524,18 @@ dosit(void)
                 (void) water_damage(uarm, "armor", TRUE);
         }
     } else if (IS_SINK(typ)) {
-        You(sit_message, defsyms[S_sink].explanation);
+        You(sit_message, cmap_name(S_sink));
         Your("%s gets wet.",
              humanoid(gy.youmonst.data) ? "rump" : "underside");
     } else if (IS_ALTAR(typ)) {
-        You(sit_message, defsyms[S_altar].explanation);
+        You(sit_message, cmap_name(S_altar));
         altar_wrath(u.ux, u.uy);
     } else if (IS_GRAVE(typ)) {
-        You(sit_message, defsyms[S_grave].explanation);
+        You(sit_message, cmap_name(S_grave));
     } else if (typ == STAIRS) {
-        You(sit_message, "stairs");
+        You(sit_message, featname("stairs"));
     } else if (typ == LADDER) {
-        You(sit_message, "ladder");
+        You(sit_message, featname("ladder"));
     } else if (is_lava(u.ux, u.uy)) {
         /* must be WWalking */
         You(sit_message, hliquid("lava"));
@@ -548,13 +548,13 @@ dosit(void)
         losehp(d((Fire_resistance ? 2 : 10), 10), /* lava damage */
                "sitting on lava", KILLED_BY);
     } else if (is_ice(u.ux, u.uy)) {
-        You(sit_message, defsyms[S_ice].explanation);
+        You(sit_message, cmap_name(S_ice));
         if (!Cold_resistance)
             pline_The("ice feels cold.");
     } else if (typ == DRAWBRIDGE_DOWN) {
-        You(sit_message, "drawbridge");
+        You(sit_message, featname("drawbridge"));
     } else if (IS_THRONE(typ)) {
-        You(sit_message, defsyms[S_throne].explanation);
+        You(sit_message, cmap_name(S_throne));
         throne_sit_effect();
     } else if (lays_eggs(gy.youmonst.data)) {
         return lay_an_egg();

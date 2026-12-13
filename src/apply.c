@@ -434,7 +434,7 @@ use_stethoscope(struct obj *obj)
                 what = pmname(&mons[mtmp->mappearance], Mgender(mtmp));
                 break;
             case M_AP_FURNITURE:
-                what = defsyms[mtmp->mappearance].explanation;
+                what = cmap_name(mtmp->mappearance);
                 break;
             }
             seemimic(mtmp);
@@ -3574,9 +3574,9 @@ use_pole(struct obj *obj, boolean autohit)
             You("uselessly attack %s.",
                 (levl[gb.bhitpos.x][gb.bhitpos.y].typ == STONE
                  || levl[gb.bhitpos.x][gb.bhitpos.y].typ == SCORR)
-                ? "stone"
+                ? featname("stone")
                 : glyph_is_cmap(glyph)
-                  ? the(defsyms[glyph_to_cmap(glyph)].explanation)
+                  ? the(cmap_name(glyph_to_cmap(glyph)))
                   : (const char *) "an unknown obstacle");
         } else {
             You("miss; there is no one there to hit.");

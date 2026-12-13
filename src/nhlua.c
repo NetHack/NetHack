@@ -87,12 +87,21 @@ staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
 staticfn int nhl_monnames(lua_State *);
 staticfn long nhl_hallu_on(boolean);
 staticfn int nhl_i18n_term(lua_State *);
+staticfn int nhl_rolewords(lua_State *);
+staticfn int nhl_plsel(lua_State *);
+staticfn int nhl_welcome_text(lua_State *);
+staticfn int nhl_goodbye_text(lua_State *);
 staticfn int nhl_bodyparts(lua_State *);
 staticfn int nhl_hcolor(lua_State *);
 staticfn int nhl_rndcolor(lua_State *);
 staticfn int nhl_hliquid(lua_State *);
 staticfn int nhl_terrain(lua_State *);
 staticfn int nhl_trapnames(lua_State *);
+staticfn int nhl_features(lua_State *);
+staticfn int nhl_farlook(lua_State *);
+staticfn int nhl_dfeature(lua_State *);
+staticfn int nhl_setmon(lua_State *);
+staticfn boolean nhl_popbool(lua_State *);
 staticfn int nhl_currency(lua_State *);
 staticfn int nhl_rn2(lua_State *);
 staticfn int nhl_random(lua_State *);
@@ -1607,6 +1616,100 @@ nhl_i18n_term(lua_State *L)
     return 1;
 }
 
+/* Test hook for test/test_roles.lua: the words of the role tables as they
+   are shown, with the indexes the C tables use (roles[], races[],
+   genders[], aligns[]):
+     rolewords("role", i, female), ("race", i, what, female) with what 0 the
+     noun, 1 the adjective, 2 the collective, ("gender", i), ("align", i),
+     ("rank", role, level, female) and ("urole", female), ("urace", what) for
+     the hero's own */
+staticfn int
+nhl_rolewords(lua_State *L)
+{
+    const char *what = luaL_checkstring(L, 1), *res = "";
+    boolean female;
+    int i = lua_isboolean(L, 2) ? 0 : (int) luaL_optinteger(L, 2, 0);
+
+    if (!strcmp(what, "role")) {
+        female = lua_toboolean(L, 3);
+        res = role_shown(i, female);
+    } else if (!strcmp(what, "race")) {
+        res = race_shown(i, (int) luaL_optinteger(L, 3, 0),
+                         lua_toboolean(L, 4));
+    } else if (!strcmp(what, "gender")) {
+        res = gender_shown(i);
+    } else if (!strcmp(what, "align")) {
+        res = alignidx_shown(i);
+    } else if (!strcmp(what, "rank")) {
+        if (!validrole(i))
+            nhl_error(L, "rolewords: bad role");
+        female = lua_toboolean(L, 4);
+        res = rank_shown(rank_of((int) luaL_checkinteger(L, 3),
+                                 roles[i].mnum, female), female);
+    } else if (!strcmp(what, "urole")) {
+        res = urole_shown(lua_toboolean(L, 2));
+    } else if (!strcmp(what, "urace")) {
+        res = urace_shown(i, lua_toboolean(L, 3));
+    } else {
+        nhl_error(L, "rolewords: unknown kind");
+    }
+    lua_pushstring(L, res);
+    return 1;
+}
+
+/* Test hook: plsel("header", name, role, race, gend, algn) is the line
+   that heads the role selection menus, plsel("prompt", role, race, gend,
+   algn) the question "Shall I pick ... for you?" (indexes as in C, -1
+   for none) */
+staticfn int
+nhl_plsel(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *what = luaL_checkstring(L, 1);
+
+    if (!strcmp(what, "header")) {
+        (void) plsel_header(buf, sizeof buf, luaL_checkstring(L, 2),
+                            (int) luaL_checkinteger(L, 3),
+                            (int) luaL_checkinteger(L, 4),
+                            (int) luaL_checkinteger(L, 5),
+                            (int) luaL_checkinteger(L, 6));
+    } else if (!strcmp(what, "prompt")) {
+        (void) build_plselection_prompt(buf, QBUFSZ,
+                                        (int) luaL_checkinteger(L, 2),
+                                        (int) luaL_checkinteger(L, 3),
+                                        (int) luaL_checkinteger(L, 4),
+                                        (int) luaL_checkinteger(L, 5));
+    } else {
+        nhl_error(L, "plsel: unknown kind");
+        return 0;
+    }
+    lua_pushstring(L, buf);
+    return 1;
+}
+
+/* Test hook: the message welcome() shows, for a new game or a restored one */
+staticfn int
+nhl_welcome_text(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    lua_pushstring(L, welcome_text(buf, sizeof buf,
+                                   (boolean) lua_toboolean(L, 1)));
+    return 1;
+}
+
+/* Test hook: the farewell at the end of the game, "Goodbye Wiz the
+   Valkyrie...", for a death or, with the number of ASCENDED, a win */
+staticfn int
+nhl_goodbye_text(lua_State *L)
+{
+    char buf[BUFSZ];
+
+    lua_pushstring(L, goodbye_text(buf, sizeof buf,
+                                   (int) luaL_optinteger(L, 1, DIED)));
+    return 1;
+}
+
 /* Test hook for test/test_words.lua: bodyparts("kitten") is a table of
    what mbodypart() says for each of the 19 parts of that kind of monster;
    with no argument, what body_part() says for the hero */
@@ -1757,6 +1860,121 @@ nhl_trapnames(lua_State *L)
         lua_rawseti(L, -2, t);
     }
     HHallucination = save;
+    return 1;
+}
+
+/* Test hook for test/test_features.lua: features() is a table of what
+   cmap_name() says for each map symbol from S_stone to S_water, indexed
+   from 1 */
+staticfn int
+nhl_features(lua_State *L)
+{
+    int i;
+
+    lua_newtable(L);
+    for (i = S_stone; i <= S_water; ++i) {
+        lua_pushstring(L, cmap_name(i));
+        lua_rawseti(L, -2, i + 1);
+    }
+    return 1;
+}
+
+/* Test hook for test/test_features.lua: dfeature() is what look_here()
+   would say the feature under the hero is, as dfeature_at() gives it in
+   English and as dfeature_name() gives it in the language, or nothing */
+staticfn int
+nhl_dfeature(lua_State *L)
+{
+    char buf[BUFSZ];
+    const char *eng = dfeature_at(u.ux, u.uy, buf);
+
+    if (!eng) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushstring(L, eng);
+    lua_pushstring(L, dfeature_name(u.ux, u.uy, buf));
+    return 2;
+}
+
+/* Test hook for test/test_features.lua and test_farlook.lua:
+   farlook(x, y) shows the spot as the hero sees it and is what ';' says
+   about it, without the symbol in front, and then what the autodescribe
+   line says */
+staticfn int
+nhl_farlook(lua_State *L)
+{
+    coord cc;
+    char buf[BUFSZ], dec[BUFSZ];
+    const char *first = "";
+    int found;
+
+    cc.x = (coordxy) luaL_checkinteger(L, 1);
+    cc.y = (coordxy) luaL_checkinteger(L, 2);
+    if (!isok(cc.x, cc.y))
+        nhl_error(L, "farlook: not a map location");
+    /* show the spot as the hero sees it now, whatever Lua did to it */
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    newsym(cc.x, cc.y);
+    buf[0] = '\0';
+    found = do_screen_description(cc, TRUE, 0, buf, &first,
+                                  (struct permonst **) 0);
+    (void) decode_mixed(dec, buf);
+    /* decode_mixed() leaves the symbol and the eight spaces after it */
+    lua_pushstring(L, (found && strlen(dec) > 9) ? dec + 9 : "");
+    lua_pushstring(L, found ? first : "");
+    return 2;
+}
+
+/* pop the value on top of the stack as a boolean */
+staticfn boolean
+nhl_popbool(lua_State *L)
+{
+    boolean res = lua_toboolean(L, -1) ? TRUE : FALSE;
+
+    lua_pop(L, 1);
+    return res;
+}
+
+/* Test hook for test/test_farlook.lua: setmon(x, y, { tame = true,
+   leashed = true, trapped = true, holds = true, free = true }) changes the
+   monster at that spot as the options say; true if there is one.  'tame'
+   tames it as taming magic does; 'leashed' and 'holds' make states the
+   game makes otherwise (no leash object, a holder that need not be next
+   to the hero), so a test undoes them with 'free' before a turn passes;
+   'free' also takes it out of a trap */
+staticfn int
+nhl_setmon(lua_State *L)
+{
+    coordxy x = (coordxy) luaL_checkinteger(L, 1),
+            y = (coordxy) luaL_checkinteger(L, 2);
+    struct monst *mtmp = isok(x, y) ? m_at(x, y) : (struct monst *) 0;
+    boolean has_opts = lua_istable(L, 3);
+
+#define NHL_SETOPT(key) \
+    (has_opts && (lua_getfield(L, 3, key), nhl_popbool(L)))
+
+    if (!mtmp) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    if (NHL_SETOPT("tame"))
+        (void) tamedog(mtmp, (struct obj *) 0, FALSE);
+    if (NHL_SETOPT("leashed"))
+        mtmp->mleashed = 1;
+    if (NHL_SETOPT("trapped"))
+        mtmp->mtrapped = 1;
+    if (NHL_SETOPT("holds"))
+        u.ustuck = mtmp; /* not set_ustuck(): it may be far away */
+    if (NHL_SETOPT("free")) {
+        mtmp->mleashed = 0;
+        mtmp->mtrapped = 0;
+        if (u.ustuck == mtmp)
+            set_ustuck((struct monst *) 0);
+    }
+#undef NHL_SETOPT
+    lua_pushboolean(L, 1);
     return 1;
 }
 
@@ -2742,12 +2960,20 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_owned", nhl_i18n_owned },
     { "monnames", nhl_monnames },
     { "i18n_term", nhl_i18n_term },
+    { "rolewords", nhl_rolewords },
+    { "plsel", nhl_plsel },
+    { "welcome_text", nhl_welcome_text },
+    { "goodbye_text", nhl_goodbye_text },
     { "bodyparts", nhl_bodyparts },
     { "hcolor", nhl_hcolor },
     { "rndcolor", nhl_rndcolor },
     { "hliquid", nhl_hliquid },
     { "terrain", nhl_terrain },
     { "trapnames", nhl_trapnames },
+    { "features", nhl_features },
+    { "farlook", nhl_farlook },
+    { "dfeature", nhl_dfeature },
+    { "setmon", nhl_setmon },
     { "currency", nhl_currency },
     { "rn2", nhl_rn2 },
     { "random", nhl_random },

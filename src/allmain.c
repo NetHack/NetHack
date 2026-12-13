@@ -21,6 +21,8 @@ staticfn void do_positionbar(void);
 staticfn void regen_pw(int);
 staticfn void regen_hp(int);
 staticfn void interrupt_multi(const char *);
+staticfn char *welcome_desc(char *, boolean);
+staticfn boolean welcome_i18n(char *, size_t, boolean);
 
 /*ARGSUSED*/
 void
@@ -897,34 +899,18 @@ newgame(void)
     return;
 }
 
-/* show "welcome [back] to NetHack" message at program startup */
-void
-welcome(boolean new_game) /* false => restoring an old game */
+/* the hero as the welcome message describes the innate form, in English:
+   " adrift lawful female human Valkyrie".  Alignment is shown
+   unconditionally for new games; for restores it's only shown if it has
+   changed from its original value.  Sex is shown for new games except
+   when it is redundant; for restores it's only shown if different from
+   its original value. */
+staticfn char *
+welcome_desc(char *buf, boolean new_game)
 {
-    char buf[BUFSZ];
     boolean currentgend = Upolyd ? u.mfemale : flags.female,
             adrift = (u.ualign.type != u.ualignbase[A_CURRENT]);
 
-    l_nhcore_call(new_game ? NHCORE_START_NEW_GAME : NHCORE_RESTORE_OLD_GAME);
-
-    /* skip "welcome back" if restoring a doomed character */
-    if (!new_game && Upolyd && ugenocided()) {
-        /* death via self-genocide is pending */
-        pline("You're back, but you still feel %s inside.", udeadinside());
-        return;
-    }
-
-    if (Hallucination)
-        pline("NetHack is filmed in front of an undead studio audience.");
-
-    /*
-     * The "welcome back" message always describes your innate form
-     * even when polymorphed or wearing a helm of opposite alignment.
-     * Alignment is shown unconditionally for new games; for restores
-     * it's only shown if it has changed from its original value.
-     * Sex is shown for new games except when it is redundant; for
-     * restores it's only shown if different from its original value.
-     */
     *buf = '\0';
 #if 0
     if (new_game || u.ualignbase[A_ORIGINAL] != u.ualignbase[A_CURRENT])
@@ -958,10 +944,78 @@ welcome(boolean new_game) /* false => restoring an old game */
     Sprintf(eos(buf), " %s %s", gu.urace.adj,
             (currentgend && gu.urole.name.f) ? gu.urole.name.f
                                              : gu.urole.name.m);
+    return buf;
+}
 
-    pline(new_game ? "%s %s, welcome to NetHack!  You are a%s."
-                   : "%s %s, the%s, welcome back to NetHack!",
-          Hello((struct monst *) 0), svp.plname, buf);
+/* the welcome message in the language, from whole formats that have the
+   hero's role, race and alignment as separate words; FALSE if the catalog
+   has none of them, then the caller uses the English sentence */
+staticfn boolean
+welcome_i18n(char *out, size_t siz, boolean new_game)
+{
+    boolean currentgend = Upolyd ? u.mfemale : flags.female,
+            adrift = (u.ualign.type != u.ualignbase[A_CURRENT]),
+            showalign = (new_game
+                         || u.ualignbase[A_ORIGINAL]
+                            != u.ualignbase[A_CURRENT] || adrift);
+    const char *hello = Hello((struct monst *) 0), *role, *race, *algn;
+
+    role = urole_shown(currentgend);
+    race = urace_shown(RW_ADJ, currentgend);
+    algn = align_shown(adrift ? u.ualign.type : u.ualignbase[A_CURRENT]);
+    if (new_game)
+        return (i18n_pformat(out, siz, "rolefmt",
+                    "%s %s, welcome to NetHack!  You are a %s %s %s.",
+                    hello, svp.plname, algn, race, role) >= 0);
+    if (!showalign)
+        return (i18n_pformat(out, siz, "rolefmt",
+                    "%s %s, the %s %s, welcome back to NetHack!",
+                    hello, svp.plname, race, role) >= 0);
+    return (i18n_pformat(out, siz, "rolefmt", adrift
+                    ? "%s %s, the adrift %s %s %s, welcome back to NetHack!"
+                    : "%s %s, the %s %s %s, welcome back to NetHack!",
+                    hello, svp.plname, algn, race, role) >= 0);
+}
+
+/* the welcome message, for welcome() and the tests */
+char *
+welcome_text(char *out, size_t siz, boolean new_game)
+{
+    char buf[BUFSZ];
+
+    (void) welcome_desc(buf, new_game);
+    if (!welcome_i18n(out, siz, new_game))
+        i18n_snprintf(out, siz,
+                      new_game ? "%s %s, welcome to NetHack!  You are a%s."
+                               : "%s %s, the%s, welcome back to NetHack!",
+                      Hello((struct monst *) 0), svp.plname, buf);
+    return out;
+}
+
+/* show "welcome [back] to NetHack" message at program startup */
+void
+welcome(boolean new_game) /* false => restoring an old game */
+{
+    char buf[BUFSZ], msg[BUFSZ];
+
+    l_nhcore_call(new_game ? NHCORE_START_NEW_GAME : NHCORE_RESTORE_OLD_GAME);
+
+    /* skip "welcome back" if restoring a doomed character */
+    if (!new_game && Upolyd && ugenocided()) {
+        /* death via self-genocide is pending */
+        pline("You're back, but you still feel %s inside.", udeadinside());
+        return;
+    }
+
+    if (Hallucination)
+        pline("NetHack is filmed in front of an undead studio audience.");
+
+    /*
+     * The "welcome back" message always describes your innate form
+     * even when polymorphed or wearing a helm of opposite alignment.
+     */
+    (void) welcome_desc(buf, new_game);
+    pline("%s", welcome_text(msg, sizeof msg, new_game));
 
     if (new_game) {
         /* guarantee that 'major' event category is never empty */

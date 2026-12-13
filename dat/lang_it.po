@@ -3039,24 +3039,24 @@ msgstr[1] "{m}barbari|{f}barbare"
 msgctxt "monster"
 msgid "caveman"
 msgid_plural "cavemen"
-msgstr[0] "{m}uomo delle caverne"
-msgstr[1] "{m}uomini delle caverne"
+msgstr[0] "{m}cavernicolo"
+msgstr[1] "{m}cavernicoli"
 
 #. monster
 #: include/monsters.h:3361
 msgctxt "monster"
 msgid "cavewoman"
 msgid_plural "cavewomen"
-msgstr[0] "{f}donna delle caverne"
-msgstr[1] "{f}donne delle caverne"
+msgstr[0] "{f}cavernicola"
+msgstr[1] "{f}cavernicole"
 
 #. monster
 #: include/monsters.h:3361
 msgctxt "monster"
 msgid "cave dweller"
 msgid_plural "cave dwellers"
-msgstr[0] "{m}abitante delle caverne|{f}abitante delle caverne"
-msgstr[1] "{m}abitanti delle caverne|{f}abitanti delle caverne"
+msgstr[0] "{m}cavernicolo|{f}cavernicola"
+msgstr[1] "{m}cavernicoli|{f}cavernicole"
 
 #. monster
 #: include/monsters.h:3370
@@ -10125,6 +10125,12 @@ msgstr "La lama non arriva fin lì!"
 msgid "Shkinng!"
 msgstr "Shkinng!"
 
+#. %1$s = (levl[gb.bhitpos.x][gb.bhitpos.y].typ == STONE || levl[gb...
+#: src/apply.c:3560
+#, c-format
+msgid "You uselessly attack %s."
+msgstr "Attacchi inutilmente %s."
+
 #: src/apply.c:3560
 msgid "You miss; there is no one there to hit."
 msgstr "Manchi: lì non c'è nessuno da colpire."
@@ -11617,6 +11623,42 @@ msgstr "Trovi un passaggio nascosto."
 msgid "You are too disoriented for this."
 msgstr "Hai le idee troppo confuse per farlo."
 
+#: src/detect.c:2392
+msgid "Showing underlying terrain only..."
+msgstr "Mostro solo il terreno sottostante..."
+
+#: src/detect.c:2395
+msgid "Showing known terrain only..."
+msgstr "Mostro solo il terreno noto..."
+
+#: src/detect.c:2398
+msgid "Showing known terrain and traps only..."
+msgstr "Mostro solo il terreno noto e le trappole..."
+
+#: src/detect.c:2401
+msgid "Showing known terrain and objects only..."
+msgstr "Mostro solo il terreno noto e gli oggetti..."
+
+#: src/detect.c:2404
+msgid "Showing known terrain and monsters only..."
+msgstr "Mostro solo il terreno noto e i mostri..."
+
+#: src/detect.c:2407
+msgid "Showing known terrain, traps, and objects only..."
+msgstr "Mostro solo il terreno noto, le trappole e gli oggetti..."
+
+#: src/detect.c:2410
+msgid "Showing known terrain, traps, and monsters only..."
+msgstr "Mostro solo il terreno noto, le trappole e i mostri..."
+
+#: src/detect.c:2413
+msgid "Showing known terrain, objects, and monsters only..."
+msgstr "Mostro solo il terreno noto, gli oggetti e i mostri..."
+
+#: src/detect.c:2416
+msgid "Showing known terrain, traps, objects, and monsters only..."
+msgstr "Mostro solo il terreno noto, le trappole, gli oggetti e i mostri..."
+
 #: src/dig.c:98
 msgid "Crash!  The ceiling collapses around you!"
 msgstr "Crash!  Il soffitto ti crolla intorno!"
@@ -11976,6 +12018,12 @@ msgstr "Senti a malapena un rumore di frantumi."
 #: src/do.c:350
 msgid "You dream that you hear a shattering noise."
 msgstr "Sogni di sentire un rumore di frantumi."
+
+#. %1$s = an(cmap_name(sym))
+#: src/do.c:451
+#, c-format
+msgid "The sink transforms into %s!"
+msgstr "Il lavello si trasforma in %s!"
 
 #: src/do.c:453
 msgid "The sink vanishes."
@@ -13591,6 +13639,14 @@ msgstr "%s si libera dal guinzaglio!"
 msgid "Floating in the air, you miss wildly!"
 msgstr "Mentre fluttui nell'aria, sbagli clamorosamente la mira!"
 
+#. buffer
+#. %1$s = canspotmon(mon) ? a_monnam(mon) : "something hidden"
+#. %1$s = dfeature
+#: src/dokick.c:173 src/invent.c:4337 src/pickup.c:414
+#, c-format
+msgid "There is %s here."
+msgstr "Qui c'è %s."
+
 #. %1$s = mon_nam(mon)
 #. %1$s = !isgold ? singular(gk.kickedobj, doname) : doname(gk.kick...
 #. %1$s = (Blind ? something : "the altar")
@@ -14183,6 +14239,7 @@ msgid "water's surface"
 msgstr "{f}superficie dell'acqua"
 
 #. what ceiling() says
+#. looked up directly
 #: src/dungeon.c:1787
 msgctxt "terrain"
 msgid "ceiling"
@@ -15927,6 +15984,12 @@ msgstr "Quel ponte levatoio è alzato!"
 msgid "The Sokoban walls resist your ability."
 msgstr "Le mura di Sokoban resistono al tuo potere."
 
+#. %1$s = buf
+#: src/hack.c:1069
+#, c-format
+msgid "It's %s."
+msgstr "È %s."
+
 #: src/hack.c:1082
 msgid "You ooze under the door."
 msgstr "Scivoli sotto la porta."
@@ -16974,9 +17037,27 @@ msgstr "Nessun oggetto consumato."
 msgid "You are not carrying any unpaid objects."
 msgstr "Non hai oggetti non pagati."
 
+#. FRAGMENT?
+#. buffer
+#. %1$s = featname((lev->altarmask & AM_SANCTUM) ? "high altar" : "..., %2$s = a_gname(), %3$s = align_shown(Amask2align(lev->altarmask & ~AM_SHRINE))
+#. %1$s = featname((lev->altarmask & AM_SANCTUM) ? "high altar" : "..., %2$s = a_gname(), %3$s = featname(align_str(Amask2align(lev->altarmask & ~AM_SHRIN...
+#. %1$s = featname(altar), %2$s = a_gname(), %3$s = featname(algn)
+#: src/invent.c:4161
+#, c-format
+msgid "%s to %s (%s)"
+msgstr "%s di %s (%s)"
+
 #: src/invent.c:4238
 msgid "You try to feel what is here."
 msgstr "Tasti per capire cosa c'è qui."
+
+#: src/invent.c:4244 src/invent.c:4347
+msgid "You see no objects here."
+msgstr "Qui non vedi oggetti."
+
+#: src/invent.c:4244 src/invent.c:4347
+msgid "You feel no objects here."
+msgstr "Qui non senti oggetti."
 
 #: src/invent.c:4246
 msgid "You try to feel what is on it."
@@ -17038,6 +17119,33 @@ msgstr "Qui senti al tatto %s."
 #, c-format
 msgid "You see here %s."
 msgstr "Qui vedi %s."
+
+#. buffer
+#. %1$s = dfeature
+#: src/invent.c:4337
+#, c-format
+msgid "There are %s here."
+msgstr "Qui ci sono %s."
+
+#. buffer
+#: src/invent.c:4407
+msgid "Other things that are here:"
+msgstr "Altre cose presenti qui:"
+
+#. buffer
+#: src/invent.c:4407
+msgid "Other things that you feel here:"
+msgstr "Altre cose che senti qui:"
+
+#. buffer
+#: src/invent.c:4411
+msgid "Things that are here:"
+msgstr "Cose presenti qui:"
+
+#. buffer
+#: src/invent.c:4411
+msgid "Things that you feel here:"
+msgstr "Cose che senti qui:"
 
 #: src/invent.c:4586
 msgid "You have no money."
@@ -21293,6 +21401,268 @@ msgstr "configurazione usano direttive proprie invece di OPTIONS."
 msgid "See NetHack's \"Guidebook\" for details."
 msgstr "Per i dettagli, vedi la \"Guidebook\" di NetHack."
 
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:102
+msgid " or "
+msgstr " o "
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = race, %2$s = who, %3$s = svp.plname
+#. %1$s = race, %2$s = pmname(&mons[u.umonnum], Ugender), %3$s = svp.plname
+#: src/pager.c:123
+#, c-format
+msgid "invisible %s %s called %s"
+msgstr "%2$s %{=u}1$s invisibile chiamat%{u:o|a} %3$s"
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = who, %2$s = svp.plname
+#. %1$s = pmname(&mons[u.umonnum], Ugender), %2$s = svp.plname
+#: src/pager.c:126
+#, c-format
+msgid "invisible %s called %s"
+msgstr "%s invisibile chiamat%{u:o|a} %s"
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = race, %2$s = who, %3$s = svp.plname
+#. %1$s = race, %2$s = pmname(&mons[u.umonnum], Ugender), %3$s = svp.plname
+#: src/pager.c:129
+#, c-format
+msgid "%s %s called %s"
+msgstr "%2$s %{=u}1$s chiamat%{u:o|a} %3$s"
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = who, %2$s = svp.plname
+#. %1$s = pmname(&mons[u.umonnum], Ugender), %2$s = svp.plname
+#: src/pager.c:132
+#, c-format
+msgid "%s called %s"
+msgstr "%s chiamat%{u:o|a} %s"
+
+#. buffer
+#. %1$s = y_monnam(u.usteed)
+#: src/pager.c:136
+#, c-format
+msgid ", mounted on %s"
+msgstr ", in sella a %s"
+
+#. buffer
+#. %1$s = uball ? ansimpleoname(uball) : "nothing?"
+#: src/pager.c:144
+#, c-format
+msgid ", chained to %s"
+msgstr ", incatenat%{u:o|a} a %s"
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:225
+msgid ", mimicking "
+msgstr ", che imita "
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:255
+msgid ", masquerading as "
+msgstr ", che si finge "
+
+#. buffer
+#: src/pager.c:262
+msgid ", hiding"
+msgstr ", si nasconde"
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:264
+msgid " under "
+msgstr " sotto "
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = ceiling_hider(mon->data) ? i18n_term("terrain", "ceiling"... [terrain: noun]
+#: src/pager.c:271
+#, c-format
+msgid " on the %s"
+msgstr " %{the:su}1$s"
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:278
+msgid " in murky water"
+msgstr " in acqua torbida"
+
+#. buffer
+#: src/pager.c:298
+msgid ", in a cloud of poison gas"
+msgstr ", in una nuvola di gas velenoso"
+
+#. buffer
+#: src/pager.c:298
+msgid ", in a cloud of vapor"
+msgstr ", in una nuvola di vapore"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:428
+#, c-format
+msgid "%s (buried)"
+msgstr "%s (sepolt%{1:o|a|i|e})"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:433
+#, c-format
+msgid "%s dangling in a tree"
+msgstr "%s appes%{1:o|a|i|e} a un albero"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:433
+#, c-format
+msgid "%s stuck in a tree"
+msgstr "%s conficcat%{1:o|a|i|e} in un albero"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:437
+#, c-format
+msgid "%s embedded in stone"
+msgstr "%s incastrat%{1:o|a|i|e} nella roccia"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:439
+#, c-format
+msgid "%s embedded in a wall"
+msgstr "%s incastrat%{1:o|a|i|e} in un muro"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:441
+#, c-format
+msgid "%s embedded in a door"
+msgstr "%s incastrat%{1:o|a|i|e} in una porta"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:443
+#, c-format
+msgid "%s in water"
+msgstr "%s nell'acqua"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:446
+#, c-format
+msgid "%s in molten lava"
+msgstr "%s nella lava fusa"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:475
+#, c-format
+msgid "tame %s"
+msgstr "%s domestic%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:475
+#, c-format
+msgid "tail of a tame %s"
+msgstr "coda %{a:di}1$s domestic%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:475
+#, c-format
+msgid "tail of tame %s"
+msgstr "coda di %s domestic%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:479
+#, c-format
+msgid "peaceful %s"
+msgstr "%s pacific%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:479
+#, c-format
+msgid "tail of a peaceful %s"
+msgstr "coda %{a:di}1$s pacific%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:479
+#, c-format
+msgid "tail of peaceful %s"
+msgstr "coda di %s pacific%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:483
+#, c-format
+msgid "tail of a %s"
+msgstr "coda %{a:di}1$s"
+
+#. buffer
+#. %1$s = name
+#: src/pager.c:485
+#, c-format
+msgid "tail of %s"
+msgstr "coda di %s"
+
+#. buffer
+#: src/pager.c:492
+msgid ", engulfing you"
+msgstr ", che ti avvolge"
+
+#. buffer
+#: src/pager.c:492
+msgid ", swallowing you"
+msgstr ", che ti inghiotte"
+
+#. buffer
+#: src/pager.c:495
+msgid ", being held"
+msgstr ", sei trattenut%{u:o|a}"
+
+#. buffer
+#: src/pager.c:498
+msgid ", holding you"
+msgstr ", che ti trattiene"
+
+#. buffer
+#: src/pager.c:507
+msgid ", can't move (paralyzed or sleeping or busy)"
+msgstr ", non può muoversi (paralisi, sonno o altro impegno)"
+
+#. buffer
+#: src/pager.c:510
+msgid ", asleep"
+msgstr ", che dorme"
+
+#. buffer
+#: src/pager.c:513
+msgid ", meditating"
+msgstr ", in meditazione"
+
+#. buffer
+#: src/pager.c:516
+msgid ", leashed to you"
+msgstr ", al tuo guinzaglio"
+
+#. buffer
+#. %1$s = an(trapname(tt, FALSE)) [trap: noun]
+#: src/pager.c:524
+#, c-format
+msgid ", trapped in %s"
+msgstr ", in trappola (%{-}1$s)"
+
 #. what a pool is called
 #: src/pager.c:592
 msgctxt "terrain"
@@ -21365,9 +21735,32 @@ msgctxt "terrain"
 msgid "water"
 msgstr "{f}acqua"
 
+#. buffer
+#. %1$s = mon_nam(u.ustuck)
+#: src/pager.c:804
+#, c-format
+msgid "interior of %s"
+msgstr "interno %{:di}1$s"
+
 #: src/pager.c:848
 msgid "Cannot open 'data' file!"
 msgstr "Impossibile aprire il file 'data'!"
+
+#. buffer
+#. %1$s = i18n_term("align", aligned, 1L)
+#. %1$s = featname(aligned)
+#: src/pager.c:852
+#, c-format
+msgid "%s altar"
+msgstr "altare %s"
+
+#. buffer
+#. %1$s = i18n_term("align", aligned, 1L)
+#. %1$s = featname(aligned)
+#: src/pager.c:852
+#, c-format
+msgid "%s high altar"
+msgstr "altare maggiore %s"
 
 #: src/pager.c:1073
 msgid "? Seek error on 'data' file!"
@@ -21376,6 +21769,11 @@ msgstr "? Errore di posizionamento (seek) sul file 'data'!"
 #: src/pager.c:1116
 msgid "You don't have any information on those things."
 msgstr "Non hai informazioni su quelle cose."
+
+#. buffer
+#: src/pager.c:1725
+msgid "can be many things"
+msgstr "può essere molte cose"
 
 #. menu
 #: src/pager.c:1735
@@ -21391,6 +21789,14 @@ msgstr "qualcosa che stai portando"
 #: src/pager.c:1746
 msgid "something else (by symbol or name)"
 msgstr "qualcos'altro (per simbolo o nome)"
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = monbuf
+#: src/pager.c:1759
+#, c-format
+msgid " [seen: %s]"
+msgstr " [visto con: %s]"
 
 #. menu
 #: src/pager.c:1761
@@ -21432,10 +21838,38 @@ msgstr "incisioni nelle vicinanze"
 msgid "all seen or remembered engravings"
 msgstr "tutte le incisioni viste o ricordate"
 
+#. FRAGMENT?
+#. buffer
+#. %1$s = ep->engr_txt[remembered_text]
+#: src/pager.c:1801
+#, c-format
+msgid " with headstone reading: \"%s\""
+msgstr " con la lapide che dice: \"%s\""
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = ep->engr_txt[remembered_text]
+#: src/pager.c:1801
+#, c-format
+msgid " with remembered text: \"%s\""
+msgstr " con il testo che ricordi: \"%s\""
+
 #. menu
 #: src/pager.c:1803
 msgid "What do you want to look at:"
 msgstr "Cosa vuoi guardare:"
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:1806
+msgid " that you haven't read"
+msgstr " che non hai letto"
+
+#. FRAGMENT?
+#. buffer
+#: src/pager.c:1806
+msgid " whose headstone you haven't read"
+msgstr " la cui lapide non hai letto"
 
 #. prompt
 #: src/pager.c:1844
@@ -25115,6 +25549,16 @@ msgstr "Casuale"
 msgid "Quit"
 msgstr "Esci"
 
+#. menu
+#: src/role.c:2170
+msgid "Reset role/race/&c filtering"
+msgstr "Azzera il filtro su ruolo, razza e altro"
+
+#. menu
+#: src/role.c:2170
+msgid "Set role/race/&c filtering"
+msgstr "Imposta il filtro su ruolo, razza e altro"
+
 #: src/role.c:2302
 msgid "Incompatible role!"
 msgstr "Ruolo incompatibile!"
@@ -25165,6 +25609,26 @@ msgstr "Generi non accettabili"
 #: src/role.c:2751
 msgid "Unacceptable alignments"
 msgstr "Allineamenti non accettabili"
+
+#. menu
+#: src/role.c:2901
+msgid "Is this ok? [ynaq]"
+msgstr "Va bene? [ynaq]"
+
+#. menu
+#: src/role.c:2901
+msgid "Is this ok? [ynq]"
+msgstr "Va bene? [ynq]"
+
+#. menu
+#: src/role.c:2981
+msgid "Pick all that apply"
+msgstr "Seleziona tutto ciò che vale"
+
+#. menu
+#: src/role.c:2981
+msgid "Pick all that apply and/or unpick any that no longer apply"
+msgstr "Seleziona tutto ciò che vale e/o deseleziona ciò che non vale più"
 
 #: src/rumors.c:281
 msgid "rumors not accessible."
@@ -26216,6 +26680,16 @@ msgstr "Ti siedi sul fondo fangoso."
 msgid "You sit in the %s."
 msgstr "Ti siedi %{the:in}1$s."
 
+#. %1$s = cmap_name(S_sink)
+#. %1$s = cmap_name(S_altar)
+#. %1$s = cmap_name(S_grave)
+#. (6 more argument lists at other call sites)
+#: src/sit.c:527 src/sit.c:531 src/sit.c:534 src/sit.c:536 src/sit.c:538
+#: src/sit.c:541 src/sit.c:551 src/sit.c:555 src/sit.c:557
+#, c-format
+msgid "You sit on the %s."
+msgstr "Ti siedi %{the:su}1$s."
+
 #. %1$s = hliquid("lava") [liquid: noun]
 #: src/sit.c:544
 #, c-format
@@ -26835,6 +27309,42 @@ msgstr "Incantesimi:"
 #: src/spell.c:2142
 msgid "[sort spells]"
 msgstr "[ordina incantesimi]"
+
+#. buffer
+#. %1$s = key, %2$d = to_dlev
+#: src/stairs.c:219
+#, c-format
+msgid "%s to level %d"
+msgstr "%s verso il livello %d"
+
+#. buffer
+#. %1$s = key
+#: src/stairs.c:242
+#, c-format
+msgid "%s out of the dungeon"
+msgstr "%s per uscire dal dungeon"
+
+#. buffer
+#. %1$s = key
+#: src/stairs.c:242
+#, c-format
+msgid "%s to the Elemental Planes"
+msgstr "%s verso i Piani Elementali"
+
+#. buffer
+#. %1$s = key
+#: src/stairs.c:242
+#, c-format
+msgid "%s to the end game"
+msgstr "%s verso la fase finale"
+
+#. FRAGMENT?
+#. buffer
+#. %1$s = key, %2$s = dname
+#: src/stairs.c:266
+#, c-format
+msgid "%s to %s"
+msgstr "%s verso %s"
 
 #: src/steal.c:110
 msgid "Your purse feels lighter."
@@ -31616,6 +32126,1628 @@ msgstr "Puoi desiderare un oggetto."
 #: src/zap.c:6376
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
+
+# --- roles: context "role", key = roles[].name.m or .f; one form for each sex
+msgctxt "role"
+msgid "Archeologist"
+msgstr "{m}Archeologo|{f}Archeologa"
+
+msgctxt "role"
+msgid "Barbarian"
+msgstr "{m}Barbaro|{f}Barbara"
+
+msgctxt "role"
+msgid "Caveman"
+msgstr "{m}Cavernicolo|{f}Cavernicola"
+
+msgctxt "role"
+msgid "Cavewoman"
+msgstr "{f}Cavernicola"
+
+msgctxt "role"
+msgid "Healer"
+msgstr "{m}Guaritore|{f}Guaritrice"
+
+msgctxt "role"
+msgid "Knight"
+msgstr "{m}Cavaliere|{f}Cavaliera"
+
+msgctxt "role"
+msgid "Monk"
+msgstr "{m}Monaco|{f}Monaca"
+
+msgctxt "role"
+msgid "Priest"
+msgstr "{m}Sacerdote|{f}Sacerdotessa"
+
+msgctxt "role"
+msgid "Priestess"
+msgstr "{f}Sacerdotessa"
+
+msgctxt "role"
+msgid "Rogue"
+msgstr "{m}Ladro|{f}Ladra"
+
+msgctxt "role"
+msgid "Ranger"
+msgstr "{m}Ranger|{f}Ranger"
+
+msgctxt "role"
+msgid "Samurai"
+msgstr "{m}Samurai|{f}Samurai"
+
+msgctxt "role"
+msgid "Tourist"
+msgstr "{m}Turista|{f}Turista"
+
+msgctxt "role"
+msgid "Valkyrie"
+msgstr "{m}Valchiria|{f}Valchiria"
+
+msgctxt "role"
+msgid "Wizard"
+msgstr "{m}Mago|{f}Maga"
+
+#. not a role: the word the role selection prompt uses before a role is chosen
+msgctxt "role"
+msgid "character"
+msgstr "{m}personaggio"
+
+#. the title of an ascended hero (end.c)
+msgctxt "role"
+msgid "Demigod"
+msgstr "{m}Semidio"
+
+msgctxt "role"
+msgid "Demigoddess"
+msgstr "{f}Semidea"
+
+# --- rank titles: context "rank", key = roles[].rank[].m or .f
+msgctxt "rank"
+msgid "Digger"
+msgstr "{m}Scavatore|{f}Scavatrice"
+
+msgctxt "rank"
+msgid "Field Worker"
+msgstr "{m}Operaio di scavo|{f}Operaia di scavo"
+
+msgctxt "rank"
+msgid "Investigator"
+msgstr "{m}Investigatore|{f}Investigatrice"
+
+msgctxt "rank"
+msgid "Exhumer"
+msgstr "{m}Esumatore|{f}Esumatrice"
+
+msgctxt "rank"
+msgid "Excavator"
+msgstr "{m}Escavatore|{f}Escavatrice"
+
+msgctxt "rank"
+msgid "Spelunker"
+msgstr "{m}Esploratore di grotte|{f}Esploratrice di grotte"
+
+msgctxt "rank"
+msgid "Speleologist"
+msgstr "{m}Speleologo|{f}Speleologa"
+
+msgctxt "rank"
+msgid "Collector"
+msgstr "{m}Collezionista|{f}Collezionista"
+
+msgctxt "rank"
+msgid "Curator"
+msgstr "{m}Curatore|{f}Curatrice"
+
+msgctxt "rank"
+msgid "Plunderer"
+msgstr "{m}Predatore|{f}Predatrice"
+
+msgctxt "rank"
+msgid "Plunderess"
+msgstr "{f}Predatrice"
+
+msgctxt "rank"
+msgid "Pillager"
+msgstr "{m}Saccheggiatore|{f}Saccheggiatrice"
+
+msgctxt "rank"
+msgid "Bandit"
+msgstr "{m}Bandito|{f}Bandita"
+
+msgctxt "rank"
+msgid "Brigand"
+msgstr "{m}Brigante|{f}Brigantessa"
+
+msgctxt "rank"
+msgid "Raider"
+msgstr "{m}Razziatore|{f}Razziatrice"
+
+msgctxt "rank"
+msgid "Reaver"
+msgstr "{m}Predone|{f}Predona"
+
+msgctxt "rank"
+msgid "Slayer"
+msgstr "{m}Sterminatore|{f}Sterminatrice"
+
+msgctxt "rank"
+msgid "Chieftain"
+msgstr "{m}Capotribù|{f}Capotribù"
+
+msgctxt "rank"
+msgid "Chieftainess"
+msgstr "{f}Capotribù"
+
+msgctxt "rank"
+msgid "Conqueror"
+msgstr "{m}Conquistatore|{f}Conquistatrice"
+
+msgctxt "rank"
+msgid "Conqueress"
+msgstr "{f}Conquistatrice"
+
+msgctxt "rank"
+msgid "Troglodyte"
+msgstr "{m}Troglodita|{f}Troglodita"
+
+msgctxt "rank"
+msgid "Aborigine"
+msgstr "{m}Aborigeno|{f}Aborigena"
+
+msgctxt "rank"
+msgid "Wanderer"
+msgstr "{m}Errabondo|{f}Errabonda"
+
+msgctxt "rank"
+msgid "Vagrant"
+msgstr "{m}Vagabondo|{f}Vagabonda"
+
+msgctxt "rank"
+msgid "Wayfarer"
+msgstr "{m}Viandante|{f}Viandante"
+
+msgctxt "rank"
+msgid "Roamer"
+msgstr "{m}Errante|{f}Errante"
+
+msgctxt "rank"
+msgid "Nomad"
+msgstr "{m}Nomade|{f}Nomade"
+
+msgctxt "rank"
+msgid "Rover"
+msgstr "{m}Vagante|{f}Vagante"
+
+msgctxt "rank"
+msgid "Pioneer"
+msgstr "{m}Pioniere|{f}Pioniera"
+
+msgctxt "rank"
+msgid "Rhizotomist"
+msgstr "{m}Rizotomo|{f}Rizotoma"
+
+msgctxt "rank"
+msgid "Empiric"
+msgstr "{m}Empirico|{f}Empirica"
+
+msgctxt "rank"
+msgid "Embalmer"
+msgstr "{m}Imbalsamatore|{f}Imbalsamatrice"
+
+msgctxt "rank"
+msgid "Dresser"
+msgstr "{m}Medicatore|{f}Medicatrice"
+
+msgctxt "rank"
+msgid "Medicus ossium"
+msgstr "{m}Medicus ossium|{f}Medica ossium"
+
+msgctxt "rank"
+msgid "Medica ossium"
+msgstr "{f}Medica ossium"
+
+msgctxt "rank"
+msgid "Herbalist"
+msgstr "{m}Erborista|{f}Erborista"
+
+msgctxt "rank"
+msgid "Magister"
+msgstr "{m}Magister|{f}Magistra"
+
+msgctxt "rank"
+msgid "Magistra"
+msgstr "{f}Magistra"
+
+msgctxt "rank"
+msgid "Physician"
+msgstr "{m}Medico|{f}Medica"
+
+msgctxt "rank"
+msgid "Chirurgeon"
+msgstr "{m}Chirurgo|{f}Chirurga"
+
+msgctxt "rank"
+msgid "Gallant"
+msgstr "{m}Paggio|{f}Damigella"
+
+msgctxt "rank"
+msgid "Esquire"
+msgstr "{m}Scudiero|{f}Scudiera"
+
+msgctxt "rank"
+msgid "Bachelor"
+msgstr "{m}Baccelliere|{f}Baccelliera"
+
+msgctxt "rank"
+msgid "Sergeant"
+msgstr "{m}Sergente|{f}Sergente"
+
+msgctxt "rank"
+msgid "Knight"
+msgstr "{m}Cavaliere|{f}Cavaliera"
+
+msgctxt "rank"
+msgid "Banneret"
+msgstr "{m}Banderese|{f}Banderese"
+
+msgctxt "rank"
+msgid "Chevalier"
+msgstr "{m}Chevalier|{f}Chevaliere"
+
+msgctxt "rank"
+msgid "Chevaliere"
+msgstr "{f}Chevaliere"
+
+msgctxt "rank"
+msgid "Seignieur"
+msgstr "{m}Signore|{f}Dama"
+
+msgctxt "rank"
+msgid "Dame"
+msgstr "{f}Dama"
+
+msgctxt "rank"
+msgid "Paladin"
+msgstr "{m}Paladino|{f}Paladina"
+
+msgctxt "rank"
+msgid "Candidate"
+msgstr "{m}Candidato|{f}Candidata"
+
+msgctxt "rank"
+msgid "Novice"
+msgstr "{m}Novizio|{f}Novizia"
+
+msgctxt "rank"
+msgid "Initiate"
+msgstr "{m}Iniziato|{f}Iniziata"
+
+msgctxt "rank"
+msgid "Student of Stones"
+msgstr "{m}Discepolo delle Pietre|{f}Discepola delle Pietre"
+
+msgctxt "rank"
+msgid "Student of Waters"
+msgstr "{m}Discepolo delle Acque|{f}Discepola delle Acque"
+
+msgctxt "rank"
+msgid "Student of Metals"
+msgstr "{m}Discepolo dei Metalli|{f}Discepola dei Metalli"
+
+msgctxt "rank"
+msgid "Student of Winds"
+msgstr "{m}Discepolo dei Venti|{f}Discepola dei Venti"
+
+msgctxt "rank"
+msgid "Student of Fire"
+msgstr "{m}Discepolo del Fuoco|{f}Discepola del Fuoco"
+
+msgctxt "rank"
+msgid "Master"
+msgstr "{m}Maestro|{f}Maestra"
+
+msgctxt "rank"
+msgid "Aspirant"
+msgstr "{m}Aspirante|{f}Aspirante"
+
+msgctxt "rank"
+msgid "Acolyte"
+msgstr "{m}Accolito|{f}Accolita"
+
+msgctxt "rank"
+msgid "Adept"
+msgstr "{m}Adepto|{f}Adepta"
+
+msgctxt "rank"
+msgid "Priest"
+msgstr "{m}Sacerdote|{f}Sacerdotessa"
+
+msgctxt "rank"
+msgid "Priestess"
+msgstr "{f}Sacerdotessa"
+
+msgctxt "rank"
+msgid "Curate"
+msgstr "{m}Curato|{f}Curata"
+
+msgctxt "rank"
+msgid "Canon"
+msgstr "{m}Canonico|{f}Canonichessa"
+
+msgctxt "rank"
+msgid "Canoness"
+msgstr "{f}Canonichessa"
+
+msgctxt "rank"
+msgid "Lama"
+msgstr "{m}Lama|{f}Lama"
+
+msgctxt "rank"
+msgid "Patriarch"
+msgstr "{m}Patriarca|{f}Matriarca"
+
+msgctxt "rank"
+msgid "Matriarch"
+msgstr "{f}Matriarca"
+
+msgctxt "rank"
+msgid "High Priest"
+msgstr "{m}Sommo Sacerdote|{f}Somma Sacerdotessa"
+
+msgctxt "rank"
+msgid "High Priestess"
+msgstr "{f}Somma Sacerdotessa"
+
+msgctxt "rank"
+msgid "Footpad"
+msgstr "{m}Grassatore|{f}Grassatrice"
+
+msgctxt "rank"
+msgid "Cutpurse"
+msgstr "{m}Tagliaborse|{f}Tagliaborse"
+
+msgctxt "rank"
+msgid "Rogue"
+msgstr "{m}Furfante|{f}Furfante"
+
+msgctxt "rank"
+msgid "Pilferer"
+msgstr "{m}Ladruncolo|{f}Ladruncola"
+
+msgctxt "rank"
+msgid "Robber"
+msgstr "{m}Rapinatore|{f}Rapinatrice"
+
+msgctxt "rank"
+msgid "Burglar"
+msgstr "{m}Scassinatore|{f}Scassinatrice"
+
+msgctxt "rank"
+msgid "Filcher"
+msgstr "{m}Sgraffignatore|{f}Sgraffignatrice"
+
+msgctxt "rank"
+msgid "Magsman"
+msgstr "{m}Truffatore|{f}Truffatrice"
+
+msgctxt "rank"
+msgid "Magswoman"
+msgstr "{f}Truffatrice"
+
+msgctxt "rank"
+msgid "Thief"
+msgstr "{m}Ladro|{f}Ladra"
+
+msgctxt "rank"
+msgid "Tenderfoot"
+msgstr "{m}Novellino|{f}Novellina"
+
+msgctxt "rank"
+msgid "Lookout"
+msgstr "{f}Vedetta"
+
+msgctxt "rank"
+msgid "Trailblazer"
+msgstr "{m}Battistrada|{f}Battistrada"
+
+msgctxt "rank"
+msgid "Reconnoiterer"
+msgstr "{m}Ricognitore|{f}Ricognitrice"
+
+msgctxt "rank"
+msgid "Reconnoiteress"
+msgstr "{f}Ricognitrice"
+
+msgctxt "rank"
+msgid "Scout"
+msgstr "{m}Scout|{f}Scout"
+
+msgctxt "rank"
+msgid "Arbalester"
+msgstr "{m}Balestriere|{f}Balestriera"
+
+msgctxt "rank"
+msgid "Archer"
+msgstr "{m}Arciere|{f}Arciera"
+
+msgctxt "rank"
+msgid "Sharpshooter"
+msgstr "{m}Tiratore scelto|{f}Tiratrice scelta"
+
+msgctxt "rank"
+msgid "Marksman"
+msgstr "{m}Cecchino|{f}Cecchina"
+
+msgctxt "rank"
+msgid "Markswoman"
+msgstr "{f}Cecchina"
+
+msgctxt "rank"
+msgid "Hatamoto"
+msgstr "{m}Hatamoto|{f}Hatamoto"
+
+msgctxt "rank"
+msgid "Ronin"
+msgstr "{m}Ronin|{f}Ronin"
+
+msgctxt "rank"
+msgid "Ninja"
+msgstr "{m}Ninja|{f}Kunoichi"
+
+msgctxt "rank"
+msgid "Kunoichi"
+msgstr "{f}Kunoichi"
+
+msgctxt "rank"
+msgid "Joshu"
+msgstr "{m}Joshu|{f}Joshu"
+
+msgctxt "rank"
+msgid "Ryoshu"
+msgstr "{m}Ryoshu|{f}Ryoshu"
+
+msgctxt "rank"
+msgid "Kokushu"
+msgstr "{m}Kokushu|{f}Kokushu"
+
+msgctxt "rank"
+msgid "Daimyo"
+msgstr "{m}Daimyo|{f}Daimyo"
+
+msgctxt "rank"
+msgid "Kuge"
+msgstr "{m}Kuge|{f}Kuge"
+
+msgctxt "rank"
+msgid "Shogun"
+msgstr "{m}Shogun|{f}Shogun"
+
+msgctxt "rank"
+msgid "Rambler"
+msgstr "{m}Gitante|{f}Gitante"
+
+msgctxt "rank"
+msgid "Sightseer"
+msgstr "{m}Visitatore|{f}Visitatrice"
+
+msgctxt "rank"
+msgid "Excursionist"
+msgstr "{m}Escursionista|{f}Escursionista"
+
+msgctxt "rank"
+msgid "Peregrinator"
+msgstr "{m}Pellegrino|{f}Pellegrina"
+
+msgctxt "rank"
+msgid "Peregrinatrix"
+msgstr "{f}Pellegrina"
+
+msgctxt "rank"
+msgid "Traveler"
+msgstr "{m}Viaggiatore|{f}Viaggiatrice"
+
+msgctxt "rank"
+msgid "Journeyer"
+msgstr "{m}Girovago|{f}Girovaga"
+
+msgctxt "rank"
+msgid "Voyager"
+msgstr "{m}Navigante|{f}Navigante"
+
+msgctxt "rank"
+msgid "Explorer"
+msgstr "{m}Esploratore|{f}Esploratrice"
+
+msgctxt "rank"
+msgid "Adventurer"
+msgstr "{m}Avventuriero|{f}Avventuriera"
+
+msgctxt "rank"
+msgid "Stripling"
+msgstr "{f}Recluta"
+
+msgctxt "rank"
+msgid "Skirmisher"
+msgstr "{m}Scaramucciatore|{f}Scaramucciatrice"
+
+msgctxt "rank"
+msgid "Fighter"
+msgstr "{m}Combattente|{f}Combattente"
+
+msgctxt "rank"
+msgid "Man-at-arms"
+msgstr "{m}Uomo d'armi|{f}Donna d'armi"
+
+msgctxt "rank"
+msgid "Woman-at-arms"
+msgstr "{f}Donna d'armi"
+
+msgctxt "rank"
+msgid "Warrior"
+msgstr "{m}Guerriero|{f}Guerriera"
+
+msgctxt "rank"
+msgid "Swashbuckler"
+msgstr "{m}Spadaccino|{f}Spadaccina"
+
+msgctxt "rank"
+msgid "Hero"
+msgstr "{m}Eroe|{f}Eroina"
+
+msgctxt "rank"
+msgid "Heroine"
+msgstr "{f}Eroina"
+
+msgctxt "rank"
+msgid "Champion"
+msgstr "{m}Campione|{f}Campionessa"
+
+msgctxt "rank"
+msgid "Lord"
+msgstr "{m}Signore|{f}Signora"
+
+msgctxt "rank"
+msgid "Lady"
+msgstr "{f}Signora"
+
+msgctxt "rank"
+msgid "Evoker"
+msgstr "{m}Evocatore|{f}Evocatrice"
+
+msgctxt "rank"
+msgid "Conjurer"
+msgstr "{m}Incantatore|{f}Incantatrice"
+
+msgctxt "rank"
+msgid "Thaumaturge"
+msgstr "{m}Taumaturgo|{f}Taumaturga"
+
+msgctxt "rank"
+msgid "Magician"
+msgstr "{m}Illusionista|{f}Illusionista"
+
+msgctxt "rank"
+msgid "Enchanter"
+msgstr "{m}Ammaliatore|{f}Ammaliatrice"
+
+msgctxt "rank"
+msgid "Enchantress"
+msgstr "{f}Ammaliatrice"
+
+msgctxt "rank"
+msgid "Sorcerer"
+msgstr "{m}Stregone|{f}Strega"
+
+msgctxt "rank"
+msgid "Sorceress"
+msgstr "{f}Strega"
+
+msgctxt "rank"
+msgid "Necromancer"
+msgstr "{m}Negromante|{f}Negromante"
+
+msgctxt "rank"
+msgid "Wizard"
+msgstr "{m}Mago|{f}Maga"
+
+msgctxt "rank"
+msgid "Mage"
+msgstr "{m}Arcimago|{f}Arcimaga"
+
+# --- races
+msgctxt "race"
+msgid "human"
+msgstr "{m}umano|{f}umana"
+
+msgctxt "race"
+msgid "elf"
+msgstr "{m}elfo|{f}elfa"
+
+msgctxt "race"
+msgid "dwarf"
+msgstr "{m}nano|{f}nana"
+
+msgctxt "race"
+msgid "gnome"
+msgstr "{m}gnomo|{f}gnoma"
+
+msgctxt "race"
+msgid "orc"
+msgstr "{m}orco|{f}orchessa"
+
+msgctxt "raceadj"
+msgid "human"
+msgstr "umano|umana|umani|umane"
+
+msgctxt "raceadj"
+msgid "elven"
+msgstr "elfo|elfa|elfi|elfe"
+
+msgctxt "raceadj"
+msgid "dwarven"
+msgstr "nano|nana|nani|nane"
+
+msgctxt "raceadj"
+msgid "gnomish"
+msgstr "gnomo|gnoma|gnomi|gnome"
+
+msgctxt "raceadj"
+msgid "orcish"
+msgstr "orco|orchessa|orchi|orchesse"
+
+msgctxt "racecoll"
+msgid "humanity"
+msgstr "{f}umanità"
+
+msgctxt "racecoll"
+msgid "elvenkind"
+msgstr "{f}stirpe elfica"
+
+msgctxt "racecoll"
+msgid "dwarvenkind"
+msgstr "{f}stirpe nanica"
+
+msgctxt "racecoll"
+msgid "gnomehood"
+msgstr "{f}stirpe gnomesca"
+
+msgctxt "racecoll"
+msgid "orcdom"
+msgstr "{f}stirpe orchesca"
+
+# --- genders and alignments
+msgctxt "gender"
+msgid "male"
+msgstr "maschile|maschile|maschili|maschili"
+
+msgctxt "gender"
+msgid "female"
+msgstr "femminile|femminile|femminili|femminili"
+
+msgctxt "gender"
+msgid "neuter"
+msgstr "neutro|neutra|neutri|neutre"
+
+msgctxt "align"
+msgid "lawful"
+msgstr "legale|legale|legali|legali"
+
+msgctxt "align"
+msgid "neutral"
+msgstr "neutrale|neutrale|neutrali|neutrali"
+
+msgctxt "align"
+msgid "chaotic"
+msgstr "caotico|caotica|caotici|caotiche"
+
+msgctxt "align"
+msgid "unaligned"
+msgstr "senza allineamento"
+
+#. aligns[].noun, not shown anywhere yet
+msgctxt "align"
+msgid "law"
+msgstr "{f}legge"
+
+msgctxt "align"
+msgid "balance"
+msgstr "{m}equilibrio"
+
+msgctxt "align"
+msgid "chaos"
+msgstr "{m}caos"
+
+msgctxt "align"
+msgid "evil"
+msgstr "{m}male"
+
+# --- greetings (Hello() and Goodbye() of role.c)
+msgctxt "greeting"
+msgid "Hello"
+msgstr "Ciao"
+
+msgctxt "greeting"
+msgid "Salutations"
+msgstr "Salve"
+
+msgctxt "greeting"
+msgid "Goodbye"
+msgstr "Arrivederci"
+
+msgctxt "greeting"
+msgid "Fare thee well"
+msgstr "Addio"
+
+# --- words of the selection prompt and of the attributes screen
+msgctxt "plsel"
+msgid "<role>"
+msgstr "<ruolo>"
+
+msgctxt "plsel"
+msgid "<race>"
+msgstr "<razza>"
+
+msgctxt "plsel"
+msgid "<gender>"
+msgstr "<genere>"
+
+msgctxt "plsel"
+msgid "<alignment>"
+msgstr "<allineamento>"
+
+msgctxt "plsel"
+msgid "race"
+msgstr "razza"
+
+msgctxt "plsel"
+msgid "role"
+msgstr "ruolo"
+
+msgctxt "plsel"
+msgid "gender"
+msgstr "genere"
+
+msgctxt "plsel"
+msgid "alignment"
+msgstr "allineamento"
+
+msgctxt "plsel"
+msgid "and"
+msgstr "e"
+
+msgctxt "enl"
+msgid "actually "
+msgstr "in realtà "
+
+msgctxt "enl"
+msgid "currently "
+msgstr "attualmente "
+
+msgctxt "enl"
+msgid "temporarily "
+msgstr "temporaneamente "
+
+msgctxt "enl"
+msgid "now "
+msgstr "ora "
+
+msgctxt "enl"
+msgid "belatedly "
+msgstr "in seguito "
+
+msgctxt "enl"
+msgid "nominally "
+msgstr "nominalmente "
+
+# --- whole formats that only a translation uses (context "rolefmt")
+#. %1$s = alignment adjective, %2$s = gender adjective, %3$s = race adjective (the race noun in the noun's place if no role), %4$s = role noun or race noun or "character"; the English code builds this phrase another way
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s %s %s"
+msgstr "%4$s %{=4}3$s %{=4}1$s"
+
+#. role selection summary: %1$s = name, %2$s = alignment, %3$s = gender, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s the %s %s %s %s"
+msgstr "%1$s, %5$s %{=5}4$s %{=5}2$s"
+
+#. %1$s = the list of what is not chosen yet: race, role, gender and alignment
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick character's %s for you? [ynaq] "
+msgstr "Scelgo io %1$s per te? [ynaq] "
+
+#. %1$s = what is chosen so far (Valchiria umana legale), %2$s = the list of what is not
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick your %s's %s for you? [ynaq] "
+msgstr "Scelgo io %2$s per %{your}1$s? [ynaq] "
+
+#. %1$s = alignment and gender chosen, no race or role (personaggio legale), %2$s = the list
+#, c-format
+msgctxt "rolefmt"
+msgid "Shall I pick a %s's %s for you? [ynaq] "
+msgstr "Scelgo io %2$s per %{a}1$s? [ynaq] "
+
+#. %1$s = greeting, %2$s = name, %3$s = alignment, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, welcome to NetHack!  You are a %s %s %s."
+msgstr ""
+"%1$s %2$s, benvenut%{u:o|a} in NetHack!  Sei %{a}5$s %{=5}4$s %{=5}3$s."
+
+#. %1$s = greeting, %2$s = name, %3$s = race adjective, %4$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the %s %s, welcome back to NetHack!"
+msgstr "%1$s %2$s, %{the}4$s %{=4}3$s, bentornat%{u:o|a} in NetHack!"
+
+#. %1$s = greeting, %2$s = name, %3$s = alignment, %4$s = race adjective, %5$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the %s %s %s, welcome back to NetHack!"
+msgstr "%1$s %2$s, %{the}5$s %{=5}4$s %{=5}3$s, bentornat%{u:o|a} in NetHack!"
+
+#. alignment changed by a helm; same arguments
+#, c-format
+msgctxt "rolefmt"
+msgid "%s %s, the adrift %s %s %s, welcome back to NetHack!"
+msgstr ""
+"%1$s %2$s, %{the}5$s %{=5}4$s, per ora %{=5}3$s, bentornat%{u:o|a} in "
+"NetHack!"
+
+#. status line title: %1$s = name, %2$s = rank title or the monster's name
+#, c-format
+msgctxt "rolefmt"
+msgid "%s the %s"
+msgstr "%1$s %{the}2$s"
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, level %d %s%s."
+msgstr "Sei %1$s%{a}2$s, %{a}5$s di livello %3$d."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race adjective, %6$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, a level %d %s%s %s."
+msgstr "Sei %1$s%{a}2$s, %{a}6$s %{=6}5$s di livello %3$d."
+
+#. ^X: %1$s = adverb (currently, now...), %2$s = alignment, %3$s = the hero's god
+#, c-format
+msgctxt "rolefmt"
+msgid "You are %s%s, on a mission for %s."
+msgstr "Sei %1$s%{=u}2$s, in missione per %3$s."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, level %d %s%s."
+msgstr "Eri %1$s%{a}2$s, %{a}5$s di livello %3$d."
+
+#. ^X: %1$s = "actually " or nothing, %2$s = rank, %3$d = level, %4$s = gender word, %5$s = race adjective, %6$s = role
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, a level %d %s%s %s."
+msgstr "Eri %1$s%{a}2$s, %{a}6$s %{=6}5$s di livello %3$d."
+
+#. ^X: %1$s = adverb (currently, now...), %2$s = alignment, %3$s = the hero's god
+#, c-format
+msgctxt "rolefmt"
+msgid "You were %s%s, on a mission for %s."
+msgstr "Eri %1$s%{=u}2$s, in missione per %3$s."
+
+#. ^X: the other two gods and their alignments
+#, c-format
+msgctxt "rolefmt"
+msgid "Its opponents are %s (%s) and %s (%s)."
+msgstr "I suoi avversari sono %1$s (%2$s) e %3$s (%4$s)."
+
+#. ^X: the other two gods and their alignments
+#, c-format
+msgctxt "rolefmt"
+msgid "Its opponents were %s (%s) and %s (%s)."
+msgstr "I suoi avversari erano %1$s (%2$s) e %3$s (%4$s)."
+
+# --- plain texts (menus, prompts, sentences with real English formats)
+#. %1$s = name, %2$s = role
+#, c-format
+msgid "%s the %s's attributes:"
+msgstr "Attributi di %1$s, %{the}2$s:"
+
+#. game over: %1$s = Goodbye(), %2$s = name, %3$s = role or Demigod
+#, c-format
+msgid "%s %s the %s..."
+msgstr "%1$s %2$s, %{the}3$s..."
+
+msgid "Pick a role or profession"
+msgstr "Scegli un ruolo o una professione"
+
+msgid "Pick a race or species"
+msgstr "Scegli una razza o una specie"
+
+msgid "Pick a gender or sex"
+msgstr "Scegli un genere o un sesso"
+
+msgid "Pick an alignment or creed"
+msgstr "Scegli un allineamento o un credo"
+
+msgid "Pick name first"
+msgstr "Scegli prima il nome"
+
+msgid "Pick another name first"
+msgstr "Scegli prima un altro nome"
+
+msgid "Pick role first"
+msgstr "Scegli prima il ruolo"
+
+msgid "Pick another role first"
+msgstr "Scegli prima un altro ruolo"
+
+msgid "Pick race first"
+msgstr "Scegli prima la razza"
+
+msgid "Pick another race first"
+msgstr "Scegli prima un'altra razza"
+
+msgid "Pick gender first"
+msgstr "Scegli prima il genere"
+
+msgid "Pick another gender first"
+msgstr "Scegli prima un altro genere"
+
+msgid "Pick alignment first"
+msgstr "Scegli prima l'allineamento"
+
+msgid "Pick another alignment first"
+msgstr "Scegli prima un altro allineamento"
+
+msgid "filter forces role"
+msgstr "il filtro impone il ruolo"
+
+msgid "filter forces race"
+msgstr "il filtro impone la razza"
+
+msgid "filter forces gender"
+msgstr "il filtro impone il genere"
+
+msgid "filter forces alignment"
+msgstr "il filtro impone l'allineamento"
+
+#, c-format
+msgid "role forces %s"
+msgstr "il ruolo impone %s"
+
+#, c-format
+msgid "race forces %s"
+msgstr "la razza impone %s"
+
+msgctxt "symbol"
+msgid "ant or other insect"
+msgstr "{f}formica o altro insetto"
+
+msgctxt "symbol"
+msgid "blob"
+msgstr "{f}massa informe"
+
+msgctxt "symbol"
+msgid "cockatrice"
+msgstr "{f}cocatrice"
+
+msgctxt "symbol"
+msgid "dog or other canine"
+msgstr "{m}cane o altro canide"
+
+msgctxt "symbol"
+msgid "eye or sphere"
+msgstr "{m}occhio o sfera"
+
+msgctxt "symbol"
+msgid "cat or other feline"
+msgstr "{m}gatto o altro felino"
+
+msgctxt "symbol"
+msgid "gremlin"
+msgstr "{m}gremlin"
+
+msgctxt "symbol"
+msgid "humanoid"
+msgstr "{m}umanoide"
+
+msgctxt "symbol"
+msgid "imp or minor demon"
+msgstr "{m}diavoletto o demone minore"
+
+msgctxt "symbol"
+msgid "jelly"
+msgstr "{f}gelatina"
+
+msgctxt "symbol"
+msgid "kobold"
+msgstr "{m}coboldo"
+
+msgctxt "symbol"
+msgid "leprechaun"
+msgstr "{m}leprechaun"
+
+msgctxt "symbol"
+msgid "mimic"
+msgstr "{m}mimic"
+
+msgctxt "symbol"
+msgid "nymph"
+msgstr "{f}ninfa"
+
+msgctxt "symbol"
+msgid "orc"
+msgstr "{m}orco"
+
+msgctxt "symbol"
+msgid "piercer"
+msgstr "{m}piercer"
+
+msgctxt "symbol"
+msgid "quadruped"
+msgstr "{m}quadrupede"
+
+msgctxt "symbol"
+msgid "rodent"
+msgstr "{m}roditore"
+
+msgctxt "symbol"
+msgid "arachnid or centipede"
+msgstr "{m}aracnide o centopiedi"
+
+msgctxt "symbol"
+msgid "trapper or lurker above"
+msgstr "{m}trappolatore o predatore dall'alto"
+
+msgctxt "symbol"
+msgid "unicorn or horse"
+msgstr "{m}unicorno o cavallo"
+
+msgctxt "symbol"
+msgid "vortex"
+msgstr "{m}vortice"
+
+msgctxt "symbol"
+msgid "worm"
+msgstr "{m}verme"
+
+msgctxt "symbol"
+msgid "xan or other mythical/fantastic insect"
+msgstr "{m}xan o altro insetto mitico"
+
+msgctxt "symbol"
+msgid "light"
+msgstr "{f}luce"
+
+msgctxt "symbol"
+msgid "zruty"
+msgstr "{m}zruty"
+
+msgctxt "symbol"
+msgid "angelic being"
+msgstr "{m}essere angelico"
+
+msgctxt "symbol"
+msgid "bat or bird"
+msgstr "{m}pipistrello o uccello"
+
+msgctxt "symbol"
+msgid "centaur"
+msgstr "{m}centauro"
+
+msgctxt "symbol"
+msgid "dragon"
+msgstr "{m}drago"
+
+msgctxt "symbol"
+msgid "elemental"
+msgstr "{m}elementale"
+
+msgctxt "symbol"
+msgid "fungus or mold"
+msgstr "{m}fungo o muffa"
+
+msgctxt "symbol"
+msgid "gnome"
+msgstr "{m}gnomo"
+
+msgctxt "symbol"
+msgid "giant humanoid"
+msgstr "{m}umanoide gigante"
+
+msgctxt "symbol"
+msgid "invisible monster"
+msgstr "{m}mostro invisibile"
+
+msgctxt "symbol"
+msgid "jabberwock"
+msgstr "{m}ciciarampa"
+
+msgctxt "symbol"
+msgid "Keystone Kop"
+msgstr "{m}Keystone Kop"
+
+msgctxt "symbol"
+msgid "lich"
+msgstr "{m}lich"
+
+msgctxt "symbol"
+msgid "mummy"
+msgstr "{f}mummia"
+
+msgctxt "symbol"
+msgid "naga"
+msgstr "{f}naga"
+
+msgctxt "symbol"
+msgid "ogre"
+msgstr "{m}ogre"
+
+msgctxt "symbol"
+msgid "pudding or ooze"
+msgstr "{m}budino o melma"
+
+msgctxt "symbol"
+msgid "quantum mechanic"
+msgstr "{m}meccanico quantistico"
+
+msgctxt "symbol"
+msgid "rust monster or disenchanter"
+msgstr "{m}mostro della ruggine o disincantatore"
+
+msgctxt "symbol"
+msgid "snake"
+msgstr "{m}serpente"
+
+msgctxt "symbol"
+msgid "troll"
+msgstr "{m}troll"
+
+msgctxt "symbol"
+msgid "umber hulk"
+msgstr "{m}umber hulk"
+
+msgctxt "symbol"
+msgid "vampire"
+msgstr "{m}vampiro"
+
+msgctxt "symbol"
+msgid "wraith"
+msgstr "{m}spettro"
+
+msgctxt "symbol"
+msgid "xorn"
+msgstr "{m}xorn"
+
+msgctxt "symbol"
+msgid "apelike creature"
+msgstr "{f}creatura scimmiesca"
+
+msgctxt "symbol"
+msgid "zombie"
+msgstr "{m}zombie"
+
+msgctxt "symbol"
+msgid "human or elf"
+msgstr "{m}umano o elfo"
+
+msgctxt "symbol"
+msgid "ghost"
+msgstr "{m}fantasma"
+
+msgctxt "symbol"
+msgid "golem"
+msgstr "{m}golem"
+
+msgctxt "symbol"
+msgid "major demon"
+msgstr "{m}demone maggiore"
+
+msgctxt "symbol"
+msgid "sea monster"
+msgstr "{m}mostro marino"
+
+msgctxt "symbol"
+msgid "lizard"
+msgstr "{f}lucertola"
+
+msgctxt "symbol"
+msgid "long worm tail"
+msgstr "{f}coda di verme lungo"
+
+msgctxt "symbol"
+msgid "strange object"
+msgstr "{m}oggetto strano"
+
+msgctxt "symbol"
+msgid "weapon"
+msgstr "{f}arma"
+
+msgctxt "symbol"
+msgid "suit or piece of armor"
+msgstr "{m}pezzo di armatura"
+
+msgctxt "symbol"
+msgid "ring"
+msgstr "{m}anello"
+
+msgctxt "symbol"
+msgid "amulet"
+msgstr "{m}amuleto"
+
+msgctxt "symbol"
+msgid "useful item (pick-axe, key, lamp...)"
+msgstr "{m}attrezzo utile (piccone, chiave, lampada...)"
+
+msgctxt "symbol"
+msgid "piece of food"
+msgstr "{m}cibo"
+
+msgctxt "symbol"
+msgid "potion"
+msgstr "{f}pozione"
+
+msgctxt "symbol"
+msgid "scroll"
+msgstr "{f}pergamena"
+
+msgctxt "symbol"
+msgid "spellbook"
+msgstr "{m}libro di incantesimi"
+
+msgctxt "symbol"
+msgid "wand"
+msgstr "{f}bacchetta"
+
+msgctxt "symbol"
+msgid "pile of coins"
+msgstr "{f}pila di monete"
+
+msgctxt "symbol"
+msgid "gem or rock"
+msgstr "{f}gemma o roccia"
+
+msgctxt "symbol"
+msgid "boulder or statue"
+msgstr "{m}masso o statua"
+
+msgctxt "symbol"
+msgid "boulder"
+msgstr "{m}masso"
+
+msgctxt "symbol"
+msgid "statue"
+msgstr "{f}statua"
+
+msgctxt "symbol"
+msgid "iron ball"
+msgstr "{f}palla di ferro"
+
+msgctxt "symbol"
+msgid "iron chain"
+msgstr "{f}catena di ferro"
+
+msgctxt "symbol"
+msgid "splash of venom"
+msgstr "{m}schizzo di veleno"
+
+msgctxt "symbol"
+msgid "remembered, unseen, creature"
+msgstr "{f}creatura ricordata, non vista"
+
+msgctxt "symbol"
+msgid "unseen creature"
+msgstr "{f}creatura non vista"
+
+msgctxt "symbol"
+msgid "you"
+msgstr "{m}te"
+
+msgctxt "feature"
+msgid "stairs"
+msgstr "{f+}scale"
+
+msgctxt "feature"
+msgid "ladder"
+msgstr "{f}scala a pioli"
+
+msgctxt "feature"
+msgid "drawbridge"
+msgstr "{m}ponte levatoio"
+
+msgctxt "feature"
+msgid "solid stone"
+msgstr "{f}roccia solida"
+
+msgctxt "feature"
+msgid "moat"
+msgstr "{m}fossato"
+
+msgctxt "feature"
+msgid "pool"
+msgstr "{f}pozza"
+
+msgctxt "feature"
+msgid "lava"
+msgstr "{f}lava"
+
+msgctxt "feature"
+msgid "wall of water"
+msgstr "{m}muro d'acqua"
+
+msgctxt "feature"
+msgid "limitless water"
+msgstr "{f}acqua infinita"
+
+msgctxt "feature"
+msgid "swamp"
+msgstr "{f}palude"
+
+msgctxt "feature"
+msgid "pond"
+msgstr "{m}stagno"
+
+msgctxt "feature"
+msgid "shallow sea"
+msgstr "{m}mare poco profondo"
+
+msgctxt "feature"
+msgid "deep water"
+msgstr "{f}acqua profonda"
+
+msgctxt "feature"
+msgid "frozen water"
+msgstr "{f}acqua ghiacciata"
+
+msgctxt "feature"
+msgid "trap"
+msgstr "{f}trappola"
+
+msgctxt "feature"
+msgid "blocked staircase down"
+msgstr "{f}scala che scende bloccata"
+
+msgctxt "feature"
+msgid "cloudy area"
+msgstr "{f}zona nuvolosa"
+
+msgctxt "feature"
+msgid "fog/vapor cloud"
+msgstr "{f}nuvola di nebbia o vapore"
+
+msgctxt "feature"
+msgid "unexplored"
+msgstr "{f}zona inesplorata"
+
+msgctxt "feature"
+msgid "unexplored area"
+msgstr "{f}zona inesplorata"
+
+msgctxt "feature"
+msgid "land"
+msgstr "{f}terraferma"
+
+msgctxt "feature"
+msgid "unknown"
+msgstr "{f}zona sconosciuta"
+
+msgctxt "feature"
+msgid "the interior of a monster"
+msgstr "{m}l'interno di un mostro"
+
+msgctxt "feature"
+msgid "unreconnoitered"
+msgstr "{f}zona non perlustrata"
+
+msgctxt "feature"
+msgid "the dark part of a room"
+msgstr "{f}la parte buia di una stanza"
+
+msgctxt "feature"
+msgid "stone"
+msgstr "{f}roccia"
+
+msgctxt "feature"
+msgid "wall"
+msgstr "{m}muro"
+
+msgctxt "feature"
+msgid "doorway"
+msgstr "{m}varco"
+
+msgctxt "feature"
+msgid "open door"
+msgstr "{f}porta aperta"
+
+msgctxt "feature"
+msgid "closed door"
+msgstr "{f}porta chiusa"
+
+msgctxt "feature"
+msgid "broken door"
+msgstr "{f}porta rotta"
+
+msgctxt "feature"
+msgid "iron bars"
+msgstr "{f+}sbarre di ferro"
+
+msgctxt "feature"
+msgid "set of iron bars"
+msgstr "{f}inferriata"
+
+msgctxt "feature"
+msgid "tree"
+msgstr "{m}albero"
+
+msgctxt "feature"
+msgid "floor of a room"
+msgstr "{m}pavimento della stanza"
+
+msgctxt "feature"
+msgid "dark part of a room"
+msgstr "{f}parte buia di una stanza"
+
+msgctxt "feature"
+msgid "engraving"
+msgstr "{f}incisione"
+
+msgctxt "feature"
+msgid "corridor"
+msgstr "{m}corridoio"
+
+msgctxt "feature"
+msgid "lit corridor"
+msgstr "{m}corridoio illuminato"
+
+msgctxt "feature"
+msgid "staircase up"
+msgstr "{f}scala che sale"
+
+msgctxt "feature"
+msgid "staircase down"
+msgstr "{f}scala che scende"
+
+msgctxt "feature"
+msgid "ladder up"
+msgstr "{f}scala a pioli che sale"
+
+msgctxt "feature"
+msgid "ladder down"
+msgstr "{f}scala a pioli che scende"
+
+msgctxt "feature"
+msgid "stairs up"
+msgstr "{f+}scale che salgono"
+
+msgctxt "feature"
+msgid "stairs down"
+msgstr "{f+}scale che scendono"
+
+msgctxt "feature"
+msgid "branch staircase up"
+msgstr "{f}scala di diramazione che sale"
+
+msgctxt "feature"
+msgid "branch staircase down"
+msgstr "{f}scala di diramazione che scende"
+
+msgctxt "feature"
+msgid "branch ladder up"
+msgstr "{f}scala a pioli di diramazione che sale"
+
+msgctxt "feature"
+msgid "branch ladder down"
+msgstr "{f}scala a pioli di diramazione che scende"
+
+msgctxt "feature"
+msgid "branch stairs up"
+msgstr "{f+}scale di diramazione che salgono"
+
+msgctxt "feature"
+msgid "branch stairs down"
+msgstr "{f+}scale di diramazione che scendono"
+
+msgctxt "feature"
+msgid "altar"
+msgstr "{m}altare"
+
+msgctxt "feature"
+msgid "high altar"
+msgstr "{m}altare maggiore"
+
+msgctxt "feature"
+msgid "grave"
+msgstr "{f}tomba"
+
+msgctxt "feature"
+msgid "opulent throne"
+msgstr "{m}trono sfarzoso"
+
+msgctxt "feature"
+msgid "sink"
+msgstr "{m}lavello"
+
+msgctxt "feature"
+msgid "fountain"
+msgstr "{f}fontana"
+
+msgctxt "feature"
+msgid "water"
+msgstr "{f}acqua"
+
+msgctxt "feature"
+msgid "pool of water"
+msgstr "{f}pozza d'acqua"
+
+msgctxt "feature"
+msgid "ice"
+msgstr "{m}ghiaccio"
+
+msgctxt "feature"
+msgid "solid ice"
+msgstr "{m}ghiaccio solido"
+
+msgctxt "feature"
+msgid "sturdy ice"
+msgstr "{m}ghiaccio robusto"
+
+msgctxt "feature"
+msgid "steady ice"
+msgstr "{m}ghiaccio stabile"
+
+msgctxt "feature"
+msgid "unsteady ice"
+msgstr "{m}ghiaccio instabile"
+
+msgctxt "feature"
+msgid "thin ice"
+msgstr "{m}ghiaccio sottile"
+
+msgctxt "feature"
+msgid "slushy ice"
+msgstr "{m}ghiaccio quasi sciolto"
+
+msgctxt "feature"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
+msgctxt "feature"
+msgid "wall of lava"
+msgstr "{m}muro di lava"
+
+msgctxt "feature"
+msgid "lowered drawbridge"
+msgstr "{m}ponte levatoio abbassato"
+
+msgctxt "feature"
+msgid "raised drawbridge"
+msgstr "{m}ponte levatoio alzato"
+
+msgctxt "feature"
+msgid "open drawbridge portcullis"
+msgstr "{f}saracinesca del ponte levatoio aperto"
+
+msgctxt "feature"
+msgid "air"
+msgstr "{f}aria"
+
+msgctxt "feature"
+msgid "cloud"
+msgstr "{f}nuvola"
+
+msgctxt "align"
+msgid "aligned"
+msgstr "allineato|allineata|allineati|allineate"
+
+msgctxt "align"
+msgid "unknown"
+msgstr "sconosciuto|sconosciuta|sconosciuti|sconosciute"
 
 #. status label, width 0 (full): status_shown() lead[], the start of the dungeon level field
 #. status label, width 0 (full): shrink_dlvl() of the tty port

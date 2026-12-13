@@ -14,6 +14,7 @@ const char *const enc_stat[] = {
 };
 
 staticfn const char *rank(void);
+staticfn const char *title_shown(const char *, char *, size_t);
 staticfn void bot_via_windowport(void);
 staticfn const char *status_fmt(int);
 staticfn void stat_update_time(void);
@@ -362,6 +363,15 @@ staticfn const char *
 rank(void)
 {
     return rank_of(u.ulevel, Role_switch, flags.female);
+}
+
+/* a rank title in the language: rank_of()'s English text is the key, and
+   a female hero may have another form of it; the English text if there is
+   no language or no entry */
+const char *
+rank_shown(const char *english, boolean female)
+{
+    return i18n_sexterm("rank", english, female);
 }
 
 int
@@ -799,6 +809,66 @@ status_fmt(int i)
     return fmts[i];
 }
 
+/* the title field, which the core keeps as "Name the Rank" (or the name
+   of the monster the hero turned into) padded to 30 columns, as
+   "Agnese la Recluta" through the catalog's whole format for it; val
+   itself, the English, if the rank has no entry or val is not what it
+   should be.  The rule matching of hilite_status stays on the English */
+staticfn const char *
+title_shown(const char *val, char *buf, size_t siz)
+{
+    char name[BUFSZ], titl[BUFSZ], tmp[BUFSZ], *p;
+    const char *eng, *tr;
+    boolean female = Upolyd ? (Ugender == FEMALE) : (boolean) flags.female;
+    size_t n, tl;
+    int w, room;
+
+    if (!i18n_names())
+        return val;
+    eng = !Upolyd ? rank() : pmname(&mons[u.umonnum], Ugender);
+    tr = !Upolyd ? rank_shown(eng, female)
+                 : i18n_sexterm("monster", eng, female);
+    if (tr == eng)
+        return val;
+    /* the English value is "Name the Rank" plus padding; a monster's name
+       has its words capitalized */
+    Strcpy(titl, eng);
+    if (Upolyd)
+        for (p = titl; *p; ++p)
+            if (p == titl || p[-1] == ' ')
+                *p = highc(*p);
+    Strcpy(name, val);
+    n = strlen(name);
+    while (n > 0 && name[n - 1] == ' ')
+        name[--n] = '\0';
+    tl = strlen(titl);
+    if (n < tl + sizeof " the " || strcmp(name + n - tl, titl)
+        || strncmp(name + n - tl - (sizeof " the " - 1), " the ",
+                   sizeof " the " - 1))
+        return val;
+    name[n - tl - (sizeof " the " - 1)] = '\0';
+    Strcpy(titl, tr);
+    if (Upolyd)
+        for (p = titl; *p; ++p)
+            if (p == titl || p[-1] == ' ')
+                *p = highc(*p);
+    if (i18n_pformat(tmp, sizeof tmp, "rolefmt", "%s the %s", name, titl) < 0)
+        return val;
+    /* too long for the field: shorten the name, never to less than
+       BOTL_NSIZ characters, as the English does */
+    if ((w = utf8_width(tmp)) > 30) {
+        room = 30 - (w - utf8_width(name));
+        name[utf8_cut_cols(name, max(room, BOTL_NSIZ))] = '\0';
+        if (i18n_pformat(tmp, sizeof tmp, "rolefmt", "%s the %s", name,
+                         titl) < 0)
+            return val;
+    }
+    if (strlen(tmp) >= siz)
+        return val;
+    (void) utf8_padcols(buf, siz, tmp, max(30, utf8_width(tmp)));
+    return buf;
+}
+
 /* what a window port is given for field fld, whose English value is val:
    val itself, or the translation put in buf (a hunger word keeps the
    trailing blanks that pad English ones to a common width); a translation
@@ -811,6 +881,8 @@ status_shown(int fld, const char *val, char *buf, size_t siz)
     size_t n, ntrail, limit = siz;
     int i, pad = 0;
 
+    if (fld == BL_TITLE && *i18n_language() && *val)
+        return title_shown(val, buf, siz);
     if (!*i18n_language() || !*val
         || (fld != BL_LEVELDESC && fld != BL_HUNGER && fld != BL_CAP
             && fld != BL_ALIGN))

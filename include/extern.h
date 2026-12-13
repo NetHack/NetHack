@@ -105,6 +105,7 @@ extern void stop_occupation(void);
 extern void init_sound_disp_gamewindows(void);
 extern void newgame(void);
 extern void welcome(boolean);
+extern char *welcome_text(char *, size_t, boolean);
 extern long timet_to_seconds(time_t);
 extern long timet_delta(time_t, time_t);
 
@@ -270,6 +271,7 @@ extern void timebot(void);
 extern int xlev_to_rank(int);
 extern int rank_to_xlev(int);
 extern const char *rank_of(int, short, boolean);
+extern const char *rank_shown(const char *, boolean);
 extern int title_to_mon(const char *, int *, int *);
 extern void max_rank_sz(void);
 #ifdef SCORE_ON_BOTL
@@ -1018,6 +1020,7 @@ ATTRNORETURN extern void panic(const char *, ...) PRINTF_F(1, 2) NORETURN;
 #endif
 #if !defined(MAKEDEFS_C) && !defined(MDLIB_C) && !defined(CPPREGEX_C)
 extern void done(int);
+extern char *goodbye_text(char *, size_t, int);
 extern void container_contents(struct obj *, boolean, boolean, boolean);
 ATTRNORETURN extern void nh_terminate(int) NORETURN;
 extern void delayed_killer(int, int, const char *);
@@ -1317,6 +1320,7 @@ extern int num_genocides(void);
 extern void list_genocided(char, boolean);
 extern int dogenocided(void);
 extern const char *align_str(aligntyp);
+extern const char *align_shown(aligntyp);
 extern char *piousness(boolean, const char *);
 extern void mstatusline(struct monst *) NONNULLARG1;
 extern void ustatusline(void);
@@ -1382,6 +1386,7 @@ extern struct obj *display_cinventory(struct obj *) NONNULLARG1;
 extern struct obj *display_minventory(struct monst *, int, char *) NONNULLARG1;
 extern int dotypeinv(void);
 extern const char *dfeature_at(coordxy, coordxy, char *) NONNULLARG3;
+extern const char *dfeature_name(coordxy, coordxy, char *) NONNULLARG3;
 extern int look_here(int, unsigned);
 extern int dolook(void);
 extern boolean will_feel_cockatrice(struct obj *, boolean) NONNULLARG1;
@@ -2394,6 +2399,8 @@ extern char *monhealthdescr(struct monst *mon, boolean,
 extern void mhidden_description(struct monst *, unsigned, char *) NONNULLPTRS;
 extern boolean object_from_map(int, coordxy, coordxy,
                                struct obj **) NONNULLPTRS;
+extern const char *cmap_name(int) NONNULL;
+extern const char *featname(const char *) NONNULL NONNULLARG1;
 extern const char *waterbody_name(coordxy, coordxy) NONNULL;
 extern char *ice_descr(coordxy, coordxy, char *) NONNULL NONNULLARG3;
 extern boolean ia_checkfile(struct obj *) NONNULLARG1;
@@ -2855,6 +2862,13 @@ extern void plnamesuffix(void);
 extern void role_selection_prolog(int, winid);
 extern void role_menu_extra(int, winid, boolean);
 extern void role_init(void);
+extern const char *role_shown(int, boolean);
+extern const char *race_shown(int, int, boolean);
+extern const char *gender_shown(int);
+extern const char *alignidx_shown(int);
+extern const char *urole_shown(boolean);
+extern const char *urace_shown(int, boolean);
+extern char *plsel_header(char *, size_t, const char *, int, int, int, int);
 extern const char *Hello(struct monst *) NO_NNARGS;
 extern const char *Goodbye(void);
 extern const struct Race *character_race(short);

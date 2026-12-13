@@ -404,13 +404,26 @@ describe_decor(void)
     if (ltyp == iflags.prev_decor && !IS_FURNITURE(ltyp)) {
         res = FALSE;
     } else if (dfeature) {
-        if (waterhere)
+        boolean article;
+        char lbuf[BUFSZ];
+
+        if (waterhere) {
+            i18n_names_suspend(1); /* English is compared below */
             dfeature = strcpy(fbuf, waterbody_name(u.ux, u.uy));
-        if (strcmp(dfeature, "swamp") && ltyp != ICE)
+            i18n_names_suspend(-1);
+        }
+        article = (strcmp(dfeature, "swamp") && ltyp != ICE);
+        if (i18n_names()) {
+            /* the decisions are made on English; say it in the language */
+            dfeature = waterhere ? waterbody_name(u.ux, u.uy)
+                                 : dfeature_name(u.ux, u.uy, lbuf);
+        }
+        if (article)
             dfeature = an(dfeature);
 
         if (flags.verbose) {
-            Sprintf(outbuf, "There is %s here.", dfeature);
+            i18n_snprintf_fit(outbuf, sizeof outbuf, "There is %s here.",
+                              dfeature);
         } else {
             if (dfeature != fbuf)
                 Strcpy(fbuf, dfeature);

@@ -4101,9 +4101,25 @@ dotypeinv(void)
 }
 
 /* return a string describing the dungeon feature at <x,y> if there
-   is one worth mentioning at that location; otherwise null */
+   is one worth mentioning at that location; otherwise null; the words
+   are English, for code that compares them */
 const char *
 dfeature_at(coordxy x, coordxy y, char *buf)
+{
+    const char *dfeature;
+
+    i18n_names_suspend(1);
+    dfeature = dfeature_name(x, y, buf);
+    i18n_names_suspend(-1);
+    return dfeature;
+}
+
+/* dfeature_at() as the language says it, or in English if it has no words
+   for that feature: a word is the language's, a phrase of several words
+   (an altar and its god, stairs and where they lead) is made by a format
+   of the catalog around them */
+const char *
+dfeature_name(coordxy x, coordxy y, char *buf)
 {
     struct rm *lev = &levl[x][y];
     int ltyp = lev->typ, cmap = -1;
@@ -4120,7 +4136,7 @@ dfeature_at(coordxy x, coordxy y, char *buf)
             cmap = S_vodoor;
             break; /* "open door" */
         case D_BROKEN:
-            dfeature = "broken door";
+            dfeature = featname("broken door");
             break;
         default:
             cmap = S_vcdoor;
@@ -4128,7 +4144,7 @@ dfeature_at(coordxy x, coordxy y, char *buf)
         }
         /* override door description for open drawbridge */
         if (is_drawbridge_wall(x, y) >= 0)
-            dfeature = "open drawbridge portcullis", cmap = -1;
+            dfeature = featname("open drawbridge portcullis"), cmap = -1;
     } else if (IS_FOUNTAIN(ltyp))
         cmap = S_fountain; /* "fountain" */
     else if (IS_THRONE(ltyp))
@@ -4136,16 +4152,18 @@ dfeature_at(coordxy x, coordxy y, char *buf)
     else if (is_lava(x, y))
         cmap = S_lava; /* "molten lava" */
     else if (is_ice(x, y))
-        dfeature = ice_descr(x, y, altbuf), cmap = -1; /* "ice" */
+        dfeature = featname(ice_descr(x, y, altbuf)), cmap = -1; /* "ice" */
     else if (is_pool(x, y))
-        dfeature = "pool of water";
+        dfeature = featname("pool of water");
     else if (IS_SINK(ltyp))
         cmap = S_sink; /* "sink" */
     else if (IS_ALTAR(ltyp)) {
-        Sprintf(altbuf, "%saltar to %s (%s)",
-                (lev->altarmask & AM_SANCTUM) ? "high " : "",
-                a_gname(),
-                align_str(Amask2align(lev->altarmask & ~AM_SHRINE)));
+        i18n_snprintf_fit(altbuf, sizeof altbuf, "%s to %s (%s)",
+                          featname((lev->altarmask & AM_SANCTUM)
+                                   ? "high altar" : "altar"),
+                          a_gname(),
+                          align_shown(Amask2align(lev->altarmask
+                                                  & ~AM_SHRINE)));
         dfeature = altbuf;
     } else if (stway) {
         dfeature = stairs_description(stway, altbuf, TRUE);
@@ -4158,10 +4176,10 @@ dfeature_at(coordxy x, coordxy y, char *buf)
     else if (ltyp == TREE)
         cmap = S_tree; /* "tree" */
     else if (ltyp == IRONBARS)
-        dfeature = "set of iron bars";
+        dfeature = featname("set of iron bars");
 
     if (cmap >= 0)
-        dfeature = defsyms[cmap].explanation;
+        dfeature = cmap_name(cmap);
     if (dfeature)
         Strcpy(buf, dfeature);
     return dfeature;
@@ -4225,7 +4243,7 @@ look_here(
             Strcat(fbuf, ":");
             (void) display_minventory(mtmp, MINV_ALL | PICK_NONE, fbuf);
         } else {
-            You("%s no objects here.", verb);
+            You(Blind ? "feel no objects here." : "see no objects here.");
         }
         return (!!Blind ? ECMD_TIME : ECMD_OK);
     }
@@ -4300,6 +4318,8 @@ look_here(
     if (dfeature && !skip_dfeature) {
         const char *p;
         int article = 1; /* 0 => none, 1 => a/an, 2 => the (not used here) */
+        char fbuf3[BUFSZ];
+        boolean plural;
 
         /* "molten lava", "iron bars", and plain "ice" are handled as special
            cases in an() but probably shouldn't be; don't rely on that */
@@ -4312,10 +4332,20 @@ look_here(
             article = 0;
         if (article == 1)
             dfeature = an(dfeature);
-
         /* hardcoded "is" worked here because "iron bars" is actually
            "set of iron bars"; use vtense() instead of relying on that */
-        Sprintf(fbuf, "There %s %s here.", vtense(dfeature, "are"), dfeature);
+        plural = !strcmp(vtense(dfeature, "are"), "are");
+
+        /* the decisions above are made on the English words; what is said
+           is the language's, with its own article */
+        if (i18n_names()) {
+            dfeature = dfeature_name(u.ux, u.uy, fbuf3);
+            if (article == 1)
+                dfeature = an(dfeature);
+        }
+        i18n_snprintf_fit(fbuf, sizeof fbuf,
+                          plural ? "There are %s here."
+                                 : "There is %s here.", dfeature);
     }
 
     if (!otmp || is_lava(u.ux, u.uy)
@@ -4324,7 +4354,7 @@ look_here(
             pline1(fbuf);
         read_engr_at(u.ux, u.uy); /* Eric Backus */
         if (!skip_objects && (Blind || !dfeature))
-            You("%s no objects here.", verb);
+            You(Blind ? "feel no objects here." : "see no objects here.");
         return (!!Blind ? ECMD_TIME : ECMD_OK);
     }
     /* we know there is something here */
@@ -4382,9 +4412,14 @@ look_here(
             putstr(tmpwin, 0, fbuf);
             putstr(tmpwin, 0, "");
         }
-        Sprintf(buf, "%s that %s here:",
-                picked_some ? "Other things" : "Things",
-                Blind ? "you feel" : "are");
+        if (picked_some)
+            i18n_snprintf_fit(buf, sizeof buf,
+                              Blind ? "Other things that you feel here:"
+                                    : "Other things that are here:");
+        else
+            i18n_snprintf_fit(buf, sizeof buf,
+                              Blind ? "Things that you feel here:"
+                                    : "Things that are here:");
         putstr(tmpwin, 0, buf);
         for (; otmp; otmp = otmp->nexthere) {
             if (otmp->otyp == CORPSE && will_feel_cockatrice(otmp, FALSE)) {

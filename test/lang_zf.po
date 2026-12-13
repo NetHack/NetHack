@@ -1,0 +1,308 @@
+# NetHack 5.0	lang_zf.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
+# Test catalog for test/test_features.lua: the grammar rules of lang_zn.po
+# and Italian words for the dungeon features (msgctxt "feature"), as
+# cmap_name(), featname() and dfeature_at() give them, and messages that use
+# them, so the test does not change when dat/lang_it.po does.  Copied into
+# the playground with the tests (see test/README.md), never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: zf\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
+# feminine singular, masculine plural, feminine plural.  A selector with
+# two forms chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+# Classes of word beginnings that choose the article, tried in order.
+msgctxt "grammar"
+msgid "phonology"
+msgstr "impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+# Articles by gender, number and class of the word that follows.
+msgctxt "grammar"
+msgid "article the"
+msgstr "ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli mp.vowel=gli fp=le"
+
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+# Other article kinds a translation can ask for, %{your}s, %{this}s;
+# '_' stands for a space.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+# Preposition + article, for %{the:di}s and %{:di}s.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle "
+"di+la_tua=della_tua di+il_tuo=del_tuo"
+
+msgctxt "feature"
+msgid "stone"
+msgstr "{f}roccia"
+
+msgctxt "feature"
+msgid "wall"
+msgstr "{m}muro"
+
+msgctxt "feature"
+msgid "doorway"
+msgstr "{m}varco"
+
+msgctxt "feature"
+msgid "open door"
+msgstr "{f}porta aperta"
+
+msgctxt "feature"
+msgid "closed door"
+msgstr "{f}porta chiusa"
+
+msgctxt "feature"
+msgid "iron bars"
+msgstr "{f+}sbarre di ferro"
+
+msgctxt "feature"
+msgid "tree"
+msgstr "{m}albero"
+
+msgctxt "feature"
+msgid "floor of a room"
+msgstr "{m}pavimento della stanza"
+
+msgctxt "feature"
+msgid "dark part of a room"
+msgstr "{f}parte buia di una stanza"
+
+msgctxt "feature"
+msgid "engraving"
+msgstr "{f}incisione"
+
+msgctxt "feature"
+msgid "corridor"
+msgstr "{m}corridoio"
+
+msgctxt "feature"
+msgid "lit corridor"
+msgstr "{m}corridoio illuminato"
+
+msgctxt "feature"
+msgid "staircase up"
+msgstr "{f}scala che sale"
+
+msgctxt "feature"
+msgid "staircase down"
+msgstr "{f}scala che scende"
+
+msgctxt "feature"
+msgid "ladder up"
+msgstr "{f}scala a pioli che sale"
+
+msgctxt "feature"
+msgid "ladder down"
+msgstr "{f}scala a pioli che scende"
+
+msgctxt "feature"
+msgid "branch staircase up"
+msgstr "{f}scala che sale verso un'altra diramazione"
+
+msgctxt "feature"
+msgid "altar"
+msgstr "{m}altare"
+
+msgctxt "feature"
+msgid "grave"
+msgstr "{f}tomba"
+
+msgctxt "feature"
+msgid "opulent throne"
+msgstr "{m}trono opulento"
+
+msgctxt "feature"
+msgid "sink"
+msgstr "{m}lavello"
+
+msgctxt "feature"
+msgid "fountain"
+msgstr "{f}fontana"
+
+msgctxt "feature"
+msgid "water"
+msgstr "{f}acqua"
+
+msgctxt "feature"
+msgid "ice"
+msgstr "{m}ghiaccio"
+
+msgctxt "feature"
+msgid "molten lava"
+msgstr "{f}lava fusa"
+
+msgctxt "feature"
+msgid "wall of lava"
+msgstr "{m}muro di lava"
+
+msgctxt "feature"
+msgid "lowered drawbridge"
+msgstr "{m}ponte levatoio abbassato"
+
+msgctxt "feature"
+msgid "raised drawbridge"
+msgstr "{m}ponte levatoio alzato"
+
+msgctxt "feature"
+msgid "air"
+msgstr "{f}aria"
+
+msgctxt "feature"
+msgid "cloud"
+msgstr "{f}nuvola"
+
+msgctxt "feature"
+msgid "broken door"
+msgstr "{f}porta rotta"
+
+msgctxt "feature"
+msgid "open drawbridge portcullis"
+msgstr "{f}saracinesca del ponte levatoio aperto"
+
+msgctxt "feature"
+msgid "set of iron bars"
+msgstr "{f}inferriata"
+
+msgctxt "feature"
+msgid "pool of water"
+msgstr "{f}pozza d'acqua"
+
+msgctxt "feature"
+msgid "solid ice"
+msgstr "{m}ghiaccio solido"
+
+msgctxt "feature"
+msgid "thin ice"
+msgstr "{m}ghiaccio sottile"
+
+msgctxt "feature"
+msgid "high altar"
+msgstr "{m}altare maggiore"
+
+msgctxt "align"
+msgid "lawful"
+msgstr "legale|legale|legali|legali"
+
+msgctxt "align"
+msgid "neutral"
+msgstr "neutrale|neutrale|neutrali|neutrali"
+
+msgctxt "align"
+msgid "chaotic"
+msgstr "caotico|caotica|caotici|caotiche"
+
+msgctxt "feature"
+msgid "branch staircase down"
+msgstr "{f}scala che scende verso un'altra diramazione"
+
+msgid "%s to %s (%s)"
+msgstr "%s di %s (%s)"
+
+msgid "%s to level %d"
+msgstr "%s per il livello %d"
+
+msgid "%s out of the dungeon"
+msgstr "%s fuori dal dungeon"
+
+msgid "%s to the end game"
+msgstr "%s verso la fase finale"
+
+msgid "%s to %s"
+msgstr "%s verso %s"
+
+msgid "There are %s here."
+msgstr "Qui ci sono %s."
+msgid "You sit on the %s."
+msgstr "Ti siedi %{the:su}1$s."
+
+msgid "There is %s here."
+msgstr "Qui c'è %s."
+
+msgid "The %s corrode away."
+msgstr "%{^the}1$s si corrod%{1:e|e|ono|ono}."
+
+# farlook of a map location, a monster and an object
+msgctxt "feature"
+msgid "pool"
+msgstr "{f}pozza"
+
+msgctxt "feature"
+msgid "trap"
+msgstr "{f}trappola"
+
+msgctxt "feature"
+msgid "the interior of a monster"
+msgstr "{m}l'interno di un mostro"
+
+msgid " or "
+msgstr " o "
+
+msgid "%s altar"
+msgstr "altare %s"
+
+msgid "tame %s"
+msgstr "%s domestic%{1:o|a|i|e}"
+
+msgid "peaceful %s"
+msgstr "%s pacific%{1:o|a|i|e}"
+
+msgid "tail of a %s"
+msgstr "coda %{a:di}1$s"
+
+msgid "tail of a tame %s"
+msgstr "coda %{a:di}1$s domestic%{1:o|a|i|e}"
+
+msgid ", leashed to you"
+msgstr ", al tuo guinzaglio"
+
+msgid ", trapped in %s"
+msgstr ", in trappola (%{-}1$s)"
+
+msgid "%s (buried)"
+msgstr "%s (sepolt%{1:o|a|i|e})"
+
+msgid "%s in water"
+msgstr "%s nell'acqua"
+
+msgctxt "monster"
+msgid "gnome"
+msgid_plural "gnomes"
+msgstr[0] "{m}gnomo"
+msgstr[1] "{m}gnomi"
+
+msgctxt "monster"
+msgid "kitten"
+msgid_plural "kittens"
+msgstr[0] "{m}gattino|{f}gattina"
+msgstr[1] "{m}gattini|{f}gattine"

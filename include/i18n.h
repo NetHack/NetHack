@@ -79,6 +79,9 @@ extern const char *i18n_noun(const char *, const char *, long, int *);
    trap...) in the language, in context ctx, for count n (1: singular);
    the English key itself if the language has no good entry for it */
 extern const char *i18n_term(const char *, const char *, long);
+/* the same for a word with a form for each sex (a role, a rank title):
+   the form for a female hero if asked, see src/i18n.c */
+extern const char *i18n_sexterm(const char *, const char *, boolean);
 /* a monster noun, in the form for a female monster or not, and a pronoun
    for English it, someone, himself...; see src/i18n.c */
 extern boolean i18n_mnoun(const char *, const char *, boolean, long, char *,
@@ -102,6 +105,9 @@ extern int i18n_artlen(const char *, const struct i18n_noun *);
    phrase described by the struct; -1 (and "") if there is no entry */
 extern int i18n_xformat(char *, size_t, const char *, const char *,
                         const struct i18n_noun *, ...);
+/* format catalog entry ctx/msgid, a sentence only a translation has (the
+   English code builds it another way); -1 (and "") if there is none */
+extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
 
 /* i18n_obj.c: object names in the language; FALSE means use English */
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
