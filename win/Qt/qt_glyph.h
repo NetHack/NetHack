@@ -21,7 +21,7 @@ enum border_code {
 
 class NetHackQtGlyphs
 {
-  public:
+public:
     bool no_tiles;
 
     NetHackQtGlyphs();
@@ -47,7 +47,7 @@ class NetHackQtGlyphs
     QPixmap glyph(int glyphindx, int tileidx);
     QPixmap reversed_pixmap(int glyphindx, int tileidx);
 
-  private:
+private:
     QImage img;
     QPixmap pm, pm1, pm2;
     QSize size;
