@@ -3340,12 +3340,12 @@ wishymatch(
             return fuzzymatch(u_str + 6, o_str + 6, " -", TRUE);
     } else if (strstri(o_str, "helm") && strstri(u_str, "helmet")) {
         copynchars(buf, u_str, (int) sizeof buf - 1);
-        (void) strsubst(buf, "helmet", "helm");
+        (void) strsubsti(buf, "helmet", "helm");
         return wishymatch(buf, o_str,  TRUE);
     } else if (strstri(o_str, "gauntlets") && strstri(u_str, "gloves")) {
         /* -3: room to replace shorter "gloves" with longer "gauntlets" */
         copynchars(buf, u_str, (int) sizeof buf - 1 - 3);
-        (void) strsubst(buf, "gloves", "gauntlets");
+        (void) strsubsti(buf, "gloves", "gauntlets");
         return wishymatch(buf, o_str, TRUE);
     } else if (!strncmp(o_str, detect_SP, sizeof detect_SP - 1)) {
         /* check for "detect <foo>" vs "<foo> detection" */
