@@ -551,6 +551,27 @@ strsubst(
     return bp;
 }
 
+/* substitute a word or phrase in a string (in place), matching in a
+   case-insensitive manner;
+caller is responsible for ensuring that bp points to big enough buffer */
+char *
+strsubsti(
+    char *bp,
+    const char *orig,
+    const char *replacement)
+{
+    char *found, buf[BUFSZ];
+    /* [this could be replaced by strNsubst(bp, orig, replacement, 1)] */
+
+    found = strstri(bp, orig);
+    if (found) {
+        Strcpy(buf, found + strlen(orig));
+        Strcpy(found, replacement);
+        Strcat(bp, buf);
+    }
+    return bp;
+}
+
 /* substitute the Nth occurrence of a substring within a string (in place);
    if N is 0, substitute all occurrences; returns the number of substitutions;
    maximum output length is BUFSZ (BUFSZ-1 chars + terminating '\0') */

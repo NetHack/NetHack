@@ -39,6 +39,7 @@ extern char *stripchars(char *, const char *,
                                             const char *) NONNULL NONNULLPTRS;
 extern char *stripdigits(char *) NONNULL NONNULLARG1;
 extern char *strsubst(char *, const char *, const char *) NONNULL NONNULLPTRS;
+extern char *strsubsti(char *, const char *, const char *) NONNULL NONNULLPTRS;
 extern int strNsubst(char *, const char *, const char *, int) NONNULLPTRS;
 extern const char *findword(const char *, const char *, int,
                                                          boolean) NONNULLARG2;

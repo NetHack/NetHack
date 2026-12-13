@@ -4197,15 +4197,15 @@ readobjnam_preparse(struct _readobjnam_data *d)
             d->mgend = FEMALE;
             /* if after "corpse/statue/figurine of", remove from string */
             if (save_bp)
-                strsubst(d->bp, "female ", ""), l = 0;
+                strsubsti(d->bp, "female ", ""), l = 0;
         } else if (!strncmpi(d->bp, "male ", l = 5)) {
             d->mgend = MALE;
             if (save_bp)
-                strsubst(d->bp, "male ", ""), l = 0;
+                strsubsti(d->bp, "male ", ""), l = 0;
         } else if (!strncmpi(d->bp, "neuter ", l = 7)) {
             d->mgend = NEUTRAL;
             if (save_bp)
-                strsubst(d->bp, "neuter ", ""), l = 0;
+                strsubsti(d->bp, "neuter ", ""), l = 0;
 
         /*
          * Corpse/statue/figurine gender hack:  in order to accept
