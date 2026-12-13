@@ -379,6 +379,10 @@ idlecheckpoint config file option to update checkpoint files whenever an
 
 Platform- and/or Interface-Specific New Features
 ------------------------------------------------
+Nintendo 3DS: new window port (sys/3ds, libctru/citro2d based) that runs
+	on real hardware and in emulators; cross-compiled with CROSS_TO_3DS
+	using the devkitARM toolchain, with a 3dspkg target for .3dsx/.cia
+	packaging and a CI cross-compile job (pr #1755 by JorisGoosen)
 
 
 NetHack Community Patches (or Variation) Included

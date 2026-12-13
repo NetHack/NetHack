@@ -97,6 +97,11 @@ Please read items (1), (2) and (3) BEFORE doing anything with your new code.
             Running requires Kickstart 39+
             6 MB free RAM minimum (8 MB recommended)
             Hard drive with ~5 MB free space
+        Nintendo 3DS, all models
+            [cross-compiles on Linux or macOS, runs on 3DS or emulator]
+            built via devkitARM and libctru; see sys/3ds/README.3ds for
+            install and play instructions, and the file "Cross-compiling"
+            (case sample B8) for obtaining the toolchain
 
     There has also been some success runing/comiling on:
         OpenVMS (aka VMS) V8.4 on Alpha and on Integrity/Itanium/IA64
