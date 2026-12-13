@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_shops.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the shop sentences: the shop type words (context "shop"), the
 -- shopkeeper's name as a name that takes no article, and the sentences of
 -- u_entered_shop() and shk_chat().  With a language that has a grammar
@@ -8,8 +12,8 @@
 --
 -- golden: the shop type names of src/shknam.c and what the game says with
 -- no language and with a catalog that knows nothing about shops.
--- test/lang_zk.po has the Italian words and sentences; tools/nhtest.py
--- copies it in.
+-- test/lang_zk.po has the Italian words and sentences (see
+-- test/README.md).
 
 local orig_lang = nh.language();
 -- the messages are read back from the game's own message log; keeping them

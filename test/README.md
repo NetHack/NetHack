@@ -8,7 +8,7 @@
  * install
  * copy the test lua files into the nethack playground dir
    (and test/lang_zz.po, test/lang_zi.po, test/lang_zn.po,
-   test/lang_zs.po, test/lang_zr.po and test/lang_zf.po, the catalogs
-   the tests load)
+   test/lang_zs.po, test/lang_zr.po, test/lang_zf.po, test/lang_zk.po
+   and test/lang_zv.po, the catalogs the tests load)
  * start nethack in wizmode
  * use wizloadlua extended command to load and run one of the test files.

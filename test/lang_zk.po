@@ -1,8 +1,12 @@
+# NetHack 5.0	lang_zk.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_shops.lua: the grammar rules of lang_zn.po,
 # Italian words for the shop types (msgctxt "shop") and the shop messages
 # the test makes the game say, so the test does not change when
-# dat/lang_it.po does.  Copied into the playground by tools/nhtest.py,
-# never installed.
+# dat/lang_it.po does.  Copied into the playground with the tests (see
+# test/README.md), never installed.
 
 msgid ""
 msgstr ""

@@ -33,6 +33,15 @@ Example:
  local str = nh.an("unicorn");
 
 
+=== attr_test
+
+Call adjattrib() on attribute `ndx` (0 strength, 1 intelligence, 2 wisdom, 3 dexterity, 4 constitution, 5 charisma) with the change `incr` and the message flag `msgflg`, the attribute being in the middle of its range (mode 0), at its limit (1), at its limit with the bonus opposing the change (2), or with a bonus that hides the change (3). Returns what adjattrib() returned and a table of the messages; the attributes are put back. For tests.
+
+Example:
+
+ local ok, msgs = nh.attr_test(0, 1, 0, 0);
+
+
 === bodyparts
 
 Returns a table of the 19 body parts, ARM first and STOMACH last, as mbodypart() names them for a monster of the given kind, or as body_part() names them for the hero with no argument. In the language when it has a word for them. For tests.
@@ -107,6 +116,15 @@ Example:
  nh.debug_flags({ mongen = false, hunger = false });
 
 
+=== destroy_test
+
+Give the hero ("you") or a monster ("mon") that many of the named object, one after another, and subject each to destroy_items() with the damage type (`AD_FIRE` 2, `AD_COLD` 3, `AD_ELEC` 6); "floor" sets fire to the object lying on the floor instead, with fire_damage(). Returns a table of all the messages. For tests.
+
+Example:
+
+ local msgs = nh.destroy_test("uncursed potion of water", "you", 2, 50);
+
+
 === dfeature
 
 Return what `look_here` would call the dungeon feature under the hero: the English word, and the word in the language. Nothing when there is no feature to name. For tests.
@@ -166,6 +184,15 @@ command name, if it is not bound to any key.
 Example:
 
  local k = nh.eckey("help");
+
+
+=== erode_test
+
+Make the named object, give it to the hero ("you"), to a monster ("mon") or leave it on the floor ("floor"), and call erode_obj() with the erosion type (`ERODE_BURN` 0, `ERODE_RUST` 1, `ERODE_ROT` 2, `ERODE_CORRODE` 3, `ERODE_CRACK` 4) and flags (`EF_DESTROY` 2, `EF_VERBOSE` 4). The optional table sets the object's `erosion`, whether it is erosion-proof (`proof`) and that is `known`, blinds the hero (`blind`), or names what does the damage (`ostr`). Returns what erode_obj() returned and a table of the messages. For tests.
+
+Example:
+
+ local rc, msgs = nh.erode_test("uncursed long sword", "you", 1, 4, { erosion = 1 });
 
 
 === farlook
@@ -525,6 +552,15 @@ Example:
  local str = t.Monnam;
 
 
+=== oraclelist
+
+Act on the Oracle's list of used consultations, which a saved game keeps as offsets into the oracles file: "reset" empties it, "load" reads it from the oracles file of the language in use, "use" uses up one record, "stale" tells (1 or 0) whether an offset is not a record of the file in use, "check" starts the list afresh if so. Returns the number of records left (for "stale", 1 or 0). For tests.
+
+Example:
+
+ local left = nh.oraclelist("check");
+
+
 === parse_config
 
 Parse string as if it was read from a config file.
@@ -577,6 +613,24 @@ Example:
  local s = nh.plsel("prompt", 11, -1, -1, -1);
 
 
+=== poison_test
+
+Call poisoned() with the named subject and the attribute (as for attr_test) for a hero who resists poison, so that only the message about the subject and the one about the resistance come out. Returns a table of them. For tests.
+
+Example:
+
+ local msgs = nh.poison_test("dart", 4);
+
+
+=== poisontell_test
+
+Call poisontell() for attribute `ndx` (as for attr_test), with or without an exclamation mark, the attribute at an ordinary value (mode 0) or forced to its highest (1). Returns a table of the messages. For tests.
+
+Example:
+
+ local msgs = nh.poisontell_test(4, true, 0);
+
+
 === pushkey
 
 Push a key into the command queue.
@@ -594,6 +648,15 @@ Example:
 
  nh.random(10);  -- returns a number between 0 and 9, inclusive.
  nh.random(1,5); -- same as 1 + nh.random(5);
+
+
+=== randtext
+
+Returns one random entry of a compiled data file, from the file of the language when it has one: "rumor" (the second argument 1 for a true rumor, -1 a false one, 0 either), "oracle" (with true, the short text of a cheap consultation; the lines joined by newlines), "engrave", "epitaph" or "bogusmon" (which has no translation). For tests.
+
+Example:
+
+ local str = nh.randtext("rumor", 1);
 
 
 === rip
@@ -649,6 +712,24 @@ Example:
 
  nh.setmon(x, y, { tame = true, leashed = true });
  nh.setmon(x, y, { free = true });
+
+
+=== shop
+
+Make the shopkeeper of the shop the hero stands in do what u_entered_shop() ("enter") or shk_chat() ("chat") do, in the state the optional table gives (booleans `deaf`, `invis`, `angry`, `following`; numbers `visitct`, `surcharge`, `robbed`, `credit`, `debit`; string `customer`). Returns the messages joined by newlines, the shopkeeper's name as shkname() gives it, whether the shopkeeper is female, and the hero's name; the hero's and the shopkeeper's state is put back. For tests.
+
+Example:
+
+ local msgs, shk, female, plname = nh.shop("enter", { visitct = 1 });
+
+
+=== shoptypes
+
+Returns a table of the shop type names the game shows, in the language when there is one, indexed from 1 in the order of shtypes[]. For tests.
+
+Example:
+
+ local names = nh.shoptypes();
 
 
 === status_cond

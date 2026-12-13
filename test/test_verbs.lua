@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_verbs.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- The sentences that were built from verb and adjective tables: erosion
 -- ("Your sword rusts further!"), destruction of potions, scrolls, rings and
 -- wands by fire, cold and lightning, the words of an attribute gain or loss
@@ -651,8 +655,9 @@ for i, l in ipairs(lines) do
 end
 
 -- with a language: test/lang_zv.po, a frozen copy of the Italian batch,
--- gives each sentence in its own words and agreement.  The hero of
--- tools/nhtest.py is a female human Valkyrie.
+-- gives each sentence in its own words and agreement.  The expected text
+-- is a female hero's: the test makes the hero female and puts it back.
+local was_female = nh.i18n_female(true);
 local lang, nbad = nh.language("zv");
 check("language(zv)", lang, "zv");
 check("entries dropped at load", nbad, 0);
@@ -754,3 +759,4 @@ nh.language("");
 check("English again", erode("uncursed long sword", "you", ERODE_RUST,
    EF_VERBOSE, { erosion = 1 }), "Your long sword rusts further!");
 nh.language(orig_lang);
+nh.i18n_female(was_female);

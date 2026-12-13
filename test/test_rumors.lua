@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_rumors.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- The compiled data files (rumors, oracles, engrave, epitaph) come from
 -- name.<lang> when a language is set and that file exists: the offsets the
 -- reader uses must be those of the file it opened.  bogusmon stays English.
