@@ -107,11 +107,11 @@ LANG_DAT = $(filter-out %~ %.orig %.rej,$(patsubst dat/%,%,$(wildcard \
 	optmenu usagehlp wizhelp)))))
 # the compiled ones (rumors.it, oracles.it...) do not exist before they are
 # built, so they are named after their sources, as dat/Makefile does
-LANG_VARDAT = $(patsubst dat/rumors.tru.%,rumors.%,\
+LANG_VARDAT = $(filter-out %~ %.orig %.rej,$(patsubst dat/rumors.tru.%,rumors.%,\
 	$(wildcard dat/rumors.tru.*)) \
 	$(patsubst dat/oracles.txt.%,oracles.%,$(wildcard dat/oracles.txt.*)) \
 	$(patsubst dat/engrave.txt.%,engrave.%,$(wildcard dat/engrave.txt.*)) \
-	$(patsubst dat/epitaph.txt.%,epitaph.%,$(wildcard dat/epitaph.txt.*))
+	$(patsubst dat/epitaph.txt.%,epitaph.%,$(wildcard dat/epitaph.txt.*)))
 
 DATNODLB = $(VARDATND) license symbols
 DATDLB = $(DATHELP) dungeon.lua tribute $(SPEC_LEVS) $(QUEST_LEVS) \

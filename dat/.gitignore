@@ -25,7 +25,12 @@ porthelp
 NetHack.ad
 gitinfo.txt
 
-rumors.??
-oracles.??
-engrave.??
-epitaph.??
+rumors.*
+!rumors.tru.*
+!rumors.fal.*
+oracles.*
+!oracles.txt.*
+engrave.*
+!engrave.txt.*
+epitaph.*
+!epitaph.txt.*

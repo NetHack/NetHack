@@ -297,10 +297,14 @@ main(int argc, char *argv[])
         if (argc == 3) {
             const char *p;
 
+            /* as i18n_valid_code(): a lowercase letter, then letters
+               and '_', 2 to 8 in all */
             for (p = md_lang = argv[2]; *p; ++p)
-                if (!(*p >= 'a' && *p <= 'z') && *p != '_')
+                if (!(*p >= 'a' && *p <= 'z')
+                    && (p == argv[2]
+                        || !((*p >= 'A' && *p <= 'Z') || *p == '_')))
                     break;
-            if (p == argv[2] || *p || (p - argv[2]) > 16) {
+            if (*p || (p - argv[2]) < 2 || (p - argv[2]) > 8) {
                 Fprintf(stderr, "Bad language \"%s\".\n", argv[2]);
                 makedefs_exit(EXIT_FAILURE);
                 /*NOTREACHED*/

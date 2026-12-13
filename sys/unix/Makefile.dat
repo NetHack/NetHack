@@ -12,10 +12,12 @@ NHSROOT=..
 # compiled translated data files: rumors.it from rumors.tru.it and
 # rumors.fal.it, oracles.it from oracles.txt.it, and so on; there may be
 # a language with some of them and not others.  bogusmon stays English.
-LANG_VARDAT = $(patsubst rumors.tru.%,rumors.%,$(wildcard rumors.tru.*)) \
+# (editor and patch leftovers are not data)
+LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
+	$(patsubst rumors.tru.%,rumors.%,$(wildcard rumors.tru.*)) \
 	$(patsubst oracles.txt.%,oracles.%,$(wildcard oracles.txt.*)) \
 	$(patsubst engrave.txt.%,engrave.%,$(wildcard engrave.txt.*)) \
-	$(patsubst epitaph.txt.%,epitaph.%,$(wildcard epitaph.txt.*))
+	$(patsubst epitaph.txt.%,epitaph.%,$(wildcard epitaph.txt.*)))
 
 VARDAT = bogusmon data engrave epitaph rumors oracles $(LANG_VARDAT)
 
