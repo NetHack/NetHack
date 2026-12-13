@@ -1710,7 +1710,7 @@ meatcorpse(
         if (cansee(x, y) && canseemon(mtmp)) {
             /* call distant_name() for its possible side-effects even if
                the result won't be printed */
-            char *otmpname = distant_name(otmp, doname);
+            char *otmpname = distant_name(otmp3, doname);
 
             if (flags.verbose)
                 pline_mon(mtmp, "%s eats %s!",
