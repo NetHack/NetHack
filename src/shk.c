@@ -3664,7 +3664,7 @@ addtobill(
 
             if (ANGRY(shkp)) {
                 (void) i18n_snprintf(buf, sizeof buf,
-                                     "\"For you, scum; only");
+                                     "\"For you, scum;");
             } else if (!ESHK(shkp)->surcharge) {
                 honorific[0] = '\0';
                 append_honorific(honorific);

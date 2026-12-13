@@ -716,7 +716,7 @@ Example:
 
 === shop
 
-Make the shopkeeper of the shop the hero stands in do what u_entered_shop() ("enter") or shk_chat() ("chat") do, in the state the optional table gives (booleans `deaf`, `invis`, `angry`, `following`; numbers `visitct`, `surcharge`, `robbed`, `credit`, `debit`; string `customer`). Returns the messages joined by newlines, the shopkeeper's name as shkname() gives it, whether the shopkeeper is female, and the hero's name; the hero's and the shopkeeper's state is put back. The messages are read back from the message history kept for DUMPLOG; without it the messages are empty. For tests.
+Make the shopkeeper of the shop the hero stands in do what u_entered_shop() ("enter") or shk_chat() ("chat") do, or quote the price of an object the hero picks up as addtobill() does ("price", with the object's name as `object`), in the state the optional table gives (booleans `deaf`, `invis`, `angry`, `following`; numbers `visitct`, `surcharge`, `robbed`, `credit`, `debit`; strings `customer`, `object`). Returns the messages joined by newlines, the shopkeeper's name as shkname() gives it, whether the shopkeeper is female, and the hero's name; the hero's and the shopkeeper's state is put back. The messages are read back from the message history kept for DUMPLOG; without it the messages are empty. For tests.
 
 Example:
 

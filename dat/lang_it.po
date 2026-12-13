@@ -29114,8 +29114,8 @@ msgstr ""
 
 #. buffer
 #: src/shk.c:3647
-msgid "\"For you, scum; only"
-msgstr "\"Per te, feccia; solo"
+msgid "\"For you, scum;"
+msgstr "\"Per te, feccia;"
 
 #. buffer
 #. %1$s = honorific

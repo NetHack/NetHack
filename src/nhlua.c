@@ -2074,7 +2074,7 @@ nhl_shoptypes(lua_State *L)
 staticfn int
 nhl_shop(lua_State *L)
 {
-    static const char *const whats[] = { "enter", "chat", 0 };
+    static const char *const whats[] = { "enter", "chat", "price", 0 };
     int what = luaL_checkoption(L, 1, (const char *) 0, whats);
     boolean has_opts = lua_istable(L, 2);
     char room[2], msgs[BUFSZ * 4];
@@ -2083,7 +2083,8 @@ nhl_shop(lua_State *L)
     long hdeaf = HDeaf, hinvis = HInvis;
     unsigned first = nhl_msgindex();
     boolean mpeaceful, female;
-    char name[BUFSZ];
+    char name[BUFSZ], oname[BUFSZ], oushops[sizeof u.ushops];
+    struct obj *otmp;
 
 #define NHL_SETOPT(key) \
     (has_opts && (lua_getfield(L, 2, key), nhl_popbool(L)))
@@ -2125,10 +2126,32 @@ nhl_shop(lua_State *L)
     NHL_NUMOPT("debit", ESHK(shkp)->debit);
     Strcpy(name, shkname(shkp));
     female = (Mgender(shkp) == FEMALE);
-    if (what == 0)
+    if (what == 0) {
         u_entered_shop(room);
-    else
+    } else if (what == 1) {
         shk_chat(shkp);
+    } else {
+        /* what the shopkeeper says of an object the hero picks up; the
+           bill is put back with the rest below */
+        oname[0] = '\0';
+        if (has_opts) {
+            lua_getfield(L, 2, "object");
+            if (lua_isstring(L, -1))
+                Snprintf(oname, sizeof oname, "%s", lua_tostring(L, -1));
+            lua_pop(L, 1);
+        }
+        if (!*oname || !(otmp = readobjnam(oname, (struct obj *) 0))
+            || Is_pseudoobj(otmp))
+            nhl_error(L, "shop: price needs an object");
+        /* the hero may not have walked in, as the tests put the hero */
+        (void) memcpy(oushops, u.ushops, sizeof oushops);
+        (void) memset(u.ushops, 0, sizeof u.ushops);
+        u.ushops[0] = room[0];
+        addtobill(otmp, TRUE, FALSE, FALSE);
+        (void) memcpy(u.ushops, oushops, sizeof oushops);
+        otmp->unpaid = 0;
+        dealloc_obj(otmp);
+    }
     *ESHK(shkp) = save;
     shkp->mpeaceful = mpeaceful;
     HDeaf = hdeaf;

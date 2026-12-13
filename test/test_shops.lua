@@ -188,6 +188,32 @@ check("English: invisible", say("enter", { invis = true, visitct = 1,
       lines(name .. " senses your presence.",
             "\"Invisible customers are not welcome!\""));
 
+-- the price quoted for an object the hero picks up (addtobill()): an
+-- angry shopkeeper, one who adds an honorific, one with a surcharge; the
+-- price and the honorific vary, so these are patterns
+local function like(what, got, pat)
+   if not got:match(pat) then
+      error(what .. ": got \"" .. tostring(got) .. "\", wanted \"" .. pat
+            .. "\"", 2);
+   end
+end
+local prices = {
+ { "angry", { angry = true, object = "dagger" },
+   '^"For you, scum; %d+ zorkmids? for this dagger%."$' },
+ { "honorific", { object = "dagger" },
+   '^"For you, [%a ]+; only %d+ zorkmids? for this dagger%."$' },
+ { "surcharge", { surcharge = 1, object = "dagger" },
+   '^"For you, %d+ zorkmids? for this dagger%."$' },
+ { "one of several", { object = "2 daggers" },
+   '^"For you, [%a ]+; only %d+ zorkmids? per dagger%."$' },
+};
+for _, c in ipairs(prices) do
+   nh.language("");
+   like("English: price, " .. c[1], say("price", c[2]), c[3]);
+   nh.language("zz");
+   like("no shop words: price, " .. c[1], say("price", c[2]), c[3]);
+end
+
 -- another shop type: a feminine word, and a name that ends in s
 nh.language("zk");
 shop_level("potion shop");
