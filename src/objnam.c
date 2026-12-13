@@ -1682,7 +1682,8 @@ doname_base(
                      nochrg ? "contents" : "for sale", pricebuf);
         } else if (nochrg > 0) {
             Concat(bp, 0, " (no charge)");
-        } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known) {
+        } else if (iflags.pricequotes && obj->dknown
+                   && !objects[obj->otyp].oc_name_known) {
             append_price_quote(bp, &bp_eos, obj->otyp);
         }
 
@@ -3340,12 +3341,12 @@ wishymatch(
             return fuzzymatch(u_str + 6, o_str + 6, " -", TRUE);
     } else if (strstri(o_str, "helm") && strstri(u_str, "helmet")) {
         copynchars(buf, u_str, (int) sizeof buf - 1);
-        (void) strsubst(buf, "helmet", "helm");
+        (void) strsubsti(buf, "helmet", "helm");
         return wishymatch(buf, o_str,  TRUE);
     } else if (strstri(o_str, "gauntlets") && strstri(u_str, "gloves")) {
         /* -3: room to replace shorter "gloves" with longer "gauntlets" */
         copynchars(buf, u_str, (int) sizeof buf - 1 - 3);
-        (void) strsubst(buf, "gloves", "gauntlets");
+        (void) strsubsti(buf, "gloves", "gauntlets");
         return wishymatch(buf, o_str, TRUE);
     } else if (!strncmp(o_str, detect_SP, sizeof detect_SP - 1)) {
         /* check for "detect <foo>" vs "<foo> detection" */
@@ -4197,15 +4198,15 @@ readobjnam_preparse(struct _readobjnam_data *d)
             d->mgend = FEMALE;
             /* if after "corpse/statue/figurine of", remove from string */
             if (save_bp)
-                strsubst(d->bp, "female ", ""), l = 0;
+                strsubsti(d->bp, "female ", ""), l = 0;
         } else if (!strncmpi(d->bp, "male ", l = 5)) {
             d->mgend = MALE;
             if (save_bp)
-                strsubst(d->bp, "male ", ""), l = 0;
+                strsubsti(d->bp, "male ", ""), l = 0;
         } else if (!strncmpi(d->bp, "neuter ", l = 7)) {
             d->mgend = NEUTRAL;
             if (save_bp)
-                strsubst(d->bp, "neuter ", ""), l = 0;
+                strsubsti(d->bp, "neuter ", ""), l = 0;
 
         /*
          * Corpse/statue/figurine gender hack:  in order to accept
@@ -5282,7 +5283,7 @@ readobjnam(char *bp, struct obj *no_wish)
                     d.mntmp = genus(d.mntmp, 1);
                 set_corpsenm(d.otmp, d.mntmp);
             }
-            if (d.zombify && zombie_form(&mons[d.mntmp])) {
+            if (d.zombify && zombie_form(&mons[d.mntmp]) != NON_PM) {
                 (void) start_timer(rn1(5, 10), TIMER_OBJECT,
                                    ZOMBIFY_MON, obj_to_any(d.otmp));
             }

@@ -24,33 +24,33 @@ You can use one of the following build environments:
 
               (NetHack-top)
                     |
- +-----+------+------+-----+---------+---------------+------+
- |     |      |      |     |         |               |      |
-dat   doc   lib   include src       sys             win    util
-              |                      |               |
-         +----------+        +-------+------    +----+-----+
-         |          |        |       |     |    |    |     |
-         |          |        |       |     |    |    |     |
-       nhlua  pdcursesmod windows  share  unix tty win32 curses
-                             |
-                             vs
-                             |
- +--+---+---+---+---+---+---+---+---+---+--+---+-----+
- |  |   |   |   |   |   |   |   |   |   |  |   |     |
-  \  \   \   \   \   \   \   \   \   \   \  \   \   package
-   \  \   \   \   \   \   \   \   \   \   \  \   dlb
-    \  \   \   \   \   \   \   \   \   \   \  uudecode
-     \  \   \   \   \   \   \   \   \   \   tiles
-      \  \   \   \   \   \   \   \   \   tilemap
-       \  \   \   \   \   \   \   \   tile2bmp
-        \  \   \   \   \   \   \   PDCursesGUI
-         \  \   \   \   \   \   PDCurses
-          \  \   \   \   \   recover
-           \  \   \   \   NetHackW
-            \  \   \   NetHack
-             \  \   hacklib
-              \  makedefs
-               lualib
+ +-----+---+------+------+-----+---------+---------------+------+
+ |     |   |      |      |     |         |               |      |
+dat   doc nhlua  lib   include src      sys             win    util
+                  |                      |               |
+             pdcursesmod   +-------+------    +----+-----+
+                           |       |     |    |    |     |
+                           |       |     |    |    |     |
+                        windows  share  unix tty win32 curses
+                              |
+                              vs
+                              |
+   +--+---+---+---+---+---+---+---+---+---+--+---+-----+
+   |  |   |   |   |   |   |   |   |   |   |  |   |     |
+    \  \   \   \   \   \   \   \   \   \   \  \   \   package
+     \  \   \   \   \   \   \   \   \   \   \  \   dlb
+      \  \   \   \   \   \   \   \   \   \   \  uudecode
+       \  \   \   \   \   \   \   \   \   \   tiles
+        \  \   \   \   \   \   \   \   \   tilemap
+         \  \   \   \   \   \   \   \   tile2bmp
+          \  \   \   \   \   \   \   PDCursesGUI
+           \  \   \   \   \   \   PDCurses
+            \  \   \   \   \   recover
+             \  \   \   \   NetHackW
+              \  \   \   NetHack
+               \  \   hacklib
+                \  makedefs
+                 lualib
 
 /-----------------------------------------------------------\
 | Building From the Command Line Using nmake from one of the |

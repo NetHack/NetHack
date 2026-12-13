@@ -63,22 +63,35 @@ versions:
 |    Directories for a Windows NetHack build  |
 \---------------------------------------------/
 
-               (NetHack-top)
-                     |
-  +-----+------+-----+-------+-----------+-----------+-----~-----+------+
-  |     |      |     |       |           |           |           |      |
- dat   doc  include lib     src         sys         win    submodules  util
-                     |                   |           |           |
-               +----------+          +------+      +----+     +----+
-               |          |          |      |      |    |     |    |
-               |          |          |      |      |    |     |    |
-           lua-5.4.8  pdcursesmod  share windows  tty  win32 lua pdcursesmod
-                                                  |
-                                                  vs
-                                                  |
-    +----------+-------+--------+--------+-----------+-------+-----+------+
-    |          |       |        |        |           |       |     |      |
- makedefs NetHack NetHackW PDCurses PDCursesGui tile2bmp tilemap tiles uudecode
+              (NetHack-top)
+                    |
+ +-----+---+------+------+-----+---------+---------------+------+
+ |     |   |      |      |     |         |               |      |
+dat   doc nhlua  lib   include src      sys             win    util
+                  |                      |               |
+             pdcursesmod   +-------+------    +----+-----+
+                           |       |     |    |    |     |
+                           |       |     |    |    |     |
+                        windows  share  unix tty win32 curses
+                              |
+                              vs
+                              |
+   +--+---+---+---+---+---+---+---+---+---+--+---+-----+
+   |  |   |   |   |   |   |   |   |   |   |  |   |     |
+    \  \   \   \   \   \   \   \   \   \   \  \   \   package
+     \  \   \   \   \   \   \   \   \   \   \  \   dlb
+      \  \   \   \   \   \   \   \   \   \   \  uudecode
+       \  \   \   \   \   \   \   \   \   \   tiles
+        \  \   \   \   \   \   \   \   \   tilemap
+         \  \   \   \   \   \   \   \   tile2bmp
+          \  \   \   \   \   \   \   PDCursesGUI
+           \  \   \   \   \   \   PDCurses
+            \  \   \   \   \   recover
+             \  \   \   \   NetHackW
+              \  \   \   NetHack
+               \  \   hacklib
+                \  makedefs
+                 lualib
 
 
 /-----------------------------------------------------------\
