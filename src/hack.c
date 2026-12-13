@@ -286,12 +286,12 @@ cannot_push(struct obj *otmp, coordxy sx, coordxy sy)
              * can't pick up: you maneuver over it (possibly followed
              *     by feedback from failed auto-pickup attempt)
              */
-            pline("However, you %s%s.",
-                  willpickup ? "easily pick it up"
-                             : "maneuver over it",
-                  (canpickup && !willpickup)
-                             ? " and could pick it up"
-                             : "");
+            if (willpickup)
+                pline("However, you easily pick it up.");
+            else if (canpickup)
+                pline("However, you maneuver over it and could pick it up.");
+            else
+                pline("However, you maneuver over it.");
             /* similar to dropping everything and squeezing onto
                a Sokoban boulder's spot, moving to same breaks the
                Sokoban rules because on next step you could go

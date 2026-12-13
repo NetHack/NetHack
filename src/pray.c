@@ -359,9 +359,12 @@ fix_curse_trouble(struct obj *otmp, const char *what)
             return;
     }
     if (!Blind || (otmp == ublindf && Blindfolded_only)) {
-        pline("%s %s.",
-                what ? what : (const char *) Yobjnam2(otmp, "softly glow"),
-                hcolor(NH_AMBER));
+        if (what)
+            pline("%s %s.", what, hcolor(NH_AMBER));
+        else
+            pline(is_plural(otmp) ? "%s softly glow %s."
+                                  : "%s softly glows %s.",
+                  Yobjnam2(otmp, (char *) 0), hcolor(NH_AMBER));
         iflags.last_msg = PLNMSG_OBJ_GLOWS;
         otmp->bknown = !Hallucination; /* ok to skip set_bknown() */
     }
@@ -591,7 +594,9 @@ fix_worst_trouble(int trouble)
     case TROUBLE_SADDLE:
         otmp = which_armor(u.usteed, W_SADDLE);
         if (!Blind) {
-            pline("%s %s.", Yobjnam2(otmp, "softly glow"), hcolor(NH_AMBER));
+            pline(is_plural(otmp) ? "%s softly glow %s."
+                                  : "%s softly glows %s.",
+                  Yobjnam2(otmp, (char *) 0), hcolor(NH_AMBER));
             set_bknown(otmp, 1);
         }
         uncurse(otmp);
@@ -1294,8 +1299,9 @@ pleased(aligntyp g_align)
                     && (otmp != uarmh /* [see worst_cursed_item()] */
                         || uarmh->otyp != HELM_OF_OPPOSITE_ALIGNMENT)) {
                     if (!Blind) {
-                        pline("%s %s.", Yobjnam2(otmp, "softly glow"),
-                              hcolor(NH_AMBER));
+                        pline(is_plural(otmp) ? "%s softly glow %s."
+                                              : "%s softly glows %s.",
+                              Yobjnam2(otmp, (char *) 0), hcolor(NH_AMBER));
                         iflags.last_msg = PLNMSG_OBJ_GLOWS;
                         otmp->bknown = 1; /* ok to bypass set_bknown() */
                         ++any;

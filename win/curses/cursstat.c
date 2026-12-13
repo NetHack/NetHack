@@ -1132,7 +1132,7 @@ curs_stat_conds(
             ci = cond_idx[i];
             bitmsk = conditions[ci].mask;
             if (curses_condition_bits & bitmsk) {
-                Strcpy(condnam, conditions[ci].text[0]);
+                Strcpy(condnam, cond_text(ci, 0));
                 Strcat(strcat(condbuf, " "), upstart(condnam));
 #ifdef STATUS_HILITES
                 if (nohilite && *nohilite
@@ -1165,12 +1165,12 @@ curs_stat_conds(
             bitmsk = conditions[ci].mask;
             if (cond_bits & bitmsk) {
                 if (!vert_cols) {
-                    (void) strncpy(condnam, conditions[ci].text[0],
+                    (void) strncpy(condnam, cond_text(ci, 0),
                                    sizeof condnam - 1);
                     condnam[sizeof condnam - 1] = '\0';
                 } else { /* "%-12.12s" or "%-8.8s", by columns */
                     fit_cols(condnam, sizeof condnam,
-                             conditions[ci].text[0], vert_cols);
+                             cond_text(ci, 0), vert_cols);
                 }
                 /* count leading space */
                 cndlen = 1 + curses_str_cols(condnam, -1);

@@ -779,13 +779,13 @@ can_twoweapon(void)
                   makeplural((flags.female && gu.urole.name.f)
                              ? gu.urole.name.f : gu.urole.name.m));
     } else if (!uwep || !uswapwep) {
-        const char *hand_s = body_part(HAND);
-
-        if (!uwep && !uswapwep)
-            hand_s = makeplural(hand_s);
         /* "your hands are empty" or "your {left|right} hand is empty" */
-        Your("%s%s %s empty.", uwep ? "left " : uswapwep ? "right " : "",
-             hand_s, vtense(hand_s, "are"));
+        if (!uwep && !uswapwep)
+            Your("%s are empty.", makeplural(body_part(HAND)));
+        else if (uwep)
+            Your("left %s is empty.", body_part(HAND));
+        else
+            Your("right %s is empty.", body_part(HAND));
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
         pline("%s %s suitable %s weapon%s.", Yname2(otmp),
@@ -1001,7 +1001,9 @@ chwepon(struct obj *otmp, int amount)
         wepname = ONAME(uwep);
     if (amount < 0 && uwep->oartifact && restrict_name(uwep, wepname)) {
         if (!Blind)
-            pline("%s %s.", Yobjnam2(uwep, "faintly glow"), color);
+            pline(is_plural(uwep) ? "%s faintly glow %s."
+                                  : "%s faintly glows %s.",
+                  Yobjnam2(uwep, (char *) 0), color);
         return 1;
     }
     /* there is a (soft) upper and lower limit to uwep->spe */

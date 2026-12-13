@@ -840,8 +840,9 @@ keepdogs(
                 mdrop_special_objs(mtmp); /* drop Amulet */
             } else if (mtmp->meating || mtmp->mtrapped) {
                 if (canseemon(mtmp))
-                    pline_mon(mtmp, "%s is still %s.", Monnam(mtmp),
-                             mtmp->meating ? "eating" : "trapped");
+                    pline_mon(mtmp, mtmp->meating ? "%s is still eating."
+                                                  : "%s is still trapped.",
+                              Monnam(mtmp));
                 stay_behind = TRUE;
             } else if (mon_has_amulet(mtmp)) {
                 if (canseemon(mtmp))
@@ -1179,8 +1180,9 @@ tamedog(
 
     /* worst case, at least it'll be peaceful. */
     if (givemsg && !mtmp->mpeaceful && canspotmon(mtmp)) {
-        pline_mon(mtmp, "%s seems %s.", Monnam(mtmp),
-              Hallucination ? "really chill" : "more amiable");
+        pline_mon(mtmp, Hallucination ? "%s seems really chill."
+                                      : "%s seems more amiable.",
+                  Monnam(mtmp));
         givemsg = FALSE; /* don't give another message below */
     }
     mtmp->mpeaceful = 1;
@@ -1214,9 +1216,12 @@ tamedog(
                 boolean big_corpse =
                     (obj->otyp == CORPSE && ismnum(obj->corpsenm)
                      && mons[obj->corpsenm].msize > mtmp->data->msize);
-                pline_mon(mtmp, "%s catches %s%s",
-                          Monnam(mtmp), the(xname(obj)),
-                         !big_corpse ? "." : ", or vice versa!");
+                if (!big_corpse)
+                    pline_mon(mtmp, "%s catches %s.",
+                              Monnam(mtmp), the(xname(obj)));
+                else
+                    pline_mon(mtmp, "%s catches %s, or vice versa!",
+                              Monnam(mtmp), the(xname(obj)));
             } else if (cansee(mtmp->mx, mtmp->my))
                 pline("%s.", Tobjnam(obj, "stop"));
             /* dog_eat expects a floor object */
@@ -1280,8 +1285,9 @@ tamedog(
     }
 
     if (givemsg && canspotmon(mtmp))
-        pline_mon(mtmp, "%s seems quite %s.", Monnam(mtmp),
-              Hallucination ? "approachable" : "friendly");
+        pline_mon(mtmp, Hallucination ? "%s seems quite approachable."
+                                      : "%s seems quite friendly.",
+                  Monnam(mtmp));
 
     newsym(mtmp->mx, mtmp->my);
     if (mtmp->wormno)
@@ -1344,8 +1350,9 @@ wary_dog(struct monst *mtmp, boolean was_dead)
 
     if (!mtmp->mtame) {
         if (!quietly && canspotmon(mtmp))
-            pline_mon(mtmp, "%s %s.", Monnam(mtmp),
-                  mtmp->mpeaceful ? "is no longer tame" : "has become feral");
+            pline_mon(mtmp, mtmp->mpeaceful ? "%s is no longer tame."
+                                            : "%s has become feral.",
+                      Monnam(mtmp));
         newsym(mtmp->mx, mtmp->my);
         /* a life-saved monster might be leashed;
            don't leave it that way if it's no longer tame */

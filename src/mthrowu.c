@@ -110,7 +110,10 @@ thitu(
         } else if (u.uac + tlev <= dieroll - 2) {
             if (onm != onmbuf)
                 Strcpy(onmbuf, onm); /* [modifiable buffer for upstart()] */
-            pline("%s %s you.", upstart(onmbuf), vtense(onmbuf, "miss"));
+            /* "misses" for one missile, "miss" for several */
+            pline(!strcmp(vtense(onmbuf, "miss"), "misses") ? "%s misses you."
+                                                            : "%s miss you.",
+                  upstart(onmbuf));
         } else
             You("are almost hit by %s.", onm);
         return 0;

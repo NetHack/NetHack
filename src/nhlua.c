@@ -77,6 +77,9 @@ staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
+staticfn int nhl_status_field(lua_State *);
+staticfn int nhl_status_cond(lua_State *);
+staticfn int nhl_status_refresh(lua_State *);
 staticfn int nhl_i18n_english(lua_State *);
 staticfn int nhl_i18n_owned(lua_State *);
 staticfn boolean nhl_monopt(lua_State *, boolean, const char *);
@@ -1333,13 +1336,76 @@ nhl_i18n_note(lua_State *L)
 }
 
 /* Test hook for test/test_grammar.lua: i18n_female(bool) sets the gender of
-   the hero, which selects among the forms of a hero selector; the test
-   must put it back */
+   the hero, which selects among the forms of a hero selector, and returns
+   the one it replaced; the test must put it back */
 staticfn int
 nhl_i18n_female(lua_State *L)
 {
+    boolean was = flags.female ? TRUE : FALSE;
+
     flags.female = lua_toboolean(L, 1) ? TRUE : FALSE;
+    lua_pushboolean(L, was);
+    return 1;
+}
+
+/* Test hooks for test/test_status.lua.
+   status_field("hunger", "Hungry  ") returns the format and the text a
+   window port gets for that field when its English value is the second
+   argument (the hero's own gender and the language apply), and the color
+   of the field's hilite rule as of the last status_refresh(), -1 for none;
+   status_cond("Blind", 1) is the name of that condition at shrink level
+   0..2; status_refresh([hs]) makes the core evaluate every status field
+   now, after putting hunger state hs (SATIATED..STARVED of hack.h) in
+   u.uhs, and returns the state it replaced (the test must put it back) */
+staticfn int
+nhl_status_field(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1), *fmt;
+    char buf[BUFSZ];
+    int fld, color;
+
+    if (!status_test_field(name, &fld, &fmt, &color))
+        nhl_error(L, "Unknown status field");
+    lua_pushstring(L, fmt);
+    lua_pushstring(L, status_shown(fld, luaL_optstring(L, 2, ""), buf,
+                                   sizeof buf));
+    lua_pushinteger(L, color);
+    return 3;
+}
+
+staticfn int
+nhl_status_cond(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    int lvl = (int) luaL_checkinteger(L, 2), i;
+
+    if (lvl < 0 || lvl > 2)
+        nhl_error(L, "Wrong args");
+    for (i = 0; i < CONDITION_COUNT; ++i)
+        if (!strcmp(name, conditions[i].text[0])) {
+            lua_pushstring(L, cond_text(i, lvl));
+            return 1;
+        }
+    nhl_error(L, "Unknown condition");
     return 0;
+}
+
+staticfn int
+nhl_status_refresh(lua_State *L)
+{
+    int was = (int) u.uhs;
+
+    if (lua_gettop(L) > 0) {
+        lua_Integer hs = luaL_checkinteger(L, 1);
+
+        if (hs < SATIATED || hs > STARVED)
+            nhl_error(L, "Wrong args");
+        u.uhs = (unsigned) hs;
+    }
+    gu.update_all = TRUE;
+    bot();
+    lua_pushinteger(L, was);
+    return 1;
 }
 
 /* Test hook for test/test_grammar.lua: i18n_english("phrase") is the English
@@ -2656,6 +2722,9 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format_fit", nhl_i18n_format_fit },
     { "i18n_note", nhl_i18n_note },
     { "i18n_female", nhl_i18n_female },
+    { "status_field", nhl_status_field },
+    { "status_cond", nhl_status_cond },
+    { "status_refresh", nhl_status_refresh },
     { "i18n_english", nhl_i18n_english },
     { "i18n_owned", nhl_i18n_owned },
     { "monnames", nhl_monnames },

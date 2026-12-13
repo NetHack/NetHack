@@ -31,9 +31,12 @@ noises(struct monst *magr, struct attack *mattk)
     if (!Deaf && (farq != gf.far_noise || svm.moves - gn.noisetime > 10)) {
         gf.far_noise = farq;
         gn.noisetime = svm.moves;
-        You_hear("%s%s.",
-                 (mattk->aatyp == AT_EXPL) ? "an explosion" : "some noises",
-                 farq ? " in the distance" : "");
+        if (mattk->aatyp == AT_EXPL)
+            You_hear(farq ? "an explosion in the distance."
+                          : "an explosion.");
+        else
+            You_hear(farq ? "some noises in the distance."
+                          : "some noises.");
     }
 }
 

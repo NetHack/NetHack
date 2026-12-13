@@ -881,8 +881,8 @@ nh_timeout(void)
             case MAGICAL_BREATHING:
                 if (!Breathless) {
                     if (region_danger())
-                        You("cough%s",
-                            Poison_resistance ? "." : " and spit blood!");
+                        You(Poison_resistance ? "cough."
+                                              : "cough and spit blood!");
                 }
                 break;
             case STRANGLED:
@@ -1607,8 +1607,8 @@ burn_object(anything *arg, long timeout)
                            FALLTHROUGH;
                         /*FALLTHRU*/
                     case OBJ_MINVENT:
-                        pline("%s %s consumed!", Yname2(obj),
-                              many ? "are" : "is");
+                        pline(many ? "%s are consumed!" : "%s is consumed!",
+                              Yname2(obj));
                         break;
                     case OBJ_FLOOR:
                         /*

@@ -285,14 +285,14 @@ dog_eat(struct monst *mtmp,
             obj_name = distant_name(obj, doname);
             if (tunnels(mtmp->data))
                 pline_mon(mtmp, "%s digs in.", noit_Monnam(mtmp));
+            else if (devour)
+                pline_mon(mtmp, "%s devours %s.",
+                          noit_or_your_Monnam(mtmp), obj_name);
             else
-                pline_mon(mtmp, "%s %s %s.",
-                          devour ? noit_or_your_Monnam(mtmp)
-                                 : noit_Monnam(mtmp),
-                          devour ? "devours" : "eats", obj_name);
+                pline_mon(mtmp, "%s eats %s.", noit_Monnam(mtmp), obj_name);
         } else if (seeobj) {
             obj_name = distant_name(obj, doname);
-            pline("It %s %s.", devour ? "devours" : "eats", obj_name);
+            pline(devour ? "It devours %s." : "It eats %s.", obj_name);
         }
     }
     if (obj->unpaid) {
