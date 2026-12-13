@@ -8,29 +8,31 @@
 #ifndef QT4CLICK_H
 #define QT4CLICK_H
 
-namespace nethack_qt_ {
+namespace nethack_qt_
+{
 
-class NetHackQtClickBuffer {
+class NetHackQtClickBuffer
+{
 public:
-	NetHackQtClickBuffer();
+    NetHackQtClickBuffer();
 
-	bool Empty() const;
-	bool Full() const;
+    bool Empty() const;
+    bool Full() const;
 
-	void Put(int x, int y, int mod);
+    void Put(int x, int y, int mod);
 
-	int NextX() const;
-	int NextY() const;
-	int NextMod() const;
+    int NextX() const;
+    int NextY() const;
+    int NextMod() const;
 
-	void Get();
+    void Get();
 
 private:
-	enum { maxclick=64 };
-	struct ClickRec {
-		int x,y,mod;
-	} click[maxclick];
-	int in,out;
+    enum { maxclick = 64 };
+    struct ClickRec {
+        int x, y, mod;
+    } click[maxclick];
+    int in, out;
 };
 
 } // namespace nethack_qt_
