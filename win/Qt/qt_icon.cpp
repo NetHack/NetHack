@@ -32,7 +32,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_icon.h"
@@ -85,7 +85,7 @@ NetHackQtLabelledIcon::initHighlight()
 }
 
 void
-NetHackQtLabelledIcon::setLabel(const QString &t, bool lower)
+NetHackQtLabelledIcon::setLabel(const QString& t, bool lower)
 {
     if (!label) {
         label = new QLabel(this);
@@ -110,8 +110,8 @@ NetHackQtLabelledIcon::setLabel(const QString &t, bool lower)
 }
 
 void
-NetHackQtLabelledIcon::setLabel(const QString &t, long v, long cv,
-                                const QString &tail)
+NetHackQtLabelledIcon::setLabel(const QString& t, long v, long cv,
+                                const QString& tail)
 {
     QString buf;
     if (v == NoNum) {
@@ -124,13 +124,13 @@ NetHackQtLabelledIcon::setLabel(const QString &t, long v, long cv,
 }
 
 void
-NetHackQtLabelledIcon::setLabel(const QString &t, long v, const QString &tail)
+NetHackQtLabelledIcon::setLabel(const QString& t, long v, const QString& tail)
 {
     setLabel(t, v, v, tail);
 }
 
 void
-NetHackQtLabelledIcon::setIcon(const QPixmap &i, const QString &tooltip)
+NetHackQtLabelledIcon::setIcon(const QPixmap& i, const QString& tooltip)
 {
     if (!icon)
         icon = new QLabel(this);
@@ -142,7 +142,7 @@ NetHackQtLabelledIcon::setIcon(const QPixmap &i, const QString &tooltip)
 }
 
 void
-NetHackQtLabelledIcon::setFont(const QFont &f)
+NetHackQtLabelledIcon::setFont(const QFont& f)
 {
     QWidget::setFont(f);
     if (label)
@@ -223,7 +223,7 @@ NetHackQtLabelledIcon::unhighlight()
 }
 
 void
-NetHackQtLabelledIcon::highlight(const QString &hl)
+NetHackQtLabelledIcon::highlight(const QString& hl)
 {
     if (label) { // Surely it is?!
         if (turn_count >= 0) {

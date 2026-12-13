@@ -23,15 +23,15 @@ class NetHackQtLabelledIcon : public QWidget
 public:
     NetHackQtLabelledIcon(QWidget *parent, const char *label);
     NetHackQtLabelledIcon(QWidget *parent, const char *label,
-                          const QPixmap &icon);
+                          const QPixmap& icon);
 
     enum { NoNum = -99999L };
-    void setLabel(const QString &, bool lower = true);              // string
-    void setLabel(const QString &, long, const QString &tail = ""); // number
-    void setLabel(const QString &, long show_value, long comparative_value,
-                  const QString &tail = "");
-    void setIcon(const QPixmap &, const QString &tooltip = NULL);
-    virtual void setFont(const QFont &);
+    void setLabel(const QString&, bool lower = true);              // string
+    void setLabel(const QString&, long, const QString& tail = ""); // number
+    void setLabel(const QString&, long show_value, long comparative_value,
+                  const QString& tail = "");
+    void setIcon(const QPixmap&, const QString& tooltip = NULL);
+    virtual void setFont(const QFont&);
     //QString labelText() { return QString(this->label->text()); }
 
     void highlightWhenChanging();
@@ -52,7 +52,7 @@ protected:
 private:
     void initHighlight();
     void setAlignments();
-    void highlight(const QString &highlight);
+    void highlight(const QString& highlight);
     void unhighlight();
 
     int comp_mode; /* compareMode; default is BiggerIsBetter */

@@ -108,7 +108,7 @@ NetHackQtGlyphs::NetHackQtGlyphs()
 // display a map tile somewhere other than the map;
 // used for paper doll and also role/race selection
 void
-NetHackQtGlyphs::drawGlyph(QPainter &painter, int glyph, int tileidx, int x,
+NetHackQtGlyphs::drawGlyph(QPainter& painter, int glyph, int tileidx, int x,
                            int y, bool reversed)
 {
     if (!reversed) {
@@ -130,7 +130,7 @@ NetHackQtGlyphs::drawGlyph(QPainter &painter, int glyph, int tileidx, int x,
 
 // draw a tile into the paper doll
 void
-NetHackQtGlyphs::drawCell(QPainter &painter, int glyph, int tileidx,
+NetHackQtGlyphs::drawCell(QPainter& painter, int glyph, int tileidx,
                           int cellx, int celly)
 {
     drawGlyph(painter, glyph, tileidx, cellx * width(), celly * height(),
@@ -139,7 +139,7 @@ NetHackQtGlyphs::drawCell(QPainter &painter, int glyph, int tileidx,
 
 // draw a tile into the paper doll and then draw a BUC border around it
 void
-NetHackQtGlyphs::drawBorderedCell(QPainter &painter, int glyph, int tileidx,
+NetHackQtGlyphs::drawBorderedCell(QPainter& painter, int glyph, int tileidx,
                                   int cellx, int celly, int border,
                                   bool reversed)
 {
