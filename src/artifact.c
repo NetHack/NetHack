@@ -1177,7 +1177,7 @@ void
 dump_artifact_info(winid tmpwin)
 {
     int m;
-    char buf[BUFSZ], buf2[BUFSZ];
+    char buf[BUFSZ], buf2[BUFSZ], namebuf[BUFSZ];
 
     /* not a menu, but header uses same bold or whatever attribute as such */
     putstr(tmpwin, iflags.menu_headings.attr, "Artifacts");
@@ -1201,7 +1201,9 @@ dump_artifact_info(winid tmpwin)
         else
 #else
             /* "The Platinum Yendorian Express Card" is 35 characters */
-            Snprintf(buf, sizeof buf, "  %-36.36s%s", artiname(m), buf2);
+            Snprintf(buf, sizeof buf, "  %s%s",
+                     utf8_padcols(namebuf, sizeof namebuf, artiname(m), 36),
+                     buf2);
 #endif
         putstr(tmpwin, 0, buf);
     }

@@ -102,6 +102,7 @@ extern int utf8_width(const char *);
 extern int utf8_len(const char *);
 extern size_t utf8_cut_cols(const char *, int);
 extern size_t utf8_cut_bytes(const char *, size_t);
+extern char *utf8_padcols(char *, size_t, const char *, int);
 extern const char *utf8_prev(const char *, const char *);
 extern boolean copy_bytes(int, int);
 extern const char *datamodel(int);

@@ -57,7 +57,7 @@ do_statusline1(void)
     Strcpy(newbot1, svp.plname);
     if ('a' <= newbot1[0] && newbot1[0] <= 'z')
         newbot1[0] += 'A' - 'a';
-    newbot1[BOTL_NSIZ] = 0;
+    newbot1[utf8_cut_cols(newbot1, BOTL_NSIZ)] = 0;
     Sprintf(nb = eos(newbot1), " the ");
 
     if (Upolyd) {
@@ -78,7 +78,7 @@ do_statusline1(void)
 
     Sprintf(nb = eos(nb), "  ");
     i = gm.mrank_sz + 15;
-    j = (int) ((nb + 2) - newbot1); /* strlen(newbot1) but less computation */
+    j = utf8_width(newbot1); /* strlen(newbot1) in columns */
     if ((i - j) > 0)
         Sprintf(nb = eos(nb), "%*s", i - j, " "); /* pad with spaces */
 
@@ -405,9 +405,12 @@ max_rank_sz(void)
     size_t r, maxr = 0;
 
     for (i = 0; i < 9; i++) {
-        if (gu.urole.rank[i].m && (r = strlen(gu.urole.rank[i].m)) > maxr)
+        /* display columns, since this pads the title on the status line */
+        if (gu.urole.rank[i].m
+            && (r = (size_t) utf8_width(gu.urole.rank[i].m)) > maxr)
             maxr = r;
-        if (gu.urole.rank[i].f && (r = strlen(gu.urole.rank[i].f)) > maxr)
+        if (gu.urole.rank[i].f
+            && (r = (size_t) utf8_width(gu.urole.rank[i].f)) > maxr)
             maxr = r;
     }
     gm.mrank_sz = (int) maxr;
@@ -989,13 +992,14 @@ bot_via_windowport(void)
     Strcpy(nb = buf, svp.plname);
     nb[0] = highc(nb[0]);
     titl = !Upolyd ? rank() : pmname(&mons[u.umonnum], Ugender);
-    i = (int) (strlen(buf) + sizeof " the " + strlen(titl) - sizeof "");
+    i = utf8_width(buf) + (int) (sizeof " the " - sizeof "")
+        + utf8_width(titl);
     /* if "Name the Rank/monster" is too long, we truncate the name but
        always keep at least BOTL_NSIZ characters of it; when hitpointbar is
        enabled, anything beyond 30 (long monster name) will be truncated */
     if (i > 30) {
-        i = 30 - (int) (sizeof " the " + strlen(titl) - sizeof "");
-        nb[max(i, BOTL_NSIZ)] = '\0';
+        i = 30 - (int) (sizeof " the " - sizeof "") - utf8_width(titl);
+        nb[utf8_cut_cols(nb, max(i, BOTL_NSIZ))] = '\0';
     }
     Strcpy(nb = eos(nb), " the ");
     Strcpy(nb = eos(nb), titl);
@@ -1004,7 +1008,10 @@ bot_via_windowport(void)
             if (i == 0 || nb[i - 1] == ' ')
                 nb[i] = highc(nb[i]);
     }
-    Sprintf(gb.blstats[idx][BL_TITLE].val, "%-30s", buf);
+    /* pad to 30 columns; a longer title is not cut */
+    (void) utf8_padcols(gb.blstats[idx][BL_TITLE].val,
+                        (size_t) gb.blstats[idx][BL_TITLE].valwidth, buf,
+                        max(30, utf8_width(buf)));
     gv.valset[BL_TITLE] = TRUE; /* indicate val already set */
 
     /* Strength */

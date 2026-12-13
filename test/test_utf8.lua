@@ -375,6 +375,61 @@ local function test_prev()
    check("mixed end", s, off, 0)
 end
 
+-- utf8_padcols() is "%-N.Ns" in columns: cut at a character boundary, then
+-- pad with spaces.
+local function test_pad()
+   local function pad(s, cols, want, siz)
+      check("pad(" .. cols .. ")", s, nh.utf8_pad(s, cols, siz), want)
+   end
+   -- ASCII: exactly what sprintf does
+   pad("abc", 6, "abc   ")
+   pad("abcdef", 6, "abcdef")
+   pad("abcdefgh", 6, "abcdef")
+   pad("", 3, "   ")
+   pad("abc", 0, "")
+   pad("abc", -2, "")
+   -- a two-byte character is one column
+   pad("caf\xc3\xa9", 6, "caf\xc3\xa9  ")
+   pad("caf\xc3\xa9s", 4, "caf\xc3\xa9")
+   pad("\xc3\xa0\xc3\xa8\xc3\xac", 2, "\xc3\xa0\xc3\xa8")
+   -- a wide character is two columns and is not split
+   pad("\xe6\x97\xa5", 4, "\xe6\x97\xa5  ")
+   pad("a\xe6\x97\xa5", 2, "a ")
+   pad("\xe6\x97\xa5\xe6\x9c\xac", 3, "\xe6\x97\xa5 ")
+   -- a base character and its combining marks stay together
+   pad("e\xcc\x81", 3, "e\xcc\x81  ")
+   pad("ae\xcc\x81", 1, "a")
+   -- invalid bytes are one column each
+   pad("a\x80b", 5, "a\x80b  ")
+   pad("a\xc3", 3, "a\xc3 ")
+   -- a small buffer cuts between characters too
+   pad("caf\xc3\xa9", 8, "caf\xc3\xa9", 6)
+   pad("caf\xc3\xa9", 8, "caf ", 5)
+   pad("abc", 8, "abc  ", 6)
+   pad("abc", 8, "", 1)
+end
+
+-- copynchars() copies at most n bytes, but never half a character.
+local function test_copynchars()
+   local function copy(s, n, want)
+      check("copynchars(" .. n .. ")", s, nh.copynchars(s, n), want)
+   end
+   copy("abcdef", 3, "abc")
+   copy("abc", 10, "abc")
+   copy("abc", 0, "")
+   copy("ab\ncd", 10, "ab")        -- a newline ends the input
+   copy("", 4, "")
+   copy("caf\xc3\xa9", 4, "caf")
+   copy("caf\xc3\xa9", 5, "caf\xc3\xa9")
+   copy("caf\xc3\xa9s", 5, "caf\xc3\xa9")
+   copy("\xe6\x97\xa5\xe6\x9c\xac", 5, "\xe6\x97\xa5")
+   copy("\xf0\x9f\x98\x80", 3, "")
+   copy("e\xcc\x81x", 2, "")        -- not between e and its accent
+   copy("e\xcc\x81x", 3, "e\xcc\x81")
+   copy("a\xc3", 2, "a\xc3")        -- invalid input is copied byte for byte
+   copy("a\x80\x80\x80b", 3, "a\x80\x80")
+end
+
 -- A queued accented string must come back from nh.getlin byte for byte.
 -- nh.pushkey queues one byte per call of cmdq_add_key, and getlin() in
 -- src/windows.c drains that queue itself, so this exercises the core path
@@ -397,4 +452,6 @@ test_width()
 test_cut()
 test_cutbytes()
 test_prev()
+test_pad()
+test_copynchars()
 test_getlin_roundtrip()
