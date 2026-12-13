@@ -1072,7 +1072,6 @@ addinv_core0(
     if (Has_contents(obj))
         picked_container(obj); /* clear no_charge */
     obj_was_thrown = (obj->how_lost == LOST_THROWN);
-    obj->how_lost = LOST_NONE;
 
     if (gl.loot_reset_justpicked) {
         gl.loot_reset_justpicked = FALSE;
@@ -1139,6 +1138,7 @@ addinv_core0(
         && (throwing_weapon(obj) || is_ammo(obj)))
         setuqwep(obj);
  added:
+    obj->how_lost = LOST_NONE; /* after merged(), which looks at it */
     obj->pickup_prev = 1;
     addinv_core2(obj); /* handle extrinsics conferred by carrying obj */
     carry_obj_effects(obj); /* carrying affects the obj */
