@@ -156,6 +156,7 @@ Master Key of Thievery for autounlock didn't behave the same as applying
 	it because the whisper of a rumor was missing
 reduce the chance that a monster will summon monsters that block your path
 	to the summoner, then repeatedly summon because you can't reach it
+Riders revive more slowly
 
 
 Platform- and/or Interface-Specific Fixes
