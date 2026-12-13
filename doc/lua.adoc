@@ -924,6 +924,15 @@ Example:
  local s = nh.welcome_text(true);
 
 
+=== wipeout_text
+
+Returns the text as wipeout_text() rubs out `cnt` of its characters, with the seed it takes (0 for a random choice). For tests.
+
+Example:
+
+ local str = nh.wipeout_text("Elbereth", 3, 7);
+
+
 == Special level functions
 
 Functions for creating special levels. They are in the `des` table.

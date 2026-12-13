@@ -207,4 +207,28 @@ do
    nh.oraclelist("reset");
 end
 
+-- wipeout_text() rubs out single bytes of ASCII text, as always, and a
+-- character of several bytes whole, to one '?', so an Italian engraving
+-- stays valid UTF-8
+local function valid(s)
+   local off = 0;
+   while off < #s do
+      local cp, n = nh.utf8_decode(s, off);
+      if cp == 0xFFFD then return false; end
+      off = off + n;
+   end
+   return true;
+end
+check("wipeout, ASCII, as it was", nh.wipeout_text("Elbereth", 3, 7),
+      "E|bere?n");
+for seed = 1, 200 do
+   local s = nh.wipeout_text(
+      "Qui gi\u{e0} pass\u{f2} l'eroe, perch\u{e9} c'\u{e8}", 6, seed);
+   if not valid(s) then
+      error("wipeout, seed " .. seed .. ": not valid UTF-8: " .. s);
+   end
+end
+check("wipeout, an accented letter whole", nh.wipeout_text("\u{e8}", 1, 1),
+      "?");
+
 nh.language(orig_lang);
