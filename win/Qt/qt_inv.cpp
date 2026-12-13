@@ -26,7 +26,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_inv.h"
@@ -50,8 +50,8 @@ find_tool(int tooltyp)
     return o;
 }
 
-NetHackQtInvUsageWindow::NetHackQtInvUsageWindow(QWidget *parent) :
-    QWidget(parent)
+NetHackQtInvUsageWindow::NetHackQtInvUsageWindow(QWidget *parent)
+    : QWidget(parent)
 {
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     // needed to enable tool tips
@@ -77,19 +77,16 @@ NetHackQtInvUsageWindow::~NetHackQtInvUsageWindow()
                 free((void *) tips[x][y]), tips[x][y] = NULL;
 }
 
-void NetHackQtInvUsageWindow::drawWorn(
-    QPainter &painter,
-    obj *nhobj,
-    int x, int y, // cell index, not pixels
-    const char *alttip,
-    int flags)
+void
+NetHackQtInvUsageWindow::drawWorn(QPainter& painter, obj *nhobj, int x,
+                                  int y, // cell index, not pixels
+                                  const char *alttip, int flags)
 {
     short int glyph;
     glyph_info gi;
     int border;
     char tipstr[1 + BUFSZ + 1]; // extra room for leading and trailing space
-    bool rev = (flags == dollReverse),
-         canbe = (flags != dollUnused);
+    bool rev = (flags == dollReverse), canbe = (flags != dollUnused);
 
     if (nhobj) {
         border = BORDER_DEFAULT;
@@ -97,15 +94,15 @@ void NetHackQtInvUsageWindow::drawWorn(
         // learn_unseen_invent() is normally called when regaining sight
         // and sets dknown and maybe bknown, then updates perm_invent (do
         // it regardless of ENHANCED_PAPERDOLL for same effect either way)
-        if (!Blind && (!nhobj->dknown
-                       || (Role_if(PM_CLERIC) && !nhobj->bknown)))
+        if (!Blind
+            && (!nhobj->dknown || (Role_if(PM_CLERIC) && !nhobj->bknown)))
             ::learn_unseen_invent();
 #ifdef ENHANCED_PAPERDOLL
         // color margin around cell containing item whose BUC state is known
         if (nhobj->bknown)
-            border = nhobj->cursed ? BORDER_CURSED
+            border = nhobj->cursed     ? BORDER_CURSED
                      : !nhobj->blessed ? BORDER_UNCURSED
-                       : BORDER_BLESSED;
+                                       : BORDER_BLESSED;
 
         // border color is used to indicate BUC state; make tip text match
         boolean save_implicit_uncursed = ::flags.implicit_uncursed;
@@ -151,12 +148,13 @@ void NetHackQtInvUsageWindow::drawWorn(
     }
     map_glyphinfo(0, 0, glyph, 0, &gi); /* this skirts the defined
                                          * interface unfortunately */
-    qt_settings->glyphs().drawBorderedCell(painter, glyph, gi.gm.tileidx,
-                                           x, y, border, rev);
+    qt_settings->glyphs().drawBorderedCell(painter, glyph, gi.gm.tileidx, x,
+                                           y, border, rev);
 }
 
 // called to update the paper doll inventory subset
-void NetHackQtInvUsageWindow::paintEvent(QPaintEvent*)
+void
+NetHackQtInvUsageWindow::paintEvent(QPaintEvent *)
 {
     // Paper doll is a 6 row by 3 column grid of worn and wielded
     // equipment showing the map tiles that the inventory objects
@@ -208,45 +206,45 @@ void NetHackQtInvUsageWindow::paintEvent(QPaintEvent*)
     //
     //  left grid column (depicts hero's right side)
     drawWorn(painter, uquiver, 0, 0, "nothing readied for firing"); // quiver
-    drawWorn(painter, uwep,    0, 1, "no weapon");
+    drawWorn(painter, uwep, 0, 1, "no weapon");
     /* uswapwep slot varies depending upon dual-wielding state;
        shown in shield slot when actively wielded, so uswapwep slot is empty
        then and an alternate tool tip is used to explain that emptiness */
     if (!u.twoweap)
         drawWorn(painter, uswapwep, 0, 2, "no alternate weapon");
     else
-        drawWorn(painter, NULL,     0, 2, "secondary weapon is wielded");
-    drawWorn(painter, uright,  0, 3, "no right ring");
+        drawWorn(painter, NULL, 0, 2, "secondary weapon is wielded");
+    drawWorn(painter, uright, 0, 3, "no right ring");
     /* OIL_LAMP matches lit candles, lamps, lantern, and candelabrum
        (and might also duplicate Sunsword when it is wielded--hence lit--
        depending upon whether another light source precedes it in invent) */
     drawWorn(painter, find_tool(OIL_LAMP), 0, 4, "no active light sources");
-    drawWorn(painter, NULL,    0, 5, NULL, dollUnused); // always blank
+    drawWorn(painter, NULL, 0, 5, NULL, dollUnused); // always blank
 
     //  middle grid column; no unused slots
-    drawWorn(painter, uarmh,   1, 0, "no helmet");
-    drawWorn(painter, uamul,   1, 1, "no amulet");
-    drawWorn(painter, uarmc,   1, 2, "no cloak");
-    drawWorn(painter, uarm,    1, 3, "no suit");
-    drawWorn(painter, uarmu,   1, 4, "no shirt");
-    drawWorn(painter, uarmf,   1, 5, "no boots");
+    drawWorn(painter, uarmh, 1, 0, "no helmet");
+    drawWorn(painter, uamul, 1, 1, "no amulet");
+    drawWorn(painter, uarmc, 1, 2, "no cloak");
+    drawWorn(painter, uarm, 1, 3, "no suit");
+    drawWorn(painter, uarmu, 1, 4, "no shirt");
+    drawWorn(painter, uarmf, 1, 5, "no boots");
 
     //  right grid column (depicts hero's left side)
-    drawWorn(painter, ublindf,      2, 0, "no eyewear"); // bf|towel|lenses
+    drawWorn(painter, ublindf, 2, 0, "no eyewear"); // bf|towel|lenses
     /* shield slot varies depending upon weapon usage;
        no alt tool tip is needed for first two cases because object will
        never be Null when the corresponding tests pass */
     if (u.twoweap)
         drawWorn(painter, uswapwep, 2, 1, NULL); // secondary weapon, in use
-    else if (uwep && bimanual(uwep)) // show two-handed uwep twice
-        drawWorn(painter, uwep,     2, 1, NULL, dollReverse); // uwep on right
+    else if (uwep && bimanual(uwep))             // show two-handed uwep twice
+        drawWorn(painter, uwep, 2, 1, NULL, dollReverse); // uwep on right
     else
-        drawWorn(painter, uarms,    2, 1, "no shield");
-    drawWorn(painter, uarmg,        2, 2, "no gloves");
-    drawWorn(painter, uleft,        2, 3, "no left ring");
+        drawWorn(painter, uarms, 2, 1, "no shield");
+    drawWorn(painter, uarmg, 2, 2, "no gloves");
+    drawWorn(painter, uleft, 2, 3, "no left ring");
     /* light source and leash aren't unique and don't have pointers defined */
     drawWorn(painter, find_tool(LEASH), 2, 4, "no leashes in use");
-    drawWorn(painter, NULL,         2, 5, NULL, dollUnused); // always blank
+    drawWorn(painter, NULL, 2, 5, NULL, dollUnused); // always blank
 
     painter.end();
 
@@ -257,7 +255,8 @@ void NetHackQtInvUsageWindow::paintEvent(QPaintEvent*)
 #endif
 }
 
-QSize NetHackQtInvUsageWindow::sizeHint(void) const
+QSize
+NetHackQtInvUsageWindow::sizeHint(void) const
 {
     if (qt_settings) {
         int w = 0, h = 1; // one pixel margin at top
@@ -278,12 +277,13 @@ QSize NetHackQtInvUsageWindow::sizeHint(void) const
 #endif
         return QSize(w, h);
     } else {
-	return QWidget::sizeHint();
+        return QWidget::sizeHint();
     }
 }
 
 // ENHANCED_PAPERDOLL - called when a tool tip is triggered by hovering mouse
-bool NetHackQtInvUsageWindow::tooltip_event(QHelpEvent *tipevent)
+bool
+NetHackQtInvUsageWindow::tooltip_event(QHelpEvent *tipevent)
 {
 #ifdef ENHANCED_PAPERDOLL
     if (iflags.wc_ascii_map)
@@ -292,19 +292,17 @@ bool NetHackQtInvUsageWindow::tooltip_event(QHelpEvent *tipevent)
         tipevent->ignore();
         return false;
     }
-    int wd = qt_settings->dollWidth,
-        ht = qt_settings->dollHeight;
+    int wd = qt_settings->dollWidth, ht = qt_settings->dollHeight;
 
     // inverse of drawBorderedCell();
-    int yoffset = 1,  // tiny extra margin at top
-        ex = tipevent->pos().x(),
-        ey = tipevent->pos().y() - yoffset,
+    int yoffset = 1, // tiny extra margin at top
+        ex = tipevent->pos().x(), ey = tipevent->pos().y() - yoffset,
         // KISS: treat 1-pixel margin around cells as part of enclosed cell
-        cellx = ex / (wd + 2),
-        celly = ey / (ht + 2);
+        cellx = ex / (wd + 2), celly = ey / (ht + 2);
 
     const char *tip = (cellx >= 0 && cellx <= 2 && celly >= 0 && celly <= 5)
-                      ? tips[cellx][celly] : NULL;
+                          ? tips[cellx][celly]
+                          : NULL;
     if (tip && *tip) {
         QToolTip::showText(tipevent->globalPos(), QString(tip));
     } else {
@@ -313,31 +311,32 @@ bool NetHackQtInvUsageWindow::tooltip_event(QHelpEvent *tipevent)
     }
 #else
     nhUse(tipevent);
-#endif  /* ENHANCED_PAPERDOLL */
+#endif /* ENHANCED_PAPERDOLL */
     return true;
 }
 
 // ENHANCED_PAPERDOLL - event handler is necessary to support tool tips
-bool NetHackQtInvUsageWindow::event(QEvent *event)
+bool
+NetHackQtInvUsageWindow::event(QEvent *event)
 {
 #ifdef ENHANCED_PAPERDOLL
     if (event->type() == QEvent::ToolTip) {
-        QHelpEvent *tipevent = static_cast <QHelpEvent *> (event);
+        QHelpEvent *tipevent = static_cast<QHelpEvent *>(event);
         return tooltip_event(tipevent);
     }
 #endif
     // with this routine intercepting events, we need to pass along
     // paint and mouse-press events to have them handled
     return QWidget::event(event);
-
 }
 
 // ENHANCED_PAPERDOLL - clicking on the PaperDoll runs #seeall ('*')
-void NetHackQtInvUsageWindow::mousePressEvent(QMouseEvent *event UNUSED)
+void
+NetHackQtInvUsageWindow::mousePressEvent(QMouseEvent *event UNUSED)
 {
 #ifdef ENHANCED_PAPERDOLL
     QWidget *main = NetHackQtBind::mainWidget();
-    (static_cast <NetHackQtMainWindow *> (main))->FuncAsCommand(doprinuse);
+    (static_cast<NetHackQtMainWindow *>(main))->FuncAsCommand(doprinuse);
 #endif
 }
 
