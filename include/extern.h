@@ -1560,7 +1560,7 @@ extern void rustm(struct monst *, struct obj *);
 /* ### mhitu.c ### */
 
 extern void hitmsg(struct monst *, struct attack *) NONNULLARG12;
-extern const char *mswings_verb(struct obj *, boolean) NONNULLARG1;
+extern int mswings_verb(struct obj *, boolean) NONNULLARG1;
 extern const char *mpoisons_subj(struct monst *, struct attack *) NONNULLARG12;
 extern void u_slow_down(void);
 extern struct monst *cloneu(void);

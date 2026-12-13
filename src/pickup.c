@@ -831,7 +831,8 @@ pickup(int what) /* should be a long */
         } else if (ct >= 2) {
             int via_menu = 0;
 
-            There("are %s objects here.", (ct <= 10) ? "several" : "many");
+            There((ct <= 10) ? "are several objects here."
+                             : "are many objects here.");
             if (!query_classes(oclasses, &selective, &all_of_a_type,
                                "pick up", *objchain_p,
                                (traverse_how & BY_NEXTHERE) ? TRUE : FALSE,
@@ -1751,8 +1752,10 @@ lift_object(
            [this was using simpleonames(obj) for shortest description, but
            that's suboptimal for loadstones because it omits user-assigned
            type name which is something of interest for gray stones] */
-        You("are carrying too much stuff to pick up %s %s.",
-            (obj->quan == 1L) ? "another" : "more", xname(obj));
+        You((obj->quan == 1L)
+            ? "are carrying too much stuff to pick up another %s."
+            : "are carrying too much stuff to pick up more %s.",
+            xname(obj));
         return -1;
     }
 
@@ -2015,8 +2018,8 @@ encumber_msg(void)
                 stagger(gy.youmonst.data, "stagger"));
             break;
         default:
-            You("%s move a handspan with this load!",
-                newcap == 4 ? "can barely" : "can't even");
+            You(newcap == 4 ? "can barely move a handspan with this load!"
+                            : "can't even move a handspan with this load!");
             break;
         }
         disp.botl = TRUE;
@@ -2841,7 +2844,8 @@ mbag_item_gone(boolean held, struct obj *item, boolean silent)
         if (item->dknown)
             pline("%s %s vanished!", Doname2(item), otense(item, "have"));
         else
-            You("%s %s disappear!", Blind ? "notice" : "see", doname(item));
+            You(Blind ? "notice %s disappear!" : "see %s disappear!",
+                doname(item));
     }
 
     if (*u.ushops && (shkp = shop_keeper(*u.ushops)) != 0) {
@@ -3805,13 +3809,15 @@ tipcontainer(struct obj *box) /* or bag */
          * "ObjK drops to the floor.", "ObjL drops to the floor.", &c.
          */
         if (targetbox)
-            pline("%s into %s.",
-                  box->cobj->nobj ? "Objects tumble" : "An object tumbles",
+            pline(box->cobj->nobj ? "Objects tumble into %s."
+                                  : "An object tumbles into %s.",
                   the(xname(targetbox)));
         else
-            pline("%s out%c",
-              box->cobj->nobj ? "Objects spill" : "An object spills",
-              terse ? ':' : '.');
+            if (box->cobj->nobj)
+                pline(terse ? "Objects spill out:" : "Objects spill out.");
+            else
+                pline(terse ? "An object spills out:"
+                            : "An object spills out.");
 
         for (otmp = box->cobj; otmp; otmp = nobj) {
             nobj = otmp->nobj;

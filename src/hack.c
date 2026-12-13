@@ -191,8 +191,8 @@ dopush(
         if (!u.usteed) {
             easypush = throws_rocks(gy.youmonst.data);
             if (givemesg)
-                pline("With %s effort you move %s.",
-                      easypush ? "little" : "great", what);
+                pline(easypush ? "With little effort you move %s."
+                               : "With great effort you move %s.", what);
             if (!easypush)
                 exercise(A_STR, TRUE);
         } else {
@@ -398,8 +398,8 @@ moverock_core(coordxy sx, coordxy sy)
                 sokoban_guilt();
                 res = 0; /* move to <sx,sy> */
             } else if (could_move_onto_boulder(sx, sy)) {
-                You("squeeze yourself %s the boulder.",
-                    Flying ? "over" : "against");
+                You(Flying ? "squeeze yourself over the boulder."
+                           : "squeeze yourself against the boulder.");
                 sokoban_guilt();
                 res = 0; /* move to <sx,sy> */
             } else {
@@ -1672,11 +1672,12 @@ trapmove(
         } else {
  wriggle_free:
             if (u.usteed)
-                pline("%s finally %s free.", upstart(steedname),
-                      !anchored ? "lurches" : "wrenches the ball");
+                pline(!anchored ? "%s finally lurches free."
+                                : "%s finally wrenches the ball free.",
+                      upstart(steedname));
             else
-                You("finally %s free.",
-                    !anchored ? "wriggle" : "wrench the ball");
+                You(!anchored ? "finally wriggle free."
+                              : "finally wrench the ball free.");
             if (anchored)
                 buried_ball_to_punishment();
         }
@@ -1696,10 +1697,9 @@ boolean
 u_rooted(void)
 {
     if (!gy.youmonst.data->mmove) {
-        You("are rooted %s.",
-            Levitation || Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
-                ? "in place"
-                : "to the ground");
+        You(Levitation || Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
+                ? "are rooted in place."
+                : "are rooted to the ground.");
         nomul(0);
         return TRUE;
     }
@@ -1719,7 +1719,7 @@ notice_mon(struct monst *mtmp)
         if (spot && !mtmp->mspotted && !DEADMONSTER(mtmp)) {
             mtmp->mspotted = TRUE;
             set_msg_xy(mtmp->mx, mtmp->my);
-            You("%s %s.", canseemon(mtmp) ? "see" : "notice",
+            You(canseemon(mtmp) ? "see %s." : "notice %s.",
                 x_monnam(mtmp,
                      (mtmp->mtame && !Hallucination) ? ARTICLE_YOUR
                      : (!has_mgivenname(mtmp)
@@ -2036,8 +2036,9 @@ domove_fight_web(coordxy x, coordxy y)
         if (uwep && (u_wield_art(ART_STING)
                      || (uwep->oartifact && attacks(AD_FIRE, uwep)))) {
             /* guaranteed success */
-            pline("%s %s through the web!", bare_artifactname(uwep),
-                  u_wield_art(ART_STING) ? "cuts" : "burns");
+            pline(u_wield_art(ART_STING) ? "%s cuts through the web!"
+                                         : "%s burns through the web!",
+                  bare_artifactname(uwep));
 
         /* is_blade() includes daggers (which are classified as PIERCE)
            but doesn't include axes and slashing polearms */
@@ -2077,13 +2078,13 @@ domove_fight_web(coordxy x, coordxy y)
                            /* for weaponless, 'roll' was adjusted above */
                            + (uwep ? uwep->spe + wskill_minus_2 : 0))) {
             /* TODO: add failures, maybe make an occupation? */
-            You("%s ineffectually at some of the strands.",
-                uwep ? "hack" : "thrash");
+            You(uwep ? "hack ineffectually at some of the strands."
+                     : "thrash ineffectually at some of the strands.");
             return TRUE;
 
         /* hit has succeeded */
         } else {
-            You("%s through the web.", uwep ? "cut" : "punch");
+            You(uwep ? "cut through the web." : "punch through the web.");
             /* doesn't break "never hit with a wielded weapon" conduct */
             use_skill(wtype, 1);
         }
@@ -2168,7 +2169,7 @@ domove_swap_with_pet(
         newsym(x, y);
         newsym(u.ux0, u.uy0);
 
-        You("%s %s.", mtmp->mpeaceful ? "swap places with" : "frighten",
+        You(mtmp->mpeaceful ? "swap places with %s." : "frighten %s.",
             x_monnam(mtmp,
                      mtmp->mtame ? ARTICLE_YOUR
                      : (!has_mgivenname(mtmp)
@@ -2318,9 +2319,12 @@ domove_fight_empty(coordxy x, coordxy y)
         }
 
  futile:
-        You("%s%s %s.",
-            !(boulder || solid) ? "" : !explo ? "harmlessly " : "futilely ",
-            explo ? "explode at" : "attack", buf);
+        if (!explo)
+            You((boulder || solid) ? "harmlessly attack %s." : "attack %s.",
+                buf);
+        else
+            You((boulder || solid) ? "futilely explode at %s."
+                                   : "explode at %s.", buf);
 
         nomul(0);
         if (explo) {
@@ -2898,8 +2902,10 @@ domove_core(void)
             /* monst still knows where hero is */
             mtmp->mux = u.ux, mtmp->muy = u.uy;
 
-            pline("%s swaps places with you...",
-                  !noticed_it ? Something : YMonnam(mtmp));
+            if (!noticed_it)
+                pline("%s swaps places with you...", Something);
+            else
+                pline("%s swaps places with you...", YMonnam(mtmp));
             if (!canspotmon(mtmp))
                 map_invisible(u.ux0, u.uy0);
             /* monster chose to swap places; hero doesn't get any credit
@@ -3082,8 +3088,9 @@ invocation_message(void)
         You_feel("a strange vibration %s.", buf);
         u.uevent.uvibrated = 1;
         if (otmp && otmp->spe == 7 && otmp->lamplit)
-            pline("%s %s!", The(xname(otmp)),
-                  Blind ? "throbs palpably" : "glows with a strange light");
+            pline(Blind ? "%s throbs palpably!"
+                        : "%s glows with a strange light!",
+                  The(xname(otmp)));
     }
 }
 
@@ -3447,8 +3454,10 @@ spoteffects(boolean pick)
                 pline("%s jumps near you from the %s.", Amonnam(mtmp),
                       ceiling(u.ux, u.uy));
             else if (mtmp->mpeaceful) {
-                You("surprise %s!",
-                    Blind && !sensemon(mtmp) ? something : a_monnam(mtmp));
+                if (Blind && !sensemon(mtmp))
+                    You("surprise %s!", something);
+                else
+                    You("surprise %s!", a_monnam(mtmp));
                 mtmp->mpeaceful = 0;
             } else
                 pline("%s attacks you by surprise!", Amonnam(mtmp));
@@ -3699,13 +3708,15 @@ check_special_room(boolean newlev)
             pline("Welcome to David's treasure zoo!");
             break;
         case SWAMP:
-            pline("It %s rather %s down here.", Blind ? "feels" : "looks",
-                  Blind ? "humid" : "muddy");
+            pline(Blind ? "It feels rather humid down here."
+                        : "It looks rather muddy down here.");
             break;
         case COURT:
-            You("enter an opulent%s room!",
-                /* the throne room in Sam quest home level lacks a throne */
-                !furniture_present(THRONE, roomno) ? "" : " throne");
+            /* the throne room in Sam quest home level lacks a throne */
+            if (!furniture_present(THRONE, roomno))
+                You("enter an opulent room!");
+            else
+                You("enter an opulent throne room!");
             break;
         case LEPREHALL:
             You("enter a leprechaun hall!");
@@ -3824,8 +3835,8 @@ pickup_checks(void)
                 You("pick up %s tongue.", s_suffix(mon_nam(u.ustuck)));
                 pline("But it's kind of slimy, so you drop it.");
             } else
-                You("don't %s anything in here to pick up.",
-                    Blind ? "feel" : "see");
+                You(Blind ? "don't feel anything in here to pick up."
+                          : "don't see anything in here to pick up.");
             return 1;
         } else {
             return -2; /* loot the monster inventory */
@@ -3856,7 +3867,8 @@ pickup_checks(void)
         struct rm *lev = &levl[u.ux][u.uy];
 
         if (IS_THRONE(lev->typ))
-            pline("It must weigh%s a ton!", lev->looted ? " almost" : "");
+            pline(lev->looted ? "It must weigh almost a ton!"
+                              : "It must weigh a ton!");
         else if (IS_SINK(lev->typ))
             pline_The("plumbing connects it to the floor.");
         else if (IS_GRAVE(lev->typ))

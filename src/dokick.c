@@ -260,25 +260,39 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
         && !mon->mstun && !mon->mconf && !mon->msleeping
         && mon->data->mmove >= 12) {
         if (!nohands(mon->data) && !rn2(martial() ? 5 : 3)) {
-            pline("%s blocks your %skick.", Monnam(mon),
-                  clumsy ? "clumsy " : "");
+            pline(clumsy ? "%s blocks your clumsy kick."
+                         : "%s blocks your kick.", Monnam(mon));
             (void) passive(mon, uarmf, FALSE, 1, AT_KICK, FALSE);
             return;
         } else {
             maybe_mnexto(mon);
             if (mon->mx != x || mon->my != y) {
                 (void) unmap_invisible(x, y);
-                pline("%s %s, %s evading your %skick.", Monnam(mon),
-                      (can_teleport(mon->data) && !noteleport_level(mon))
-                          ? "teleports"
-                          : is_floater(mon->data)
-                                ? "floats"
-                                : is_flyer(mon->data) ? "swoops"
-                                                      : (nolimbs(mon->data)
-                                                         || slithy(mon->data))
-                                                            ? "slides"
-                                                            : "jumps",
-                      clumsy ? "easily" : "nimbly", clumsy ? "clumsy " : "");
+                if (can_teleport(mon->data) && !noteleport_level(mon))
+                    pline(clumsy ? "%s teleports, easily evading your "
+                                   "clumsy kick."
+                                 : "%s teleports, nimbly evading your kick.",
+                          Monnam(mon));
+                else if (is_floater(mon->data))
+                    pline(clumsy ? "%s floats, easily evading your "
+                                   "clumsy kick."
+                                 : "%s floats, nimbly evading your kick.",
+                          Monnam(mon));
+                else if (is_flyer(mon->data))
+                    pline(clumsy ? "%s swoops, easily evading your "
+                                   "clumsy kick."
+                                 : "%s swoops, nimbly evading your kick.",
+                          Monnam(mon));
+                else if (nolimbs(mon->data) || slithy(mon->data))
+                    pline(clumsy ? "%s slides, easily evading your "
+                                   "clumsy kick."
+                                 : "%s slides, nimbly evading your kick.",
+                          Monnam(mon));
+                else
+                    pline(clumsy ? "%s jumps, easily evading your "
+                                   "clumsy kick."
+                                 : "%s jumps, nimbly evading your kick.",
+                          Monnam(mon));
                 (void) passive(mon, uarmf, FALSE, 1, AT_KICK, FALSE);
                 return;
             }
@@ -318,8 +332,8 @@ ghitm(struct monst *mtmp, struct obj *gold)
             setmangry(mtmp, TRUE);
         /* greedy monsters catch gold */
         if (cansee(mtmp->mx, mtmp->my))
-            pline("%s %scatches the gold.", Monnam(mtmp),
-                  was_sleeping ? "awakens and " : "");
+            pline(was_sleeping ? "%s awakens and catches the gold."
+                               : "%s catches the gold.", Monnam(mtmp));
         (void) mpickobj(mtmp, gold);
         gold = (struct obj *) 0; /* obj has been freed */
         if (mtmp->isshk) {

@@ -735,6 +735,14 @@ enum mon_terrain_effects {
     candrown_vs_liquid = 0x20000000,
 };
 
+/* how a monster strikes with its weapon, from mswings_verb() */
+enum mswings_types {
+    MSWINGS_SWING, /* "swings" */
+    MSWINGS_THRUST, /* "thrusts" */
+    MSWINGS_LASH, /* "lashes" */
+    MSWINGS_BASH /* "bashes with" */
+};
+
 /* polyself flags */
 enum polyself_flags {
     POLY_NOFLAGS    = 0x00,
