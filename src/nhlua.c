@@ -107,6 +107,11 @@ staticfn int nhl_shoptypes(lua_State *);
 staticfn int nhl_shop(lua_State *);
 #ifdef DUMPLOG_CORE
 staticfn void nhl_add_msgs(lua_State *, int, unsigned *);
+/* where the message history (kept for DUMPLOG) is now: the test hooks read
+   back the messages given since; without it they get none */
+#define nhl_msgindex() gs.saved_pline_index
+#else
+#define nhl_msgindex() 0U
 #endif
 staticfn void nhl_push_msgs(lua_State *, unsigned);
 staticfn int nhl_erode_test(lua_State *);
@@ -2076,7 +2081,7 @@ nhl_shop(lua_State *L)
     struct monst *shkp;
     struct eshk save;
     long hdeaf = HDeaf, hinvis = HInvis;
-    unsigned first = gs.saved_pline_index, last, i;
+    unsigned first = nhl_msgindex();
     boolean mpeaceful, female;
     char name[BUFSZ];
 
@@ -2132,14 +2137,23 @@ nhl_shop(lua_State *L)
 #undef NHL_SETOPT
 
     msgs[0] = '\0';
-    last = gs.saved_pline_index;
-    for (i = first; i != last; i = (i + 1) % DUMPLOG_MSG_COUNT) {
-        if (!gs.saved_plines[i])
-            continue;
-        if (*msgs)
-            Strcat(msgs, "\n");
-        Strcat(msgs, gs.saved_plines[i]);
+#ifdef DUMPLOG_CORE
+    {
+        unsigned i, last = gs.saved_pline_index;
+
+        for (i = first; i != last; i = (i + 1) % DUMPLOG_MSG_COUNT) {
+            const char *s = gs.saved_plines[i];
+
+            if (!s || strlen(msgs) + strlen(s) + 2 > sizeof msgs)
+                continue;
+            if (*msgs)
+                Strcat(msgs, "\n");
+            Strcat(msgs, s);
+        }
     }
+#else
+    nhUse(first);
+#endif
     lua_pushstring(L, msgs);
     lua_pushstring(L, name);
     lua_pushboolean(L, female);
@@ -2150,8 +2164,8 @@ nhl_shop(lua_State *L)
 #ifdef DUMPLOG_CORE
 /* append the messages given since gs.saved_pline_index was *since to the
    table at stack index 'tbl', and note where we are now; the test hooks
-   below read them back because tools/nhtest.py hides them (MSGTYPE) so
-   that a loop of messages does not stop at --More-- */
+   below read them back from there, so that a test can keep them off the
+   screen and a loop of messages does not stop at --More-- */
 staticfn void
 nhl_add_msgs(lua_State *L, int tbl, unsigned *since)
 {
@@ -2193,7 +2207,7 @@ nhl_erode_test(lua_State *L)
     boolean proof = FALSE, known = FALSE, blind = FALSE;
     struct obj *otmp;
     struct monst *mtmp = (struct monst *) 0;
-    unsigned since = gs.saved_pline_index;
+    unsigned since = nhl_msgindex();
     long oblinded = HBlinded;
 
     Sprintf(buf, "%s", luaL_checkstring(L, 1));
@@ -2258,7 +2272,7 @@ nhl_destroy_test(lua_State *L)
     const char *owner = luaL_checkstring(L, 2);
     int dmgtyp = (int) luaL_checkinteger(L, 3),
         tries = (int) luaL_checkinteger(L, 4), i;
-    unsigned since = gs.saved_pline_index;
+    unsigned since = nhl_msgindex();
     boolean floor = !strcmp(owner, "floor");
     struct monst *mtmp = (struct monst *) 0;
     struct obj *otmp;
@@ -2309,7 +2323,7 @@ nhl_attr_test(lua_State *L)
         mode = (int) luaL_checkinteger(L, 4);
     struct attribs oacurr = u.acurr, oamax = u.amax, oabon = u.abon,
                    oaexe = u.aexe;
-    unsigned since = gs.saved_pline_index;
+    unsigned since = nhl_msgindex();
     int lim = (incr > 0) ? ATTRMAX(ndx) : ATTRMIN(ndx);
     boolean res;
 
@@ -2344,7 +2358,7 @@ staticfn int
 nhl_poison_test(lua_State *L)
 {
     long ohp = HPoison_resistance;
-    unsigned since = gs.saved_pline_index;
+    unsigned since = nhl_msgindex();
 
     HPoison_resistance |= FROMOUTSIDE;
     poisoned(luaL_checkstring(L, 1), (int) luaL_checkinteger(L, 2),
@@ -2362,7 +2376,7 @@ nhl_poisontell_test(lua_State *L)
 {
     int ndx = (int) luaL_checkinteger(L, 1);
     struct attribs oacurr = u.acurr, oabon = u.abon;
-    unsigned since = gs.saved_pline_index;
+    unsigned since = nhl_msgindex();
 
     ABASE(ndx) = ATTRMAX(ndx) - 6;
     ABON(ndx) = 0;

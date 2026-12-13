@@ -35,7 +35,7 @@ Example:
 
 === attr_test
 
-Call adjattrib() on attribute `ndx` (0 strength, 1 intelligence, 2 wisdom, 3 dexterity, 4 constitution, 5 charisma) with the change `incr` and the message flag `msgflg`, the attribute being in the middle of its range (mode 0), at its limit (1), at its limit with the bonus opposing the change (2), or with a bonus that hides the change (3). Returns what adjattrib() returned and a table of the messages; the attributes are put back. For tests.
+Call adjattrib() on attribute `ndx` (0 strength, 1 intelligence, 2 wisdom, 3 dexterity, 4 constitution, 5 charisma) with the change `incr` and the message flag `msgflg`, the attribute being in the middle of its range (mode 0), at its limit (1), at its limit with the bonus opposing the change (2), or with a bonus that hides the change (3). Returns what adjattrib() returned and a table of the messages; the attributes are put back. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 
@@ -118,7 +118,7 @@ Example:
 
 === destroy_test
 
-Give the hero ("you") or a monster ("mon") that many of the named object, one after another, and subject each to destroy_items() with the damage type (`AD_FIRE` 2, `AD_COLD` 3, `AD_ELEC` 6); "floor" sets fire to the object lying on the floor instead, with fire_damage(). Returns a table of all the messages. For tests.
+Give the hero ("you") or a monster ("mon") that many of the named object, one after another, and subject each to destroy_items() with the damage type (`AD_FIRE` 2, `AD_COLD` 3, `AD_ELEC` 6); "floor" sets fire to the object lying on the floor instead, with fire_damage(). Returns a table of all the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 
@@ -188,7 +188,7 @@ Example:
 
 === erode_test
 
-Make the named object, give it to the hero ("you"), to a monster ("mon") or leave it on the floor ("floor"), and call erode_obj() with the erosion type (`ERODE_BURN` 0, `ERODE_RUST` 1, `ERODE_ROT` 2, `ERODE_CORRODE` 3, `ERODE_CRACK` 4) and flags (`EF_DESTROY` 2, `EF_VERBOSE` 4). The optional table sets the object's `erosion`, whether it is erosion-proof (`proof`) and that is `known`, blinds the hero (`blind`), or names what does the damage (`ostr`). Returns what erode_obj() returned and a table of the messages. For tests.
+Make the named object, give it to the hero ("you"), to a monster ("mon") or leave it on the floor ("floor"), and call erode_obj() with the erosion type (`ERODE_BURN` 0, `ERODE_RUST` 1, `ERODE_ROT` 2, `ERODE_CORRODE` 3, `ERODE_CRACK` 4) and flags (`EF_DESTROY` 2, `EF_VERBOSE` 4). The optional table sets the object's `erosion`, whether it is erosion-proof (`proof`) and that is `known`, blinds the hero (`blind`), or names what does the damage (`ostr`). Returns what erode_obj() returned and a table of the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 
@@ -615,7 +615,7 @@ Example:
 
 === poison_test
 
-Call poisoned() with the named subject and the attribute (as for attr_test) for a hero who resists poison, so that only the message about the subject and the one about the resistance come out. Returns a table of them. For tests.
+Call poisoned() with the named subject and the attribute (as for attr_test) for a hero who resists poison, so that only the message about the subject and the one about the resistance come out. Returns a table of them. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 
@@ -624,7 +624,7 @@ Example:
 
 === poisontell_test
 
-Call poisontell() for attribute `ndx` (as for attr_test), with or without an exclamation mark, the attribute at an ordinary value (mode 0) or forced to its highest (1). Returns a table of the messages. For tests.
+Call poisontell() for attribute `ndx` (as for attr_test), with or without an exclamation mark, the attribute at an ordinary value (mode 0) or forced to its highest (1). Returns a table of the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 
@@ -716,7 +716,7 @@ Example:
 
 === shop
 
-Make the shopkeeper of the shop the hero stands in do what u_entered_shop() ("enter") or shk_chat() ("chat") do, in the state the optional table gives (booleans `deaf`, `invis`, `angry`, `following`; numbers `visitct`, `surcharge`, `robbed`, `credit`, `debit`; string `customer`). Returns the messages joined by newlines, the shopkeeper's name as shkname() gives it, whether the shopkeeper is female, and the hero's name; the hero's and the shopkeeper's state is put back. For tests.
+Make the shopkeeper of the shop the hero stands in do what u_entered_shop() ("enter") or shk_chat() ("chat") do, in the state the optional table gives (booleans `deaf`, `invis`, `angry`, `following`; numbers `visitct`, `surcharge`, `robbed`, `credit`, `debit`; string `customer`). Returns the messages joined by newlines, the shopkeeper's name as shkname() gives it, whether the shopkeeper is female, and the hero's name; the hero's and the shopkeeper's state is put back. The messages are read back from the message history kept for DUMPLOG; without it the messages are empty. For tests.
 
 Example:
 
