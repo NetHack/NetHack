@@ -3,6 +3,7 @@ Language:        Cpp
 # BasedOnStyle:  LLVM
 AccessModifierOffset: -4
 AlignAfterOpenBracket: true
+AlignArrayOfStructures: Left
 AlignEscapedNewlinesLeft: true
 AlignOperands:   true
 AlignTrailingComments: true
