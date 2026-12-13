@@ -158,6 +158,7 @@ reduce the chance that a monster will summon monsters that block your path
 	to the summoner, then repeatedly summon because you can't reach it
 Riders revive more slowly
 wands of stasis are rarer, and wands of locking and probing more common
+don't show price quotes for objects that are too distant to see clearly
 
 
 Platform- and/or Interface-Specific Fixes
