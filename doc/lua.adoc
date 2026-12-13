@@ -290,6 +290,15 @@ Example:
  local wt = nh.get_config("windowtype");
 
 
+=== gettext
+
+Translate a message: the catalog's text for the message in the language in use, or the message itself if there is none. An optional second argument is the context.
+
+Example:
+
+ local str = nh.gettext("You feel a strange vibration under your %s.");
+
+
 === gettrap
 
 Get trap info at x,y
@@ -550,6 +559,15 @@ Example:
 
  local t = nh.monnames("kitten", { tame = true, name = "Tom" });
  local str = t.Monnam;
+
+
+=== ngettext
+
+Translate a message that has a plural: the form for the number, from the catalog in the language in use, or the first or the second argument as English picks them.
+
+Example:
+
+ local str = nh.ngettext("%d gold piece", "%d gold pieces", n);
 
 
 === oraclelist
