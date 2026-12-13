@@ -449,7 +449,9 @@ i18n_doname(
     }
 
     /* states in parentheses, each a template "%s (being worn)" */
+    i18n_names_suspend(1); /* the keys are English: "(weapon in right hand)" */
     dn_state(obj, st, sizeof st);
+    i18n_names_suspend(-1);
     for (p = st; *p; p = q) {
         ++p; /* past the tab that starts each one */
         q = p + strcspn(p, "\t");

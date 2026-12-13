@@ -1745,8 +1745,18 @@ avoid_ceiling(d_level *lev)
     return FALSE;
 }
 
+staticfn const char *ceiling_english(coordxy, coordxy);
+staticfn const char *surface_english(coordxy, coordxy);
+
+/* what is above the location, in the language if it has a word for it */
 const char *
 ceiling(coordxy x, coordxy y)
+{
+    return i18n_term("terrain", ceiling_english(x, y), 1L);
+}
+
+staticfn const char *
+ceiling_english(coordxy x, coordxy y)
 {
     struct rm *lev = &levl[x][y];
     const char *what;
@@ -1781,8 +1791,23 @@ ceiling(coordxy x, coordxy y)
     return what;
 }
 
+/* what is under the location, in the language if it has a word for it: a
+   surface, or else a liquid (hliquid() is asked in English so that its
+   word is not translated twice) */
 const char *
 surface(coordxy x, coordxy y)
+{
+    const char *what, *word;
+
+    i18n_names_suspend(1);
+    what = surface_english(x, y);
+    i18n_names_suspend(-1);
+    word = i18n_term("terrain", what, 1L);
+    return (word != what) ? word : i18n_term("liquid", what, 1L);
+}
+
+staticfn const char *
+surface_english(coordxy x, coordxy y)
 {
     struct rm *lev = &levl[x][y];
     int levtyp = SURFACE_AT(x, y);

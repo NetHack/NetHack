@@ -1545,9 +1545,13 @@ static const char *const currencies[] = {
 const char *
 currency(long amount)
 {
-    const char *res;
+    const char *res, *word;
 
     res = Hallucination ? ROLL_FROM(currencies) : "zorkmid";
+    /* the language's word, in the number the amount asks for */
+    word = i18n_term("currency", res, amount);
+    if (word != res)
+        return word;
     if (amount != 1L)
         res = makeplural(res);
     return res;
@@ -4273,8 +4277,17 @@ look_here(
             You("try to feel what is %s%s.", drift ? "floating here" : where,
                 drift ? "" : onwhat);
 
-            if (dfeature && !drift && !strcmp(dfeature, surf))
-                skip_dfeature = TRUE; /* terrain feature already identified */
+            if (dfeature && !drift) {
+                const char *eng = surf;
+
+                if (i18n_names()) { /* dfeature is English */
+                    i18n_names_suspend(1);
+                    eng = surface(u.ux, u.uy);
+                    i18n_names_suspend(-1);
+                }
+                if (!strcmp(dfeature, eng)) /* feature already identified */
+                    skip_dfeature = TRUE;
+            }
         }
         trap = t_at(u.ux, u.uy);
         if (!can_reach_floor(trap && is_pit(trap->ttyp))) {

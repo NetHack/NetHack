@@ -666,7 +666,10 @@ l_obj_doname(lua_State *L)
 
 /* the other functions that name an object, for tests of the grammar layer:
    local str = o:namefn("yname"); o:namefn("yobjnam", "glow");
-   o:namefn("simpleonames", nil, true) (true: as if fully identified) */
+   o:namefn("simpleonames", nil, true) (true: as if fully identified);
+   also suit_simple_name, cloak_simple_name, helm_simple_name,
+   gloves_simple_name, boots_simple_name, shield_simple_name and
+   shirt_simple_name */
 staticfn int
 l_obj_namefn(lua_State *L)
 {
@@ -692,6 +695,19 @@ l_obj_namefn(lua_State *L)
         { "Tobjnam", 0, Tobjnam },
         { 0, 0, 0 }
     };
+    static const struct {
+        const char *name;
+        const char *(*f)(struct obj *);
+    } simple[] = {
+        { "suit_simple_name", suit_simple_name },
+        { "cloak_simple_name", cloak_simple_name },
+        { "helm_simple_name", helm_simple_name },
+        { "gloves_simple_name", gloves_simple_name },
+        { "boots_simple_name", boots_simple_name },
+        { "shield_simple_name", shield_simple_name },
+        { "shirt_simple_name", shirt_simple_name },
+        { 0, 0 }
+    };
     struct _lua_obj *lo = l_obj_check(L, 1);
     const char *name = luaL_checkstring(L, 2);
     const char *verb = lua_isnoneornil(L, 3) ? (const char *) 0
@@ -701,6 +717,14 @@ l_obj_namefn(lua_State *L)
 
     if (!lobj_is_ok(lo))
         nhl_error(L, "Obj is null");
+    for (i = 0; simple[i].name; ++i)
+        if (!strcmp(simple[i].name, name)) {
+            if (lua_gettop(L) >= 4 && lua_toboolean(L, 4))
+                iflags.override_ID = TRUE;
+            lua_pushstring(L, (*simple[i].f)(lo->obj));
+            iflags.override_ID = save_override;
+            return 1;
+        }
     for (i = 0; fns[i].name; ++i)
         if (!strcmp(fns[i].name, name))
             break;

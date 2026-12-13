@@ -237,6 +237,7 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
 
     /* caller has verified u.utrap */
     *outbuf = '\0';
+    i18n_names_suspend(1); /* the status text is built in English */
     switch (u.utraptype) {
     case TT_BURIEDBALL:
         Strcpy(outbuf, "tethered to something buried");
@@ -253,6 +254,7 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
             Sprintf(eos(outbuf), " in %s", an(trapname(t->ttyp, FALSE)));
         break;
     }
+    i18n_names_suspend(-1);
     if (wizxtra) { /* give extra information for wizard mode enlightenment */
         /* curly braces: u.utrap is an escape attempt counter rather than a
            turn timer so use different ornamentation than usual parentheses */

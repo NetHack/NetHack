@@ -165,7 +165,7 @@ refused("%zu", nh.i18n_format, "bad8 %zu", 1);
 refused("dangling percent", nh.i18n_format, "bad9 %");
 refused("positional", nh.i18n_format, "bad10 %1$s", "x");
 refused("star width given a string", nh.i18n_format, "bad11 %*d", "x", 1);
-refused("%ld", nh.i18n_format, "bad12 %ld", 1);
+refused("int and long", nh.i18n_format, "bad12 %d %ld", 1, 2);
 refused("_n: %s given a number", nh.i18n_format_n, 8, "bad1 %s", 1);
 refused("_n: %n", nh.i18n_format_n, 8, "bad6 %n", 1);
 refused("_n: too many arguments", nh.i18n_format_n, 8, "bad5 %s", "a", "b");
@@ -175,6 +175,8 @@ check("valid after refusals", nh.i18n_format("ok %s %d %%", "a", 3),
 check("valid star, after refusals", nh.i18n_format("ok %*d|", 4, 7),
       "ok    7|");
 check("valid none, after refusals", nh.i18n_format("ok"), "ok");
+check("valid long, after refusals",
+      nh.i18n_format("ok %ld %s %lu", -5, "a", 6), "ok -5 a 6");
 
 -- formatter: translations
 check("no conversions", nh.i18n_format("f0 plain text"), "F0 testo");

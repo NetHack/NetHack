@@ -33,6 +33,16 @@ Example:
  local str = nh.an("unicorn");
 
 
+=== bodyparts
+
+Returns a table of the 19 body parts, ARM first and STOMACH last, as mbodypart() names them for a monster of the given kind, or as body_part() names them for the hero with no argument. In the language when it has a word for them. For tests.
+
+Example:
+
+ local parts = nh.bodyparts("kitten"); -- parts[1] is "foreleg"
+ local parts = nh.bodyparts();
+
+
 === callback
 
 Add or remove a lua function to callback list.
@@ -60,6 +70,16 @@ Copy at most the given number of bytes of a string, as copynchars() does in C: i
 Example:
 
  local str = nh.copynchars("caff\u{e8}", 5); -- "caff"
+
+
+=== currency
+
+Returns the name of the money for an amount, as currency() gives it: "zorkmid" for 1, "zorkmids" for any other amount, zero included, or the word of the language. With a second argument true, the hero is hallucinating for the call. For tests.
+
+Example:
+
+ local str = nh.currency(2); -- "zorkmids"
+ local str = nh.currency(1, true);
 
 
 === debug_flags
@@ -251,6 +271,26 @@ Example:
  nh.deltrap({ x = 10, y = 10 });
 
 
+=== hcolor
+
+Returns a color as hcolor() gives it: the given one, or a random word of the hallucination list when none is given or the second argument is true (the hero hallucinating for the call). In the language when it has a word for it. For tests.
+
+Example:
+
+ local str = nh.hcolor("blue"); -- "blue"
+ local str = nh.hcolor("blue", true);
+
+
+=== hliquid
+
+Returns a liquid as hliquid() gives it: the given one, or a random word of the hallucination list when none is given or the second argument is true (the hero hallucinating for the call); a hallucinating hero may still get the given one. In the language when it has a word for it. For tests.
+
+Example:
+
+ local str = nh.hliquid("water"); -- "water"
+ local str = nh.hliquid("water", true);
+
+
 === i18n_english
 
 Returns the English name of the noun of a noun phrase that the code producing names registered, or nil for a phrase it does not know. For tests.
@@ -313,6 +353,16 @@ Puts an owner in front of a registered noun phrase, as yname() does in a languag
 Example:
 
  local str, r = nh.i18n_owned("Izchak's ", false, "pugnale");
+
+
+=== i18n_term
+
+Returns the word of the language for a word of the game that is neither an object nor a monster, as i18n_term() gives it: the context (body, color, liquid, terrain, trap, currency or garment), the English word, and a count (1 for the singular, the default). Returns the English word if the language has no good entry for it. The word is remembered like a translated noun, so that a format given it can make other words agree with it. For tests.
+
+Example:
+
+ local str = nh.i18n_term("body", "hand");
+ local str = nh.i18n_term("body", "eye", 2);
 
 
 === impossible
@@ -509,6 +559,15 @@ Example:
  nh.rn2(10); -- returns a number between 0 and 9, inclusive.
 
 
+=== rndcolor
+
+Returns a random color as rndcolor() gives it, from the hallucination list if the argument is true. In the language when it has a word for it. For tests.
+
+Example:
+
+ local str = nh.rndcolor(true);
+
+
 === s_suffix
 
 Return a string converted to possessive.
@@ -560,6 +619,15 @@ Example:
  nh.stop_timer_at({x=5,y=6}, "melt-ice");
 
 
+=== terrain
+
+Returns a table with the fields surface, ceiling and water: what surface(), ceiling() and waterbody_name() say for a spot next to the hero that is made, for the call, of the given terrain: room, corr, pool, moat, lava, ice, altar, grave, fountain, wall, door, air, cloud, bridge, stone, waterwall or lavawall. With a second argument true, the hero is hallucinating for the call. For tests.
+
+Example:
+
+ local t = nh.terrain("pool"); -- t.water is "pool of water"
+
+
 === text
 
 Show long texts in a menu window. Wordwraps automatically.
@@ -567,6 +635,16 @@ Show long texts in a menu window. Wordwraps automatically.
 Example:
 
  nh.text("long long long string\nwith newlines too.");
+
+
+=== trapnames
+
+Returns a table of what trapname() says for every trap type, indexed by its number. With a first argument true it overrides hallucination, and with a second argument true the hero is hallucinating for the call. For tests.
+
+Example:
+
+ local names = nh.trapnames();
+ local names = nh.trapnames(false, true);
 
 
 === utf8_cut
@@ -1735,7 +1813,7 @@ Example:
 
 === namefn
 
-Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2, or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam. A third argument true names it as if the hero knew everything about the object. For tests.
+Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2, or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam; also the kind of garment it is, with suit_simple_name, cloak_simple_name, helm_simple_name, gloves_simple_name, boots_simple_name, shield_simple_name and shirt_simple_name. A third argument true names it as if the hero knew everything about the object. For tests.
 
 Example:
 

@@ -2044,8 +2044,22 @@ skinback(boolean silently)
     }
 }
 
+staticfn const char *mbodypart_english(struct monst *, int);
+
+/* a body part of a monster: the language's word for it, if there is one */
 const char *
 mbodypart(struct monst *mon, int part)
+{
+    const char *what = mbodypart_english(mon, part);
+
+    /* "handed" only exists to be compared with in insight.c */
+    if (i18n_names() && part != HANDED)
+        what = i18n_term("body", what, 1L);
+    return what;
+}
+
+staticfn const char *
+mbodypart_english(struct monst *mon, int part)
 {
     static NEARDATA const char
         *humanoid_parts[] = { "arm",       "eye",  "face",         "finger",
