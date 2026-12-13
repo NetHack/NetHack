@@ -321,7 +321,7 @@ submodules:
 pdcurses     pdcursesmod
 
 sys/3ds:
-(files for 3DS version)
+(files for Nintendo 3DS version)
 README.3ds        README.md         cia.rsf           defaults.nh
 icon.png          nh3ds.c           nh3dslib.c        toolchain.sha256
 
