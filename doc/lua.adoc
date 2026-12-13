@@ -118,7 +118,7 @@ Example:
 
 === destroy_test
 
-Give the hero ("you") or a monster ("mon") that many of the named object, one after another, and subject each to destroy_items() with the damage type (`AD_FIRE` 2, `AD_COLD` 3, `AD_ELEC` 6); "floor" sets fire to the object lying on the floor instead, with fire_damage(). Returns a table of all the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
+Give the hero ("you") or a monster ("mon") that many of the named object, one after another, and subject each to destroy_items() with the damage type (`AD_FIRE` 2, `AD_COLD` 3, `AD_ELEC` 6); "floor" sets fire to the object lying on the floor instead, with fire_damage(). The hero's own inventory is set aside meanwhile, and the hit points and whether the object type is known are put back. Returns a table of all the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
 
 Example:
 

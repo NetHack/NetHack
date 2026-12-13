@@ -2232,6 +2232,7 @@ nhl_erode_test(lua_State *L)
     struct monst *mtmp = (struct monst *) 0;
     unsigned since = nhl_msgindex();
     long oblinded = HBlinded;
+    coord obhitpos = gb.bhitpos;
 
     Sprintf(buf, "%s", luaL_checkstring(L, 1));
     if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
@@ -2272,6 +2273,7 @@ nhl_erode_test(lua_State *L)
         HBlinded = 1L;
     res = erode_obj(otmp, ostr, type, ef_flags);
     HBlinded = oblinded;
+    gb.bhitpos = obhitpos;
     if (mtmp)
         mongone(mtmp);
     else if (res != ER_DESTROYED && !strcmp(owner, "you"))
@@ -2298,8 +2300,13 @@ nhl_destroy_test(lua_State *L)
     unsigned since = nhl_msgindex();
     boolean floor = !strcmp(owner, "floor");
     struct monst *mtmp = (struct monst *) 0;
-    struct obj *otmp;
+    struct obj *otmp, *oinvent = gi.invent;
+    int ohp = u.uhp, ohpmax = u.uhpmax, otyp = STRANGE_OBJECT;
+    uchar oknown = 0;
 
+    /* destroy_items() acts on all the hero's inventory: the hero's own
+       is set aside meanwhile */
+    gi.invent = (struct obj *) 0;
     lua_newtable(L);
     for (i = 0; i < tries; i++) {
         Sprintf(buf, "%s", luaL_checkstring(L, 1));
@@ -2307,6 +2314,10 @@ nhl_destroy_test(lua_State *L)
             nhl_error(L, "destroy_test: no such object");
         otmp->blessed = otmp->cursed = 0;
         otmp->dknown = 1;
+        if (otyp == STRANGE_OBJECT) {
+            otyp = otmp->otyp;
+            oknown = objects[otyp].oc_name_known;
+        }
         objects[otmp->otyp].oc_name_known = 1; /* no "Call it" prompt */
         u.uhp = u.uhpmax = 10000;
         if (floor) {
@@ -2329,6 +2340,10 @@ nhl_destroy_test(lua_State *L)
         }
         nhl_add_msgs(L, lua_gettop(L), &since);
     }
+    gi.invent = oinvent;
+    u.uhp = ohp, u.uhpmax = ohpmax;
+    if (otyp != STRANGE_OBJECT)
+        objects[otyp].oc_name_known = oknown;
     return 1;
 }
 
