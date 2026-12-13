@@ -1713,11 +1713,10 @@ restore_menu(
 
                 Snprintf(plholdingbuf, sizeof plholdingbuf,
                          "%s", saved[ch - 1]);
-                if ((cp = strchr(plholdingbuf, '-'))) {
+                if ((cp = strchr(plholdingbuf, '-')))
                     *cp = '\0';
-                    Snprintf(svp.plname, sizeof svp.plname,
-                             "%s", plholdingbuf);
-                }
+                Snprintf(svp.plname, sizeof svp.plname,
+                         "%s", plholdingbuf);
             } else if (ch < 0) {
                 ++ch; /* -1 -> 0 (new game), -2 -> -1 (quit) */
             }
