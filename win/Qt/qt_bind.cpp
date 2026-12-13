@@ -13,22 +13,22 @@ extern "C" {
 #include <QtGui/QtGui>
 #include <QtCore/QStringList>
 #if defined(USER_SOUNDS) && !defined(QT_NO_SOUND)
-#if QT_VERSION < 0x050000
-#include <QtGui/QSoundEffect>
-#elif QT_VERSION < 0x060000
-#include <QtWidgets/QtWidgets>
-#include <QtMultimedia/QSoundEffect>
-#else
+# if QT_VERSION < 0x050000
+#  include <QtGui/QSoundEffect>
+# elif QT_VERSION < 0x060000
+#  include <QtWidgets/QtWidgets>
+#  include <QtMultimedia/QSoundEffect>
+# else
 /* Qt6 or above */
-#include <QtWidgets/QtWidgets>
-#include <QSoundEffect>
-#endif  /* QT_VERSION */
-#endif /* USER_SOUNDS && !QT_NO_SOUND */
+#  include <QtWidgets/QtWidgets>
+#  include <QSoundEffect>
+# endif /* QT_VERSION */
+#endif  /* USER_SOUNDS && !QT_NO_SOUND */
 #include "qt_post.h"
 #include "qt_bind.h"
 #include "qt_click.h"
 #ifdef TIMED_DELAY
-#include "qt_delay.h"
+# include "qt_delay.h"
 #endif
 #include "qt_xcmd.h"
 #include "qt_key.h"
@@ -64,30 +64,31 @@ static struct key_macro_rec {
     int key;
     uint state;
     const char *macro, *numpad_macro;
-} key_macro[]={
-    { Qt::Key_F1,  0U, "100.", "n100." }, // Rest (x100)
-    { Qt::Key_F2,  0U, "20s",  "n20s"  }, // Search (x20)
-    { Qt::Key_Tab, 0U, "\001", "\001"  }, // ^A (Do-again)
-    { 0, 0U, (const char *) 0, (const char *) 0 }
+} key_macro[] = {
+    { Qt::Key_F1,  0U, "100.",           "n100."          }, // Rest (x100)
+    { Qt::Key_F2,  0U, "20s",            "n20s"           }, // Search (x20)
+    { Qt::Key_Tab, 0U, "\001",           "\001"           }, // ^A (Do-again)
+    { 0,           0U, (const char *) 0, (const char *) 0 }
 };
 
 #ifdef IDLECHECKPOINT
-#ifndef IDLECHECKPOINT_WAIT_TIME
-#define IDLECHECKPOINT_WAIT_TIME 10
-#endif
+# ifndef IDLECHECKPOINT_WAIT_TIME
+#  define IDLECHECKPOINT_WAIT_TIME 10
+# endif
 static void qt_timer_fire(void);
 QTimer *qt_input_timer;
 #endif
 
 static QPen *pen = (QPen *) 0;
 
-NetHackQtBind::NetHackQtBind(int& argc, char** argv) :
+NetHackQtBind::NetHackQtBind(int& argc, char **argv)
+    :
 #ifdef KDE
-    KApplication(argc,argv)
+      KApplication(argc, argv)
 #elif defined(QWS) // not quite the right condition
-    QPEApplication(argc,argv)
+      QPEApplication(argc, argv)
 #else
-    QApplication(argc,argv)
+      QApplication(argc, argv)
 #endif
 {
     splash = 0;
@@ -154,7 +155,7 @@ NetHackQtBind::qt_Splash()
         } else {
 #if __cplusplus >= 202002L
             splash->setFrameStyle(static_cast<int>(QFrame::WinPanel)
-                                     | static_cast<int>(QFrame::Raised));
+                                  | static_cast<int>(QFrame::Raised));
 #else
             splash->setFrameStyle(QFrame::WinPanel | QFrame::Raised);
 #endif
@@ -173,7 +174,8 @@ NetHackQtBind::qt_Splash()
     }
 }
 
-void NetHackQtBind::qt_init_nhwindows(int *argc, char **argv)
+void
+NetHackQtBind::qt_init_nhwindows(int *argc, char **argv)
 {
     // menu entries use embedded <tab> to align fields;
     // it could be toggled off via 'O', but only when in wizard mode
@@ -186,21 +188,21 @@ void NetHackQtBind::qt_init_nhwindows(int *argc, char **argv)
     ::set_option_mod_status("toptenwin", ::set_in_config);
 
 #ifdef UNIX
-// Userid control
-//
-// Michael Hohmuth <hohmuth@inf.tu-dresden.de>...
-//
-// As the game runs setuid games, it must seteuid(getuid()) before
-// calling XOpenDisplay(), and reset the euid afterwards.
-// Otherwise, it can't read the $HOME/.Xauthority file and whines about
-// not being able to open the X display (if a magic-cookie
-// authorization mechanism is being used). 
+    // Userid control
+    //
+    // Michael Hohmuth <hohmuth@inf.tu-dresden.de>...
+    //
+    // As the game runs setuid games, it must seteuid(getuid()) before
+    // calling XOpenDisplay(), and reset the euid afterwards.
+    // Otherwise, it can't read the $HOME/.Xauthority file and whines about
+    // not being able to open the X display (if a magic-cookie
+    // authorization mechanism is being used).
 
-    uid_t gamesuid=geteuid();
+    uid_t gamesuid = geteuid();
     seteuid(getuid());
 #endif
 
-    instance=new NetHackQtBind(*argc,argv);
+    instance = new NetHackQtBind(*argc, argv);
 
 #ifdef UNIX
     seteuid(gamesuid);
@@ -228,21 +230,23 @@ void NetHackQtBind::qt_init_nhwindows(int *argc, char **argv)
 #endif
 }
 
-int NetHackQtBind::qt_kbhit()
+int
+NetHackQtBind::qt_kbhit()
 {
     return !keybuffer.Empty();
 }
 
-
 static bool have_asked = false;
 
-void NetHackQtBind::qt_player_selection()
+void
+NetHackQtBind::qt_player_selection()
 {
-    if ( !have_asked )
+    if (!have_asked)
         qt_askname();
 }
 
-void NetHackQtBind::qt_askname()
+void
+NetHackQtBind::qt_askname()
 {
     char default_plname[PL_NSIZ];
     int ch = -1; // -1 => new game
@@ -303,7 +307,8 @@ void NetHackQtBind::qt_askname()
     return;
 }
 
-void NetHackQtBind::qt_get_nh_event()
+void
+NetHackQtBind::qt_get_nh_event()
 {
 }
 
@@ -311,12 +316,19 @@ void NetHackQtBind::qt_get_nh_event()
 // Kludge to access lastWindowClosed() signal.
 class TApp : public QApplication {
 public:
-    TApp(int& c, char**v) : QApplication(c,v) {}
-    void lwc() { emit lastWindowClosed(); }
+    TApp(int& c, char **v) : QApplication(c, v)
+    {
+    }
+    void
+    lwc()
+    {
+        emit lastWindowClosed();
+    }
 };
 #endif
- 
-void NetHackQtBind::qt_exit_nhwindows(const char *)
+
+void
+NetHackQtBind::qt_exit_nhwindows(const char *)
 {
 #ifdef IDLECHECKPOINT
     if (qt_input_timer) {
@@ -325,97 +337,103 @@ void NetHackQtBind::qt_exit_nhwindows(const char *)
 #endif
 #if defined(QWS)
     // Avoids bug in SHARP SL5500
-    ((TApp*)qApp)->lwc();
+    ((TApp *) qApp)->lwc();
     qApp->quit();
 #endif
- 
+
     delete instance; // ie. qApp
 }
 
-void NetHackQtBind::qt_suspend_nhwindows(const char *)
+void
+NetHackQtBind::qt_suspend_nhwindows(const char *)
 {
 }
 
-void NetHackQtBind::qt_resume_nhwindows()
+void
+NetHackQtBind::qt_resume_nhwindows()
 {
 }
 
-static QVector<NetHackQtWindow*> id_to_window;
+static QVector<NetHackQtWindow *> id_to_window;
 
-winid NetHackQtBind::qt_create_nhwindow(int type)
+winid
+NetHackQtBind::qt_create_nhwindow(int type)
 {
     winid id;
     for (id = 0; id < (winid) id_to_window.size(); id++) {
-        if ( !id_to_window[(int)id] )
+        if (!id_to_window[(int) id])
             break;
     }
-    if ( id == (winid) id_to_window.size() )
-        id_to_window.resize(id+1);
+    if (id == (winid) id_to_window.size())
+        id_to_window.resize(id + 1);
 
-    NetHackQtWindow* window=0;
+    NetHackQtWindow *window = 0;
 
     switch (type) {
     case NHW_MAP: {
-        NetHackQtMapWindow2* w=new NetHackQtMapWindow2(clickbuffer);
+        NetHackQtMapWindow2 *w = new NetHackQtMapWindow2(clickbuffer);
         main->AddMapWindow(w);
-        window=w;
+        window = w;
         break;
     }
     case NHW_MESSAGE: {
-        NetHackQtMessageWindow* w=new NetHackQtMessageWindow;
+        NetHackQtMessageWindow *w = new NetHackQtMessageWindow;
         main->AddMessageWindow(w);
-        window=w;
+        window = w;
         break;
     }
     case NHW_STATUS: {
-        NetHackQtStatusWindow* w=new NetHackQtStatusWindow;
+        NetHackQtStatusWindow *w = new NetHackQtStatusWindow;
         main->AddStatusWindow(w);
-        window=w;
+        window = w;
         break;
     }
     case NHW_MENU:
-        window=new NetHackQtMenuOrTextWindow(mainWidget());
+        window = new NetHackQtMenuOrTextWindow(mainWidget());
         break;
     case NHW_TEXT:
-        window=new NetHackQtTextWindow(mainWidget());
+        window = new NetHackQtTextWindow(mainWidget());
         break;
     }
 
     window->nhid = id;
 
     // Note: use of isHidden does not work with Qt 2.1
-    if ( splash 
+    if (splash
 #if QT_VERSION >= 300
         && !main->isHidden()
 #else
         && main->isVisible()
 #endif
-        ) {
+    ) {
         delete splash;
         splash = 0;
     }
 
-    id_to_window[(int)id] = window;
+    id_to_window[(int) id] = window;
     return id;
 }
 
-void NetHackQtBind::qt_clear_nhwindow(winid wid)
+void
+NetHackQtBind::qt_clear_nhwindow(winid wid)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     if (window)
         window->Clear();
 }
 
-void NetHackQtBind::qt_display_nhwindow(winid wid, boolean block)
+void
+NetHackQtBind::qt_display_nhwindow(winid wid, boolean block)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     if (window)
         window->Display(block);
 }
 
-void NetHackQtBind::qt_destroy_nhwindow(winid wid)
+void
+NetHackQtBind::qt_destroy_nhwindow(winid wid)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     if (window) {
         main->RemoveWindow(window);
         if (window->Destroy())
@@ -424,33 +442,38 @@ void NetHackQtBind::qt_destroy_nhwindow(winid wid)
     }
 }
 
-void NetHackQtBind::qt_curs(winid wid, int x, int y)
+void
+NetHackQtBind::qt_curs(winid wid, int x, int y)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    window->CursorTo(x,y);
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    window->CursorTo(x, y);
 }
 
-void NetHackQtBind::qt_putstr(winid wid, int attr, const char *text)
+void
+NetHackQtBind::qt_putstr(winid wid, int attr, const char *text)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    window->PutStr(attr,QString::fromLatin1(text));
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    window->PutStr(attr, QString::fromLatin1(text));
 }
 
-void NetHackQtBind::qt_putstr(winid wid, int attr, const std::string& text)
+void
+NetHackQtBind::qt_putstr(winid wid, int attr, const std::string& text)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    window->PutStr(attr,QString::fromLatin1(text.c_str(), text.size()));
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    window->PutStr(attr, QString::fromLatin1(text.c_str(), text.size()));
 }
 
-void NetHackQtBind::qt_putstr(winid wid, int attr, const QString& text)
+void
+NetHackQtBind::qt_putstr(winid wid, int attr, const QString& text)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    window->PutStr(attr,text);
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    window->PutStr(attr, text);
 }
 
-void NetHackQtBind::qt_display_file(const char *filename, boolean must_exist)
+void
+NetHackQtBind::qt_display_file(const char *filename, boolean must_exist)
 {
-    NetHackQtTextWindow* window=new NetHackQtTextWindow(mainWidget());
+    NetHackQtTextWindow *window = new NetHackQtTextWindow(mainWidget());
     bool complain = false;
 
     {
@@ -464,9 +487,11 @@ void NetHackQtBind::qt_display_file(const char *filename, boolean must_exist)
             complain = must_exist;
         } else {
             while (dlb_fgets(buf, BUFSZ, f)) {
-                if ((cr = strchr(buf, '\n')) != 0) *cr = 0;
+                if ((cr = strchr(buf, '\n')) != 0)
+                    *cr = 0;
 #ifdef MSDOS
-                if ((cr = strchr(buf, '\r')) != 0) *cr = 0;
+                if ((cr = strchr(buf, '\r')) != 0)
+                    *cr = 0;
 #endif
                 window->PutStr(ATR_NONE, tabexpand(buf));
             }
@@ -476,40 +501,46 @@ void NetHackQtBind::qt_display_file(const char *filename, boolean must_exist)
     }
 
     if (complain) {
-        QString message = nh_qsprintf("File not found: %s\n",filename);
-        QMessageBox::warning(NULL, "File Error", message, QMessageBox::Ignore);
+        QString message = nh_qsprintf("File not found: %s\n", filename);
+        QMessageBox::warning(NULL, "File Error", message,
+                             QMessageBox::Ignore);
     }
 }
 
-void NetHackQtBind::qt_start_menu(winid wid, unsigned long mbehavior UNUSED)
+void
+NetHackQtBind::qt_start_menu(winid wid, unsigned long mbehavior UNUSED)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     window->StartMenu(wid == WIN_INVEN);
 }
 
-void NetHackQtBind::qt_add_menu(winid wid, const glyph_info *glyphinfo,
-    const ANY_P * identifier, char ch, char gch, int attr, int clr,
-    const char *str, unsigned itemflags)
+void
+NetHackQtBind::qt_add_menu(winid wid, const glyph_info *glyphinfo,
+                           const ANY_P *identifier, char ch, char gch,
+                           int attr, int clr, const char *str,
+                           unsigned itemflags)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     window->AddMenu(glyphinfo->glyph, identifier, ch, gch, attr, clr,
-            QString::fromLatin1(str),
-            itemflags);
+                    QString::fromLatin1(str), itemflags);
 }
 
-void NetHackQtBind::qt_end_menu(winid wid, const char *prompt)
+void
+NetHackQtBind::qt_end_menu(winid wid, const char *prompt)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     window->EndMenu(prompt);
 }
 
-int NetHackQtBind::qt_select_menu(winid wid, int how, MENU_ITEM_P **menu_list)
+int
+NetHackQtBind::qt_select_menu(winid wid, int how, MENU_ITEM_P **menu_list)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    return window->SelectMenu(how,menu_list);
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    return window->SelectMenu(how, menu_list);
 }
 
-void NetHackQtBind::qt_update_inventory(int arg UNUSED)
+void
+NetHackQtBind::qt_update_inventory(int arg UNUSED)
 {
     if (main)
         main->updateInventory(); // update the paper doll inventory subset
@@ -520,17 +551,15 @@ void NetHackQtBind::qt_update_inventory(int arg UNUSED)
     */
 }
 
-win_request_info *NetHackQtBind::qt_ctrl_nhwindow(
-    winid wid,
-    int request,
-    win_request_info *wri)
+win_request_info *
+NetHackQtBind::qt_ctrl_nhwindow(winid wid, int request, win_request_info *wri)
 {
-    NetHackQtWindow* window UNUSED =id_to_window[(int)wid];
+    NetHackQtWindow *window UNUSED = id_to_window[(int) wid];
 
     if (!wri)
         return (win_request_info *) 0;
 
-    switch(request) {
+    switch (request) {
     case set_mode:
     case request_settings:
         break;
@@ -543,30 +572,34 @@ win_request_info *NetHackQtBind::qt_ctrl_nhwindow(
     return wri;
 }
 
-void NetHackQtBind::qt_mark_synch()
+void
+NetHackQtBind::qt_mark_synch()
 {
 }
 
-void NetHackQtBind::qt_wait_synch()
+void
+NetHackQtBind::qt_wait_synch()
 {
 }
 
-void NetHackQtBind::qt_cliparound(int x, int y)
+void
+NetHackQtBind::qt_cliparound(int x, int y)
 {
     // XXXNH - winid should be a parameter!
-    qt_cliparound_window(WIN_MAP,x,y);
+    qt_cliparound_window(WIN_MAP, x, y);
 }
 
-void NetHackQtBind::qt_cliparound_window(winid wid, int x, int y)
+void
+NetHackQtBind::qt_cliparound_window(winid wid, int x, int y)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
-    window->ClipAround(x,y);
+    NetHackQtWindow *window = id_to_window[(int) wid];
+    window->ClipAround(x, y);
 }
 
-void NetHackQtBind::qt_print_glyph(
-    winid wid, coordxy x, coordxy y,
-    const glyph_info *glyphinfo,
-    const glyph_info *bkglyphinfo)
+void
+NetHackQtBind::qt_print_glyph(winid wid, coordxy x, coordxy y,
+                              const glyph_info *glyphinfo,
+                              const glyph_info *bkglyphinfo)
 {
     /* TODO: bkglyph */
     NetHackQtWindow *window = id_to_window[(int) wid];
@@ -585,32 +618,35 @@ void NetHackQtBind::qt_print_glyph_compose(
 //
 // FIXME: sending output to stdout can mean that the player never sees it.
 //
-void NetHackQtBind::qt_raw_print(const char *str)
+void
+NetHackQtBind::qt_raw_print(const char *str)
 {
     puts(str);
 }
 
-void NetHackQtBind::qt_raw_print_bold(const char *str)
+void
+NetHackQtBind::qt_raw_print_bold(const char *str)
 {
     qt_raw_print(str);
 }
 
-const QPen NetHackQtBind::nhcolor_to_pen(uint32_t c)
+const QPen
+NetHackQtBind::nhcolor_to_pen(uint32_t c)
 {
     if (!pen) {
         pen = new QPen[17];
 
-        pen[ 0] = QColor(64, 64, 64);    // black
-        pen[ 1] = QColor(Qt::red);
-        pen[ 2] = QColor(0, 191, 0);     // green
-        pen[ 3] = QColor(127, 127, 0);   // brownish
-        pen[ 4] = QColor(Qt::blue);
-        pen[ 5] = QColor(Qt::magenta);
-        pen[ 6] = QColor(Qt::cyan);
-        pen[ 7] = QColor(Qt::gray);
+        pen[0] = QColor(64, 64, 64); // black
+        pen[1] = QColor(Qt::red);
+        pen[2] = QColor(0, 191, 0);   // green
+        pen[3] = QColor(127, 127, 0); // brownish
+        pen[4] = QColor(Qt::blue);
+        pen[5] = QColor(Qt::magenta);
+        pen[6] = QColor(Qt::cyan);
+        pen[7] = QColor(Qt::gray);
         // on tty, "light" variations are "bright" instead; here they're paler
-        pen[ 8] = QColor(Qt::white);     // no color
-        pen[ 9] = QColor(255, 127, 0);   // orange
+        pen[8] = QColor(Qt::white);      // no color
+        pen[9] = QColor(255, 127, 0);    // orange
         pen[10] = QColor(127, 255, 127); // light green
         pen[11] = QColor(Qt::yellow);
         pen[12] = QColor(127, 127, 255); // light blue
@@ -623,10 +659,7 @@ const QPen NetHackQtBind::nhcolor_to_pen(uint32_t c)
 
 #ifdef ENHANCED_SYMBOLS
     if (c & 0x80000000) {
-        return QColor(
-            (c >> 16) & 0xFF,
-            (c >>  8) & 0xFF,
-            (c >>  0) & 0xFF);
+        return QColor((c >> 16) & 0xFF, (c >> 8) & 0xFF, (c >> 0) & 0xFF);
     } else
 #endif
     {
@@ -634,7 +667,8 @@ const QPen NetHackQtBind::nhcolor_to_pen(uint32_t c)
     }
 }
 
-int NetHackQtBind::qt_nhgetch()
+int
+NetHackQtBind::qt_nhgetch()
 {
     if (main)
         main->fadeHighlighting(true);
@@ -699,9 +733,10 @@ qt_timer_fire(void)
 //{
 //
 //}
-#endif  /* IDLECHECKPOINT */
+#endif /* IDLECHECKPOINT */
 
-int NetHackQtBind::qt_nh_poskey(coordxy *x, coordxy *y, int *mod)
+int
+NetHackQtBind::qt_nh_poskey(coordxy *x, coordxy *y, int *mod)
 {
     if (main)
         main->fadeHighlighting(true);
@@ -737,9 +772,9 @@ int NetHackQtBind::qt_nh_poskey(coordxy *x, coordxy *y, int *mod)
 #endif
         return keybuffer.GetAscii();
     } else {
-        *x=clickbuffer.NextX();
-        *y=clickbuffer.NextY();
-        *mod=clickbuffer.NextMod();
+        *x = clickbuffer.NextX();
+        *y = clickbuffer.NextY();
+        *mod = clickbuffer.NextMod();
         clickbuffer.Get();
 #ifdef IDLECHECKPOINT
         if (qt_input_timer->isActive())
@@ -749,13 +784,15 @@ int NetHackQtBind::qt_nh_poskey(coordxy *x, coordxy *y, int *mod)
     }
 }
 
-void NetHackQtBind::qt_nhbell()
+void
+NetHackQtBind::qt_nhbell()
 {
     if (!::flags.silent)
         QApplication::beep();
 }
 
-int NetHackQtBind::qt_doprev_message()
+int
+NetHackQtBind::qt_doprev_message()
 {
     // Don't need it - uses scrollbar
     // XXX but could make this a shortcut
@@ -767,7 +804,8 @@ int NetHackQtBind::qt_doprev_message()
 // Used by qt_display_nhwindow(WIN_MESSAGE, TRUE) where second argument
 // True requests blocking.  We need it to support MSGTYPE=stop but the
 // core also uses that in various other situations.
-char NetHackQtBind::qt_more()
+char
+NetHackQtBind::qt_more()
 {
     char ch = '\033';
 
@@ -785,7 +823,6 @@ char NetHackQtBind::qt_more()
     keybuffer.Drain();
 
     if (mesgwin && !::iflags.wc_popup_dialog && WIN_MESSAGE != WIN_ERR) {
-
         mesgwin->AddToStr("--More--");
         bool retry = false;
         int complain = 0;
@@ -836,12 +873,13 @@ char NetHackQtBind::qt_more()
     return ch;
 }
 
-char NetHackQtBind::qt_yn_function(const char *question_,
-                                   const char *choices, char def)
+char
+NetHackQtBind::qt_yn_function(const char *question_, const char *choices,
+                              char def)
 {
     QString question(QString::fromLatin1(question_));
     QString message;
-    char yn_esc_map='\033';
+    char yn_esc_map = '\033';
     int result = -1;
 
     if (choices) {
@@ -856,15 +894,15 @@ char NetHackQtBind::qt_yn_function(const char *question_,
         if (def)
             message += QString("(%1) ").arg(QChar(def));
         // escape maps to 'q' or 'n' or default, in that order
-        yn_esc_map = strchr(choices, 'q') ? 'q'
+        yn_esc_map = strchr(choices, 'q')   ? 'q'
                      : strchr(choices, 'n') ? 'n'
-                       : def;
+                                            : def;
     } else {
         message = question;
     }
 
     if (
-        /*
+    /*
          * The 'Settings' dialog doesn't present prompting-in-message-window
          * as a candidate for customization but core supports 'popup_dialog'
          * option so let player use that instead.
@@ -885,27 +923,27 @@ char NetHackQtBind::qt_yn_function(const char *question_,
 
         while (result < 0) {
             cbuf[0] = '\0';
-            char ch=NetHackQtBind::qt_nhgetch();
-            if (ch=='\033') {
-                result=yn_esc_map;
+            char ch = NetHackQtBind::qt_nhgetch();
+            if (ch == '\033') {
+                result = yn_esc_map;
                 Strcpy(cbuf, "ESC");
-            } else if (choices && !strchr(choices,ch)) {
-                if (def && (ch==' ' || ch=='\r' || ch=='\n')) {
-                    result=def;
+            } else if (choices && !strchr(choices, ch)) {
+                if (def && (ch == ' ' || ch == '\r' || ch == '\n')) {
+                    result = def;
                     Strcpy(cbuf, visctrl(def));
                 } else {
                     NetHackQtBind::qt_nhbell();
                     // typing anything caused the most recent message line
                     // (which happens to our prompt) from having highlighting
                     // be removed; put that back
-                    NetHackQtMessageWindow
-                            *mesgwin = main ? main->GetMessageWindow() : NULL;
+                    NetHackQtMessageWindow *mesgwin =
+                        main ? main->GetMessageWindow() : NULL;
                     if (mesgwin)
                         mesgwin->RehighlightPrompt();
                     // and try again...
                 }
             } else {
-                result=ch;
+                result = ch;
                 Strcpy(cbuf, visctrl(ch));
             }
         }
@@ -933,8 +971,8 @@ char NetHackQtBind::qt_yn_function(const char *question_,
         // combine the prompt and result
         char cbuf[40];
         Strcpy(cbuf, (ret == '\033') ? "ESC"
-                     : (ret == ' ') ? "SPC"
-                       : visctrl(ret));
+                     : (ret == ' ')  ? "SPC"
+                                     : visctrl(ret));
         if (ret == '#' && choices && !strncmp(choices, "yn#", (size_t) 3))
             Sprintf(eos(cbuf), " %ld", ::yn_number);
         message += QString(" %1").arg(cbuf);
@@ -953,9 +991,10 @@ char NetHackQtBind::qt_yn_function(const char *question_,
     return (char) result;
 }
 
-void NetHackQtBind::qt_getlin(const char *prompt, char *line)
+void
+NetHackQtBind::qt_getlin(const char *prompt, char *line)
 {
-    NetHackQtStringRequestor requestor(mainWidget(),prompt);
+    NetHackQtStringRequestor requestor(mainWidget(), prompt);
     if (!requestor.Get(line, BUFSZ, 40)) {
         Strcpy(line, "\033");
         // discard any input that Get() might have left pending
@@ -988,7 +1027,8 @@ void NetHackQtBind::qt_getlin(const char *prompt, char *line)
 }
 
 // User has typed '#' to begin entering an extended command; core calls us.
-int NetHackQtBind::qt_get_ext_cmd()
+int
+NetHackQtBind::qt_get_ext_cmd()
 {
     NetHackQtExtCmdRequestor *xcmd;
     int result;
@@ -1002,12 +1042,14 @@ int NetHackQtBind::qt_get_ext_cmd()
     return result;
 }
 
-void NetHackQtBind::qt_number_pad(int)
+void
+NetHackQtBind::qt_number_pad(int)
 {
     // Ignore.
 }
 
-void NetHackQtBind::qt_delay_output()
+void
+NetHackQtBind::qt_delay_output()
 {
 #ifdef TIMED_DELAY
     NetHackQtDelay delay(50);
@@ -1016,7 +1058,8 @@ void NetHackQtBind::qt_delay_output()
 }
 
 #ifdef CHANGE_COLOR
-void NetHackQtBind::qt_change_color(int color, long rgb, int reverse UNUSED)
+void
+NetHackQtBind::qt_change_color(int color, long rgb, int reverse UNUSED)
 {
     int r, g, b;
 
@@ -1037,15 +1080,17 @@ NetHackQtBind::qt_get_color_string(void)
 
 #endif
 
-void NetHackQtBind::qt_outrip(winid wid, int how, time_t when)
+void
+NetHackQtBind::qt_outrip(winid wid, int how, time_t when)
 {
-    NetHackQtWindow* window=id_to_window[(int)wid];
+    NetHackQtWindow *window = id_to_window[(int) wid];
     window->UseRIP(how, when);
 }
 
-void NetHackQtBind::qt_preference_update(const char *optname)
+void
+NetHackQtBind::qt_preference_update(const char *optname)
 {
-#ifdef DYNAMIC_STATUSLINES  // defined in qt_main.h
+#ifdef DYNAMIC_STATUSLINES // defined in qt_main.h
     if (!strcmp(optname, "statuslines")) {
         // delete and recreate status window
         // to toggle statuslines from 2 to 3 or vice versa
@@ -1056,7 +1101,8 @@ void NetHackQtBind::qt_preference_update(const char *optname)
 #endif
 }
 
-char *NetHackQtBind::qt_getmsghistory(boolean init)
+char *
+NetHackQtBind::qt_getmsghistory(boolean init)
 {
     NetHackQtMessageWindow *window = main->GetMessageWindow();
     if (window)
@@ -1064,7 +1110,8 @@ char *NetHackQtBind::qt_getmsghistory(boolean init)
     return NULL;
 }
 
-void NetHackQtBind::qt_putmsghistory(const char *msg, boolean is_restoring)
+void
+NetHackQtBind::qt_putmsghistory(const char *msg, boolean is_restoring)
 {
     NetHackQtMessageWindow *window = main->GetMessageWindow();
     if (!window)
@@ -1094,7 +1141,7 @@ void NetHackQtBind::qt_putmsghistory(const char *msg, boolean is_restoring)
     } else if (msgs_saved) {
         /* restore strings */
         for (int i = 0; i < msgs_strings->size(); ++i) {
-            const QString &nxtmsg = msgs_strings->at(i);
+            const QString& nxtmsg = msgs_strings->at(i);
             window->PutStr(ATR_NONE, nxtmsg);
 #ifdef DUMPLOG_CORE
             dumplogmsg(nxtmsg.toLatin1().constData());
@@ -1106,7 +1153,8 @@ void NetHackQtBind::qt_putmsghistory(const char *msg, boolean is_restoring)
 }
 
 // event loop callback
-bool NetHackQtBind::notify(QObject *receiver, QEvent *event)
+bool
+NetHackQtBind::notify(QObject *receiver, QEvent *event)
 {
     // Ignore Alt-key navigation to menubar, it's annoying when you
     // use Alt-Direction to move around.
@@ -1127,8 +1175,9 @@ bool NetHackQtBind::notify(QObject *receiver, QEvent *event)
                 if (key_macro[i].key == k
                     && ((key_macro[i].state & mod) == key_macro[i].state)) {
                     // matched macro; put its expansion into the input buffer
-                    keybuffer.Put(!::iflags.num_pad ? key_macro[i].macro
-                                  : key_macro[i].numpad_macro);
+                    keybuffer.Put(!::iflags.num_pad
+                                      ? key_macro[i].macro
+                                      : key_macro[i].numpad_macro);
                     key_event->accept();
                     qApp->exit();
                     return true;
@@ -1155,7 +1204,7 @@ bool NetHackQtBind::notify(QObject *receiver, QEvent *event)
                 result = true;
             }
 
-#if 0   /* this was a failed attempt to prevent qt_more() from looping
+#if 0 /* this was a failed attempt to prevent qt_more() from looping
          * after command+q (on OSX) is used to bring up the quit dialog;
          * now qt_more() uses an early return if program_state.gameover
          * is set */
@@ -1171,11 +1220,11 @@ bool NetHackQtBind::notify(QObject *receiver, QEvent *event)
     return result;
 }
 
-NetHackQtBind* NetHackQtBind::instance=0;
+NetHackQtBind *NetHackQtBind::instance = 0;
 NetHackQtKeyBuffer NetHackQtBind::keybuffer;
 NetHackQtClickBuffer NetHackQtBind::clickbuffer;
-NetHackQtMainWindow* NetHackQtBind::main=0;
-QFrame* NetHackQtBind::splash=0;
+NetHackQtMainWindow *NetHackQtBind::main = 0;
+QFrame *NetHackQtBind::splash = 0;
 QStringList *NetHackQtBind::msgs_strings;
 boolean NetHackQtBind::msgs_saved = false;
 boolean NetHackQtBind::msgs_initd = false;
@@ -1184,35 +1233,52 @@ static void Qt_positionbar(char *) {}
 #endif
 
 #if defined(SND_LIB_QTSOUND) && !defined(QT_NO_SOUND)
-void NetHackQtBind::qtsound_init_nhsound(void)
+void
+NetHackQtBind::qtsound_init_nhsound(void)
 {
 }
 
-void NetHackQtBind::qtsound_exit_nhsound(const char *reason UNUSED)
+void
+NetHackQtBind::qtsound_exit_nhsound(const char *reason UNUSED)
 {
 }
 
-void NetHackQtBind::qtsound_achievement(schar ach1 UNUSED, schar ach2 UNUSED, int32_t repeat UNUSED)
+void
+NetHackQtBind::qtsound_achievement(schar ach1 UNUSED, schar ach2 UNUSED,
+                                   int32_t repeat UNUSED)
 {
 }
 
-void NetHackQtBind::qtsound_soundeffect(char *desc UNUSED, int32_t seid UNUSED, int32_t volume UNUSED)
+void
+NetHackQtBind::qtsound_soundeffect(char *desc UNUSED, int32_t seid UNUSED,
+                                   int32_t volume UNUSED)
 {
 }
 
-void NetHackQtBind::qtsound_hero_playnotes(int32_t instrument UNUSED, const char *str UNUSED, int32_t volume UNUSED)
+void
+NetHackQtBind::qtsound_hero_playnotes(int32_t instrument UNUSED,
+                                      const char *str UNUSED,
+                                      int32_t volume UNUSED)
 {
 }
-void NetHackQtBind::qtsound_ambience(int32_t ambienceid UNUSED, int32_t ambience_action UNUSED, int32_t proximity UNUSED)
+void
+NetHackQtBind::qtsound_ambience(int32_t ambienceid UNUSED,
+                                int32_t ambience_action UNUSED,
+                                int32_t proximity UNUSED)
 {
 }
-void NetHackQtBind::qtsound_verbal(char *text UNUSED, int32_t gender UNUSED, int32_t tone UNUSED, int32_t vol UNUSED, int32_t moreinfo UNUSED)
+void
+NetHackQtBind::qtsound_verbal(char *text UNUSED, int32_t gender UNUSED,
+                              int32_t tone UNUSED, int32_t vol UNUSED,
+                              int32_t moreinfo UNUSED)
 {
 }
 
 QSoundEffect *effect = NULL;
 
-void NetHackQtBind::qtsound_play_usersound(char *filename, int32_t volume, int32_t idx UNUSED)
+void
+NetHackQtBind::qtsound_play_usersound(char *filename, int32_t volume,
+                                      int32_t idx UNUSED)
 {
     if (!effect)
         effect = new QSoundEffect(nethack_qt_::NetHackQtBind::mainWidget());
@@ -1229,10 +1295,9 @@ void NetHackQtBind::qtsound_play_usersound(char *filename, int32_t volume, int32
 
 struct window_procs Qt_procs = {
     WPID(Qt),
-    (WC_COLOR | WC_HILITE_PET
-     | WC_ASCII_MAP | WC_TILED_MAP
-     | WC_FONT_MAP | WC_TILE_FILE | WC_TILE_WIDTH | WC_TILE_HEIGHT
-     | WC_POPUP_DIALOG | WC_PLAYER_SELECTION | WC_SPLASH_SCREEN),
+    (WC_COLOR | WC_HILITE_PET | WC_ASCII_MAP | WC_TILED_MAP | WC_FONT_MAP
+     | WC_TILE_FILE | WC_TILE_WIDTH | WC_TILE_HEIGHT | WC_POPUP_DIALOG
+     | WC_PLAYER_SELECTION | WC_SPLASH_SCREEN),
     (WC2_HITPOINTBAR
 #ifdef SELECTSAVED
      | WC2_SELECTSAVED
@@ -1240,9 +1305,9 @@ struct window_procs Qt_procs = {
 #ifdef ENHANCED_SYMBOLS
      | WC2_U_UTF8STR
 #endif
-     | WC2_EXTRACOLORS
-     | WC2_STATUSLINES),
-    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, /* color availability */
+     | WC2_EXTRACOLORS | WC2_STATUSLINES),
+    { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                                         1 }, /* color availability */
     nethack_qt_::NetHackQtBind::qt_init_nhwindows,
     nethack_qt_::NetHackQtBind::qt_player_selection,
     nethack_qt_::NetHackQtBind::qt_askname,
@@ -1262,7 +1327,7 @@ struct window_procs Qt_procs = {
     nethack_qt_::NetHackQtBind::qt_add_menu,
     nethack_qt_::NetHackQtBind::qt_end_menu,
     nethack_qt_::NetHackQtBind::qt_select_menu,
-    genl_message_menu,      /* no need for Qt-specific handling */
+    genl_message_menu, /* no need for Qt-specific handling */
     nethack_qt_::NetHackQtBind::qt_mark_synch,
     nethack_qt_::NetHackQtBind::qt_wait_synch,
 #ifdef CLIPPING
@@ -1286,10 +1351,10 @@ struct window_procs Qt_procs = {
     nethack_qt_::NetHackQtBind::qt_delay_output,
 #ifdef CHANGE_COLOR
     nethack_qt_::NetHackQtBind::qt_change_color,
-#ifdef MAC /* old OS 9, not OSX */
+# ifdef MAC  /* old OS 9, not OSX */
     donull,
     donull,
-#endif
+# endif
     nethack_qt_::NetHackQtBind::qt_get_color_string,
 #endif
 #ifdef GRAPHIC_TOMBSTONE
@@ -1301,7 +1366,8 @@ struct window_procs Qt_procs = {
     nethack_qt_::NetHackQtBind::qt_getmsghistory,
     nethack_qt_::NetHackQtBind::qt_putmsghistory,
     genl_status_init,
-    genl_status_finish, genl_status_enablefield,
+    genl_status_finish,
+    genl_status_enablefield,
 #ifdef STATUS_HILITES
     genl_status_update,
 #else
