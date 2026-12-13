@@ -1364,6 +1364,7 @@ plname_from_file(
     unsigned ln;
     char *result = 0;
     int sfstatus = 0;
+    boolean safe_to_recompress = FALSE;
 
     Strcpy(gs.SAVEF, filename);
 #ifdef COMPRESS_EXTENSION
@@ -1394,8 +1395,10 @@ plname_from_file(
             }
         }
         close_nhfile(nhfp);
+        safe_to_recompress = TRUE;
     }
-    nh_compress(gs.SAVEF);
+    if (safe_to_recompress)
+        nh_compress(gs.SAVEF);
     return result; /* file's plname[]+playmode value */
 }
 #endif /* defined(SELECTSAVED) */

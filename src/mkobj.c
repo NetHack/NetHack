@@ -1385,12 +1385,12 @@ long
 rider_revival_time(struct obj *body, boolean retry)
 {
     long when;
-    long minturn = retry ? 3L : (body->corpsenm == PM_DEATH) ? 6L : 12L;
+    long minturn = retry ? 3L : (body->corpsenm == PM_DEATH) ? 12L : 18L;
 
-    /* Riders have a 1/3 chance per turn of reviving after 12, 6, or 3 turns.
+    /* Riders have a 1/4 chance per turn of reviving after 12, 6, or 3 turns.
        Always revive by 67. */
     for (when = minturn; when < 67L; when++)
-        if (!rn2(3))
+        if (!rn2(4))
             break;
     return when;
 }

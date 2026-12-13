@@ -1652,6 +1652,7 @@ restore_menu(
     winid tmpwin;
     anything any;
     char **saved, *next, mode, menutext[BUFSZ];
+    char plholdingbuf[PL_NSIZ_PLUS];
     boolean all_normal;
     menu_item *chosen_game = (menu_item *) 0;
     int k, clet, ch = 0; /* ch: 0 => new game */
@@ -1707,10 +1708,18 @@ restore_menu(
         end_menu(tmpwin, (char *) 0);
         if (select_menu(tmpwin, PICK_ONE, &chosen_game) > 0) {
             ch = chosen_game->item.a_int;
-            if (ch > 0)
-                Strcpy(svp.plname, saved[ch - 1]);
-            else if (ch < 0)
+            if (ch > 0) {
+                char *cp;
+
+                Snprintf(plholdingbuf, sizeof plholdingbuf,
+                         "%s", saved[ch - 1]);
+                if ((cp = strchr(plholdingbuf, '-')))
+                    *cp = '\0';
+                Snprintf(svp.plname, sizeof svp.plname,
+                         "%s", plholdingbuf);
+            } else if (ch < 0) {
                 ++ch; /* -1 -> 0 (new game), -2 -> -1 (quit) */
+            }
             free((genericptr_t) chosen_game);
         } else {
             ch = -1; /* quit menu without making a selection => quit */
