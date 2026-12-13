@@ -82,6 +82,15 @@ Example:
  local str = nh.currency(1, true);
 
 
+=== datafile
+
+Returns the name of the file that would be shown for a data file such as `help`: `help.it` when the language is `it` and that file is installed, the name itself otherwise. For tests.
+
+Example:
+
+ local f = nh.datafile("help");
+
+
 === debug_flags
 
 Set debugging flags.

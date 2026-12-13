@@ -1,0 +1,60 @@
+Riferimento rapido della modalità debug:
+
+^E  ==  rileva porte segrete e trappole vicine
+^F  ==  mappa il livello; rivela trappole e corridoi segreti ma non porte
+        segrete
+^G  ==  crea un mostro per nome o classe
+^I  ==  identifica gli oggetti nello zaino
+^T  ==  teletrasporto all'interno del livello
+^V  ==  teletrasporto tra livelli; '?' mostra un menu di destinazioni speciali
+^W  ==  esprimi il desiderio di un oggetto, una trappola o un sottoinsieme
+        limitato di terreno
+^X  ==  mostra stato, attributi e caratteristiche (illuminazione estesa)
+
+#debugfuzzer    == imposta il gioco in pilota automatico; continua fino a un
+                   errore; trasforma gli avvisi impossible in panic
+#levelchange    == imposta il livello di esperienza dell'eroe
+#lightsources   == mostra le sorgenti di luce mobili
+#migratemons    == mostra i mostri in migrazione; [Opt] può crearne alcuni
+#panic          == test di panic (attenzione: la partita in corso termina)
+#polyself       == trasforma te stesso
+#stats          == mostra le statistiche di memoria
+#terrain        == mostra il livello attuale (più opzioni che nel gioco
+                   normale)
+#timeout        == guarda la coda dei timeout e le proprietà temporanee
+                   dell'eroe
+#vision         == mostra la matrice della visione
+#wizborn        == mostra le statistiche di nascita/morte/genocidio/estinzione
+                   dei mostri
+#wizcast        == lancia qualsiasi incantesimo
+#wizdispmacros  == [Opt] controlla le classificazioni interne della mappa
+#wizfliplevel   == traspone il livello attuale del dungeon
+#wizintrinsic   == imposta i timeout di proprietà scelte
+#wizkill        == togli uno o più mostri dal gioco
+#wizloaddes     == carica ed esegue uno script lua di descrizione di livello
+                   speciale
+#wizloadlua     == carica ed esegue uno script lua
+#wizmakemap     == ricrea il livello attuale del dungeon
+#wizmondiff     == [Opt] cerca discrepanze nelle valutazioni di difficoltà dei
+                   mostri
+#wizobjprobs    == [Opt] elenca le probabilità effettive di generazione degli
+                   oggetti
+#wizrumorcheck  == convalida l'indicizzazione delle voci; mostra anche la
+                   prima, la seconda e l'ultima incisione, epitaffio e mostro
+                   allucinatorio casuali
+#wizseenv       == mostra i vettori di visibilità delle posizioni della mappa
+#wizsmell       == annusa un mostro
+#wiztelekinesis == spingi magicamente un mostro
+#wizwhere       == mostra la posizione nel dungeon di tutti i livelli speciali
+#wmode          == mostra le modalità delle pareti
+
+Opzioni:
+debug_hunger    == disattiva la fame dell'eroe
+debug_mongen    == disattiva la generazione casuale di mostri
+debug_overwrite_stairs
+                == permette di sostituire le scale con altro terreno
+monpolycontrol  == chiede la nuova forma quando un mostro cambia aspetto
+sanity_check    == valuta mostri, oggetti e mappa prima di ogni turno
+wizweight       == aggiunge alle descrizioni degli oggetti il loro peso
+
+[Opt] = disponibile a condizione delle impostazioni di compilazione

@@ -1858,6 +1858,17 @@ end_menu(winid window, const char *prompt)
     (*windowprocs.win_end_menu)(window, prompt);
 }
 
+/* show a data file (help, history...); in a language, show its translation
+   if there is one.  The window port opens and displays the file. */
+void
+display_file(const char *fname, boolean complain)
+{
+    char buf[BUFSZ];
+
+    (*windowprocs.win_display_file)(i18n_datafile(fname, buf, sizeof buf),
+                                    complain);
+}
+
 /* add a line of text to a window; common code point for translating it */
 void
 putstr(winid window, int attr, const char *str)

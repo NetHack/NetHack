@@ -1,0 +1,57 @@
+	A seconda dell'hardware, del sistema operativo o dell'interfaccia di
+	NetHack, alcuni tasti potrebbero non essere utilizzabili.
+
+	Per esempio, ^S e ^Q sono spesso usati per il controllo di flusso
+	XON/XOFF, cioè ^S sospende l'output e ^Q successivamente riprende
+	l'output sospeso.  In quel caso nessuno dei due caratteri arriverà a
+	NetHack quando attende il tasto di un comando.  Quindi non sono usati
+	come comandi, ma 'whatdoes' potrebbe non essere in grado di dirtelo se
+	non vengono trasmessi.
+
+	^M o <return> o <enter> viene probabilmente trasformato in ^J o
+	<linefeed> o 'newline' prima di essere passato a NetHack.  Quindi non
+	è usato come comando, e 'whatdoes' potrebbe sembrare che riporti il
+	carattere sbagliato ma funziona correttamente se descrive ^J quando
+	digiti ^M.
+
+	Un carattere NUL, che si digita come ^<spazio> su alcune tastiere, ^@ su
+	altre e magari non si può digitare affatto su altre ancora, non è usato
+	come comando e verrà convertito in ESC prima di arrivare a 'whatdoes'.
+	A differenza di ^M, questa trasformazione è eseguita dentro NetHack.
+	Ma come per ^M, se digiti NUL e ricevi informazioni su ESC, la
+	situazione è prevista.
+
+	ESC stesso è un sinonimo di ^[ ed è un'altra fonte di stranezze.
+	Vari tasti funzione, compresi i tasti freccia del cursore, possono
+	trasmettere una "sequenza di escape" ESC + [ + altro, confondendo
+	NetHack sul comando inteso, perché l'ESC verrà elaborato e poi ciò che
+	segue sembrerà a NetHack qualcosa digitato dall'utente, e verrà usato
+	come tale.  (Se premi un tasto funzione e compare un menu
+	dell'armatura che il tuo eroe sta indossando, è successo che a NetHack
+	è stata inviata una sequenza di escape, il suo ESC ha interrotto ogni
+	operazione di tasto in sospeso, il suo '[' è stato poi trattato come il
+	comando per mostrare l'armatura indossata, e l'"altro" probabilmente è
+	stato scartato in silenzio come scelte non valide mentre chiudevi il
+	menu.)
+
+	Se hai attivato l'opzione 'altmeta' di NetHack, cioè il tasto <alt> o
+	<option>, usato come Maiusc mentre digiti un altro carattere, trasmette
+	ESC e poi l'altro carattere così che NetHack lo tratti come carattere
+	meta, allora ESC acquista un ulteriore potenziale di confusione.
+	Implicito nella gestione di una sequenza di due caratteri ESC + qualcosa
+	è il fatto che quando NetHack vede ESC deve aspettare un altro carattere
+	prima di poter decidere che fare.  Quindi se digiti ESC a mano, dovrai
+	digitarlo una seconda volta o NetHack resterà lì ad aspettare.
+	(Verrà poi trattato come se avessi digitato ESC invece di M-ESC.)
+
+	Su alcuni sistemi, digitare ^\ invia un segnale QUIT al processo
+	attuale, probabilmente terminandolo e forse facendogli salvare un core
+	dump.  Non è usato per nessun comando di NetHack, quindi non digitare
+	quel carattere.
+
+	Un'ultima nota:  i caratteri mostrati come ^x indicano che devi tenere
+	premuto il tasto <control> o <ctrl> come un Maiusc e poi digitare 'x'.
+	I caratteri di controllo sono tutti implicitamente maiuscoli, ma non
+	serve premere Maiusc mentre li digiti.  Il contrario vale per i
+	caratteri meta:  possono essere maiuscoli o minuscoli, quindi devi usare
+	Maiusc oltre a <meta> o <alt> per generare un carattere meta maiuscolo.

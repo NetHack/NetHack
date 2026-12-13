@@ -1,0 +1,440 @@
+Opzioni booleane non legate a specifici flag di compilazione (con i valori
+predefiniti tra []):
+(Puoi sapere quali opzioni esistono nella tua versione guardando le
+impostazioni attuali, che si raggiungono con il comando 'O'.)
+
+acoustics      il tuo personaggio può sentire qualcosa             [True]
+armorstatus    campo di stato extra con l'armatura indossata      [False]
+autodescribe   descrive il terreno sotto il cursore               [False]
+autodig        scava se ti muovi impugnando un attrezzo da scavo  [False]
+autoopen       camminando contro una porta si tenta di aprirla     [True]
+autopickup     raccoglie da solo gli oggetti su cui passi          [True]
+autoquiver     sparando con la faretra vuota, sceglie un'arma     [False]
+               adatta dell'inventario per riempire la faretra
+BIOS           permette di usare le chiamate BIOS ROM IBM         [False]
+blind          il tuo personaggio è cieco in modo permanente      [False]
+bones          permette di caricare i file bones                   [True]
+clicklook      guarda la mappa con il clic destro del mouse       [False]
+cmdassist      aiuta con gli errori su direzioni e altri comandi   [True]
+color          colori diversi per gli oggetti          [True per i micro]
+confirm        chiede prima di colpire mostri domestici o pacifici [True]
+dark_room      mostra in un altro colore il pavimento non in vista [True]
+dropped_nopick esclude gli oggetti lasciati da autopickup          [True]
+eight_bit_tty  invia caratteri a 8 bit direttamente al terminale  [False]
+extmenu        tty, curses: usa un menu per # (comandi estesi)    [False]
+               X11: menu con tutti i comandi (T) o il sottoinsieme classico (F)
+female         obsoleta; usa l'opzione composta gender:female     [False]
+fixinv         mantiene la stessa lettera per lo stesso oggetto    [True]
+force_invmenu  i comandi che chiedono un oggetto mostrano un menu [False]
+goldX          filtrando gli oggetti per stato di benedizione,    [False]
+               se classificare l'oro come X (ignoto) o U (non maledetto)
+help           con il comando / stampa tutte le informazioni       [True]
+herecmd_menu   mostra un menu di comandi possibili cliccando      [False]
+               con il mouse su di te o accanto a te
+hilite_pet     mostra gli animali domestici evidenziati           [False]
+hilite_pile    mostra i mucchi di oggetti evidenziati             [False]
+ignintr        ignora il segnale di interruzione, anche i break   [False]
+implicit_uncursed omette "uncursed" dall'inventario, se possibile  [True]
+legacy         stampa il messaggio introduttivo                    [True]
+lit_corridor   mostra illuminato un corridoio buio in vista       [False]
+lootabc        usa a/b/c invece di o/i/b quando frughi            [False]
+mail           attiva il daemon della posta                        [True]
+mention_decor  dà un riscontro camminando su scale, altari,       [False]
+               fontane e simili anche se non coperti da oggetti
+mention_walls  dà un riscontro camminando contro un muro          [False]
+menu_overlay   sovrappone i menu allo schermo, a destra            [True]
+menucolors     attiva la corrispondenza di pattern MENUCOLOR per  [False]
+               evidenziare righe nei menu di oggetti come l'inventario; può
+               evidenziare in grassetto, inverso, ecc. anche se il colore non è
+               disponibile o è disattivato
+nudist         inizia il personaggio senza armatura               [False]
+null           permette di inviare caratteri nulli al terminale    [True]
+               prova a disattivare questa opzione (costringendo NetHack a
+               usare il proprio codice di ritardo) se gli oggetti in movimento
+               sembrano teletrasportarsi attraverso le stanze
+pauper         inizia il personaggio senza alcun oggetto          [False]
+perm_invent    tiene l'inventario in una finestra permanente      [False]
+pickup_stolen  ignora pickup_types per gli oggetti rubati          [True]
+pickup_thrown  ignora pickup_types per gli oggetti lanciati        [True]
+price_quotes   mostra i prezzi ricordati degli oggetti ignoti     [False]
+pushweapon     impugnando una nuova arma, mette quella impugnata  [False]
+               prima nello slot dell'arma secondaria
+quick_farsight di solito salta l'esplorazione della mappa quando  [False]
+               scatta a caso la chiaroveggenza
+rawio          permette di usare l'I/O grezzo                     [False]
+reroll         permette di rilanciare l'inventario iniziale       [False]
+rest_on_space  la barra spaziatrice vale come riposo              [False]
+safe_pet       impedisce di attaccare (sapendolo) i tuoi animali   [True]
+safe_wait      richiede il prefisso 'm' prima di '.' o 's' per     [True]
+               aspettare o cercare accanto a un mostro ostile
+sanity_check   esegue controlli di coerenza dei dati              [False]
+showexp        mostra i punti esperienza accumulati               [False]
+showrace       ti mostra con la razza invece che con il ruolo     [False]
+showvers       mostra il numero di versione nelle righe di stato  [False]
+silent         non usa il suono del campanello del terminale       [True]
+sortpack       raggruppa nell'inventario i tipi simili di oggetti  [True]
+sparkle        mostra un effetto scintillante per gli attacchi     [True]
+               magici resistiti (es. attacco di fuoco contro un mostro
+               resistente al fuoco)
+standout       usa la modalità standout per --More-- nei messaggi [False]
+status_updates aggiorna le righe di stato                          [True]
+terrainstatus  campo di stato extra con la posizione attuale      [False]
+time           mostra il tempo di gioco trascorso, in mosse       [False]
+tips           mostra qualche consiglio utile durante il gioco     [True]
+tombstone      stampa la lapide quando muori                       [True]
+toptenwin      stampa i migliori in una finestra, non su stdout   [False]
+travel         permette di viaggiare con il clic del mouse, se     [True]
+               supportato; si può disattivare per impedire che i clic
+               sulla mappa provino a muovere l'eroe; non influisce sul
+               viaggio con '_'
+use_darkgray   usa il nero grassetto al posto del blu per il nero. [True]
+use_inverse    mostra i mostri rilevati evidenziati               [False]
+verbose        stampa più commenti durante il gioco                [True]
+weaponstatus   campo di stato extra con le armi impugnate         [False]
+whatis_menu    mostra un menu scegliendo un punto della mappa     [False]
+whatis_moveskip salta glifi uguali scegliendo un punto mappa      [False]
+
+
+Esistono altre opzioni booleane controllate dai flag di compilazione.
+
+Opzione booleana se INSURANCE era definito alla compilazione:
+checkpoint     salva lo stato del gioco a ogni cambio di livello,  [True]
+               per un possibile recupero dopo un crash del programma
+
+Opzione booleana se NEWS era definito alla compilazione:
+news           stampa all'avvio le novità dell'amministratore      [True]
+
+Opzione booleana se SCORE_ON_BOTL era definito alla compilazione:
+showscore      mostra il tuo punteggio accumulato approssimativo  [False]
+
+Opzione booleana se TIMED_DELAY era definito alla compilazione (solo tty o
+curses):
+timed_delay    su unix e VMS, usa un timer invece di inviare       [True]
+               altro output allo schermo quando tenta di fare una
+               pausa per l'effetto visivo.  su MSDOS senza la libreria
+               termcap, se fare o no la pausa per l'effetto visivo.
+
+Opzione booleana se ALTMETA era definito alla compilazione:
+altmeta        Per unix e VMS, tratta la sequenza di due caratteri
+               "ESC c" come M-c (Meta+c, 8° bit impostato) quando [False]
+               nethack riceve un comando dalla tastiera del giocatore.
+
+Opzione booleana se TILES_IN_GLYPHMAP era definito alla compilazione (MSDOS):
+preload_tiles  controlla se le tile vengono precaricate nella RAM  [True]
+               all'inizio della partita.  Ciò migliora le prestazioni
+               della grafica a tile, ma usa più memoria.
+
+Opzione booleana se TTY_TILES_ESCCODES era definito alla compilazione (solo
+tty):
+vt_tiledata    inserisce nell'output marcatori extra di escape    [False]
+               con dati sulle tile
+
+Opzione booleana se TTY_SOUND_ESCCODES era definito alla compilazione (solo
+tty):
+vt_sounddata   inserisce nell'output marcatori di escape con      [False]
+               dati sui suoni
+
+Opzioni booleane che possono essere disponibili secondo le interfacce che il
+programma è stato compilato per supportare.  Se ne supporta più d'una,
+alcune di queste possono risultare impostabili ma non fare nulla se usi
+un'interfaccia diversa da quella o quelle a cui sono destinate:
+ascii_map      mostra la mappa come testo, forza tiled_map Off; Qt, X11
+guicolor       curses
+hitpointbar    curses, tty, GUI di Windows se statushilites è attivo;
+               Qt senza statushilites; X11 se 'fancy_status' è disattivato
+               (con i default dell'applicazione X) e statushilites è attivo
+popup_dialog   curses, Qt, GUI di Windows
+selectsaved    tty (Qt e la GUI di Windows lo fanno sempre)
+splash_screen  curses, Qt, GUI di Windows
+tiled_map      mostra la mappa come tile, forza ascii_map Off; Qt, X11
+
+Opzioni booleane disponibili in modalità debug (detta anche modalità mago):
+menu_tab_sep   formattazione dei menu: non toccare
+monpolycontrol fa scegliere al giocatore le nuove forme dei mostri che
+               cambiano aspetto
+montelecontrol fa scegliere al giocatore la destinazione dei mostri
+               teletrasportati
+travel_debug   mostra sulla mappa lo stato dell'algoritmo di ricerca del
+               percorso di viaggio
+wizweight      include i pesi degli oggetti nella visualizzazione
+               dell'inventario
+
+Qualsiasi opzione booleana si imposta a True includendola tra le opzioni da
+impostare, o si nega (si imposta a False) facendo precedere il nome da '!' o
+da 'no'.  In alternativa si può usare la sintassi delle opzioni composte:
+'optname:true' e 'optname:false'.
+
+ - - - - -
+
+Le opzioni composte si scrivono come nome_opzione:valore_opzione.
+
+Le opzioni composte che si possono impostare durante il gioco sono:
+
+autounlock    se tenti di aprire una porta chiusa a chiave o    [Apply-Key]
+              di frugare in un contenitore chiuso, specifica
+              un'azione da compiere: può essere None, oppure uno o più di
+              Untrap + Apply-Key + Kick + Force;
+              se Untrap è incluso, viene gestito per primo; gli
+              altri valgono se rispondi "no" a "check for traps?";
+              con "yes", non è detto che trovi qualcosa anche se
+              una trappola è presente, e consuma il resto
+              della mossa in corso a prescindere dal fatto che trovi qualcosa;
+              Kick serve solo per le porte e Force solo per i
+              contenitori; ciascuno sarà tentato solo se Untrap è
+              omesso o saltato e Apply-Key è omesso oppure non porti
+              con te un attrezzo per aprire o rinunci a usarlo
+boulder       sostituisce il simbolo predefinito del masso              [`]
+crash_email   indirizzo email da usare nei rapporti di crash             []
+crash_name    nome da usare nei rapporti di crash                        []
+crash_urlmax  lunghezza dell'url più lungo per un rapporto di crash      []
+disclose      i tipi di informazione che vuoi           [ni na nv ng nc no]
+              ti vengano offerti alla fine della partita
+              (elenco separato da spazi di valori di due caratteri;
+              prefisso: '+' rivela sempre, '-' non rivela mai,
+              'n' chiede con "no" predefinito, 'y' chiede con "yes"
+              predefinito, 'a' chiede di scegliere l'ordinamento (solo per
+              il suffisso 'v');
+              suffisso: 'i' inventario, 'a' attributi, 'v' mostri
+              sconfitti, 'g' mostri sterminati ed estinti, 'c' sfide e
+              imprese, 'o' panoramica del dungeon)
+fruit         il nome di un frutto che ti piace mangiare       [slime mold]
+              (in sostanza un vezzo che NetHack usa di tanto in tanto).
+hilite_status specifica una regola per evidenziare un campo di stato     []
+              (sono ammesse più istanze)
+menustyle     interfaccia per scegliere più oggetti:                 [Full]
+              Traditional -- chiede le classi di interesse, poi
+                             chiede oggetto per oggetto in quelle classi;
+              Combination -- chiede le classi di interesse, poi
+                             usa un menu per scegliere gli oggetti;
+              Full        -- menu delle classi di interesse, poi menu degli
+                             oggetti;
+              Partial     -- salta il filtro per classe, usa il menu di
+                             tutti gli oggetti;
+              conta solo la prima lettera ('T','C','F','P')
+              (Con Traditional, molte azioni permettono la pseudo-classe 'm'
+              per chiedere un menu di scelta degli oggetti: una
+              Combination una tantum.)
+menu_objsyms  se includere nei menu i simboli delle classi di oggetti:  [4]
+              0 - none    -- non aggiunge simboli di oggetti ai menu;
+              1 - headers -- aggiunge il simbolo della classe alle righe di
+                             intestazione dei menu;
+              2 - entries -- mostra i glifi degli oggetti (uguali al simbolo
+                             di classe nelle interfacce ASCII) su ogni riga;
+              3 - both    -- 1 e 2 insieme;
+              4 - conditional  -- come 2 ma solo se non ci sono intestazioni;
+              5 - one-or-other -- 1 e 4 insieme;
+              le scelte 0 e 1 dovrebbero funzionare con ogni interfaccia;
+              da 2 a 5 sono supportate da tty e curses
+msg_window    richiamo dei messaggi con ^P, interfaccia tty:            [s]
+              single      -- un messaggio alla volta
+              full        -- finestra piena con tutti i messaggi salvati
+                             della riga superiore
+              reverse     -- piena con i messaggi dal più recente
+              combination -- i primi due ^P consecutivi mostrano
+                             singoli messaggi, il terzo l'insieme completo
+msg_window    richiamo dei messaggi con ^P, interfaccia curses:         [r]
+              reverse     -- finestra piena, dal più recente
+              full        -- piena con i messaggi dal meno recente,
+                             posizionata all'inizio sull'ultima pagina per
+                             avere in vista i messaggi più recenti
+number_pad    controllo del movimento alfabetico o numerico:            [0]
+               0 -- movimento tradizionale hjkl + yubn (predefinito);
+               1 -- le cifre muovono, per l'uso con il tastierino numerico;
+               2 -- come 1, ma '5' funziona come prefisso 'g' e non 'G';
+               3 -- numerico per tastierino telefonico (1,2,3 sopra,
+                    7,8,9 sotto);
+               4 -- tastierino telefonico (3) con la preferenza '5' (2);
+              -1 -- "qwertz"; movimento alfabetico ma con 'z' scambiata con
+                    'y'.
+              Impostare number_pad (a un valore positivo) cambia il modo
+              in cui sono gestiti tutti i tasti numerici, non solo quelli
+              del tastierino numerico.
+packorder     elenco di simboli predefiniti per i tipi di  [")[%?+!=/(*`0_]
+              oggetti che dà l'ordine in cui il tuo inventario (e
+              altre cose) viene mostrato se l'opzione 'sortpack' è attiva
+              (Se specifichi solo alcuni tipi di oggetti, gli altri
+              dell'ordine predefinito saranno aggiunti in fondo.)
+paranoid_confirmation  lista separata da spazi [paranoid_confirm:pray swim]
+              di situazioni in cui si vuole una richiesta alternativa
+              Confirm -- quando richiede "yes", richiede anche "no" per
+                      rifiutare; richiede yes e non y anche per pray, trap,
+                      Autoall
+              quit    -- yes e non y per confermare l'uscita o l'ingresso
+                      in modalità esplorazione
+              die     -- yes e non y per confermare la morte (in modalità
+                      esplorazione o debug)
+              bones   -- yes e non y per confermare il salvataggio dei dati
+                      bones in modalità debug
+              attack  -- yes e non y per confermare l'attacco a un mostro
+                      pacifico
+              wand-break  -- yes e non y per confermare la rottura di una
+                      bacchetta
+              eating  -- yes e non y per confermare se continuare a mangiare
+              Were-change -- yes e non y per confermare il cambio di forma
+                      dovuto alla licantropia quando l'eroe controlla la
+                      trasformazione;
+              pray    -- y per confermare un tentativo di preghiera; attiva
+                      per impostazione predefinita
+              trap    -- y per entrare in una trappola nota se non è
+                      innocua;
+              swim    -- richiede il prefisso m per entrare in acqua o lava
+                      quando l'eroe l'ha vista e non è menomato; attiva per
+                      impostazione predefinita;
+              AutoAll -- y per confermare se si usa menustyle:Full e nel
+                      menu di filtro per classe è scelta la voce 'A';
+              Remove  -- sceglie sempre dall'inventario per 'R' e 'T' anche
+                      se indossi un solo oggetto da togliere o rimuovere
+perminv_mode  se l'interfaccia supporta una finestra d'inventario       [a]
+              fisso e l'opzione perm_invent è true, controlla che cosa
+              verrà mostrato:
+              none/off -- si comporta come se perm_invent fosse false
+              all/on   -- mostra l'inventario tranne l'oro (predefinito)
+              full     -- mostra l'inventario compreso l'oro
+              in-use   -- mostra solo gli oggetti indossati e impugnati
+              (il supporto facoltativo di perm_invent dell'interfaccia tty
+              include un paio di scelte in più che variano all e full)
+pickup_burden quando raccogli un oggetto che supera questo livello di   [S]
+              ingombro (Unencumbered, Burdened, streSsed, straiNed,
+              overTaxed o overLoaded), ti verrà chiesto se vuoi continuare.
+pickup_types  un elenco di simboli predefiniti per i tipi di oggetti da  []
+              raccogliere automaticamente quando l'opzione è attiva;
+              un elenco vuoto significa "tutti"
+pile_limit    per il riscontro quando cammini su oggetti a terra,       [5]
+              la soglia oltre cui si mostra "ci sono oggetti qui"
+              invece di elencarli.  (0 significa "elenca sempre".)
+runmode       controlla ogni quanto si aggiorna la finestra della     [run]
+              mappa nei movimenti a più passi (vari modi di corsa o il
+              comando di viaggio):
+              teleport -- non aggiorna la mappa finché il movimento non
+                          si ferma;
+              run      -- aggiorna la mappa periodicamente (ogni sette
+                          passi);
+              walk     -- aggiorna la mappa a ogni passo;
+              crawl    -- come walk, ma con una pausa dopo ogni passo.
+              (Riguarda solo la visualizzazione, non il movimento reale.)
+scores        le parti dell'elenco dei punteggi che   [!own/3 top/2 around]
+              vuoi vedere alla fine della partita.  Scegli una combinazione di
+              punteggi migliori, punteggi intorno ai migliori e tutti i
+              tuoi punteggi.
+sortdiscoveries ordine preferito per l'elenco degli oggetti scoperti    [o]
+              o -- in ordine di scoperta dentro ogni classe
+              s -- l'ordine "loot" di sortloot
+              c -- alfabetico dentro ogni classe
+              a -- alfabetico tra tutte le classi
+sortloot      ordine preferito per esaminare un insieme di oggetti      [n]
+              none -- nessun ordinamento
+              loot -- ordina i mucchi di oggetti a terra e nei contenitori
+              full -- 'loot' più gli oggetti nell'inventario
+sortvanquished ordine preferito per l'elenco dei mostri sconfitti       [t]
+              t -- tradizionale, per livello del mostro
+              d -- per valutazione di difficoltà del mostro
+              a -- alfabetico, prima i mostri unici poi gli altri
+              c -- per classe, dal livello basso all'alto in ogni classe
+              n -- per numero, dal più alto al più basso
+              z -- per numero, dal più basso al più alto
+statushilites se mostrare le evidenziazioni di stato (se non zero) e    [0]
+              anche per quanti turni mostrare quelle temporanee (per le
+              regole di hilite_status 'up', 'down' e 'changed')
+statuslines   se usare le righe di stato estese (3) o condensate (2)    [2]
+              (per tty e curses; 2 è tradizionale, 3 è consigliato;
+              vale anche per Qt, dove 3 è tradizionale e 2 è consigliato)
+suppress_alert disattiva avvisi specifici di versione sui cambiamenti    []
+              del gioco o dell'interfaccia, come quello del comando 'Q'
+              che avverte che ora si esce dal gioco con #quit
+              (es. usa suppress_alert:3.3.1 per fermare quello e ogni altro
+              avviso aggiunto in quella versione o precedenti)
+versinfo      sceglie quali informazioni mostrare quando showvers   [1 o 4]
+              è true (il valore predefinito dipende dallo stato di
+              sviluppo del programma)
+whatis_coord  controlla se includere le coordinate della mappa quando   [n]
+              autodescribe è attivo per i comandi '/' e ';'.
+              Il valore è la prima lettera di uno tra
+              compass      -- (relative a te; 'east' o '3s' o '2n,4w')
+              full compass -- ('east' o '3south' o '2north,4west')
+              map          -- <x,y>        (la colonna x=0 della mappa non
+                                            è usata)
+              screen       -- [riga,colonna] (la riga è sfalsata per
+                                            corrispondere all'uso di tty)
+              none         -- nessuna coordinata mostrata.
+whatis_filter controlla come filtrare le coordinate della mappa idonee  [n]
+              quando si sceglie una posizione, es. per il comando travel.
+              Il valore è uno tra
+              n - nessun filtro
+              v - solo le posizioni in vista
+              a - posizioni nella stessa area (stanza, corridoio, ecc.)
+
+Le opzioni composte che si possono impostare solo all'avvio sono:
+
+align      Il tuo allineamento iniziale (lawful, neutral, chaotic, [random]
+           o random).  Molti ruoli limitano la scelta a un sottoinsieme.
+           Puoi specificare solo la prima lettera.
+catname    nome del tuo animale iniziale se è un gattino             [none]
+dogname    nome del tuo animale iniziale se è un cagnolino           [none]
+           Diversi ruoli che iniziano con un cane ne hanno uno con il
+           nome già fissato (per esempio "Hachi" per i Samurai), ma quel
+           nome sarà sostituito se specifichi dogname.
+gender     Il tuo sesso iniziale (male, female o random).          [random]
+           Puoi specificare solo la prima lettera.  Anche se puoi ancora
+           indicare il tuo sesso con le vecchie opzioni booleane "male" e
+           "female", l'opzione "gender" ha la precedenza.
+horsename  nome del tuo animale iniziale se è un pony                [none]
+menu_*     specificano acceleratori a carattere singolo per i comandi dei
+           menu.  Ecco l'elenco di tutti i comandi con il loro tasto
+           predefinito, seguito dall'elenco delle interfacce che li
+           implementano:
+           (t è tty, c è curses, w è GUI di Windows, x è X11, q è Qt)
+           menu_first_page    salta alla prima pagina di un menu   [^](tcwxq)
+           menu_last_page     salta all'ultima pagina di un menu   [|](tcwxq)
+           menu_next_page     avanza alla pagina successiva        [>](tcwxq)
+           menu_previous_page torna alla pagina precedente         [<](tcwxq)
+           menu_shift_left    sposta la vista a sinistra (solo perm_invent)
+                                                                   [{](cx)
+           menu_shift_right   sposta la vista a destra (solo perm_invent)
+                                                                   [}](cx)
+           menu_select_all    seleziona tutte le voci di un menu   [.](tcwxq)
+           menu_select_page   seleziona tutte le voci della pagina [,](tcwq)
+           menu_deselect_all  deseleziona tutte le voci di un menu [-](tcwxq)
+           menu_deselect_page deseleziona tutte le voci della pag. [\](tcwq)
+           menu_invert_all    inverte tutte le voci di un menu     [@](tcwxq)
+           menu_invert_page   inverte tutte le voci della pagina   [~](tcwq)
+           menu_search        chiede un testo e inverte le voci    [:](tcwxq)
+                              che lo contengono
+msghistory numero di messaggi della riga superiore da salvare          [20]
+name       il nome del tuo personaggio     [per impostazione predefinita
+           il nome utente nei sistemi multiutente, chiede "who are you?"
+           nei sistemi monoutente o se il nome utente è considerato
+           generico come "games"]
+           MS Windows è trattato come monoutente anche se supporta i nomi
+           utente.  Se il nome del personaggio è specificato sulla riga di
+           comando (di solito con 'nethack -u mionome', a seconda del tipo
+           di sistema e del metodo di accesso), quel nome ha la precedenza
+           sull'opzione 'name'.
+pettype    l'animale che preferisci (cat, dog, horse, random,      [random]
+           o none), se il tuo ruolo ne ammette più di uno (o se vuoi
+           evitare un animale iniziale).  La maggior parte dei ruoli ammette
+           cane o gatto ma non cavallo.  Per i ruoli che impongono un tipo
+           particolare, pettype è ignorato a meno che specifichi 'none'.
+playmode   gioco normale o modalità esplorazione senza punteggio o [normal]
+           modalità debug
+race       La tua razza iniziale (es. race:Human, race:Elf).       [random]
+           La maggior parte dei ruoli limita la scelta della razza.
+role       Il tuo ruolo iniziale (es. role:Barbarian, role:Valk).  [random]
+           Anche se puoi specificare solo le prime lettere, sceglie
+           soltanto il primo ruolo che corrisponde; quindi si consiglia
+           di scrivere per esteso quanto più possibile il nome del ruolo.
+           Puoi anche indicare il tuo ruolo aggiungendolo all'opzione
+           "name" (es. name:Vic-V), ma l'opzione "role" ha la
+           precedenza.
+windowtype sistema di finestre da usare   [dipende dal sistema operativo e
+           dalla configurazione di compilazione]  se è disponibile più di
+           una scelta.
+           Alcune istanze del programma supportano un solo tipo di
+           finestra; in tal caso non serve specificare nulla.
+           L'elenco dei tipi di finestra supportati dal tuo programma si
+           può vedere durante l'esecuzione con il comando #version o da
+           fuori del programma guardando il file di testo chiamato
+           'options' che viene generato durante la compilazione.
+
+Alcuni esempi di elenchi di opzioni:
+!autopickup,!tombstone,name:Gandalf,scores:own/3 top/2 around
+female,nonews,dogname:Rover,rest_on_space,!verbose,menustyle:traditional

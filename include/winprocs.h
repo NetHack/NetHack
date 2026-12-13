@@ -131,7 +131,8 @@ extern
 /* 5.0 i18n: putstr() is a real function in windows.c, like add_menu() */
 /* #define putstr (*windowprocs.win_putstr) */
 #define putmixed (*windowprocs.win_putmixed)
-#define display_file (*windowprocs.win_display_file)
+/* 5.0 i18n: display_file() is a real function in windows.c too */
+/* #define display_file (*windowprocs.win_display_file) */
 #define start_menu (*windowprocs.win_start_menu)
 /* #define end_menu (*windowprocs.win_end_menu) -- real function, windows.c */
 /* 5.0: There are real add_menu() and select_menu in the core now.
