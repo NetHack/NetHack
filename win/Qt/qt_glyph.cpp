@@ -13,7 +13,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_glyph.h"
@@ -33,11 +33,11 @@ static int tilefile_tile_H = 16;
 
 // Debian uses a separate PIXMAPDIR
 #ifndef PIXMAPDIR
-#ifdef HACKDIR
-#define PIXMAPDIR HACKDIR
-#else
-#define PIXMAPDIR "."
-#endif
+# ifdef HACKDIR
+#  define PIXMAPDIR HACKDIR
+# else
+#  define PIXMAPDIR "."
+# endif
 #endif
 
 NetHackQtGlyphs::NetHackQtGlyphs()
@@ -157,7 +157,7 @@ NetHackQtGlyphs::drawBorderedCell(QPainter &painter, int glyph, int tileidx,
                        : (border == BORDER_BLESSED)
                            ? Qt::cyan
                            : Qt::white); // BORDER_DEFAULT
-        /* clang-format off */
+                                         /* clang-format off */
         // assuming 32x32, draw 34x34 rectangle from 0..33x0..33, outside glyph
 #if 0   /* Qt 5.11 drawRect(x,y,width,height) seems to have an off by 1 bug;
          * drawRect(0,0,34,34) is drawing at 0..34x0..34 which is 35x35;
