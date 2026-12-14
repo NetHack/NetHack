@@ -360,8 +360,8 @@ X11: remove the limit on the number of widgets managed in winlabel.c; it was
 	(pr #1668 by chasonr)
 Unix: don't complain about MAXPLAYERS with unknown command line param
 Qt: menus and toolbar buttons did not work correctly with ext cmd filtering
-Qt: menu windows in the Qt interface opened far too small — often a few rows
-	of a long inventory — and the inventory window was keeping whatever
+Qt: menu windows in the Qt interface opened far too small - often a few rows
+	of a long inventory - and the inventory window was keeping whatever
 	size it had the first time it was shown, because the core reuses one
 	window for WIN_INVEN and the layout's cached size hint was never
 	invalidated (pr #1671 by crissman)
@@ -379,6 +379,10 @@ idlecheckpoint config file option to update checkpoint files whenever an
 
 Platform- and/or Interface-Specific New Features
 ------------------------------------------------
+Nintendo 3DS: new window port (sys/3ds, libctru/citro2d based) that runs
+	on real hardware and in emulators; cross-compiled with CROSS_TO_3DS
+	using the devkitARM toolchain, with a 3dspkg target for .3dsx/.cia
+	packaging and a CI cross-compile job (pr #1755 by JorisGoosen)
 
 
 NetHack Community Patches (or Variation) Included
@@ -452,3 +456,5 @@ improve the performance of ensure_way_out() (used for Bustling Town), by
 	creating a list of points once and drawing from the list with a
 	swap-to-the-end shuffle, instead of rescanning the selection and
 	its bounds on every call
+clean up the code style used on files in win/Qt using .clang-format
+	(pr #1782 by ameliemcm)

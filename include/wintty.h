@@ -301,6 +301,7 @@ extern win_request_info *tty_ctrl_nhwindow(winid, int, win_request_info *);
 #ifdef TTY_PERM_INVENT
 extern void tty_refresh_inventory(int start, int stop, int y);
 extern boolean perminvent_on_right_side(void);
+extern void ttyinv_fixup_gm(int);
 #endif
 
 /* termcap is implied if NO_TERMS is not defined */
