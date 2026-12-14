@@ -14,31 +14,53 @@ extern "C" {
 #include "qt_post.h"
 #include "qt_click.h"
 
-namespace nethack_qt_ {
+namespace nethack_qt_
+{
 
-NetHackQtClickBuffer::NetHackQtClickBuffer() :
-    in(0), out(0)
+NetHackQtClickBuffer::NetHackQtClickBuffer() : in(0), out(0)
 {
 }
 
-bool NetHackQtClickBuffer::Empty() const { return in==out; }
-bool NetHackQtClickBuffer::Full() const { return (in+1)%maxclick==out; }
-
-void NetHackQtClickBuffer::Put(int x, int y, int mod)
+bool
+NetHackQtClickBuffer::Empty() const
 {
-    click[in].x=x;
-    click[in].y=y;
-    click[in].mod=mod;
-    in=(in+1)%maxclick;
+    return in == out;
+}
+bool
+NetHackQtClickBuffer::Full() const
+{
+    return (in + 1) % maxclick == out;
 }
 
-int NetHackQtClickBuffer::NextX() const { return click[out].x; }
-int NetHackQtClickBuffer::NextY() const { return click[out].y; }
-int NetHackQtClickBuffer::NextMod() const { return click[out].mod; }
-
-void NetHackQtClickBuffer::Get()
+void
+NetHackQtClickBuffer::Put(int x, int y, int mod)
 {
-    out=(out+1)%maxclick;
+    click[in].x = x;
+    click[in].y = y;
+    click[in].mod = mod;
+    in = (in + 1) % maxclick;
+}
+
+int
+NetHackQtClickBuffer::NextX() const
+{
+    return click[out].x;
+}
+int
+NetHackQtClickBuffer::NextY() const
+{
+    return click[out].y;
+}
+int
+NetHackQtClickBuffer::NextMod() const
+{
+    return click[out].mod;
+}
+
+void
+NetHackQtClickBuffer::Get()
+{
+    out = (out + 1) % maxclick;
 }
 
 } // namespace nethack_qt_
