@@ -31,7 +31,8 @@ objpdc/*
 objpdcwincon/*
 objpdcwingui/*
 bundle/*
-
+date1.tmp
+date2.tmp
 GNUmakefile
 GNUmakefile.depend
 .*.c
