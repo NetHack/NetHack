@@ -8,11 +8,9 @@
 #ifndef QT4DELAY_H
 #define QT4DELAY_H
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
-class NetHackQtDelay : QObject
-{
+class NetHackQtDelay : QObject {
 private:
     int msec;
     int m_timer;

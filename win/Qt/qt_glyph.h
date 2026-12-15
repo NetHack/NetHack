@@ -8,8 +8,7 @@
 #ifndef QT4GLYPH_H
 #define QT4GLYPH_H
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 enum border_code {
     NO_BORDER,
@@ -19,8 +18,7 @@ enum border_code {
     BORDER_BLESSED
 };
 
-class NetHackQtGlyphs
-{
+class NetHackQtGlyphs {
 public:
     bool no_tiles;
 

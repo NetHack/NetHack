@@ -38,8 +38,7 @@ extern "C" {
 #include "qt_icon.h"
 #include "qt_str.h"
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 /* clang-format off */
 NetHackQtLabelledIcon::NetHackQtLabelledIcon(QWidget *parent, const char *l) :
