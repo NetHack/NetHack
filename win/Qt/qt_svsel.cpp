@@ -114,8 +114,7 @@ QLayout: Attempting to add QLayout "" to QDialog "", which already has a layout
 int
 NetHackQtSavedGameSelector::choose()
 {
-#if defined( \
-    QWS) // probably safe with Qt 3, too (where show!=exec in QDialog).
+#if defined(QWS) // (where show!=exec in QDialog).
     if (qt_compact_mode)
         showMaximized();
 #endif
