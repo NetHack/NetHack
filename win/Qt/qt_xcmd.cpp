@@ -82,7 +82,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_xcmd.h"
@@ -120,12 +120,13 @@ interesting_command(unsigned indx, int cmds)
     if (!strcmp("?", extcmdlist[indx].ef_txt))
         return true;
     // some commands might have been compiled-out; don't show them
-    if ((extcmdlist[indx].flags & (CMD_NOT_AVAILABLE|INTERNALCMD)) != 0)
+    if ((extcmdlist[indx].flags & (CMD_NOT_AVAILABLE | INTERNALCMD)) != 0)
         return false;
     // if picking from normal mode-only don't show wizard mode commands
     // or if picking from wizard mode-only don't show normal commands
     if ((skip_wizard && (extcmdlist[indx].flags & WIZMODECMD) != 0)
-     || (cmds == wizard_cmds && (extcmdlist[indx].flags & WIZMODECMD) == 0))
+        || (cmds == wizard_cmds
+            && (extcmdlist[indx].flags & WIZMODECMD) == 0))
         return false;
     // autocomplete subset is essentially the traditional set of extended
     // commands; many can be invoked by Alt+char but not by ordinary char
@@ -137,6 +138,7 @@ interesting_command(unsigned indx, int cmds)
     return true;
 }
 
+/* clang-format off */
 NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
     QDialog(parent),
     prompt(new QLabel("#", this)),
@@ -145,16 +147,17 @@ NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
     set(qt_settings->xcmd_set),
     butoffset(0),
     exactmatchindx(xcmdNoMatch)
+/* clang-format on */
 {
     if (!WizardMode && set != normal_cmds)
         set = autocomplete_cmds; // {all,wizard}_cmds are wizard mode only
 
-    QVBoxLayout *xl = new QVBoxLayout(this);  // overall xcmd layout
+    QVBoxLayout *xl = new QVBoxLayout(this); // overall xcmd layout
     int butw = 50; // initial button width; will be increased if too small
     // should probably use the qt_settings font size as a spacing hint;
     // tiny font, tiny internal margins; small font, small margins;
     // medium or bigger, default margins (9 or 11?)
-    int spacing = qt_compact_mode ? 3 : -1;  // 0 would abut; -1 gives default
+    int spacing = qt_compact_mode ? 3 : -1; // 0 would abut; -1 gives default
 
     // first, the popup's controls: a row of buttons along the top;
     // the two padding widgets make the control buttons line up better
@@ -171,15 +174,15 @@ NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
     // Filter: change the [sub]set of commands that get shown;
     // presently only useful when running in wizard mode
     QPushButton *filter_btn = new QPushButton("Filter", this);
-#if 0   /* [later] normal vs autocomplete matters regardless of wizard mode */
+#if 0  /* [later] normal vs autocomplete matters regardless of wizard mode */
     if (!WizardMode) { // nothing to filter if not in wizard mode
         filter_btn->setEnabled(false); // gray the [Filter] button out
-#if 0   /* This works but makes [Reset] seem to be redundant. */
+# if 0 /* This works but makes [Reset] seem to be redundant. */
         // graying out may not be adequate; conceal [Filter] so that
         // players without access to wizard mode won't become concerned
         // about something that seems to them to always be disabled
         filter_btn->hide();
-#endif
+# endif
     }
 #endif
     filter_btn->setMinimumSize(filter_btn->sizeHint());
@@ -203,17 +206,15 @@ NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
     prompt->setFont(qt_settings->normalFixedFont());
 
     // grid title rather than overall popup title
-    const char *ctitle = ((set == all_cmds) // implies wizard mode
-                          ? "All commands"
-                          : (set == normal_cmds)
-                            ? (WizardMode ? "Normal mode commands"
-                                          : "Available commands")
-                            : (set == autocomplete_cmds)
-                              ? "Traditional extended commands"
-                              : (set == wizard_cmds)
-                                ? "Debug mode commands"
-                                : "(unknown)"); // won't happen
-    const QString &qtitle = QString(ctitle);
+    const char *ctitle =
+        ((set == all_cmds) // implies wizard mode
+             ? "All commands"
+             : (set == normal_cmds) ? (WizardMode ? "Normal mode commands"
+                                                  : "Available commands")
+               : (set == autocomplete_cmds) ? "Traditional extended commands"
+               : (set == wizard_cmds)       ? "Debug mode commands"
+                                            : "(unknown)"); // won't happen
+    const QString& qtitle = QString(ctitle);
     // rectangular grid to hold a button for each extended command name
     QGroupBox *grid = new QGroupBox(); /* new QGroupBox(title, this); */
     // used to connect the buttons with their click handling routine
@@ -274,11 +275,11 @@ NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
        as an extended command, that resulted in so many rows that some of
        the grid was chopped off at the bottom of the screen and the buttons
        in that portion were out of reach */
-    unsigned ncols = (set == all_cmds) ? 9
-                     : (set == normal_cmds) ? 8
-                       : (set == autocomplete_cmds) ? (WizardMode ? 6 : 5)
-                         : (set == wizard_cmds) ? (byRow ? 6 : 5)
-                           : 1; // can't happen
+    unsigned ncols = (set == all_cmds)            ? 9
+                     : (set == normal_cmds)       ? 8
+                     : (set == autocomplete_cmds) ? (WizardMode ? 6 : 5)
+                     : (set == wizard_cmds)       ? (byRow ? 6 : 5)
+                                                  : 1; // can't happen
     unsigned nrows = (ncmds + ncols - 1) / ncols;
     /*
      * Grid layout:  by-column is the default.  Can be toggled by clicking
@@ -344,11 +345,12 @@ NetHackQtExtCmdRequestor::NetHackQtExtCmdRequestor(QWidget *parent) :
 
     bl->activate();
     xl->activate();
-    resize(1,1);
+    resize(1, 1);
 }
 
 // Click handler for the ExtCmdRequestor widget
-int NetHackQtExtCmdRequestor::Button(int butnum)
+int
+NetHackQtExtCmdRequestor::Button(int butnum)
 {
     // 0..3 are control buttons, 4..N+3 are choice buttons.
     // Widget return value is -1 for cancel (via reject), xcmdNoMatch
@@ -379,14 +381,16 @@ int NetHackQtExtCmdRequestor::Button(int butnum)
 }
 
 // Respond to a click on the [Cancel] button
-void NetHackQtExtCmdRequestor::Cancel()
+void
+NetHackQtExtCmdRequestor::Cancel()
 {
     reject();
     /*NOTREACHED*/
 }
 
 // Respond to a click on the [Filter] button
-void NetHackQtExtCmdRequestor::Filter()
+void
+NetHackQtExtCmdRequestor::Filter()
 {
     do {
         if (++set > std::max(std::max(all_cmds, normal_cmds),
@@ -405,7 +409,8 @@ void NetHackQtExtCmdRequestor::Filter()
 }
 
 // Respond to a click on the [Layout] button
-void NetHackQtExtCmdRequestor::Layout()
+void
+NetHackQtExtCmdRequestor::Layout()
 {
     byRow = !byRow;
     Retry();
@@ -413,7 +418,8 @@ void NetHackQtExtCmdRequestor::Layout()
 }
 
 // Respond to a click on the [Reset] button
-void NetHackQtExtCmdRequestor::Reset()
+void
+NetHackQtExtCmdRequestor::Reset()
 {
     // clear any typed text first (in case future changes are made to
     // remember it across accept (retry); that would be intended for the
@@ -432,14 +438,15 @@ void NetHackQtExtCmdRequestor::Reset()
         /*NOTREACHED*/
     }
 
-    if (clearprompt) {   // was a subset, now need to show full set
+    if (clearprompt) { // was a subset, now need to show full set
         DefaultActionIsCancel(true); // in case keyPressEvent cleared it
         enableButtons(); // redraws the grid after discarding typed text above
     }
 }
 
 // Return to ExtCmdRequestor::get()'s caller in order to be called back
-void NetHackQtExtCmdRequestor::Retry()
+void
+NetHackQtExtCmdRequestor::Retry()
 {
     // remember the current settings; they'll persist until changed again
     qt_settings->updateXcmd(byRow, set);
@@ -458,10 +465,11 @@ void NetHackQtExtCmdRequestor::Retry()
 #define KILL_CHAR Ctrl('u')
 
 // used by keyPressEvent() and enableButtons()
-static const QString &rest = "rest"; // informal synonym for "wait"
+static const QString& rest = "rest"; // informal synonym for "wait"
 
 // Receive the next character of typed input
-void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
+void
+NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
 {
     /*
      * This will select a command outright--as soon as enough chars
@@ -486,16 +494,16 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
         // but keeps prompting; <escape> when response is empty cancels.
         // Kill gets rid of pending text, if any, and always re-prompts.
         if (uc == '\033' && promptstr == "#")
-            reject(); // cancel() if ESC used when string is empty
+            reject();         // cancel() if ESC used when string is empty
         prompt->setText("#"); // reset to empty ('#' is always present)
         enableButtons();
     } else if (uc == '\b' || uc == '\177') {
-	if (promptstr != "#")
-	    prompt->setText(promptstr.left(promptstr.size() - 1));
+        if (promptstr != "#")
+            prompt->setText(promptstr.left(promptstr.size() - 1));
         enableButtons();
     } else if ((uc < ' ' && !(uc == '\n' || uc == '\r'))
                || uc > std::max('z', 'Z')) {
-	reject(); // done()
+        reject(); // done()
     } else {
         /*
          * <return> or <space> is necessary if one command is a
@@ -535,7 +543,7 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
         for (unsigned i = 0; extcmdlist[i].ef_txt; ++i) {
             if (!interesting_command(i, set))
                 continue;
-            const QString &cmdtxt = QString(extcmdlist[i].ef_txt);
+            const QString& cmdtxt = QString(extcmdlist[i].ef_txt);
             if (cmdtxt.startsWith(typedstr)) {
                 bool is_exact = (cmdtxt == typedstr);
                 if (checkexact) {
@@ -551,15 +559,14 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
                         break;
                     matchindx = i;
                 }
-	    }
-	}
-	if (matches == 1) {
+            }
+        }
+        if (matches == 1) {
             done(matchindx + 1);
         } else if (checkexact) {
             // <return> or <space> without a pending exact match; cancel
             reject();
-        } else if (matches >= 2
-                   || promptstr.mid(1, len) == rest.left(len)) {
+        } else if (matches >= 2 || promptstr.mid(1, len) == rest.left(len)) {
             // update the text-so-far
             prompt->setText(promptstr);
         } else if (saveexactmatchindx != xcmdNoMatch) {
@@ -578,9 +585,10 @@ void NetHackQtExtCmdRequestor::keyPressEvent(QKeyEvent *event)
 }
 
 // Actual widget execution, used after calling NetHackQtExtCmdRequestor().
-int NetHackQtExtCmdRequestor::get()
+int
+NetHackQtExtCmdRequestor::get()
 {
-    resize(1,1); // pack
+    resize(1, 1); // pack
     centerOnMain(this);
     /*
      * The main window's menus and toolbar buttons queue a "#cmdname"
@@ -626,14 +634,15 @@ int NetHackQtExtCmdRequestor::get()
         // else unknown or ambiguous; let the popup deal with it
     }
     if (result() == xcmdNone)
-	exec();
+        exec();
 
     int ret = result() - 1;
     return ret;
 }
 
 // Enable only buttons that match the current prompt string
-void NetHackQtExtCmdRequestor::enableButtons()
+void
+NetHackQtExtCmdRequestor::enableButtons()
 {
     QString typedstr = prompt->text().mid(1); // skip the '#'
     std::size_t len = typedstr.size();
@@ -644,10 +653,10 @@ void NetHackQtExtCmdRequestor::enableButtons()
     // remaining buttons were widened to take the space.  Now the grid is
     // forced to have fixed layout (via stretch settings in constructor).
     for (auto b = buttons.begin(); b != buttons.end(); ++b) {
-        const QString &buttext = (*b)->text();
-        bool showit = (buttext.left(len) == typedstr
-                       || (buttext.contains("(rest)")
-                           && typedstr == rest.left(len)));
+        const QString& buttext = (*b)->text();
+        bool showit =
+            (buttext.left(len) == typedstr
+             || (buttext.contains("(rest)") && typedstr == rest.left(len)));
         (*b)->setVisible(showit);
     }
 }
