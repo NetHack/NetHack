@@ -7,8 +7,8 @@
 namespace nethack_qt_ {
 
 class KTopLevelWidget : public QMainWindow {
-        Q_OBJECT
+    Q_OBJECT
 };
 
-}
+} // namespace nethack_qt_
 #endif
