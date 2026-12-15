@@ -66,10 +66,6 @@ free_all_glyphmap_u(void)
 
     for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
         if (glyphmap[glyph].u) {
-#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)
-            if (WINDOWPORT(tty))
-                ttyinv_fixup_gm(glyph);
-#endif
             if (glyphmap[glyph].u->utf8str) {
                 free(glyphmap[glyph].u->utf8str);
                 glyphmap[glyph].u->utf8str = 0;
@@ -78,6 +74,10 @@ free_all_glyphmap_u(void)
             free(glyphmap[glyph].u);
             glyphmap[glyph].u = 0;
         }
+#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)
+        if (WINDOWPORT(tty))
+            ttyinv_fixup_gm(glyph);
+#endif
     }
     /* Prevent use after free from gg.gbuf */
     for (y = 0; y < ROWNO; ++y) {

@@ -25,8 +25,7 @@ extern "C" {
 
 extern short glyph2tile[]; // from tile.c
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 static int tilefile_tile_W = 16;
 static int tilefile_tile_H = 16;

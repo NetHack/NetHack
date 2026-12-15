@@ -84,13 +84,13 @@ extern "C" {
 #include "hack.h"
 
 extern const char *const enc_stat[]; /* from botl.c */
-extern const char *const hu_stat[]; /* from eat.c */
+extern const char *const hu_stat[];  /* from eat.c */
 }
 
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_stat.h"
@@ -102,7 +102,7 @@ extern const char *const hu_stat[]; /* from eat.c */
 extern int qt_compact_mode;
 
 namespace nethack_qt_ {
-
+/* clang-format off */
 NetHackQtStatusWindow::NetHackQtStatusWindow() :
     /* first three rows:  hitpoint bar, title (plname the Rank), location */
     hpbar_health(this),
@@ -158,6 +158,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     had_exp(false),
     had_score(false),
     prev_versinfo(0U)
+/* clang-format on */
 {
     if (!qt_compact_mode) {
         int w = NetHackQtBind::mainWidget()->width();
@@ -236,11 +237,11 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     // separator lines
 #if __cplusplus >= 202002L
     hline1.setFrameStyle(static_cast<int>(QFrame::HLine)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
     hline2.setFrameStyle(static_cast<int>(QFrame::HLine)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
     hline3.setFrameStyle(static_cast<int>(QFrame::HLine)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
 #else
     hline1.setFrameStyle(QFrame::HLine | QFrame::Sunken);
     hline2.setFrameStyle(QFrame::HLine | QFrame::Sunken);
@@ -252,9 +253,9 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     // vertical separators for condensed layout (statuslines:2)
 #if __cplusplus >= 202002L
     vline1.setFrameStyle(static_cast<int>(QFrame::VLine)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
     vline2.setFrameStyle(static_cast<int>(QFrame::VLine)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
 #else
     vline1.setFrameStyle(QFrame::VLine | QFrame::Sunken);
     vline2.setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -281,40 +282,40 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     vbox->addWidget(&dlevel);
     vbox->addWidget(&hline1);
     QHBoxLayout *charbox = new QHBoxLayout(); // Characteristics
-        charbox->addWidget(&str);
-        charbox->addWidget(&dex);
-        charbox->addWidget(&con);
-        charbox->addWidget(&intel);
-        charbox->addWidget(&wis);
-        charbox->addWidget(&cha);
-        if (!spreadout) {
-            // when condensed, include Alignment with Characteristics
-            charbox->addWidget(&vline1); // show a short vertical separator
-            charbox->addWidget(&align);
-        }
+    charbox->addWidget(&str);
+    charbox->addWidget(&dex);
+    charbox->addWidget(&con);
+    charbox->addWidget(&intel);
+    charbox->addWidget(&wis);
+    charbox->addWidget(&cha);
+    if (!spreadout) {
+        // when condensed, include Alignment with Characteristics
+        charbox->addWidget(&vline1); // show a short vertical separator
+        charbox->addWidget(&align);
+    }
     vbox->addLayout(charbox);
     vbox->addWidget(&hline2);
     QHBoxLayout *statbox = new QHBoxLayout(); // core status fields
-        statbox->addWidget(&hp);
-        statbox->addWidget(&power);
-        statbox->addWidget(&ac);
-        statbox->addWidget(&level);
-        if (spreadout) {
-            // when not condensed, put a blank field in front of Gold;
-            // Time and Score will be shown on their own separate line
-            statbox->addWidget(&blank1); // empty column #5 of 6
-            statbox->addWidget(&gold);
-        } else {
-            // when condensed, display Time and Score on HP,...,Gold row
-#ifndef SCORE_ON_BOTL
-            statbox->addWidget(&blank1); // empty column #5 of 7
-#else
-            statbox->addWidget(&score);  // usually empty column #5
-#endif
-            statbox->addWidget(&gold);   // columns 6 and maybe empty 7
-            statbox->addWidget(&vline2); // padding between 6 and 7; not shown
-            statbox->addWidget(&time);
-        }
+    statbox->addWidget(&hp);
+    statbox->addWidget(&power);
+    statbox->addWidget(&ac);
+    statbox->addWidget(&level);
+    if (spreadout) {
+        // when not condensed, put a blank field in front of Gold;
+        // Time and Score will be shown on their own separate line
+        statbox->addWidget(&blank1); // empty column #5 of 6
+        statbox->addWidget(&gold);
+    } else {
+        // when condensed, display Time and Score on HP,...,Gold row
+# ifndef SCORE_ON_BOTL
+        statbox->addWidget(&blank1); // empty column #5 of 7
+# else
+        statbox->addWidget(&score); // usually empty column #5
+# endif
+        statbox->addWidget(&gold);   // columns 6 and maybe empty 7
+        statbox->addWidget(&vline2); // padding between 6 and 7; not shown
+        statbox->addWidget(&time);
+    }
     vbox->addLayout(statbox);
     vbox->addWidget(&hline3); // separator before Time+Score or Conditions
     if (spreadout) {
@@ -323,46 +324,47 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         // TODO? when neither will be shown, set their heights smaller
         // and if either gets toggled On, set height back to normal
         QHBoxLayout *timebox = new QHBoxLayout();
-            timebox->addWidget(&time);
-            timebox->addWidget(&score);
+        timebox->addWidget(&time);
+        timebox->addWidget(&score);
         vbox->addLayout(timebox);
     }
     QHBoxLayout *condbox = new QHBoxLayout(); // Conditions
-        if (spreadout) {
-            // when not condensed, include Alignment with Conditions to
-            // spread things out and also so that their row is never empty
-            condbox->addWidget(&align);
-        } else {
-            // otherwise place a padding widget on this row; it will be
-            // hidden if any Conditions are shown, or shown (with blank
-            // icon and empty text) when there aren't any, reserving
-            // space (the height of the row) for later conditions
-            condbox->addWidget(&blank2);
-        }
-        condbox->addWidget(&hunger);
-        condbox->addWidget(&encumber);
-        condbox->addWidget(&stoned);
-        condbox->addWidget(&slimed);
-        condbox->addWidget(&strngld);
-        condbox->addWidget(&sick_fp);
-        condbox->addWidget(&sick_il);
-        condbox->addWidget(&stunned);
-        condbox->addWidget(&confused);
-        condbox->addWidget(&hallu);
-        condbox->addWidget(&blind);
-        condbox->addWidget(&deaf);
-        condbox->addWidget(&lev);
-        condbox->addWidget(&fly);
-        condbox->addWidget(&ride);
-        condbox->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        // left justify conditions, whether 'vers' is present or absent
-        int stretch = 0;
-        condbox->addStretch(++stretch);       // stretch==1
-        // to right justify 'vers', use bigger stretch than condbox separator
-        condbox->addWidget(&vers, ++stretch,  // stretch==2
-                // text is below a blank icon, so bottom-aligned with the rest
-                // of the line with its text centered within that bottom area
-                           Qt::AlignRight | Qt::AlignVCenter);
+    if (spreadout) {
+        // when not condensed, include Alignment with Conditions to
+        // spread things out and also so that their row is never empty
+        condbox->addWidget(&align);
+    } else {
+        // otherwise place a padding widget on this row; it will be
+        // hidden if any Conditions are shown, or shown (with blank
+        // icon and empty text) when there aren't any, reserving
+        // space (the height of the row) for later conditions
+        condbox->addWidget(&blank2);
+    }
+    condbox->addWidget(&hunger);
+    condbox->addWidget(&encumber);
+    condbox->addWidget(&stoned);
+    condbox->addWidget(&slimed);
+    condbox->addWidget(&strngld);
+    condbox->addWidget(&sick_fp);
+    condbox->addWidget(&sick_il);
+    condbox->addWidget(&stunned);
+    condbox->addWidget(&confused);
+    condbox->addWidget(&hallu);
+    condbox->addWidget(&blind);
+    condbox->addWidget(&deaf);
+    condbox->addWidget(&lev);
+    condbox->addWidget(&fly);
+    condbox->addWidget(&ride);
+    condbox->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    // left justify conditions, whether 'vers' is present or absent
+    int stretch = 0;
+    condbox->addStretch(++stretch); // stretch==1
+    // to right justify 'vers', use bigger stretch than condbox separator
+    condbox->addWidget(
+        &vers, ++stretch, // stretch==2
+        // text is below a blank icon, so bottom-aligned with the rest
+        // of the line with its text centered within that bottom area
+        Qt::AlignRight | Qt::AlignVCenter);
     vbox->addLayout(condbox);
     setLayout(vbox);
 #endif
@@ -371,13 +373,14 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     doUpdate();
 }
 
-void NetHackQtStatusWindow::doUpdate()
+void
+NetHackQtStatusWindow::doUpdate()
 {
-    const QFont& large=qt_settings->largeFont();
+    const QFont& large = qt_settings->largeFont();
     name.setFont(large);
     dlevel.setFont(large);
 
-    const QFont& normal=qt_settings->normalFont();
+    const QFont& normal = qt_settings->normalFont();
     str.setFont(normal);
     dex.setFont(normal);
     con.setFont(normal);
@@ -421,28 +424,37 @@ void NetHackQtStatusWindow::doUpdate()
     updateStats();
 }
 
-QWidget* NetHackQtStatusWindow::Widget() { return this; }
+QWidget *
+NetHackQtStatusWindow::Widget()
+{
+    return this;
+}
 
-void NetHackQtStatusWindow::Clear()
+void
+NetHackQtStatusWindow::Clear()
 {
 }
-void NetHackQtStatusWindow::Display(bool block UNUSED)
+void
+NetHackQtStatusWindow::Display(bool block UNUSED)
 {
 }
-void NetHackQtStatusWindow::CursorTo(int,int y)
+void
+NetHackQtStatusWindow::CursorTo(int, int y)
 {
-    cursy=y;
+    cursy = y;
 }
-void NetHackQtStatusWindow::PutStr(int attr UNUSED, const QString& text UNUSED)
+void
+NetHackQtStatusWindow::PutStr(int attr UNUSED, const QString& text UNUSED)
 {
     // do a complete update when line 0 is done (as per X11 fancy status)
-    if (cursy==0) updateStats();
+    if (cursy == 0)
+        updateStats();
 }
 
 #if 0 // RLC
 void NetHackQtStatusWindow::resizeEvent(QResizeEvent*)
 {
-#if 0
+# if 0
     const float SP_name=0.13; //     <Name> the <Class> (large)
     const float SP_dlev=0.13; //   Level 3 in The Dungeons of Doom (large)
     const float SP_atr1=0.25; //  STR   DEX   CON   INT   WIS   CHA
@@ -517,13 +529,13 @@ void NetHackQtStatusWindow::resizeEvent(QResizeEvent*)
     lev.setGeometry(x,y,iw,lh); x+=iw;
     fly.setGeometry(x,y,iw,lh); x+=iw;
     ride.setGeometry(x,y,iw,lh); x+=iw;
-#if 0
+#  if 0
     // [not fully implemented; this big chunk of code is no longer used]
     //X = [get version, set font, measure width of version string]
     vers.setGeometry(width() - X, y, width(), lh); x=width();
-#endif
+#  endif
     x=0; y+=lh;
-#else
+# else
     // This is clumsy.  But QLayout objects are proving balky.
 
     int row[10];
@@ -531,21 +543,22 @@ void NetHackQtStatusWindow::resizeEvent(QResizeEvent*)
     row[0] = name.sizeHint().height();
     row[1] = dlevel.sizeHint().height();
     row[2] = h.sizeHint().height();
-#endif
+# endif
 }
 #endif
-
 
 /*
  * Set all widget values to a null string.  This is used after all spacings
  * have been calculated so that when the window is popped up we don't get all
  * kinds of funny values being displayed.  [Actually it isn't used at all.]
  */
-void NetHackQtStatusWindow::nullOut()
+void
+NetHackQtStatusWindow::nullOut()
 {
 }
 
-void NetHackQtStatusWindow::fadeHighlighting()
+void
+NetHackQtStatusWindow::fadeHighlighting()
 {
     name.dissipateHighlight();
     dlevel.dissipateHighlight();
@@ -586,7 +599,8 @@ void NetHackQtStatusWindow::fadeHighlighting()
 }
 
 // hitpointbar: two panels: left==current health, right==missing max health
-QHBoxLayout *NetHackQtStatusWindow::InitHitpointBar()
+QHBoxLayout *
+NetHackQtStatusWindow::InitHitpointBar()
 {
     hpbar_health.setFrameStyle(QFrame::NoFrame);
     hpbar_health.setMaximumHeight(9);
@@ -616,23 +630,24 @@ QHBoxLayout *NetHackQtStatusWindow::InitHitpointBar()
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 // when hitpoint bar is enabled, calculate and draw it, otherwise remove it
-void NetHackQtStatusWindow::HitpointBar()
+void
+NetHackQtStatusWindow::HitpointBar()
 {
     // a style sheet is used to specify color for otherwise blank labels;
     // barcolors[][*]: column [0=left] is current health, [1=right] is injury
-    static const char
-    *styleformat = "QLabel { background-color : %s ; color : transparent ;"
-                           " min-width : %d ; max-width %d }",
-    *barcolors[6][2] = {
-        { "black",   "black"     },  // 100%   /* second black never shown */
-        { "blue",    "darkBlue"  },  //75..99
-        /* gray is darker than darkGray for some reason (at least on OSX);
+    static const char *
+        styleformat = "QLabel { background-color : %s ; color : transparent ;"
+                      " min-width : %d ; max-width %d }",
+       *barcolors[6][2] = {
+           { "black",   "black"     }, // 100%   /* second black never shown */
+           { "blue",    "darkBlue"  }, //75..99
+           /* gray is darker than darkGray for some reason (at least on OSX);
            default green is too dark compared to blue, yellow, orange,
            and red so is changed here to green.lighter(150) */
-        { "#00c000", "gray"      },  //50..74  /* "green"=="#008000" */
-        { "yellow",  "darkGray"  },  //25..49
-        { "orange",  "lightGray" },  //10..24
-        { "red",     "white"     },  // 0..9
+           { "#00c000", "gray"      }, //50..74  /* "green"=="#008000" */
+           { "yellow",  "darkGray"  }, //25..49
+           { "orange",  "lightGray" }, //10..24
+           { "red",     "white"     }, // 0..9
     };
 
     /*
@@ -643,15 +658,12 @@ void NetHackQtStatusWindow::HitpointBar()
      * shown when injured and indicates missing amount of maximum health.
      */
     if (iflags.wc2_hitpointbar) {
-        int colorindx, w,
-            ihp = Upolyd ? u.mh : u.uhp,
-            ihpmax = Upolyd ? u.mhmax : u.uhpmax;
+        int colorindx, w, ihp = Upolyd ? u.mh : u.uhp,
+                          ihpmax = Upolyd ? u.mhmax : u.uhpmax;
         ihp = std::max(std::min(ihp, ihpmax), 0);
-        int pct = 100 * ihp / ihpmax,
-            lox = hline1.x(),
+        int pct = 100 * ihp / ihpmax, lox = hline1.x(),
             hix = lox + hline1.width() - 1;
-        QRect geoH = hpbar_health.geometry(),
-              geoI = hpbar_injury.geometry();
+        QRect geoH = hpbar_health.geometry(), geoI = hpbar_injury.geometry();
         QString styleH, styleI;
 
         if (ihp < ihpmax) {
@@ -660,11 +672,11 @@ void NetHackQtStatusWindow::HitpointBar()
             // above the usual threshold (which will happen when maximum
             // health is very low); do a similar threshold override for
             // orange even though it can be distracting for low level hero
-            colorindx = (pct < 10 || ihp < 5) ? 5       // red    | white
-                        : (pct < 25 || ihp < 10 ) ? 4   // orange | lightGray
-                          : (pct < 50) ? 3              // yellow | darkGray*
-                            : (pct < 75) ? 2            // green  | gray*
-                              : 1;                      // blue   | darkBlue
+            colorindx = (pct < 10 || ihp < 5)    ? 5  // red    | white
+                        : (pct < 25 || ihp < 10) ? 4  // orange | lightGray
+                        : (pct < 50)             ? 3  // yellow | darkGray*
+                        : (pct < 75)             ? 2  // green  | gray*
+                                                 : 1; // blue   | darkBlue
 
             int pxl_health = (hix - lox + 1) * ihp / ihpmax;
             geoH.setRight(std::min(lox + pxl_health - 1, hix));
@@ -731,10 +743,13 @@ RESTORE_WARNING_FORMAT_NONLITERAL
  *
  * [**] HD is shown instead of level and exp when hero is polymorphed.
  */
-void NetHackQtStatusWindow::updateStats()
+void
+NetHackQtStatusWindow::updateStats()
 {
-    if (!parentWidget()) return;
-    if (cursy != 0) return; /* do a complete update when line 0 is done */
+    if (!parentWidget())
+        return;
+    if (cursy != 0)
+        return; /* do a complete update when line 0 is done */
 
     QString buf;
 
@@ -752,13 +767,13 @@ void NetHackQtStatusWindow::updateStats()
 
     int st = ACURR(A_STR);
     if (st > STR18(100)) {
-        buf = nh_qsprintf("Str:%d", st - 100);        // 19..25
+        buf = nh_qsprintf("Str:%d", st - 100); // 19..25
     } else if (st == STR18(100)) {
-        buf = nh_qsprintf("Str:18/**");               // 18/100
+        buf = nh_qsprintf("Str:18/**"); // 18/100
     } else if (st > 18) {
-        buf = nh_qsprintf("Str:18/%02d", st - 18);    // 18/01..18/99
+        buf = nh_qsprintf("Str:18/%02d", st - 18); // 18/01..18/99
     } else {
-        buf = nh_qsprintf("Str:%d", st);              //  3..18
+        buf = nh_qsprintf("Str:%d", st); //  3..18
     }
     str.setLabel(buf, NetHackQtLabelledIcon::NoNum, (long) st);
     dex.setLabel("Dex:", (long) ACURR(A_DEX));
@@ -773,7 +788,7 @@ void NetHackQtStatusWindow::updateStats()
     long qt_uhs = 0L;
     const char *hung = hu_stat[u.uhs];
     QString qhung = QString(hung).trimmed();
-    if (hung[0]==' ') {
+    if (hung[0] == ' ') {
         if (!hunger.isHidden()) {
             hunger.setLabel("", NetHackQtLabelledIcon::NoNum, qt_uhs);
             hunger.hide();
@@ -784,21 +799,33 @@ void NetHackQtStatusWindow::updateStats()
         // but better than weak or fainting; the u.uhs enum values
         // order them differently so we jump through a hoop
         switch (u.uhs) {
-        case NOT_HUNGRY: qt_uhs = 0L; break;
-        case HUNGRY:     qt_uhs = 1L; break;
-        case SATIATED:   qt_uhs = 2L; break;
-        case WEAK:       qt_uhs = 3L; break;
-        case FAINTING:   qt_uhs = 4L; break;
-        default:         qt_uhs = 5L; break; // fainted, starved
+        case NOT_HUNGRY:
+            qt_uhs = 0L;
+            break;
+        case HUNGRY:
+            qt_uhs = 1L;
+            break;
+        case SATIATED:
+            qt_uhs = 2L;
+            break;
+        case WEAK:
+            qt_uhs = 3L;
+            break;
+        case FAINTING:
+            qt_uhs = 4L;
+            break;
+        default:
+            qt_uhs = 5L;
+            break; // fainted, starved
         }
         hunger.setIcon(u.uhs ? p_hungry : p_satiated, qhung.toLower());
         hunger.setLabel(qhung, NetHackQtLabelledIcon::NoNum, qt_uhs);
         hunger.ForceResize();
-	++k, hunger.show();
+        ++k, hunger.show();
     }
     long encindx = (long) near_capacity();
     const char *enc = enc_stat[encindx];
-    if (enc[0]==' ' || !enc[0]) {
+    if (enc[0] == ' ' || !enc[0]) {
         if (!encumber.isHidden()) {
             encumber.setLabel("", NetHackQtLabelledIcon::NoNum, encindx);
             encumber.hide();
@@ -807,38 +834,71 @@ void NetHackQtStatusWindow::updateStats()
         encumber.setIcon(p_encumber[encindx - 1], QString(enc).toLower());
         encumber.setLabel(enc, NetHackQtLabelledIcon::NoNum, encindx);
         encumber.ForceResize();
-	++k, encumber.show();
+        ++k, encumber.show();
     }
 
-    if (Stoned) ++k, stoned.show(); else stoned.hide();
-    if (Slimed) ++k, slimed.show(); else slimed.hide();
-    if (Strangled) ++k, strngld.show(); else strngld.hide();
+    if (Stoned)
+        ++k, stoned.show();
+    else
+        stoned.hide();
+    if (Slimed)
+        ++k, slimed.show();
+    else
+        slimed.hide();
+    if (Strangled)
+        ++k, strngld.show();
+    else
+        strngld.hide();
     if (Sick) {
         /* FoodPois or TermIll or both */
-	if (u.usick_type & SICK_VOMITABLE) { /* food poisoning */
-	    ++k, sick_fp.show();
-	} else {
-	    sick_fp.hide();
-	}
-	if (u.usick_type & SICK_NONVOMITABLE) { /* terminally ill */
-	    ++k, sick_il.show();
-	} else {
-	    sick_il.hide();
-	}
+        if (u.usick_type & SICK_VOMITABLE) { /* food poisoning */
+            ++k, sick_fp.show();
+        } else {
+            sick_fp.hide();
+        }
+        if (u.usick_type & SICK_NONVOMITABLE) { /* terminally ill */
+            ++k, sick_il.show();
+        } else {
+            sick_il.hide();
+        }
     } else {
-	sick_fp.hide();
-	sick_il.hide();
+        sick_fp.hide();
+        sick_il.hide();
     }
-    if (Stunned) ++k, stunned.show(); else stunned.hide();
-    if (Confusion) ++k, confused.show(); else confused.hide();
-    if (Hallucination) ++k, hallu.show(); else hallu.hide();
-    if (Blind) ++k, blind.show(); else blind.hide();
-    if (Deaf) ++k, deaf.show(); else deaf.hide();
+    if (Stunned)
+        ++k, stunned.show();
+    else
+        stunned.hide();
+    if (Confusion)
+        ++k, confused.show();
+    else
+        confused.hide();
+    if (Hallucination)
+        ++k, hallu.show();
+    else
+        hallu.hide();
+    if (Blind)
+        ++k, blind.show();
+    else
+        blind.hide();
+    if (Deaf)
+        ++k, deaf.show();
+    else
+        deaf.hide();
 
     // flying is blocked when levitating, so Lev and Fly are mutually exclusive
-    if (Levitation) ++k, lev.show(); else lev.hide();
-    if (Flying) ++k, fly.show(); else fly.hide();
-    if (u.usteed) ++k, ride.show(); else ride.hide();
+    if (Levitation)
+        ++k, lev.show();
+    else
+        lev.hide();
+    if (Flying)
+        ++k, fly.show();
+    else
+        fly.hide();
+    if (u.usteed)
+        ++k, ride.show();
+    else
+        ride.hide();
 
     // version is optional; displayed to the right of conditions when present
     if (::flags.showvers) {
@@ -848,7 +908,8 @@ void NetHackQtStatusWindow::updateStats()
             vers.setLabel(QString(cvers));
             // FIXME: this shouldn't be necessary but without hide() before
             // forthcoming show(), the new value isn't appearing
-            if (!vers.isHidden()) vers.hide();
+            if (!vers.isHidden())
+                vers.hide();
             prev_versinfo = ::flags.versinfo;
         }
         ++k, vers.show();
@@ -856,10 +917,10 @@ void NetHackQtStatusWindow::updateStats()
         vers.hide();
 
     if (Upolyd) {
-	buf = nh_capitalize_words(pmname(&mons[u.umonnum],
-                                  ::flags.female ? FEMALE : MALE));
+        buf = nh_capitalize_words(
+            pmname(&mons[u.umonnum], ::flags.female ? FEMALE : MALE));
     } else {
-	buf = rank_of(u.ulevel, svp.pl_character[0], ::flags.female);
+        buf = rank_of(u.ulevel, svp.pl_character[0], ::flags.female);
     }
     QString buf2;
     char buf3[BUFSZ];
@@ -868,8 +929,8 @@ void NetHackQtStatusWindow::updateStats()
     name.setLabel(buf2, NetHackQtLabelledIcon::NoNum, u.ulevel);
 
     if (!describe_level(buf3, 0)) {
-	Sprintf(buf3, "%s, level %d",
-                svd.dungeons[u.uz.dnum].dname, ::depth(&u.uz));
+        Sprintf(buf3, "%s, level %d", svd.dungeons[u.uz.dnum].dname,
+                ::depth(&u.uz));
     }
     dlevel.setLabel(buf3);
 
@@ -945,8 +1006,8 @@ void NetHackQtStatusWindow::updateStats()
         pxmp = &p_chaotic;
         // Unaligned should never happen
         text = (u.ualign.type == A_CHAOTIC) ? "Chaotic"
-               : (u.ualign.type == A_NONE) ? "unaligned"
-                 : "other?";
+               : (u.ualign.type == A_NONE)  ? "unaligned"
+                                            : "other?";
     }
     qtext = nh_qsprintf("%sly aligned", text);
     align.setIcon(*pxmp, qtext.toLower());
@@ -1011,61 +1072,61 @@ void NetHackQtStatusWindow::updateStats()
 #endif /* SCORE_ON_BOTL */
 
     if (first_set) {
-	first_set=false;
+        first_set = false;
 
         /*
          * Default compareMode is BiggerIsBetter:  an increased value
          * is an improvement.
          */
-	name.highlightWhenChanging();
+        name.highlightWhenChanging();
         dlevel.highlightWhenChanging();
-            dlevel.setCompareMode(NeitherIsBetter);
+        dlevel.setCompareMode(NeitherIsBetter);
 
-	str.highlightWhenChanging();
-	dex.highlightWhenChanging();
-	con.highlightWhenChanging();
-	intel.highlightWhenChanging();
-	wis.highlightWhenChanging();
-	cha.highlightWhenChanging();
+        str.highlightWhenChanging();
+        dex.highlightWhenChanging();
+        con.highlightWhenChanging();
+        intel.highlightWhenChanging();
+        wis.highlightWhenChanging();
+        cha.highlightWhenChanging();
 
-	hp.highlightWhenChanging();
-	power.highlightWhenChanging();
+        hp.highlightWhenChanging();
+        power.highlightWhenChanging();
         ac.highlightWhenChanging();
-            ac.setCompareMode(SmallerIsBetter);
-	level.highlightWhenChanging();
-	gold.highlightWhenChanging();
+        ac.setCompareMode(SmallerIsBetter);
+        level.highlightWhenChanging();
+        gold.highlightWhenChanging();
 
         // don't highlight 'time' because it changes almost continuously
         // [if we did highlight it, we wouldn't show increase as 'Better']
         //time.highlightWhenChanging(); time.setCompareMode(NeitherIsBetter);
-	score.highlightWhenChanging();
+        score.highlightWhenChanging();
 
         align.highlightWhenChanging();
-            align.setCompareMode(NeitherIsBetter);
+        align.setCompareMode(NeitherIsBetter);
 
-	hunger.highlightWhenChanging();
-            hunger.setCompareMode(SmallerIsBetter);
-	encumber.highlightWhenChanging();
-            encumber.setCompareMode(SmallerIsBetter);
-	stoned.highlightWhenChanging();
-	slimed.highlightWhenChanging();
-	strngld.highlightWhenChanging();
-	sick_fp.highlightWhenChanging();
-	sick_il.highlightWhenChanging();
-	stunned.highlightWhenChanging();
-	confused.highlightWhenChanging();
-	hallu.highlightWhenChanging();
-	blind.highlightWhenChanging();
-	deaf.highlightWhenChanging();
+        hunger.highlightWhenChanging();
+        hunger.setCompareMode(SmallerIsBetter);
+        encumber.highlightWhenChanging();
+        encumber.setCompareMode(SmallerIsBetter);
+        stoned.highlightWhenChanging();
+        slimed.highlightWhenChanging();
+        strngld.highlightWhenChanging();
+        sick_fp.highlightWhenChanging();
+        sick_il.highlightWhenChanging();
+        stunned.highlightWhenChanging();
+        confused.highlightWhenChanging();
+        hallu.highlightWhenChanging();
+        blind.highlightWhenChanging();
+        deaf.highlightWhenChanging();
         // the default behavior is to highlight a newly shown condition
         // as "worse" but that isn't appropriate for 'other' conds;
         // NetHackQtLabelledIcon::show() uses NeitherIsBetter to handle it
-	lev.highlightWhenChanging();
-            lev.setCompareMode(NeitherIsBetter);
-	fly.highlightWhenChanging();
-            fly.setCompareMode(NeitherIsBetter);
-	ride.highlightWhenChanging();
-            ride.setCompareMode(NeitherIsBetter);
+        lev.highlightWhenChanging();
+        lev.setCompareMode(NeitherIsBetter);
+        fly.highlightWhenChanging();
+        fly.setCompareMode(NeitherIsBetter);
+        ride.highlightWhenChanging();
+        ride.setCompareMode(NeitherIsBetter);
         // not a true status condition; doesn't change (unless 'showvers'
         // gets toggled or 'versinfo' is modified) so doesn't get highlighted
         vers.setCompareMode(NoCompare);
@@ -1075,15 +1136,17 @@ void NetHackQtStatusWindow::updateStats()
 /*
  * Turn off hilighted status values after a certain amount of turns.
  */
-void NetHackQtStatusWindow::checkTurnEvents()
+void
+NetHackQtStatusWindow::checkTurnEvents()
 {
 }
 
 // clicking on status window runs #attributes (^X)
-void NetHackQtStatusWindow::mousePressEvent(QMouseEvent *event UNUSED)
+void
+NetHackQtStatusWindow::mousePressEvent(QMouseEvent *event UNUSED)
 {
     QWidget *main = NetHackQtBind::mainWidget();
-    (static_cast <NetHackQtMainWindow *> (main))->FuncAsCommand(doattributes);
+    (static_cast<NetHackQtMainWindow *>(main))->FuncAsCommand(doattributes);
 }
 
 } // namespace nethack_qt_
