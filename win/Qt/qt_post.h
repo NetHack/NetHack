@@ -9,11 +9,11 @@
  */
 
 #if defined(__cplusplus)
-#ifdef __clang__
-#pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif /* compiler-specific bits */
-#endif /* __cplusplus */
+# ifdef __clang__
+#  pragma clang diagnostic pop
+# elif defined(__GNUC__)
+#  pragma GCC diagnostic pop
+# endif /* compiler-specific bits */
+#endif  /* __cplusplus */
 
 /*qt_post.h*/

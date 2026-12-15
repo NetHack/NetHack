@@ -14,37 +14,43 @@
 namespace nethack_qt_ {
 
 // Bounded string copy
-size_t str_copy(char *dest, const char *src, size_t max)
+size_t
+str_copy(char *dest, const char *src, size_t max)
 {
     size_t len = 0;
     if (max != 0) {
         len = strlen(src);
-	if (len > max - 1) {
-	    len = max - 1;
-	}
+        if (len > max - 1) {
+            len = max - 1;
+        }
         memcpy(dest, src, len);
         dest[len] = '\0';
     }
     return len;
 }
 
-QString str_titlecase(const QString& str)
+QString
+str_titlecase(const QString& str)
 {
-    if (str == "") { return str; }
+    if (str == "") {
+        return str;
+    }
 
     return str.left(1).toUpper() + str.mid(1).toLower();
 }
 
-QString nh_capitalize_words(const QString& str)
+QString
+nh_capitalize_words(const QString& str)
 {
     QStringList words = str.split(" ");
     for (size_t i = 0; i < (size_t) words.size(); ++i) {
-	words[i] = str_titlecase(words[i]);
+        words[i] = str_titlecase(words[i]);
     }
     return words.join(" ");
 }
 
-int cp437(int ch)
+int
+cp437(int ch)
 {
     static const unsigned short cp437table[] = {
         0x0000, 0x263A, 0x263B, 0x2665, 0x2666, 0x2663, 0x2660, 0x2022,
@@ -80,7 +86,7 @@ int cp437(int ch)
         0x2261, 0x00B1, 0x2265, 0x2264, 0x2320, 0x2321, 0x00F7, 0x2248,
         0x00B0, 0x2219, 0x00B7, 0x221A, 0x207F, 0x00B2, 0x25A0, 0x00A0,
     };
-    return cp437table[(unsigned char)ch];
+    return cp437table[(unsigned char) ch];
 }
 
 QString
