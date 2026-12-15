@@ -6505,6 +6505,14 @@ tally_wish(char *bufcpy, struct obj *otmp, long oldwishconduct[3])
                            !oldwishconduct[1] ? uhis() : "an",
                            !oldwishconduct[1] ? " first" : "",
                            wish);
+
+/* remove the comment markers to livelog every wish */
+/*
+        else if (oldwishconduct[0] < u.uconduct.wishes)
+            livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
+                           "made a wish - %s", wish);
+*/
+
         if (oldwishconduct[2] < u.uconduct.failed_wishes)
             livelog_printf((LL_WISH | maybe_LL_arti), "wish failed for %s", wish);
 
