@@ -33,7 +33,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_menu.h"
@@ -54,32 +54,35 @@ extern "C" struct menucoloring *menu_colorings;
 namespace nethack_qt_ {
 
 // temporary
-void centerOnMain( QWidget* w );
+void centerOnMain(QWidget *w);
 // end temporary
 
-QSize NetHackQtTextListBox::sizeHint() const
+QSize
+NetHackQtTextListBox::sizeHint() const
 {
     QScrollBar *hscroll = horizontalScrollBar();
     int hsize = hscroll ? hscroll->height() : 0;
-    return QSize(TotalWidth()+hsize, TotalHeight()+hsize);
+    return QSize(TotalWidth() + hsize, TotalHeight() + hsize);
 }
 
-int NetHackQtMenuListBox::TotalWidth() const
+int
+NetHackQtMenuListBox::TotalWidth() const
 {
     int width = 0;
 
     for (int col = 0; col < columnCount(); ++col) {
-	width += columnWidth(col);
+        width += columnWidth(col);
     }
     return width;
 }
 
-int NetHackQtMenuListBox::TotalHeight() const
+int
+NetHackQtMenuListBox::TotalHeight() const
 {
     int row, rowheight, height = 0;
 
     for (row = 0; row < rowCount(); ++row) {
-	height += rowHeight(row);
+        height += rowHeight(row);
     }
     // 20: arbitrary; should always have at least 1 row so it shouldn't matter
     rowheight = (row > 0) ? rowHeight(row - 1) : 20;
@@ -94,7 +97,7 @@ int NetHackQtMenuListBox::TotalHeight() const
     // TEMPORARY:
     // in case first inventory menu displayed is a short one pad it
     // with blank lines so later long ones won't be far too short
-    if ((dynamic_cast <NetHackQtMenuWindow *> (parent()))->is_invent) {
+    if ((dynamic_cast<NetHackQtMenuWindow *>(parent()))->is_invent) {
         if (row < 15)
             height += (15 - row) * rowheight;
     }
@@ -105,7 +108,8 @@ int NetHackQtMenuListBox::TotalHeight() const
     return height;
 }
 
-QSize NetHackQtMenuListBox::sizeHint() const
+QSize
+NetHackQtMenuListBox::sizeHint() const
 {
     QScrollBar *hscroll = horizontalScrollBar(),
                *vscroll = verticalScrollBar();
@@ -117,7 +121,8 @@ QSize NetHackQtMenuListBox::sizeHint() const
 }
 
 // resize current menu window and the table (rows of entries) inside it
-void NetHackQtMenuWindow::MenuResize()
+void
+NetHackQtMenuWindow::MenuResize()
 {
     // The layout caches the table's size hint and nothing invalidated
     // that cache when the contents changed, so a reused window (the
@@ -158,20 +163,19 @@ void NetHackQtMenuWindow::MenuResize()
 }
 
 // Table view columns (0..4):
-// 
+//
 // [pick-count] [check-box] [object-glyph] [selector-letter] [description]
-// 
+//
 // pick-count is normally empty and gets wider as needed.
 //
-NetHackQtMenuWindow::NetHackQtMenuWindow(QWidget *parent) :
-    QDialog(parent),
-    is_invent(false), // reset to True when window is core's WIN_INVEN
-    table(new NetHackQtMenuListBox()),
-    prompt(0),
-    biggestcount(0L), // largest subset amount that user has entered
-    countdigits(0),   // number of digits needed by biggestcount
-    counting(false),  // user has typed a digit and more might follow
-    searching(false)  // user has begun entering a search target string
+NetHackQtMenuWindow::NetHackQtMenuWindow(QWidget *parent)
+    : QDialog(parent),
+      is_invent(false), // reset to True when window is core's WIN_INVEN
+      table(new NetHackQtMenuListBox()), prompt(0),
+      biggestcount(0L), // largest subset amount that user has entered
+      countdigits(0),   // number of digits needed by biggestcount
+      counting(false),  // user has typed a digit and more might follow
+      searching(false)  // user has begun entering a search target string
 {
     // setFont() was in SelectMenu(), in time to be rendered but too late
     // when measuring the width and height that will be needed
@@ -182,34 +186,34 @@ NetHackQtMenuWindow::NetHackQtMenuWindow(QWidget *parent) :
     table->setColumnCount(5);
 #if __cplusplus >= 202002L
     table->setFrameStyle(static_cast<int>(QFrame::Panel)
-                             | static_cast<int>(QFrame::Sunken));
+                         | static_cast<int>(QFrame::Sunken));
 #else
-    table->setFrameStyle(QFrame::Panel|QFrame::Sunken);
+    table->setFrameStyle(QFrame::Panel | QFrame::Sunken);
 #endif
     table->setLineWidth(2); // note: this is not row spacing
     table->setShowGrid(false);
     table->horizontalHeader()->hide();
     table->verticalHeader()->hide();
 
-    ok=new QPushButton("Ok");
-    connect(ok,SIGNAL(clicked()),this,SLOT(accept()));
+    ok = new QPushButton("Ok");
+    connect(ok, SIGNAL(clicked()), this, SLOT(accept()));
 
-    cancel=new QPushButton("Cancel");
-    connect(cancel,SIGNAL(clicked()),this,SLOT(reject()));
+    cancel = new QPushButton("Cancel");
+    connect(cancel, SIGNAL(clicked()), this, SLOT(reject()));
 
-    all=new QPushButton("All");
-    connect(all,SIGNAL(clicked()),this,SLOT(All()));
+    all = new QPushButton("All");
+    connect(all, SIGNAL(clicked()), this, SLOT(All()));
 
-    none=new QPushButton("None");
-    connect(none,SIGNAL(clicked()),this,SLOT(ChooseNone()));
+    none = new QPushButton("None");
+    connect(none, SIGNAL(clicked()), this, SLOT(ChooseNone()));
 
-    invert=new QPushButton("Invert");
-    connect(invert,SIGNAL(clicked()),this,SLOT(Invert()));
+    invert = new QPushButton("Invert");
+    connect(invert, SIGNAL(clicked()), this, SLOT(Invert()));
 
-    search=new QPushButton("Search");
-    connect(search,SIGNAL(clicked()),this,SLOT(Search()));
+    search = new QPushButton("Search");
+    connect(search, SIGNAL(clicked()), this, SLOT(Search()));
 
-    QPoint pos(0,ok->height());
+    QPoint pos(0, ok->height());
     move(pos);
     prompt.setParent(this);
     prompt.move(pos);
@@ -226,8 +230,8 @@ NetHackQtMenuWindow::NetHackQtMenuWindow(QWidget *parent) :
     grid->setRowStretch(2, 1);
     setFocusPolicy(Qt::StrongFocus);
     table->setFocusPolicy(Qt::NoFocus);
-    connect(table, SIGNAL(cellClicked(int,int)),
-            this, SLOT(TableCellClicked(int,int)));
+    connect(table, SIGNAL(cellClicked(int, int)), this,
+            SLOT(TableCellClicked(int, int)));
 
     setLayout(grid);
     setModal(true);
@@ -237,7 +241,11 @@ NetHackQtMenuWindow::~NetHackQtMenuWindow()
 {
 }
 
-QWidget* NetHackQtMenuWindow::Widget() { return this; }
+QWidget *
+NetHackQtMenuWindow::Widget()
+{
+    return this;
+}
 
 //
 //  Note:  inventory menus reuse the same menu window over and over
@@ -245,7 +253,8 @@ QWidget* NetHackQtMenuWindow::Widget() { return this; }
 //         can't rely on the MenuWindow constructor for initialization.
 //
 
-void NetHackQtMenuWindow::StartMenu(bool using_WIN_INVEN)
+void
+NetHackQtMenuWindow::StartMenu(bool using_WIN_INVEN)
 {
     itemcount = 0;
     table->setRowCount(itemcount);
@@ -253,14 +262,13 @@ void NetHackQtMenuWindow::StartMenu(bool using_WIN_INVEN)
     has_glyphs = false;
     biggestcount = 0L;
     countdigits = 0;
-    ClearCount(); // reset 'counting' flag and digit string 'countstr'
+    ClearCount();  // reset 'counting' flag and digit string 'countstr'
     ClearSearch(); // reset 'searching' flag
 
     is_invent = using_WIN_INVEN;
 }
 
-NetHackQtMenuWindow::MenuItem::MenuItem() :
-    str("")
+NetHackQtMenuWindow::MenuItem::MenuItem() : str("")
 {
 }
 
@@ -268,22 +276,23 @@ NetHackQtMenuWindow::MenuItem::~MenuItem()
 {
 }
 
-void NetHackQtMenuWindow::AddMenu(int glyph, const ANY_P *identifier,
-                                  char ch, char gch, int attr, int clr,
-                                  const QString& str, unsigned itemflags)
+void
+NetHackQtMenuWindow::AddMenu(int glyph, const ANY_P *identifier, char ch,
+                             char gch, int attr, int clr, const QString& str,
+                             unsigned itemflags)
 {
     bool presel = (itemflags & MENU_ITEMFLAGS_SELECTED) != 0;
-    if (!ch && identifier->a_void!=0) {
-	// Supply a keyboard accelerator.  Limited supply.
-        static char accel[]
-                    = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-	if (accel[next_accel]) {
-	    ch=accel[next_accel++];
-	}
+    if (!ch && identifier->a_void != 0) {
+        // Supply a keyboard accelerator.  Limited supply.
+        static char accel[] =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (accel[next_accel]) {
+            ch = accel[next_accel++];
+        }
     }
 
-    if ((int)itemlist.size() < itemcount+1) {
-	itemlist.resize(itemcount*4+10);
+    if ((int) itemlist.size() < itemcount + 1) {
+        itemlist.resize(itemcount * 4 + 10);
     }
     itemlist[itemcount].glyph = glyph;
     itemlist[itemcount].identifier = *identifier;
@@ -297,12 +306,13 @@ void NetHackQtMenuWindow::AddMenu(int glyph, const ANY_P *identifier,
     itemlist[itemcount].count = -1L;
     // Display the boulder symbol correctly
     if (str.left(8) == "boulder\t") {
-	int bracket = str.indexOf('[');
-	if (bracket != -1) {
-	    itemlist[itemcount].str = str.left(bracket+1)
-		+ QChar(cp437(str.at(bracket+1).unicode()))
-		+ str.mid(bracket+2);
-	}
+        int bracket = str.indexOf('[');
+        if (bracket != -1) {
+            itemlist[itemcount].str =
+                str.left(bracket + 1)
+                + QChar(cp437(str.at(bracket + 1).unicode()))
+                + str.mid(bracket + 2);
+        }
     }
     ++itemcount;
 
@@ -310,28 +320,32 @@ void NetHackQtMenuWindow::AddMenu(int glyph, const ANY_P *identifier,
         has_glyphs = true;
 }
 
-void NetHackQtMenuWindow::EndMenu(const QString& p)
+void
+NetHackQtMenuWindow::EndMenu(const QString& p)
 {
     prompt.setText(p);
     promptstr = p;
 }
 
-int NetHackQtMenuWindow::SelectMenu(int h, MENU_ITEM_P **menu_list)
+int
+NetHackQtMenuWindow::SelectMenu(int h, MENU_ITEM_P **menu_list)
 {
     table->setRowCount(itemcount);
 
-    how=h;
+    how = h;
 
     int presel_ct = 0;
     for (int i = 0; i < itemcount; ++i)
         if (itemlist[i].preselected)
             ++presel_ct;
     bool ok_ok = (how != PICK_ONE || presel_ct == 1);
-    ok->setEnabled(ok_ok); ok->setDefault(ok_ok);
+    ok->setEnabled(ok_ok);
+    ok->setDefault(ok_ok);
     cancel->setEnabled(true);
     all->setEnabled(how == PICK_ANY || (how == PICK_ONE && itemcount == 1));
     none->setEnabled(how == PICK_ANY || (how == PICK_ONE && presel_ct == 1));
-    invert->setEnabled(how == PICK_ANY || (how == PICK_ONE && itemcount == 1));
+    invert->setEnabled(how == PICK_ANY
+                       || (how == PICK_ONE && itemcount == 1));
     search->setEnabled(how != PICK_NONE);
 
     setResult(-1);
@@ -378,21 +392,22 @@ int NetHackQtMenuWindow::SelectMenu(int h, MENU_ITEM_P **menu_list)
         }
         return n;
     } else {
-	return -1;
+        return -1;
     }
 }
 
 // pad the menu columns so that they all line up
-void NetHackQtMenuWindow::PadMenuColumns(bool split_descr)
+void
+NetHackQtMenuWindow::PadMenuColumns(bool split_descr)
 {
     QFontMetrics fm(table->font());
     QString col0width_str = "";
     if (biggestcount > 0L)
-        col0width_str = nh_qsprintf("%*ld", std::max(countdigits, 1),
-                                    biggestcount);
+        col0width_str =
+            nh_qsprintf("%*ld", std::max(countdigits, 1), biggestcount);
     int col0width_int = (int) fm.QFM_WIDTH(col0width_str) + MENU_WIDTH_SLOP;
     if (col0width_int > table->columnWidth(0))
-	WidenColumn(0, col0width_int);
+        WidenColumn(0, col0width_int);
 
     // If the description (column 4) is a tab separated list, split
     // it into fields and figure out how wide each field should be.
@@ -451,9 +466,11 @@ void NetHackQtMenuWindow::PadMenuColumns(bool split_descr)
             for (int fld = 0; fld < (int) columns.size() - 1; ++fld) {
                 //columns[fld] += "\t"; /* (used to pad with tabs) */
                 int width = col_widths[fld];
-                while (fm.QFM_WIDTH(columns[fld]) + error + spc0020_width <= width)
+                while (fm.QFM_WIDTH(columns[fld]) + error + spc0020_width
+                       <= width)
                     columns[fld] += " "; //"\t";
-                while (fm.QFM_WIDTH(columns[fld]) + error + spc200A_width/2 < width)
+                while (fm.QFM_WIDTH(columns[fld]) + error + spc200A_width / 2
+                       < width)
                     columns[fld] += u_200A;
                 error += fm.QFM_WIDTH(columns[fld]) - width;
             }
@@ -471,7 +488,8 @@ void NetHackQtMenuWindow::PadMenuColumns(bool split_descr)
 
 // got a bigger count than previously; might need to widen column 0
 // (or possibly had all counts removed and need to shrink column 0)
-void NetHackQtMenuWindow::UpdateCountColumn(long newcount)
+void
+NetHackQtMenuWindow::UpdateCountColumn(long newcount)
 {
     if (newcount < 0L) {
         // this will happen if user clicks on [all],[none],[invert] buttons;
@@ -501,11 +519,12 @@ void NetHackQtMenuWindow::UpdateCountColumn(long newcount)
     table->repaint();
 }
 
-void NetHackQtMenuWindow::SetTwiAttr(QTableWidgetItem *twi, int color, int attr)
+void
+NetHackQtMenuWindow::SetTwiAttr(QTableWidgetItem *twi, int color, int attr)
 {
     if (color != NO_COLOR) {
         const QPen qp = NetHackQtBind::nhcolor_to_pen(color);
-	twi->setForeground(qp.color());
+        twi->setForeground(qp.color());
     }
 
     if (attr != ATR_NONE) {
@@ -552,59 +571,60 @@ void NetHackQtMenuWindow::SetTwiAttr(QTableWidgetItem *twi, int color, int attr)
     } /* if attr != ATR_NONE */
 }
 
-void NetHackQtMenuWindow::AddRow(int row, const MenuItem& mi)
+void
+NetHackQtMenuWindow::AddRow(int row, const MenuItem& mi)
 {
     QFontMetrics fm(table->font());
     QTableWidgetItem *twi;
     glyph_info gi;
 
     if (mi.Selectable() && how != PICK_NONE) {
-	// Count
-	twi = new QTableWidgetItem("");
-	table->setItem(row, 0, twi);
-	twi->setFlags(Qt::ItemIsEnabled);
-#if 0   // active count field now widened as needed rather than preset
+        // Count
+        twi = new QTableWidgetItem("");
+        table->setItem(row, 0, twi);
+        twi->setFlags(Qt::ItemIsEnabled);
+#if 0 // active count field now widened as needed rather than preset
         WidenColumn(0, fm.QFM_WIDTH("999999") + MENU_WIDTH_SLOP);
 #else
         WidenColumn(0, MENU_WIDTH_SLOP);
 #endif
 
         // Check box, set if pre-selected
-	QCheckBox *cb = new QCheckBox();
+        QCheckBox *cb = new QCheckBox();
         cb->setChecked(mi.preselected);
-	cb->setFocusPolicy(Qt::NoFocus);
+        cb->setFocusPolicy(Qt::NoFocus);
         // CheckboxClicked() will call ToggleSelect() for item whose checkbox
         // gets clicked upon
         connect(cb, SIGNAL(clicked(bool)), this, SLOT(CheckboxClicked(bool)));
-	table->setCellWidget(row, 1, cb);
-	WidenColumn(1, cb->width());
+        table->setCellWidget(row, 1, cb);
+        WidenColumn(1, cb->width());
     }
     if (mi.glyph != NO_GLYPH) {
-	// Icon
-	map_glyphinfo(0, 0, mi.glyph, 0, &gi);
-	QPixmap pm(qt_settings->glyphs().glyph(mi.glyph, gi.gm.tileidx));
-	twi = new QTableWidgetItem(QIcon(pm), "");
-	table->setItem(row, 2, twi);
-	twi->setFlags(Qt::ItemIsEnabled);
-	WidenColumn(2, pm.width());
+        // Icon
+        map_glyphinfo(0, 0, mi.glyph, 0, &gi);
+        QPixmap pm(qt_settings->glyphs().glyph(mi.glyph, gi.gm.tileidx));
+        twi = new QTableWidgetItem(QIcon(pm), "");
+        table->setItem(row, 2, twi);
+        twi->setFlags(Qt::ItemIsEnabled);
+        WidenColumn(2, pm.width());
     }
 
     QString letter, text(mi.str);
     if (mi.ch != 0) {
-	// Letter specified
-	letter = QString(mi.ch) + " - ";
+        // Letter specified
+        letter = QString(mi.ch) + " - ";
     } else {
-	// Letter is left blank, except for skills display when # and * are
-	// presented (note: they're just displayed, not become selectors)
-	if (text.startsWith("    ")) {
-	    // If mi.str starts with "    ", it's meant to line up with lines
-	    // that have a letter; we don't want that here
-	    text = text.mid(4);
-	} else if (text.startsWith("   #") || text.startsWith("   *")) {
-	    // Put the * or # in the letter column
-	    letter = text.left(4);
-	    text = text.mid(4);
-	}
+        // Letter is left blank, except for skills display when # and * are
+        // presented (note: they're just displayed, not become selectors)
+        if (text.startsWith("    ")) {
+            // If mi.str starts with "    ", it's meant to line up with lines
+            // that have a letter; we don't want that here
+            text = text.mid(4);
+        } else if (text.startsWith("   #") || text.startsWith("   *")) {
+            // Put the * or # in the letter column
+            letter = text.left(4);
+            text = text.mid(4);
+        }
     }
     twi = new QTableWidgetItem(letter);
     table->setItem(row, 3, twi);
@@ -626,26 +646,28 @@ void NetHackQtMenuWindow::AddRow(int row, const MenuItem& mi)
     SetTwiAttr(twi, mi.color, mi.attr);
 }
 
-void NetHackQtMenuWindow::WidenColumn(int column, int width)
+void
+NetHackQtMenuWindow::WidenColumn(int column, int width)
 {
     // need to add a bit so the whole column displays
     width += 7;
     if (table->columnWidth(column) < width) {
-	table->setColumnWidth(column, width);
+        table->setColumnWidth(column, width);
     }
 }
 
-void NetHackQtMenuWindow::InputCount(char key)
+void
+NetHackQtMenuWindow::InputCount(char key)
 {
     if (key == '\b' || key == '\177' || how == PICK_NONE) {
-	if (counting) {
-	    if (countstr.isEmpty())
-		ClearCount();
-	    else
-		countstr = countstr.mid(0, countstr.size() - 1);
-	}
+        if (counting) {
+            if (countstr.isEmpty())
+                ClearCount();
+            else
+                countstr = countstr.mid(0, countstr.size() - 1);
+        }
     } else {
-	counting = true;
+        counting = true;
         // starting a count (enforced by caller) with '#' is optional;
         // if used, show visible '0'
         if (key == '#')
@@ -655,20 +677,22 @@ void NetHackQtMenuWindow::InputCount(char key)
         // leading zeroes--they won't affect the outcome, just look odd
         else if (key > '0' && countstr == "0")
             countstr = "";
-	countstr += QChar(key);
+        countstr += QChar(key);
     }
     if (counting)
-	prompt.setText("Count: " + countstr);
+        prompt.setText("Count: " + countstr);
 }
 
-void NetHackQtMenuWindow::ClearCount(void)
+void
+NetHackQtMenuWindow::ClearCount(void)
 {
     counting = false;
     prompt.setText(promptstr);
     countstr = "";
 }
 
-void NetHackQtMenuWindow::keyPressEvent(QKeyEvent *key_event)
+void
+NetHackQtMenuWindow::keyPressEvent(QKeyEvent *key_event)
 {
     uchar key = keyValue(key_event);
     if (!key)
@@ -703,8 +727,7 @@ void NetHackQtMenuWindow::keyPressEvent(QKeyEvent *key_event)
             }
         if (!hits) // didn't match any group accelerator; start a count
             InputCount(key);
-    } else if (('0' <= key && key <= '9')
-               || (key == '#' && !counting)
+    } else if (('0' <= key && key <= '9') || (key == '#' && !counting)
                || key == '\b' || key == '\177') {
         InputCount(key);
     } else {
@@ -734,11 +757,11 @@ void NetHackQtMenuWindow::keyPressEvent(QKeyEvent *key_event)
                     ToggleSelect(row, false);
             break;
         }
-
     }
 }
 
-void NetHackQtMenuWindow::All()
+void
+NetHackQtMenuWindow::All()
 {
     if (how != PICK_ANY && (how != PICK_ONE || itemcount != 1))
         return;
@@ -748,8 +771,7 @@ void NetHackQtMenuWindow::All()
     for (int row = 0; row < itemcount; ++row) {
         itemlist[row].preselected = false; // stale for all rows
         // skip if not selectable or already selected or fails invert_test()
-        if (!itemlist[row].Selectable()
-            || itemlist[row].selected
+        if (!itemlist[row].Selectable() || itemlist[row].selected
             || !menuitem_invert_test(1, itemlist[row].itemflags, FALSE))
             continue;
         itemlist[row].selected = true;
@@ -758,19 +780,20 @@ void NetHackQtMenuWindow::All()
         if (count != NULL) {
             count->setText("");
         }
-        QCheckBox *cb = dynamic_cast<QCheckBox *> (table->cellWidget(row, 1));
+        QCheckBox *cb = dynamic_cast<QCheckBox *>(table->cellWidget(row, 1));
         if (cb != NULL) {
             cb->setChecked(true);
         }
     }
-    if (biggestcount > 0L) { // had one or more counts
+    if (biggestcount > 0L) {    // had one or more counts
         UpdateCountColumn(-1L); // all counts are now gone
     } else {
         table->repaint();
     }
 }
 
-void NetHackQtMenuWindow::ChooseNone()
+void
+NetHackQtMenuWindow::ChooseNone()
 {
     if (how == PICK_NONE)
         return;
@@ -790,19 +813,20 @@ void NetHackQtMenuWindow::ChooseNone()
         if (count != NULL) {
             count->setText("");
         }
-        QCheckBox *cb = dynamic_cast<QCheckBox *> (table->cellWidget(row, 1));
+        QCheckBox *cb = dynamic_cast<QCheckBox *>(table->cellWidget(row, 1));
         if (cb != NULL) {
             cb->setChecked(Qt::Unchecked);
         }
     }
-    if (biggestcount > 0L) { // had one or more counts
+    if (biggestcount > 0L) {    // had one or more counts
         UpdateCountColumn(-1L); // all counts are now gone
     } else {
         table->repaint();
     }
 }
 
-void NetHackQtMenuWindow::Invert()
+void
+NetHackQtMenuWindow::Invert()
 {
     if (how == PICK_NONE)
         return;
@@ -817,14 +841,15 @@ void NetHackQtMenuWindow::Invert()
             continue;
         ToggleSelect(row, false);
     }
-    if (biggestcount > 0L) { // had one or more counts
+    if (biggestcount > 0L) {    // had one or more counts
         UpdateCountColumn(-1L); // all counts are now gone
     } else {
         table->repaint();
     }
 }
 
-void NetHackQtMenuWindow::Search()
+void
+NetHackQtMenuWindow::Search()
 {
     if (how == PICK_NONE)
         return;
@@ -834,23 +859,25 @@ void NetHackQtMenuWindow::Search()
     char line[BUFSZ];
     line[0] = '\0'; /* for EDIT_GETLIN */
     if (requestor.Get(line)) {
-	for (int i=0; i<itemcount; i++) {
-	    if (itemlist[i].str.contains(line, Qt::CaseInsensitive))
-		ToggleSelect(i, false);
-	}
+        for (int i = 0; i < itemcount; i++) {
+            if (itemlist[i].str.contains(line, Qt::CaseInsensitive))
+                ToggleSelect(i, false);
+        }
     }
     searching = false;
 }
 
-void NetHackQtMenuWindow::ClearSearch()
+void
+NetHackQtMenuWindow::ClearSearch()
 {
     searching = false;
 }
 
-void NetHackQtMenuWindow::ToggleSelect(int row, bool already_toggled)
+void
+NetHackQtMenuWindow::ToggleSelect(int row, bool already_toggled)
 {
     if (itemlist[row].Selectable()) {
-        QCheckBox *cb = dynamic_cast<QCheckBox *> (table->cellWidget(row, 1));
+        QCheckBox *cb = dynamic_cast<QCheckBox *>(table->cellWidget(row, 1));
         if (cb == NULL)
             return;
 
@@ -908,7 +935,8 @@ void NetHackQtMenuWindow::ToggleSelect(int row, bool already_toggled)
 }
 
 // table cell click handler for cells (*,col) where col != 1
-void NetHackQtMenuWindow::TableCellClicked(int row, int col UNUSED)
+void
+NetHackQtMenuWindow::TableCellClicked(int row, int col UNUSED)
 {
     ToggleSelect(row, false);
 }
@@ -916,7 +944,8 @@ void NetHackQtMenuWindow::TableCellClicked(int row, int col UNUSED)
 // checkbox click handler for table cells (*,1);
 // presence of a checkbox in the clicked cell prevents the table cell click
 // handler above from being called even if this handler doesn't get set up
-void NetHackQtMenuWindow::CheckboxClicked(bool on_off UNUSED)
+void
+NetHackQtMenuWindow::CheckboxClicked(bool on_off UNUSED)
 {
     // find which checkbox just got toggled by looking for one whose
     // check state doesn't match corresponding itemlist[].selected flag
@@ -934,14 +963,16 @@ void NetHackQtMenuWindow::CheckboxClicked(bool on_off UNUSED)
     // didn't find any changed checkbox; should never happen; what to do?
 }
 
-bool NetHackQtMenuWindow::isSelected(int row)
+bool
+NetHackQtMenuWindow::isSelected(int row)
 {
-    QCheckBox *cb = dynamic_cast<QCheckBox *> (table->cellWidget(row, 1));
+    QCheckBox *cb = dynamic_cast<QCheckBox *>(table->cellWidget(row, 1));
     return cb ? (cb->checkState() != Qt::Unchecked) : false;
 }
 
 // convert text count to numeric for final result
-long NetHackQtMenuWindow::count(int row)
+long
+NetHackQtMenuWindow::count(int row)
 {
     QTableWidgetItem *count = table->item(row, 0);
     if (count == NULL)
@@ -951,16 +982,10 @@ long NetHackQtMenuWindow::count(int row)
 }
 
 // initialize a text window
-NetHackQtTextWindow::NetHackQtTextWindow(QWidget *parent) :
-    QDialog(parent),
-    use_rip(false),
-    str_fixed(false),
-    textsearching(false),
-    ok("&Dismiss", this),
-    search("&Search", this),
-    lines(new NetHackQtTextListBox(this)),
-    target(""),
-    rip(this)
+NetHackQtTextWindow::NetHackQtTextWindow(QWidget *parent)
+    : QDialog(parent), use_rip(false), str_fixed(false), textsearching(false),
+      ok("&Dismiss", this), search("&Search", this),
+      lines(new NetHackQtTextListBox(this)), target(""), rip(this)
 {
     //
     // TODO?
@@ -972,13 +997,13 @@ NetHackQtTextWindow::NetHackQtTextWindow(QWidget *parent) :
     //
 
     ok.setDefault(true);
-    connect(&ok,SIGNAL(clicked()), this, SLOT(doDismiss()));
+    connect(&ok, SIGNAL(clicked()), this, SLOT(doDismiss()));
     connect(&search, SIGNAL(clicked()), this, SLOT(Search()));
     connect(qt_settings, SIGNAL(fontChanged()), this, SLOT(doUpdate()));
 
-    QVBoxLayout* vb = new QVBoxLayout(this);
+    QVBoxLayout *vb = new QVBoxLayout(this);
     vb->addWidget(&rip);
-    QHBoxLayout* hb = new QHBoxLayout();
+    QHBoxLayout *hb = new QHBoxLayout();
     vb->addLayout(hb);
     hb->addWidget(&ok);
     hb->addWidget(&search);
@@ -992,27 +1017,30 @@ NetHackQtTextWindow::NetHackQtTextWindow(QWidget *parent) :
     setModal(true);
 }
 
-void NetHackQtTextWindow::doUpdate()
+void
+NetHackQtTextWindow::doUpdate()
 {
     update();
 }
-
 
 NetHackQtTextWindow::~NetHackQtTextWindow()
 {
 }
 
-QWidget* NetHackQtTextWindow::Widget()
+QWidget *
+NetHackQtTextWindow::Widget()
 {
     return this;
 }
 
-bool NetHackQtTextWindow::Destroy()
+bool
+NetHackQtTextWindow::Destroy()
 {
     return true; /*!isVisible();*/
 }
 
-void NetHackQtTextWindow::doDismiss()
+void
+NetHackQtTextWindow::doDismiss()
 {
     // [Clear() was needed when the search target string was kept in
     //  a static buffer but is superfluous now that that's part of
@@ -1021,21 +1049,22 @@ void NetHackQtTextWindow::doDismiss()
     accept();
 }
 
-void NetHackQtTextWindow::UseRIP(int how, time_t when)
+void
+NetHackQtTextWindow::UseRIP(int how, time_t when)
 {
 // Code from X11 windowport
-#define STONE_LINE_LEN 16    /* # chars that fit on one line */
-#define NAME_LINE  0	/* line # for player name */
-#define GOLD_LINE  1	/* line # for amount of gold */
-#define DEATH_LINE 2	/* line # for death description */
-#define YEAR_LINE  6	/* line # for year */
+#define STONE_LINE_LEN 16 /* # chars that fit on one line */
+#define NAME_LINE 0       /* line # for player name */
+#define GOLD_LINE 1       /* line # for amount of gold */
+#define DEATH_LINE 2      /* line # for death description */
+#define YEAR_LINE 6       /* line # for year */
 
     static char **rip_line = 0;
     if (!rip_line) {
-	rip_line=new char*[YEAR_LINE+1];
-	for (int i=0; i<YEAR_LINE+1; i++) {
-	    rip_line[i]=new char[STONE_LINE_LEN+1];
-	}
+        rip_line = new char *[YEAR_LINE + 1];
+        for (int i = 0; i < YEAR_LINE + 1; i++) {
+            rip_line[i] = new char[STONE_LINE_LEN + 1];
+        }
     }
 
     /* Follows same algorithm as genl_outrip() */
@@ -1045,8 +1074,8 @@ void NetHackQtTextWindow::UseRIP(int how, time_t when)
     int line;
 
     /* Put name on stone */
-    (void) snprintf(rip_line[NAME_LINE], STONE_LINE_LEN + 1,
-                    "%.*s", STONE_LINE_LEN, svp.plname);
+    (void) snprintf(rip_line[NAME_LINE], STONE_LINE_LEN + 1, "%.*s",
+                    STONE_LINE_LEN, svp.plname);
 
     /* Put $ on stone;
        to keep things safe and relatively simple, impose an arbitrary
@@ -1073,24 +1102,24 @@ void NetHackQtTextWindow::UseRIP(int how, time_t when)
 
     /* Put death type on stone */
     for (line = DEATH_LINE, dpx = buf; line < YEAR_LINE; ++line) {
-	char tmpchar;
-	int i, i0 = (int) strlen(dpx);
+        char tmpchar;
+        int i, i0 = (int) strlen(dpx);
 
-	if (i0 > STONE_LINE_LEN) {
-	    for (i = STONE_LINE_LEN; (i > 0) && (i0 > STONE_LINE_LEN); --i)
-		if (dpx[i] == ' ')
+        if (i0 > STONE_LINE_LEN) {
+            for (i = STONE_LINE_LEN; (i > 0) && (i0 > STONE_LINE_LEN); --i)
+                if (dpx[i] == ' ')
                     i0 = i;
-	    if (!i)
+            if (!i)
                 i0 = STONE_LINE_LEN;
-	}
-	tmpchar = dpx[i0];
-	dpx[i0] = 0;
-	(void) str_copy(rip_line[line], dpx, STONE_LINE_LEN + 1);
-	if (tmpchar != ' ') {
-	    dpx[i0] = tmpchar;
-	    dpx= &dpx[i0];
-	} else {
-            dpx= &dpx[i0 + 1];
+        }
+        tmpchar = dpx[i0];
+        dpx[i0] = 0;
+        (void) str_copy(rip_line[line], dpx, STONE_LINE_LEN + 1);
+        if (tmpchar != ' ') {
+            dpx[i0] = tmpchar;
+            dpx = &dpx[i0];
+        } else {
+            dpx = &dpx[i0 + 1];
         }
     }
 
@@ -1106,7 +1135,8 @@ void NetHackQtTextWindow::UseRIP(int how, time_t when)
     use_rip = true;
 }
 
-void NetHackQtTextWindow::Clear()
+void
+NetHackQtTextWindow::Clear()
 {
     lines->clear();
     target[0] = '\0'; // discard search target string
@@ -1115,54 +1145,55 @@ void NetHackQtTextWindow::Clear()
     textsearching = false;
 }
 
-void NetHackQtTextWindow::Display(bool block UNUSED)
+void
+NetHackQtTextWindow::Display(bool block UNUSED)
 {
     // make sure window isn't completely empty
     if (!lines->count())
         PutStr(ATR_NONE, "");
 
     if (str_fixed) {
-	lines->setFont(qt_settings->normalFixedFont());
+        lines->setFont(qt_settings->normalFixedFont());
     } else {
-	lines->setFont(qt_settings->normalFont());
+        lines->setFont(qt_settings->normalFont());
     }
 
     /* int h=0; */
     if (use_rip) {
-	/* h+=rip.height(); */
-	(void) rip.height();
-	ok.hide();
-	search.hide();
-	rip.show();
+        /* h+=rip.height(); */
+        (void) rip.height();
+        ok.hide();
+        search.hide();
+        rip.show();
     } else {
-	/* h+=ok.height()*2 + 7; */
-	(void) ok.height(); 
-	ok.show();
-	search.show();
-	rip.hide();
+        /* h+=ok.height()*2 + 7; */
+        (void) ok.height();
+        ok.show();
+        search.show();
+        rip.hide();
     }
 #if QT_VERSION < 0x060000
     QSize screensize = QApplication::desktop()->size();
 #else
     QSize screensize = screen()->size();
 #endif
-    int mh = screensize.height()*3/5;
-    if ( (qt_compact_mode && lines->TotalHeight() > mh) || use_rip ) {
+    int mh = screensize.height() * 3 / 5;
+    if ((qt_compact_mode && lines->TotalHeight() > mh) || use_rip) {
         showNormal();
     } else {
-	move(0, 0);
-	// size to content, capped at 90% of the screen rather than
-	// adjustSize()'s two thirds
-	QSize want = sizeHint();
+        move(0, 0);
+        // size to content, capped at 90% of the screen rather than
+        // adjustSize()'s two thirds
+        QSize want = sizeHint();
 #if QT_VERSION < 0x060000
-	QRect avail = QApplication::desktop()->availableGeometry(this);
+        QRect avail = QApplication::desktop()->availableGeometry(this);
 #else
-	QRect avail = screen()->availableGeometry();
+        QRect avail = screen()->availableGeometry();
 #endif
-	resize(std::min(want.width(), avail.width() * 9 / 10),
-	       std::min(want.height(), avail.height() * 9 / 10));
-	centerOnMain(this);
-	show();
+        resize(std::min(want.width(), avail.width() * 9 / 10),
+               std::min(want.height(), avail.height() * 9 / 10));
+        centerOnMain(this);
+        show();
     }
 
     lines->clearSelection(); // affects [Search]
@@ -1172,7 +1203,8 @@ void NetHackQtTextWindow::Display(bool block UNUSED)
 }
 
 // handle a line of text for a text window
-void NetHackQtTextWindow::PutStr(int attr UNUSED, const QString& text)
+void
+NetHackQtTextWindow::PutStr(int attr UNUSED, const QString& text)
 {
 #if 1
     // 5.0:  Always render text windows with fixed-width font.  The majority
@@ -1195,7 +1227,8 @@ void NetHackQtTextWindow::PutStr(int attr UNUSED, const QString& text)
 // prompt for a target string and search current text window for it;
 // if found, highlight the next line target occurs on;
 // multiple searches with same or different search string are supported
-void NetHackQtTextWindow::Search()
+void
+NetHackQtTextWindow::Search()
 {
     textsearching = true;
     NetHackQtStringRequestor requestor(this, "Search for:", "Done", "Find");
@@ -1225,7 +1258,7 @@ void NetHackQtTextWindow::Search()
         int startln = lines->selectedItems().count();
         for (int i = startln; i < linecount; ++i) {
             int lnum = (i + current) % linecount;
-            const QString &str = lines->item(lnum)->text();
+            const QString& str = lines->item(lnum)->text();
             // Check whether target occurs on this line.  If it does,
             // the line is highlighted and this search finishes.
             // When not currently within view, highlighting also
@@ -1246,7 +1279,8 @@ void NetHackQtTextWindow::Search()
     return;
 }
 
-void NetHackQtTextWindow::keyPressEvent(QKeyEvent *key_event)
+void
+NetHackQtTextWindow::keyPressEvent(QKeyEvent *key_event)
 {
     uchar key = keyValue(key_event);
     int menucmd = get_menu_key_cmd(key);
@@ -1267,9 +1301,8 @@ void NetHackQtTextWindow::keyPressEvent(QKeyEvent *key_event)
     }
 }
 
-NetHackQtMenuOrTextWindow::NetHackQtMenuOrTextWindow(QWidget *parent_) :
-    actual(0),
-    parent(parent_)
+NetHackQtMenuOrTextWindow::NetHackQtMenuOrTextWindow(QWidget *parent_)
+    : actual(0), parent(parent_)
 {
 }
 
@@ -1277,13 +1310,15 @@ NetHackQtMenuOrTextWindow::NetHackQtMenuOrTextWindow(QWidget *parent_) :
 // PutStr() turns one into a TextWindow;
 // calling any other MenuOrTextWindow routine before either of those
 // elicits a warning.  (Should probably quit via panic() instead.)
-void NetHackQtMenuOrTextWindow::MenuOrText_too_soon_warning(const char *which)
+void
+NetHackQtMenuOrTextWindow::MenuOrText_too_soon_warning(const char *which)
 {
     impossible("'%s' called before we know whether window is Menu or Text.",
                which);
 }
 
-QWidget* NetHackQtMenuOrTextWindow::Widget()
+QWidget *
+NetHackQtMenuOrTextWindow::Widget()
 {
     QWidget *result = NULL;
     if (!actual)
@@ -1294,21 +1329,24 @@ QWidget* NetHackQtMenuOrTextWindow::Widget()
 }
 
 // Text
-void NetHackQtMenuOrTextWindow::Clear()
+void
+NetHackQtMenuOrTextWindow::Clear()
 {
     if (!actual)
         MenuOrText_too_soon_warning("Clear");
     else
         actual->Clear();
 }
-void NetHackQtMenuOrTextWindow::Display(bool block)
+void
+NetHackQtMenuOrTextWindow::Display(bool block)
 {
     if (!actual)
         MenuOrText_too_soon_warning("Display");
     else
         actual->Display(block);
 }
-bool NetHackQtMenuOrTextWindow::Destroy()
+bool
+NetHackQtMenuOrTextWindow::Destroy()
 {
     bool result = false;
     if (!actual)
@@ -1317,7 +1355,8 @@ bool NetHackQtMenuOrTextWindow::Destroy()
         result = actual->Destroy();
     return result;
 }
-void NetHackQtMenuOrTextWindow::PutStr(int attr, const QString& text)
+void
+NetHackQtMenuOrTextWindow::PutStr(int attr, const QString& text)
 {
     if (!actual)
         actual = new NetHackQtTextWindow(parent);
@@ -1325,30 +1364,34 @@ void NetHackQtMenuOrTextWindow::PutStr(int attr, const QString& text)
 }
 
 // Menu
-void NetHackQtMenuOrTextWindow::StartMenu(bool using_WIN_INVEN)
+void
+NetHackQtMenuOrTextWindow::StartMenu(bool using_WIN_INVEN)
 {
     if (!actual)
         actual = new NetHackQtMenuWindow(parent);
     actual->StartMenu(using_WIN_INVEN);
 }
-void NetHackQtMenuOrTextWindow::AddMenu(
-    int glyph, const ANY_P* identifier,
-    char ch, char gch, int attr, int clr,
-    const QString& str, unsigned itemflags)
+void
+NetHackQtMenuOrTextWindow::AddMenu(int glyph, const ANY_P *identifier,
+                                   char ch, char gch, int attr, int clr,
+                                   const QString& str, unsigned itemflags)
 {
     if (!actual)
         MenuOrText_too_soon_warning("AddMenu");
     else
-        actual->AddMenu(glyph, identifier, ch, gch, attr, clr, str, itemflags);
+        actual->AddMenu(glyph, identifier, ch, gch, attr, clr, str,
+                        itemflags);
 }
-void NetHackQtMenuOrTextWindow::EndMenu(const QString& prompt)
+void
+NetHackQtMenuOrTextWindow::EndMenu(const QString& prompt)
 {
     if (!actual)
         MenuOrText_too_soon_warning("EndMenu");
     else
         actual->EndMenu(prompt);
 }
-int NetHackQtMenuOrTextWindow::SelectMenu(int how, MENU_ITEM_P **menu_list)
+int
+NetHackQtMenuOrTextWindow::SelectMenu(int how, MENU_ITEM_P **menu_list)
 {
     int result = -1; // cancelled
     if (!actual)
