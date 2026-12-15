@@ -13,7 +13,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_set.h"
@@ -51,9 +51,9 @@ extern "C" {
 // all of the fields can be manually reversed.
 
 /* Used by tile/font-size patch below and in ../../src/files.c */
-char *qt_tilewidth=NULL;
-char *qt_tileheight=NULL;
-char *qt_fontsize=NULL;
+char *qt_tilewidth = NULL;
+char *qt_tileheight = NULL;
+char *qt_fontsize = NULL;
 #if defined(QWS)
 int qt_compact_mode = 1;
 #else
@@ -65,6 +65,7 @@ namespace nethack_qt_ {
 #define TILEWMIN 6
 #define TILEHMIN 6
 
+/* clang-format off */
 NetHackQtSettings::NetHackQtSettings() :
     settings(),
     whichsize("&Zoomed", this),
@@ -89,6 +90,7 @@ NetHackQtSettings::NetHackQtSettings() :
     large("times"),
     small("times"),
     theglyphs(0)
+/* clang-format on */
 {
     int default_fontsize;
 
@@ -119,28 +121,38 @@ NetHackQtSettings::NetHackQtSettings() :
 
     // Tile/font sizes read from .nethackrc
     if (qt_tilewidth != NULL) {
-	tilewidth.setValue(atoi(qt_tilewidth));
-	free(qt_tilewidth);
+        tilewidth.setValue(atoi(qt_tilewidth));
+        free(qt_tilewidth);
         qt_tilewidth = NULL;
     }
     if (qt_tileheight != NULL) {
-	tileheight.setValue(atoi(qt_tileheight));
-	free(qt_tileheight);
+        tileheight.setValue(atoi(qt_tileheight));
+        free(qt_tileheight);
         qt_tileheight = NULL;
     }
     if (qt_fontsize != NULL) {
-	switch (tolower(qt_fontsize[0])) {
-	  case 'h': default_fontsize = 0; break;
-	  case 'l': default_fontsize = 1; break;
-	  case 'm': default_fontsize = 2; break;
-	  case 's': default_fontsize = 3; break;
-	  case 't': default_fontsize = 4; break;
-	}
-	free(qt_fontsize);
+        switch (tolower(qt_fontsize[0])) {
+        case 'h':
+            default_fontsize = 0;
+            break;
+        case 'l':
+            default_fontsize = 1;
+            break;
+        case 'm':
+            default_fontsize = 2;
+            break;
+        case 's':
+            default_fontsize = 3;
+            break;
+        case 't':
+            default_fontsize = 4;
+            break;
+        }
+        free(qt_fontsize);
         qt_fontsize = NULL;
     }
 
-    theglyphs=new NetHackQtGlyphs();
+    theglyphs = new NetHackQtGlyphs();
     if (!theglyphs->no_tiles) {
         resizeTiles();
 
@@ -174,7 +186,7 @@ NetHackQtSettings::NetHackQtSettings() :
     connect(&fontsize, SIGNAL(activated(int)), this, SLOT(changedFont()));
 
     int row = 0; // used like X11-style XtSetArg(), ++argc
-     QGridLayout *grid = new QGridLayout(this);
+    QGridLayout *grid = new QGridLayout(this);
     // dialog box label, spans first two rows and all three columns
     QLabel *settings_label = new QLabel("Qt NetHack Settings\n", this);
     grid->addWidget(settings_label, row, 0, 2, 3), row += 2; // uses extra row
@@ -184,10 +196,10 @@ NetHackQtSettings::NetHackQtSettings() :
     map_label->setBuddy(&whichsize);
     grid->addWidget(map_label, row, 0), // "Map: [ ]Zoomed"
         grid->addWidget(&whichsize, row, 1), ++row;
-    grid->addWidget(&widthlbl, row, 1),
-        grid->addWidget(&tilewidth, row, 2), ++row;
-    grid->addWidget(&heightlbl, row, 1),
-        grid->addWidget(&tileheight, row, 2), ++row;
+    grid->addWidget(&widthlbl, row, 1), grid->addWidget(&tilewidth, row, 2),
+        ++row;
+    grid->addWidget(&heightlbl, row, 1), grid->addWidget(&tileheight, row, 2),
+        ++row;
 
 #ifdef ENHANCED_PAPERDOLL
     dollshown.QAbstractButton::setChecked(doll_is_shown);
@@ -203,8 +215,8 @@ NetHackQtSettings::NetHackQtSettings() :
 
     QLabel *flabel = new QLabel("&Font:", this);
     flabel->setBuddy(&fontsize);
-    grid->addWidget(flabel, row, 0),
-        grid->addWidget(&fontsize, row, 1), ++row;
+    grid->addWidget(flabel, row, 0), grid->addWidget(&fontsize, row, 1),
+        ++row;
 
     QPushButton *dismiss = new QPushButton("Dismiss", this);
     dismiss->setDefault(true);
@@ -218,7 +230,8 @@ NetHackQtSettings::NetHackQtSettings() :
     resize(150, 140);
 }
 
-NetHackQtGlyphs& NetHackQtSettings::glyphs()
+NetHackQtGlyphs&
+NetHackQtSettings::glyphs()
 {
     // Caveat:
     //  'theglyphs' will be Null if the tiles file couldn't be loaded;
@@ -226,13 +239,15 @@ NetHackQtGlyphs& NetHackQtSettings::glyphs()
     return *theglyphs;
 }
 
-void NetHackQtSettings::changedFont()
+void
+NetHackQtSettings::changedFont()
 {
     settings.setValue("fontsize", fontsize.currentIndex());
     emit fontChanged();
 }
 
-void NetHackQtSettings::resizeTiles()
+void
+NetHackQtSettings::resizeTiles()
 {
     tileWidth = tilewidth.value();
     tileHeight = tileheight.value();
@@ -246,28 +261,31 @@ void NetHackQtSettings::resizeTiles()
     }
 }
 
-void NetHackQtSettings::toggleGlyphSize()
+void
+NetHackQtSettings::toggleGlyphSize()
 {
     whichsize.toggle();
 }
 
-void NetHackQtSettings::setGlyphSize(bool which UNUSED)
+void
+NetHackQtSettings::setGlyphSize(bool which UNUSED)
 {
-    QSize n = QSize(tilewidth.value(),tileheight.value());
-    if ( othersize.isValid() ) {
-	tilewidth.blockSignals(true);
-	tileheight.blockSignals(true);
-	tilewidth.setValue(othersize.width());
-	tileheight.setValue(othersize.height());
-	tileheight.blockSignals(false);
-	tilewidth.blockSignals(false);
-	resizeTiles();
+    QSize n = QSize(tilewidth.value(), tileheight.value());
+    if (othersize.isValid()) {
+        tilewidth.blockSignals(true);
+        tileheight.blockSignals(true);
+        tilewidth.setValue(othersize.width());
+        tileheight.setValue(othersize.height());
+        tileheight.blockSignals(false);
+        tilewidth.blockSignals(false);
+        resizeTiles();
     }
     othersize = n;
 }
 
 #ifdef ENHANCED_PAPERDOLL
-void NetHackQtSettings::resizeDoll()
+void
+NetHackQtSettings::resizeDoll()
 {
     dollWidth = dollwidth.value();
     dollHeight = dollheight.value();
@@ -277,17 +295,19 @@ void NetHackQtSettings::resizeDoll()
     settings.setValue("dollShown", doll_is_shown);
 
     //NetHackQtMainWindow::resizePaperDoll(doll_is_shown);
-    NetHackQtMainWindow *w = static_cast <NetHackQtMainWindow *>
-                             (NetHackQtBind::mainWidget());
+    NetHackQtMainWindow *w =
+        static_cast<NetHackQtMainWindow *>(NetHackQtBind::mainWidget());
     w->resizePaperDoll(doll_is_shown);
 }
 
-void NetHackQtSettings::toggleDollShown()
+void
+NetHackQtSettings::toggleDollShown()
 {
     dollshown.toggle();
 }
 
-void NetHackQtSettings::setDollShown(bool on_off)
+void
+NetHackQtSettings::setDollShown(bool on_off)
 {
     if (on_off != doll_is_shown) {
         dollshown.QAbstractButton::setChecked(on_off);
@@ -298,7 +318,8 @@ void NetHackQtSettings::setDollShown(bool on_off)
 #endif
 
 // called from NetHackQtExtCmdRequestor::Retry()
-void NetHackQtSettings::updateXcmd(bool by_row, int which_set)
+void
+NetHackQtSettings::updateXcmd(bool by_row, int which_set)
 {
     // update 'settings' to have Qt store the revised values for next session
     xcmd_by_row = by_row;
@@ -307,39 +328,44 @@ void NetHackQtSettings::updateXcmd(bool by_row, int which_set)
     settings.setValue("xcmdSet", xcmd_set);
 }
 
-const QFont& NetHackQtSettings::normalFont()
+const QFont&
+NetHackQtSettings::normalFont()
 {
-    static int size[]={ 18, 14, 12, 10, 8 };
+    static int size[] = { 18, 14, 12, 10, 8 };
     normal.setPointSize(size[fontsize.currentIndex()]);
     return normal;
 }
 
-const QFont& NetHackQtSettings::normalFixedFont()
+const QFont&
+NetHackQtSettings::normalFixedFont()
 {
-    static int size[]={ 18, 14, 13, 10, 8 };
+    static int size[] = { 18, 14, 13, 10, 8 };
     normalfixed.setPointSize(size[fontsize.currentIndex()]);
     return normalfixed;
 }
 
-const QFont& NetHackQtSettings::largeFont()
+const QFont&
+NetHackQtSettings::largeFont()
 {
-    static int size[]={ 24, 18, 14, 12, 10 };
+    static int size[] = { 24, 18, 14, 12, 10 };
     large.setPointSize(size[fontsize.currentIndex()]);
     return large;
 }
 
-const QFont& NetHackQtSettings::smallFont()
+const QFont&
+NetHackQtSettings::smallFont()
 {
-    static int size[]={ 14, 12, 10, 8, 8 };
+    static int size[] = { 14, 12, 10, 8, 8 };
     small.setPointSize(size[fontsize.currentIndex()]);
     return small;
 }
 
-bool NetHackQtSettings::ynInMessages()
+bool
+NetHackQtSettings::ynInMessages()
 {
     return !qt_compact_mode && !iflags.wc_popup_dialog;
 }
 
-NetHackQtSettings* qt_settings;
+NetHackQtSettings *qt_settings;
 
 } // namespace nethack_qt_

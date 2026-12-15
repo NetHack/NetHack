@@ -6,7 +6,7 @@
 // Qt Windowing interface for NetHack 5.0
 //
 // Copyright (C) 1996-2001 by Warwick W. Allison (warwick@troll.no)
-// 
+//
 // Contributors:
 //    Michael Hohmuth <hohmuth@inf.tu-dresden.de>
 //       - Userid control
@@ -16,12 +16,12 @@
 //       - KDE support
 //       - SlashEm support
 //    and many others for bug reports.
-// 
+//
 // Unfortunately, this doesn't use Qt as well as I would like,
 // primarily because NetHack is fundamentally a getkey-type program
 // rather than being event driven (hence the ugly key and click buffer)
-// and also because this is my first major application of Qt.  
-// 
+// and also because this is my first major application of Qt.
+//
 // The problem of NetHack's getkey requirement is solved by intercepting
 // key events by overriding QApplication::notify(...), and putting them in
 // a buffer.  Mouse clicks on the map window are treated with a similar
@@ -54,7 +54,7 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 
@@ -83,7 +83,7 @@ centerOnMain(QWidget *w)
     QWidget *m = NetHackQtBind::mainWidget();
     if (m)
         p = m->mapToGlobal(p);
-    w->move(p.x() + m->width() / 2  - w->width() / 2,
+    w->move(p.x() + m->width() / 2 - w->width() / 2,
             p.y() + m->height() / 2 - w->height() / 2);
 }
 
@@ -96,23 +96,72 @@ NetHackQtWindow::~NetHackQtWindow()
 
 // XXX Use "expected ..." for now, abort or default later.
 //
-void NetHackQtWindow::Clear() { puts("unexpected Clear"); }
-void NetHackQtWindow::Display(bool block UNUSED) { puts("unexpected Display"); }
-bool NetHackQtWindow::Destroy() { return true; }
-void NetHackQtWindow::CursorTo(int x UNUSED,int y UNUSED) { puts("unexpected CursorTo"); }
-void NetHackQtWindow::PutStr(int attr UNUSED, const QString& text UNUSED) { puts("unexpected PutStr"); }
-void NetHackQtWindow::StartMenu(bool using_WIN_INVEN UNUSED)
-                                { puts("unexpected StartMenu"); }
-void NetHackQtWindow::AddMenu(int glyph UNUSED, const ANY_P* identifier UNUSED,
-                              char ch UNUSED, char gch UNUSED, int attr UNUSED, int clr UNUSED,
-                              const QString& str UNUSED, unsigned itemflags UNUSED)
-                              { puts("unexpected AddMenu"); }
-void NetHackQtWindow::EndMenu(const QString& prompt UNUSED) { puts("unexpected EndMenu"); }
-int NetHackQtWindow::SelectMenu(int how UNUSED, MENU_ITEM_P **menu_list UNUSED)
-                               { puts("unexpected SelectMenu"); return 0; }
-void NetHackQtWindow::ClipAround(int x UNUSED,int y UNUSED) { puts("unexpected ClipAround"); }
-void NetHackQtWindow::PrintGlyph(int x UNUSED,int y UNUSED,const glyph_info *glyphinfo UNUSED,const glyph_info *bkglyphinfo UNUSED) { puts("unexpected PrintGlyph"); }
+void
+NetHackQtWindow::Clear()
+{
+    puts("unexpected Clear");
+}
+void
+NetHackQtWindow::Display(bool block UNUSED)
+{
+    puts("unexpected Display");
+}
+bool
+NetHackQtWindow::Destroy()
+{
+    return true;
+}
+void
+NetHackQtWindow::CursorTo(int x UNUSED, int y UNUSED)
+{
+    puts("unexpected CursorTo");
+}
+void
+NetHackQtWindow::PutStr(int attr UNUSED, const QString& text UNUSED)
+{
+    puts("unexpected PutStr");
+}
+void
+NetHackQtWindow::StartMenu(bool using_WIN_INVEN UNUSED)
+{
+    puts("unexpected StartMenu");
+}
+void
+NetHackQtWindow::AddMenu(int glyph UNUSED, const ANY_P *identifier UNUSED,
+                         char ch UNUSED, char gch UNUSED, int attr UNUSED,
+                         int clr UNUSED, const QString& str UNUSED,
+                         unsigned itemflags UNUSED)
+{
+    puts("unexpected AddMenu");
+}
+void
+NetHackQtWindow::EndMenu(const QString& prompt UNUSED)
+{
+    puts("unexpected EndMenu");
+}
+int
+NetHackQtWindow::SelectMenu(int how UNUSED, MENU_ITEM_P **menu_list UNUSED)
+{
+    puts("unexpected SelectMenu");
+    return 0;
+}
+void
+NetHackQtWindow::ClipAround(int x UNUSED, int y UNUSED)
+{
+    puts("unexpected ClipAround");
+}
+void
+NetHackQtWindow::PrintGlyph(int x UNUSED, int y UNUSED,
+                            const glyph_info *glyphinfo UNUSED,
+                            const glyph_info *bkglyphinfo UNUSED)
+{
+    puts("unexpected PrintGlyph");
+}
 //void NetHackQtWindow::PrintGlyphCompose(int x,int y,int,int) { puts("unexpected PrintGlyphCompose"); }
-void NetHackQtWindow::UseRIP(int how UNUSED, time_t when UNUSED) { puts("unexpected UseRIP"); }
+void
+NetHackQtWindow::UseRIP(int how UNUSED, time_t when UNUSED)
+{
+    puts("unexpected UseRIP");
+}
 
 } // namespace nethack_qt_

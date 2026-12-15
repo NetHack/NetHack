@@ -8,11 +8,9 @@
 #ifndef QT4CLICK_H
 #define QT4CLICK_H
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
-class NetHackQtClickBuffer
-{
+class NetHackQtClickBuffer {
 public:
     NetHackQtClickBuffer();
 

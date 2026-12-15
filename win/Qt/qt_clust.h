@@ -7,8 +7,7 @@
 
 #include <QtCore/QRect>
 
-class Clusterizer
-{
+class Clusterizer {
 public:
     Clusterizer(int maxclusters);
     ~Clusterizer();

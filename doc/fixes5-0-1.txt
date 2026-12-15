@@ -457,4 +457,4 @@ improve the performance of ensure_way_out() (used for Bustling Town), by
 	swap-to-the-end shuffle, instead of rescanning the selection and
 	its bounds on every call
 clean up the code style used on files in win/Qt using .clang-format
-	(pr #1782, 1788 by ameliemcm)
+	(pr #1782, #1788, #1789, #1791, #1792 by ameliemcm)

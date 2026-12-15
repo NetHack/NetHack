@@ -25,7 +25,7 @@ extern QString nh_qsprintf(const char *format, ...)
 #if defined(__GNUC__) && (__GNUC__ >= 2)
     __attribute__((format(printf, 1, 2)))
 #endif
-;
+    ;
 
 } // namespace nethack_qt_
 
