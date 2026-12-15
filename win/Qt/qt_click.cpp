@@ -14,8 +14,7 @@ extern "C" {
 #include "qt_post.h"
 #include "qt_click.h"
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 NetHackQtClickBuffer::NetHackQtClickBuffer() : in(0), out(0)
 {

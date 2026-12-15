@@ -14,8 +14,7 @@ extern "C" {
 #include "qt_post.h"
 #include "qt_delay.h"
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 // RLC Can we use QTimer::single_shot for this?
 NetHackQtDelay::NetHackQtDelay(int ms) : msec(ms), m_timer(0), m_loop(this)

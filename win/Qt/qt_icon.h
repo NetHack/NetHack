@@ -8,8 +8,7 @@
 #ifndef QT4ICON_H
 #define QT4ICON_H
 
-namespace nethack_qt_
-{
+namespace nethack_qt_ {
 
 enum CompareMode {
     NoCompare = -1,
@@ -18,8 +17,7 @@ enum CompareMode {
     NeitherIsBetter = 2
 };
 
-class NetHackQtLabelledIcon : public QWidget
-{
+class NetHackQtLabelledIcon : public QWidget {
 public:
     NetHackQtLabelledIcon(QWidget *parent, const char *label);
     NetHackQtLabelledIcon(QWidget *parent, const char *label,
