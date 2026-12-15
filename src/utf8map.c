@@ -76,7 +76,7 @@ free_all_glyphmap_u(void)
         }
 #if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)
         if (WINDOWPORT(tty))
-            ttyinv_fixup_gm(glyph);
+            ttyinv_fixup_gi(glyph);
 #endif
     }
     /* Prevent use after free from gg.gbuf */

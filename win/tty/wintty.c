@@ -3844,18 +3844,16 @@ docorner(
 }
 
 #ifdef TTY_PERM_INVENT
-extern glyph_map glyphmap[MAX_GLYPH];
+/* fix-up the glyph_info content stored for the inventory */
 void
-ttyinv_fixup_gm(int glyph)
+ttyinv_fixup_gi(int glyph)
 {
-    glyph_map *gm;
     int row, col;
     struct WinDesc *icw = 0;
 
     if (iflags.perm_invent
         && (WIN_INVEN != WIN_ERR
             && ((icw = wins[WIN_INVEN]) && icw->cells))) {
-        gm = &glyphmap[glyph];
         for (row = 0; row < icw->maxrow; ++row) {
             for (col = 0; col < icw->maxcol; ++col) {
                 if (icw->cells[row][col].glyph
