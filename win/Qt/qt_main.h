@@ -9,22 +9,22 @@
 #define QT4MAIN_H
 
 #ifdef KDE
-#include <kapp.h>
-#include <ktopwidget.h>
+# include <kapp.h>
+# include <ktopwidget.h>
 #else
-#include "qt_kde0.h"
+# include "qt_kde0.h"
 #endif
 
 // Allow changing 'statuslines:2' to 'statuslines:3' or vice versa
 // while the game is running; deletes and re-creates the status window.
 // [Used in qt_bind.cpp and qt_main.cpp, but not referenced in qt_stat.cpp.]
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
-#define DYNAMIC_STATUSLINES
+# define DYNAMIC_STATUSLINES
 #endif
 
 // NetHackQtBind::notify() doesn't see ^V on OSX
 #ifdef MACOS
-#define CTRL_V_HACK
+# define CTRL_V_HACK
 #endif
 
 namespace nethack_qt_ {
@@ -49,74 +49,74 @@ class NetHackQtWindow;
 //
 
 class NetHackQtMainWindow : public KTopLevelWidget {
-	Q_OBJECT
+    Q_OBJECT
 public:
-	NetHackQtMainWindow(NetHackQtKeyBuffer&);
+    NetHackQtMainWindow(NetHackQtKeyBuffer&);
 
-	void AddMessageWindow(NetHackQtMessageWindow* window);
-	NetHackQtMessageWindow * GetMessageWindow();
-	void AddMapWindow(NetHackQtMapWindow2* window);
-	void AddStatusWindow(NetHackQtStatusWindow* window);
-	void RemoveWindow(NetHackQtWindow* window);
-	void updateInventory();
+    void AddMessageWindow(NetHackQtMessageWindow *window);
+    NetHackQtMessageWindow *GetMessageWindow();
+    void AddMapWindow(NetHackQtMapWindow2 *window);
+    void AddStatusWindow(NetHackQtStatusWindow *window);
+    void RemoveWindow(NetHackQtWindow *window);
+    void updateInventory();
 
-	void fadeHighlighting(bool before_key);
+    void fadeHighlighting(bool before_key);
 
-        void FuncAsCommand(int (*func)(void));
-        // this is unconditional in case qt_main.h comes before qt_set.h
-        void resizePaperDoll(bool); // ENHANCED_PAPERDOLL
+    void FuncAsCommand(int (*func)(void));
+    // this is unconditional in case qt_main.h comes before qt_set.h
+    void resizePaperDoll(bool); // ENHANCED_PAPERDOLL
 #ifdef DYNAMIC_STATUSLINES
-        // called when 'statuslines' option has been changed
-        NetHackQtWindow *redoStatus();
+    // called when 'statuslines' option has been changed
+    NetHackQtWindow *redoStatus();
 #endif
 
 public slots:
-	void doMenuItem(QAction *);
-	void doQtSettings(bool);
-	void doAbout(bool);
-        void doQuit(bool);
-	//RLC void doGuidebook(bool);
-        void doKeys(const char *);
-	void doKeys(const QString&);
+    void doMenuItem(QAction *);
+    void doQtSettings(bool);
+    void doAbout(bool);
+    void doQuit(bool);
+    //RLC void doGuidebook(bool);
+    void doKeys(const char *);
+    void doKeys(const QString&);
 
 protected:
-	virtual void resizeEvent(QResizeEvent*);
-	virtual void keyPressEvent(QKeyEvent*);
-	virtual void keyReleaseEvent(QKeyEvent* event);
-	virtual void closeEvent(QCloseEvent*);
+    virtual void resizeEvent(QResizeEvent *);
+    virtual void keyPressEvent(QKeyEvent *);
+    virtual void keyReleaseEvent(QKeyEvent *event);
+    virtual void closeEvent(QCloseEvent *);
 
 private slots:
-	void layout();
-	void raiseMap();
-	void zoomMap();
-	void raiseMessages();
-	void raiseStatus();
+    void layout();
+    void raiseMap();
+    void zoomMap();
+    void raiseMessages();
+    void raiseStatus();
 #ifdef CTRL_V_HACK
-        void CtrlV();
+    void CtrlV();
 #endif
 
 private:
-	void ShowIfReady();
-        void AddToolButton(QToolBar *toolbar, QSignalMapper *sm,
-                           const char *name, int (*func)(void), QPixmap xpm);
-        static bool ok_for_command();
+    void ShowIfReady();
+    void AddToolButton(QToolBar *toolbar, QSignalMapper *sm, const char *name,
+                       int (*func)(void), QPixmap xpm);
+    static bool ok_for_command();
 
 #ifdef KDE
-	KMenuBar* menubar;
+    KMenuBar *menubar;
 #else
-	QMenuBar* menubar;
+    QMenuBar *menubar;
 #endif
-	NetHackQtMessageWindow* message;
-	NetHackQtMapWindow2* map;
-	NetHackQtStatusWindow* status;
-	NetHackQtInvUsageWindow* invusage;
+    NetHackQtMessageWindow *message;
+    NetHackQtMapWindow2 *map;
+    NetHackQtStatusWindow *status;
+    NetHackQtInvUsageWindow *invusage;
 
-	QSplitter *hsplitter;
-	QSplitter *vsplitter;
+    QSplitter *hsplitter;
+    QSplitter *vsplitter;
 
-	NetHackQtKeyBuffer& keysink;
-	QStackedWidget* stack;
-	int dirkey;
+    NetHackQtKeyBuffer& keysink;
+    QStackedWidget *stack;
+    int dirkey;
 };
 
 } // namespace nethack_qt_
