@@ -14,7 +14,7 @@ extern glyph_map glyphmap[MAX_GLYPH]; /* from tile.c */
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_map.h"
@@ -27,7 +27,7 @@ extern glyph_map glyphmap[MAX_GLYPH]; /* from tile.c */
 // pet- and pile-mark xpm arrays moved out of qt_xpms.h so that we don't
 // include it here anymore; including that header in two files resulted in
 // two copies of all the static xpm data and all the rest is for qt_stat.cpp
-//
+/* clang-format off */
 /* XPM */
 static const char *pet_mark_xpm[] = {
 /* width height ncolors chars_per_pixel */
@@ -71,6 +71,7 @@ static const char *pile_mark_xpm[] = {
 "..X..",
 "..X.."
 };
+/* clang-format on */
 
 // temporary
 extern int qt_compact_mode;
@@ -78,15 +79,11 @@ extern int qt_compact_mode;
 
 namespace nethack_qt_ {
 
-
-NetHackQtMapViewport::NetHackQtMapViewport(NetHackQtClickBuffer& click_sink) :
-    QWidget(NULL),
-    rogue_font(NULL),
-    clicksink(click_sink),
-    change(10)
+NetHackQtMapViewport::NetHackQtMapViewport(NetHackQtClickBuffer& click_sink)
+    : QWidget(NULL), rogue_font(NULL), clicksink(click_sink), change(10)
 {
-    pet_annotation = QPixmap(qt_compact_mode ? pet_mark_small_xpm
-                                             : pet_mark_xpm);
+    pet_annotation =
+        QPixmap(qt_compact_mode ? pet_mark_small_xpm : pet_mark_xpm);
     pile_annotation = QPixmap(pile_mark_xpm);
 
     Clear(); // initializes glyph[][], glyphttychar, glyphcolor, glyphflags
@@ -100,10 +97,11 @@ NetHackQtMapViewport::~NetHackQtMapViewport(void)
 }
 
 // pick a font to use for text map; rogue level is always displayed as text
-void NetHackQtMapViewport::SetupTextmapFont(QPainter &painter)
+void
+NetHackQtMapViewport::SetupTextmapFont(QPainter& painter)
 {
-    QString fontfamily = iflags.wc_font_map ? iflags.wc_font_map
-                                            : "Monospace";
+    QString fontfamily =
+        iflags.wc_font_map ? iflags.wc_font_map : "Monospace";
     int maybebold = QFont::Normal;
     if (fontfamily.right(5).toLower() == "-bold") {
         fontfamily.truncate(fontfamily.length() - 5);
@@ -124,11 +122,11 @@ void NetHackQtMapViewport::SetupTextmapFont(QPainter &painter)
     rogue_font = new QFont(fontfamily, pts - 1);
 }
 
-void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
+void
+NetHackQtMapViewport::paintEvent(QPaintEvent *event)
 {
-    NetHackQtGlyphs &glyphs = qt_settings->glyphs();
-    int gW = glyphs.width(),
-        gH = glyphs.height();
+    NetHackQtGlyphs& glyphs = qt_settings->glyphs();
+    int gW = glyphs.width(), gH = glyphs.height();
     QRect area = event->rect();
     QRect garea;
     garea.setCoords(std::max(0, area.left() / gW),
@@ -144,14 +142,14 @@ void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
     uint32 framecolor;
 
     if (Is_rogue_level(&u.uz) || iflags.wc_ascii_map) {
-	// You enter a VERY primitive world!
+        // You enter a VERY primitive world!
 
-	painter.setClipRect( event->rect() ); // (normally we don't clip)
-	painter.fillRect( event->rect(), Qt::black );
+        painter.setClipRect(event->rect()); // (normally we don't clip)
+        painter.fillRect(event->rect(), Qt::black);
 
-	if (!rogue_font)
+        if (!rogue_font)
             SetupTextmapFont(painter);
-	painter.setFont(*rogue_font);
+        painter.setFont(*rogue_font);
 
         for (int j = garea.top(); j <= garea.bottom(); j++) {
             for (int i = garea.left(); i <= garea.right(); i++) {
@@ -186,11 +184,11 @@ void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
                 }
                 framecolor = GlyphFramecolor(i, j);
                 if (framecolor != NO_COLOR) {
-                   painter.setPen(NetHackQtBind::nhcolor_to_pen(framecolor));
-                   painter.drawRect(i * qt_settings->glyphs().width(),
-                                    j * qt_settings->glyphs().height(),
-                                    qt_settings->glyphs().width() - 1,
-                                    qt_settings->glyphs().height() - 1);
+                    painter.setPen(NetHackQtBind::nhcolor_to_pen(framecolor));
+                    painter.drawRect(i * qt_settings->glyphs().width(),
+                                     j * qt_settings->glyphs().height(),
+                                     qt_settings->glyphs().width() - 1,
+                                     qt_settings->glyphs().height() - 1);
                 }
             }
         }
@@ -215,29 +213,29 @@ void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
                 }
                 framecolor = GlyphFramecolor(i, j);
                 if (framecolor != NO_COLOR) {
-                   painter.setPen(NetHackQtBind::nhcolor_to_pen(framecolor));
-                   painter.drawRect(i * qt_settings->glyphs().width(),
-                                    j * qt_settings->glyphs().height(),
-                                    qt_settings->glyphs().width() - 1,
-                                    qt_settings->glyphs().height() - 1);
+                    painter.setPen(NetHackQtBind::nhcolor_to_pen(framecolor));
+                    painter.drawRect(i * qt_settings->glyphs().width(),
+                                     j * qt_settings->glyphs().height(),
+                                     qt_settings->glyphs().width() - 1,
+                                     qt_settings->glyphs().height() - 1);
                 }
-	    }
-	}
+            }
+        }
     }
 
     if (garea.contains(cursor)) {
-	if (Is_rogue_level(&u.uz)) {
-	    painter.setPen( Qt::white );
-	} else {
-	    int hp = !Upolyd ? u.uhp : u.mh,
-                hpmax = !Upolyd ? u.uhpmax :  u.mhmax,
+        if (Is_rogue_level(&u.uz)) {
+            painter.setPen(Qt::white);
+        } else {
+            int hp = !Upolyd ? u.uhp : u.mh,
+                hpmax = !Upolyd ? u.uhpmax : u.mhmax,
                 hp100 = hpmax ? (hp * 100 / hpmax) : 100;
 
             // this uses a different color scheme from hitpoint bar but has
             // the same cutoff thresholds (except for lack of separate 100%)
             if (hp100 < 10 || hp < 5)
                 painter.setPen(Qt::magenta);
-            else if (hp100 < 25 || hp < 10 )
+            else if (hp100 < 25 || hp < 10)
                 painter.setPen(Qt::red);
             else if (hp100 < 50)
                 painter.setPen(QColor(0xff, 0xbf, 0x00)); // orange
@@ -245,9 +243,9 @@ void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
                 painter.setPen(Qt::yellow);
             else
                 painter.setPen(Qt::white);
-	}
+        }
 
-	painter.drawRect(cursor.x() * gW, cursor.y() * gH, gW - 1, gH - 1);
+        painter.drawRect(cursor.x() * gW, cursor.y() * gH, gW - 1, gH - 1);
     }
 
 #if 0
@@ -268,9 +266,11 @@ void NetHackQtMapViewport::paintEvent(QPaintEvent* event)
     painter.end();
 }
 
-bool NetHackQtMapViewport::DrawWalls(QPainter& painter, int x, int y,
-                                     int w, int h, unsigned short ch)
+bool
+NetHackQtMapViewport::DrawWalls(QPainter& painter, int x, int y, int w, int h,
+                                unsigned short ch)
 {
+    /* clang-format off */
     enum wallbits {
 	w_left      = 0x01,
 	w_right     = 0x02,
@@ -281,10 +281,11 @@ bool NetHackQtMapViewport::DrawWalls(QPainter& painter, int x, int y,
 	w_sq_left   = 0x40,
 	w_sq_right  = 0x80
     };
+    /* clang-format on */
     unsigned linewidth;
     unsigned walls;
     int x1, y1, x2, y2, x3, y3;
- 
+
     linewidth = ((w < h) ? w : h) / 8;
     if (linewidth == 0)
         linewidth = 1;
@@ -293,162 +294,162 @@ bool NetHackQtMapViewport::DrawWalls(QPainter& painter, int x, int y,
     walls = 0;
     switch (ch) {
     case 0x2500: // box drawings light horizontal
-	walls = w_left | w_right;
-	break;
+        walls = w_left | w_right;
+        break;
     case 0x2502: // box drawings light vertical
-	walls = w_up | w_down;
-	break;
+        walls = w_up | w_down;
+        break;
     case 0x250C: // box drawings light down and right
-	walls = w_down | w_right;
-	break;
+        walls = w_down | w_right;
+        break;
     case 0x2510: // box drawings light down and left
-	walls = w_down | w_left;
-	break;
+        walls = w_down | w_left;
+        break;
     case 0x2514: // box drawings light up and right
-	walls = w_up | w_right;
-	break;
+        walls = w_up | w_right;
+        break;
     case 0x2518: // box drawings light up and left
-	walls = w_up | w_left;
-	break;
+        walls = w_up | w_left;
+        break;
     case 0x251C: // box drawings light vertical and right
-	walls = w_up | w_down | w_right;
-	break;
+        walls = w_up | w_down | w_right;
+        break;
     case 0x2524: // box drawings light vertical and left
-	walls = w_up | w_down | w_left;
-	break;
+        walls = w_up | w_down | w_left;
+        break;
     case 0x252C: // box drawings light down and horizontal
-	walls = w_down | w_left | w_right;
-	break;
+        walls = w_down | w_left | w_right;
+        break;
     case 0x2534: // box drawings light up and horizontal
-	walls = w_up | w_left | w_right;
-	break;
+        walls = w_up | w_left | w_right;
+        break;
     case 0x253C: // box drawings light vertical and horizontal
-	walls = w_up | w_down | w_left | w_right;
-	break;
+        walls = w_up | w_down | w_left | w_right;
+        break;
     }
 
     if (walls != 0) {
-	x1 = x + w / 2;
-	switch (walls & (w_up | w_down)) {
-	case w_up:
-	    painter.drawLine(x1, y, x1, y + h / 2);
-	    break;
-	case w_down:
-	    painter.drawLine(x1, y + h / 2, x1, y + h - 1);
-	    break;
-	case w_up | w_down:
-	    painter.drawLine(x1, y, x1, y + h - 1);
-	    break;
-	}
+        x1 = x + w / 2;
+        switch (walls & (w_up | w_down)) {
+        case w_up:
+            painter.drawLine(x1, y, x1, y + h / 2);
+            break;
+        case w_down:
+            painter.drawLine(x1, y + h / 2, x1, y + h - 1);
+            break;
+        case w_up | w_down:
+            painter.drawLine(x1, y, x1, y + h - 1);
+            break;
+        }
 
-	y1 = y + h / 2;
-	switch (walls & (w_left | w_right)) {
-	case w_left:
-	    painter.drawLine(x, y1, x + w / 2, y1);
-	    break;
-	case w_right:
-	    painter.drawLine(x + w / 2, y1, x + w - 1, y1);
-	    break;
-	case w_left | w_right:
-	    painter.drawLine(x, y1, x + w - 1, y1);
-	    break;
-	}
+        y1 = y + h / 2;
+        switch (walls & (w_left | w_right)) {
+        case w_left:
+            painter.drawLine(x, y1, x + w / 2, y1);
+            break;
+        case w_right:
+            painter.drawLine(x + w / 2, y1, x + w - 1, y1);
+            break;
+        case w_left | w_right:
+            painter.drawLine(x, y1, x + w - 1, y1);
+            break;
+        }
 
-	return true;
+        return true;
     }
 
     // Double walls
     walls = 0;
     switch (ch) {
     case 0x2550: // box drawings double horizontal
-	walls = w_left | w_right | w_sq_top | w_sq_bottom;
-	break;
+        walls = w_left | w_right | w_sq_top | w_sq_bottom;
+        break;
     case 0x2551: // box drawings double vertical
-	walls = w_up | w_down | w_sq_left | w_sq_right;
-	break;
+        walls = w_up | w_down | w_sq_left | w_sq_right;
+        break;
     case 0x2554: // box drawings double down and right
-	walls = w_down | w_right | w_sq_top | w_sq_left;
-	break;
+        walls = w_down | w_right | w_sq_top | w_sq_left;
+        break;
     case 0x2557: // box drawings double down and left
-	walls = w_down | w_left | w_sq_top | w_sq_right;
-	break;
+        walls = w_down | w_left | w_sq_top | w_sq_right;
+        break;
     case 0x255A: // box drawings double up and right
-	walls = w_up | w_right | w_sq_bottom | w_sq_left;
-	break;
+        walls = w_up | w_right | w_sq_bottom | w_sq_left;
+        break;
     case 0x255D: // box drawings double up and left
-	walls = w_up | w_left | w_sq_bottom | w_sq_right;
-	break;
+        walls = w_up | w_left | w_sq_bottom | w_sq_right;
+        break;
     case 0x2560: // box drawings double vertical and right
-	walls = w_up | w_down | w_right | w_sq_left;
-	break;
+        walls = w_up | w_down | w_right | w_sq_left;
+        break;
     case 0x2563: // box drawings double vertical and left
-	walls = w_up | w_down | w_left | w_sq_right;
-	break;
+        walls = w_up | w_down | w_left | w_sq_right;
+        break;
     case 0x2566: // box drawings double down and horizontal
-	walls = w_down | w_left | w_right | w_sq_top;
-	break;
+        walls = w_down | w_left | w_right | w_sq_top;
+        break;
     case 0x2569: // box drawings double up and horizontal
-	walls = w_up | w_left | w_right | w_sq_bottom;
-	break;
+        walls = w_up | w_left | w_right | w_sq_bottom;
+        break;
     case 0x256C: // box drawings double vertical and horizontal
-	walls = w_up | w_down | w_left | w_right;
-	break;
+        walls = w_up | w_down | w_left | w_right;
+        break;
     }
 
     if (walls != 0) {
-	x1 = x + w / 2 - linewidth;
-	x2 = x + w / 2 + linewidth;
-	x3 = x + w - 1;
-	y1 = y + h / 2 - linewidth;
-	y2 = y + h / 2 + linewidth;
-	y3 = y + h - 1;
-	if (walls & w_up) {
-	    painter.drawLine(x1, y, x1, y1);
-	    painter.drawLine(x2, y, x2, y1);
-	}
-	if (walls & w_down) {
-	    painter.drawLine(x1, y2, x1, y3);
-	    painter.drawLine(x2, y2, x2, y3);
-	}
-	if (walls & w_left) {
-	    painter.drawLine(x, y1, x1, y1);
-	    painter.drawLine(x, y2, x1, y2);
-	}
-	if (walls & w_right) {
-	    painter.drawLine(x2, y1, x3, y1);
-	    painter.drawLine(x2, y2, x3, y2);
-	}
-	if (walls & w_sq_top) {
-	    painter.drawLine(x1, y1, x2, y1);
-	}
-	if (walls & w_sq_bottom) {
-	    painter.drawLine(x1, y2, x2, y2);
-	}
-	if (walls & w_sq_left) {
-	    painter.drawLine(x1, y1, x1, y2);
-	}
-	if (walls & w_sq_right) {
-	    painter.drawLine(x2, y1, x2, y2);
-	}
+        x1 = x + w / 2 - linewidth;
+        x2 = x + w / 2 + linewidth;
+        x3 = x + w - 1;
+        y1 = y + h / 2 - linewidth;
+        y2 = y + h / 2 + linewidth;
+        y3 = y + h - 1;
+        if (walls & w_up) {
+            painter.drawLine(x1, y, x1, y1);
+            painter.drawLine(x2, y, x2, y1);
+        }
+        if (walls & w_down) {
+            painter.drawLine(x1, y2, x1, y3);
+            painter.drawLine(x2, y2, x2, y3);
+        }
+        if (walls & w_left) {
+            painter.drawLine(x, y1, x1, y1);
+            painter.drawLine(x, y2, x1, y2);
+        }
+        if (walls & w_right) {
+            painter.drawLine(x2, y1, x3, y1);
+            painter.drawLine(x2, y2, x3, y2);
+        }
+        if (walls & w_sq_top) {
+            painter.drawLine(x1, y1, x2, y1);
+        }
+        if (walls & w_sq_bottom) {
+            painter.drawLine(x1, y2, x2, y2);
+        }
+        if (walls & w_sq_left) {
+            painter.drawLine(x1, y1, x1, y2);
+        }
+        if (walls & w_sq_right) {
+            painter.drawLine(x2, y1, x2, y2);
+        }
 
-	return true;
+        return true;
     }
 
     // Solid blocks
     if (0x2591 <= ch && ch <= 0x2593) {
-	unsigned shade = ch - 0x2590;
-	QColor rgb(painter.pen().color());
-        QColor rgb2(rgb.red() * shade / 4,
-                    rgb.green() * shade / 4,
+        unsigned shade = ch - 0x2590;
+        QColor rgb(painter.pen().color());
+        QColor rgb2(rgb.red() * shade / 4, rgb.green() * shade / 4,
                     rgb.blue() * shade / 4);
-	painter.fillRect(x, y, w, h, rgb2);
-	return true;
+        painter.fillRect(x, y, w, h, rgb2);
+        return true;
     }
 
     return false;
 }
 
-void NetHackQtMapViewport::mousePressEvent(QMouseEvent* event)
+void
+NetHackQtMapViewport::mousePressEvent(QMouseEvent *event)
 {
     clicksink.Put(event->pos().x() / qt_settings->glyphs().width(),
                   event->pos().y() / qt_settings->glyphs().height(),
@@ -456,32 +457,38 @@ void NetHackQtMapViewport::mousePressEvent(QMouseEvent* event)
     qApp->exit();
 }
 
-void NetHackQtMapViewport::updateTiles()
+void
+NetHackQtMapViewport::updateTiles()
 {
     change.clear();
     change.add(0, 0, COLNO, ROWNO);
-    delete rogue_font; rogue_font = NULL;
+    delete rogue_font;
+    rogue_font = NULL;
 }
 
-QSize NetHackQtMapViewport::sizeHint() const
+QSize
+NetHackQtMapViewport::sizeHint() const
 {
     return QSize(qt_settings->glyphs().width() * COLNO,
                  qt_settings->glyphs().height() * ROWNO);
 }
 
-QSize NetHackQtMapViewport::minimumSizeHint() const
+QSize
+NetHackQtMapViewport::minimumSizeHint() const
 {
     return sizeHint();
 }
 
-void NetHackQtMapViewport::clickCursor()
+void
+NetHackQtMapViewport::clickCursor()
 {
     clicksink.Put(cursor.x(), cursor.y(), CLICK_1);
     qApp->exit();
 }
 
 // [re-]init map display to unexplored with no changed cells
-void NetHackQtMapViewport::Clear()
+void
+NetHackQtMapViewport::Clear()
 {
     for (int j = 0; j < ROWNO; ++j) {
         //
@@ -508,24 +515,26 @@ void NetHackQtMapViewport::Clear()
     change.add(0, 0, COLNO, ROWNO);
 }
 
-void NetHackQtMapViewport::Display(bool block)
+void
+NetHackQtMapViewport::Display(bool block)
 {
     int gW = qt_settings->glyphs().width(),
         gH = qt_settings->glyphs().height();
 
     for (int i = 0; i < change.clusters(); i++) {
-	const QRect& chg = change[i];
-	repaint(chg.x() * gW, chg.y() * gH,
-                chg.width() * gW, chg.height() * gH);
+        const QRect& chg = change[i];
+        repaint(chg.x() * gW, chg.y() * gH, chg.width() * gW,
+                chg.height() * gH);
     }
     change.clear();
 
     if (block) {
-	yn_function("Press a key when done viewing", NULL, '\0', TRUE);
+        yn_function("Press a key when done viewing", NULL, '\0', TRUE);
     }
 }
 
-void NetHackQtMapViewport::CursorTo(int x,int y)
+void
+NetHackQtMapViewport::CursorTo(int x, int y)
 {
     Changed(cursor.x(), cursor.y());
     cursor.setX(x);
@@ -533,9 +542,9 @@ void NetHackQtMapViewport::CursorTo(int x,int y)
     Changed(cursor.x(), cursor.y());
 }
 
-void NetHackQtMapViewport::PrintGlyph(int x, int y,
-                                      const glyph_info *glyphinfo,
-                                      const glyph_info *bkglyphinfo)
+void
+NetHackQtMapViewport::PrintGlyph(int x, int y, const glyph_info *glyphinfo,
+                                 const glyph_info *bkglyphinfo)
 {
     Glyph(x, y) = (unsigned short) glyphinfo->glyph;
     Glyphttychar(x, y) = (char32_t) glyphinfo->ttychar;
@@ -550,7 +559,8 @@ void NetHackQtMapViewport::PrintGlyph(int x, int y,
         uint32 nhcolor = COLORVAL(glyphinfo->gm.customcolor);
         if (glyphinfo->gm.customcolor == nhcolor) {
             /* 24-bit color */
-            Glyphcolor(x, y) = COLORVAL(glyphinfo->gm.customcolor) | 0x80000000;
+            Glyphcolor(x, y) =
+                COLORVAL(glyphinfo->gm.customcolor) | 0x80000000;
         } else {
             /* NH_BASIC_COLOR */
             Glyphcolor(x, y) = COLORVAL(glyphinfo->gm.customcolor);
@@ -561,14 +571,14 @@ void NetHackQtMapViewport::PrintGlyph(int x, int y,
     Changed(x, y);
 }
 
-void NetHackQtMapViewport::Changed(int x, int y)
+void
+NetHackQtMapViewport::Changed(int x, int y)
 {
     change.add(x, y);
 }
 
-NetHackQtMapWindow2::NetHackQtMapWindow2(NetHackQtClickBuffer& click_sink) :
-    QScrollArea(NULL),
-    m_viewport(new NetHackQtMapViewport(click_sink))
+NetHackQtMapWindow2::NetHackQtMapWindow2(NetHackQtClickBuffer& click_sink)
+    : QScrollArea(NULL), m_viewport(new NetHackQtMapViewport(click_sink))
 {
     QPalette palette;
     palette.setColor(backgroundRole(), Qt::black);
@@ -580,7 +590,8 @@ NetHackQtMapWindow2::NetHackQtMapWindow2(NetHackQtClickBuffer& click_sink) :
     updateTiles();
 }
 
-void NetHackQtMapWindow2::updateTiles()
+void
+NetHackQtMapWindow2::updateTiles()
 {
     NetHackQtGlyphs& glyphs = qt_settings->glyphs();
     int gW = glyphs.width();
@@ -599,17 +610,19 @@ void NetHackQtMapWindow2::updateTiles()
     emit resized();
 }
 
-void NetHackQtMapWindow2::clearMessages()
+void
+NetHackQtMapWindow2::clearMessages()
 {
     messages = "";
     update(messages_rect);
     messages_rect = QRect();
 }
 
-void NetHackQtMapWindow2::putMessage(int attr UNUSED, const QString& text)
+void
+NetHackQtMapWindow2::putMessage(int attr UNUSED, const QString& text)
 {
     if (!messages.isEmpty())
-	messages += "\n";
+        messages += "\n";
     messages += QString(text).replace(QChar(0x200B), "");
 #if 0
     QFontMetrics fm = fontMetrics();
@@ -622,49 +635,57 @@ void NetHackQtMapWindow2::putMessage(int attr UNUSED, const QString& text)
 #endif
 }
 
-void NetHackQtMapWindow2::clickCursor()
+void
+NetHackQtMapWindow2::clickCursor()
 {
     m_viewport->clickCursor();
 }
 
-QWidget *NetHackQtMapWindow2::Widget()
+QWidget *
+NetHackQtMapWindow2::Widget()
 {
     return this;
 }
 
-void NetHackQtMapWindow2::Clear()
+void
+NetHackQtMapWindow2::Clear()
 {
     m_viewport->Clear();
 }
 
-void NetHackQtMapWindow2::Display(bool block)
+void
+NetHackQtMapWindow2::Display(bool block)
 {
     m_viewport->Display(block);
 }
 
-void NetHackQtMapWindow2::CursorTo(int x,int y)
+void
+NetHackQtMapWindow2::CursorTo(int x, int y)
 {
     m_viewport->CursorTo(x, y);
 }
 
-void NetHackQtMapWindow2::PutStr(int attr UNUSED, const QString& text UNUSED)
+void
+NetHackQtMapWindow2::PutStr(int attr UNUSED, const QString& text UNUSED)
 {
     puts("unexpected PutStr in MapWindow");
 }
 
-void NetHackQtMapWindow2::ClipAround(int x,int y)
+void
+NetHackQtMapWindow2::ClipAround(int x, int y)
 {
     // Convert to pixel of center of tile
-    x=x*qt_settings->glyphs().width()+qt_settings->glyphs().width()/2;
-    y=y*qt_settings->glyphs().height()+qt_settings->glyphs().height()/2;
+    x = x * qt_settings->glyphs().width() + qt_settings->glyphs().width() / 2;
+    y = y * qt_settings->glyphs().height()
+        + qt_settings->glyphs().height() / 2;
 
     // Then ensure that pixel is visible
-    ensureVisible(x,y,width()*0.45,height()*0.45);
+    ensureVisible(x, y, width() * 0.45, height() * 0.45);
 }
 
-void NetHackQtMapWindow2::PrintGlyph(int x,int y,
-                                     const glyph_info *glyphinfo,
-                                     const glyph_info *bkglyphinfo)
+void
+NetHackQtMapWindow2::PrintGlyph(int x, int y, const glyph_info *glyphinfo,
+                                const glyph_info *bkglyphinfo)
 {
     m_viewport->PrintGlyph(x, y, glyphinfo, bkglyphinfo);
 }
@@ -1038,7 +1059,7 @@ void NetHackQtMapWindow::PrintGlyph(int x,int y, const glyph_info *glyphinfo)
     Glyphttychar(x,y)=glyphinfo->ttychar;
     Glyphcolor(x,y)=glyphinfo->color;
     GlyphFramecolor(x,y)=bkglyphinfo->framecolor;
-#ifdef ENHANCED_SYMBOLS
+# ifdef ENHANCED_SYMBOLS
     if (SYMHANDLING(H_UTF8)
         && glyphinfo->gm.u
         && glyphinfo->gm.u->utf8str) {
@@ -1047,7 +1068,7 @@ void NetHackQtMapWindow::PrintGlyph(int x,int y, const glyph_info *glyphinfo)
             Glyphcolor(x, y) = glyphinfo->gm.u->ucolor | 0x80000000;
         }
     }
-#endif
+# endif
     Glyphflags(x,y)=glyphinfo->glyphflags;
     Glyphtileidx(x,y)=glyphinfo->tileidx;
     Changed(x,y);
