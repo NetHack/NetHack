@@ -110,8 +110,11 @@ moveloop_preamble(boolean resuming)
     }
 
     program_state.in_moveloop = 1;
-    /* for perm_invent preset at startup, display persistent inventory after
-       invent is fully populated and the in_moveloop flag has been set */
+
+    /* for perm_invent preset at startup, and for certain window-ports,
+     * call update_inventory() after invent is fully-populated and the
+     * in_moveloop flag has been set.
+     */
     if (refresh_inventory)
         update_inventory();
 }
