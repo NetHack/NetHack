@@ -25,6 +25,7 @@ struct tty_perminvent_cell {
                          * 1-16             = NetHack color + 1
                          * 17..16,777,233   = 24-bit color  + 17
                          */
+    int glyphidx;
 };
 #endif
 

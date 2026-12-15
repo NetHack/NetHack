@@ -265,7 +265,7 @@ void g_pututf8(uint8 *utf8str);
 static boolean calling_from_update_inventory = FALSE;
 #ifdef TTY_PERM_INVENT
 static struct tty_perminvent_cell emptyttycell = {
-    0, 0, 0, { 0 }, NO_COLOR + 1
+    0, 0, 0, { 0 }, NO_COLOR + 1, NO_GLYPH
 };
 static glyph_info zerogi = { 0 };
 static struct to_core zero_tocore = { 0 };
@@ -3078,6 +3078,7 @@ ttyinv_remove_data(struct WinDesc *cw, boolean destroy)
                     if (!destroy) { /* erasing */
                         invcell->content.ttychar = ' ';
                         invcell->text = 1;
+                        invcell->glyphidx = NO_GLYPH;
                         invcell->refresh = 1; /* full redraw wanted */
                     }
                 }
@@ -3481,6 +3482,7 @@ ttyinv_populate_slot(
             cell->refresh = 1;
         }
         cell->text = 1; /* cell->content.ttychar is current */
+        cell->glyphidx = NO_GLYPH;
     }
 }
 
@@ -3588,6 +3590,7 @@ tty_invent_box_glyph_init(struct WinDesc *cw)
                     *cell = emptyttycell; /* clears cell->glyph */
                     cell->content.ttychar = ' ';
                     cell->text = 1;
+                    cell->glyphidx = NO_GLYPH;
                     cell->refresh = 1;
                 }
                 continue;
@@ -3597,12 +3600,14 @@ tty_invent_box_glyph_init(struct WinDesc *cw)
                 cell->content.gi = (glyph_info *) alloc(sizeof (glyph_info));
                 *(cell->content.gi) = zerogi;
                 cell->glyph = 1, cell->text = 0;
+                cell->glyphidx = NO_GLYPH;
             }
 
             /* to get here, cell->glyph is 1 and cell->content union has gi */
             glyph = cmap_D0walls_to_glyph(sym);
             map_glyphinfo(0, 0, glyph, 0, cell->content.gi);
             cell->glyph = 1; /* (redundant) */
+            cell->glyphidx = glyph;
             cell->text = 0;
             /* originally this conditionally set refresh depending upon
                whether the glyph was already shown, but that optimization
@@ -3843,7 +3848,7 @@ extern glyph_map glyphmap[MAX_GLYPH];
 void
 ttyinv_fixup_gm(int glyph)
 {
-    glyph_map *gm, *stored_gm;
+    glyph_map *gm;
     int row, col;
     struct WinDesc *icw = 0;
 
@@ -3854,12 +3859,8 @@ ttyinv_fixup_gm(int glyph)
         for (row = 0; row < icw->maxrow; ++row) {
             for (col = 0; col < icw->maxcol; ++col) {
                 if (icw->cells[row][col].glyph
-                    && icw->cells[row][col].content.gi) {
-                    stored_gm = &icw->cells[row][col].content.gi->gm;
-                    if (stored_gm->u && stored_gm->u->utf8str && gm->u
-                        && gm->u->utf8str
-                        && stored_gm->u->utf8str == gm->u->utf8str)
-                        stored_gm->u = 0;
+                    && icw->cells[row][col].glyphidx == glyph) {
+                    map_glyphinfo(0, 0, glyph, 0, icw->cells[row][col].content.gi);
                 }
             }
         }
