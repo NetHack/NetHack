@@ -3845,8 +3845,10 @@ docorner(
 
 #ifdef TTY_PERM_INVENT
 extern glyph_map glyphmap[MAX_GLYPH];
+
+/* fix-up the glyph_info content stored for the inventory */
 void
-ttyinv_fixup_gm(int glyph)
+ttyinv_fixup_gi(int glyph)
 {
     int row, col;
     struct WinDesc *icw = 0;
