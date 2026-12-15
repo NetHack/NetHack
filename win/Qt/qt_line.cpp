@@ -12,26 +12,26 @@ extern "C" {
 #include "qt_pre.h"
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x050000
-#include <QtWidgets/QtWidgets>
+# include <QtWidgets/QtWidgets>
 #endif
 #include "qt_post.h"
 #include "qt_line.h"
 
 namespace nethack_qt_ {
 
-NetHackQtLineEdit::NetHackQtLineEdit() :
-    QLineEdit(0)
+NetHackQtLineEdit::NetHackQtLineEdit() : QLineEdit(0)
 {
 }
 
-NetHackQtLineEdit::NetHackQtLineEdit(QWidget* parent, const char* name UNUSED) :
-    QLineEdit(parent)
+NetHackQtLineEdit::NetHackQtLineEdit(QWidget *parent, const char *name UNUSED)
+    : QLineEdit(parent)
 {
 }
 
-void NetHackQtLineEdit::fakeEvent(int key, int ascii, Qt::KeyboardModifiers state)
+void
+NetHackQtLineEdit::fakeEvent(int key, int ascii, Qt::KeyboardModifiers state)
 {
-    QKeyEvent fake(QEvent::KeyPress,key,state,QChar(ascii));
+    QKeyEvent fake(QEvent::KeyPress, key, state, QChar(ascii));
     keyPressEvent(&fake);
 }
 

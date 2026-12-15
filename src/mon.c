@@ -1907,7 +1907,7 @@ mpickstuff(struct monst *mtmp)
                 /* call distant_name() for its possible side-effects even
                    if the result won't be printed; do it before the extract
                    from floor and subsequent pickup by mtmp */
-                char *otmpname = distant_name(otmp, doname);
+                char *otmpname = distant_name(otmp3, doname);
 
                 if (flags.verbose)
                     pline_mon(mtmp, "%s picks up %s.",

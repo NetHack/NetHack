@@ -1381,7 +1381,7 @@ plname_from_file(
 
     targetfile =
 #ifdef VAR_PLAYGROUND
-        fqname(gs.SAVEF, SAVEPREFIX, 0);
+        (char *) fqname(gs.SAVEF, SAVEPREFIX, 0);
 #else
         gs.SAVEF;
 #endif
