@@ -365,6 +365,8 @@ Qt: menu windows in the Qt interface opened far too small - often a few rows
 	size it had the first time it was shown, because the core reuses one
 	window for WIN_INVEN and the layout's cached size hint was never
 	invalidated (pr #1671 by crissman)
+Qt: paperdoll wasn't being populated at the start of a new game when
+	iflags.perm_invent wasn't set
 
 
 General New Features
