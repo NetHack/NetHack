@@ -2311,7 +2311,7 @@ mfndpos(
                         continue;
                     data->info[cnt] |= ALLOW_U;
                 } else {
-                    if (MON_AT(nx, ny)) {
+                    if (MON_AT(nx, ny) && !(flag & IGNORE_MONSTERS)) {
                         struct monst *mtmp2 = m_at(nx, ny);
                         long mmflag = flag | mm_aggression(mon, mtmp2);
 

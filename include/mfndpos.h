@@ -7,6 +7,7 @@
 #define MFNDPOS_H
 
 /* clang-format off */
+#define IGNORE_MONSTERS 0x00000800L /* pretend monster squares are empty */
 #define ALLOW_MDISP 0x00001000L  /* can displace a monster out of its way */
 #define ALLOW_TRAPS 0x00020000L  /* can enter traps */
 #define ALLOW_U     0x00040000L  /* can attack you */

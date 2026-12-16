@@ -7,6 +7,7 @@
  */
 
 #include "hack.h"
+#include "mfndpos.h"
 
 /* Let monsters use magic items.  Arbitrary assumptions: Monsters only use
  * scrolls when they can see, monsters know when wands have 0 charges,
@@ -442,7 +443,8 @@ m_next2m(struct monst *mtmp)
 staticfn boolean
 m_blocked_by_monsters(struct monst *mtmp)
 {
-    coordxy x, y;
+    struct mfndposdata mfp;
+    int cnt, i;
     boolean has_mobile = FALSE;
 
     if (DEADMONSTER(mtmp) || mon_offmap(mtmp)
@@ -450,38 +452,23 @@ m_blocked_by_monsters(struct monst *mtmp)
         return FALSE;
     }
 
-    for (x = mtmp->mx - 1; x <= mtmp->mx + 1; x++) {
-        for (y = mtmp->my - 1; y <= mtmp->my + 1; y++) {
-            struct monst *savedmon;
-            boolean terrain_ok;
+    cnt = mfndpos(mtmp, &mfp, mon_allowflags(mtmp) | IGNORE_MONSTERS);
+    if (cnt == 0) {
+        return FALSE; /* terrain or another rule blocks too */
+    }
 
-            if ((x == mtmp->mx && y == mtmp->my) || !isok(x, y)) {
-                continue;
-            }
-            savedmon = m_at(x, y);
-            /* temporarily ignore another monster here so goodpos() tests
-               the terrain rather than occupancy */
-            if (savedmon && savedmon != mtmp) {
-                svl.level.monsters[x][y] = NULL;
-            }
-            terrain_ok = goodpos(x, y, mtmp, GP_ALLOW_U);
-            if (savedmon && savedmon != mtmp) {
-                svl.level.monsters[x][y] = savedmon;
-            }
-            if (!terrain_ok) {
-                return FALSE; /* terrain or an object blocks too */
-            }
-            if (savedmon && savedmon != mtmp) {
-                /* a blocking mon which can move may vacate its spot and
-                   eventually let mtmp out */
-                if (savedmon->data->mmove > 0) {
-                    has_mobile = TRUE;
-                }
-            } else {
-                /* an empty passable spot means monsters are not the
-                   only obstacle, e.g. a trap known to the monster */
-                return FALSE;
-            }
+    for (i = 0; i < cnt; i++) {
+        struct monst *blocker = m_at(mfp.poss[i].x, mfp.poss[i].y);
+
+        if (!blocker || blocker == mtmp) {
+            /* an empty spot or the worm's own tail means monsters are
+               not the only obstacle */
+            return FALSE;
+        }
+        /* a blocking mon which can move may vacate its spot and
+           eventually let mtmp out */
+        if (blocker->data->mmove > 0) {
+            has_mobile = TRUE;
         }
     }
 
