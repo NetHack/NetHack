@@ -252,7 +252,7 @@ do_statusline2(void)
 void
 bot(void)
 {
-    if (gb.bot_disabled)
+    if (gb.bot_disabled || !program_state.something_worth_saving)
         return;
     /* dosave() flags completion by setting u.uhp to -1; suppress_map_output()
        covers program_state.restoring and is used for status as well as map */
