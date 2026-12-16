@@ -460,3 +460,6 @@ improve the performance of ensure_way_out() (used for Bustling Town), by
 	its bounds on every call
 clean up the code style used on files in win/Qt using .clang-format
 	(pr #1782, #1788, #1789, #1791, #1792 by ameliemcm)
+monsters that couldn't move and were trying to escape could use healing
+	potions at full health or read scrolls or zap wands of create monster
+	even when far from the hero

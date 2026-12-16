@@ -445,7 +445,8 @@ find_defensive(struct monst *mtmp, boolean tryescape)
     int fraction;
     coordxy x = mtmp->mx, y = mtmp->my;
     boolean stuck = (mtmp == u.ustuck),
-            immobile = (mtmp->data->mmove == 0);
+            immobile = (mtmp->data->mmove == 0),
+            wounded_enough;
     stairway *stway;
 
     gm.m.defensive = (struct obj *) 0;
@@ -456,8 +457,9 @@ find_defensive(struct monst *mtmp, boolean tryescape)
     if (!tryescape && dist2(x, y, mtmp->mux, mtmp->muy) > 25)
         return FALSE;
     if (tryescape && Is_knox(&u.uz)
-        && !m_next2u(mtmp) && m_next2m(mtmp))
+        && !m_next2u(mtmp) && m_next2m(mtmp)) {
         return FALSE;
+    }
     if (u.uswallow && stuck)
         return FALSE;
 
@@ -539,17 +541,23 @@ find_defensive(struct monst *mtmp, boolean tryescape)
             }
     }
 
+    /* is the monster wounded enough to justify healing? */
+    fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
+    wounded_enough = !(mtmp->mhp >= mtmp->mhpmax
+                       || (mtmp->mhp >= 10
+                           && mtmp->mhp * fraction >= mtmp->mhpmax));
+
     if (!tryescape) {
         /* do we try to heal? */
-        fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
-        if (mtmp->mhp >= mtmp->mhpmax
-            || (mtmp->mhp >= 10 && mtmp->mhp * fraction >= mtmp->mhpmax))
+        if (!wounded_enough) {
             return FALSE;
+        }
 
         if (mtmp->mpeaceful) {
             if (!nohands(mtmp->data)) {
-                if (m_use_healing(mtmp))
+                if (m_use_healing(mtmp)) {
                     return TRUE;
+                }
             }
             return FALSE;
         }
@@ -707,39 +715,41 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
         if (mtmp->data != &mons[PM_PESTILENCE]) {
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_FULL_HEALING) {
+            if (wounded_enough && obj->otyp == POT_FULL_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
             nomore(MUSE_POT_EXTRA_HEALING);
-            if (obj->otyp == POT_EXTRA_HEALING) {
+            if (wounded_enough && obj->otyp == POT_EXTRA_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_EXTRA_HEALING;
             }
             nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+            if (!tryescape && obj->otyp == WAN_CREATE_MONSTER
+                && obj->spe > 0) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
             }
             nomore(MUSE_POT_HEALING);
-            if (obj->otyp == POT_HEALING) {
+            if (wounded_enough && obj->otyp == POT_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_HEALING;
             }
         } else { /* Pestilence */
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_SICKNESS) {
+            if (wounded_enough && obj->otyp == POT_SICKNESS) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
             nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+            if (!tryescape && obj->otyp == WAN_CREATE_MONSTER
+                && obj->spe > 0) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
             }
         }
         nomore(MUSE_SCR_CREATE_MONSTER);
-        if (obj->otyp == SCR_CREATE_MONSTER) {
+        if (!tryescape && obj->otyp == SCR_CREATE_MONSTER) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_SCR_CREATE_MONSTER;
         }
