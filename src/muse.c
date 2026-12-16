@@ -23,6 +23,7 @@ staticfn boolean m_use_healing(struct monst *);
 staticfn boolean m_sees_sleepy_soldier(struct monst *);
 staticfn void m_tele(struct monst *, boolean, boolean, int);
 staticfn boolean m_next2m(struct monst *);
+staticfn boolean m_blocked_by_monsters(struct monst *);
 staticfn void reveal_trap(struct trap *, boolean);
 staticfn int mon_escape(struct monst *, boolean);
 staticfn boolean linedup_chk_corpse(coordxy, coordxy);
@@ -435,6 +436,58 @@ m_next2m(struct monst *mtmp)
     return FALSE;
 }
 
+/* Is mtmp blocked only by other monsters rather than by terrain?
+   Sessile monsters count as terrain, mobile monsters count as a crowd,
+   even in a sealed pocket. */
+staticfn boolean
+m_blocked_by_monsters(struct monst *mtmp)
+{
+    coordxy x, y;
+    boolean has_mobile = FALSE;
+
+    if (DEADMONSTER(mtmp) || mon_offmap(mtmp)
+        || mtmp->mtrapped || mtmp->data->mmove == 0) {
+        return FALSE;
+    }
+
+    for (x = mtmp->mx - 1; x <= mtmp->mx + 1; x++) {
+        for (y = mtmp->my - 1; y <= mtmp->my + 1; y++) {
+            struct monst *savedmon;
+            boolean terrain_ok;
+
+            if ((x == mtmp->mx && y == mtmp->my) || !isok(x, y)) {
+                continue;
+            }
+            savedmon = m_at(x, y);
+            /* temporarily ignore another monster here so goodpos() tests
+               the terrain rather than occupancy */
+            if (savedmon && savedmon != mtmp) {
+                svl.level.monsters[x][y] = NULL;
+            }
+            terrain_ok = goodpos(x, y, mtmp, GP_ALLOW_U);
+            if (savedmon && savedmon != mtmp) {
+                svl.level.monsters[x][y] = savedmon;
+            }
+            if (!terrain_ok) {
+                return FALSE; /* terrain or an object blocks too */
+            }
+            if (savedmon && savedmon != mtmp) {
+                /* a blocking mon which can move may vacate its spot and
+                   eventually let mtmp out */
+                if (savedmon->data->mmove > 0) {
+                    has_mobile = TRUE;
+                }
+            } else {
+                /* an empty passable spot means monsters are not the
+                   only obstacle, e.g. a trap known to the monster */
+                return FALSE;
+            }
+        }
+    }
+
+    return has_mobile;
+}
+
 /* Select a defensive item/action for a monster.  Returns TRUE iff one is
    found. */
 boolean
@@ -456,8 +509,9 @@ find_defensive(struct monst *mtmp, boolean tryescape)
         return FALSE;
     if (!tryescape && dist2(x, y, mtmp->mux, mtmp->muy) > 25)
         return FALSE;
-    if (tryescape && Is_knox(&u.uz)
-        && !m_next2u(mtmp) && m_next2m(mtmp)) {
+    if (tryescape && !m_next2u(mtmp)
+        && (m_blocked_by_monsters(mtmp)
+            || (Is_knox(&u.uz) && m_next2m(mtmp)))) {
         return FALSE;
     }
     if (u.uswallow && stuck)
