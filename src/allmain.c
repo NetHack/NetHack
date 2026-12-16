@@ -43,6 +43,16 @@ early_init(int argc, char *argv[])
 staticfn void
 moveloop_preamble(boolean resuming)
 {
+    boolean refresh_inventory = FALSE;
+
+    refresh_inventory = (iflags.perm_invent
+#if defined(QT_GRAPHICS)
+        /* Qt needs this update_inventory, regardless of iflags.perm_invent,
+	 * to first populate its paperdoll */
+	                || WINDOWPORT(Qt)
+#endif
+                        );
+
     /* if a save file created in normal mode is now being restored in
        explore mode, treat it as normal restore followed by 'X' command
        to use up the save file and require confirmation for explore mode */
@@ -100,9 +110,12 @@ moveloop_preamble(boolean resuming)
     }
 
     program_state.in_moveloop = 1;
-    /* for perm_invent preset at startup, display persistent inventory after
-       invent is fully populated and the in_moveloop flag has been set */
-    if (iflags.perm_invent)
+
+    /* for perm_invent preset at startup, and for certain window-ports,
+     * call update_inventory() after invent is fully-populated and the
+     * in_moveloop flag has been set.
+     */
+    if (refresh_inventory)
         update_inventory();
 }
 
