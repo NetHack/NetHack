@@ -812,6 +812,7 @@ struct sinfo {
     int beyond_savefile_load;   /* set when past savefile loading */
     int savefile_completed;     /* savefile has completed writing */
     int reading_bonesfile;      /* in the midst of trying to read bones file */
+    int init_and_tutorial_mods_over;
 #ifdef PANICLOG
     int in_paniclog;            /* writing a panicloc entry */
 #endif
