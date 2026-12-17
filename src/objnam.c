@@ -1989,7 +1989,7 @@ killer_xname(struct obj *obj)
        info like blessed/cursed and rustproof makes things be too verbose; set
        dknown (not observe_object) because dead characters don't observe */
     obj->known = obj->dknown = 1;
-    obj->bknown = obj->rknown = obj->greased = 0;
+    obj->bknown = obj->rknown = obj->cknown = obj->greased = 0;
     /* if character is a priest[ess], bknown will get toggled back on */
     if (obj->otyp != POT_WATER)
         obj->blessed = obj->cursed = 0;

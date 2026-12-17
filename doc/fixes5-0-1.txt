@@ -159,6 +159,8 @@ reduce the chance that a monster will summon monsters that block your path
 Riders revive more slowly
 wands of stasis are rarer, and wands of locking and probing more common
 don't show price quotes for objects that are too distant to see clearly
+handle fix for too-long formatted object name when cause of death is an
+	exploding chest; suppress rather than truncate user-supplied name
 
 
 Platform- and/or Interface-Specific Fixes
