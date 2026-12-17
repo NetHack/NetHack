@@ -1838,8 +1838,6 @@ tutorial(boolean entering)
             = nhcore_call_available[NHCORE_LEAVE_TUTORIAL]
                 = FALSE;
     }
-    find_ac();
-    program_state.init_and_tutorial_mods_over = 1;
 }
 
 static const struct luaL_Reg nhl_functions[] = {

@@ -607,11 +607,8 @@ moveloop(boolean resuming)
 {
     moveloop_preamble(resuming);
 
-    if (!resuming) {
+    if (!resuming)
         maybe_do_tutorial();
-    } else {
-        program_state.init_and_tutorial_mods_over = 1;
-    }
 
     /* process one deferred option post-tutorial */
     rcfile_only_this_option(opt_mention_decor);
