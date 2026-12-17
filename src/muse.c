@@ -7,6 +7,7 @@
  */
 
 #include "hack.h"
+#include "mfndpos.h"
 
 /* Let monsters use magic items.  Arbitrary assumptions: Monsters only use
  * scrolls when they can see, monsters know when wands have 0 charges,
@@ -22,7 +23,7 @@ staticfn void mquaffmsg(struct monst *, struct obj *) NONNULLPTRS;
 staticfn boolean m_use_healing(struct monst *);
 staticfn boolean m_sees_sleepy_soldier(struct monst *);
 staticfn void m_tele(struct monst *, boolean, boolean, int);
-staticfn boolean m_next2m(struct monst *);
+staticfn boolean m_blocked_by_monsters(struct monst *);
 staticfn void reveal_trap(struct trap *, boolean);
 staticfn int mon_escape(struct monst *, boolean);
 staticfn boolean linedup_chk_corpse(coordxy, coordxy);
@@ -412,27 +413,42 @@ m_tele(
     }
 }
 
-/* return TRUE if monster mtmp has another monster next to it.
- * Called from find_defensive() where it is limited to Is_knox()
- * only, otherwise you could trap two monsters next to each other
- * in a boulder fort, and they would be happy to stay in there. */
+/* Is mtmp blocked only by other monsters rather than by terrain?
+   Sessile monsters count as terrain, mobile monsters count as a crowd,
+   even in a sealed pocket. */
 staticfn boolean
-m_next2m(struct monst *mtmp)
+m_blocked_by_monsters(struct monst *mtmp)
 {
-    coordxy x, y;
-    struct monst *m2;
+    struct mfndposdata mfp;
+    int cnt, i;
+    boolean has_mobile = FALSE;
 
-    if (DEADMONSTER(mtmp) || mon_offmap(mtmp))
+    if (DEADMONSTER(mtmp) || mon_offmap(mtmp)
+        || mtmp->mtrapped || mtmp->data->mmove == 0) {
         return FALSE;
+    }
 
-    for (x = mtmp->mx - 1; x <= mtmp->mx + 1; x++)
-        for (y = mtmp->my - 1; y <= mtmp->my + 1; y++) {
-            if (!isok(x,y))
-                continue;
-            if ((m2 = m_at(x, y)) && m2 != mtmp)
-                return TRUE;
+    cnt = mfndpos(mtmp, &mfp, mon_allowflags(mtmp) | IGNORE_MONSTERS);
+    if (cnt == 0) {
+        return FALSE; /* terrain or another rule blocks too */
+    }
+
+    for (i = 0; i < cnt; i++) {
+        struct monst *blocker = m_at(mfp.poss[i].x, mfp.poss[i].y);
+
+        if (!blocker || blocker == mtmp) {
+            /* an empty spot or the worm's own tail means monsters are
+               not the only obstacle */
+            return FALSE;
         }
-    return FALSE;
+        /* a blocking mon which can move may vacate its spot and
+           eventually let mtmp out */
+        if (blocker->data->mmove > 0) {
+            has_mobile = TRUE;
+        }
+    }
+
+    return has_mobile;
 }
 
 /* Select a defensive item/action for a monster.  Returns TRUE iff one is
@@ -445,7 +461,8 @@ find_defensive(struct monst *mtmp, boolean tryescape)
     int fraction;
     coordxy x = mtmp->mx, y = mtmp->my;
     boolean stuck = (mtmp == u.ustuck),
-            immobile = (mtmp->data->mmove == 0);
+            immobile = (mtmp->data->mmove == 0),
+            wounded_enough;
     stairway *stway;
 
     gm.m.defensive = (struct obj *) 0;
@@ -455,9 +472,9 @@ find_defensive(struct monst *mtmp, boolean tryescape)
         return FALSE;
     if (!tryescape && dist2(x, y, mtmp->mux, mtmp->muy) > 25)
         return FALSE;
-    if (tryescape && Is_knox(&u.uz)
-        && !m_next2u(mtmp) && m_next2m(mtmp))
+    if (tryescape && !m_next2u(mtmp) && m_blocked_by_monsters(mtmp)) {
         return FALSE;
+    }
     if (u.uswallow && stuck)
         return FALSE;
 
@@ -539,17 +556,23 @@ find_defensive(struct monst *mtmp, boolean tryescape)
             }
     }
 
+    /* is the monster wounded enough to justify healing? */
+    fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
+    wounded_enough = !(mtmp->mhp >= mtmp->mhpmax
+                       || (mtmp->mhp >= 10
+                           && mtmp->mhp * fraction >= mtmp->mhpmax));
+
     if (!tryescape) {
         /* do we try to heal? */
-        fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
-        if (mtmp->mhp >= mtmp->mhpmax
-            || (mtmp->mhp >= 10 && mtmp->mhp * fraction >= mtmp->mhpmax))
+        if (!wounded_enough) {
             return FALSE;
+        }
 
         if (mtmp->mpeaceful) {
             if (!nohands(mtmp->data)) {
-                if (m_use_healing(mtmp))
+                if (m_use_healing(mtmp)) {
                     return TRUE;
+                }
             }
             return FALSE;
         }
@@ -707,39 +730,41 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
         if (mtmp->data != &mons[PM_PESTILENCE]) {
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_FULL_HEALING) {
+            if (wounded_enough && obj->otyp == POT_FULL_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
             nomore(MUSE_POT_EXTRA_HEALING);
-            if (obj->otyp == POT_EXTRA_HEALING) {
+            if (wounded_enough && obj->otyp == POT_EXTRA_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_EXTRA_HEALING;
             }
             nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+            if (!tryescape && obj->otyp == WAN_CREATE_MONSTER
+                && obj->spe > 0) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
             }
             nomore(MUSE_POT_HEALING);
-            if (obj->otyp == POT_HEALING) {
+            if (wounded_enough && obj->otyp == POT_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_HEALING;
             }
         } else { /* Pestilence */
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_SICKNESS) {
+            if (wounded_enough && obj->otyp == POT_SICKNESS) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
             nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+            if (!tryescape && obj->otyp == WAN_CREATE_MONSTER
+                && obj->spe > 0) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
             }
         }
         nomore(MUSE_SCR_CREATE_MONSTER);
-        if (obj->otyp == SCR_CREATE_MONSTER) {
+        if (!tryescape && obj->otyp == SCR_CREATE_MONSTER) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_SCR_CREATE_MONSTER;
         }
