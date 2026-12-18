@@ -991,6 +991,9 @@ tty_self_recover_prompt(void)
     ct = 0;
     saved_procs = windowprocs;
 
+#ifdef WIN32CON
+    set_wincon_rawprint_behavior(1);
+#endif
     raw_print("\n");
     raw_print("\n");
     raw_print("\n");

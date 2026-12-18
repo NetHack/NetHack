@@ -107,6 +107,10 @@ extern void interject_assistance(int, int, genericptr_t, genericptr_t);
 extern void interject(int);
 extern char *windows_exepath(void);
 
+#ifdef WIN32CON
+extern int wincon_rawprint_behavior;
+#endif
+
 /*
  *===============================================
  * Compiler-specific adjustments
