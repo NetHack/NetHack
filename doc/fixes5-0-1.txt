@@ -159,6 +159,11 @@ reduce the chance that a monster will summon monsters that block your path
 Riders revive more slowly
 wands of stasis are rarer, and wands of locking and probing more common
 don't show price quotes for objects that are too distant to see clearly
+livelog every wish, not just the first and artifact wishes
+exclude wizard terrain and trap wishes from conduct and livelog
+show failed wishes in #conduct without requiring an artifact wish
+prevent the core from updating the status info until after the u struct
+	has been initialized
 handle fix for too-long formatted object name when cause of death is an
 	exploding chest; suppress rather than truncate user-supplied name
 
@@ -369,6 +374,16 @@ Qt: menu windows in the Qt interface opened far too small - often a few rows
 	invalidated (pr #1671 by crissman)
 Qt: paperdoll wasn't being populated at the start of a new game when
 	iflags.perm_invent wasn't set
+Qt: game was always starting with armor class highlighted in red due to
+	the core updating status info before u struct initialization,
+	which has now been fixed; Qt uses the old bot() code, and
+	figures out its own highlights by directly checking core data
+	structures, bypassing the core and interface support for
+	highlights entirely
+tty: TTY_PERM_INVENT was referencing stale pointers to the alloc'd
+	unicode_representation fields triggering use-after-free;
+	ttyinv_fixup_gi() is now called from free_all_glyphmap_u() to
+	ensure that the stale entries get purged immediately
 
 
 General New Features
