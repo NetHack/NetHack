@@ -166,6 +166,8 @@ prevent the core from updating the status info until after the u struct
 	has been initialized
 handle fix for too-long formatted object name when cause of death is an
 	exploding chest; suppress rather than truncate user-supplied name
+if a priest(ess) of Foo got polymorphed, monster name formatting continued
+	to describe him/her as priest(ess) rather than "<monster> of Foo"
 
 
 Platform- and/or Interface-Specific Fixes
