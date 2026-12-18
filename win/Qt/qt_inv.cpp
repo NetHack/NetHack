@@ -304,7 +304,7 @@ NetHackQtInvUsageWindow::tooltip_event(QHelpEvent *tipevent)
                           ? tips[cellx][celly]
                           : NULL;
     if (tip && *tip) {
-        QToolTip::showText(tipevent->globalPos(), QString(tip));
+        QToolTip::showText(tipevent->globalPos(), QString(tip), this);
     } else {
         QToolTip::hideText();
         tipevent->ignore();
