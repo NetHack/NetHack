@@ -1838,7 +1838,7 @@ tutorial(boolean entering)
             = nhcore_call_available[NHCORE_LEAVE_TUTORIAL]
                 = FALSE;
     } else {
-	pline("Note that your AC changed because your armor has been "
+        pline("Note that your AC changed because your armor has been "
               "removed for the tutorial.");
     }
 }
