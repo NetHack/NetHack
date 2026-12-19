@@ -170,6 +170,7 @@ if a priest(ess) of Foo got polymorphed, monster name formatting continued
 	to describe him/her as priest(ess) rather than "<monster> of Foo"
 clairvoyance didn't remove "remembered, unseen creature" symbol or tile when
 	detecting a spot where that was no longer relevant
+SYMBOLS=S_invisible:x was ignored because another symbol had the same name
 
 
 Platform- and/or Interface-Specific Fixes
@@ -398,6 +399,8 @@ idlecheckpoint config file option to update checkpoint files whenever an
 	seconds; helps ensure that a recover operation, if it turns out
 	to be needed, is much more current than the last level change;
 	support added for Windows console, Qt, and curses
+accept U+nnnn values in SYMBOLS= entries for S_nothing, S_unexplored,
+	S_boulder, and S_invisible when using a symset with UTF8 handling
 
 
 Platform- and/or Interface-Specific New Features

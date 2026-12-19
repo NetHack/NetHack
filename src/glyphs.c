@@ -12,7 +12,9 @@ extern struct enum_dump objdump[];
 #define Fprintf (void) fprintf
 
 enum reserved_activities { res_nothing, res_dump_glyphnames };
-enum things_to_find { find_nothing, find_pm, find_oc, find_cmap, find_glyph };
+enum things_to_find {
+    find_nothing, find_pm, find_oc, find_cmap, find_glyph, find_othersym
+};
 struct find_struct {
     enum things_to_find findtype;
     int val;
@@ -43,6 +45,7 @@ staticfn int get_cmap_offset(void);
 staticfn void to_custom_symset_entry_callback(int glyph,
                                             struct find_struct *findwhat);
 staticfn int parse_id(const char *id, struct find_struct *findwhat);
+staticfn boolean glyph_matches_misc_symbol(int, int);
 staticfn int glyph_find_core(const char *id, struct find_struct *findwhat);
 staticfn char *fix_glyphname(char *str);
 staticfn void shuffle_customizations(void);
@@ -461,6 +464,25 @@ glyph_to_cmap(int glyph)
                               * of trailing fencepost entry */
 }
 
+/* is glyph one which is displayed using the specified misc symbol? */
+staticfn boolean
+glyph_matches_misc_symbol(int glyph, int misc_sym)
+{
+    switch (misc_sym) {
+    case SYM_NOTHING:
+        return glyph_is_nothing(glyph);
+    case SYM_UNEXPLORED:
+        return glyph_is_unexplored(glyph);
+    case SYM_BOULDER:
+        return glyph_is_object(glyph) && glyph_to_obj(glyph) == BOULDER;
+    case SYM_INVISIBLE:
+        return glyph_is_invisible(glyph);
+    default:
+        break;
+    }
+    return FALSE;
+}
+
 staticfn int
 glyph_find_core(
     const char *id,
@@ -489,6 +511,10 @@ glyph_find_core(
                 case find_oc:
                     if (glyph_is_object(glyph)
                         && glyph_to_obj(glyph) == findwhat->val)
+                        do_callback = TRUE;
+                    break;
+                case find_othersym:
+                    if (glyph_matches_misc_symbol(glyph, findwhat->val))
                         do_callback = TRUE;
                     break;
                 case find_glyph:
@@ -1110,6 +1136,19 @@ parse_id(
                 findwhat->findtype = find_pm;
                 findwhat->val = i + 1; /* starts at 1 */
                 findwhat->loadsyms_offset = i + pm_offset;
+                return 1;
+            }
+        }
+        /* misc entries; skip S_pet_override and S_hero_override because
+           they don't correspond to any particular glyphs */
+        for (i = 0; loadsyms[i].range; ++i) {
+            if (loadsyms[i].range == SYM_OTH
+                && loadsyms[i].idx != SYM_PET_OVERRIDE + SYM_OFF_X
+                && loadsyms[i].idx != SYM_HERO_OVERRIDE + SYM_OFF_X
+                && !strcmpi(loadsyms[i].name + 2, id + 2)) {
+                findwhat->findtype = find_othersym;
+                findwhat->val = loadsyms[i].idx - SYM_OFF_X;
+                findwhat->loadsyms_offset = i;
                 return 1;
             }
         }

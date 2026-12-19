@@ -1793,7 +1793,7 @@
         17, CLR_BROWN, MINOTAUR),
     /*
      * Invisible
-     * S_invisible=='I' is a visual marker for all invisible monsters
+     * S_INVISIBLE_MON=='I' is a placeholder for the unseen monster marker
      * and must be not be used for any specific monster types.  Long
      * time 'invisible stalker' was changed to 'stalker', an Elemental.
      */

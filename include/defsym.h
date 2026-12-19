@@ -333,7 +333,9 @@
     MONSYM(33, 'G', GNOME, S_GNOME, "gnome")
     /* large humanoid: giant, ettin, minotaur */
     MONSYM(34, 'H', GIANT, S_GIANT, "giant humanoid")
-    MONSYM(35, 'I', INVISIBLE, S_invisible, "invisible monster")
+    /* placeholder, not used by any monster; the remembered, unseen monster
+       marker is misc symbol S_invisible, so this needs a different name */
+    MONSYM(35, 'I', INVISIBLE, S_INVISIBLE_MON, "invisible monster")
     MONSYM(36, 'J', JABBERWOCK, S_JABBERWOCK, "jabberwock")
     MONSYM(37, 'K', KOP, S_KOP, "Keystone Kop")
     MONSYM(38, 'L', LICH, S_LICH, "lich")

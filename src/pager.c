@@ -1327,7 +1327,7 @@ do_screen_description(
     /* Check for monsters */
     if (!iflags.terrainmode || (iflags.terrainmode & TER_MON) != 0) {
         for (i = 1; i < MAXMCLASSES; i++) {
-            if (i == S_invisible)  /* avoid matching on this */
+            if (i == S_INVISIBLE_MON) /* avoid matching on this */
                 continue;
             if (sym == (looked ? gs.showsyms[i + SYM_OFF_M]
                                : def_monsyms[i].sym)
@@ -1403,7 +1403,8 @@ do_screen_description(
         }
     }
 
-    if (sym == DEF_INVISIBLE) {
+    if (sym == (looked ? gs.showsyms[SYM_INVISIBLE + SYM_OFF_X]
+                       : DEF_INVISIBLE)) {
         /* for active clairvoyance, use alternate "unseen creature" */
         boolean usealt = (EDetect_monsters & I_SPECIAL) != 0L;
         const char *unseen_explain = (usealt || Blind) ? altinvisexplain
