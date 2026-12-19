@@ -1133,7 +1133,7 @@ name_to_monclass(const char *in_str, int * mndx_p)
             if (mndx_p)
                 *mndx_p = PM_LONG_WORM;
         } else if (i == MAXMCLASSES) /* maybe 'I' */
-            i = (*in_str == DEF_INVISIBLE) ? S_invisible : 0;
+            i = (*in_str == DEF_INVISIBLE) ? S_INVISIBLE_MON : 0;
         return i;
     } else {
         /* multiple characters */

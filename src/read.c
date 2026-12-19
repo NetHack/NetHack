@@ -2706,7 +2706,7 @@ do_class_genocide(void)
             && class != mons[gu.urace.mnum].mlet) {
             if (gonecnt)
                 pline("All such monsters are already nonexistent.");
-            else if (immunecnt || class == S_invisible)
+            else if (immunecnt || class == S_INVISIBLE_MON)
                 You("aren't permitted to genocide such monsters.");
             else if (wizard && buf[0] == '*') {
                 struct monst *mtmp, *mtmp2;
@@ -3248,7 +3248,8 @@ create_particular_parse(
     if (ismnum(d->which)) {
         d->monclass = MAXMCLASSES; /* matters below */
         return TRUE;
-    } else if (d->monclass == S_invisible) { /* not an actual monster class */
+    } else if (d->monclass == S_INVISIBLE_MON) {
+        /* not an actual monster class */
         d->which = PM_STALKER;
         d->monclass = MAXMCLASSES;
         return TRUE;

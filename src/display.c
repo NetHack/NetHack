@@ -2082,6 +2082,9 @@ show_glyph(coordxy x, coordxy y, int glyph)
         || gg.gbuf[y][x].glyphinfo.gm.glyphflags != glyphinfo.gm.glyphflags
         || gg.gbuf[y][x].glyphinfo.gm.sym.color != glyphinfo.gm.sym.color
         || gg.gbuf[y][x].glyphinfo.gm.tileidx != glyphinfo.gm.tileidx
+#ifdef ENHANCED_SYMBOLS
+        || gg.gbuf[y][x].glyphinfo.gm.u != glyphinfo.gm.u
+#endif
 #endif
         || iflags.use_background_glyph) {
         gg.gbuf[y][x].glyphinfo.glyph = glyph;
