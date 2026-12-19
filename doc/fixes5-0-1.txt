@@ -168,6 +168,8 @@ handle fix for too-long formatted object name when cause of death is an
 	exploding chest; suppress rather than truncate user-supplied name
 if a priest(ess) of Foo got polymorphed, monster name formatting continued
 	to describe him/her as priest(ess) rather than "<monster> of Foo"
+clairvoyance didn't remove "remembered, unseen creature" symbol or tile when
+	detecting a spot where that was no longer relevant
 
 
 Platform- and/or Interface-Specific Fixes
