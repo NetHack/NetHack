@@ -702,7 +702,8 @@ tty_askname(void)
                 if (ct) {
                     ct--;
 #ifdef WIN32CON
-                    ttyDisplay->curx--;
+                    if (!wincon_WindowsTerminalActive())
+                        ttyDisplay->curx--;
 #endif
 #if defined(MICRO) || defined(WIN32CON)
 #if defined(WIN32CON) || defined(MSDOS)
@@ -738,11 +739,13 @@ tty_askname(void)
 #endif
                     msmsg("%c", c);
 #else
+                /* UNIX and WIN32CON w/WindowsTerminal */
                 (void) putchar(c);
 #endif
                 svp.plname[ct++] = c;
 #ifdef WIN32CON
-                ttyDisplay->curx++;
+                if (!wincon_WindowsTerminalActive())
+                    ttyDisplay->curx++;
 #endif
             }
         }
@@ -766,9 +769,17 @@ tty_get_nh_event(void)
 static void
 getret(void)
 {
-#if defined(MICRO) || defined(WIN32CON)
+#if defined(MICRO)
     getreturn("to continue");
 #else
+#ifdef WIN32CON
+    if (flags.standout)
+        standoutbeg();
+    getreturn("to continue");
+    if (flags.standout)
+        standoutend();
+#else
+    /* !MICRO && !WIN32CON */
     if (!isatty(STDIN_FILENO) || program_state.early_options)
         return;
     HUPSKIP();
@@ -781,7 +792,8 @@ getret(void)
     if (flags.standout)
         standoutend();
     xwaitforspace(" ");
-#endif
+#endif /* !WIN32CON */
+#endif /* !MICRO */
     iflags.raw_printed = 0;
 }
 
@@ -4173,7 +4185,8 @@ tty_raw_print(const char *str)
     puts(str);
     (void) fflush(stdout);
 #if defined(WIN32CON)
-    puts("\r\n");
+    if (wincon_rawprint_behavior == 0)
+        puts("\r\n");
 #endif
 #endif /* MICRO */
 #if defined(WIN32CON)
@@ -4207,6 +4220,7 @@ tty_raw_print_bold(const char *str)
 #if !defined(MICRO)
     (void) fputs(str, stdout);
 #if defined(WIN32CON)
+    if (wincon_rawprint_behavior == 0)
         puts("\r\n");
 #endif
 #endif /* MICRO */
@@ -4322,20 +4336,28 @@ tty_nh_poskey(coordxy *x UNUSED, coordxy *y UNUSED, int *mod UNUSED)
 
     HUPSKIP_RESULT('\033');
 #if defined(WIN32CON)
-    (void) fflush(stdout);
-    /* Note: if raw_print() and wait_synch() get called to report terminal
-     * initialization problems, then wins[] and ttyDisplay might not be
-     * available yet.  Such problems will probably be fatal before we get
-     * here, but validate those pointers just in case...
-     */
-    if (WIN_MESSAGE != WIN_ERR && wins[WIN_MESSAGE])
-        wins[WIN_MESSAGE]->flags &= ~WIN_STOP;
-    i = console_poskey(x, y, mod);
-    if (!i && mod && (*mod == 0 || *mod == EOF))
-        i = '\033'; /* map NUL or EOF to ESC, nethack doesn't expect either */
-    /* topline has been seen - we can clear the need for --More-- */
-    if (ttyDisplay && ttyDisplay->toplin == TOPLINE_NEED_MORE)
-        ttyDisplay->toplin = TOPLINE_NON_EMPTY;
+    if (wincon_WindowsTerminalActive()) {
+        if (WIN_MESSAGE != WIN_ERR && wins[WIN_MESSAGE])
+            wins[WIN_MESSAGE]->flags &= ~WIN_STOP;
+        i = console_poskey(x, y, mod);
+        if (!i && mod && (*mod == 0 || *mod == EOF))
+            i = '\033'; /* map NUL or EOF to ESC, nethack doesn't expect either */
+    } else {
+        (void) fflush(stdout);
+        /* Note: if raw_print() and wait_synch() get called to report terminal
+         * initialization problems, then wins[] and ttyDisplay might not be
+         * available yet.  Such problems will probably be fatal before we get
+         * here, but validate those pointers just in case...
+         */
+        if (WIN_MESSAGE != WIN_ERR && wins[WIN_MESSAGE])
+            wins[WIN_MESSAGE]->flags &= ~WIN_STOP;
+        i = console_poskey(x, y, mod);
+        if (!i && mod && (*mod == 0 || *mod == EOF))
+            i = '\033'; /* map NUL or EOF to ESC, nethack doesn't expect either */
+        /* topline has been seen - we can clear the need for --More-- */
+        if (ttyDisplay && ttyDisplay->toplin == TOPLINE_NEED_MORE)
+            ttyDisplay->toplin = TOPLINE_NON_EMPTY;
+    }
 #else /* !WIN32CON */
     i = tty_nhgetch();
 #endif /* ?WIN32CON */

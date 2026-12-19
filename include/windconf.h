@@ -107,6 +107,7 @@ extern void interject_assistance(int, int, genericptr_t, genericptr_t);
 extern void interject(int);
 extern char *windows_exepath(void);
 
+
 /*
  *===============================================
  * Compiler-specific adjustments
@@ -301,5 +302,9 @@ extern boolean file_newer(const char *, const char *);
 extern void nt_assert_failed(const char *, const char *, int);
 #define nhassert(expression) (void)((!!(expression)) || \
         (nt_assert_failed(#expression, __FILE__, __LINE__), 0))
+#ifdef WIN32CON
+extern int wincon_rawprint_behavior;
+extern void set_wincon_rawprint_behavior(int);
+#endif
 
 #endif /* WINDCONF_H */
