@@ -1660,7 +1660,7 @@ process_menu_window(winid window, struct WinDesc *cw)
             if (menucmd != MENUCMD_NONE) {
                 int idx = get_menu_key_cmd_idx_by_cmd(menucmd);
 
-                if ((idx > 0 && idx < MAX_MENU_MAPPED_CMDS) && cw->cmd_overrides[idx])
+                if ((idx >= 0 && idx < MAX_MENU_MAPPED_CMDS) && cw->cmd_overrides[idx])
                     menucmd = MENUCMD_NONE;
             }
 
