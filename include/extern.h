@@ -2357,6 +2357,8 @@ extern char get_menu_cmd_key(int);
 extern int get_menu_key_cmd(char);
 extern void init_default_menu_keys(void);
 extern char *collect_menu_keys(char *, unsigned, boolean) NONNULLARG1;
+extern int get_menu_key_cmd_idx_by_key(char);
+extern int get_menu_key_cmd_idx_by_cmd(enum menu_keyb_cmds);
 extern void show_menu_controls(winid, boolean);
 extern void assign_warnings(uchar *) NONNULLARG1;
 extern char *nh_getenv(const char *) NONNULLARG1;
