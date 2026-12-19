@@ -1402,6 +1402,12 @@ show_map_spot(coordxy x, coordxy y, boolean cnf)
     } else {
         magic_map_background(x, y, 1); /* display it */
     }
+    if (glyph_is_invisible(oldglyph) && !m_at(x, y))
+        /* if a remembered, unseen monster is shown here but there is
+           no monster, remove it; unfortunately if the hero used to
+           remember an object here, that memory has been clobbered */
+        (void) unmap_invisible(x, y);
+
     if (!IS_FURNITURE(lev->typ)) {
         if ((t = t_at(x, y)) != 0 && t->tseen) {
             map_trap(t, 1);

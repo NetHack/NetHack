@@ -67,6 +67,7 @@ struct WinDesc {
     long nitems;           /* total number of items (MENU) */
     short how;             /* menu mode - pick 1 or N (MENU) */
     char menu_ch;          /* menu char (MENU) */
+    boolean cmd_overrides[SIZE(gm.mapped_menu_cmds)];
 #ifdef TTY_PERM_INVENT
     struct tty_perminvent_cell **cells;
 #endif
