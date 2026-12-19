@@ -398,6 +398,8 @@ idlecheckpoint config file option to update checkpoint files whenever an
 	seconds; helps ensure that a recover operation, if it turns out
 	to be needed, is much more current than the last level change;
 	support added for Windows console, Qt, and curses
+the throne in Vlad's Tower is now a "macabre throne", shown in bright red
+	and with its own tile
 
 
 Platform- and/or Interface-Specific New Features

@@ -539,7 +539,7 @@ A fountain or a sink.
 A pool of water or moat or a wall of water
 or a pool of lava or a wall of lava.
 .lp \f(CR\\\\\fP
-An opulent throne.
+A throne.
 .lp "\f(CRa\fP-\f(CRz\fP\ \ \fIand\fP"
 .lp "\f(CRA\fP-\f(CRH\fP\f(CRJ\fP-\f(CRZ\fP\ \ \fIand\fP"
 .lp "\f(CR@&\(aq:;\fP" \" \(aq == apostrophe / single quote
@@ -6101,7 +6101,7 @@ s	S_spider	(arachnid or centipede)
 \\	S_sw_tr	(swallow top right)
 \-	S_tdwall	(wall)
 \(ha	S_teleportation_trap	(teleportation trap)
-\\	S_throne	(opulent throne)
+\\	S_throne	(throne)
 \-	S_tlcorn	(top left corner)
 |	S_tlwall	(wall)
 (	S_tool	(useful item (pick-axe, key, lamp...))
