@@ -37,6 +37,7 @@
 
 extern boolean getreturn_enabled; /* from windmain.c */
 extern int redirect_stdout;
+int wincon_rawprint_behavior = 0;
 
 #ifdef TTY_GRAPHICS
 /*
@@ -4431,5 +4432,12 @@ boolean
 wincon_WindowsTerminalActive(void)
 {
     return console.WindowsTerminal;
+}
+void
+set_wincon_rawprint_behavior(int val)
+{
+    if (val) {
+        wincon_rawprint_behavior = val;
+    }
 }
 #endif /* WIN32 */
