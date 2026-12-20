@@ -494,6 +494,15 @@ Example:
  local x = nh.is_genocided("vampire");
 
 
+=== keyflush
+
+Throws away the keys pushed with pushkey that no command has read. For tests.
+
+Example:
+
+ nh.keyflush();
+
+
 === language
 
 Returns the current language code, an empty string for none, and the number of catalog entries that could not be used. With an argument, loads that language first; an empty string goes back to English.
@@ -559,6 +568,24 @@ Example:
 
  local t = nh.monnames("kitten", { tame = true, name = "Tom" });
  local str = t.Monnam;
+
+
+=== msgmark
+
+Returns where the message history kept for DUMPLOG stands now, to give to msgsince later; always 0 without it. For tests.
+
+Example:
+
+ local mark = nh.msgmark();
+
+
+=== msgsince
+
+Returns a table of the messages given since `mark`, a value msgmark returned; a question answered by a key pushed with pushkey is among them, with the key. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.
+
+Example:
+
+ local msgs = nh.msgsince(mark);
 
 
 === ngettext
@@ -656,6 +683,15 @@ Push a key into the command queue.
 Example:
 
  nh.pushkey("i");
+
+
+=== qbuf_test
+
+Makes the named object and returns four strings: the question safe_qbuf() builds from the prefix, the object's name and the suffix, with `last` as the last resort; what safe_qbuf_fmt() builds from the same sentence given as one format; and the same two with the text "XY" before the prefix, the second through safe_qbuf_fmt_at() with the name as its second argument. The texts must not hold a `%`. The object is freed. For tests.
+
+Example:
+
+ local a, b, c, d = nh.qbuf_test("long sword", "Really wield ", "?", "that");
 
 
 === random
@@ -2039,6 +2075,15 @@ Example:
  local str = o:namefn("yname");
  local str = o:namefn("yobjnam", "glow");
  local str = o:namefn("simpleonames", nil, true);
+
+
+=== setknown
+
+Sets what the hero knows about the object and some of its states from a table of booleans: bknown, tknown, lknown, cknown, dknown, rknown, trapped, locked, cursed and greased. A field left out is not changed. For tests.
+
+Example:
+
+ o:setknown({ bknown = true, locked = true });
 
 
 == Map characters
