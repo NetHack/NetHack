@@ -1956,9 +1956,13 @@ getobj(
         } else {
             if (!buf[0])
                 Strcat(qbuf, " [*]");
-            else
+            else if (!*contbuf && i18n_known("getobj", word))
+                /* in the language of the question before it */
                 i18n_snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
                               " [%s or ?*]", buf);
+            else
+                Snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
+                         " [%s or ?*]", buf);
             ilet = yn_function(qbuf, (char *) 0, '\0', FALSE);
         }
         if (digit(ilet)) {
