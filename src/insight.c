@@ -1430,7 +1430,6 @@ status_enlightenment(int mode, int final)
     }
 }
 
-/* extracted from status_enlightenment() to reduce clutter there */
 /* "You have basic skill with <skill>." and its kin for one weapon, whole
    sentences, in the language; FALSE for English or for a level that has
    no format (a language that lacks the entry gets the English words) */
@@ -1474,6 +1473,7 @@ enl_skill_i18n(int sklvl, int wtype, int final)
     return TRUE;
 }
 
+/* extracted from status_enlightenment() to reduce clutter there */
 staticfn void
 weapon_insight(int final)
 {
