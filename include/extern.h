@@ -2339,7 +2339,7 @@ extern char *safe_qbuf(char *, const char *, const char *, struct obj *,
                        char * (*)(struct obj *), char * (*)(struct obj *),
                        const char *) NONNULL NONNULLARG14;
 /* safe_qbuf() for a whole question; the object name is the first %s of
-   fmt, or conversion number 'at' for safe_qbuf_fmt_at() */
+   fmt, or argument number 'at' for safe_qbuf_fmt_at() */
 extern char *safe_qbuf_fmt(char *, struct obj *, char * (*)(struct obj *),
                            char * (*)(struct obj *), const char *,
                            const char *, ...);

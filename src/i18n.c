@@ -1173,12 +1173,12 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
 /* i18n_vsnprintf() for a sentence built around an object name: argument
    number 'at' (1 for the first; a * width or precision is an argument of
    its own) is a %s that takes 'first', and is not in the va_list, which
-   has the others; the translation may put it
-   anywhere, with directives for agreement (the name is looked up by its
-   text, as for any argument).  With no language, or no translation, it is
-   the English sentence with 'first' where the conversion is.  Returns the
-   length the result would have, like vsnprintf, or 0 and an empty result
-   if 'fmt' has no %s at that place. */
+   has the others; the translation may put it anywhere, with directives
+   for agreement (the name is looked up by its text, as for any argument).
+   With no language, or no translation, it is the English sentence with
+   'first' where the conversion is.  Returns the length the result would
+   have, like vsnprintf, or 0 and an empty result if 'fmt' has no %s at
+   that place. */
 int
 i18n_vsnprintf_at(
     char *buf,

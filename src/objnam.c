@@ -5980,10 +5980,10 @@ qbuf_fill(
  * translated whole when there is a language, and the name is fitted in
  * what is left of QBUFSZ the way safe_qbuf() does, so a language can put
  * the name anywhere in its question.  safe_qbuf_fmt_at() is for a sentence
- * in which the object name is conversion number 'at' (1 for the first);
- * the va_list has the others.  In English the result is what safe_qbuf()
- * gives with the text before the name as the prefix and the text after it
- * as the suffix.
+ * in which the object name is argument number 'at' (1 for the first; a
+ * '*' width or precision is an argument of its own); the va_list has the
+ * others.  In English the result is what safe_qbuf() gives with the text
+ * before the name as the prefix and the text after it as the suffix.
  */
 char *
 safe_qbuf_fmt(
@@ -6056,6 +6056,7 @@ safe_qbuf_va(
 
     if (!mark) {
         impossible("safe_qbuf: no %%s for the object in \"%s\".", fmt);
+        *qbuf = '\0';
         return qbuf;
     }
     if (qbuf_fill(qbuf, QBUFSZ, fmt, at, lastR, ap) > (int) lenlimit) {
