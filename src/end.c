@@ -690,21 +690,27 @@ end_level_i18n(char *buf, size_t siz, int how)
                         i18n_sexterm("role", ends[how], flags.female)) >= 0;
 }
 
-/* "You went to your reward with 100 points," for a hero with no pets */
+/* "You went to your reward with 100 points," for a hero with no pets;
+   buf holds "You " for the English line, so it is written only when the
+   language has the format */
 staticfn boolean
 end_reward_i18n(char *buf, size_t siz, int how)
 {
+    char line[BUFSZ];
+    const char *fmt;
+
     if (how == ASCENDED)
-        return i18n_pformat(buf, siz, "rolefmt",
-                            (u.urexp == 1L)
-                                ? "You went to your reward with %ld point,"
-                                : "You went to your reward with %ld points,",
-                            u.urexp) >= 0;
-    return i18n_pformat(buf, siz, "rolefmt",
-                        (u.urexp == 1L)
-                            ? "You escaped from the dungeon with %ld point,"
-                            : "You escaped from the dungeon with %ld points,",
-                        u.urexp) >= 0;
+        fmt = (u.urexp == 1L)
+                  ? "You went to your reward with %ld point,"
+                  : "You went to your reward with %ld points,";
+    else
+        fmt = (u.urexp == 1L)
+                  ? "You escaped from the dungeon with %ld point,"
+                  : "You escaped from the dungeon with %ld points,";
+    if (i18n_pformat(line, sizeof line, "rolefmt", fmt, u.urexp) < 0)
+        return FALSE;
+    Snprintf(buf, siz, "%s", line);
+    return TRUE;
 }
 
 staticfn void
