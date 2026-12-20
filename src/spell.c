@@ -2112,6 +2112,7 @@ dospellmenu(
     char buf[BUFSZ], retentionbuf[24], sep;
     char col1[BUFSZ], col2[BUFSZ];
     const char *fmt;
+    int w1 = 20, w2 = 12; /* the name and category columns */
     menu_item *selected;
     anything any;
     int clr = NO_COLOR;
@@ -2131,16 +2132,25 @@ dospellmenu(
      */
     /* the heading words are context "spellmenu"; the columns are padded by
        display columns (a name may have accented letters), 5 for the level
-       heading, 4 for the failure rate and 9 for the retention */
+       heading, 4 for the failure rate and 9 for the retention; the name and
+       category columns are 20 and 12 wide, as in English, or as wide as
+       the longest entry of a language, so that none is cut */
     if (!iflags.menu_tab_sep) {
         char h1[BUFSZ], h2[BUFSZ], h3[BUFSZ], h4[BUFSZ], h5[BUFSZ];
 
+        w1 = max(w1, utf8_width(i18n_pgettext("spellmenu", "Name")));
+        w2 = max(w2, utf8_width(i18n_pgettext("spellmenu", "Category")));
+        for (i = 0; i < MAXSPELL && spellid(i) != NO_SPELL; i++) {
+            w1 = max(w1, utf8_width(spellname(i)));
+            w2 = max(w2, utf8_width(
+                         spelltypemnemonic(spell_skilltype(spellid(i)))));
+        }
         (void) utf8_padcols(h1, sizeof h1, i18n_pgettext("spellmenu", "Name"),
-                            20);
+                            w1);
         (void) utf8_padcols(h2, sizeof h2,
                             i18n_pgettext("spellmenu", "Level"), 5);
         (void) utf8_padcols(h3, sizeof h3,
-                            i18n_pgettext("spellmenu", "Category"), 12);
+                            i18n_pgettext("spellmenu", "Category"), w2);
         (void) utf8_padcols(h4, sizeof h4, i18n_pgettext("spellmenu", "Fail"),
                             4);
         (void) utf8_padcols(h5, sizeof h5,
@@ -2167,9 +2177,9 @@ dospellmenu(
     for (i = 0; i < MAXSPELL && spellid(i) != NO_SPELL; i++) {
         splnum = !gs.spl_orderindx ? i : gs.spl_orderindx[i];
         if (!iflags.menu_tab_sep) {
-            (void) utf8_padcols(col1, sizeof col1, spellname(splnum), 20);
+            (void) utf8_padcols(col1, sizeof col1, spellname(splnum), w1);
             (void) utf8_padcols(col2, sizeof col2,
-                    spelltypemnemonic(spell_skilltype(spellid(splnum))), 12);
+                    spelltypemnemonic(spell_skilltype(spellid(splnum))), w2);
         } else {
             Strcpy(col1, spellname(splnum));
             Strcpy(col2,
