@@ -2302,7 +2302,8 @@ nhl_qbuf_test(lua_State *L)
    [, godfemale]]) is the text of a quest message as the game would show it
    in the current language, its lines joined by newlines, or nil if there is
    no such message.  which: 0 (default) the text, -1 the synopsis, n > 0 the
-   nth string of a message that is a list to choose from at random.
+   nth string of a message that is a list to choose from at random (0 gives
+   its first; the random choice is never made).
    godfemale (boolean) sets the gender of the hero's god for the call. */
 staticfn int
 nhl_questtext(lua_State *L)

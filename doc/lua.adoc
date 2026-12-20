@@ -705,7 +705,7 @@ Example:
 
 === questtext
 
-Returns the text of a quest message as the game would show it in the current language, its `%` codes converted and its lines joined by newlines, or nil if there is no such message. The arguments are the section (a role's abbreviation or "common"), the message, which part (0, the default, for the text; -1 for the synopsis; n for the nth string of a message that is a list to choose from at random), and optionally a boolean for the gender of the hero's god (true for female) during the call. For tests.
+Returns the text of a quest message as the game would show it in the current language, its `%` codes converted and its lines joined by newlines, or nil if there is no such message. The arguments are the section (a role's abbreviation or "common"), the message, which part (0, the default, for the text; -1 for the synopsis; n for the nth string of a message that is a list to choose from at random, 0 giving the first: no random number is drawn), and optionally a boolean for the gender of the hero's god (true for female) during the call. For tests.
 
 Example:
 

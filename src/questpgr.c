@@ -615,7 +615,8 @@ quest_convert_text(const char *str)
    'section' ("common" or a role's filecode) as it would be shown, lines
    joined by newlines, or Null if there is no such message.  'which' is 0
    for the text, -1 for the synopsis and n > 0 for the nth string of a
-   message that is a list to choose from at random.  Caller frees. */
+   message that is a list to choose from at random; 0 gives the first
+   string of such a list, with no random number drawn.  Caller frees. */
 char *
 quest_probe(const char *section, const char *msgid, int which)
 {
@@ -744,10 +745,10 @@ com_pager_core(
                            QTEXT_FILE);
             goto compagerdone;
         }
-        if (qprobe_on && qprobe_which > 0) {
+        if (qprobe_on) { /* the string asked for, or the first: no rn2() */
             if (qprobe_which > nelems)
                 goto compagerdone;
-            nelems = qprobe_which;
+            nelems = max(qprobe_which, 1);
         } else
             nelems = rn2(nelems) + 1;
         lua_pushinteger(L, nelems);
