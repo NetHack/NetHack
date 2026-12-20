@@ -669,7 +669,7 @@ l_obj_doname(lua_State *L)
     return l_obj_name(L, doname);
 }
 
-/* corpse_xname() with the flags callers pass it, for o:namefn() */
+/* corpse_xname() with each of its four flags alone, for o:namefn() */
 staticfn char *
 cx_singular(struct obj *o)
 {

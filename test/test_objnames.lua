@@ -12,12 +12,14 @@
 -- change, and when they do the second table is what to change.
 -- The views of a wish are o:doname(), o:xname(), and the same two as if
 -- everything were known (o:doname(true), o:xname(true)); a corpse adds
--- cxname() and corpse_xname() with each flag callers pass.  A "called" case
--- names the type first (the player's #name), looks only at what the hero
--- sees, since what an unidentified appearance is changes from game to game.
+-- cxname() and corpse_xname() with each of its four flags alone.  A "called"
+-- case names the type first (the player's #name), looks only at what the
+-- hero sees, since what an unidentified appearance is changes from game to
+-- game.
 -- A priest sees curse status and a blind hero does not see the names, so
 -- with either the test stops and says why.  It turns implicit_uncursed on
--- and back, and gives each called type back the name it had.
+-- and wizweight and wizmgender off, and back, and gives each called type
+-- back the name it had.
 
 local orig_lang = nh.language();
 
@@ -223,13 +225,18 @@ if cannot then
    nh.language(orig_lang);
    error("test_objnames cannot run: " .. cannot);
 end
-local implicit = nh.get_config("implicit_uncursed");
-nh.parse_config("OPTIONS=implicit_uncursed");
+local OPTS = {};
+for _, o in ipairs({ "implicit_uncursed", "wizweight", "wizmgender" }) do
+   OPTS[o] = nh.get_config(o);
+end
+nh.parse_config("OPTIONS=implicit_uncursed,!wizweight,!wizmgender");
 run("no language", english);
 local lang, nbad = nh.language("zo");
 check("language(zo)", lang, "zo");
 check("entries dropped at load", nbad, 0);
 run("zo", italian);
 nh.language(orig_lang);
-if implicit == "false" then nh.parse_config("OPTIONS=!implicit_uncursed"); end
+for o, v in pairs(OPTS) do
+   nh.parse_config("OPTIONS=" .. (v == "true" and "" or "!") .. o);
+end
 
