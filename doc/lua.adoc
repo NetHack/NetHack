@@ -186,6 +186,15 @@ Example:
  local k = nh.eckey("help");
 
 
+=== enl_test
+
+Returns a line of enlightenment (`^X`) or conduct as the game gives it to the window in the current language: a line with numbers is looked up with each number, a leading minus sign or a strength such as 18/02 included, replaced by `%s`, and the numbers put back. A line with no number, or one the catalog lacks, comes back as it is. For tests.
+
+Example:
+
+ local s = nh.enl_test(" Your armor class is -3.");
+
+
 === erode_test
 
 Make the named object, give it to the hero ("you"), to a monster ("mon") or leave it on the floor ("floor"), and call erode_obj() with the erosion type (`ERODE_BURN` 0, `ERODE_RUST` 1, `ERODE_ROT` 2, `ERODE_CORRODE` 3, `ERODE_CRACK` 4) and flags (`EF_DESTROY` 2, `EF_VERBOSE` 4). The optional table sets the object's `erosion`, whether it is erosion-proof (`proof`) and that is `known`, blinds the hero (`blind`), or names what does the damage (`ostr`). Returns what erode_obj() returned and a table of the messages. The messages are read back from the message history kept for DUMPLOG; without it the table is empty. For tests.

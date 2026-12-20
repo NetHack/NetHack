@@ -85,6 +85,22 @@ check("^X, the god", nh.i18n_format(" %s is very angry with you.", "Crom"),
       " Crom è molto in collera con te.");
 check("^X, skill", nh.i18n_format(" You have basic skill with %s and can enhance that.", "pugnale"),
       " Abilità (pugnale): base, puoi migliorarla.");
+-- the same lines as enlght_out() looks them up: each number, with a
+-- leading minus sign or a strength over 18, made %s and put back; a line
+-- without a number is left to the window, a line the catalog lacks stays
+check("^X line, two numbers", nh.enl_test(" You have 7 out of 12 hit points."),
+      " Hai 7 punti ferita su 12.");
+check("^X line, negative", nh.enl_test(" Your armor class is -3."),
+      " La tua classe armatura è -3.");
+check("^X line, the best", nh.enl_test(" Your armor class is -99, the best possible."),
+      " La tua classe armatura è -99, la migliore possibile.");
+check("^X line, 18/02", nh.enl_test(" Your strength is 18/02."),
+      " La tua forza è 18/02.");
+check("^X line, 18/**", nh.enl_test(" Your strength is 18/**."),
+      " La tua forza è 18/**.");
+check("^X line, no number", nh.enl_test(" You are satiated."), " You are satiated.");
+check("^X line, not in the catalog", nh.enl_test(" You are 3-legged and 2 feet tall."),
+      " You are 3-legged and 2 feet tall.");
 check("conduct", nh.gettext(" You have been a pacifist."), " Sei stata pacifista.");
 check("conduct, genitive-free", nh.gettext(" You have never genocided any monsters."),
       " Non hai mai compiuto un genocidio.");

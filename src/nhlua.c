@@ -120,6 +120,7 @@ staticfn int nhl_msgsince(lua_State *);
 staticfn int nhl_keyflush(lua_State *);
 staticfn int nhl_qbuf_test(lua_State *);
 staticfn int nhl_questtext(lua_State *);
+staticfn int nhl_enl_test(lua_State *);
 staticfn int nhl_erode_test(lua_State *);
 staticfn int nhl_destroy_test(lua_State *);
 staticfn int nhl_attr_test(lua_State *);
@@ -2323,6 +2324,21 @@ nhl_questtext(lua_State *L)
     return 1;
 }
 
+/* Test hook for test/test_sweep2.lua: enl_test(" Your armor class is -3.")
+   is a line of enlightenment or conduct as enlght_out() would give it to
+   the window in the current language: a line with numbers looked up with
+   each number as %s.  A line with no number comes back as it is (the
+   window looks it up). */
+staticfn int
+nhl_enl_test(lua_State *L)
+{
+    const char *line = luaL_checkstring(L, 1);
+    char buf[BUFSZ];
+
+    lua_pushstring(L, enl_line_i18n(line, buf, sizeof buf));
+    return 1;
+}
+
 /* Test hook for test/test_verbs.lua: erode_test("long sword", "you", 1,
    EF_VERBOSE, { erosion = 1, proof = true, known = true, blind = true,
    ostr = "boots" }) makes the object, gives it to "you", to a monster
@@ -3545,6 +3561,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "keyflush", nhl_keyflush },
     { "qbuf_test", nhl_qbuf_test },
     { "questtext", nhl_questtext },
+    { "enl_test", nhl_enl_test },
     { "erode_test", nhl_erode_test },
     { "destroy_test", nhl_destroy_test },
     { "attr_test", nhl_attr_test },

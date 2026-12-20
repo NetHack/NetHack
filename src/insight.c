@@ -139,8 +139,11 @@ enl_i18n(const char *line, char *out, size_t siz)
     if (!i18n_names() || strchr(line, '%') || strlen(line) >= sizeof key / 2)
         return line;
     while (*p) {
-        if (*p >= '0' && *p <= '9') {
-            const char *q = p;
+        if ((*p >= '0' && *p <= '9')
+            /* a minus sign that starts a word is the number's (AC -3) */
+            || (*p == '-' && p[1] >= '0' && p[1] <= '9'
+                && (p == line || p[-1] == ' '))) {
+            const char *q = (*p == '-') ? p + 1 : p;
 
             while (*q >= '0' && *q <= '9')
                 ++q;
@@ -148,6 +151,8 @@ enl_i18n(const char *line, char *out, size_t siz)
                 ++q;
                 while (*q >= '0' && *q <= '9')
                     ++q;
+            } else if (*q == '/' && q[1] == '*' && q[2] == '*') { /* 18/100 */
+                q += 3;
             }
             len = (int) (q - p);
             if (n >= 6 || len >= (int) sizeof tok[0])
@@ -191,6 +196,13 @@ enl_i18n(const char *line, char *out, size_t siz)
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* enl_i18n() for the Lua test hook enl_test() */
+const char *
+enl_line_i18n(const char *line, char *out, size_t siz)
+{
+    return enl_i18n(line, out, siz);
+}
 
 staticfn void
 enlght_out(const char *buf)
