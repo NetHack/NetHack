@@ -942,23 +942,23 @@ destroy_drawbridge(coordxy x, coordxy y)
 
         Soundeffect(se_loud_splash, 100);  /* Deaf-aware */
         if (lev1->typ == DRAWBRIDGE_UP) {
-            if (cansee(x2, y2) || u_at(x2, y2))
+            if (cansee(x2, y2) || u_at(x2, y2)) {
                 if (lava)
                     pline_The("portcullis of the drawbridge falls into the "
                               "%s!", hliquid("lava"));
                 else
                     pline_The("portcullis of the drawbridge falls into the "
                               "moat!");
-            else
+            } else
                 You_hear("a loud *SPLASH*!");  /* Deaf-aware */
         } else {
-            if (cansee(x, y) || u_at(x, y))
+            if (cansee(x, y) || u_at(x, y)) {
                 if (lava)
                     pline_The("drawbridge collapses into the %s!",
                               hliquid("lava"));
                 else
                     pline_The("drawbridge collapses into the moat!");
-            else
+            } else
                 You_hear("a loud *SPLASH*!");  /* Deaf-aware */
         }
         lev1->typ = lava ? LAVAPOOL : MOAT;

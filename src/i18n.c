@@ -2166,13 +2166,15 @@ i18n_species(const char *english, boolean plural)
     static char bufs[I18N_NTERM][I18N_SHORT];
     static int next;
     char tmp[I18N_SHORT];
-    const char *eng = plural ? makeplural(english) : english;
+    const char *eng;
     struct i18n_noun m;
     struct i18n_reg *r;
     int g;
 
-    if (!i18n_names() || !english || !*english
-        || strlen(english) >= I18N_SHORT
+    if (!english || !*english)
+        return english;
+    eng = plural ? makeplural(english) : english;
+    if (!i18n_names() || strlen(english) >= I18N_SHORT
         || !i18n_mnoun("monster", english, FALSE, plural ? 2L : 1L, tmp,
                        sizeof tmp, &g)
         || !*tmp)

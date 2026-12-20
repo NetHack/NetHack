@@ -3581,7 +3581,7 @@ newuhs(boolean incr)
                 pline(!incr ? "You still have the munchies."
               : "The munchies are interfering with your motor capabilities.");
             else if (incr && (Role_if(PM_WIZARD) || Race_if(PM_ELF)
-                              || Role_if(PM_VALKYRIE)))
+                              || Role_if(PM_VALKYRIE))) {
                 /* the hero's own role as the language shows it (the same
                    string as gu.urole.name.m in English) */
                 if (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE))
@@ -3589,7 +3589,7 @@ newuhs(boolean incr)
                           urole_shown(flags.female));
                 else
                     pline("Elf needs food, badly!");
-            else
+            } else
                 You(!incr ? "are still weak."
                     : (u.uhunger < 45) ? "feel weak."
                       : "are beginning to feel weak.");

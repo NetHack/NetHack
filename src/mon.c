@@ -3405,7 +3405,7 @@ monkilled(
     struct permonst *mptr = mdef->data;
 
     if (fltxt && (mdef->wormno ? worm_known(mdef)
-                               : cansee(mdef->mx, mdef->my)))
+                               : cansee(mdef->mx, mdef->my))) {
         if (*fltxt)
             pline_mon(mdef, nonliving(mptr) ? "%s is destroyed by the %s!"
                                             : "%s is killed by the %s!",
@@ -3414,7 +3414,7 @@ monkilled(
             pline_mon(mdef, nonliving(mptr) ? "%s is destroyed!"
                                             : "%s is killed!",
                       Monnam(mdef));
-    else
+    } else
         /* sad feeling is deferred until after potential life-saving */
         iflags.sad_feeling = mdef->mtame ? TRUE : FALSE;
 
