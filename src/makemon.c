@@ -1612,11 +1612,14 @@ align_shift(struct permonst *ptr)
 {
     static NEARDATA long oldmoves = 0L; /* != 1, starting value of moves */
     static NEARDATA s_level *lev;
+    static d_level old_uz = {0, 0};
     int alshift;
 
-    if (oldmoves != svm.moves) {
+    if (oldmoves != svm.moves
+        || u.uz.dnum != old_uz.dnum || u.uz.dlevel != old_uz.dlevel) {
         lev = Is_special(&u.uz);
         oldmoves = svm.moves;
+        old_uz = u.uz;
     }
     switch ((lev) ? lev->flags.align : svd.dungeons[u.uz.dnum].flags.align) {
     default: /* just in case */
