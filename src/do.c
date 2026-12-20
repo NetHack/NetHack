@@ -2099,6 +2099,12 @@ deferred_goto(void)
 
         assign_level(&dest, &u.utolev);
         assign_level(&oldlev, &u.uz);
+
+/*
+ *       if (dest.dnum == -1 || dest.dlevel == -1)
+ *           impossible("deferred_goto() improper destination %d %d",
+ *                      dest.dnum, dest.dlevel);
+ */
         if (gd.dfr_pre_msg)
             pline1(gd.dfr_pre_msg);
         goto_level(&dest, !!(typmask & UTOTYPE_ATSTAIRS),
