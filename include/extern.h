@@ -1302,7 +1302,8 @@ extern int itemactions(struct obj *otmp) NONNULLARG1;
 
 extern int doattributes(void);
 extern void enlightenment(int, int);
-extern const char *enl_line_i18n(const char *, char *, size_t) NONNULLPTRS;
+extern const char *enl_line_i18n(const char *, const char *, const char *,
+                                 char *, size_t) NONNULLARG14;
 extern void youhiding(boolean, int);
 extern char *trap_predicament(char *, int, boolean) NONNULLARG1;
 extern int doconduct(void);

@@ -235,10 +235,14 @@ enl_i18n(const char *line, char *out, size_t siz)
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
-/* enl_i18n() for the Lua test hook enl_test() */
+/* enl_i18n() for the Lua test hook enl_test(); 'name' and 'key', when
+   'name' is not Null, are given to enl_name() first */
 const char *
-enl_line_i18n(const char *line, char *out, size_t siz)
+enl_line_i18n(const char *line, const char *name, const char *key,
+              char *out, size_t siz)
 {
+    if (name)
+        enl_name(name, key ? key : name);
     return enl_i18n(line, out, siz);
 }
 

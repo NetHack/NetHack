@@ -131,8 +131,20 @@ check("dungeon, a plane", nh.i18n_format(
         " You are in the endgame, on the Elemental %s.",
         dng("Plane of Earth")),
       " Sei nella fase finale, sul Piano della Terra.");
+-- ^X: the name inside the line is looked up as the dungeon's word; a line
+-- the catalog lacks stays English, name included
+local mines = " You are in the Gnomish Mines, on level 4.";
+local function enl(line)
+   return nh.enl_test(line, "the Gnomish Mines", "The Gnomish Mines");
+end
+check("dungeon, ^X line", enl(mines),
+      " Ti trovi nelle Miniere degli Gnomi, al livello 4.");
+check("dungeon, ^X line not in the catalog",
+      enl(" You dreamt of the Gnomish Mines, on level 4."),
+      " You dreamt of the Gnomish Mines, on level 4.");
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
+check("dungeon, ^X line in English", enl(mines), mines);
 check("English again", obj.new("blessed +2 long sword"):doname(true),
       "a blessed +2 long sword");
 nh.language(orig_lang);

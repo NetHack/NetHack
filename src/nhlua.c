@@ -2329,14 +2329,19 @@ nhl_questtext(lua_State *L)
    is a line of enlightenment or conduct as enlght_out() would give it to
    the window in the current language: a line with numbers looked up with
    each number as %s.  A line with no number comes back as it is (the
-   window looks it up). */
+   window looks it up).  enl_test(" You are in the Gnomish Mines, on level
+   4.", "the Gnomish Mines", "The Gnomish Mines") also looks the dungeon's
+   name up, as the word of context "dungeon" with that key, the way ^X
+   does for the line that names the hero's dungeon. */
 staticfn int
 nhl_enl_test(lua_State *L)
 {
-    const char *line = luaL_checkstring(L, 1);
+    const char *line = luaL_checkstring(L, 1),
+               *name = luaL_optstring(L, 2, (const char *) 0),
+               *key = luaL_optstring(L, 3, name);
     char buf[BUFSZ];
 
-    lua_pushstring(L, enl_line_i18n(line, buf, sizeof buf));
+    lua_pushstring(L, enl_line_i18n(line, name, key, buf, sizeof buf));
     return 1;
 }
 

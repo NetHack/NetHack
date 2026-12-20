@@ -188,11 +188,13 @@ Example:
 
 === enl_test
 
-Returns a line of enlightenment (`^X`) or conduct as the game gives it to the window in the current language: a line with numbers is looked up with each number, a leading minus sign or a strength such as 18/02 included, replaced by `%s`, and the numbers put back. A line with no number, or one the catalog lacks, comes back as it is. For tests.
+Returns a line of enlightenment (`^X`) or conduct as the game gives it to the window in the current language: a line with numbers is looked up with each number, a leading minus sign or a strength such as 18/02 included, replaced by `%s`, and the numbers put back. A line with no number, or one the catalog lacks, comes back as it is. An optional second argument is a dungeon's or a plane's name as the line has it, and the third the English name it is looked up with, in context `dungeon` (the second if omitted): it is replaced by `%s` and its word in the language put back, as `^X` does for the line that names the hero's dungeon. For tests.
 
 Example:
 
  local s = nh.enl_test(" Your armor class is -3.");
+ local d = nh.enl_test(" You are in the Gnomish Mines, on level 4.",
+                       "the Gnomish Mines", "The Gnomish Mines");
 
 
 === erode_test
