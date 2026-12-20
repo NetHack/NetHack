@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_objnames.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Pin the names of the objects that carry a monster or a name the player
 -- gave: corpses, eggs, tins, statues, figurines, globs, and types the
 -- player called.  Part 1 checks English, with no language and with a
@@ -13,7 +17,6 @@
 -- cxname() and corpse_xname() with each flag callers pass.  A "called" case
 -- names the type first (the player's #name), looks only at what the hero
 -- sees, since what an unidentified appearance is changes from game to game.
--- Written by drafts/tr-objnames/mktest.py in the container repository.
 
 local orig_lang = nh.language();
 

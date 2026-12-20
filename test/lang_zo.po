@@ -1,8 +1,11 @@
+# NetHack 5.0	lang_zo.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_objnames.lua: a frozen copy of what it
 # needs from the Italian catalog, so the test does not change when
-# dat/lang_it.po does (made by drafts/tr-objnames/mkzo.py in the
-# container repository).  Copied into the playground by
-# tools/nhtest.py, never installed.
+# dat/lang_it.po does.  Copied into the playground with the tests (see
+# test/README.md), never installed.
 
 msgid ""
 msgstr ""
