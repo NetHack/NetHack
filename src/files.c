@@ -1604,7 +1604,7 @@ redirect(
 #if 0
         nh_terminate(EXIT_FAILURE);
 #endif
-        exit(EXIT_FAILURE);  /* forked child: no atexit/window-port teardown */
+        _exit(EXIT_FAILURE);  /* forked child: no atexit/window-port teardown */
     }
 }
 
@@ -1729,7 +1729,7 @@ docompress_file(const char *filename, boolean uncomp)
 #if 0
         nh_terminate(EXIT_FAILURE);
 #endif
-        exit(EXIT_FAILURE);  /* forked child, no tear down */
+        _exit(EXIT_FAILURE);  /* forked child, no tear down */
     } else if (f == -1) {
         perror((char *) 0);
         pline("Fork to %scompress %s failed.", uncomp ? "un" : "", filename);

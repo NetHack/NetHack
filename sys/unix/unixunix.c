@@ -383,10 +383,10 @@ child(int wt)
         const char *home = getenv("HOME");
 #endif
         if (setgid(getgid()) == -1) {
-            error("child() setgid failure");
+            _exit(EXIT_FAILURE);  /* no atexit/window-port teardown */
         }
         if (setuid(getuid()) == -1) {
-            error("child() setuid failure");
+            _exit(EXIT_FAILURE);  /* no atexit/window-port teardown */
         }
 #ifdef CHDIR
         if (home)
