@@ -694,6 +694,16 @@ Example:
  local a, b, c, d = nh.qbuf_test("long sword", "Really wield ", "?", "that");
 
 
+=== questtext
+
+Returns the text of a quest message as the game would show it in the current language, its `%` codes converted and its lines joined by newlines, or nil if there is no such message. The arguments are the section (a role's abbreviation or "common"), the message, which part (0, the default, for the text; -1 for the synopsis; n for the nth string of a message that is a list to choose from at random), and optionally a boolean for the gender of the hero's god (true for female) during the call. For tests.
+
+Example:
+
+ local t = nh.questtext("common", "quest_portal_again");
+ local s = nh.questtext("Arc", "assignquest", -1);
+
+
 === random
 
 Generate a random number.
