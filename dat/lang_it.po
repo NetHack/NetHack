@@ -23628,20 +23628,8 @@ msgstr " È notte."
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:876
-msgid " There is a full moon in effect when your adventure ended."
-msgstr " Alla fine della tua avventura la luna era piena."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:876
 msgid " There is a full moon in effect."
 msgstr " La luna è piena."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:876
-msgid " There is a new moon in effect when your adventure ended."
-msgstr " Alla fine della tua avventura la luna era nuova."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23652,20 +23640,8 @@ msgstr " La luna è nuova."
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:876
-msgid " There is a first quarter moon in effect when your adventure ended."
-msgstr " Alla fine della tua avventura la luna era in primo quarto."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:876
 msgid " There is a first quarter moon in effect."
 msgstr " La luna è in primo quarto."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:876
-msgid " There is a last quarter moon in effect when your adventure ended."
-msgstr " Alla fine della tua avventura la luna era in ultimo quarto."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -23749,13 +23725,6 @@ msgstr " Hai %s punti energia su %s (potere magico)."
 #, c-format
 msgid " Your score is %s."
 msgstr " Il tuo punteggio è %s."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:925
-#, c-format
-msgid " Your score is %s before end-of-game adjustments."
-msgstr " Il tuo punteggio è %s prima dei conteggi di fine partita."
 
 #. FRAGMENT?
 #. enlightenment line no Flow follows
