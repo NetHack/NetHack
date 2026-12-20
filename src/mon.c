@@ -4188,13 +4188,17 @@ qst_guardians_respond(void)
         }
     }
     if (got_mad && !Hallucination) {
-        /* the guardians' names are singular and end in no 's', and their
-           plurals end in 's', so vtense() gives "appear" for got_mad > 1 */
-        const char *who = i18n_species(q_guardian->pmnames[NEUTRAL],
-                                       got_mad > 1);
+        const char *eng = q_guardian->pmnames[NEUTRAL], *who;
+        boolean pl_verb;
 
-        pline_The(got_mad > 1 ? "%s appear to be angry too..."
-                              : "%s appears to be angry too...", who);
+        /* the verb agrees as vtense() made it agree with the English name:
+           "roshi" is its own plural and takes "appears" */
+        if (got_mad > 1)
+            eng = makeplural(eng);
+        pl_verb = !strcmp(vtense(eng, "appear"), "appear");
+        who = i18n_species(q_guardian->pmnames[NEUTRAL], got_mad > 1);
+        pline_The(pl_verb ? "%s appear to be angry too..."
+                          : "%s appears to be angry too...", who);
     }
 }
 
