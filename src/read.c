@@ -701,12 +701,12 @@ staticfn void
 p_glow3(struct obj *otmp, const char *color)
 {
     if (Blind)
-        pline(is_plural(otmp) ? "%s feebly vibrate for a moment."
-                              : "%s feebly vibrates for a moment.",
+        pline(is_plural(otmp) ? "%s vibrate feebly for a moment."
+                              : "%s vibrates feebly for a moment.",
               Yobjnam2(otmp, (char *) 0));
     else
-        pline(is_plural(otmp) ? "%s feebly glow %s for a moment."
-                              : "%s feebly glows %s for a moment.",
+        pline(is_plural(otmp) ? "%s glow feebly %s for a moment."
+                              : "%s glows feebly %s for a moment.",
               Yobjnam2(otmp, (char *) 0), hcolor(color));
 }
 

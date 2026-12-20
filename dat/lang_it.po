@@ -36074,25 +36074,25 @@ msgstr "%{^}1$s brilla di %2$s per un istante."
 #. %1$s = Yobjnam2(otmp, (char *) 0)
 #: src/read.c:704
 #, c-format
-msgid "%s feebly vibrate for a moment."
+msgid "%s vibrate feebly for a moment."
 msgstr "%{^}1$s vibrano debolmente per un istante."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0)
 #: src/read.c:704
 #, c-format
-msgid "%s feebly vibrates for a moment."
+msgid "%s vibrates feebly for a moment."
 msgstr "%{^}1$s vibra debolmente per un istante."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #: src/read.c:708
 #, c-format
-msgid "%s feebly glow %s for a moment."
+msgid "%s glow feebly %s for a moment."
 msgstr "%{^}1$s brillano debolmente di %2$s per un istante."
 
 #. %1$s = Yobjnam2(otmp, (char *) 0), %2$s = hcolor(color) [color: adjective]
 #: src/read.c:708
 #, c-format
-msgid "%s feebly glows %s for a moment."
+msgid "%s glows feebly %s for a moment."
 msgstr "%{^}1$s brilla debolmente di %2$s per un istante."
 
 #. FRAGMENT?
