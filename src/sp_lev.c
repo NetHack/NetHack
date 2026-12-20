@@ -659,7 +659,11 @@ flip_level(
         } else if (mtmp->isshk) {
             Flip_coord(ESHK(mtmp)->shk); /* shk's preferred spot */
             Flip_coord(ESHK(mtmp)->shd); /* shop door */
-        } else if (mtmp->wormno) {
+        }
+        /* Note: a shopkeeper can pass mtmp->isshk, but also
+         * have worm segments if polymorphed
+         */
+        if (mtmp->wormno) {
             if (flp & 1)
                 flip_worm_segs_vertical(mtmp, miny, maxy);
             if (flp & 2)
