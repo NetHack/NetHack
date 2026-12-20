@@ -958,10 +958,12 @@ checkfile(
             ia_checking = (chkflags & chkfilIaCheck) != 0;
     unsigned long txt_offset = 0L;
     winid datawin = WIN_ERR;
-    boolean res = FALSE;
+    boolean res = FALSE, langfile;
 
-    /* the entries of 'data.<lang>' have the same keys as those of 'data' */
-    fp = dlb_fopen(i18n_datafile(DATAFILE, fnbuf, sizeof fnbuf), "r");
+    /* the entries of 'data.<lang>' have the same keys as those of 'data';
+       one it lacks is looked up in 'data' */
+    langfile = (i18n_datafile(DATAFILE, fnbuf, sizeof fnbuf) == fnbuf);
+    fp = dlb_fopen(langfile ? fnbuf : DATAFILE, "r");
     if (!fp) {
         pline("Cannot open 'data' file!");
         return res;
@@ -1112,6 +1114,7 @@ checkfile(
             alt = makesingular(dbase_str);
 
         pass1found_in_file = FALSE;
+ lookup:
         for (pass = !strcmp(alt, dbase_str) ? 0 : 1; pass >= 0; --pass) {
             found_in_file = skipping_entry = FALSE;
             txt_offset = 0L;
@@ -1233,9 +1236,21 @@ checkfile(
                     display_nhwindow(datawin, FALSE);
                     destroy_nhwindow(datawin), datawin = WIN_ERR;
                 }
-            } else if (user_typed_name && pass == 0 && !pass1found_in_file) {
+            } else if (user_typed_name && pass == 0 && !pass1found_in_file
+                       && !langfile) {
                 pline("You don't have any information on those things.");
             }
+        }
+        if (langfile && !found_in_file && !pass1found_in_file) {
+            /* an entry the language's file lacks: the English one */
+            (void) dlb_fclose(fp);
+            langfile = FALSE;
+            if (!(fp = dlb_fopen(DATAFILE, "r"))) {
+                pline("Cannot open 'data' file!");
+                return res;
+            }
+            pass1offset = -1L;
+            goto lookup;
         }
     }
     goto checkfile_done; /* skip error feedback */
