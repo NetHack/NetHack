@@ -2079,7 +2079,7 @@ Example:
 
 === setknown
 
-Sets what the hero knows about the object and some of its states from a table of booleans: bknown, tknown, lknown, cknown, dknown, rknown, trapped, locked, cursed and greased. A field left out is not changed. A field uname, a string, calls the object's type that name, as the player's #name does; uname = false forgets it again. For tests.
+Sets what the hero knows about the object and some of its states from a table of booleans: bknown, tknown, lknown, cknown, dknown, rknown, trapped, locked, cursed and greased. A field left out is not changed. A field uname, a string, calls the object's type that name, as the player's #name does but without adding the type to the discoveries list; uname = false forgets the type's name, whoever gave it. For tests.
 
 Example:
 

@@ -778,8 +778,9 @@ l_obj_namefn(lua_State *L)
    about it and a few of its states, o:setknown({ bknown = true,
    tknown = true, lknown = true, cknown = true, dknown = true,
    rknown = true, trapped = true, locked = true, cursed = true,
-   greased = true }); uname = "foo" calls its type (the player's #name),
-   uname = false forgets it again */
+   greased = true }); uname = "foo" calls its type as the player's #name
+   does, but without touching the discoveries list; uname = false forgets
+   that name */
 staticfn int
 l_obj_setknown(lua_State *L)
 {
@@ -809,12 +810,14 @@ l_obj_setknown(lua_State *L)
     NHL_OSET("greased", greased);
 #undef NHL_OSET
     lua_getfield(L, 2, "uname");
+    if (lua_type(L, -1) == LUA_TBOOLEAN && lua_toboolean(L, -1))
+        nhl_error(L, "setknown: uname is a string or false");
     if (lua_type(L, -1) == LUA_TSTRING || lua_type(L, -1) == LUA_TBOOLEAN) {
         struct objclass *ocl = &objects[otmp->otyp];
 
         if (ocl->oc_uname)
             free((genericptr_t) ocl->oc_uname);
-        ocl->oc_uname = lua_isstring(L, -1)
+        ocl->oc_uname = (lua_type(L, -1) == LUA_TSTRING)
                         ? dupstr(lua_tostring(L, -1)) : (char *) 0;
     }
     lua_pop(L, 1);

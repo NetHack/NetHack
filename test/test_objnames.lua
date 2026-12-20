@@ -15,6 +15,9 @@
 -- cxname() and corpse_xname() with each flag callers pass.  A "called" case
 -- names the type first (the player's #name), looks only at what the hero
 -- sees, since what an unidentified appearance is changes from game to game.
+-- A priest sees curse status and a blind hero does not see the names, so
+-- with either the test stops and says why.  It turns implicit_uncursed on
+-- and back, and gives each called type back the name it had.
 
 local orig_lang = nh.language();
 
@@ -35,13 +38,15 @@ end
 -- the player calls the type of a "called" case; dknown so it shows
 local function prepare(w, kind, idx)
    local o = obj.new(w);
+   local had;
    if kind == "u" then
+      had = o:class().uname;
       o:setknown({ dknown = true, uname = "foo" });
    end
-   return o;
+   return o, had;
 end
-local function forget(o, kind)
-   if kind == "u" then o:setknown({ uname = false }); end
+local function forget(o, kind, had)
+   if kind == "u" then o:setknown({ uname = had or false }); end
 end
 
 local views = {
@@ -54,18 +59,21 @@ local views = {
 
 -- { wish, kind, index, { the views in that language } }
 local function run(lang, rows)
+   local called = 0;
    for _, c in ipairs(rows) do
-      local o = prepare(c[1], c[2], c[3]);
+      local o, had = prepare(c[1], c[2], c[3]);
       -- a random appearance can be of a kind the hero already knows
       -- (potion of oil): then there is nothing called
       if c[2] ~= "u" or string.find(o:xname(), "called", 1, true)
          or string.find(o:xname(), "dett", 1, true) then
+         if c[2] == "u" then called = called + 1; end
          for k, v in ipairs(views[c[2]]) do
             check(lang .. " " .. v .. " of " .. c[1], view(o, v), c[4][k]);
          end
       end
-      forget(o, c[2]);
+      forget(o, c[2], had);
    end
+   check(lang .. ": called types checked, more than none", called > 0, true);
 end
 
 local english = {
@@ -208,10 +216,20 @@ local italian = {
 };
 
 nh.language("");
+local cannot = (u.role == "Priest" and "the hero is a priest")
+   or (not obj.new("male newt corpse named Foo"):xname():find("Foo", 1, true)
+       and "the hero cannot see");
+if cannot then
+   nh.language(orig_lang);
+   error("test_objnames cannot run: " .. cannot);
+end
+local implicit = nh.get_config("implicit_uncursed");
+nh.parse_config("OPTIONS=implicit_uncursed");
 run("no language", english);
 local lang, nbad = nh.language("zo");
 check("language(zo)", lang, "zo");
 check("entries dropped at load", nbad, 0);
 run("zo", italian);
 nh.language(orig_lang);
+if implicit == "false" then nh.parse_config("OPTIONS=!implicit_uncursed"); end
 
