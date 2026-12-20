@@ -51969,15 +51969,6 @@ msgstr " Subivi metà dei danni da incantesimi."
 msgid " You took half physical damage."
 msgstr " Subivi metà dei danni fisici."
 
-msgid " You took reduced unknown damage."
-msgstr " Subivi danni sconosciuti ridotti."
-
-msgid " You took reduced spell damage."
-msgstr " Subivi danni da incantesimi ridotti."
-
-msgid " You took reduced physical damage."
-msgstr " Subivi danni fisici ridotti."
-
 msgid " You were running in debug mode."
 msgstr " Giocavi in modalità debug."
 
@@ -52049,30 +52040,14 @@ msgstr " Era notte."
 msgid " There was a full moon in effect when your adventure ended."
 msgstr " Alla fine della tua avventura la luna era piena."
 
-msgid " There was a full moon in effect."
-msgstr " La luna era piena."
-
 msgid " There was a new moon in effect when your adventure ended."
 msgstr " Alla fine della tua avventura la luna era nuova."
-
-msgid " There was a new moon in effect."
-msgstr " La luna era nuova."
 
 msgid " There was a first quarter moon in effect when your adventure ended."
 msgstr " Alla fine della tua avventura la luna era in primo quarto."
 
-msgid " There was a first quarter moon in effect."
-msgstr " La luna era in primo quarto."
-
 msgid " There was a last quarter moon in effect when your adventure ended."
 msgstr " Alla fine della tua avventura la luna era in ultimo quarto."
-
-msgid " There was a last quarter moon in effect."
-msgstr " La luna era in ultimo quarto."
-
-#, c-format
-msgid " Your score was %s."
-msgstr " Il tuo punteggio era %s."
 
 #, c-format
 msgid " Your score was %s before end-of-game adjustments."
@@ -52514,9 +52489,6 @@ msgstr " Non hai mai trasformato un oggetto."
 
 msgid " You never changed form."
 msgstr " Non hai mai cambiato forma."
-
-msgid " You used no wishes."
-msgstr " Non hai usato nessun desiderio."
 
 msgid " You did not wish for any artifacts."
 msgstr " Non hai desiderato nessun artefatto."
@@ -53367,14 +53339,6 @@ msgstr " Avevi trasgredito."
 
 msgid " You would have confused monsters when hitting them."
 msgstr " Avresti confuso i mostri quando li colpivi."
-
-#, c-format
-msgid " You used %s wish."
-msgstr " Hai usato %s desiderio."
-
-#, c-format
-msgid " You used %s wishes."
-msgstr " Hai usato %s desideri."
 
 #, c-format
 msgid " You had %s experience points."
