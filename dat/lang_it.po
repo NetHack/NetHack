@@ -30741,7 +30741,7 @@ msgstr "il Collegio di Archeologia"
 #: src/role.c:44
 msgctxt "questword"
 msgid "the Tomb of the Toltec Kings"
-msgstr "la Tomba dei Re Tolteca"
+msgstr "la Tomba dei Re Toltechi"
 
 #. a quest artifact (artilist.h)
 #: src/role.c:54
@@ -31552,7 +31552,7 @@ msgstr "il Castello dello Shogun"
 #: src/role.c:436
 msgctxt "questword"
 msgid "The Tsurugi of Muramasa"
-msgstr "il Tsurugi di Muramasa"
+msgstr "lo Tsurugi di Muramasa"
 
 #. roles[].name.m
 #: src/role.c:453
@@ -42673,7 +42673,7 @@ msgstr ""
 msgctxt "quest"
 msgid "[You must enter %i, then regain %o from %n.]"
 msgstr ""
-"[Devi entrare nel Castello dello Shogun, poi riprendere il Tsurugi di "
+"[Devi entrare nel Castello dello Shogun, poi riprendere lo Tsurugi di "
 "Muramasa da Ashikaga Takauji.]"
 
 #. synopsis of Val.assignquest
@@ -42898,11 +42898,11 @@ msgstr ""
 "\"Domo %p-san, davvero sei pront%{u:o|a}.  Ora posso dirti ciò che\n"
 "richiedo da te.\n"
 "\n"
-"\"Il daimyo, Ashikaga Takauji, ci ha traditi.  Ci ha rubato il Tsurugi\n"
+"\"Il daimyo, Ashikaga Takauji, ci ha traditi.  Ci ha rubato lo Tsurugi\n"
 "di Muramasa e l'ha portato nel suo maschio, nelle profondità del\n"
 "Castello dello Shogun.\n"
 "\n"
-"\"Se non potrò mostrare all'imperatore il Tsurugi di Muramasa quando\n"
+"\"Se non potrò mostrare all'imperatore lo Tsurugi di Muramasa quando\n"
 "verrà per la festa, saprà che ho mancato al mio dovere, e mi chiederà\n"
 "di commettere seppuku.\n"
 "\n"
@@ -44470,7 +44470,7 @@ msgid ""
 "turn only to %o."
 msgstr ""
 "Mentre arrivi ancora una volta alla dimora di Ashikaga Takauji, i tuoi\n"
-"pensieri vanno solo al Tsurugi di Muramasa."
+"pensieri vanno solo allo Tsurugi di Muramasa."
 
 #. synopsis of Val.gotit
 #. Val gotit synopsis
@@ -44553,7 +44553,7 @@ msgstr ""
 #: dat/quest.lua
 msgctxt "quest"
 msgid "[You feel the power of %o and are humbled.]"
-msgstr "[Senti il potere del Tsurugi di Muramasa e ti senti piccol%{u:o|a}.]"
+msgstr "[Senti il potere dello Tsurugi di Muramasa e ti senti piccol%{u:o|a}.]"
 
 #. text of Val.gotit
 #. Val gotit text
@@ -44588,7 +44588,7 @@ msgid ""
 "You are humbled knowing that you hold one of the artifacts of the\n"
 "sun goddess."
 msgstr ""
-"Quando raccogli il Tsurugi di Muramasa, senti la forza del suo karma.\n"
+"Quando raccogli lo Tsurugi di Muramasa, senti la forza del suo karma.\n"
 "Capisci subito perché tanti buoni samurai hanno dovuto morire per\n"
 "difenderlo.  Ti senti piccol%{u:o|a} sapendo di stringere uno degli\n"
 "artefatti della dea del sole."
@@ -44993,7 +44993,7 @@ msgstr "[Hai l'Amuleto!  Portalo sul Piano Astrale e offrilo a %d.]"
 msgctxt "quest"
 msgid "\"If %o is not returned, we will all be ronin.\""
 msgstr ""
-"\"Se il Tsurugi di Muramasa non verrà restituito, saremo tutti ronin.\""
+"\"Se lo Tsurugi di Muramasa non verrà restituito, saremo tutti ronin.\""
 
 #. synopsis of Val.hasamulet
 #. Val hasamulet synopsis
@@ -45498,7 +45498,7 @@ msgstr "[\"Allontanati dalla mia presenza e non tornare mai più.\"]"
 #: dat/quest.lua
 msgctxt "quest"
 msgid "\"The great %D has sent me to make you pay for your sins!\""
-msgstr "\"Il grande %D mi ha mandato per farti pagare i tuoi peccati!\""
+msgstr "\"%D, nella sua grandezza, mi ha mandato per farti pagare i tuoi peccati!\""
 
 #. text of Bar.leader_last
 #. Bar leader_last text
@@ -46209,7 +46209,7 @@ msgid ""
 "%H.\""
 msgstr ""
 "\"Hai combattuto i miei samurai; di certo sai che non potrai riportare\n"
-"il Tsurugi di Muramasa al Castello del Clan Taro.\""
+"lo Tsurugi di Muramasa al Castello del Clan Taro.\""
 
 #. text of Val.nemesis_wantsit
 #. Val nemesis_wantsit text
@@ -46342,7 +46342,7 @@ msgstr ""
 msgctxt "quest"
 msgid "[The emperor wants you to take %o and recover the Amulet.]"
 msgstr ""
-"[L'imperatore vuole che tu prenda il Tsurugi di Muramasa e recuperi "
+"[L'imperatore vuole che tu prenda lo Tsurugi di Muramasa e recuperi "
 "l'Amuleto.]"
 
 #. synopsis of Val.offeredit
@@ -46495,7 +46495,7 @@ msgstr ""
 "\n"
 "    \"Mentre eri via, i consiglieri dell'imperatore hanno scoperto nei\n"
 "    testi antichi che il karma del samurai che cerca di recuperare\n"
-"    l'Amuleto e il karma del Tsurugi di Muramasa sono uniti come le\n"
+"    l'Amuleto e il karma dello Tsurugi di Muramasa sono uniti come le\n"
 "    stagioni si uniscono a formare un anno.\n"
 "\n"
 "    \"Poiché hai mostrato tanta fedeltà, l'imperatore ti chiede di\n"
@@ -46504,7 +46504,7 @@ msgstr ""
 "    mi permettessi di badare alla tua casa finché non tornerai con\n"
 "    l'Amuleto.\"\n"
 "\n"
-"Così dicendo, Lord Sato s'inchina e posa la sua spada sopra il\n"
+"Così dicendo, Lord Sato s'inchina e posa la sua spada sopra lo\n"
 "Tsurugi di Muramasa."
 
 #. text of Val.offeredit
@@ -46597,7 +46597,7 @@ msgstr ""
 #: dat/quest.lua
 msgctxt "quest"
 msgid "[Take %o, return to %Z, and recover the Amulet.]"
-msgstr "[Prendi il Tsurugi di Muramasa e recupera l'Amuleto: %Z ti attendono.]"
+msgstr "[Prendi lo Tsurugi di Muramasa e recupera l'Amuleto: %Z ti attendono.]"
 
 #. synopsis of Val.offeredit2
 #. Val offeredit2 synopsis
@@ -46710,7 +46710,7 @@ msgid ""
 "through the magic portal that transported you here so that you may\n"
 "achieve the destiny which awaits you.\""
 msgstr ""
-"Lord Sato stringe il Tsurugi di Muramasa per un momento, poi\n"
+"Lord Sato stringe lo Tsurugi di Muramasa per un momento, poi\n"
 "riporta lo sguardo su di te.\n"
 "\n"
 "\"È tempo di recuperare l'Amuleto.  Torna verso %Z\n"
@@ -49114,7 +49114,7 @@ msgctxt "quest"
 msgid "[%nC has stolen %o.  Locate %i, defeat %ni, and return %O.]"
 msgstr ""
 "[Il Servitore di Huhetotl ha rubato la Sfera dell'Individuazione.  Trova la "
-"Tomba dei Re Tolteca, sconfiggilo e riporta la Sfera.]"
+"Tomba dei Re Toltechi, sconfiggilo e riporta la Sfera.]"
 
 #. text of Cav.goal_next
 #. Cav goal_next text
@@ -49191,7 +49191,7 @@ msgstr ""
 "amministrazione dell'università non avrà presto altra scelta che\n"
 "revocare i nostri finanziamenti alla ricerca.\n"
 "\n"
-"\"Devi trovare l'ingresso della Tomba dei Re Tolteca.  Al suo interno\n"
+"\"Devi trovare l'ingresso della Tomba dei Re Toltechi.  Al suo interno\n"
 "troverai il Servitore di Huhetotl.\n"
 "\n"
 "\"Poi dovrai sconfiggerlo e riportarmi la Sfera dell'Individuazione.\n"
@@ -50243,7 +50243,7 @@ msgstr ""
 msgctxt "quest"
 msgid "\"To locate the entrance to %i, you must pass many traps.\""
 msgstr ""
-"\"Per trovare l'ingresso della Tomba dei Re Tolteca dovrai superare molte "
+"\"Per trovare l'ingresso della Tomba dei Re Toltechi dovrai superare molte "
 "trappole.\""
 
 #. text of Cav.leader_first
@@ -52072,7 +52072,7 @@ msgctxt "quest"
 msgid "[This foreboding edifice must hide the entrance to %i.]"
 msgstr ""
 "[Questo edificio sinistro deve nascondere l'ingresso della Tomba dei Re "
-"Tolteca.]"
+"Toltechi.]"
 
 #. text of Arc.locate_first
 #. Arc locate_first text
@@ -52088,7 +52088,7 @@ msgstr ""
 "dall'aspetto sinistro.\n"
 "\n"
 "Hai la sensazione che presto troverai l'ingresso della\n"
-"Tomba dei Re Tolteca."
+"Tomba dei Re Toltechi."
 
 #. text of Arc.locate_next
 #. Arc locate_next text
@@ -52096,7 +52096,7 @@ msgstr ""
 msgctxt "quest"
 msgid "Once again, you are near the entrance to %i."
 msgstr ""
-"Ancora una volta, sei vicin%{u:o|a} all'ingresso della Tomba dei Re Tolteca."
+"Ancora una volta, sei vicin%{u:o|a} all'ingresso della Tomba dei Re Toltechi."
 
 #. synopsis of Arc.nemesis_first
 #. Arc nemesis_first synopsis
