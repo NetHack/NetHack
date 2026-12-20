@@ -3551,15 +3551,21 @@ tunesuffix(
         if (var)                                     \
             Sprintf(eos(buf), "%s%s", COMMA, (nam)); \
     } while (0)
+/* the room left in buf after the separator, for a phrase in a language
+   (one that does not fit stays English, as the English would) */
+#define NTOBUF_ROOM(sep) \
+    ((sizeof buf > strlen(buf) + strlen(sep))         \
+         ? sizeof buf - strlen(buf) - strlen(sep) : 0)
 #define ADDNTOBUF(nam, var) \
     do {                                                                     \
         if (var) {                                                           \
             char itmp[BUFSZ];                                                \
+            const char *sep = COMMA; /* counts: evaluate it once */          \
                                                                              \
             Sprintf(itmp, "%s %s%s", seen_string((var), (nam)), (nam),       \
                     plur(var));                                              \
-            Sprintf(eos(buf), "%s%s", COMMA,                                 \
-                    i18n_gettext_fit(itmp, sizeof buf - strlen(buf)));       \
+            Sprintf(eos(buf), "%s%s", sep,                                   \
+                    i18n_gettext_fit(itmp, NTOBUF_ROOM(sep)));               \
         }                                                                    \
     } while (0)
 /* ADD2NTOBUF: for "M temples and N altars"; seen_string() is safe to use
@@ -3569,12 +3575,13 @@ tunesuffix(
     do {                                                                \
         if (var && var2) {                                              \
             char itmp[BUFSZ];                                           \
+            const char *sep = COMMA; /* counts: evaluate it once */     \
                                                                         \
             Sprintf(itmp, "%s %s%s and %s %s%s",                        \
                     seen_string((var), (nam)), (nam), plur(var),        \
                     seen_string((var2), (nam2)), (nam2), plur(var2));   \
-            Sprintf(eos(buf), "%s%s", COMMA,                            \
-                    i18n_gettext_fit(itmp, sizeof buf - strlen(buf)));  \
+            Sprintf(eos(buf), "%s%s", sep,                              \
+                    i18n_gettext_fit(itmp, NTOBUF_ROOM(sep)));          \
         } else if (var) {                                               \
             ADDNTOBUF(nam, var);                                        \
         } else if (var2) {                                              \
@@ -3805,6 +3812,7 @@ print_mapseen(
 #endif /* !SFCTOOL */
 #undef OF_INTEREST
 #undef ADDNTOBUF
+#undef NTOBUF_ROOM
 #undef ADDTOBUF
 
 /*dungeon.c*/
