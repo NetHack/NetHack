@@ -12938,14 +12938,14 @@ msgstr "%1$s tremola di luce %{=fs}2$s."
 #: src/artifact.c:2607
 #, c-format
 msgid "%s glimmers %s!"
-msgstr "%1$s baluginia di luce %{=fs}2$s!"
+msgstr "%1$s balugina di luce %{=fs}2$s!"
 
 #. FRAGMENT?
 #. %1$s = bare_artifactname(uwep), %2$s = glow_color(uwep->oartifact) [color: adjective]
 #: src/artifact.c:2607
 #, c-format
 msgid "%s glimmers %s."
-msgstr "%1$s baluginia di luce %{=fs}2$s."
+msgstr "%1$s balugina di luce %{=fs}2$s."
 
 #. FRAGMENT?
 #. %1$s = bare_artifactname(uwep), %2$s = glow_color(uwep->oartifact) [color: adjective]
