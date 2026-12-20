@@ -19,22 +19,29 @@
 -- The hero must be a Valkyrie, as GOLD was recorded with one: a priest
 -- sees the curse status in the menus, a tourist is offered other prices, a
 -- weak hero cannot break a wand, a wizard may know the potion or scroll.
--- The options the test sets are put back at the end; the MSGTYPE line and
--- the key bindings it adds stay, so load it in a game kept for tests.  It
--- needs the message history the game keeps for the dump log (DUMPLOG, or
--- CRASHREPORT).  Without either it stops at once and says why.
+-- The options it sets are put back when it passes (a failed check stops it
+-- where it is); the MSGTYPE line it adds stays, and so do some of the keys
+-- it binds, so load it in a game kept for tests.  It needs the message
+-- history the game keeps for the dump log (DUMPLOG, or CRASHREPORT).
+-- Without either it stops at once and says why.
 
 local orig_lang = nh.language();
 nh.language("");
 -- the options set below, as they were
 local SAVED = {};
 for _, o in ipairs({ "timed_delay", "menustyle", "pickup_burden",
-                     "number_pad", "autounlock" }) do
+                     "number_pad", "autounlock", "paranoid_confirmation" }) do
    SAVED[o] = nh.get_config(o);
 end
+-- pickup_burden reads back as a word whose first letter is not always the
+-- one that sets it ("Strained" is n, "Overloaded" l)
+local BURDEN = { unencumbered = "u", burdened = "b", stressed = "s",
+                 strained = "n", overtaxed = "o", overloaded = "l" };
 local function restore_options()
    for o, v in pairs(SAVED) do
-      if v == "true" then
+      if o == "pickup_burden" then
+         nh.parse_config("OPTIONS=" .. o .. ":" .. (BURDEN[v:lower()] or v));
+      elseif v == "true" then
          nh.parse_config("OPTIONS=" .. o);
       elseif v == "false" then
          nh.parse_config("OPTIONS=!" .. o);
@@ -53,12 +60,14 @@ local cannot = (u.role ~= "Valkyrie" and "the hero is not a Valkyrie")
    or (#nh.msgsince(probe) == 0
        and "no message history (built without DUMPLOG or CRASHREPORT)");
 if cannot then
-   restore_options();
    nh.language(orig_lang);
    error("test_qbuf cannot run: " .. cannot);
 end
 nh.parse_config("OPTIONS=!timed_delay");
 nh.parse_config("OPTIONS=menustyle:traditional,pickup_burden:u");
+-- the defaults, with which GOLD was recorded
+nh.parse_config("OPTIONS=autounlock:apply-key");
+nh.parse_config("OPTIONS=paranoid_confirmation:pray swim trap");
 -- h and l are moves
 nh.parse_config("OPTIONS=number_pad:0");
 -- commands that have no key of their own
@@ -153,9 +162,12 @@ end
 local function floor(name, known)
    local o = newobj(name);
    known = known or {};
-   -- a box has a trap now and then: the test does not want to set it off
+   -- a box has a trap now and then: the test does not want to set it off;
+   -- and one trap in a hundred is known from the start, after which the
+   -- game no longer offers to check the box for one
    if name:find("large box") and known.trapped == nil then
       known.trapped = false;
+      known.tknown = false;
    end
    o:setknown(known);
    o:placeobj(u.ux, u.uy);
@@ -322,7 +334,9 @@ local function lift(prefix, how, name)
          return r;
       end
    end
-   -- a strong hero never has that much trouble: nothing to compare
+   -- each ball weighs 480 and a level is half the hero's capacity wide, so
+   -- a hero who can carry less than 960 may step over a level: nothing to
+   -- compare
    return "level not reached";
 end
 for _, how in ipairs({ "up" }) do
@@ -612,13 +626,13 @@ local GOLD = {
 -- a shopkeeper's money, and so whether the offer is short of it, is rolled
 -- by the game: those two are asked again when the shop did not play along
 local RETRY = { sell_short = true, sell_credit = true };
-local function run(label)
+local function run(label, keep)
    local r = scen[label]();
    for _ = 1, RETRY[label] and 6 or 0 do
       if r == GOLD[label] then break; end
       r = scen[label]();
    end
-   if r == "level not reached" then return GOLD[label]; end
+   if r == "level not reached" and not keep then return GOLD[label]; end
    return r;
 end
 
@@ -726,10 +740,9 @@ local ITA = {
 };
 nh.language("zq");
 for _, t in ipairs(ITA) do
-   local r = run(t[1]);
-   -- (a lift question comes back in English when the hero is too strong
-   -- to reach its level of encumbrance: see lift())
-   if not (t[1]:find("^lift_") and r == GOLD[t[1]]) then
+   local r = run(t[1], true);
+   -- (a level of encumbrance the hero stepped over: see lift())
+   if r ~= "level not reached" then
       check(t[1] .. " (zq)", r, t[2]);
    end
 end
