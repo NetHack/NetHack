@@ -21101,7 +21101,7 @@ msgstr "{m}sei stato ingannato|{f}sei stata ingannata"
 #: src/end.c:642 src/end.c:690
 msgctxt "role"
 msgid "quit"
-msgstr "{m}hai abbandonato|{f}hai abbandonato"
+msgstr "{m}hai abbandonato la partita|{f}hai abbandonato la partita"
 
 #. looked up directly
 #: src/end.c:642 src/end.c:690
@@ -52433,10 +52433,10 @@ msgid " Good luck did not time out for you."
 msgstr " Per te la buona sorte non svaniva col tempo."
 
 msgid " You were blind from birth."
-msgstr " Sei %{u:cieco|cieca} dalla nascita."
+msgstr " Eri %{u:cieco|cieca} dalla nascita."
 
 msgid " You were deaf from birth."
-msgstr " Sei %{u:sordo|sorda} dalla nascita."
+msgstr " Eri %{u:sordo|sorda} dalla nascita."
 
 msgid " You were faithfully nudist."
 msgstr " Sei stat%{u:o|a} fedelmente nudista."
