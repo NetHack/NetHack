@@ -4120,7 +4120,7 @@ mhitm_ad_phys(
                     mhm->damage = 1;
                     pline_mon(magr, "%s hits you with %s.", Monnam(magr),
                               corpse_xname(otmp, (const char *) 0,
-                                           CXN_PFX_THE));
+                                           CXN_PFX_THE | CXN_SINGULAR));
                     if (!Stoned) {
                         if (do_stone_u(magr)) {
                             mhm->hitflags = M_ATTK_HIT;

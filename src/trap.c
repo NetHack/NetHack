@@ -4326,7 +4326,8 @@ minstapetrify(struct monst *mon, boolean byplayer)
 staticfn void
 selftouch_msg(const char *arg, struct obj *corpse)
 {
-    const char *what = corpse_xname(corpse, (const char *) 0, CXN_PFX_THE);
+    const char *what = corpse_xname(corpse, (const char *) 0,
+                                    CXN_PFX_THE | CXN_SINGULAR);
 
     if (!strcmp(arg, "You"))
         pline("You touch %s.", what);
