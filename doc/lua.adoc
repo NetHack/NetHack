@@ -687,7 +687,7 @@ Example:
 
 === qbuf_test
 
-Makes the named object and returns four strings: the question safe_qbuf() builds from the prefix, the object's name and the suffix, with `last` as the last resort; what safe_qbuf_fmt() builds from the same sentence given as one format; and the same two with the text "XY" before the prefix, the second through safe_qbuf_fmt_at() with the name as its second argument. The texts must not hold a `%`. The object is freed. For tests.
+Makes the named object and returns four strings: the question safe_qbuf() builds from the prefix, the object's name and the suffix, with `last` as the last resort; what safe_qbuf_fmt() builds from the same sentence given as one format; and the same two with the text "XY" before the prefix, the second through safe_qbuf_fmt_at() with the name as its second argument. The prefix and the suffix must not hold a `%` (an error). The object is freed. For tests.
 
 Example:
 

@@ -6054,9 +6054,18 @@ safe_qbuf_va(
         impossible("safe_qbuf: filler too long (%u + %u + %u characters).",
                    len_qpfx, len_lastR, len_qsfx);
 
+    if (!mark) {
+        impossible("safe_qbuf: no %%s for the object in \"%s\".", fmt);
+        return qbuf;
+    }
     if (qbuf_fill(qbuf, QBUFSZ, fmt, at, lastR, ap) > (int) lenlimit) {
         /* too long even with the last resort, which is all that
-           formatting the object could be replaced by: it is truncated */
+           formatting the object could be replaced by: a translation gives
+           way to the English sentence measured above, cut off as
+           safe_qbuf() cuts it (so never inside a UTF-8 character) */
+        i18n_names_suspend(1);
+        (void) qbuf_fill(qbuf, QBUFSZ, fmt, at, lastR, ap);
+        i18n_names_suspend(-1);
         return qbuf;
     }
     /* what is around the name takes the length of the sentence with an

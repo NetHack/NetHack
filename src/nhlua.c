@@ -2276,6 +2276,9 @@ nhl_qbuf_test(lua_State *L)
     struct obj *otmp;
     int i;
 
+    /* pre and suf go into a format */
+    if (strchr(pre, '%') || strchr(suf, '%'))
+        nhl_error(L, "qbuf_test: a percent sign around the name");
     Snprintf(buf, sizeof buf, "%s", luaL_checkstring(L, 1));
     if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
         nhl_error(L, "qbuf_test: no such object");

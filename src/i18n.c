@@ -1170,9 +1170,10 @@ i18n_vsnprintf(char *buf, size_t siz, const char *fmt, va_list ap)
                        (const struct i18n_noun *const *) 0);
 }
 
-/* i18n_vsnprintf() for a sentence built around an object name: the
-   conversion number 'at' (1 for the first) is a %s that takes 'first', and
-   is not in the va_list, which has the others; the translation may put it
+/* i18n_vsnprintf() for a sentence built around an object name: argument
+   number 'at' (1 for the first; a * width or precision is an argument of
+   its own) is a %s that takes 'first', and is not in the va_list, which
+   has the others; the translation may put it
    anywhere, with directives for agreement (the name is looked up by its
    text, as for any argument).  With no language, or no translation, it is
    the English sentence with 'first' where the conversion is.  Returns the
@@ -1208,18 +1209,6 @@ i18n_vsnprintf_at(
     i18n_fetch(args, slots, nslots, at - 1, first ? first : "(null)", ap);
     return i18n_render(buf, siz, text, args, nslots,
                        (const struct i18n_noun *const *) 0);
-}
-
-/* the same where the object is the first conversion, as in "%s is empty" */
-int
-i18n_vsnprintf_first(
-    char *buf,
-    size_t siz,
-    const char *fmt,
-    const char *first,
-    va_list ap)
-{
-    return i18n_vsnprintf_at(buf, siz, fmt, 1, first, ap);
 }
 
 /* i18n_vsnprintf() for text that goes into a buffer sized for the English:
