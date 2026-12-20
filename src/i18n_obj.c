@@ -48,6 +48,7 @@ struct onoun {
     boolean emptied;     /* the noun already says "empty" (a statue) */
 };
 
+staticfn void corpse_seen(struct obj *);
 staticfn boolean objkey(struct obj *, char *, size_t);
 staticfn boolean monphrase(const char *, boolean, int, char *, size_t,
                            struct i18n_noun *, struct obj *);
@@ -104,6 +105,21 @@ objkey(struct obj *obj, char *key, size_t siz)
     if (save_oname)
         ONAME(obj) = save_oname;
     return TRUE;
+}
+
+/* xname()'s side effects (observe_object(), a priest's bknown) for a
+   corpse: objkey() takes its key from corpse_xname(), which has none */
+staticfn void
+corpse_seen(struct obj *obj)
+{
+    char *s;
+
+    if (obj->otyp != CORPSE)
+        return;
+    i18n_names_suspend(1);
+    s = xname(obj);
+    i18n_names_suspend(-1);
+    maybereleaseobuf(s);
 }
 
 /* the monster 'pmname' (an entry of msgctxt "monster", the form for a
@@ -601,6 +617,7 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
     long n = (cxn_flags & CXN_SINGULAR) ? 1L : obj->quan;
     boolean dknown, bare = TRUE;
 
+    corpse_seen(obj);
     if (!objnoun(obj, n, FALSE, np, sizeof np, &m, &x))
         return FALSE;
     dknown = (obj->dknown || iflags.override_ID);
@@ -651,6 +668,7 @@ i18n_doname(
     struct i18n_noun m;
     boolean known, dknown, cknown, bknown, lknown;
 
+    corpse_seen(obj);
     if (dn_unsupported(obj)
         || !objnoun(obj, obj->quan, TRUE, np, sizeof np, &m, &x))
         return FALSE;
