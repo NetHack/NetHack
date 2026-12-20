@@ -436,7 +436,7 @@ erosion(struct obj *obj, char *np, size_t siz, const struct i18n_noun *m)
 staticfn boolean
 candle_used(struct obj *obj)
 {
-    long full = 20L * (long) objects[obj->otyp].oc_cost, left = obj->age;
+    long full = candle_max_burn_time(obj), left = obj->age;
 
     if (obj->lamplit) {
         anything timer;
@@ -461,10 +461,15 @@ dn_unsupported(struct obj *obj)
         || ((obj->owornmask & W_WEP) && gw.warn_obj_cnt && obj == uwep
             && (EWarn_of_mon & W_WEP) != 0L))
         return TRUE;
-    /* the price quotes the shopkeeper's words add to a name */
+    /* the price quote doname() may add, from prices the hero has seen,
+       to an object seen up close whose type is not known */
     if (!iflags.suppress_price && !program_state.restoring
         && iflags.pricequotes && !objects[obj->otyp].oc_name_known
-        && !is_unpaid(obj))
+        && (obj->dknown || iflags.override_ID) && !is_unpaid(obj)
+        && (objects[obj->otyp].oc_sell_minseen
+                <= objects[obj->otyp].oc_sell_maxseen
+            || objects[obj->otyp].oc_buy_minseen
+                <= objects[obj->otyp].oc_buy_maxseen))
         return TRUE;
     return FALSE;
 }

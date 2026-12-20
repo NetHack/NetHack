@@ -322,28 +322,28 @@ msgctxt "object"
 msgid "glob of gray ooze"
 msgid_plural "globs of gray ooze"
 msgstr[0] "{f}massa di limo grigio"
-msgstr[1] "masse di limi grigi"
+msgstr[1] "masse di limo grigio"
 
 #. the size words are the templates small, medium, large, very large
 msgctxt "object"
 msgid "glob of brown pudding"
 msgid_plural "globs of brown pudding"
 msgstr[0] "{f}massa di budino marrone"
-msgstr[1] "masse di budini marroni"
+msgstr[1] "masse di budino marrone"
 
 #. the size words are the templates small, medium, large, very large
 msgctxt "object"
 msgid "glob of green slime"
 msgid_plural "globs of green slime"
 msgstr[0] "{f}massa di melma verde"
-msgstr[1] "masse di melme verdi"
+msgstr[1] "masse di melma verde"
 
 #. the size words are the templates small, medium, large, very large
 msgctxt "object"
 msgid "glob of black pudding"
 msgid_plural "globs of black pudding"
 msgstr[0] "{f}massa di budino nero"
-msgstr[1] "masse di budini neri"
+msgstr[1] "masse di budino nero"
 
 #. %s is the monster; bare (cadavere di tritone)
 #, c-format

@@ -2491,7 +2491,8 @@ i18n_xformat(
    with their gender tag, {m}cadavere %{:di}1$s, one form for each number;
    the first %s argument is the inner phrase, described by 'inner'.  The
    form for count n is rendered into buf and *gender is that of the form;
-   -1 (and "") if there is no such entry, form or tag */
+   -1, with buf "" and *gender not set, if there is no such entry, form
+   or tag */
 int
 i18n_nounfmt(
     char *buf,
