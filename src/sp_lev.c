@@ -2202,7 +2202,6 @@ create_object(object *o, struct mkroom *croom)
     coordxy x, y;
     char c;
     boolean named; /* has a name been supplied in level description? */
-
     named = o->name.str ? TRUE : FALSE;
 
     get_location_coord(&x, &y, DRY, croom, o->coord);
@@ -2321,10 +2320,15 @@ create_object(object *o, struct mkroom *croom)
                 ; /* ['otmp' remains on floor] */
             } else {
                 remove_object(otmp);
-                if (otmp->otyp == SADDLE && can_saddle(invent_carrying_monster))
+                if (otmp->otyp == SADDLE
+                    && can_saddle(invent_carrying_monster)) {
                     put_saddle_on_mon(otmp, invent_carrying_monster);
-                else
-                    (void) mpickobj(invent_carrying_monster, otmp);
+                } else {
+                    if (mpickobj(invent_carrying_monster, otmp) == 1) {
+                        /* otmp merged and is on go.objs_deleted now */
+                        return NULL;
+                    }
+                }
             }
         } else {
             struct obj *cobj = container_obj[container_idx - 1];
