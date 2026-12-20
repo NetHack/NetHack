@@ -1,17 +1,26 @@
+-- NetHack 5.0	test_sweep2.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- The Italian of the second frequency sweep, through test/lang_zw.po (a
--- frozen copy of the batches, copied in by tools/nhtest.py): the whole
+-- frozen copy of the batches): the whole
 -- catalog must load with no entry dropped, and the entries that the code
 -- reaches in ways the sweep does not (the god's formats and words, the
 -- spell words, the occupation words, the getpos goals, the ray names, the
 -- composed lines of ^X with their numbers, the feature phrases of
 -- #overview, the loot menu, the inventory prefixes, priests) must read as
--- written.  The hero of tools/nhtest.py is a female human Valkyrie.
+-- written.  The hero must be a Valkyrie (a priest's god is Odin), or the
+-- test stops and says why; it is made female for the test and put back
+-- when the test passes.
 --
 -- English is not tested here: with no language the changed sites compose
--- the same text as before, which the sweep (drafts/tr-sweep2/sweep_diff.py
--- on a pristine build) and the other suites check.
+-- the same text as before, which the other suites check.
 
 local orig_lang = nh.language();
+if u.role ~= "Valkyrie" then
+   error("test_sweep2 cannot run: the hero is not a Valkyrie");
+end
+local orig_female = nh.i18n_female(true);
 
 local function check(what, got, want)
    if got ~= want then
@@ -107,3 +116,4 @@ check("priestess, invisible", m.Monnam, "La sacerdotessa invisibile di Odin");
 
 nh.language("");
 nh.language(orig_lang);
+nh.i18n_female(orig_female);

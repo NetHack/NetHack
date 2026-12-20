@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_quest.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- Test the quest messages (dat/quest.lua) through nh.questtext(): the text
 -- of a message as the game shows it, % codes converted, lines joined by
 -- newlines.
@@ -5,18 +9,22 @@
 -- golden: with no language every one of the 943 messages (the 324 texts,
 -- the 188 synopses and the strings of the lists of random messages) is
 -- what the game showed before any language code touched the quest pager:
--- recorded by calling this hook, with the same hero (tools/nhtest.py's
--- female human Valkyrie "wizard"), on the build that had the hook and the
--- unmodified pager.  A message is listed as section, message, which (0 text,
--- -1 synopsis, n the nth string of a list), length in bytes and the 32 bit
--- FNV-1a hash of the converted text, so the list stays short.  Other roles'
--- sections convert with the hero's own role, leader and the rest.
--- With test/lang_zu.po (copied in by tools/nhtest.py): the two selectors for
--- both genders, the words the codes stand for, an untranslated message
--- falling back to English, and the entries the loader must drop.
+-- recorded by calling this hook, with the same hero (a female neutral
+-- Valkyrie called "wizard", of the first rank, not blind), on the build
+-- that had the hook and the unmodified pager.  A message is listed as
+-- section, message, which (0 text, -1 synopsis, n the nth string of a
+-- list), length in bytes and the 32 bit FNV-1a hash of the converted text,
+-- so the list stays short.  Other roles' sections convert with the hero's
+-- own role, leader and the rest.
+-- With test/lang_zu.po: the two selectors for both genders, the words the
+-- codes stand for, an untranslated message falling back to English, and
+-- the entries the loader must drop.
+-- Another hero stops the test, which says why.  The hero is made female
+-- for the test, and the gender and the language are put back when it
+-- passes.
 
 local orig_lang = nh.language();
-local orig_female = true; -- the hero of tools/nhtest.py
+local orig_female = nh.i18n_female(true);
 
 local function check(what, got, want)
    if got ~= want then
@@ -996,6 +1004,22 @@ local function english()
 end
 
 nh.language("");
+-- the hero the golden texts were recorded with: the words of the test
+-- pattern for the name, the role, the rank, the alignments and sight
+local hero, want = {}, { [1] = "wizard", [2] = "Valkyrie", [3] = "Stripling",
+                         [15] = "neutral", [16] = "neutral", [22] = "see" };
+for l in (nh.questtext("common", "TEST_PATTERN") .. "\n"):gmatch("(.-)\n") do
+   hero[#hero + 1] = (l:gsub(":\t.*$", ""):gsub("^ ", ""));
+end
+for n, w in pairs(want) do
+   if hero[n] ~= w then
+      nh.language(orig_lang);
+      nh.i18n_female(orig_female);
+      error("test_quest cannot run: the hero is not a neutral Valkyrie"
+            .. " called \"wizard\", of the first rank, not blind (\""
+            .. tostring(hero[n]) .. "\" where \"" .. w .. "\" was expected)");
+   end
+end
 english();
 
 -- a language without entries for the messages: English, but the codes

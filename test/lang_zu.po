@@ -1,8 +1,12 @@
+# NetHack 5.0	lang_zu.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_quest.lua: translations of quest messages
 # (context "quest") and the words the quest codes stand for.  Several
 # entries are wrong on purpose; the loader must drop each of them (the test
-# counts 10).  Copied into the playground by tools/nhtest.py, never
-# installed.
+# counts 10).  Copied into the playground with the tests (see
+# test/README.md), never installed.
 
 msgid ""
 msgstr ""
