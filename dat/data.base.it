@@ -1,4 +1,6 @@
-# $NHDT-Header: NetHack 5.0 data.base 2026/10/09_18:26:12 NetHack-5.0:1.149 $
+# Italian version of data.base (NetHack-5.0:1.149), which makedefs -d it
+# compiles into data.it.  The keys, and their order, are those of
+# data.base: they are matched against the English names.
 #	Copyright (c) 1994, 1995, 1996 by the NetHack Development Team
 #	Copyright (c) 1994 by Boudewijn Wayers
 # NetHack may be freely redistributed.  See license for details.
