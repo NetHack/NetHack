@@ -2242,7 +2242,7 @@ nhl_push_msgs(lua_State *L, unsigned since)
 staticfn int
 nhl_msgmark(lua_State *L)
 {
-    lua_pushinteger(L, (lua_Integer) gs.saved_pline_index);
+    lua_pushinteger(L, (lua_Integer) nhl_msgindex());
     return 1;
 }
 
@@ -2276,7 +2276,7 @@ nhl_qbuf_test(lua_State *L)
     struct obj *otmp;
     int i;
 
-    Sprintf(buf, "%s", luaL_checkstring(L, 1));
+    Snprintf(buf, sizeof buf, "%s", luaL_checkstring(L, 1));
     if (!(otmp = readobjnam(buf, (struct obj *) 0)) || Is_pseudoobj(otmp))
         nhl_error(L, "qbuf_test: no such object");
     (void) safe_qbuf(q[0], pre, suf, otmp, doname, ansimpleoname, last);
