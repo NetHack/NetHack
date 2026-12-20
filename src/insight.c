@@ -205,6 +205,8 @@ enl_i18n(const char *line, char *out, size_t siz)
     *k = '\0';
     if (!n)
         return line; /* a plain line: the window's own lookup finds it */
+    if (np && i18n_gettext(key) == key)
+        return line; /* not the language's name in an English line */
     switch (n) {
     case 1:
         (void) i18n_snprintf_fit(out, siz, key, arg[0]);
