@@ -75,6 +75,13 @@ msgid_plural "priestesses"
 msgstr[0] "{f}sacerdotessa"
 msgstr[1] "{f}sacerdotesse"
 
+# a temple priest polymorphed into a newt
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{m}tritone"
+msgstr[1] "{m}tritoni"
+
 # --- the batches of the second sweep
 
 # pray.c godvoice(): one format for each verb

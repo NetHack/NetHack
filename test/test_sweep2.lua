@@ -113,6 +113,9 @@ check("a priest", m.Amonnam, "Un sacerdote di Odin");
 m = nh.monnames("priestess", { priest = true, female = true,
                                invisible = true, seeinv = true });
 check("priestess, invisible", m.Monnam, "La sacerdotessa invisibile di Odin");
+-- a temple priest polymorphed into a newt is a newt, as in English (#1798)
+m = nh.monnames("newt", { priest = true });
+check("polymorphed priest", m.Monnam, "Il tritone di Odin");
 
 nh.language("");
 nh.language(orig_lang);

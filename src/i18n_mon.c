@@ -91,8 +91,11 @@ pminion(
             priest = (mtmp->ispriest || aligned_priest || high_priest);
     struct i18n_noun m;
     char np[BUFSZ], tmp[BUFSZ];
-    const char *what = priest ? (mtmp->female ? "priestess" : "priest")
-                              : mon_pmname(mtmp);
+    /* a temple priest polymorphed into something else is named by what
+       it is now, as priestname() does */
+    const char *what = (aligned_priest || high_priest)
+                           ? (mtmp->female ? "priestess" : "priest")
+                           : mon_pmname(mtmp);
     const char *kind;
 
     if (!monnoun(mtmp, what, np, sizeof np, &m))
