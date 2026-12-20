@@ -1573,10 +1573,7 @@ trapmove(
             else
                 Norep("You are %s.", predicament);
         }
-        /* [why does diagonal movement give quickest escape?] */
-        if ((u.dx && u.dy) || !rn2(5))
-            u.utrap--;
-        if (!u.utrap)
+        if (!--u.utrap)
             goto wriggle_free;
         break;
     case TT_PIT:
