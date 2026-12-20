@@ -16,14 +16,51 @@
 -- Further down: safe_qbuf() and safe_qbuf_fmt() compared on made-up
 -- prefixes, suffixes and very long names, and the same questions with the
 -- Italian catalog test/lang_zq.po.
+-- The hero must be a Valkyrie, as GOLD was recorded with one: a priest
+-- sees the curse status in the menus, a tourist is offered other prices, a
+-- weak hero cannot break a wand, a wizard may know the potion or scroll.
+-- The options the test sets are put back at the end; the MSGTYPE line and
+-- the key bindings it adds stay, so load it in a game kept for tests.  It
+-- needs the message history the game keeps for the dump log (DUMPLOG, or
+-- CRASHREPORT).  Without either it stops at once and says why.
 
 local orig_lang = nh.language();
 nh.language("");
+-- the options set below, as they were
+local SAVED = {};
+for _, o in ipairs({ "timed_delay", "menustyle", "pickup_burden",
+                     "number_pad", "autounlock" }) do
+   SAVED[o] = nh.get_config(o);
+end
+local function restore_options()
+   for o, v in pairs(SAVED) do
+      if v == "true" then
+         nh.parse_config("OPTIONS=" .. o);
+      elseif v == "false" then
+         nh.parse_config("OPTIONS=!" .. o);
+      else
+         nh.parse_config("OPTIONS=" .. o .. ":" .. v);
+      end
+   end
+end
 -- no message may stop at --More--: hide them (the prompts are not hidden,
--- and the hooks read the history)
+-- and the hooks read the history, which has the hidden ones too)
 nh.parse_config('MSGTYPE=hide "^[A-Z][a-z]"');
+-- the questions are read back from the message history
+local probe = nh.msgmark();
+nh.pline("Test_qbuf looks for the message history.");
+local cannot = (u.role ~= "Valkyrie" and "the hero is not a Valkyrie")
+   or (#nh.msgsince(probe) == 0
+       and "no message history (built without DUMPLOG or CRASHREPORT)");
+if cannot then
+   restore_options();
+   nh.language(orig_lang);
+   error("test_qbuf cannot run: " .. cannot);
+end
 nh.parse_config("OPTIONS=!timed_delay");
 nh.parse_config("OPTIONS=menustyle:traditional,pickup_burden:u");
+-- h and l are moves
+nh.parse_config("OPTIONS=number_pad:0");
 -- commands that have no key of their own
 for _, b in ipairs({ "F:force", "B:untrap", "J:tip", "L:loot", "N:name",
                      "K:pray", "U:offer", "Y:wizidentify" }) do
@@ -125,16 +162,6 @@ local function floor(name, known)
    return o;
 end
 
--- the letter of the object that was given last
-local function last_letter()
-   local best, o = nil, u.inventory;
-   while o and not o:isnull() do
-      best = o:totable().invlet;
-      o = o:next();
-   end
-   return best;
-end
-
 local function opts(s) nh.parse_config("OPTIONS=" .. s); end
 
 -- 62 characters, the longest name the game keeps
@@ -186,8 +213,8 @@ S("eat_named", function()
 end);
 S("tin_it", function()
    level({}); floor("uncursed jackal corpse");
-   local t = give("uncursed tin"); give("uncursed tinning kit");
-   return ask("a" .. last_letter());
+   give("uncursed tin");
+   return ask("a" .. give("uncursed tinning kit"));
 end);
 S("offer_it", function()
    level({ altar = true }); ask("h");
@@ -196,35 +223,29 @@ S("offer_it", function()
 end);
 S("opener", function()
    level({}); give("uncursed tin");
-   give("cursed tin opener", { bknown = true });
-   return ask("a" .. last_letter());
+   return ask("a" .. give("cursed tin opener", { bknown = true }));
 end);
 
 -- locks
 S("key_unlock", function()
    level({}); floor("empty uncursed locked large box");
-   give("uncursed skeleton key");
-   return ask("a" .. last_letter() .. ".");
+   return ask("a" .. give("uncursed skeleton key") .. ".");
 end);
 S("key_lock", function()
    level({}); floor("empty uncursed unlocked large box");
-   give("uncursed skeleton key");
-   return ask("a" .. last_letter() .. ".");
+   return ask("a" .. give("uncursed skeleton key") .. ".");
 end);
 S("pick_lock", function()
    level({}); floor("empty uncursed locked large box");
-   give("uncursed lock pick");
-   return ask("a" .. last_letter() .. ".");
+   return ask("a" .. give("uncursed lock pick") .. ".");
 end);
 S("card_unlock", function()
    level({}); floor("empty uncursed locked large box");
-   give("uncursed credit card");
-   return ask("a" .. last_letter() .. ".");
+   return ask("a" .. give("uncursed credit card") .. ".");
 end);
 S("fix_lock", function()
    level({}); floor("empty uncursed broken large box");
-   give("uncursed skeleton key");
-   return ask("a" .. last_letter() .. ".");
+   return ask("a" .. give("uncursed skeleton key") .. ".");
 end);
 S("autokey_box", function()
    level({}); floor("empty uncursed locked large box");
@@ -335,7 +356,7 @@ S("cont_empty", function()
 end);
 S("cont_put_in", function()
    level({}); floor("empty uncursed unlocked large box");
-   give("uncursed +0 dagger"); give("uncursed +0 mace");
+   give("uncursed +0 dagger");
    return ask("LiA\n");
 end);
 S("cont_take_out", function()
@@ -356,7 +377,7 @@ S("tip_it", function()
 end);
 S("drop_each", function()
    level({});
-   give("uncursed +0 dagger"); give("uncursed +0 mace");
+   give("uncursed +0 dagger");
    return ask("D)\n");
 end);
 S("drop_long", function()
@@ -706,10 +727,14 @@ local ITA = {
 nh.language("zq");
 for _, t in ipairs(ITA) do
    local r = run(t[1]);
-   -- (the English text came back: the level was not reached, see lift())
-   if r ~= GOLD[t[1]] then check(t[1] .. " (zq)", r, t[2]); end
+   -- (a lift question comes back in English when the hero is too strong
+   -- to reach its level of encumbrance: see lift())
+   if not (t[1]:find("^lift_") and r == GOLD[t[1]]) then
+      check(t[1] .. " (zq)", r, t[2]);
+   end
 end
 nh.language("");
 
--- leave the game the way we found it
+-- the options as they were (not the MSGTYPE line and the key bindings)
+restore_options();
 nh.language(orig_lang);
