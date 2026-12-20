@@ -30956,13 +30956,13 @@ msgstr "%s strilla."
 #: src/mon.c:4185
 #, c-format
 msgid "The %s appear to be angry too..."
-msgstr "Anche %{the}1$s sembrano arrabbiat%{1:o|a|i|e}..."
+msgstr "Anche %{the}1$s %{1:sembra|sembra|sembrano|sembrano} arrabbiat%{1:o|a|i|e}..."
 
 #. %1$s = who
 #: src/mon.c:4185
 #, c-format
 msgid "The %s appears to be angry too..."
-msgstr "Anche %{the}1$s sembra arrabbiat%{1:o|a|i|e}..."
+msgstr "Anche %{the}1$s %{1:sembra|sembra|sembrano|sembrano} arrabbiat%{1:o|a|i|e}..."
 
 #: src/mon.c:4193
 msgid "\"Halt!  You're under arrest!\""
