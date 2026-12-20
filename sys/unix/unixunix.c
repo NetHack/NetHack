@@ -382,8 +382,12 @@ child(int wt)
 #ifdef CHDIR
         const char *home = getenv("HOME");
 #endif
-        (void) setgid(getgid());
-        (void) setuid(getuid());
+        if (setgid(getgid()) == -1) {
+            error("child() setgid failure");
+        }
+        if (setuid(getuid()) == -1) {
+            error("child() setuid failure");
+        }
 #ifdef CHDIR
         if (home)
             (void) chdir(home);

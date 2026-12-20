@@ -482,10 +482,10 @@ chdirx(const char *dir, boolean wr)
         ) {
 #ifdef SECURE
         if (setgid(getgid()) == -1) {
-            error("chdirx setgid failure");
+            panic("chdirx setgid failure");
         }
         if (setuid(getuid()) == -1) { /* Ron Wessels */
-            error("chdirx setuid failure");
+            panic("chdirx setuid failure");
         }
 #endif
     } else {
