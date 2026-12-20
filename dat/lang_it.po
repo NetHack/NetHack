@@ -17610,6 +17610,16 @@ msgstr "un ostacolo sconosciuto"
 msgid "thin air"
 msgstr "l'aria"
 
+#. text
+#: src/hack.c:2299
+msgid "an air bubble"
+msgstr "una bolla d'aria"
+
+#. text
+#: src/hack.c:2300
+msgid "nothing"
+msgstr "il vuoto"
+
 # hack.c domove_fight_empty
 #. %1$s = buf
 #: src/hack.c:2321
@@ -36921,7 +36931,7 @@ msgstr "Vuoi sbloccare usando %s?"
 #. %1$s = yname(key)
 #, c-format
 msgid "Lock it with %s?"
-msgstr "Vuoi bloccare usando %s?"
+msgstr "Vuoi chiudere a chiave usando %s?"
 
 #. %1$s = doname(box)
 #, c-format
