@@ -3609,6 +3609,8 @@ tunesuffix(
         }                                                               \
     } while (0)
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 staticfn void
 print_mapseen(
     winid win, mapseen *mptr,
@@ -3831,6 +3833,8 @@ print_mapseen(
         }
     }
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 #endif /* !SFCTOOL */
 #undef OF_INTEREST
 #undef ADDNTOBUF
