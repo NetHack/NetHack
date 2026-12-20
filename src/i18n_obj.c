@@ -66,6 +66,7 @@ staticfn boolean usertext(char *, size_t, const struct i18n_noun *,
 staticfn boolean erosion(struct obj *, char *, size_t,
                          const struct i18n_noun *);
 staticfn boolean candle_used(struct obj *);
+staticfn boolean price_quoted(int, boolean);
 staticfn boolean dn_unsupported(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
 
@@ -449,6 +450,18 @@ candle_used(struct obj *obj)
 }
 
 /* states doname_base() shows that this copy does not render yet */
+/* whether doname() would add append_price_quote()'s words, from the
+   prices the hero has seen, for an object of type otyp */
+staticfn boolean
+price_quoted(int otyp, boolean seen)
+{
+    struct objclass *oc = &objects[otyp];
+
+    return (iflags.pricequotes && seen && !oc->oc_name_known
+            && (oc->oc_sell_minseen <= oc->oc_sell_maxseen
+                || oc->oc_buy_minseen <= oc->oc_buy_maxseen));
+}
+
 staticfn boolean
 dn_unsupported(struct obj *obj)
 {
@@ -460,16 +473,6 @@ dn_unsupported(struct obj *obj)
         || (obj->lamplit && artifact_light(obj))
         || ((obj->owornmask & W_WEP) && gw.warn_obj_cnt && obj == uwep
             && (EWarn_of_mon & W_WEP) != 0L))
-        return TRUE;
-    /* the price quote doname() may add, from prices the hero has seen,
-       to an object seen up close whose type is not known */
-    if (!iflags.suppress_price && !program_state.restoring
-        && iflags.pricequotes && !objects[obj->otyp].oc_name_known
-        && (obj->dknown || iflags.override_ID) && !is_unpaid(obj)
-        && (objects[obj->otyp].oc_sell_minseen
-                <= objects[obj->otyp].oc_sell_maxseen
-            || objects[obj->otyp].oc_buy_minseen
-                <= objects[obj->otyp].oc_buy_maxseen))
         return TRUE;
     return FALSE;
 }
@@ -863,11 +866,15 @@ i18n_doname(
                 if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s (no charge)",
                                  &m, np) < 0)
                     return FALSE;
+            } else if (price_quoted(obj->otyp, obj->dknown)) {
+                return FALSE; /* the quote stays English, and the name */
             } else {
                 tmp[0] = '\0';
             }
             if (tmp[0])
                 Snprintf(np, sizeof np, "%s", tmp);
+        } else if (price_quoted(obj->otyp, dknown)) {
+            return FALSE;
         }
     }
     i18n_note_ex(np, &m, x.key, (const char *) 0);
