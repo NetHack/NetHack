@@ -422,6 +422,11 @@ makerooms(void)
             } else {
                 if (!create_room(-1, -1, -1, -1, -1, -1, OROOM, -1))
                     break;;
+#ifdef SPECIALIZATION
+                topologize(&svr.rooms[svn.nroom - 1], FALSE); /* set roomno */
+#else
+                topologize(&svr.rooms[svn.nroom - 1]); /* set roomno */
+#endif
             }
         }
     }
