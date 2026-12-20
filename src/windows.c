@@ -1256,7 +1256,12 @@ dump_open_log(time_t now)
 #else
     fname = dump_fmtstr(DUMPLOG_FILE, buf, TRUE);
 #endif
-    dumplog_file = fopen(fname, "w");
+    /* must be fopen_userfile because it is semi-common to write the dumplog
+       to /tmp, and in that case, if not for the _userfile, a user could place
+       a symlink at the location the dumplog is about to be written to in
+       order to trick NetHack into overwriting arbitrary files with a
+       dumplog */
+    dumplog_file = fopen_userfile(fname, "w");
     dumplog_windowprocs_backup = windowprocs;
 
 #else /*!DUMPLOG*/

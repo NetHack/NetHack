@@ -144,7 +144,7 @@ heapmon_init(void)
     char *logname = getenv("NH_HEAPLOG");
 
     if (logname && *logname)
-        heaplog = fopen(logname, "w");
+        heaplog = fopen_userfile(logname, "w");
     tried_heaplog = TRUE;
 }
 
