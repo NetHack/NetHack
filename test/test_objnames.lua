@@ -4,14 +4,12 @@
 
 -- Pin the names of the objects that carry a monster or a name the player
 -- gave: corpses, eggs, tins, statues, figurines, globs, and types the
--- player called.  Part 1 checks English, with no language and with a
--- catalog (test/lang_zo.po) that has the words for everything but the
--- names, so the English must come out the same: recorded on the game as it
--- was before the language code reached these names (golden tables below,
--- one row for each wish: its views in the order of `views`).  Part 2 checks
--- the same names in Italian with lang_zo.po, a frozen copy of what the
--- Italian catalog says; the words are the translators' to change, and when
--- they do the second table is what to change.
+-- player called.  Part 1 checks English, with no language: recorded on the
+-- game as it was before the language code reached these names (golden
+-- tables below, one row for each wish: its views in the order of `views`).
+-- Part 2 checks the same names in Italian with test/lang_zo.po, a frozen
+-- copy of what the Italian catalog says; the words are the translators' to
+-- change, and when they do the second table is what to change.
 -- The views of a wish are o:doname(), o:xname(), and the same two as if
 -- everything were known (o:doname(true), o:xname(true)); a corpse adds
 -- cxname() and corpse_xname() with each flag callers pass.  A "called" case
@@ -211,7 +209,6 @@ local italian = {
 
 nh.language("");
 run("no language", english);
--- a catalog without the grammar section of the language: English as well
 local lang, nbad = nh.language("zo");
 check("language(zo)", lang, "zo");
 check("entries dropped at load", nbad, 0);

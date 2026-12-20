@@ -119,7 +119,7 @@ msgid_plural "newts"
 msgstr[0] "{m}tritone"
 msgstr[1] "{m}tritoni"
 
-# --- the batch (drafts/tr-verbs/batch-01.po in the container repository)
+# --- the batch, as it stood in dat/lang_it.po when the test was written
 
 #, c-format
 msgid "Your %s smoulders!"
