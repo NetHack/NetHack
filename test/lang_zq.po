@@ -1,8 +1,12 @@
+# NetHack 5.0	lang_zq.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
 # Test catalog for test/test_qbuf.lua: the grammar rules of lang_zv.po, the
 # nouns the test names and a frozen copy of the Italian batch for the
-# questions of safe_qbuf_fmt() (drafts/tr-qbuf/batch-01.po in the container
-# repository), so the test does not change when dat/lang_it.po does.  Copied
-# into the playground by tools/nhtest.py, never installed.
+# questions of safe_qbuf_fmt(), so the test does not change when
+# dat/lang_it.po does.  Copied into the playground with the tests (see
+# test/README.md), never installed.
 
 msgid ""
 msgstr ""

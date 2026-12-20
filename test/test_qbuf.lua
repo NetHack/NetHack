@@ -1,3 +1,7 @@
+-- NetHack 5.0	test_qbuf.lua
+-- Copyright (c) Gabriele Brosulo, 2026.
+-- NetHack may be freely redistributed.  See license for details.
+
 -- The questions that safe_qbuf() fits around an object name: "There is a
 -- jackal corpse here; eat it?", the shopkeeper's offer, "Really wield
 -- ...?", the lock, trap and container prompts, the shop's "Pay?".  They
