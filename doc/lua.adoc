@@ -2068,7 +2068,7 @@ Example:
 
 === namefn
 
-Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2, or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam; also the kind of garment it is, with suit_simple_name, cloak_simple_name, helm_simple_name, gloves_simple_name, boots_simple_name, shield_simple_name and shirt_simple_name. A third argument true names it as if the hero knew everything about the object. For tests.
+Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2; corpse_xname_singular, corpse_xname_no_pfx, corpse_xname_the and corpse_xname_article, which give corpse_xname() with that flag; or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam; also the kind of garment it is, with suit_simple_name, cloak_simple_name, helm_simple_name, gloves_simple_name, boots_simple_name, shield_simple_name and shirt_simple_name. A third argument true names it as if the hero knew everything about the object. For tests.
 
 Example:
 
@@ -2079,7 +2079,7 @@ Example:
 
 === setknown
 
-Sets what the hero knows about the object and some of its states from a table of booleans: bknown, tknown, lknown, cknown, dknown, rknown, trapped, locked, cursed and greased. A field left out is not changed. For tests.
+Sets what the hero knows about the object and some of its states from a table of booleans: bknown, tknown, lknown, cknown, dknown, rknown, trapped, locked, cursed and greased. A field left out is not changed. A field uname, a string, calls the object's type that name, as the player's #name does; uname = false forgets it again. For tests.
 
 Example:
 
