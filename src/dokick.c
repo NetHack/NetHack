@@ -27,7 +27,6 @@ staticfn int kick_nondoor(coordxy, coordxy, int);
 staticfn void otransit_msg(struct obj *, boolean, boolean, long);
 staticfn void drop_to(coord *, schar, coordxy, coordxy) NONNULLARG1;
 
-
 /* kicking damage when not poly'd into a form with a kick attack */
 staticfn void
 kickdmg(struct monst *mon, boolean clumsy)
@@ -343,8 +342,9 @@ ghitm(struct monst *mtmp, struct obj *gold)
                 robbed -= value;
                 if (robbed < 0L)
                     robbed = 0L;
-                pline_The(!robbed ? "amount covers %s recent losses."
-                                  : "amount partially covers %s recent losses.",
+                pline_The(!robbed
+                              ? "amount covers %s recent losses."
+                              : "amount partially covers %s recent losses.",
                           mhis(mtmp));
                 ESHK(mtmp)->robbed = robbed;
                 if (!robbed)

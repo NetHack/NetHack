@@ -909,12 +909,12 @@ u_entered_shop(char *enterstring)
                     verbalize(tool == 0
                        ? "Will you please leave your digging tools outside?"
                        : tool == 1
-                         ? "Will you please leave your pick-axe outside?"
-                         : tool == 2
-                           ? "Will you please leave your pick-axes outside?"
-                           : tool == 3
-                             ? "Will you please leave your mattock outside?"
-                             : "Will you please leave your mattocks outside?");
+                       ? "Will you please leave your pick-axe outside?"
+                       : tool == 2
+                       ? "Will you please leave your pick-axes outside?"
+                       : tool == 3
+                       ? "Will you please leave your mattock outside?"
+                       : "Will you please leave your mattocks outside?");
                 else
                     verbalize(tool == 0 ? "Leave the digging tools outside."
                               : tool == 1 ? "Leave the pick-axe outside."
@@ -923,26 +923,26 @@ u_entered_shop(char *enterstring)
                                     : "Leave the mattocks outside.");
             } else if (not_upset) {
                 pline(tool == 0
-                      ? "%s is hesitant to let you in with your digging tools."
+                      ? "%s is hesitant to let you in with your "
+                        "digging tools."
                       : tool == 1
-                        ? "%s is hesitant to let you in with your pick-axe."
-                        : tool == 2
-                          ? "%s is hesitant to let you in with your pick-axes."
-                          : tool == 3
-                            ? "%s is hesitant to let you in with your mattock."
-                            : "%s is hesitant to let you in with your "
-                              "mattocks.",
+                      ? "%s is hesitant to let you in with your pick-axe."
+                      : tool == 2
+                      ? "%s is hesitant to let you in with your pick-axes."
+                      : tool == 3
+                      ? "%s is hesitant to let you in with your mattock."
+                      : "%s is hesitant to let you in with your mattocks.",
                       Shknam(shkp));
             } else {
                 pline(tool == 0
                       ? "%s refuses to let you in with your digging tools."
                       : tool == 1
-                        ? "%s refuses to let you in with your pick-axe."
-                        : tool == 2
-                          ? "%s refuses to let you in with your pick-axes."
-                          : tool == 3
-                            ? "%s refuses to let you in with your mattock."
-                            : "%s refuses to let you in with your mattocks.",
+                      ? "%s refuses to let you in with your pick-axe."
+                      : tool == 2
+                      ? "%s refuses to let you in with your pick-axes."
+                      : tool == 3
+                      ? "%s refuses to let you in with your mattock."
+                      : "%s refuses to let you in with your mattocks.",
                       Shknam(shkp));
             }
             should_block = TRUE;
@@ -954,7 +954,8 @@ u_entered_shop(char *enterstring)
                           y_monnam(u.usteed));
             } else {
                 pline(not_upset
-                      ? "%s doesn't want to let you in while you're riding %s."
+                      ? "%s doesn't want to let you in while you're "
+                        "riding %s."
                       : "%s refuses to let you in while you're riding %s.",
                       Shknam(shkp), y_monnam(u.usteed));
             }
@@ -2542,14 +2543,18 @@ reject_purchase(
         if (obj->where == OBJ_CONTAINED) {
             if (intact_quan > 1L)
                 verbalize(angry
-                  ? "Pay for the other %s before buying the ones in %s."
-                  : "Please pay for the other %s before buying the ones in %s.",
+                          ? "Pay for the other %s before buying the ones "
+                            "in %s."
+                          : "Please pay for the other %s before buying the "
+                            "ones in %s.",
                           simpleonames(obj),
                           thesimpleoname(obj->ocontainer));
             else
                 verbalize(angry
-                  ? "Pay for the other %s before buying the one in %s."
-                  : "Please pay for the other %s before buying the one in %s.",
+                          ? "Pay for the other %s before buying the one "
+                            "in %s."
+                          : "Please pay for the other %s before buying the "
+                            "one in %s.",
                           simpleonames(obj),
                           thesimpleoname(obj->ocontainer));
         } else if (intact_quan > 1L) {
@@ -2795,9 +2800,10 @@ inherits(
             }
             if (!silently)
                 pline(wakes
-                      ? (comes ? "%s wakes up and comes and takes all your "
-                                 "possessions."
-                               : "%s wakes up and takes all your possessions.")
+                      ? (comes
+                         ? "%s wakes up and comes and takes all your "
+                           "possessions."
+                         : "%s wakes up and takes all your possessions.")
                       : (comes ? "%s comes and takes all your possessions."
                                : "%s takes all your possessions."),
                       Shknam(shkp));

@@ -1711,12 +1711,14 @@ consume_tin(const char *mesg)
                       fingers_or_gloves(TRUE));
             else if (r == 8) /* deep fried */
                 pline(alreadyglib
-                    ? "Eating deep fried food made your %s even more slippery."
+                    ? "Eating deep fried food made your %s even more "
+                      "slippery."
                     : "Eating deep fried food made your %s very slippery.",
                       fingers_or_gloves(TRUE));
             else
                 pline(alreadyglib
-                    ? "Eating stir fried food made your %s even more slippery."
+                    ? "Eating stir fried food made your %s even more "
+                      "slippery."
                     : "Eating stir fried food made your %s very slippery.",
                       fingers_or_gloves(TRUE));
         }
@@ -1982,11 +1984,13 @@ eatcorpse(struct obj *otmp)
         /* tp++; -- early return makes this unnecessary */
         if (mons[mnum].mlet == S_FUNGUS)
             pline(cannibal
-                  ? "Ulch - that fungoid vegetation was tainted, you cannibal!"
+                  ? "Ulch - that fungoid vegetation was tainted, "
+                    "you cannibal!"
                   : "Ulch - that fungoid vegetation was tainted!");
         else if (vegetarian(&mons[mnum]))
-            pline(cannibal ? "Ulch - that protoplasm was tainted, you cannibal!"
-                           : "Ulch - that protoplasm was tainted!");
+            pline(cannibal
+                  ? "Ulch - that protoplasm was tainted, you cannibal!"
+                  : "Ulch - that protoplasm was tainted!");
         else
             pline(cannibal ? "Ulch - that meat was tainted, you cannibal!"
                            : "Ulch - that meat was tainted!");

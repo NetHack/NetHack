@@ -645,18 +645,21 @@ end_where_i18n(char *buf, size_t siz, int how)
     upstart(verb);
     if (u.uz.dnum == 0 && u.uz.dlevel <= 0)
         return i18n_pformat(buf, siz, "rolefmt",
-                one ? "You %s beyond the confines of the dungeon with %ld point,"
-                    : "You %s beyond the confines of the dungeon with %ld points,",
-                verb, u.urexp) >= 0;
+                    one ? "You %s beyond the confines of the dungeon "
+                          "with %ld point,"
+                        : "You %s beyond the confines of the dungeon "
+                          "with %ld points,",
+                    verb, u.urexp) >= 0;
     where = i18n_term("dungeon", Is_astralevel(&u.uz)
                                      ? "Astral Plane"
                                      : svd.dungeons[u.uz.dnum].dname, 1L);
     if (!In_endgame(&u.uz) && !single_level_branch(&u.uz))
         return i18n_pformat(buf, siz, "rolefmt",
-                one ? "You %s in %s on dungeon level %d with %ld point,"
-                    : "You %s in %s on dungeon level %d with %ld points,",
-                verb, where,
-                In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz), u.urexp) >= 0;
+                    one ? "You %s in %s on dungeon level %d with %ld point,"
+                        : "You %s in %s on dungeon level %d with %ld points,",
+                    verb, where,
+                    In_quest(&u.uz) ? dunlev(&u.uz) : depth(&u.uz),
+                    u.urexp) >= 0;
     return i18n_pformat(buf, siz, "rolefmt",
                         one ? "You %s in %s with %ld point,"
                             : "You %s in %s with %ld points,",
@@ -682,11 +685,11 @@ end_gold_i18n(char *buf, size_t siz, long umoney)
 staticfn boolean
 end_level_i18n(char *buf, size_t siz, int how)
 {
-    return i18n_pformat(buf, siz, "rolefmt",
-                        (u.uhpmax == 1)
-                            ? "You were level %d with a maximum of %d hit point when you %s."
-                            : "You were level %d with a maximum of %d hit points when you %s.",
-                        u.ulevel, u.uhpmax,
+    const char *fmt = (u.uhpmax == 1)
+        ? "You were level %d with a maximum of %d hit point when you %s."
+        : "You were level %d with a maximum of %d hit points when you %s.";
+
+    return i18n_pformat(buf, siz, "rolefmt", fmt, u.ulevel, u.uhpmax,
                         i18n_sexterm("role", ends[how], flags.female)) >= 0;
 }
 

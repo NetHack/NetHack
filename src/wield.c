@@ -622,11 +622,12 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
         if (uswapwep->quan > 1L && inv_cnt(FALSE) < invlet_basic
             && splittable(uswapwep)) {
             (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
-                           u.twoweap
-                             ? "You are dual wielding %ld %s.  Ready %ld of them?"
-                             : "Your alternate weapon is %ld %s.  Ready %ld of them?",
-                           uswapwep->quan, simpleonames(uswapwep),
-                           uswapwep->quan - 1L);
+                      u.twoweap
+                        ? "You are dual wielding %ld %s.  Ready %ld of them?"
+                        : "Your alternate weapon is %ld %s.  "
+                          "Ready %ld of them?",
+                      uswapwep->quan, simpleonames(uswapwep),
+                      uswapwep->quan - 1L);
             switch (ynq(qbuf)) {
             case 'q':
                 return ECMD_OK;
@@ -649,7 +650,8 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
                         : "That is your alternate weapon.  Ready it instead?")
                      : (u.twoweap
                         ? "Those are your second weapon.  Ready them instead?"
-                        : "Those are your alternate weapon.  Ready them instead?"));
+                        : "Those are your alternate weapon.  "
+                          "Ready them instead?"));
         }
         /* require confirmation to ready the alternate weapon */
         if (ynq(qbuf) != 'y') {

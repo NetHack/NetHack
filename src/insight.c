@@ -3432,9 +3432,10 @@ list_genocided(char defquery, boolean ask)
 
     /* genocided or extinct species list */
     if (ngone > 0) {
-        Strcpy(buf, !ngenocided ? "Do you want a list of extinct species?"
-                    : !nextinct ? "Do you want a list of species genocided?"
-                      : "Do you want a list of species genocided and extinct?");
+        Strcpy(buf,
+               !ngenocided ? "Do you want a list of extinct species?"
+               : !nextinct ? "Do you want a list of species genocided?"
+                 : "Do you want a list of species genocided and extinct?");
         c = ask ? yn_function(buf, (ngone > 1) ? "ynaq" : "ynq\033a",
                               defquery, TRUE)
                 : defquery;
