@@ -3301,7 +3301,9 @@ list_vanquished(char defquery, boolean ask)
                                              TRUE));
                 }
                 /* number of leading spaces to match 3 digit prefix */
-                pfx = i18n_names() ? vanq_indent(buf)
+                pfx = i18n_names()
+                        ? ((UniqCritterIndx(i) && type_is_pname(&mons[i]))
+                           ? 4 : vanq_indent(buf))
                       : !strncmpi(buf, "the ", 4) ? 0
                       : !strncmpi(buf, "an ", 3) ? 1
                         : !strncmpi(buf, "a ", 2) ? 2
