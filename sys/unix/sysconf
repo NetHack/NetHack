@@ -142,6 +142,9 @@ MAX_REROLL_RATE=0
 #   %D current time, YYYYMMDDhhmmss format
 #   %n player name
 #   %N first character of player name
+# Dumplogs are written using the permissions of the user running NetHack (not
+# NetHack's permissions), so if you are writing them to a shared directory you
+# should set the permissions on it accordingly (world-writable + sticky bit)
 #DUMPLOGFILE=/tmp/nethack.%n.%d.log
 
 # Number of bones file pools.

@@ -340,6 +340,11 @@ musl: musl libc does not have __sighandler_t so don't use it in the
 tty: allow custom glyph colors if they're basic 16 nethack colors
 	on terminals with less than 256 colors
 tty: fix uninitialized framecolor
+Unix: since setuid() and setgid() can fail on some systems, check for
+	that and don't proceed
+Unix: use seteuid()/setegid() for checking whether the user can access
+	files, not access() which has a race condition
+Unix: correctly verify file permissions when using #saveoptions
 WASM: resolve some build failures in 'make CROSS_TO_WASM=1'
 WASM: hints file cross-pre2.500 update to CFLAGS to include -DNHUUID
 Windows: don't demand keypress on intentional exit

@@ -195,7 +195,7 @@ do_write_config_file(void)
     if (!paranoid_query(TRUE, tmp))
         return ECMD_OK;
 
-    fp = fopen(configfile, "w");
+    fp = fopen_userfile(configfile, "w");
     if (fp) {
         size_t len, wrote;
         strbuf_t buf;
@@ -236,7 +236,7 @@ fopen_config_file(const char *filename, int src)
         /* SYSCF_FILE; if we can't open it, caller will bail */
         if (filename && *filename) {
             set_configfile_name(fqname(filename, SYSCONFPREFIX, 0));
-            fp = fopen(configfile, "r");
+            fp = fopen_userfile(configfile, "r");
         } else
             fp = (FILE *) 0;
         return  fp;
@@ -255,23 +255,11 @@ fopen_config_file(const char *filename, int src)
                      envp, configfile + 2); /* insert $HOME/ and remove ~/ */
             set_configfile_name(tmp_config);
         }
-        if (access(configfile, 4) == -1) { /* 4 is R_OK on newer systems */
-            /* nasty sneaky attempt to read file through
-             * NetHack's setuid permissions -- this is the only
-             * place a file name may be wholly under the player's
-             * control (but SYSCF_FILE is not under the player's
-             * control so it's OK).
-             */
-            raw_printf("Access to %s denied (%d).", configfile, errno);
-            wait_synch();
-            /* fall through to standard names */
-        } else
 #endif
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0) {
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0) {
             return  fp;
 #if defined(UNIX) || defined(VMS)
         } else {
-            /* access() above probably caught most problems for UNIX */
             raw_printf("Couldn't open requested config file %s (%d).",
                        configfile, errno);
             wait_synch();
@@ -282,20 +270,20 @@ fopen_config_file(const char *filename, int src)
 
 #if defined(MICRO) || defined(MAC68K) || defined(__BEOS__) || defined(WIN32)
     set_configfile_name(fqname(default_configfile, CONFIGPREFIX, 0));
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0) {
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0) {
         return fp;
     } else if (strcmp(default_configfile, configfile)) {
         set_configfile_name(default_configfile);
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
             return fp;
     }
 #ifdef MSDOS
     set_configfile_name(fqname(backward_compat_configfile, CONFIGPREFIX, 0));
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0) {
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0) {
         return fp;
     } else if (strcmp(backward_compat_configfile, configfile)) {
         set_configfile_name(backward_compat_configfile);
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
             return fp;
     }
 #endif
@@ -304,10 +292,10 @@ fopen_config_file(const char *filename, int src)
 #ifdef VMS
     /* no punctuation, so might be a logical name */
     set_configfile_name("nethackini");
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
         return fp;
     set_configfile_name("sys$login:nethack.ini");
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
         return fp;
 
     envp = nh_getenv("HOME");
@@ -318,7 +306,7 @@ fopen_config_file(const char *filename, int src)
                 !strchr(":]>/", envp[strlen(envp) - 1]) ? "/" : "",
                 "NetHack.cnf");
     set_configfile_name(tmp_config);
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
         return fp;
 #else /* should be only UNIX left */
     envp = nh_getenv("HOME");
@@ -328,7 +316,7 @@ fopen_config_file(const char *filename, int src)
         Sprintf(tmp_config, "%s/%s", envp, ".nethackrc");
 
     set_configfile_name(tmp_config);
-    if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+    if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
         return fp;
 #if defined(__APPLE__) /* UNIX+__APPLE__ => OSX || MacOS */
     /* try an alternative */
@@ -341,19 +329,19 @@ fopen_config_file(const char *filename, int src)
         Snprintf(alt_config, sizeof alt_config, "%s/%s", envp,
                  "Library/Preferences/NetHack Defaults");
         set_configfile_name(alt_config);
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
             return fp;
         /* may be easier for user to edit if filename has '.txt' suffix */
         Snprintf(alt_config, sizeof alt_config, "%s/%s", envp,
                  "Library/Preferences/NetHack Defaults.txt");
         set_configfile_name(alt_config);
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
             return fp;
         /* couldn't open either of the alternate names; for use in
            messages, put 'configfile' back to the normal value rather than
            leaving it set to last alternate; retry open() to reset 'errno' */
         set_configfile_name(tmp_config);
-        if ((fp = fopen(configfile, "r")) != (FILE *) 0)
+        if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0)
             return fp;
     }
 #endif /*__APPLE__*/
