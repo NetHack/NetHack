@@ -10731,7 +10731,6 @@ msgstr "L'Amuleto ti concede un desiderio!"
 msgid "You feel full of energy."
 msgstr "Ti senti pien%{u:o|a} di energia."
 
-# --- third frequency sweep: batch-02.po
 # allmain.c: the messages that stop a rest or a search
 #: src/allmain.c:689
 msgid "You are in full health."
@@ -14032,12 +14031,12 @@ msgstr "Sogni di sentirti isolat%{u:o|a}!"
 
 #: src/attrib.c:444
 msgid "You feel conductive!"
-msgstr "Ti senti un buon conduttore!"
+msgstr "Ti senti %{u:un buon conduttore|una buona conduttrice}!"
 
 #. You_feel variant, selected when Unaware
 #: src/attrib.c:444
 msgid "You dream that you feel conductive!"
-msgstr "Sogni di sentirti un buon conduttore!"
+msgstr "Sogni di sentirti %{u:un buon conduttore|una buona conduttrice}!"
 
 #: src/attrib.c:446
 msgid "You feel controlled!"
@@ -30073,7 +30072,6 @@ msgstr " Eri %{u:sordo|sorda}."
 msgid " You were punished."
 msgstr " Eri punit%{u:o|a}."
 
-# --- third frequency sweep: batch-01.po
 # ^X, the ball and chain (the object's name is the argument)
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -50658,9 +50656,10 @@ msgstr "Ti senti in preda alla paranoia."
 msgid "You dream that you feel paranoid."
 msgstr "Sogni di sentirti in preda alla paranoia."
 
+# JOKE: Tweety's baby talk, as the Italian dub says it
 #: src/sit.c:716
 msgid "You tawt you taw a puttie tat!"
-msgstr "Ti è parso di vedere un gattino!"
+msgstr "Ti è semblato di vedele un gatto!"
 
 #: src/sit.c:716
 msgid "You thought you saw something!"
