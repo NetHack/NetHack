@@ -1759,14 +1759,23 @@ use_lamp(struct obj *obj)
             check_unpaid(obj);
             pline("%s%s is now on.", Shk_Your(buf, obj), lamp);
         } else { /* candle(s) */
-            /* a candle's name does not end in 's', the plural's does, so
-               s_suffix() of it adds "'s" or just "'" */
-            if (obj->quan == 1L)
+            const char *nm = Yname2(obj);
+            /* as s_suffix(): just "'" after a final 's', which a plural
+               has, or a name given with #name or #call; else "'s" */
+            boolean s_end = (*nm && nm[strlen(nm) - 1] == 's');
+
+            if (obj->quan == 1L && !s_end)
                 pline(Blind ? "%s's flame burns."
-                            : "%s's flame burns brightly!", Yname2(obj));
+                            : "%s's flame burns brightly!", nm);
+            else if (obj->quan == 1L)
+                pline(Blind ? "%s' flame burns."
+                            : "%s' flame burns brightly!", nm);
+            else if (s_end)
+                pline(Blind ? "%s' flames burn."
+                            : "%s' flames burn brightly!", nm);
             else
-                pline(Blind ? "%s' flames burn." : "%s' flames burn brightly!",
-                      Yname2(obj));
+                pline(Blind ? "%s's flames burn."
+                            : "%s's flames burn brightly!", nm);
             if (obj->unpaid && costly_spot(u.ux, u.uy)
                 && obj->age == 20L * (long) objects[obj->otyp].oc_cost) {
                 struct monst *shkp VOICEONLY
