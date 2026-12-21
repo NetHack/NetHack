@@ -1,4 +1,4 @@
-NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/11/06_18:21:11 NetHack-5.0:1.108 $
+NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/12/21_11:50:00 NetHack-5.0:1.108 $
 Copyright (c) Michael Allison 2026.
 NetHack may be freely redistributed.  See license for details.
 	
@@ -71,7 +71,7 @@ thrown ball travel did not check for regions (pr #1595 by copperwater)
 remove deprecated option --version:paste
 the timeout for stasis wasn't decrementing while off-level; ensure the elapsed
 	 time is taken into consideration upon return to the level
-Some optimizations of the glyph lookup - don't produce names for swallow
+some optimizations of the glyph lookup - don't produce names for swallow
 	glyphs that can never appear to speed up the building of the
 	glyph index in populate_glyphname_hash_indices; build a sorted
 	index for loadsyms so that it can be searched with bsearch
@@ -149,7 +149,7 @@ when snuffing out potions of oil, check for obj->quan > 1 and adjust the
 	messages accordingly
 win/tty/wintty.c had a variable declaration immediately after a switch
 	"default:", which isn't allowed in C99 (pr #1766 by ameliemcm)
-Suppress price quote when object not seen up close (pr #1765 by ars3niy)
+suppress price quote when object not seen up close (pr #1765 by ars3niy)
 recognize timed monster sleep when checking resistance to light-induced
 	blindness, without treating paralysis or armor delays as sleep
 Master Key of Thievery for autounlock didn't behave the same as applying
@@ -440,8 +440,8 @@ Code Cleanup and Reorganization
 -------------------------------
 add Contributing.md with some guidelines for making a pull request that
 	is in an acceptable format
-Make all top-level .md files subject to nhsub substitutions
-Fix subst for luahelper
+make all top-level .md files subject to nhsub substitutions
+fix subst for luahelper
 Amiga: delete dead files and dead-macro code
 Amiga: delete the .p prototype headers
 Amiga: drop #if 0 dead-code blocks
