@@ -184,7 +184,7 @@ s_suffix("") reads before its buffer
 without themed rooms, ordinary levels got no doors or corridors: join()
 	finds no roomn
 des.object() returns an object that merged into a monster's inventory
-A dungeon's alignment was never used
+a dungeon's alignment was never used
 non-co-aligned altars and monsters were drawing their alignment twice
 	or three times
 align_shift() was keeping the previous level's alignment within a turn
