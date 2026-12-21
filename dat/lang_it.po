@@ -59453,6 +59453,18 @@ msgid "%s aren't suitable secondary weapons."
 msgstr "%{^}1$s non sono armi secondarie adatte."
 
 #. %1$s = Yname2(otmp)
+#: src/wield.c:919
+#, c-format
+msgid "%s aren't suitable primary weapon."
+msgstr "%{^}1$s non sono un'arma principale adatta."
+
+#. %1$s = Yname2(otmp)
+#: src/wield.c:919
+#, c-format
+msgid "%s aren't suitable secondary weapon."
+msgstr "%{^}1$s non sono un'arma secondaria adatta."
+
+#. %1$s = Yname2(otmp)
 #: src/wield.c:838
 #, c-format
 msgid "%s isn't a suitable primary weapon."

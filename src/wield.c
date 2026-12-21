@@ -967,9 +967,13 @@ can_twoweapon(void)
             Your("right %s is empty.", body_part(HAND));
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
-        if (is_plural(otmp))
+        if (is_plural(otmp) && otmp->quan > 1L)
             pline((otmp == uwep) ? "%s aren't suitable primary weapons."
                                  : "%s aren't suitable secondary weapons.",
+                  Yname2(otmp));
+        else if (is_plural(otmp)) /* the Eyes of the Overworld */
+            pline((otmp == uwep) ? "%s aren't suitable primary weapon."
+                                 : "%s aren't suitable secondary weapon.",
                   Yname2(otmp));
         else
             pline((otmp == uwep) ? "%s isn't a suitable primary weapon."
