@@ -330,6 +330,34 @@ function test_sel_randline()
    for x = 1, 5 do
       sel_pt_ne(selb, x,x, 1, __func__);
    end
+
+   -- with an end far off the map, the part of the line on the map
+   -- is drawn, up to the edge of the map
+   local function has_pt_in(sel, x1,y1, x2,y2)
+      for x = x1, x2 do
+         for y = y1, y2 do
+            if (sel:get(x,y) == 1) then
+               return true;
+            end
+         end
+      end
+      return false;
+   end
+   local maxx = nhc.COLNO - 1;
+   local maxy = nhc.ROWNO - 1;
+   local lines = {
+      { 0,0, 3000,3000, 0,maxy, maxx,maxy },
+      { 1,10, 200,10, maxx,0, maxx,maxy },
+      { 200,10, 1,10, maxx,0, maxx,maxy },
+      { 40,1, 40,200, 0,maxy, maxx,maxy },
+   };
+   for _, l in ipairs(lines) do
+      local selc = selection.randline(l[1],l[2], l[3],l[4], 7);
+      if (not has_pt_in(selc, l[5],l[6], l[7],l[8])) then
+         error(__func__ .. ": randline(" .. l[1] .. "," .. l[2] .. ", "
+               .. l[3] .. "," .. l[4] .. ") does not reach the edge");
+      end
+   end
 end -- test_sel_randline
 
 function test_sel_grow()
