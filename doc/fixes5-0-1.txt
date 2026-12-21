@@ -1,4 +1,4 @@
-$NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/11/06_18:21:11 NetHack-5.0:1.108 $
+NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/11/06_18:21:11 NetHack-5.0:1.108 $
 Copyright (c) Michael Allison 2026.
 NetHack may be freely redistributed.  See license for details.
 	
@@ -170,6 +170,10 @@ if a priest(ess) of Foo got polymorphed, monster name formatting continued
 	to describe him/her as priest(ess) rather than "<monster> of Foo"
 clairvoyance didn't remove "remembered, unseen creature" symbol or tile when
 	detecting a spot where that was no longer relevant
+if a spellbook became blank while the hero was reading it without the hero
+	being interrupted, the "spell of blank paper" could be learned and
+	a divide by 0 crash would occur if/when the chance to successfully
+	cast it was calculated
 
 
 Platform- and/or Interface-Specific Fixes
