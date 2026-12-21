@@ -59246,81 +59246,9 @@ msgstr "Non riesci a tenerlo abbastanza saldamente."
 msgid "You now wield %s."
 msgstr "Ora impugni %s."
 
-#. %1$s = yname(obj)
-#: src/wield.c:767
-#, c-format
-msgid "You can't rub %s while wearing them."
-msgstr "Non puoi strofinare %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:767
-#, c-format
-msgid "You can't rub %s while wearing it."
-msgstr "Non puoi strofinare %1$s mentre %{1:lo|la|lo|la} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:770
-#, c-format
-msgid "You can't lash %s while wearing them."
-msgstr "Non puoi frustare con %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:770
-#, c-format
-msgid "You can't lash %s while wearing it."
-msgstr "Non puoi frustare con %1$s mentre %{1:lo|la|lo|la} indossi."
-
 #: src/wield.c:772
 msgid "You can't use two weapons in your current form."
 msgstr "Non puoi usare due armi nella tua forma attuale."
-
-#. %1$s = yname(obj)
-#: src/wield.c:773
-#, c-format
-msgid "You can't swing %s while wearing them."
-msgstr "Non puoi brandire %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:773
-#, c-format
-msgid "You can't swing %s while wearing it."
-msgstr "Non puoi brandire %1$s mentre %{1:lo|la|lo|la} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:776
-#, c-format
-msgid "You can't cast %s while wearing them."
-msgstr "Non puoi lanciare %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:776
-#, c-format
-msgid "You can't cast %s while wearing it."
-msgstr "Non puoi lanciare %1$s mentre %{1:lo|la|lo|la} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:779
-#, c-format
-msgid "You can't use %s while wearing them."
-msgstr "Non puoi usare %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:779
-#, c-format
-msgid "You can't use %s while wearing it."
-msgstr "Non puoi usare %1$s mentre %{1:lo|la|lo|la} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:782
-#, c-format
-msgid "You can't wield %s while wearing them."
-msgstr "Non puoi impugnare %1$s mentre %{1:li|le|li|le} indossi."
-
-#. %1$s = yname(obj)
-#: src/wield.c:782
-#, c-format
-msgid "You can't wield %s while wearing it."
-msgstr "Non puoi impugnare %1$s mentre %{1:lo|la|lo|la} indossi."
 
 #. %1$s = makeplural(body_part(HAND)) [body part: noun]
 #: src/wield.c:784
@@ -59426,20 +59354,6 @@ msgstr "Poiché la tua arma è saldata %{your:a}1$s, non puoi usare %{the}2$s."
 msgid "Since your weapon is welded to your %s, you cannot use that %s."
 msgstr "Poiché la tua arma è saldata %{your:a}1$s, non puoi usare %{the}2$s."
 
-#. %1$s = hand, %2$s = xname(obj)
-#: src/wield.c:831
-#, c-format
-msgid "Since your weapon is welded to your %s, you cannot wield those %s."
-msgstr ""
-"Poiché la tua arma è saldata %{your:a}1$s, non puoi impugnare %{the}2$s."
-
-#. %1$s = hand, %2$s = xname(obj)
-#: src/wield.c:831
-#, c-format
-msgid "Since your weapon is welded to your %s, you cannot wield that %s."
-msgstr ""
-"Poiché la tua arma è saldata %{your:a}1$s, non puoi impugnare %{the}2$s."
-
 #. %1$s = Yname2(otmp)
 #: src/wield.c:834
 #, c-format
@@ -59476,53 +59390,13 @@ msgstr "%{^}1$s non è un'arma principale adatta."
 msgid "%s isn't a suitable secondary weapon."
 msgstr "%{^}1$s non è un'arma secondaria adatta."
 
-#: src/wield.c:848
-msgid "You cannot rub a two-handed weapon while wearing a shield."
-msgstr "Non puoi strofinare un'arma a due mani mentre indossi uno scudo."
-
-#: src/wield.c:848
-msgid "You cannot rub a two-handed tool while wearing a shield."
-msgstr "Non puoi strofinare un attrezzo a due mani mentre indossi uno scudo."
-
-#: src/wield.c:851
-msgid "You cannot lash a two-handed weapon while wearing a shield."
-msgstr "Non puoi frustare con un'arma a due mani mentre indossi uno scudo."
-
-#: src/wield.c:851
-msgid "You cannot lash a two-handed tool while wearing a shield."
-msgstr "Non puoi frustare con un attrezzo a due mani mentre indossi uno scudo."
-
 #: src/wield.c:854
 msgid "You cannot swing a two-handed weapon while wearing a shield."
 msgstr "Non puoi brandire un'arma a due mani mentre indossi uno scudo."
 
 #: src/wield.c:854
-msgid "You cannot swing a two-handed tool while wearing a shield."
-msgstr "Non puoi brandire un attrezzo a due mani mentre indossi uno scudo."
-
-#: src/wield.c:854
 msgid "You switch to your primary weapon."
 msgstr "Passi alla tua arma primaria."
-
-#: src/wield.c:857
-msgid "You cannot cast a two-handed weapon while wearing a shield."
-msgstr "Non puoi lanciare un'arma a due mani mentre indossi uno scudo."
-
-#: src/wield.c:857
-msgid "You cannot cast a two-handed tool while wearing a shield."
-msgstr "Non puoi lanciare un attrezzo a due mani mentre indossi uno scudo."
-
-#: src/wield.c:860
-msgid "You cannot use a two-handed weapon while wearing a shield."
-msgstr "Non puoi usare un'arma a due mani mentre indossi uno scudo."
-
-#: src/wield.c:860
-msgid "You cannot use a two-handed tool while wearing a shield."
-msgstr "Non puoi usare un attrezzo a due mani mentre indossi uno scudo."
-
-#: src/wield.c:863
-msgid "You cannot wield a two-handed tool while wearing a shield."
-msgstr "Non puoi impugnare un attrezzo a due mani mentre indossi uno scudo."
 
 #: src/wield.c:863
 msgid "You begin two-weapon combat."

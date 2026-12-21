@@ -57,10 +57,8 @@ staticfn int ready_weapon(struct obj *) NO_NNARGS;
 staticfn int ready_ok(struct obj *) NO_NNARGS;
 staticfn int wield_ok(struct obj *) NO_NNARGS;
 staticfn void finish_splitting(struct obj *);
-staticfn void tool_cant_msg(const char *, struct obj *, boolean) NONNULLPTRS;
 staticfn void tool_welded_msg(const char *, const char *, boolean,
                               struct obj *) NONNULLPTRS;
-staticfn void tool_shield_msg(const char *, boolean) NONNULLARG1;
 
 /* used by will_weld() */
 /* probably should be renamed */
@@ -759,37 +757,9 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
     return res ? ECMD_TIME : ECMD_OK;
 }
 
-/* "You can't <verb> <obj> while wearing it/them."; one whole format for each
-   verb that the callers of wield_tool() pass, any other keeps the composed
-   sentence */
-staticfn void
-tool_cant_msg(const char *verb, struct obj *obj, boolean more_than_1)
-{
-    if (!strcmp(verb, "rub"))
-        You_cant(more_than_1 ? "rub %s while wearing them."
-                             : "rub %s while wearing it.", yname(obj));
-    else if (!strcmp(verb, "lash"))
-        You_cant(more_than_1 ? "lash %s while wearing them."
-                             : "lash %s while wearing it.", yname(obj));
-    else if (!strcmp(verb, "swing"))
-        You_cant(more_than_1 ? "swing %s while wearing them."
-                             : "swing %s while wearing it.", yname(obj));
-    else if (!strcmp(verb, "cast"))
-        You_cant(more_than_1 ? "cast %s while wearing them."
-                             : "cast %s while wearing it.", yname(obj));
-    else if (!strcmp(verb, "use"))
-        You_cant(more_than_1 ? "use %s while wearing them."
-                             : "use %s while wearing it.", yname(obj));
-    else if (!strcmp(verb, "wield"))
-        You_cant(more_than_1 ? "wield %s while wearing them."
-                             : "wield %s while wearing it.", yname(obj));
-    else
-        You_cant("%s %s while wearing %s.", verb, yname(obj),
-                 more_than_1 ? "them" : "it");
-}
-
 /* "Since your weapon is welded to your <hand>, you cannot <verb> that/those
-   <obj>." in the same way */
+   <obj>."; one whole format for each verb that the callers of wield_tool()
+   pass, any other keeps the composed sentence */
 staticfn void
 tool_welded_msg(const char *hand, const char *verb, boolean more_than_1,
                 struct obj *obj)
@@ -829,44 +799,9 @@ tool_welded_msg(const char *hand, const char *verb, boolean more_than_1,
               : "Since your weapon is welded to your %s,"
                 " you cannot use that %s.",
               hand, xname(obj));
-    else if (!strcmp(verb, "wield"))
-        pline(more_than_1
-              ? "Since your weapon is welded to your %s,"
-                " you cannot wield those %s."
-              : "Since your weapon is welded to your %s,"
-                " you cannot wield that %s.",
-              hand, xname(obj));
     else
         pline("Since your weapon is welded to your %s, you cannot %s %s %s.",
               hand, verb, more_than_1 ? "those" : "that", xname(obj));
-}
-
-/* "You cannot <verb> a two-handed weapon/tool while wearing a shield." in the
-   same way */
-staticfn void
-tool_shield_msg(const char *verb, boolean weapon)
-{
-    if (!strcmp(verb, "rub"))
-        You(weapon ? "cannot rub a two-handed weapon while wearing a shield."
-                   : "cannot rub a two-handed tool while wearing a shield.");
-    else if (!strcmp(verb, "lash"))
-        You(weapon ? "cannot lash a two-handed weapon while wearing a shield."
-                   : "cannot lash a two-handed tool while wearing a shield.");
-    else if (!strcmp(verb, "swing"))
-        You(weapon ? "cannot swing a two-handed weapon while wearing a shield."
-                   : "cannot swing a two-handed tool while wearing a shield.");
-    else if (!strcmp(verb, "cast"))
-        You(weapon ? "cannot cast a two-handed weapon while wearing a shield."
-                   : "cannot cast a two-handed tool while wearing a shield.");
-    else if (!strcmp(verb, "use"))
-        You(weapon ? "cannot use a two-handed weapon while wearing a shield."
-                   : "cannot use a two-handed tool while wearing a shield.");
-    else if (!strcmp(verb, "wield"))
-        You(weapon ? "cannot wield a two-handed weapon while wearing a shield."
-                   : "cannot wield a two-handed tool while wearing a shield.");
-    else
-        You("cannot %s a two-handed %s while wearing a shield.", verb,
-            weapon ? "weapon" : "tool");
 }
 
 /* used for #rub and for applying pick-axe, whip, grappling hook or polearm */
@@ -887,7 +822,8 @@ wield_tool(struct obj *obj,
                    || strstri(what, "s of ") != 0);
 
     if (obj->owornmask & (W_ARMOR | W_ACCESSORY)) {
-        tool_cant_msg(verb, obj, more_than_1);
+        You_cant("%s %s while wearing %s.", verb, yname(obj),
+                 more_than_1 ? "them" : "it");
         return FALSE;
     }
     if (uwep && welded(uwep)) {
@@ -911,7 +847,13 @@ wield_tool(struct obj *obj,
     }
     /* check shield */
     if (uarms && bimanual(obj)) {
-        tool_shield_msg(verb, (obj->oclass == WEAPON_CLASS));
+        /* the two-handed objects the callers pass are the mattock, the
+           battle-axe and the polearms, which are all swung */
+        if (!strcmp(verb, "swing") && obj->oclass == WEAPON_CLASS)
+            You("cannot swing a two-handed weapon while wearing a shield.");
+        else
+            You("cannot %s a two-handed %s while wearing a shield.", verb,
+                (obj->oclass == WEAPON_CLASS) ? "weapon" : "tool");
         return FALSE;
     }
 
