@@ -174,6 +174,20 @@ if a spellbook became blank while the hero was reading it without the hero
 	being interrupted, the "spell of blank paper" could be learned and
 	a divide by 0 crash would occur if/when the chance to successfully
 	cast it was calculated
+a price change could hang with two bills on a level
+a potion breaking on the stairs could crash a punished hero's game
+a shopkeeper's long worm tail could get left where
+	it was during #wizfliplevel
+code for magic portal, that a wizard wished for, read outside dungeons[]
+"(null) was trapped" after a fatal riding accident
+s_suffix("") reads before its buffer
+without themed rooms, ordinary levels got no doors or corridors: join()
+	finds no roomn
+des.object() returns an object that merged into a monster's inventory
+A dungeon's alignment was never used
+non-co-aligned altars and monsters were drawing their alignment twice
+	or three times
+align_shift() was keeping the previous level's alignment within a turn
 
 
 Platform- and/or Interface-Specific Fixes
