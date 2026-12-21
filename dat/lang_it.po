@@ -15735,7 +15735,7 @@ msgstr "%s evita la trappola."
 #: src/dig.c:920
 #, c-format
 msgid "The %s there is too hard to dig in."
-msgstr "%{^the}1$s lì è troppo duro per scavarci."
+msgstr "%{^the}1$s lì è troppo dur%{1:o|a|i|e} per scavarci."
 
 #. %1$s = hliquid(is_lava(dig_x, dig_y) ? "lava" : "water") [liquid: noun]
 #: src/dig.c:925
@@ -41071,7 +41071,7 @@ msgstr "Sogni di sentire una certa stanchezza."
 
 #: src/potion.c:2066
 msgid "For an instant you could see right through yourself!"
-msgstr "Per un istante potresti vedere attraverso te stess%{u:o|a}!"
+msgstr "Per un istante riesci a vedere attraverso te stess%{u:o|a}!"
 
 #: src/potion.c:2066
 msgid "For an instant you couldn't see yourself!"
