@@ -600,7 +600,9 @@ strNsubst(
             }
         }
         /* no match (or len==0) so retain current character */
-        *op++ = *bp++;
+        if (op < &workbuf[BUFSZ - 1]) {
+            *op++ = *bp++;
+        }
     }
     if (!len && n == ocount + 1) {
         /* special case: orig=="" (!len) and n==strlen(inoutbuf)+1,
