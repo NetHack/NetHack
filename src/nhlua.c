@@ -2430,13 +2430,13 @@ const char *
 get_lua_version(void)
 {
     if (gl.lua_ver[0] == 0) {
-	nh_snprintf(__func__, __LINE__, gl.lua_ver, sizeof(gl.lua_ver),
-		"%d.%d.%d",
-		LUA_VERSION_MAJOR_N,
-		LUA_VERSION_MINOR_N,
-		LUA_VERSION_RELEASE_N
-	);
-        if (sizeof LUA_COPYRIGHT <= sizeof gl.lua_copyright)
+    nh_snprintf(__func__, __LINE__, gl.lua_ver, sizeof(gl.lua_ver),
+        "%d.%d.%d",
+        LUA_VERSION_MAJOR_N,
+        LUA_VERSION_MINOR_N,
+        LUA_VERSION_RELEASE_N
+    );
+    if (sizeof LUA_COPYRIGHT <= sizeof gl.lua_copyright)
             Strcpy(gl.lua_copyright, LUA_COPYRIGHT);
     }
     return (const char *) gl.lua_ver;
