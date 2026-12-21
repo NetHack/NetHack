@@ -351,8 +351,9 @@ read_engr_at(coordxy x, coordxy y)
         case DUST:
             if (!Blind) {
                 sensed = 1;
-                pline(is_ice(x, y) ? "Something is written here in the frost."
-                                   : "Something is written here in the dust.");
+                pline(is_ice(x, y)
+                      ? "Something is written here in the frost."
+                      : "Something is written here in the dust.");
             }
             break;
         case ENGRAVE:
@@ -988,7 +989,7 @@ doengrave_ctx_say(struct _doengrave_ctx *de)
                 de->eloc, doname(de->otmp));
         break;
     case DUST:
-        /* the dust or the frost is part of the format, de->eloc is that word */
+        /* the dust or the frost is in the format; de->eloc is that word */
         if (hands) {
             if (de->frosted)
                 You(de->adding

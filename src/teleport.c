@@ -1576,7 +1576,8 @@ level_tele_trap(struct trap *trap, unsigned int trflags)
     level_tele();
 
     if (Hallucination || Teleport_control)
-        You(Hallucination ? "briefly feel oriented." : "briefly feel centered.");
+        You(Hallucination ? "briefly feel oriented."
+                          : "briefly feel centered.");
     else
         You_feel(Confusion ? "even more disoriented." : "disoriented.");
     /* magic portal traversal causes brief Stun; for level teleport, use

@@ -831,8 +831,9 @@ exerchk(void)
                 /* then print an explanation */
                 switch (i) {
                 case A_STR:
-                    You((mod_val > 0) ? "must have been exercising diligently."
-                                      : "haven't been exercising properly.");
+                    You((mod_val > 0)
+                        ? "must have been exercising diligently."
+                        : "haven't been exercising properly.");
                     break;
                 case A_WIS:
                     You((mod_val > 0) ? "must have been very observant."
@@ -848,7 +849,7 @@ exerchk(void)
                         ? "must have been leading a healthy life-style."
                         : "haven't been watching your health.");
                     break;
-                default: /* no text for Int and Cha, which are not exercised */
+                default: /* no text for Int and Cha: not exercised */
                     You("%s %s.",
                         (mod_val > 0) ? "must have been" : "haven't been",
                         exertext[i][(mod_val > 0) ? 0 : 1]);

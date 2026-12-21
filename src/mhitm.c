@@ -1208,14 +1208,17 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
 
                 if (canspotmon(mdef))
                     pline(verbosely
-                  ? "%s undergoes a freakish metamorphosis and turns into %s."
-                  : "%s turns into %s.", Before,
+                          ? "%s undergoes a freakish metamorphosis"
+                            " and turns into %s."
+                          : "%s turns into %s.", Before,
                           x_monnam(mdef, ARTICLE_A, (char *) 0,
                                    (SUPPRESS_NAME | SUPPRESS_IT
                                     | SUPPRESS_INVISIBLE), FALSE));
                 else if (was_seen || magr == &gy.youmonst)
-                    pline(!was_seen ? "%s undergoes a freakish metamorphosis."
-                  : "%s undergoes a freakish metamorphosis and disappears.",
+                    pline(!was_seen
+                          ? "%s undergoes a freakish metamorphosis."
+                          : "%s undergoes a freakish metamorphosis"
+                            " and disappears.",
                           Before);
             }
             dmg = 0;

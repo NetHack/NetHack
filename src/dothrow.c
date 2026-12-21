@@ -1852,8 +1852,9 @@ throwit(
                                       makeplural(body_part(FOOT)));
                             else
                                 pline(Levitation
-                                  ? "%s back to you, landing beneath your %s."
-                                  : "%s back to you, landing at your %s.",
+                                      ? "%s back to you,"
+                                        " landing beneath your %s."
+                                      : "%s back to you, landing at your %s.",
                                       Tobjnam(obj, "return"),
                                       makeplural(body_part(FOOT)));
                         }

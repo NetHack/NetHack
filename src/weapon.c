@@ -1100,7 +1100,8 @@ wet_a_towel(
                                     : "%s %s gets damper.",
                           s_suffix(Monnam(obj->ocarry)), xname(obj));
                 else
-                    pline(!obj->spe ? "%s %s gets wet." : "%s %s gets wetter.",
+                    pline(!obj->spe ? "%s %s gets wet."
+                                    : "%s %s gets wetter.",
                           s_suffix(Monnam(obj->ocarry)), xname(obj));
             }
         }

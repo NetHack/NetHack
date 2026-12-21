@@ -109,7 +109,6 @@ staticfn void propagate_chain_lightning(struct chain_lightning_queue *,
 #define uarmgbon 6 /* Casting channels through the hands */
 #define uarmfbon 2 /* All metal interferes to some degree */
 
-
 /* convert a letter into a number in the range 0..51, or -1 if not a letter */
 staticfn int
 spell_let_to_idx(char ilet)
