@@ -3408,15 +3408,14 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
             if (!(e && e->engr_type == ENGRAVE)) {
                 if (is_pool(u.ux, u.uy) || is_ice(u.ux, u.uy))
                     pline1(nothing_happens);
+                else if (is_lava(u.ux, u.uy))
+                    pline(Levitation ? "Blood boils beneath your %s."
+                                     : "Blood boils at your %s.",
+                          makeplural(body_part(FOOT)));
                 else
-                    if (is_lava(u.ux, u.uy))
-                        pline(Levitation ? "Blood boils beneath your %s."
-                                         : "Blood boils at your %s.",
-                              makeplural(body_part(FOOT)));
-                    else
-                        pline(Levitation ? "Blood pools beneath your %s."
-                                         : "Blood pools at your %s.",
-                              makeplural(body_part(FOOT)));
+                    pline(Levitation ? "Blood pools beneath your %s."
+                                     : "Blood pools at your %s.",
+                          makeplural(body_part(FOOT)));
             }
         }
         break;

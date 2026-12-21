@@ -121,12 +121,10 @@ make_stunned(long xtime, boolean talk)
         if (talk) {
             if (u.usteed)
                 You("wobble in the saddle.");
-            else
-                /* other locomotion words keep the composed sentence */
-                if (!strcmp(stagger(gy.youmonst.data, "stagger"), "stagger"))
-                    You("stagger...");
-                else
-                    You("%s...", stagger(gy.youmonst.data, "stagger"));
+            else if (!strcmp(stagger(gy.youmonst.data, "stagger"), "stagger"))
+                You("stagger...");
+            else /* other locomotion words keep the composed sentence */
+                You("%s...", stagger(gy.youmonst.data, "stagger"));
         }
     }
     if ((!xtime && old) || (xtime && !old))
@@ -1718,7 +1716,8 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 explode_oil(obj, u.ux, u.uy);
             break;
         case POT_POLYMORPH:
-            You_feel(Hallucination ? "a little normal." : "a little strange.");
+            You_feel(Hallucination ? "a little normal."
+                                   : "a little strange.");
             if (!Unchanging && !Antimagic)
                 polyself(POLY_NOFLAGS);
             break;

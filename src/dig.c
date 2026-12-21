@@ -1139,9 +1139,10 @@ use_pick_axe(struct obj *obj)
         /* res==0 => no prior message;
            res==1 => just got "You now wield a pick-axe." message */
         if (!res)
-            pline(ispick
-                  ? "Unfortunately, you can't dig while entangled in a web."
-                  : "Unfortunately, you can't chop while entangled in a web.");
+            pline(ispick ? "Unfortunately, you can't dig while entangled"
+                           " in a web."
+                         : "Unfortunately, you can't chop while entangled"
+                           " in a web.");
         else
             pline(ispick ? "But you can't dig while entangled in a web."
                          : "But you can't chop while entangled in a web.");
@@ -1281,9 +1282,10 @@ use_pick_axe2(struct obj *obj)
                                       : "Sparks fly as you whack the"
                                         " boulder.");
                     else
-                        pline(vibrate ? "Sparks fly as you whack the statue."
-                                        "  The axe-handle vibrates violently!"
-                                      : "Sparks fly as you whack the statue.");
+                        pline(vibrate
+                              ? "Sparks fly as you whack the statue."
+                                "  The axe-handle vibrates violently!"
+                              : "Sparks fly as you whack the statue.");
                     if (vibrate)
                         losehp(Maybe_Adjust_Phys(2, STRANGE_OBJECT), "axing a hard object",
                                KILLED_BY);
@@ -1572,8 +1574,6 @@ draft_message(boolean unexpected)
         if (!Hallucination) {
             You_feel("a draft.");
         } else {
-            /* "marching" is deliberately ambiguous; it might mean drills
-                after entering military service or mean engaging in protests */
             int dridx;
 
             /* Lawful: 0..1, Neutral: 1..2, Chaotic: 2..3 */
@@ -1581,6 +1581,8 @@ draft_message(boolean unexpected)
             if (u.ualign.record < STRIDENT)
                 /* L: +(0..2), N: +(-1..1), C: +(-2..0); all: 0..3 */
                 dridx += rn1(3, sgn(u.ualign.type) - 1);
+            /* "marching" is deliberately ambiguous; it might mean drills
+               after entering military service or mean engaging in protests */
             if (dridx == 0)
                 You_feel("like enlisting.");
             else if (dridx == 1)

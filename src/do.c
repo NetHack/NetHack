@@ -2584,8 +2584,9 @@ legs_in_no_shape(const char *for_what, /* jumping, kicking, riding */
         if (wl == BOTH_SIDES)
             bp = makeplural(bp);
         if (w < SIZE(what))
-            pline(legfmt[w][(wl == BOTH_SIDES) ? 3 : (wl == LEFT_SIDE) ? 1
-                                                 : (wl == RIGHT_SIDE) ? 2 : 0],
+            pline(legfmt[w][(wl == BOTH_SIDES) ? 3
+                            : (wl == LEFT_SIDE) ? 1
+                            : (wl == RIGHT_SIDE) ? 2 : 0],
                   bp);
         else
             Your("%s%s %s in no shape for %s.",

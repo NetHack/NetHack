@@ -2203,8 +2203,8 @@ jump(int magic) /* 0=Physical, otherwise skill level */
             case TT_BURIEDBALL:
             case TT_INFLOOR:
                 if (u.utraptype == TT_INFLOOR)
-                    You("strain your %s, but you're still stuck in the floor.",
-                        makeplural(body_part(LEG)));
+                    You("strain your %s, but you're still stuck in the"
+                        " floor.", makeplural(body_part(LEG)));
                 else
                     You("strain your %s, but you're still attached to the"
                         " buried ball.", makeplural(body_part(LEG)));
@@ -2673,8 +2673,9 @@ use_figurine(struct obj **optr)
     if (!figurine_location_checks(obj, &cc, FALSE))
         return ECMD_TIME;
     if (u.dx || u.dy)
-        You(Blind ? "set the figurine beside you and it supposedly transforms."
-                  : "set the figurine beside you and it transforms.");
+        You(Blind
+                ? "set the figurine beside you and it supposedly transforms."
+                : "set the figurine beside you and it transforms.");
     else if (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
              || is_pool(cc.x, cc.y))
         You(Blind ? "release the figurine and it supposedly transforms."
