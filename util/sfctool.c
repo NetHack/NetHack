@@ -818,7 +818,7 @@ chdirx(const char *dir, boolean wr UNUSED)
             _exit(EXIT_FAILURE);
         }
         if (setuid(getuid()) == -1) {
-            _exit(EXIT_FAILURE); /* Ron Wessels */
+            _exit(EXIT_FAILURE);
         }
 #endif
     } else {
