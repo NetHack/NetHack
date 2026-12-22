@@ -483,7 +483,7 @@ stripbs.o: $(CCRESP) stripbs.c
 
 #	dependencies for tile utilities
 #
-TEXT_IO = tiletext.o tiletxt.o hackperm.o $(OALLOC) $(ONAMING)
+TEXT_IO = tiletext.o tiletxt.o $(OALLOC) $(ONAMING)
 GIFREADERS = gifread.o
 PPMWRITERS = ppmwrite.o
 
