@@ -2489,6 +2489,7 @@ unlock_file(const char *filename)
 }
 
 #undef UNUSED_conditional
+#endif /* SFCTOOL */
 
 /* ----------  END FILE LOCKING HANDLING ----------- */
 
@@ -2546,6 +2547,7 @@ fopen_userfile(const char *filename, const char *mode)
     return rv;
 }
 
+#ifndef SFCTOOL
 /* ----------  END FILE PERMISSIONS HANDLING ----------- */
 
 /* ----------  BEGIN WIZKIT FILE HANDLING ----------- */
