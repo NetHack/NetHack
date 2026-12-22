@@ -189,7 +189,7 @@ HACK_H	 = ../src/hack.h-t
 MAKESRC = makedefs.c ../src/mdlib.c
 RECOVSRC = recover.c
 DLBSRC = dlb_main.c
-UTILSRCS = $(MAKESRC) panic.c $(RECOVSRC) $(DLBSRC)
+UTILSRCS = $(MAKESRC) panic.c ../src/hackperm.c $(RECOVSRC) $(DLBSRC)
 
 # files that define all monsters and objects
 CMONOBJ = ../src/monst.c ../src/objects.c
@@ -198,8 +198,8 @@ OMONOBJ = $(OBJDIR)/monst.o $(OBJDIR)/objects.o
 CNAMING = ../src/drawing.c $(CMONOBJ)
 ONAMING = $(OBJDIR)/drawing.o $(OMONOBJ)
 # dynamic memory allocation
-CALLOC = ../src/alloc.c panic.c
-OALLOC = $(OBJDIR)/alloc.o panic.o
+CALLOC = ../src/alloc.c panic.c ../src/hackperm.o
+OALLOC = $(OBJDIR)/alloc.o panic.o $(OBJDIR)/hackperm.o
 # build time info
 CDATE = ../src/date.c
 ODATE = $(OBJDIR)/date.o 
@@ -483,7 +483,7 @@ stripbs.o: $(CCRESP) stripbs.c
 
 #	dependencies for tile utilities
 #
-TEXT_IO = tiletext.o tiletxt.o $(OALLOC) $(ONAMING)
+TEXT_IO = tiletext.o tiletxt.o hackperm.o $(OALLOC) $(ONAMING)
 GIFREADERS = gifread.o
 PPMWRITERS = ppmwrite.o
 

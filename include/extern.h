@@ -1274,6 +1274,10 @@ extern long money_cnt(struct obj *) NO_NNARGS;
 extern void spot_checks(coordxy, coordxy, schar);
 extern int rounddiv(long, int);
 
+/* ### hackperm.c ### */
+
+extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
+
 /* ### strutil.c ### */
 
 extern void strbuf_init(strbuf_t *) NONNULLARG1;
