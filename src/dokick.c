@@ -168,8 +168,10 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
             map_invisible(x, y);
         else
             newsym(x, y);
-        There("is %s here.",
-              canspotmon(mon) ? a_monnam(mon) : "something hidden");
+        if (canspotmon(mon))
+            There("is %s here.", a_monnam(mon));
+        else
+            There("is something hidden here.");
     }
 
     /* Kick attacks by kicking monsters are normal attacks, not special.
@@ -1088,7 +1090,7 @@ kick_nondoor(coordxy x, coordxy y, int avrg_attrib)
             kick_dumb(x, y);
             return ECMD_TIME;
         }
-        You("kick %s.", (Blind ? something : "the altar"));
+        You("kick %s.", Blind ? something : the(featname("altar")));
         altar_wrath(x, y);
         if (!rn2(3)) {
             kick_ouch(x, y, "");
