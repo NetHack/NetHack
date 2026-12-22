@@ -814,8 +814,12 @@ chdirx(const char *dir, boolean wr UNUSED)
 {
     if (dir) {
 #ifdef SECURE
-        (void) setgid(getgid());
-        (void) setuid(getuid()); /* Ron Wessels */
+        if (setgid(getgid()) == -1) {
+            _exit(EXIT_FAILURE);
+        }
+        if (setuid(getuid()) == -1) {
+            _exit(EXIT_FAILURE); /* Ron Wessels */
+        }
 #endif
     } else {
         /* non-default data files is a sign that scores may not be

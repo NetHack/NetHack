@@ -128,8 +128,12 @@ main(int argc, char *argv[])
         && strcmp(dir, HACKDIR)
 #endif
             ) {
-        (void) setgid(getgid());
-        (void) setuid(getuid());
+        if (setgid(getgid()) == -1) {
+            _exit(EXIT_FAILURE);
+        }
+        if (setuid(getuid()) == -1) {
+            _exit(EXIT_FAILURE);
+        }
     }
 #endif /* SECURE && !VMS */
 
