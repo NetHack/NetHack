@@ -213,7 +213,7 @@ VGAOBJ      = $(O)vidvga.o $(O)vidvesa.o $(O)font.o
 MAKESRC	    = makedefs.c
 
 MAKEDEFSOBJS = $(O)makedefs.o $(O)monst.o $(O)objects.o $(O)alloc.o \
-               $(O)date.o $(O)panic.o
+               $(O)date.o $(O)panic.o $(O)hackperm.o
 
 RECOVOBJS   = $(O)recover.o
 
@@ -256,13 +256,13 @@ TILEFILES   = $(WSHR)/monsters.txt $(WSHR)/objects.txt $(WSHR)/other.txt
 
 TILEFILES2  = $(WSHR)/monthin.txt $(WSHR)/objthin.txt $(WSHR)/oththin.txt
 
-GIFREADERS  = $(O)gifread.o $(O)alloc.o $(O)panic.o
+GIFREADERS  = $(O)gifread.o $(O)alloc.o $(O)panic.o $(O)hackperm.o
 
-GIFREAD2    = $(O)gifread2.o $(O)alloc.o $(O)panic.o
+GIFREAD2    = $(O)gifread2.o $(O)alloc.o $(O)panic.o $(O)hackperm.o
 
-PPMWRITERS  = $(O)ppmwrite.o $(O)alloc.o $(O)panic.o
+PPMWRITERS  = $(O)ppmwrite.o $(O)alloc.o $(O)panic.o $(O)hackperm.o
 
-PPMWRIT2    = $(O)ppmwrit2.o $(O)alloc.o $(O)panic.o
+PPMWRIT2    = $(O)ppmwrit2.o $(O)alloc.o $(O)panic.o $(O)hackperm.o
 endif
 
 #REGEX = $(O)pmatchregex.o
@@ -282,7 +282,7 @@ VOBJ05 = $(O)do_wear.o  $(O)dog.o      $(O)dogmove.o  $(O)dokick.o   $(O)dothrow
 VOBJ06 = $(O)drawing.o  $(O)dungeon.o  $(O)earlyarg.o $(O)eat.o      $(O)end.o
 VOBJ07 = $(O)engrave.o  $(O)exper.o    $(O)explode.o  $(O)extralev.o $(O)files.o
 VOBJ08 = $(O)fountain.o $(O)getpos.o   $(O)glyphs.o   $(O)getline.o  $(O)hack.o
-VOBJ09 = $(O)hacklib.o  $(O)iactions.o $(O)insight.o  $(O)invent.o   $(O)isaac64.o
+VOBJ09 = $(O)hacklib.o  $(O)hackperm.o $(O)iactions.o $(O)insight.o  $(O)invent.o   $(O)isaac64.o
 VOBJ10 = $(O)lock.o     $(O)mail.o     $(O)main.o     $(O)makemon.o  $(O)mcastu.o
 VOBJ11 = $(O)mdlib.o    $(O)mhitm.o    $(O)mhitu.o    $(O)minion.o   $(O)mkmap.o
 VOBJ12 = $(O)mklev.o    $(O)mkmaze.o   $(O)mkobj.o    $(O)mkroom.o   $(O)mon.o
@@ -434,7 +434,7 @@ endif
 
 ifeq ($(USE_DLB),Y)
 DLB = dlb
-DLBOBJS = $(O)dlb_main.o $(O)dlb.o $(O)alloc.o $(O)panic.o
+DLBOBJS = $(O)dlb_main.o $(O)dlb.o $(O)alloc.o $(O)panic.o $(O)hackperm.o
 else
 DLB =
 DLBOBJS =
@@ -841,6 +841,9 @@ $(O)pdcurses.a : $(PDCLIBOBJS) $(PDCOBJS)
 
 $(O)alloc.o: $(CONFIG_H)	 alloc.c
 	$(CC) $(cflags) -o$@ alloc.c
+
+$(O)hackperm.o: $(CONFIG_H)	 hackperm.c
+	$(CC) $(cflags) -o$@ hackperm.c
 
 $(O)drawing.o: $(CONFIG_H) drawing.c $(MSYS)/pcvideo.h
 	$(CC) $(cflags) -I$(MSYS) -o$@ drawing.c
@@ -1404,6 +1407,7 @@ $(TARGETPFX)files.o: files.c $(HACK_H) ../include/dlb.h ../include/wintty.h \
 $(TARGETPFX)fountain.o: fountain.c $(HACK_H)
 $(TARGETPFX)hack.o: hack.c $(HACK_H)
 $(TARGETPFX)hacklib.o: hacklib.c $(HACK_H)
+$(TARGETPFX)hackperm.o: hackperm.c $(HACK_H)
 $(TARGETPFX)iactions.o: iactions.c $(HACK_H)
 $(TARGETPFX)insight.o: insight.c $(HACK_H)
 $(TARGETPFX)invent.o: invent.c $(HACK_H)
