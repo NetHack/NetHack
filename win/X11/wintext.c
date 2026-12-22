@@ -551,13 +551,17 @@ create_ripout_widget(Widget parent)
 
     if (!rip_image) {
         XpmAttributes attributes;
-        int errorcode;
+        struct nh_privs privs;
+        int errorcode = XpmOpenFailed;
 
         attributes.valuemask = XpmCloseness;
         attributes.closeness = 65535; /* Try anything */
-        errorcode = XpmReadFileToImage(XtDisplay(parent),
-                                       appResources.tombstone,
-                                       &rip_image, 0, &attributes);
+        if (nh_drop_privs(&privs)) {
+            errorcode = XpmReadFileToImage(XtDisplay(parent),
+                                           appResources.tombstone,
+                                           &rip_image, 0, &attributes);
+            nh_regain_privs(&privs);
+        }
         if (errorcode != XpmSuccess) {
             char buf[BUFSZ];
 
