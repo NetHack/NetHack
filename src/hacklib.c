@@ -1053,12 +1053,13 @@ what_datamodel_is_this(int retidx, int szshort, int szint, int szlong, int szll,
 #undef MAX_D
 
 static boolean panicking;
-static void hacklib_panic(const char *, ...) PRINTF_F(1, 2);
+ATTRNORETURN static void hacklib_panic(const char *, ...)
+                                        PRINTF_F(1, 2) NORETURN;
 
 DISABLE_WARNING_FORMAT_NONLITERAL
 DISABLE_WARNING_UNREACHABLE_CODE
 
-void
+ATTRNORETURN void
 hacklib_panic(const char *fmt, ...)
 {
     va_list args;
