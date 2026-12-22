@@ -148,8 +148,8 @@ fcreate_userfile(const char *filename)
  * NetHack read, overwrite, or run things on his or her behalf.  Files which
  * are named by NetHack or by its administrator keep NetHack's permissions.
  *
- * These routines are in hacklib so that the utility programs which share
- * source files with NetHack can link with them.  They don't do anything
+ * These routines are in their own file hackperm.c so that the utility
+ * programs can link with them and use them. They don't do anything
  * when the real and effective IDs match, nor on systems other than UNIX,
  * where NetHack isn't expected to have permissions that the player lacks.
  */
