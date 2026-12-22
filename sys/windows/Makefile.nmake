@@ -615,7 +615,7 @@ MAKESRC       = $(U)makedefs.c
 MAKEDEFSOBJS  = $(OBJUTIL)makedefs.o $(OBJUTIL)monst$(HOST).o $(OBJUTIL)objects$(HOST).o \
 		$(OBJUTIL)date.o $(OBJUTIL)alloc.o $(OBJUTIL)panic.o $(OBJUTIL)hackperm.o
 
-RECOVOBJS      = $(OBJUTIL)recover.o
+RECOVOBJS      = $(OBJUTIL)recover.o $(OBJUTIL)hackperm.o
 
 TILEFILES      = $(WSHR)monsters.txt $(WSHR)objects.txt $(WSHR)other.txt
 
