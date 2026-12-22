@@ -106,18 +106,21 @@ CALLOC = $(SRC)alloc.c
 OALLOC = $(OBJDIR)alloc.obj
 CPANIC = panic.c
 OPANIC = []panic.obj
+#
+OHACKPERM = $(SRC)hackperm.c
+OHACKPERM = $(OBJDIR)hackperm.obj
 # build time info
 CDATE = $(SRC)date.c
 ODATE = $(OBJDIR)date.obj
 
 # object files for makedefs
-MAKEOBJS = []makedefs.obj $(OMONOBJ) $(ODATE) $(OALLOC) $(OPANIC)
+MAKEOBJS = []makedefs.obj $(OMONOBJ) $(ODATE) $(OALLOC) $(OPANIC) $(OHACKPERM)
 
 # object files for recovery utility
 RECOVOBJS = $(TARGETPFX)recover.obj $(TARGETPFX)recover_ver.obj
 
 # object files for the data librarian
-DLBOBJS = dlb_main.obj $(OBJDIR)dlb.obj $(OALLOC) $(OPANIC)
+DLBOBJS = dlb_main.obj $(OBJDIR)dlb.obj $(OALLOC) $(OPANIC) $(OHACKPERM)
 
 # Distinguish between the build tools for the native host
 # and the build tools for the target environment in commands.
@@ -293,6 +296,8 @@ $(OBJDIR)drawing.obj: $(SRC)drawing.c $(CONFIG_H) $(INCL)color.h \
 	$(CC) $(CFLAGS) $(CSTD) $(SRC)drawing.c /obj=$@
 $(OBJDIR)decl.obj: $(SRC)decl.c $(HACK_H)
 	$(CC) $(CFLAGS) $(CSTD) $(SRC)decl.c /obj=$@
+$(OBJDIR)hackperm.obj: $(SRC)hackperm.c $(CONFIG_H)
+	$(CC) $(CFLAGS) $(CSTD) $(SRC)hackperm.c /obj=$@
 $(OBJDIR)monst.obj: $(SRC)monst.c $(CONFIG_H) $(INCL)permonst.h \
 		$(INCL)align.h $(INCL)monattk.h $(INCL)monflag.h \
 		$(INCL)monsters.h $(INCL)sym.h $(INCL)defsym.h \
