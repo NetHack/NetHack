@@ -167,7 +167,7 @@ const char *backward_compat_configfile = "nethack.cnf";
 #endif
 
 #ifndef SFCTOOL
-
+#ifdef SAVECONFIG
 /* #saveoptions - save config options into file */
 int
 do_write_config_file(void)
@@ -212,6 +212,7 @@ do_write_config_file(void)
     }
     return ECMD_OK;
 }
+#endif /* SAVECONFIG */
 #endif /* SFCTOOL */
 
 /* remember the name of the file we're accessing;
