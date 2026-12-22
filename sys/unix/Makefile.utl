@@ -198,7 +198,7 @@ OMONOBJ = $(OBJDIR)/monst.o $(OBJDIR)/objects.o
 CNAMING = ../src/drawing.c $(CMONOBJ)
 ONAMING = $(OBJDIR)/drawing.o $(OMONOBJ)
 # dynamic memory allocation
-CALLOC = ../src/alloc.c panic.c ../src/hackperm.o
+CALLOC = ../src/alloc.c panic.c ../src/hackperm.c
 OALLOC = $(OBJDIR)/alloc.o panic.o $(OBJDIR)/hackperm.o
 # build time info
 CDATE = ../src/date.c
