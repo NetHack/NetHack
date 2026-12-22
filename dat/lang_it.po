@@ -45098,31 +45098,63 @@ msgstr "\"Allora muori, creatura!\""
 #: src/pray.c:822
 #, c-format
 msgid "%s drops into %s %s."
-msgstr "%{^}1$s cade %{the:in}3$s %{the:di}2$s."
+msgstr "%1$s cade %{the:in}3$s %{the:di}2$s."
 
-#. %1$s = str, %2$s = makeplural(body_part(FOOT)) [body part: noun]
-#: src/pray.c:830
+#. %1$s = s_suffix(mon_nam(u.ustuck)), %2$s = mbodypart(u.ustuck, STOMACH) [body part: noun]
+#: src/pray.c:812
 #, c-format
-msgid "%s lands beneath your %s!"
-msgstr "%{^}1$s atterra sotto %{your}2$s!"
+msgid "Something drops into %s %s."
+msgstr "Qualcosa cade %{the:in}2$s %{the:di}1$s."
 
-#. %1$s = str, %2$s = makeplural(body_part(FOOT)) [body part: noun]
-#: src/pray.c:830
+#. %1$s = makeplural(body_part(FOOT)) [body part: noun]
+#: src/pray.c:818
 #, c-format
-msgid "%s lands at your %s!"
-msgstr "%{^}1$s atterra %{your:a}2$s!"
+msgid "Something lands beneath your %s!"
+msgstr "Qualcosa atterra sotto %{your}1$s!"
+
+#. %1$s = makeplural(body_part(FOOT)) [body part: noun]
+#: src/pray.c:818
+#, c-format
+msgid "Something lands at your %s!"
+msgstr "Qualcosa atterra %{your:a}1$s!"
 
 #. %1$s = str, %2$s = makeplural(body_part(FOOT)) [body part: noun]
 #: src/pray.c:834
 #, c-format
 msgid "%s appears beneath your %s!"
-msgstr "%{^}1$s appare sotto %{your}2$s!"
+msgstr "%1$s appare sotto %{your}2$s!"
 
 #. %1$s = str, %2$s = makeplural(body_part(FOOT)) [body part: noun]
 #: src/pray.c:834
 #, c-format
 msgid "%s appears at your %s!"
-msgstr "%{^}1$s appare %{your:a}2$s!"
+msgstr "%1$s appare %{your:a}2$s!"
+
+#. the gift of a god, given to "%s appears at your %s!"
+#: src/pray.c:958
+msgid "A sword"
+msgstr "Una spada"
+
+#. a whole sentence made with i18n_pformat()
+#. the gift of a god, given to "%s appears at your %s!"
+#. %1$s = blackcolor [color: adjective]
+#: src/pray.c:988
+#, c-format
+msgctxt "rolefmt"
+msgid "A %s sword"
+msgstr "Una spada %{=fs}1$s"
+
+#. the gift of a god while hallucinating, given to "%s named %s"
+#: src/pray.c:1856
+msgid "a doodad"
+msgstr "un aggeggio"
+
+#. the gift of a god, given to "%s appears at your %s!"
+#. %1$s = gift, %2$s = bare_artifactname(otmp) [object name: noun phrase]
+#: src/pray.c:1862
+#, c-format
+msgid "%s named %s"
+msgstr "%1$s chiamat%{1:o|a|i|e} %2$s"
 
 #: src/pray.c:841
 msgid "\"I crown thee...  The Hand of Elbereth!\""

@@ -804,32 +804,23 @@ angrygods(aligntyp resp_god)
     return;
 }
 
-/* helper to print "str appears at your feet", or appropriate */
+/* helper to print "str appears at your feet", or appropriate;
+   str is always a single object, with its article and capitalized */
 staticfn void
 at_your_feet(const char *str)
 {
-    if (Blind)
-        str = Something;
-    /* a plural subject (never seen) keeps the composed sentence */
-    boolean plural = !strcmp(vtense(str, "drop"), "drop");
-
     if (u.uswallow) {
         /* barrier between you and the floor */
-        if (plural)
-            pline("%s %s into %s %s.", str, vtense(str, "drop"),
+        if (Blind)
+            pline("Something drops into %s %s.",
                   s_suffix(mon_nam(u.ustuck)), mbodypart(u.ustuck, STOMACH));
         else
             pline("%s drops into %s %s.", str,
                   s_suffix(mon_nam(u.ustuck)), mbodypart(u.ustuck, STOMACH));
-    } else if (plural) {
-        pline("%s %s %s your %s!", str,
-              vtense(str, Blind ? "land" : "appear"),
-              Levitation ? "beneath" : "at",
-              makeplural(body_part(FOOT)));
     } else if (Blind) {
-        pline(Levitation ? "%s lands beneath your %s!"
-                         : "%s lands at your %s!",
-              str, makeplural(body_part(FOOT)));
+        pline(Levitation ? "Something lands beneath your %s!"
+                         : "Something lands at your %s!",
+              makeplural(body_part(FOOT)));
     } else {
         pline(Levitation ? "%s appears beneath your %s!"
                          : "%s appears at your %s!",
@@ -968,7 +959,7 @@ gcrownu(void)
             obj = oname(obj, artiname(ART_VORPAL_BLADE),
                         ONAME_GIFT | ONAME_KNOW_ARTI);
             obj->spe = 1;
-            at_your_feet("A sword");
+            at_your_feet(i18n_gettext("A sword"));
             dropy(obj);
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
@@ -984,7 +975,6 @@ gcrownu(void)
         char swordbuf[BUFSZ];
         const char *blackcolor = hcolor(NH_BLACK);
 
-        Sprintf(swordbuf, "%s sword", blackcolor);
         if (class_gift != STRANGE_OBJECT) {
             ; /* already got bonus above */
         } else if (obj && in_hand) {
@@ -995,7 +985,12 @@ gcrownu(void)
             obj = oname(obj, artiname(ART_STORMBRINGER),
                         ONAME_GIFT | ONAME_KNOW_ARTI);
             obj->spe = 1;
-            at_your_feet(An(swordbuf));
+            if (i18n_pformat(swordbuf, sizeof swordbuf, "rolefmt",
+                             "A %s sword", blackcolor) < 0) {
+                Sprintf(swordbuf, "%s sword", blackcolor);
+                Strcpy(swordbuf, An(swordbuf));
+            }
+            at_your_feet(swordbuf);
             dropy(obj);
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
@@ -1797,17 +1792,12 @@ sacrifice_your_race(
         if ((pm = dlord(altaralign)) != NON_PM
             && (dmon = makemon(&mons[pm], u.ux, u.uy, MM_NOMSG))
                     != 0) {
-            char dbuf[BUFSZ];
-
-            Strcpy(dbuf, a_monnam(dmon));
-            if (!strcmpi(dbuf, "it"))
-                Strcpy(dbuf, "something dreadful");
-            else
+            if (canspotmon(dmon)) {
                 dmon->mstrategy &= ~STRAT_APPEARMSG;
-            if (!strcmp(dbuf, "something dreadful"))
+                You("have summoned %s!", a_monnam(dmon));
+            } else {
                 You("have summoned something dreadful!");
-            else
-                You("have summoned %s!", dbuf);
+            }
             if (sgn(u.ualign.type) == sgn(dmon->data->maligntyp))
                 dmon->mpeaceful = TRUE;
             You("are terrified, and unable to move.");
@@ -1855,6 +1845,7 @@ bestow_artifact(uchar max_giftvalue)
                            max_giftvalue, TRUE);
         if (otmp) {
             char buf[BUFSZ];
+            const char *gift;
 
             artifact_origin(otmp, ONAME_GIFT | ONAME_KNOW_ARTI);
             if (otmp->spe < 0)
@@ -1862,12 +1853,14 @@ bestow_artifact(uchar max_giftvalue)
             if (otmp->cursed)
                 uncurse(otmp);
             otmp->oerodeproof = TRUE;
-            Strcpy(buf, (Hallucination ? "a doodad"
-                            : Blind ? "an object"
-                            : ansimpleoname(otmp)));
-            if (!Blind)
-                Sprintf(eos(buf), " named %s",
-                        bare_artifactname(otmp));
+            gift = (Hallucination ? i18n_gettext("a doodad")
+                    : Blind ? "an object"
+                      : ansimpleoname(otmp));
+            if (Blind)
+                Strcpy(buf, gift);
+            else
+                i18n_snprintf(buf, sizeof buf, "%s named %s", gift,
+                              bare_artifactname(otmp));
             at_your_feet(upstart(buf));
             dropy(otmp);
             godvoice(u.ualign.type, "\"Use my gift wisely!\"");
@@ -1980,9 +1973,9 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
             /* When same as altar, always a very bad action.
              */
             pline((unicalign == A_CHAOTIC)
-                      ? "Such an action is an insult to chaos!"
-                      : unicalign ? "Such an action is an insult to law!"
-                                  : "Such an action is an insult to balance!");
+                  ? "Such an action is an insult to chaos!"
+                  : unicalign ? "Such an action is an insult to law!"
+                              : "Such an action is an insult to balance!");
             (void) adjattrib(A_WIS, -1, TRUE);
             return -1;
         } else if (u.ualign.type == altaralign) {
