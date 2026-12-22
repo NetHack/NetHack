@@ -495,7 +495,7 @@ CLEAN_FILE += $(MTARGETS) $(MOBJS)
 # Recover
 #==========================================
 OR = $(OBJ)
-ROBJS = $(OR)/recover.o $(OR)/rversion.o
+ROBJS = $(OR)/recover.o $(OR)/rversion.o $(OR)/hackperm.o
 RTARGETS = $(GAMEDIR)/recover.txt $(GAMEDIR)/recover.exe
 
 recover: $(RTARGETS)
@@ -511,6 +511,9 @@ $(OR)/recover.o: $(U)recover.c | $(OR)
 
 $(OR)/rversion.o: $(SRC)/version.c | $(OR)
 	$(cc) $(CFLAGSU) -DMINIMAL_FOR_RECOVER $< -o$@
+
+$(OR)/hackperm.o: $(SRC)/hackperm.c | $(OR)
+	$(cc) $(CFLAGSU) $< -o$@
 
 # $(OR):
 #	@mkdir -p $@
