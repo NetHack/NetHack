@@ -1,4 +1,4 @@
-NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/12/21_11:50:00 NetHack-5.0:1.108 $
+$NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/12/21_11:50:00 NetHack-5.0:1.108 $
 Copyright (c) Michael Allison 2026.
 NetHack may be freely redistributed.  See license for details.
 	
