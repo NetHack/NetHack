@@ -19656,7 +19656,9 @@ msgstr ""
 #: src/do_wear.c:3272
 #, c-format
 msgid "Your %s turns to dust and falls to the %s!"
-msgstr "%{^your}1$s si riduce in polvere e cade %{the:su}2$s!"
+msgstr ""
+"%{^your}1$s %{1:si riduce|si riduce|si riducono|si riducono} in polvere e "
+"%{1:cade|cade|cadono|cadono} %{the:su}2$s!"
 
 #: src/dog.c:121
 msgid "... into a pile of dust."
@@ -39198,7 +39200,7 @@ msgstr "L'altare caotico precipita in una voragine."
 
 #: src/music.c:428
 msgid "The unaligned altar falls into a chasm."
-msgstr "L'altare non allineato precipita in una voragine."
+msgstr "L'altare senza allineamento precipita in una voragine."
 
 #: src/music.c:440
 msgid "The headstone topples into a chasm."
@@ -53874,11 +53876,11 @@ msgstr "Fluttui un po' più in basso."
 #: src/timeout.c:378
 #, c-format
 msgid "You wobble unsteadily over the %s."
-msgstr "Barcolli in modo instabile %{the:su}1$s."
+msgstr "Vacilli sopra %{the}1$s."
 
 #: src/timeout.c:380
 msgid "You wobble unsteadily in the air."
-msgstr "Barcolli in modo instabile nell'aria."
+msgstr "Vacilli nell'aria."
 
 # timeout.c: turning into green slime
 #. %1$s = hcolor(NH_GREEN) [color: adjective]
