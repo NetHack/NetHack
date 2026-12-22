@@ -2200,6 +2200,11 @@ assure_syscf_file(void)
      * All we really care about is the end result - can we read the file?
      * So just check that directly.
      *
+     * On UNIX, sometimes we read SYSCF_FILE as though it were an
+     * extension of the player's options file .nethackrc, and
+     * sometimes we read it directly. The two cases use different
+     * permissions, so we have to check both.
+     *
      * Not tested on most of the old platforms (which don't attempt
      * to implement SYSCF).
      * Some ports don't like open()'s optional third argument;
@@ -2217,7 +2222,19 @@ assure_syscf_file(void)
     if (fd >= 0) {
         /* readable */
         close(fd);
+
+#if !defined(VMS) && !defined(NOCWD_ASSUMPTIONS)
+        {
+            FILE *f;
+            f = fopen_userfile(SYSCF_FILE, "r");
+            if (f) {
+                fclose(f);
+                return;
+            }
+        }
+#else
         return;
+#endif
     }
 #ifndef SFCTOOL
     if (gd.deferred_showpaths)
