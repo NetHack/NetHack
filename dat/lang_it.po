@@ -39474,11 +39474,11 @@ msgstr "Batti sul tamburo."
 
 #: src/music.c:726
 msgid "You beat a familiar deafening row!"
-msgstr "Batti un frastuono assordante e familiare!"
+msgstr "Fai un frastuono assordante e familiare!"
 
 #: src/music.c:726
 msgid "You beat a deafening row!"
-msgstr "Batti un frastuono assordante!"
+msgstr "Fai un frastuono assordante!"
 
 #: src/music.c:767
 msgid "You can't play music underwater!"
@@ -40326,10 +40326,6 @@ msgstr "Non ripetere il messaggio"
 #: src/options.c:7799
 msgid "How to show the message"
 msgstr "Come mostrare il messaggio"
-
-#: src/options.c:8163
-msgid "out of menu map space."
-msgstr "spazio per la mappatura del menu esaurito."
 
 #. menu
 #: src/options.c:8658
@@ -54145,21 +54141,21 @@ msgstr "Percepisci alcun%{1:o|a|i|e} %1$s cadere fuori dal tuo zaino!"
 #: src/timeout.c:1131
 #, c-format
 msgid "You see %s hatch."
-msgstr "Vedi %s schiudersi."
+msgstr "Vedi %s uscire dall'uovo."
 
 #. You_see variant, selected when Unaware
 #. %1$s = monnambuf
 #: src/timeout.c:1131
 #, c-format
 msgid "You dream that you see %s hatch."
-msgstr "Sogni di vedere %s schiudersi."
+msgstr "Sogni di vedere %s uscire dall'uovo."
 
 #. You_see variant, selected when Blind (and not Unaware)
 #. %1$s = monnambuf
 #: src/timeout.c:1131
 #, c-format
 msgid "You sense %s hatch."
-msgstr "Percepisci %s schiudersi."
+msgstr "Percepisci %s uscire dall'uovo."
 
 #. %1$s = monnambuf
 #: src/timeout.c:1133
@@ -54185,21 +54181,21 @@ msgstr "Percepisci %s cadere fuori dal tuo zaino!"
 #: src/timeout.c:1151
 #, c-format
 msgid "You see some %s hatch."
-msgstr "Vedi alcun%{1:o|a|i|e} %1$s schiudersi."
+msgstr "Vedi alcun%{1:o|a|i|e} %1$s uscire dalle uova."
 
 #. You_see variant, selected when Unaware
 #. %1$s = monnambuf
 #: src/timeout.c:1151
 #, c-format
 msgid "You dream that you see some %s hatch."
-msgstr "Sogni di vedere alcun%{1:o|a|i|e} %1$s schiudersi."
+msgstr "Sogni di vedere alcun%{1:o|a|i|e} %1$s uscire dalle uova."
 
 #. You_see variant, selected when Blind (and not Unaware)
 #. %1$s = monnambuf
 #: src/timeout.c:1151
 #, c-format
 msgid "You sense some %s hatch."
-msgstr "Percepisci alcun%{1:o|a|i|e} %1$s schiudersi."
+msgstr "Percepisci alcun%{1:o|a|i|e} %1$s uscire dalle uova."
 
 #. %1$s = monnambuf, %2$s = mcarry
 #: src/timeout.c:1179
@@ -57400,7 +57396,7 @@ msgstr "Non sembri risentirne."
 #: src/trap.c:6479
 #, c-format
 msgid "You can't do much about %s that you're stuck in."
-msgstr "Non puoi fare molto per %1$s, dato che ci sei bloccat%{u:o|a} dentro."
+msgstr "Non puoi fare molto contro %1$s in cui sei bloccat%{u:o|a}."
 
 #: src/trap.c:6481
 msgid "Suddenly you are frozen in place!"
@@ -57410,7 +57406,7 @@ msgstr "All'improvviso una paralisi ti inchioda sul posto!"
 #: src/trap.c:6482
 #, c-format
 msgid "You can't do much about %s while standing on the edge of it."
-msgstr "Non puoi fare molto per %1$s mentre sei sul suo bordo."
+msgstr "Non puoi fare molto contro %1$s stando sul bordo."
 
 #: src/trap.c:6487 src/uhitm.c:3449 src/uhitm.c:6055
 msgid "You momentarily stiffen."
@@ -62631,11 +62627,11 @@ msgstr "L'incantesimo rivela una porta segreta."
 
 #: src/zap.c:5490
 msgid "Your blast reveals a secret door."
-msgstr "La tua esplosione rivela una porta segreta."
+msgstr "Il tuo soffio rivela una porta segreta."
 
 #: src/zap.c:5490
 msgid "The blast reveals a secret door."
-msgstr "L'esplosione rivela una porta segreta."
+msgstr "Il colpo rivela una porta segreta."
 
 #: src/zap.c:5545
 msgid "The door absorbs your bolt!"
@@ -62700,11 +62696,11 @@ msgstr "La porta assorbe l'incantesimo!"
 
 #: src/zap.c:5551
 msgid "The door absorbs your blast!"
-msgstr "La porta assorbe la tua esplosione!"
+msgstr "La porta assorbe il tuo soffio!"
 
 #: src/zap.c:5551
 msgid "The door absorbs the blast!"
-msgstr "La porta assorbe l'esplosione!"
+msgstr "La porta assorbe il colpo!"
 
 #. whole message given to pline1()
 #: src/zap.c:5553
