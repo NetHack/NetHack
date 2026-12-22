@@ -1128,7 +1128,6 @@ extern void free_convert_filenames(void);
 extern boolean lock_file(const char *, int, int) NONNULLARG1;
 extern void unlock_file(const char *) NONNULLARG1;
 extern void check_recordfile(const char *);
-extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
 extern void read_wizkit(void);
 extern int read_sym_file(int);
 extern void paniclog(const char *, const char *) NONNULLPTRS;
