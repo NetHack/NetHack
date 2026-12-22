@@ -2588,7 +2588,7 @@ use_misc(struct monst *mtmp)
             seetrap(t);
         if (vismon || vistrapspot) {
             if (!strcmp(locomotion(mtmp->data, "jump"), "jump")
-                && strcmp(vtense(fakename[0], "jump"), "jump"))
+                && strcmp(vtense(fakename[0], "jump"), "jump")) {
                 if (t->tseen)
                     pline_mon(mtmp, "%s deliberately jumps onto a %s!",
                               Some_Monnam(mtmp), trapname(t->ttyp, FALSE));
@@ -2596,13 +2596,14 @@ use_misc(struct monst *mtmp)
                     pline_mon(mtmp,
                               "%s deliberately jumps onto a hidden trap!",
                               Some_Monnam(mtmp));
-            else
+            } else {
                 pline_mon(mtmp, "%s deliberately %s onto a %s!",
                           Some_Monnam(mtmp),
                           vtense(fakename[0],
                                  locomotion(mtmp->data, "jump")),
                           t->tseen ? trapname(t->ttyp, FALSE)
                                    : "hidden trap");
+            }
             /* note: if mtmp is unseen because it is invisible, its new
                shape will also be invisible and could produce "Its armor
                falls off" messages during the transformation; those make

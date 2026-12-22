@@ -2343,9 +2343,9 @@ prayer_done(void) /* M. Stephenson (1.0.3b) */
     u.uinvulnerable = FALSE;
     if (gp.p_type == -2) {
         /* praying at an unaligned altar, not necessarily in Gehennom */
+        /* Deaf-aware */
         You(!Deaf ? "hear diabolical laughter all around you..."
                   : "intuit diabolical laughter all around you...");
-        /* Deaf-aware */
         wake_nearby(FALSE);
         adjalign(-2);
         exercise(A_WIS, FALSE);

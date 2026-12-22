@@ -5524,9 +5524,9 @@ zap_over_floor(
             else
                 pline(yourzap ? "Your blast reveals a secret door."
                               : "The blast reveals a secret door.");
-        }
-        else if (Is_rogue_level(&u.uz))
+        } else if (Is_rogue_level(&u.uz)) {
             draft_message(FALSE); /* "You feel a draft." (open doorway) */
+        }
     }
 
     /* regular door absorbs remaining zap range, possibly gets destroyed */

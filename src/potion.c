@@ -2944,11 +2944,13 @@ split_mon(
     struct monst *mtmp) /* optional attacker whose heat triggered it */
 {
     struct monst *mtmp2;
-    const char *heatof = "";
+    char heatof[BUFSZ];
 
-    /* "from your heat" for the hero's, "from <mon>'s heat" for another's */
+    /* "from your heat" for the hero's, "from <mon>'s heat" for another's;
+       copied, because s_suffix() has one static buffer */
+    heatof[0] = '\0';
     if (mtmp && mtmp != &gy.youmonst)
-        heatof = s_suffix(mon_nam(mtmp));
+        Strcpy(heatof, s_suffix(mon_nam(mtmp)));
 
     if (mon == &gy.youmonst) {
         if (u.mh > u.mhmax) /* sanity precaution */
