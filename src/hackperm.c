@@ -9,10 +9,6 @@
 #include <sys/stat.h>
 #endif
 
-staticfn boolean nh_drop_privs(struct nh_privs *) NONNULLARG1;
-staticfn void nh_regain_privs(struct nh_privs *) NONNULLARG1;
-staticfn boolean nh_surrender_privs(void);
-//extern FILE *fcreate_userfile(const char *) NONNULLPTRS;
 
 /* fopen() a file that belongs to the player rather than to NetHack, using
    the player's permissions */
