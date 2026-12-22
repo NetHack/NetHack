@@ -1277,6 +1277,10 @@ extern int rounddiv(long, int);
 /* ### hackperm.c ### */
 
 extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
+extern FILE *fcreate_userfile(const char *) NONNULLPTRS;
+extern boolean nh_drop_privs(struct nh_privs *) NONNULLARG1;
+extern void nh_regain_privs(struct nh_privs *) NONNULLARG1;
+extern boolean nh_surrender_privs(void);
 
 /* ### strutil.c ### */
 

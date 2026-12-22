@@ -23,6 +23,7 @@ extern char *sounddir; /* defined in sounds.c */
 #endif
 
 staticfn void vconfig_error_add(const char *, va_list);
+staticfn FILE *fopen_sysconf(const char *);
 staticfn FILE *fopen_config_file(const char *, int);
 staticfn int get_uchars(char *, uchar *, boolean, int, const char *);
 #ifdef NOCWD_ASSUMPTIONS
@@ -209,6 +210,9 @@ do_write_config_file(void)
         if (wrote != len)
             pline("An error occurred, wrote only partial data (%zu/%zu).",
                   wrote, len);
+    } else {
+        pline("Unable to write %s: %s.",
+              configfile, strerror(errno));
     }
     return ECMD_OK;
 }
@@ -224,6 +228,21 @@ set_configfile_name(const char *fname)
     configfile[sizeof configfile - 1] = '\0';
 }
 
+/* open the system configuration file; unlike the player's own configuration
+   file, it belongs to NetHack's administrator and might not be readable by
+   the player, so gets opened with NetHack's permissions; that's only safe
+   when it is always the same file, so not for a relative path because the
+   player might have chosen the current directory */
+staticfn FILE *
+fopen_sysconf(const char *filename)
+{
+#ifdef UNIX
+    if (*filename == '/')
+        return fopen(filename, "r");
+#endif
+    return fopen_userfile(filename, "r");
+}
+
 staticfn FILE *
 fopen_config_file(const char *filename, int src)
 {
@@ -237,7 +256,7 @@ fopen_config_file(const char *filename, int src)
         /* SYSCF_FILE; if we can't open it, caller will bail */
         if (filename && *filename) {
             set_configfile_name(fqname(filename, SYSCONFPREFIX, 0));
-            fp = fopen_userfile(configfile, "r");
+            fp = fopen_sysconf(configfile);
         } else
             fp = (FILE *) 0;
         return  fp;
@@ -2191,7 +2210,11 @@ rcfile_only_some_mswin_options(void)
 void
 assure_syscf_file(void)
 {
+#ifdef UNIX
+    FILE *fp;
+#else
     int fd;
+#endif
 
 #ifdef WIN32
     /* We are checking that the sysconf exists ... lock the path */
@@ -2201,16 +2224,19 @@ assure_syscf_file(void)
      * All we really care about is the end result - can we read the file?
      * So just check that directly.
      *
-     * On UNIX, sometimes we read SYSCF_FILE as though it were an
-     * extension of the player's options file .nethackrc, and
-     * sometimes we read it directly. The two cases use different
-     * permissions, so we have to check both.
-     *
      * Not tested on most of the old platforms (which don't attempt
      * to implement SYSCF).
      * Some ports don't like open()'s optional third argument;
      * VMS overrides open() usage with a macro which requires it.
      */
+#ifdef UNIX
+    /* open it the same way that read_config_file() is going to */
+    if ((fp = fopen_sysconf(fqname(SYSCF_FILE, SYSCONFPREFIX, 0))) != 0) {
+        /* readable */
+        (void) fclose(fp);
+        return;
+    }    
+#else    /* !UNIX */
 #ifndef VMS
 #if defined(NOCWD_ASSUMPTIONS) && defined(WIN32)
     fd = open(fqname(SYSCF_FILE, SYSCONFPREFIX, 0), O_RDONLY);
@@ -2224,19 +2250,9 @@ assure_syscf_file(void)
         /* readable */
         close(fd);
 
-#if !defined(VMS) && !defined(NOCWD_ASSUMPTIONS)
-        {
-            FILE *f;
-            f = fopen_userfile(SYSCF_FILE, "r");
-            if (f) {
-                fclose(f);
-                return;
-            }
-        }
-#else
         return;
-#endif
     }
+#endif   /* !UNIX */
 #ifndef SFCTOOL
     if (gd.deferred_showpaths)
         do_deferred_showpaths(1); /* does not return */
