@@ -11913,7 +11913,12 @@ msgstr "\"Questo si aggiunge al prezzo %{your:di}1$s, naturalmente.\""
 msgid "\"That's in addition to the cost of %s themselves, of course.\""
 msgstr "\"Questo si aggiunge al prezzo %{your:di}1$s, naturalmente.\""
 
-#: src/apply.c:1718
+#: src/apply.c:1843
+#, c-format
+msgid "You snuff the %ld lit potions."
+msgstr "Spegni le %ld pozioni accese."
+
+#: src/apply.c:1845
 msgid "You snuff the lit potion."
 msgstr "Spegni la pozione accesa."
 

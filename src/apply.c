@@ -1831,7 +1831,6 @@ light_cocktail(struct obj **optr)
     }
 
     if (obj->lamplit) {
-        char quanbuf[BUFSZ];
         /*
          * You can't easily light multiple potions of oil
          * in your inventory as a group because they will
@@ -1840,12 +1839,10 @@ light_cocktail(struct obj **optr)
          * lit by fire and remain in a group, which you
          * can then pick up.
          */
-        quanbuf[0] = '\0';
         if (obj->quan > 1L)
-            Snprintf(quanbuf, sizeof quanbuf, "%ld ", obj->quan);
-        You("snuff the %slit potion%s.",
-            obj->quan > 1L ? quanbuf : "",
-            obj->quan > 1L ? "s" : "");
+            You("snuff the %ld lit potions.", obj->quan);
+        else
+            You("snuff the lit potion.");
         end_burn(obj, TRUE);
         /*
          * Free & add to re-merge potion.  This will average the
