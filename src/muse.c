@@ -1090,10 +1090,9 @@ use_defensive(struct monst *mtmp)
         m_flee(mtmp);
         t = t_at(gt.trapx, gt.trapy);
         if (vis) {
-            /* a monster that does not simply jump, or a hallucinated plural
-               one, keeps the composed sentence */
-            if (!strcmp(locomotion(mtmp->data, "jump"), "jump")
-                && strcmp(vtense(fakename[0], "jump"), "jump"))
+            /* a monster that does not simply jump keeps the composed
+               sentence */
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump"))
                 pline_mon(mtmp, "%s jumps into a %s!", Monnam(mtmp),
                           trapname(t->ttyp, FALSE));
             else
@@ -1196,8 +1195,7 @@ use_defensive(struct monst *mtmp)
         m_flee(mtmp);
         t = t_at(gt.trapx, gt.trapy);
         if (vis) {
-            if (!strcmp(locomotion(mtmp->data, "jump"), "jump")
-                && strcmp(vtense(fakename[0], "jump"), "jump"))
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump"))
                 pline_mon(mtmp, "%s jumps onto a %s!", Monnam(mtmp),
                           trapname(t->ttyp, FALSE));
             else
@@ -2587,8 +2585,7 @@ use_misc(struct monst *mtmp)
         if (vis || vistrapspot)
             seetrap(t);
         if (vismon || vistrapspot) {
-            if (!strcmp(locomotion(mtmp->data, "jump"), "jump")
-                && strcmp(vtense(fakename[0], "jump"), "jump")) {
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump")) {
                 if (t->tseen)
                     pline_mon(mtmp, "%s deliberately jumps onto a %s!",
                               Some_Monnam(mtmp), trapname(t->ttyp, FALSE));
@@ -2675,7 +2672,7 @@ use_misc(struct monst *mtmp)
                 where_to = 0;
             }
             if (!where_to) {
-                pline_The("whip slips free."); /* not `The_whip' */
+                pline_The("whip slips free."); /* never "A whip" here */
                 return 1;
             } else if (where_to == 3 && mon_hates_silver(mtmp)
                        && objects[obj->otyp].oc_material == SILVER) {
@@ -3233,10 +3230,9 @@ muse_unslime(
                 worm_move(mon);
             newsym(mon->mx, mon->my);
             if (vis) {
-                /* a monster that does not simply move, or a hallucinated
-                   plural one, keeps the composed sentence */
-                if (!strcmp(locomotion(mon->data, "move"), "move")
-                    && strcmp(vtense(fakename[0], "move"), "move")) {
+                /* a monster that does not simply move keeps the composed
+                   sentence */
+                if (!strcmp(locomotion(mon->data, "move"), "move")) {
                     /* (a floater never "moves", so it is not "over") */
                     pline(trap->tseen ? "%s moves onto the fire trap!"
                                       : "%s moves onto a fire trap!", Mnam);

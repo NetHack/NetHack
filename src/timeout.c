@@ -1105,8 +1105,8 @@ hatch_egg(anything *arg, long timeout)
         if (cansee_hatchspot) {
             /* [bug?  m_monnam() yields accurate monster type
                regardless of hallucination] */
-            Strcpy(monnambuf, siblings ? i18n_species(m_monnam(mon), TRUE)
-                                       : an(m_monnam(mon)));
+            Strcpy(monnambuf,
+                   siblings ? makeplural(m_monnam(mon)) : an(m_monnam(mon)));
             /* we don't learn the egg type here because learning
                an egg type requires either seeing the egg hatch
                or being familiar with the egg already,
@@ -1642,9 +1642,10 @@ burn_object(anything *arg, long timeout)
                               menorah ? "candelabrum's " : "",
                               many ? "s are" : " is");
                     else if (menorah)
-                        pline(many
-                              ? "Your candelabrum's candles are getting short."
-                              : "Your candelabrum's candle is getting short.");
+                        pline(many ? "Your candelabrum's candles are"
+                                     " getting short."
+                                   : "Your candelabrum's candle is"
+                                     " getting short.");
                     else
                         pline(many ? "Your candles are getting short."
                                    : "Your candle is getting short.");
@@ -1682,9 +1683,10 @@ burn_object(anything *arg, long timeout)
                     break;
                 case OBJ_FLOOR:
                     if (menorah)
-                        You_see(many
-                           ? "a candelabrum's candles' flames flicker low!"
-                           : "a candelabrum's candle's flame flicker low!");
+                        You_see(many ? "a candelabrum's candles' flames"
+                                       " flicker low!"
+                                     : "a candelabrum's candle's flame"
+                                       " flicker low!");
                     else
                         You_see(many ? "some candles' flames flicker low!"
                                      : "a candle's flame flicker low!");

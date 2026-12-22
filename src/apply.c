@@ -2542,7 +2542,7 @@ fig_transform(anything *arg, long timeout)
     boolean suppress_see = FALSE;
     char monnambuf[BUFSZ], carriedby[BUFSZ];
     const char *loco, *mcarry = "";
-    boolean dropping, vanish, plain;
+    boolean dropping, plain;
     int where = 0; /* carried by a monster, in water, in the air */
 
     if (!figurine) {
@@ -2586,11 +2586,10 @@ fig_transform(anything *arg, long timeout)
         }
 
         /* a monster that does not simply drop keeps the composed
-           sentences; so does one that crawls under something */
+           sentences; so does one that is out of sight at once */
         loco = locomotion(mtmp->data, "drop");
-        dropping = !strcmp(loco, "drop");
-        vanish = !strcmp(and_vanish, " and vanish");
         plain = !*and_vanish;
+        dropping = !strcmp(loco, "drop");
 
         switch (figurine->where) {
         case OBJ_INVENT:
@@ -2601,8 +2600,6 @@ fig_transform(anything *arg, long timeout)
                     You_feel("%s %s from your pack!", something, loco);
             } else if (dropping && plain) {
                 You_see("%s drop out of your pack!", monnambuf);
-            } else if (dropping && vanish) {
-                You_see("%s drop out of your pack and vanish!", monnambuf);
             } else {
                 You_see("%s %s out of your pack%s!", monnambuf, loco,
                         and_vanish);
@@ -2616,9 +2613,6 @@ fig_transform(anything *arg, long timeout)
                     pline("%s suddenly vanishes!", an(xname(figurine)));
                 else if (plain)
                     You_see("a figurine transform into %s!", monnambuf);
-                else if (vanish)
-                    You_see("a figurine transform into %s and vanish!",
-                            monnambuf);
                 else
                     You_see("a figurine transform into %s%s!", monnambuf,
                             and_vanish);
@@ -2644,24 +2638,15 @@ fig_transform(anything *arg, long timeout)
                     Strcpy(carriedby, "thin air");
                     where = 2;
                 }
-                if (!dropping || !(plain || vanish))
+                if (!dropping || !plain)
                     You_see("%s %s out of %s%s!", monnambuf, loco, carriedby,
                             and_vanish);
-                else if (where == 0 && plain)
-                    You_see("%s drop out of %s pack!", monnambuf, mcarry);
                 else if (where == 0)
-                    You_see("%s drop out of %s pack and vanish!", monnambuf,
-                            mcarry);
-                else if (where == 1 && plain)
-                    You_see("%s drop out of empty water!", monnambuf);
+                    You_see("%s drop out of %s pack!", monnambuf, mcarry);
                 else if (where == 1)
-                    You_see("%s drop out of empty water and vanish!",
-                            monnambuf);
-                else if (plain)
-                    You_see("%s drop out of thin air!", monnambuf);
+                    You_see("%s drop out of empty water!", monnambuf);
                 else
-                    You_see("%s drop out of thin air and vanish!",
-                            monnambuf);
+                    You_see("%s drop out of thin air!", monnambuf);
             }
             break;
 #if 0

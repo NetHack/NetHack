@@ -12262,26 +12262,6 @@ msgid "You cannot fit the figurine on the boulder."
 msgstr "Non puoi far stare la statuina sul masso."
 
 #. %1$s = monnambuf
-#: src/apply.c:2585
-#, c-format
-msgid "You see %s drop out of your pack and vanish!"
-msgstr "Vedi %s cadere fuori dal tuo zaino e svanire!"
-
-#. You_see variant, selected when Unaware
-#. %1$s = monnambuf
-#: src/apply.c:2585
-#, c-format
-msgid "You dream that you see %s drop out of your pack and vanish!"
-msgstr "Sogni di vedere %s cadere fuori dal tuo zaino e svanire!"
-
-#. You_see variant, selected when Blind (and not Unaware)
-#. %1$s = monnambuf
-#: src/apply.c:2585
-#, c-format
-msgid "You sense %s drop out of your pack and vanish!"
-msgstr "Percepisci %s cadere fuori dal tuo zaino e svanire!"
-
-#. %1$s = monnambuf
 #: src/apply.c:2598
 #, c-format
 msgid "You see a figurine transform into %s!"
@@ -12301,26 +12281,6 @@ msgstr "Sogni di vedere una statuina trasformarsi in %s!"
 msgid "You sense a figurine transform into %s!"
 msgstr "Percepisci una statuina trasformarsi in %s!"
 
-#. %1$s = monnambuf
-#: src/apply.c:2600
-#, c-format
-msgid "You see a figurine transform into %s and vanish!"
-msgstr "Vedi una statuina trasformarsi in %s e svanire!"
-
-#. You_see variant, selected when Unaware
-#. %1$s = monnambuf
-#: src/apply.c:2600
-#, c-format
-msgid "You dream that you see a figurine transform into %s and vanish!"
-msgstr "Sogni di vedere una statuina trasformarsi in %s e svanire!"
-
-#. You_see variant, selected when Blind (and not Unaware)
-#. %1$s = monnambuf
-#: src/apply.c:2600
-#, c-format
-msgid "You sense a figurine transform into %s and vanish!"
-msgstr "Percepisci una statuina trasformarsi in %s e svanire!"
-
 #. FRAGMENT?
 #. %1$s = Tobjnam(obj, "slip"), %2$s = fingers_or_gloves(FALSE) [body part or garment: noun]
 #. %1$s = Tobjnam(pen, "slip"), %2$s = fingers_or_gloves(FALSE) [body part or garment: noun]
@@ -12328,46 +12288,6 @@ msgstr "Percepisci una statuina trasformarsi in %s e svanire!"
 #, c-format
 msgid "%s from your %s."
 msgstr "%{^}1$s ti %{1:scivola|scivola|scivolano|scivolano} %{the:da}2$s."
-
-#. %1$s = monnambuf, %2$s = mcarry
-#: src/apply.c:2633
-#, c-format
-msgid "You see %s drop out of %s pack and vanish!"
-msgstr "Vedi %1$s cadere fuori dallo zaino %{:di}2$s e svanire!"
-
-#. You_see variant, selected when Unaware
-#. %1$s = monnambuf, %2$s = mcarry
-#: src/apply.c:2633
-#, c-format
-msgid "You dream that you see %s drop out of %s pack and vanish!"
-msgstr "Sogni di vedere %1$s cadere fuori dallo zaino %{:di}2$s e svanire!"
-
-#. You_see variant, selected when Blind (and not Unaware)
-#. %1$s = monnambuf, %2$s = mcarry
-#: src/apply.c:2633
-#, c-format
-msgid "You sense %s drop out of %s pack and vanish!"
-msgstr "Percepisci %1$s cadere fuori dallo zaino %{:di}2$s e svanire!"
-
-#. %1$s = monnambuf
-#: src/apply.c:2638
-#, c-format
-msgid "You see %s drop out of empty water and vanish!"
-msgstr "Vedi %s cadere fuori dall'acqua vuota e svanire!"
-
-#. You_see variant, selected when Unaware
-#. %1$s = monnambuf
-#: src/apply.c:2638
-#, c-format
-msgid "You dream that you see %s drop out of empty water and vanish!"
-msgstr "Sogni di vedere %s cadere fuori dall'acqua vuota e svanire!"
-
-#. You_see variant, selected when Blind (and not Unaware)
-#. %1$s = monnambuf
-#: src/apply.c:2638
-#, c-format
-msgid "You sense %s drop out of empty water and vanish!"
-msgstr "Percepisci %s cadere fuori dall'acqua vuota e svanire!"
 
 #. %1$s = yname(otmp)
 #: src/apply.c:2638
@@ -12380,26 +12300,6 @@ msgstr "Ricopri %s con un denso strato di grasso."
 msgctxt "getobj"
 msgid "grease"
 msgstr "ungere"
-
-#. %1$s = monnambuf
-#: src/apply.c:2643
-#, c-format
-msgid "You see %s drop out of thin air and vanish!"
-msgstr "Vedi %s cadere fuori dal nulla e svanire!"
-
-#. You_see variant, selected when Unaware
-#. %1$s = monnambuf
-#: src/apply.c:2643
-#, c-format
-msgid "You dream that you see %s drop out of thin air and vanish!"
-msgstr "Sogni di vedere %s cadere fuori dal nulla e svanire!"
-
-#. You_see variant, selected when Blind (and not Unaware)
-#. %1$s = monnambuf
-#: src/apply.c:2643
-#, c-format
-msgid "You sense %s drop out of thin air and vanish!"
-msgstr "Percepisci %s cadere fuori dal nulla e svanire!"
 
 #. %1$s = Tobjnam(obj, "are")
 #: src/apply.c:2651 src/zap.c:2252
@@ -44812,10 +44712,6 @@ msgstr "%{^your}1$s ritrov%{1:a|a|ano|ano} nuova energia."
 #: src/potion.c:2949
 msgid "You multiply!"
 msgstr "Ti moltiplichi!"
-
-#: src/potion.c:2951
-msgid "You multiply from your heat!"
-msgstr "Ti moltiplichi per il tuo calore!"
 
 #. %1$s = heatof
 #: src/potion.c:2953

@@ -670,7 +670,8 @@ do_improvisation(struct obj *instr)
     case BUGLE: /* Awaken & attract soldiers */
         if (!Deaf)
             You(same_old_song ? "extract a loud, familiar noise from %s."
-                              : "extract a loud noise from %s.", yname(instr));
+                              : "extract a loud noise from %s.",
+                yname(instr));
         else
             You("blow into the bugle.");
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 80);

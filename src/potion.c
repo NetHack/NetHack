@@ -2946,11 +2946,11 @@ split_mon(
     struct monst *mtmp2;
     char heatof[BUFSZ];
 
-    /* "from your heat" for the hero's, "from <mon>'s heat" for another's;
-       copied, because s_suffix() has one static buffer */
+    /* copied, because s_suffix() has one static buffer */
     heatof[0] = '\0';
-    if (mtmp && mtmp != &gy.youmonst)
-        Strcpy(heatof, s_suffix(mon_nam(mtmp)));
+    if (mtmp)
+        Strcpy(heatof, (mtmp == &gy.youmonst) ? the_your[1]
+                       : (const char *) s_suffix(mon_nam(mtmp)));
 
     if (mon == &gy.youmonst) {
         if (u.mh > u.mhmax) /* sanity precaution */
@@ -2965,8 +2965,6 @@ split_mon(
             disp.botl = TRUE;
             if (!mtmp)
                 You("multiply!");
-            else if (mtmp == &gy.youmonst)
-                You("multiply from your heat!");
             else
                 You("multiply from %s heat!", heatof);
         }
