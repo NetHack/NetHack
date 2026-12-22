@@ -644,7 +644,6 @@
 		F599E52330DAF58800EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
 		F599E52530DAF5F000EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
 		F599E52730DAF5FD00EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
-		F599E52930DAF61800EA4ADD /* hackperm.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = hackperm.o; path = ../../src/hackperm.o; sourceTree = "<group>"; };
 		F599E52B30DAF64000EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
 		F5E1A4CE2FA2F74C0014D115 /* macuuid.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = macuuid.m; sourceTree = "<group>"; };
 		F5E66A212F7D4B30000E30B7 /* earlyarg.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = earlyarg.c; path = ../../src/earlyarg.c; sourceTree = "<group>"; };
@@ -708,7 +707,6 @@
 			isa = PBXGroup;
 			children = (
 				F599E52B30DAF64000EA4ADD /* hackperm.c */,
-				F599E52930DAF61800EA4ADD /* hackperm.o */,
 				F599E52330DAF58800EA4ADD /* hackperm.c */,
 				F599E52530DAF5F000EA4ADD /* hackperm.c */,
 				F599E52730DAF5FD00EA4ADD /* hackperm.c */,
