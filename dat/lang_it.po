@@ -26704,13 +26704,6 @@ msgid " You are unlucky."
 msgstr " Sei sfortunat%{u:o|a}."
 
 #. FRAGMENT?
-#. past tense of an enlightenment line no Flow follows
-#: src/insight.c:10
-#, c-format
-msgid " You had used %s wish."
-msgstr " Hai usato %s desiderio."
-
-#. FRAGMENT?
 #. elapsed time (fmt_elapsed_time())
 #: src/insight.c:27
 #, c-format
@@ -27939,14 +27932,6 @@ msgstr ""
 #: src/insight.c:47
 msgid " You are weak from severe hunger."
 msgstr " Sei debole per la fame."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#. enlightenment line no Flow follows
-#: src/insight.c:51
-#, c-format
-msgid " You have used %s wish."
-msgstr " Hai usato %s desiderio."
 
 #. FRAGMENT?
 #. past tense of an enlightenment line no Flow follows
@@ -32305,20 +32290,6 @@ msgstr " Non hai mai cambiato forma."
 
 #. FRAGMENT?
 #. ^X or #conduct line
-#. enlightenment line no Flow follows
-#: src/insight.c:2403
-#, c-format
-msgid " You have used %s wishes."
-msgstr " Hai usato %s desideri."
-
-#. FRAGMENT?
-#. ^X or #conduct line
-#: src/insight.c:2404
-msgid " You have used no wishes."
-msgstr " Non hai usato nessun desiderio."
-
-#. FRAGMENT?
-#. ^X or #conduct line
 #: src/insight.c:2423
 msgid " You were blind from birth."
 msgstr " Eri %{u:cieco|cieca} dalla nascita."
@@ -32462,13 +32433,6 @@ msgstr " Non hai mai trasformato un oggetto."
 #: src/insight.c:2487
 msgid " You never changed form."
 msgstr " Non hai mai cambiato forma."
-
-#. FRAGMENT?
-#. past tense of an enlightenment line no Flow follows
-#: src/insight.c:2503
-#, c-format
-msgid " You had used %s wishes."
-msgstr " Hai usato %s desideri."
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -54423,7 +54387,7 @@ msgstr "Accidenti!  %{^}1$s ti mordono %{the}2$s!"
 
 #: src/timeout.c:1309
 msgid "You trip over it."
-msgstr "Inciampi in esso."
+msgstr "Ci inciampi."
 
 #: src/timeout.c:1310
 msgid "You flounder."
@@ -54431,7 +54395,7 @@ msgstr "Annaspi."
 
 #: src/timeout.c:1311
 msgid "You trip over them."
-msgstr "Inciampi in essi."
+msgstr "Ci inciampi."
 
 #: src/timeout.c:1311
 msgid "You trip over your own elbow."
@@ -76371,3 +76335,135 @@ msgstr "%s sellat%{1:o|a|i|e}"
 # NetHack 5.0	lang_it.po
 # Copyright (c) Gabriele Brosulo, 2026.
 # NetHack may be freely redistributed.  See license for details.
+
+#: src/insight.c:2528
+msgid " You haven't violated any of the special Sokoban rules."
+msgstr " Non hai violato nessuna delle regole speciali di Sokoban."
+
+#: src/insight.c:2529
+msgid " You have attempted no wishes."
+msgstr " Non hai espresso nessun desiderio."
+
+#: src/insight.c:2529
+msgid " You attempted no wishes."
+msgstr " Non hai espresso nessun desiderio."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wish."
+msgstr " Hai espresso %s desiderio."
+
+#: src/insight.c:2558
+msgid " You attempted %s wish."
+msgstr " Hai espresso %s desiderio."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes."
+msgstr " Hai espresso %s desideri."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes."
+msgstr " Hai espresso %s desideri."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wish (for an artifact)."
+msgstr " Hai espresso %s desiderio (per un artefatto)."
+
+#: src/insight.c:2558
+msgid " You attempted %s wish (for an artifact)."
+msgstr " Hai espresso %s desiderio (per un artefatto)."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wish (for an artifact), %s failed wish."
+msgstr " Hai espresso %s desiderio (per un artefatto), %s fallito."
+
+#: src/insight.c:2558
+msgid " You attempted %s wish (for an artifact), %s failed wish."
+msgstr " Hai espresso %s desiderio (per un artefatto), %s fallito."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (%s for an artifact)."
+msgstr " Hai espresso %s desideri (%s per un artefatto)."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (%s for an artifact)."
+msgstr " Hai espresso %s desideri (%s per un artefatto)."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (%s for an artifact), %s failed wish."
+msgstr " Hai espresso %s desideri (%s per un artefatto), %s fallito."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (%s for an artifact), %s failed wish."
+msgstr " Hai espresso %s desideri (%s per un artefatto), %s fallito."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (both for artifacts)."
+msgstr " Hai espresso %s desideri (entrambi per artefatti)."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (both for artifacts)."
+msgstr " Hai espresso %s desideri (entrambi per artefatti)."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (both for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (entrambi per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (both for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (entrambi per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (both for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (entrambi per artefatti), %s falliti."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (both for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (entrambi per artefatti), %s falliti."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (all for artifacts)."
+msgstr " Hai espresso %s desideri (tutti per artefatti)."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (all for artifacts)."
+msgstr " Hai espresso %s desideri (tutti per artefatti)."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (all for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (tutti per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (all for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (tutti per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (all for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (tutti per artefatti), %s falliti."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (all for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (tutti per artefatti), %s falliti."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (%s for artifacts)."
+msgstr " Hai espresso %s desideri (%s per artefatti)."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (%s for artifacts)."
+msgstr " Hai espresso %s desideri (%s per artefatti)."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (%s for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (%s per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (%s for artifacts), %s failed wish."
+msgstr " Hai espresso %s desideri (%s per artefatti), %s fallito."
+
+#: src/insight.c:2558
+msgid " You have attempted %s wishes (%s for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (%s per artefatti), %s falliti."
+
+#: src/insight.c:2558
+msgid " You attempted %s wishes (%s for artifacts), %s failed wishes."
+msgstr " Hai espresso %s desideri (%s per artefatti), %s falliti."
