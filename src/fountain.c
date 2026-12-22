@@ -44,7 +44,7 @@ dowatersnakes(void)
         if (!Blind) {
             if (Hallucination)
                 pline("An endless stream of %s pours forth!",
-                      makeplural(rndmonnam(NULL)));
+                      i18n_species(rndmonnam(NULL), TRUE));
             else
                 pline("An endless stream of snakes pours forth!");
         } else {

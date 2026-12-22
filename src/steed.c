@@ -647,7 +647,7 @@ dismount_steed(
         }
         if (!has_mgivenname(mtmp)) {
             pline("You've been through the dungeon on %s with no name.",
-                  an(pmname(mtmp->data, Mgender(mtmp))));
+                  an(pmname_shown(mtmp->data, Mgender(mtmp))));
             if (Hallucination)
                 pline("It felt good to get out of the rain.");
         } else

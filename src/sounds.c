@@ -1292,7 +1292,8 @@ dochat(void)
 
     if (is_silent(gy.youmonst.data)) {
         pline("As %s, you cannot speak.",
-              an(pmname(gy.youmonst.data, flags.female ? FEMALE : MALE)));
+              an(pmname_shown(gy.youmonst.data,
+                              flags.female ? FEMALE : MALE)));
         return ECMD_OK;
     }
     if (Strangled) {

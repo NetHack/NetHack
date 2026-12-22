@@ -1979,7 +1979,7 @@ dopoly(void)
         polyself(POLY_MONSTER);
         if (savedat != gy.youmonst.data) {
             You("transform into %s.",
-                an(pmname(gy.youmonst.data, Ugender)));
+                an(pmname_shown(gy.youmonst.data, Ugender)));
             newsym(u.ux, u.uy);
         }
     }

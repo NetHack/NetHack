@@ -420,8 +420,10 @@ slime_dialogue(void)
                 if (!Blind) /* [what if you're already green?] */
                     urgent_pline(buf, hcolor(NH_GREEN));
             } else {
-                urgent_pline(buf, an(Hallucination ? rndmonnam(NULL)
-                                                   : "green slime"));
+                urgent_pline(buf, an(i18n_species(Hallucination
+                                                      ? rndmonnam(NULL)
+                                                      : "green slime",
+                                                  FALSE)));
             }
         } else {
             urgent_pline("%s", buf);

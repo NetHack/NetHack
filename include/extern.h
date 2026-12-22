@@ -756,6 +756,7 @@ extern const char *lookup_novel(const char *, int *) NONNULLARG1;
 extern int Mgender(struct monst *) NONNULLARG1;
 extern const char *pmname(struct permonst *, int) NONNULLARG1;
 #endif
+extern const char *pmname_shown(struct permonst *, int) NONNULLARG1;
 extern const char *mon_pmname(struct monst *) NONNULLARG1;
 extern const char *obj_pmname(struct obj *) NONNULLARG1;
 

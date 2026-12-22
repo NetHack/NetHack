@@ -207,7 +207,6 @@ use_towel(struct obj *obj)
 staticfn boolean
 its_dead(coordxy rx, coordxy ry, int *resp)
 {
-    char buf[BUFSZ];
     boolean more_corpses;
     struct permonst *mptr;
     struct obj *corpse = sobj_at(CORPSE, rx, ry),
@@ -312,12 +311,14 @@ its_dead(coordxy rx, coordxy ry, int *resp)
 
         mptr = &mons[statue->corpsenm];
         if (Blind) { /* ignore statue->dknown; it'll always be set */
-            Sprintf(buf, "%s %s",
-                    u_at(rx, ry) ? "This" : "That",
-                    humanoid(mptr) ? "person" : "creature");
-            what = buf;
+            if (humanoid(mptr))
+                what = i18n_gettext(u_at(rx, ry) ? "This person"
+                                                 : "That person");
+            else
+                what = i18n_gettext(u_at(rx, ry) ? "This creature"
+                                                 : "That creature");
         } else {
-            what = obj_pmname(statue);
+            what = i18n_species(obj_pmname(statue), FALSE);
             if (!type_is_pname(mptr))
                 what = The(what);
         }
@@ -460,7 +461,7 @@ use_stethoscope(struct obj *obj)
                               || odummy->otyp == LENSES);
                 break;
             case M_AP_MONSTER: /* ignore Hallucination here */
-                what = pmname(&mons[mtmp->mappearance], Mgender(mtmp));
+                what = pmname_shown(&mons[mtmp->mappearance], Mgender(mtmp));
                 break;
             case M_AP_FURNITURE:
                 what = cmap_name(mtmp->mappearance);
