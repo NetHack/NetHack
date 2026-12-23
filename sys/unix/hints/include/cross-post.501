@@ -959,14 +959,20 @@ $(TARGETPFX)hacklib.a: $(TARGETPFX)hacklib.o
 ifdef MAKEFILE_UTL
 $(TARGETPFX)recover.o: recover.c $(CONFIG_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) -c recover.c -o $@
+$(TARGETPFX)hackperm.o: ../src/hackperm.c $(HACK_H)
+	$(TARGET_CC) $(TARGET_CFLAGS) -c ../src/hackperm.c -o $@
 ifdef CROSS_TO_MSDOS
-$(TARGETPFX)recover.exe : $(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hacklib.a
+$(TARGETPFX)recover.exe : $(TARGETPFX)recover.o $(TARGETPFX)rversion.o \
+		$(TARGETPFX)hackperm.o $(TARGETPFX)hacklib.a
 	$(TARGET_LINK) $(TARGET_LFLAGS) \
-	$(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hacklib.a -o $@
+	$(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hackperm.o \
+	$(TARGETPFX)hacklib.a -o $@
 else
-$(TARGETPFX)recover : $(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hacklib.a
+$(TARGETPFX)recover : $(TARGETPFX)recover.o $(TARGETPFX)rversion.o \
+		$(TARGETPFX)hackperm.o $(TARGETPFX)hacklib.a
 	$(TARGET_LINK) $(TARGET_LFLAGS) \
-	$(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hacklib.a -o $@
+	$(TARGETPFX)recover.o $(TARGETPFX)rversion.o $(TARGETPFX)hackperm.o \
+	$(TARGETPFX)hacklib.a -o $@
 endif
 $(TARGETPFX)rversion.o: ../src/version.c $(HACK_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) -DMINIMAL_FOR_RECOVER  -c ../src/version.c -o $@
