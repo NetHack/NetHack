@@ -2235,7 +2235,7 @@ assure_syscf_file(void)
         /* readable */
         (void) fclose(fp);
         return;
-    }    
+    }
 #else    /* !UNIX */
 #ifndef VMS
 #if defined(NOCWD_ASSUMPTIONS) && defined(WIN32)
