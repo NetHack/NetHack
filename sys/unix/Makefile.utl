@@ -314,7 +314,7 @@ SFCTOOLOBJS = $(TARGETPFX)sfctool.o \
 	    $(TARGETPFX)sf-dungeon.o $(TARGETPFX)sf-end.o \
 	    $(TARGETPFX)sf-engrave.o $(TARGETPFX)sf-files.o \
 	    $(TARGETPFX)sf-hackperm.o \
-        $(TARGETPFX)sf-light.o $(TARGETPFX)sf-mdlib.o \
+	    $(TARGETPFX)sf-light.o $(TARGETPFX)sf-mdlib.o \
 	    $(TARGETPFX)sf-mkmaze.o $(TARGETPFX)sf-mkroom.o \
 	    $(TARGETPFX)sf-monst.o $(TARGETPFX)sf-nhlua.o \
 	    $(TARGETPFX)sf-objects.o $(TARGETPFX)sf-o_init.o \

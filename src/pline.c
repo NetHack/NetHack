@@ -664,7 +664,6 @@ execplinehandler(const char *line)
         if (nh_surrender_privs())
             (void) execv(args[0], (char *const *) args);
 
-        (void) execv(args[0], (char *const *) args);
         perror((char *) 0);
         (void) fprintf(stderr, "Exec to message handler %s failed.\n", sysopt.msghandler);
         _exit(EXIT_FAILURE); /* forked child */

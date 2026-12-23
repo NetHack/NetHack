@@ -68,15 +68,6 @@ fopen_userfile(const char *filename, const char *mode)
         if (seteuid(game_uid) != 0) {
             panic("Could not regain UID permissions after opening user file");
         }
-/* NetHack's own permissions while the player's are temporarily in use */
-struct nh_privs {
-    boolean dropped; /* TRUE if there is something to regain */
-#ifdef UNIX
-    uid_t uid;
-    gid_t gid;
-#endif
-};
-
     }
     if (game_gid != player_gid) {
         if (setegid(game_gid) != 0) {

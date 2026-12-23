@@ -2493,7 +2493,7 @@ unlock_file(const char *filename)
 
 /* ----------  BEGIN FILE PERMISSIONS HANDLING ----------- */
 
-/* fopen_userfile() has been relocated to hacklib.h so
+/* fopen_userfile() has been relocated to hackperm.c so
    NetHack and utilities can use it */
 
 /* ----------  END FILE PERMISSIONS HANDLING ----------- */
