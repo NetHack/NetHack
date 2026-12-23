@@ -457,7 +457,9 @@ learn(void)
             update_inventory();
     }
 
-    if (book->cursed) { /* maybe a demon cursed it */
+    /* maybe a demon cursed it; if it has just faded, there's no spell level
+       left for cursed_book() to use */
+    if (book->cursed && !faded_to_blank) {
         if (cursed_book(book)) {
             useup(book);
             svc.context.spbook.book = 0;
