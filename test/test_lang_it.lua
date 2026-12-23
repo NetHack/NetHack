@@ -27,8 +27,9 @@ local lang, nbad = nh.language("it");
 check("language(it)", lang, "it");
 check("entries dropped at load", nbad, 0);
 
-check("doname", obj.new("blessed +2 long sword"):doname(true),
-      "una spada lunga benedetta +2");
+-- made before a turn is played: after that, one in a hundred is rustproof
+local blessed = obj.new("blessed +2 long sword");
+check("doname", blessed:doname(true), "una spada lunga benedetta +2");
 check("xname, plural", obj.new("3 uncursed food rations"):xname(true),
       "razioni di cibo");
 -- messages with one object argument: the agreement follows the object, and
@@ -194,8 +195,7 @@ end
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);
-check("English again", obj.new("blessed +2 long sword"):doname(true),
-      "a blessed +2 long sword");
+check("English again", blessed:doname(true), "a blessed +2 long sword");
 nh.language(orig_lang);
 nh.parse_config("OPTIONS=" .. (orig_iu == "true" and "" or "!")
                 .. "implicit_uncursed," .. (orig_ww == "true" and "" or "!")

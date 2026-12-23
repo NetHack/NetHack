@@ -2388,6 +2388,7 @@ nhl_erode_test(lua_State *L)
     otmp->rknown = known;
     otmp->greased = 0;
     otmp->blessed = otmp->cursed = 0;
+    otmp->opoisoned = 0; /* mksobj() poisons one in a hundred */
     if (!strcmp(owner, "you")) {
         otmp = addinv(otmp);
     } else if (!strcmp(owner, "mon")) {
