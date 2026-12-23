@@ -141,8 +141,9 @@ fcreate_userfile(const char *filename)
  * where NetHack isn't expected to have permissions that the player lacks.
  */
 
-/* temporarily switch to the player's permissions; privs is filled in for
-   use by nh_regain_privs(); calls may be nested; returns False, with
+/* temporarily switch to the player's permissions; privs is filled in
+   for use by nh_regain_privs(); calls may be nested (but must use a
+   different nh_privs structure with each call); returns FALSE, with
    nothing changed, if switching isn't possible */
 boolean
 nh_drop_privs(struct nh_privs *privs)
