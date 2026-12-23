@@ -780,7 +780,10 @@ m_throw(
             if (hitu && singleobj->opoisoned && is_poisonable(singleobj)) {
                 char onmbuf[BUFSZ], knmbuf[BUFSZ];
 
+                /* poisoned() looks for "poison" in it */
+                i18n_names_suspend(1);
                 Strcpy(onmbuf, xname(singleobj));
+                i18n_names_suspend(-1);
                 Strcpy(knmbuf, killer_xname(singleobj));
                 poisoned(onmbuf, A_STR, knmbuf,
                          /* if damage triggered life-saving,
