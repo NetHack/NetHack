@@ -7,7 +7,9 @@
 \usepackage{enumitem}
 \usepackage[a4paper, text={160mm, 220mm}, centering]{geometry}
 
-\setlist[description]{leftmargin=30mm, topsep=2mm, partopsep=0mm, parsep=0mm, itemsep=1mm, labelwidth=28mm, labelsep=2mm}
+\setlist[description]{leftmargin=30mm,
+topsep=2mm, partopsep=0mm, parsep=0mm,
+itemsep=1mm, labelwidth=28mm, labelsep=2mm}
 
 \hyphenation{CRASHREPORTURL}
 
@@ -27,7 +29,7 @@
 \author{Original version - Eric S. Raymond\\
 (Edited and expanded for 5.0.1 by Mike Stephenson and others)}
 %DO NOT REMOVE NH_DATESUB \date{Date(%B %-d, %Y)}
-\date{September 25, 2026}
+\date{December 23, 2026}
 
 \maketitle
 
@@ -276,7 +278,6 @@ The way the screen looks for you depends on your platform.
 %
 % Width is forced to match similar figure in Guidebook.mn where it is
 % constrained by the margins of plain text output (Guidebook.txt).
-\vbox{
 \begin{verbatim}
         The bat bites!
 
@@ -295,12 +296,10 @@ The way the screen looks for you depends on your platform.
 \begin{center}
 Figure 1
 \end{center}
-}
 
 % 3-line status includes trailing spaces to force the width to match the
 % 2-line data above; unlike Guidebook.pm, we can't add a trailing comment
 % to make them visible
-\vbox{
 \begin{verbatim}
         Player the Rambler   St:12 Dx:7 Co:18 In:11 Wi:9 Ch:15        
         Neutral $:993 HP:9(12) Pw:3(3) AC:10 Exp:1/19 Hungry          
@@ -309,7 +308,6 @@ Figure 1
 \begin{center}
 Figure 2
 \end{center}
-}
 
 %.hn 2
 \subsection*{The status lines (bottom)}
@@ -7017,7 +7015,7 @@ large unless it is actively maintained.
 %.lp
 \item[CRASHREPORTURL]
 If set to
-\url{https://www.nethack.org/links/cr-5.0.0.html}
+\url{https://www.nethack.org/links/cr-5.0.1.html}
 and support is compiled in, brings up a browser window populated with
 the information needed to report a problem if the game panics or ends
 up in an internally inconsistent state, or if the \#bugreport command is
@@ -7649,6 +7647,14 @@ of \textit{NetHack} for OS/2 for several past \textit{NetHack} releases. Ron wil
 
 %.pg
 \medskip
+\textit{NetHack} 5.0.1 was released on December 23, 2026 containing over 200 bug
+and security fixes. \textit{NetHack} 5.0.1 brought back support for old
+m68k Mac and Atari, and for PowerPC Mac thanks to \textit{Ingo Paschke}.
+\textit{Ray Chason} provided some needed modernization to X11 font-handling.
+\textit{Joris Goosen} added a Nintendo 3DS port.
+
+%.pg
+\medskip
 \noindent The official \textit{NetHack} web site is maintained by \textit{Ken Lorber} at
 \url{https://www.nethack.org}.
 
@@ -7733,8 +7739,9 @@ Ingo Paschke & Mike Engber & Yitzhak Sapir
 %%%Don't need next line if a UNIX macro automatically inserts footnotes.
 %UNIX is a registered trademark of AT\&T.\\
 %Lattice is a trademark of Lattice, Inc.\\
-%Atari and 1040ST are trademarks of Atari, Inc.\\
+%Atari and 1040ST are trademarks of Atari Interactive, Inc.\\
 %Amiga is a trademark of Commodore-Amiga, Inc.\\
+%Nintendo, Nintendo 3DS are trademarks of Nintendo Co., Ltd.\\
 %%.sm
 %Brand and product names are trademarks or registered trademarks
 %of their respective holders.

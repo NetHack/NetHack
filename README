@@ -4,20 +4,16 @@ NetHack 5.0 is an enhancement to the dungeon exploration game NetHack,
 which is a distant descendent of Rogue and Hack, and a direct descendent
 of NetHack 3.6.
 
-NetHack 5.0.1 work-in-progress is not a release of NetHack. It consists
-primarily of bug fixes for 5.0.0 for an upcoming 5.0.1 release.
+NetHack 5.0.1 is a release of NetHack that follows NetHack 5.0.0.
+It consists of over 200 bug and security fixes.
 
-The file doc/fixes5-0-1.txt in the source distribution is being updated with
-a list of fixes as they are committed.
+It is recommended that everyone upgrade to NetHack 5.0.1.
 
-Because 5.0.1 work-in-progress is not a release, there are likely to still
-be bugs. Please don't treat NetHack-5.0.1 work-in-progress as released code.
-Use the most recent NetHack 5.0.0 release if stability is paramount.
+The file doc/fixes5-0-1.txt in the source distribution has a list of all the
+changes made since NetHack 5.0.0.
 
-We're making the 5.0.1 work-in-progress available ahead of its release so
-that you can observe, test out, and contribute to its continuing development.
 Constructive suggestions, GitHub pull requests, and bug reports are all
-welcome and encouraged.
+welcome and encouraged for NetHack 5.0.1.
 
 
 NetHack 5.0 has made some general architectural improvements to the game or
@@ -103,7 +99,23 @@ Please read items (1), (2) and (3) BEFORE doing anything with your new code.
             install and play instructions, and the file "Cross-compiling"
             (case sample B8) for obtaining the toolchain
 
-    There has also been some success runing/comiling on:
+    NetHack 5.0.1 restores support for the following platforms:
+
+        68k Macintosh (68020 or later) running System 7.0 or later
+            [cross-compiles on Linux with Retro68, runs on Mac or in QEMU]
+            Requires 32-bit addressing
+            6 MB free RAM minimum (8 MB recommended)
+        PowerPC Macintosh running System 7.x through Mac OS 9
+            [cross-compiles on Linux with Retro68 to native PowerPC code]
+            6 MB free RAM minimum (8 MB recommended)
+        Atari ST/STE, TT or Falcon running GEM under TOS, EmuTOS,
+            MagiC or FreeMiNT with XaAES
+            [cross-compiles on Linux, runs on Atari or in Hatari]
+            6 MB RAM minimum
+            VGA-class display (640x480 with 16 colors)
+            (see sys/atari/README.tos and sys/atari/README.Crosscompiling)
+
+    There has also been some success running/compiling on:
         OpenVMS (aka VMS) V8.4 on Alpha and on Integrity/Itanium/IA64
         OpenVMS (ask VMS) V9.2-3 on x86-64
 
@@ -152,6 +164,6 @@ In our own patches, we will assume that your code is synchronized with ours.
 
                   -- Good luck, and happy Hacking --
 
-# $NHDT-Header: NetHack 5.0 README 2026/09/25_13:07:53 NetHack-5.0:1.118 $
-# Copyright (c) 2012 by Michael Allison
+# $NHDT-Header: NetHack 5.0 README 2026/12/15_13:07:53 NetHack-5.0:1.118 $
+# Copyright (c) 2026 by Michael Allison
 # NetHack may be freely redistributed.  See license for details.
