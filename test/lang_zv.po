@@ -193,13 +193,15 @@ msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arr
 msgid "Your %s rust!"
 msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono}!"
 
+# No selector in these two: the sentence is right only if the game picks the
+# one for the number of the noun, which English reads from how a word ends.
 #, c-format
 msgid "Your %s rusts further!"
-msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+msgstr "%{^your}1$s si arrugginisce ulteriormente!"
 
 #, c-format
 msgid "Your %s rust further!"
-msgstr "%{^your}1$s %{1:si arrugginisce|si arrugginisce|si arrugginiscono|si arrugginiscono} ulteriormente!"
+msgstr "%{^your}1$s si arrugginiscono ulteriormente!"
 
 #, c-format
 msgid "Your %s rusts completely!"
