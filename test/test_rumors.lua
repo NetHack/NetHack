@@ -254,6 +254,10 @@ for seed = 1, 200 do
 end
 check("wipeout, an accented letter whole", nh.wipeout_text("\u{e8}", 1, 1),
       "?");
+-- a byte which is part of no character is a letter typed in a code page:
+-- that letter only
+check("wipeout, one byte", nh.wipeout_text("perch\x82", 1, 5), "perch?");
+check("wipeout, one byte of two", nh.wipeout_text("\x8a\x85", 1, 3), "\x8a?");
 nh.utf8_text(was);
 
 nh.language(orig_lang);

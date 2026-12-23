@@ -149,16 +149,19 @@ wipeout_text(
                 continue;
 
             /* a character of several bytes (UTF-8, from a translated
-               file) becomes one '?', so the text stays valid */
+               file) becomes one '?', so the text stays valid; a byte which
+               belongs to none is a letter of another character set */
             if ((uchar) *s >= 0x80) {
-                char *e;
+                char *b = s;
+                int n;
 
-                while (s > engr && utf8_is_cont(*s))
-                    --s;
-                for (e = s + 1; *e && utf8_is_cont(*e); ++e)
-                    continue;
-                *s = '?';
-                (void) memmove(s + 1, e, strlen(e) + 1);
+                while (b > engr && s - b < 3 && utf8_is_cont(*b))
+                    --b;
+                n = utf8_decode(b, (int *) 0);
+                if (b + n <= s)
+                    b = s, n = 1;
+                *b = '?';
+                (void) memmove(b + 1, b + n, strlen(b + n) + 1);
                 lth = (unsigned) strlen(engr);
                 continue;
             }
