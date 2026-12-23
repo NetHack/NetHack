@@ -1876,14 +1876,32 @@ end_menu(winid window, const char *prompt)
 }
 
 /* show a data file (help, history...); in a language, show its translation
-   if there is one.  The window port opens and displays the file. */
+   if there is one.  The window port opens and displays the file, but not a
+   translation if the port's character set is not UTF-8, the file's: that is
+   converted and displayed here. */
 void
 display_file(const char *fname, boolean complain)
 {
     char buf[BUFSZ];
+    const char *name = i18n_datafile(fname, buf, sizeof buf);
+    winid tmpwin;
+    dlb *fp;
 
-    (*windowprocs.win_display_file)(i18n_datafile(fname, buf, sizeof buf),
-                                    complain);
+    if (name == fname || i18n_port_charset() == I18N_UTF8
+        || (fp = dlb_fopen(name, "r")) == 0) {
+        (*windowprocs.win_display_file)(name, complain);
+        return;
+    }
+    tmpwin = create_nhwindow(NHW_TEXT);
+    while (dlb_fgets(buf, (int) sizeof buf, fp)) {
+        (void) i18n_recode(strip_newline(buf));
+        if (strchr(buf, '\t'))
+            (void) tabexpand(buf);
+        (*windowprocs.win_putstr)(tmpwin, 0, buf);
+    }
+    (void) dlb_fclose(fp);
+    display_nhwindow(tmpwin, TRUE);
+    destroy_nhwindow(tmpwin);
 }
 
 /* add a line of text to a window; common code point for translating it */
