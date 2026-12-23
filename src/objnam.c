@@ -2080,13 +2080,16 @@ killer_xname(struct obj *obj)
     unsigned save_ocknown;
     char *buf, *save_ocuname, *save_oname = (char *) 0;
 
-    /* bypass object twiddling for artifacts */
-    if (obj->oartifact)
-        return bare_artifactname(obj);
-
     /* the killer's name goes into the record and the tombstone, which are
        English; so is this (and its article), whatever the language */
     i18n_names_suspend(1);
+
+    /* bypass object twiddling for artifacts */
+    if (obj->oartifact) {
+        buf = bare_artifactname(obj);
+        i18n_names_suspend(-1);
+        return buf;
+    }
 
     /* remember original settings for core of the object;
        oextra structs other than oname don't matter here--since they
@@ -2775,6 +2778,9 @@ bare_artifactname(struct obj *obj)
 
     if (obj->oartifact) {
         outbuf = nextobuf();
+        if (i18n_names()
+            && i18n_the(outbuf, BUFSZ, i18n_artiname(obj->oartifact), TRUE))
+            return outbuf; /* with the article the language wants */
         Strcpy(outbuf, artiname(obj->oartifact));
         if (!strncmp(outbuf, "The ", 4))
             outbuf[0] = lowc(outbuf[0]);

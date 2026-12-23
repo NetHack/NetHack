@@ -653,6 +653,204 @@ msgctxt "color"
 msgid "light blue"
 msgstr "azzurro|azzurra|azzurri|azzurre"
 
+#. an artifact, a kind of long sword
+#: include/artilist.h:85
+msgctxt "artifact"
+msgid "Excalibur"
+msgstr "{f}Excalibur"
+
+#. an artifact, a kind of runesword
+#: include/artilist.h:93
+msgctxt "artifact"
+msgid "Stormbringer"
+msgstr "{f}Stormbringer"
+
+#. an artifact, a kind of war hammer
+#: include/artilist.h:109
+msgctxt "artifact"
+msgid "Mjollnir"
+msgstr "{m}Mjollnir"
+
+#. an artifact, a kind of battle-axe
+#: include/artilist.h:114
+msgctxt "artifact"
+msgid "Cleaver"
+msgstr "{f}Cleaver"
+
+#. an artifact, a kind of orcish dagger
+#: include/artilist.h:123
+msgctxt "artifact"
+msgid "Grimtooth"
+msgstr "{m}Grimtooth"
+
+#. an artifact, a kind of elven broadsword
+#: include/artilist.h:134
+msgctxt "artifact"
+msgid "Orcrist"
+msgstr "{f}Orcrist"
+
+#. an artifact, a kind of elven dagger
+#: include/artilist.h:138
+msgctxt "artifact"
+msgid "Sting"
+msgstr "{m}Sting"
+
+#. an artifact, a kind of athame
+#: include/artilist.h:145
+msgctxt "artifact"
+msgid "Magicbane"
+msgstr "{m}Magicbane"
+
+#. an artifact, a kind of long sword
+#: include/artilist.h:149
+msgctxt "artifact"
+msgid "Frost Brand"
+msgstr "{f}Frost Brand"
+
+#. an artifact, a kind of long sword
+#: include/artilist.h:153
+msgctxt "artifact"
+msgid "Fire Brand"
+msgstr "{f}Fire Brand"
+
+#. an artifact, a kind of broadsword
+#: include/artilist.h:157
+msgctxt "artifact"
+msgid "Dragonbane"
+msgstr "{f}Dragonbane"
+
+#. an artifact, a kind of silver mace
+#: include/artilist.h:162
+msgctxt "artifact"
+msgid "Demonbane"
+msgstr "{f}Demonbane"
+
+#. an artifact, a kind of silver saber
+#: include/artilist.h:166
+msgctxt "artifact"
+msgid "Werebane"
+msgstr "{f}Werebane"
+
+#. an artifact, a kind of silver saber
+#: include/artilist.h:170
+msgctxt "artifact"
+msgid "Grayswandir"
+msgstr "{f}Grayswandir"
+
+#. an artifact, a kind of long sword
+#: include/artilist.h:174
+msgctxt "artifact"
+msgid "Giantslayer"
+msgstr "{f}Giantslayer"
+
+#. an artifact, a kind of war hammer
+#: include/artilist.h:178
+msgctxt "artifact"
+msgid "Ogresmasher"
+msgstr "{m}Ogresmasher"
+
+#. an artifact, a kind of morning star
+#: include/artilist.h:182
+msgctxt "artifact"
+msgid "Trollsbane"
+msgstr "{f}Trollsbane"
+
+#. an artifact, a kind of long sword
+#: include/artilist.h:191
+msgctxt "artifact"
+msgid "Vorpal Blade"
+msgstr "{f}Vorpal Blade"
+
+#. an artifact, a kind of katana
+#: include/artilist.h:203
+msgctxt "artifact"
+msgid "Snickersnee"
+msgstr "{f}Snickersnee"
+
+#. an artifact, a kind of long sword
+#: include/artilist.h:209
+msgctxt "artifact"
+msgid "Sunsword"
+msgstr "{f}Sunsword"
+
+#. an artifact, a kind of crystal ball
+#: include/artilist.h:219
+msgctxt "artifact"
+msgid "The Orb of Detection"
+msgstr "{f}Sfera dell'Individuazione"
+
+#. an artifact, a kind of luckstone
+#: include/artilist.h:225
+msgctxt "artifact"
+msgid "The Heart of Ahriman"
+msgstr "{m}Cuore di Ahriman"
+
+#. an artifact, a kind of mace
+#: include/artilist.h:232
+msgctxt "artifact"
+msgid "The Sceptre of Might"
+msgstr "{m}Scettro della Potenza"
+
+#. an artifact, a kind of quarterstaff
+#: include/artilist.h:248
+msgctxt "artifact"
+msgid "The Staff of Aesculapius"
+msgstr "{m}Bastone di Esculapio"
+
+#. an artifact, a kind of mirror
+#: include/artilist.h:255
+msgctxt "artifact"
+msgid "The Magic Mirror of Merlin"
+msgstr "{m}Specchio Magico di Merlino"
+
+#. an artifact, a kind of lenses
+#: include/artilist.h:260
+msgctxt "artifact"
+msgid "The Eyes of the Overworld"
+msgstr "{m+}Occhi del Soprammondo"
+
+#. an artifact, a kind of helm of brilliance
+#: include/artilist.h:265
+msgctxt "artifact"
+msgid "The Mitre of Holiness"
+msgstr "{f}Mitra della Santità"
+
+#. an artifact, a kind of bow
+#: include/artilist.h:271
+msgctxt "artifact"
+msgid "The Longbow of Diana"
+msgstr "{m}Arco Lungo di Diana"
+
+#. an artifact, a kind of skeleton key
+#: include/artilist.h:279
+msgctxt "artifact"
+msgid "The Master Key of Thievery"
+msgstr "{f}Chiave Maestra del Furto"
+
+#. an artifact, a kind of tsurugi
+#: include/artilist.h:285
+msgctxt "artifact"
+msgid "The Tsurugi of Muramasa"
+msgstr "{m}Tsurugi di Muramasa"
+
+#. an artifact, a kind of credit card
+#: include/artilist.h:291
+msgctxt "artifact"
+msgid "The Platinum Yendorian Express Card"
+msgstr "{f}Carta Platino Express di Yendor"
+
+#. an artifact, a kind of crystal ball
+#: include/artilist.h:297
+msgctxt "artifact"
+msgid "The Orb of Fate"
+msgstr "{f}Sfera del Fato"
+
+#. an artifact, a kind of amulet of ESP
+#: include/artilist.h:303
+msgctxt "artifact"
+msgid "The Eye of the Aethiopica"
+msgstr "{m}Occhio dell'Aethiopica"
+
 #. defsyms[] explanation: a dungeon symbol
 #. given to featname() or cmap_word()
 #: include/defsym.h:90 src/apply.c:3563 src/pager.c:902

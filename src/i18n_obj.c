@@ -36,7 +36,9 @@
  * "di" contracts with it.  A glob is the noun of its kind with a size
  * template, "small %s".  The name the player gave a type (potion called
  * foo) is the noun of the class or appearance with the template
- * "%s called %s", applied where "%s named %s" is.
+ * "%s called %s", applied where "%s named %s" is.  The name of an artifact
+ * is an entry of msgctxt "artifact": the noun itself once the artifact is
+ * identified ("Orb of Fate"), what it is "named" until then.
  */
 
 /* what objnoun() says about a noun besides its text */
@@ -46,6 +48,7 @@ struct onoun {
     int altg;            /* gender of alt */
     const char *called;  /* what the player called the type, or Null */
     boolean emptied;     /* the noun already says "empty" (a statue) */
+    boolean pname;       /* the noun is an artifact's own name */
 };
 
 staticfn void corpse_seen(struct obj *);
@@ -57,12 +60,16 @@ staticfn boolean dynnoun(struct obj *, long, boolean, const char *, char *,
                          size_t, int *);
 staticfn boolean calledname(struct obj *, struct onoun *, long, char *,
                             size_t, int *);
+staticfn boolean artinoun(struct obj *, char *, size_t, struct i18n_noun *,
+                          struct onoun *);
 staticfn boolean objnoun(struct obj *, long, boolean, char *, size_t,
                          struct i18n_noun *, struct onoun *);
 staticfn boolean wrap(char *, size_t, const char *,
                       const struct i18n_noun *);
 staticfn boolean usertext(char *, size_t, const struct i18n_noun *,
                           const char *, const char *);
+staticfn boolean named(struct obj *, char *, size_t,
+                       const struct i18n_noun *, struct onoun *);
 staticfn boolean endtext(struct obj *, char *, size_t,
                          const struct i18n_noun *);
 staticfn boolean erosion(struct obj *, char *, size_t,
@@ -89,7 +96,7 @@ objkey(struct obj *obj, char *key, size_t siz)
         if (!f || strcmp(f->fname, "slime mold"))
             return FALSE;
     }
-    if (has_oname(obj) && !obj->oartifact) {
+    if (has_oname(obj)) {
         save_oname = ONAME(obj);
         ONAME(obj) = (char *) 0;
     }
@@ -306,6 +313,57 @@ calledname(
     return TRUE;
 }
 
+/* the name of artifact 'artinum' in the language, a noun remembered with its
+   gender and without an article; one that has no "The" in English is a name
+   that takes none.  artiname() itself if there is no language or no entry */
+const char *
+i18n_artiname(int artinum)
+{
+    const char *aname = artiname(artinum),
+               *name = i18n_term("artifact", aname, 1L);
+    struct i18n_noun m;
+    size_t len;
+
+    if (name != aname && strncmp(aname, "The ", 4)
+        && i18n_recall(name, &m, &len)) {
+        m.fixed = 1;
+        i18n_note_ex(name, &m, aname, (const char *) 0);
+    }
+    return name;
+}
+
+/* the noun of an artifact that xname() calls by its name alone: that name
+   instead of the noun of its type, whose gender 'm' has.  One that is not in
+   the catalog stays as it is, but for a "The ..." the language would have to
+   put an article on: FALSE, for English */
+staticfn boolean
+artinoun(
+    struct obj *obj,
+    char *out,
+    size_t siz,
+    struct i18n_noun *m,
+    struct onoun *x)
+{
+    const char *aname = artiname(obj->oartifact),
+               *name = i18n_artiname(obj->oartifact);
+    struct i18n_noun mm;
+    size_t len;
+
+    if (name == aname) {
+        if (!strncmp(aname, "The ", 4))
+            return FALSE;
+        m->fixed = 1;
+    } else if (i18n_recall(name, &mm, &len)) {
+        *m = mm;
+    }
+    Snprintf(out, siz, "%s", name);
+    Snprintf(x->key, sizeof x->key, "%s", aname);
+    x->alt[0] = '\0';
+    x->called = (const char *) 0;
+    x->pname = TRUE;
+    return TRUE;
+}
+
 /* the translated noun for obj, in the form for count n, for xname() or,
    if 'full', doname(); also what the registry should know of it (see
    struct onoun) */
@@ -328,7 +386,7 @@ objnoun(
     x->alt[0] = '\0';
     x->altg = -1;
     x->called = (const char *) 0;
-    x->emptied = FALSE;
+    x->emptied = x->pname = FALSE;
     if (!objkey(obj, x->key, BUFSZ))
         return FALSE;
     Strcpy(look, x->key);
@@ -389,7 +447,8 @@ objnoun(
         if (!wrap(out, siz, msgid, m))
             return FALSE;
     }
-    return TRUE;
+    /* not sooner: objkey() is what makes a seen object known */
+    return !obj_is_pname(obj) || artinoun(obj, out, siz, m, x);
 }
 
 /* np = template msgid (one %s, the noun phrase) applied to np */
@@ -629,6 +688,37 @@ usertext(
     return TRUE;
 }
 
+/* the template "%s named %s", for an object that has a name of its own and
+   is not called by it alone.  An artifact's is in the language, bare: the
+   template may put an article on it.  The registry's key gets it too, as
+   xname() writes it: a file is searched for what follows "named" */
+staticfn boolean
+named(
+    struct obj *obj,
+    char *np,
+    size_t siz,
+    const struct i18n_noun *m,
+    struct onoun *x)
+{
+    const char *aname, *name;
+    char eng[BUFSZ];
+
+    if (!has_oname(obj) || x->pname)
+        return TRUE;
+    name = ONAME(obj);
+    if (obj->oartifact) {
+        Snprintf(eng, sizeof eng, "%s", name);
+        if (!strncmp(eng, "The ", 4))
+            eng[0] = lowc(eng[0]);
+        Snprintf(eos(x->key), sizeof x->key - strlen(x->key), " named %s",
+                 eng);
+        aname = artiname(obj->oartifact);
+        if ((name = i18n_artiname(obj->oartifact)) == aname)
+            name = eng;
+    }
+    return usertext(np, siz, m, "%s named %s", name);
+}
+
 /* the text that xname() adds when the game is over: " with text ..." on a
    T-shirt or an alchemy smock, " labeled ..." on a candy bar, " with a ...
    motif" on a Hawaiian shirt.  The templates are the language's, the words
@@ -673,6 +763,12 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
     corpse_seen(obj);
     if (!objnoun(obj, n, FALSE, np, sizeof np, &m, &x))
         return FALSE;
+    if (x.pname) {
+        /* "Excalibur": xname() says nothing else about it */
+        i18n_note_ex(np, &m, x.key, (const char *) 0);
+        Snprintf(out, siz, "%s", np);
+        return TRUE;
+    }
     dknown = (obj->dknown || iflags.override_ID);
     if (obj->oclass == WEAPON_CLASS && is_poisonable(obj) && obj->opoisoned) {
         if (!wrap(np, sizeof np, "poisoned %s", &m))
@@ -701,8 +797,8 @@ i18n_xname(struct obj *obj, unsigned cxn_flags, char *out, size_t siz)
         return FALSE;
     if (strlen(np) != n0)
         bare = FALSE;
-    if (has_oname(obj) && dknown && !obj_is_pname(obj)) {
-        if (!usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
+    if (has_oname(obj) && dknown) {
+        if (!named(obj, np, sizeof np, &m, &x))
             return FALSE;
         bare = FALSE;
     }
@@ -747,7 +843,7 @@ i18n_doname(
         return FALSE;
     if ((obj->oclass == WEAPON_CLASS || obj->oclass == ARMOR_CLASS
          || is_weptool(obj)) && is_poisonable(obj) && obj->opoisoned
-        && !wrap(np, sizeof np, "poisoned %s", &m))
+        && !x.pname && !wrap(np, sizeof np, "poisoned %s", &m))
         return FALSE;
     if (obj->oclass == POTION_CLASS && dknown && obj->odiluted
         && !wrap(np, sizeof np, "diluted %s", &m))
@@ -809,10 +905,9 @@ i18n_doname(
     }
     if (x.called && !usertext(np, sizeof np, &m, "%s called %s", x.called))
         return FALSE;
-    if (!endtext(obj, np, sizeof np, &m))
+    if (!x.pname && !endtext(obj, np, sizeof np, &m))
         return FALSE;
-    if (has_oname(obj) && dknown && !obj_is_pname(obj)
-        && !usertext(np, sizeof np, &m, "%s named %s", ONAME(obj)))
+    if (dknown && !named(obj, np, sizeof np, &m, &x))
         return FALSE;
     if (known && !is_weptool(obj)
         && (obj->oclass == WAND_CLASS
@@ -838,7 +933,7 @@ i18n_doname(
         /* the corpse of a unique monster or a person is "il cadavere di
            Medusa", though English has no article before her name */
         if (!i18n_article(tmp, sizeof tmp, np, &m,
-                          (obj_is_pname(obj) || the_unique_obj(obj)
+                          (x.pname || the_unique_obj(obj)
                            || (obj->otyp == CORPSE && ismnum(obj->corpsenm)
                                && (the_unique_pm(&mons[obj->corpsenm])
                                    || type_is_pname(&mons[obj->corpsenm]))))))
