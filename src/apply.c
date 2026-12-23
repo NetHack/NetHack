@@ -1563,19 +1563,29 @@ snuff_candle(struct obj *otmp)
 
         (void) get_obj_location(otmp, &x, &y, 0);
         if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind) {
-            /* somebody else's candles keep the composed sentence */
-            if (strcmp(Shk_Your(buf, otmp), "Your "))
-                pline("%s%scandle%s flame%s extinguished.", buf,
-                      (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
-                      (many ? "s are" : " is"));
-            else if (candle)
+            /* the hero's candles and those that nobody holds have whole
+               sentences; a monster's or a shop's keep the composed one */
+            (void) Shk_Your(buf, otmp);
+            if (candle && !strcmp(buf, "Your "))
                 pline(many ? "Your candles' flames are extinguished."
                            : "Your candle's flame is extinguished.");
-            else
+            else if (candle && !strcmp(buf, "The "))
+                pline(many ? "The candles' flames are extinguished."
+                           : "The candle's flame is extinguished.");
+            else if (!strcmp(buf, "Your "))
                 pline(many ? "Your candelabrum's candles' flames are"
                              " extinguished."
                            : "Your candelabrum's candle's flame is"
                              " extinguished.");
+            else if (!strcmp(buf, "The "))
+                pline(many ? "The candelabrum's candles' flames are"
+                             " extinguished."
+                           : "The candelabrum's candle's flame is"
+                             " extinguished.");
+            else
+                pline("%s%scandle%s flame%s extinguished.", buf,
+                      (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
+                      (many ? "s are" : " is"));
         }
         end_burn(otmp, TRUE);
         return TRUE;

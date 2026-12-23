@@ -516,7 +516,7 @@ ghost_from_bottle(void)
     }
     if (Hallucination)
         pline("As you open the bottle, an enormous %s emerges!",
-              rndmonnam(NULL));
+              i18n_species(rndmonnam(NULL), FALSE));
     else
         pline("As you open the bottle, an enormous ghost emerges!");
     if (flags.verbose)

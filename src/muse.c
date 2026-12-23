@@ -86,7 +86,8 @@ precheck(struct monst *mon, struct obj *obj)
                         if (Hallucination)
                             pline("As %s opens the bottle,"
                                   " an enormous %s emerges!",
-                                  mon_nam(mon), rndmonnam(NULL));
+                                  mon_nam(mon),
+                                  i18n_species(rndmonnam(NULL), FALSE));
                         else
                             pline("As %s opens the bottle,"
                                   " an enormous ghost emerges!",

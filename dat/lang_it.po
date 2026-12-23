@@ -11827,6 +11827,14 @@ msgstr "Le fiamme delle tue candele vengono spente."
 msgid "Your candle's flame is extinguished."
 msgstr "La fiamma della tua candela viene spenta."
 
+#: src/apply.c:1573
+msgid "The candles' flames are extinguished."
+msgstr "Le fiamme delle candele vengono spente."
+
+#: src/apply.c:1573
+msgid "The candle's flame is extinguished."
+msgstr "La fiamma della candela viene spenta."
+
 #: src/apply.c:1575
 msgid "Your candelabrum's candles' flames are extinguished."
 msgstr "Le fiamme delle candele del tuo candelabro vengono spente."
@@ -11834,6 +11842,14 @@ msgstr "Le fiamme delle candele del tuo candelabro vengono spente."
 #: src/apply.c:1575
 msgid "Your candelabrum's candle's flame is extinguished."
 msgstr "La fiamma della candela del tuo candelabro viene spenta."
+
+#: src/apply.c:1581
+msgid "The candelabrum's candles' flames are extinguished."
+msgstr "Le fiamme delle candele del candelabro vengono spente."
+
+#: src/apply.c:1581
+msgid "The candelabrum's candle's flame is extinguished."
+msgstr "La fiamma della candela del candelabro viene spenta."
 
 #. FRAGMENT?
 #. %1$s = Yname2(obj), %2$s = otense(obj, "feel")
@@ -19198,6 +19214,18 @@ msgstr "Non indossi quell'oggetto."
 #: src/do_wear.c:1809
 msgid "You can't take that off; it's embedded."
 msgstr "Non puoi toglierlo: è incastonato."
+
+#. %1$s = cloak_simple_name(uarmc) [garment: noun], %2$s = suit_simple_name(uarm) [garment: noun]
+#: src/do_wear.c:1798
+#, c-format
+msgid "You can't take that off without taking off your %s and %s first."
+msgstr "Non puoi toglierlo senza prima toglierti %{your}1$s e %{your}2$s."
+
+#. %1$s = uarmc ? cloak_simple_name(uarmc) : suit_simple_name(uarm) [garment: noun]
+#: src/do_wear.c:1801
+#, c-format
+msgid "You can't take that off without taking off your %s first."
+msgstr "Non puoi toglierlo senza prima toglierti %{your}1$s."
 
 #: src/do_wear.c:1843
 msgid "The dragon scales are merged with your skin!"
@@ -35165,6 +35193,24 @@ msgstr "Hai la mente confusa!"
 msgid "You dream that you feel confused!"
 msgstr "Sogni di avere la mente confusa!"
 
+#: src/mcastu.c:800
+msgid "You feel trippier!"
+msgstr "Ti senti ancora più in trip!"
+
+#. You_feel variant, selected when Unaware
+#: src/mcastu.c:800
+msgid "You dream that you feel trippier!"
+msgstr "Sogni di sentirti ancora più in trip!"
+
+#: src/mcastu.c:800
+msgid "You feel trippy!"
+msgstr "Ti senti in trip!"
+
+#. You_feel variant, selected when Unaware
+#: src/mcastu.c:800
+msgid "You dream that you feel trippy!"
+msgstr "Sogni di sentirti in trip!"
+
 #: src/mcastu.c:827
 msgid "You feel that monsters are aware of your presence."
 msgstr "Avverti che i mostri sono consapevoli della tua presenza."
@@ -38370,6 +38416,12 @@ msgstr "La pozione si rivela vuota."
 #, c-format
 msgid "As %s opens the bottle, an enormous ghost emerges!"
 msgstr "Mentre %s apre la bottiglia, ne esce un enorme fantasma!"
+
+#. %1$s = mon_nam(mon), %2$s = i18n_species(rndmonnam(NULL), FALSE)
+#: src/muse.c:87
+#, c-format
+msgid "As %s opens the bottle, an enormous %s emerges!"
+msgstr "Mentre %1$s apre la bottiglia, ne esce un%{2: |'| | }enorme %2$s!"
 
 #. %1$s = Monnam(mon)
 #: src/muse.c:90
@@ -44077,6 +44129,12 @@ msgstr "Riacquisti la calma."
 #: src/potion.c:516
 msgid "As you open the bottle, an enormous ghost emerges!"
 msgstr "Mentre apri la bottiglia, ne esce un enorme fantasma!"
+
+#. %1$s = i18n_species(rndmonnam(NULL), FALSE)
+#: src/potion.c:511
+#, c-format
+msgid "As you open the bottle, an enormous %s emerges!"
+msgstr "Mentre apri la bottiglia, ne esce un%{1: |'| | }enorme %1$s!"
 
 #: src/potion.c:531
 msgid "If you can't breathe air, how can you drink liquid?"
@@ -54353,6 +54411,12 @@ msgstr "Inciampi in un sasso."
 #: src/timeout.c:1317
 msgid "You trip over some rocks."
 msgstr "Inciampi in alcuni sassi."
+
+#. %1$s = what
+#: src/timeout.c:1319
+#, c-format
+msgid "You trip over %s."
+msgstr "Inciampi %{:in}1$s."
 
 #: src/timeout.c:1317
 msgid "You slip on a banana peel."

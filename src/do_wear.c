@@ -1792,24 +1792,15 @@ armor_or_accessory_off(struct obj *obj)
     if (obj == uskin
         || ((obj == uarm) && uarmc)
         || ((obj == uarmu) && (uarmc || uarm))) {
-        char why[QBUFSZ], what[QBUFSZ];
-
-        why[0] = what[0] = '\0';
-        if (obj != uskin) {
-            if (uarmc)
-                Strcat(what, cloak_simple_name(uarmc));
-            if ((obj == uarmu) && uarm) {
-                if (uarmc)
-                    Strcat(what, " and ");
-                Strcat(what, suit_simple_name(uarm));
-            }
-            Snprintf(why, sizeof why, " without taking off your %s first",
-                     what);
-        } else {
+        if (obj == uskin)
             You_cant("take that off; it's embedded.");
-            return ECMD_OK;
-        }
-        You_cant("take that off%s.", why);
+        else if (uarmc && obj == uarmu && uarm)
+            You_cant("take that off without taking off your %s and %s first.",
+                     cloak_simple_name(uarmc), suit_simple_name(uarm));
+        else
+            You_cant("take that off without taking off your %s first.",
+                     uarmc ? cloak_simple_name(uarmc)
+                           : suit_simple_name(uarm));
         return ECMD_OK;
     }
 

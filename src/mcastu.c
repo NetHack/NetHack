@@ -797,7 +797,7 @@ mcast_confuse_you(struct monst *mtmp)
             dmg = (dmg + 1) / 2;
         make_confused(HConfusion + dmg, TRUE);
         if (Hallucination)
-            You_feel("%s!", oldprop ? "trippier" : "trippy");
+            You_feel(oldprop ? "trippier!" : "trippy!");
         else
             You_feel(oldprop ? "more confused!" : "confused!");
         monstunseesu(M_SEEN_MAGR);
