@@ -53,5 +53,6 @@ extern const unsigned char *get_font_glyph(
             struct BitmapFont *font,
             uint32 ch,
             boolean unicode);
+extern uint32 text_codepoint(char ch, boolean unicode);
 
 #endif
