@@ -313,7 +313,8 @@ SFCTOOLOBJS = $(TARGETPFX)sfctool.o \
 	    $(TARGETPFX)sf-calendar.o $(TARGETPFX)sf-decl.o \
 	    $(TARGETPFX)sf-dungeon.o $(TARGETPFX)sf-end.o \
 	    $(TARGETPFX)sf-engrave.o $(TARGETPFX)sf-files.o \
-	    $(TARGETPFX)sf-light.o $(TARGETPFX)sf-mdlib.o \
+	    $(TARGETPFX)sf-hackperm.o \
+        $(TARGETPFX)sf-light.o $(TARGETPFX)sf-mdlib.o \
 	    $(TARGETPFX)sf-mkmaze.o $(TARGETPFX)sf-mkroom.o \
 	    $(TARGETPFX)sf-monst.o $(TARGETPFX)sf-nhlua.o \
 	    $(TARGETPFX)sf-objects.o $(TARGETPFX)sf-o_init.o \
@@ -339,6 +340,8 @@ $(TARGETPFX)sf-calendar.o: ../src/calendar.c $(HACK_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) $(SFFLAGS) -o $@ -c ../src/calendar.c
 $(TARGETPFX)sf-cfgfiles.o: ../src/cfgfiles.c $(HACK_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) $(SFFLAGS) -o $@ -c ../src/cfgfiles.c
+$(TARGETPFX)sf-hackperm.o: ../src/hackperm.c $(HACK_H)
+	$(TARGET_CC) $(TARGET_CFLAGS) $(SFFLAGS) -o $@ -c ../src/hackperm.c
 $(TARGETPFX)sf-date.o: ../src/date.c $(HACK_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) $(SFFLAGS) -o $@ -c ../src/date.c
 $(TARGETPFX)sf-decl.o: ../src/decl.c $(HACK_H)
@@ -399,9 +402,11 @@ $(TARGETPFX)sf-version.o: ../src/version.c $(HACK_H)
 $(TARGETPFX)sf-worm.o: ../src/worm.c $(HACK_H)
 	$(TARGET_CC) $(TARGET_CFLAGS) $(SFFLAGS) -o $@ -c ../src/worm.c
 
-sftags: sftags.o $(HACKLIB) $(TARGETPFX)sf-alloc.o $(TARGETPFX)panic.o
+sftags: sftags.o $(HACKLIB) $(TARGETPFX)sf-alloc.o $(TARGETPFX)panic.o \
+        	$(TARGETPFX)sf-hackperm.o
 	$(CLINK) $(LFLAGS) -o $@ sftags.o \
 		$(TARGETPFX)sf-alloc.o $(TARGETPFX)panic.o \
+        $(TARGETPFX)sf-hackperm.o \
 		$(HACKLIB) $(LIBS)
 sftags.o: $(CCRESP) sftags.c $(HACK_H)
 	$(CC) $(CFLAGS) -c sftags.c
