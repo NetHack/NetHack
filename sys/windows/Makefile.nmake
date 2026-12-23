@@ -2242,8 +2242,8 @@ $(OBJGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDH
 #$(OBJGUI)cppregex.o: $(SSYS)cppregex.cpp $(HACK_H)
 #	$(Q)$(CC) $(CPPFLAGS) $(GUIDEF) $(CROSSCOMPILE) $(CROSSCOMPILE_TARGET) -Fo$@ $(SSYS)cppregex.cpp
 
-$(GAMEDIR)sysconf.template: $(UNIXSYS)sysconf $(MSWSYS)sysconf-addons.txt
-	copy $(UNIXSYS)sysconf+$(MSWSYS)sysconf-addons.txt $@
+$(GAMEDIR)sysconf.template: $(MSWSYS)sysconf $(MSWSYS)sysconf-addons.txt
+	copy $(MSWSYS)sysconf+$(MSWSYS)sysconf-addons.txt $@
 
 #===============================================================================
 # CROSSCOMPILE

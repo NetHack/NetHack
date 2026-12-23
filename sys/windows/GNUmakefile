@@ -1461,8 +1461,8 @@ $(GAMEDIR)/NetHack.txt: $(DOC)/nethack.txt
 $(GAMEDIR)/record:
 	touch $@
 
-$(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
-	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
+$(GAMEDIR)/sysconf.template: $(MSWSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
+	cat $(MSWSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@
