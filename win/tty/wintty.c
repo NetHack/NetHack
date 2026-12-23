@@ -1911,12 +1911,15 @@ process_text_window(winid window, struct WinDesc *cw)
                 }
 #endif
                 /* message recall for msg_window:full/combination/reverse
-                   might have output from '/' in it (see redotoplin()) */
+                   might have output from '/' in it (see redotoplin());
+                   where text is not UTF-8 such a byte is a letter */
                 if (linestart) {
                     if (SYMHANDLING(H_UTF8) && utf8_decode(cp, 0) == 1) {
                         /* FIXME: what is actually in that line? is it the \GNNNNNNNN or UTF-8? */
                         g_putch(*cp);
-                    } else if ((*cp & 0x80) != 0 && utf8_decode(cp, 0) == 1) {
+                    } else if ((*cp & 0x80) != 0
+                               && i18n_port_charset() == I18N_UTF8
+                               && utf8_decode(cp, 0) == 1) {
                         g_putch(*cp);
                         end_glyphout();
                     } else {
