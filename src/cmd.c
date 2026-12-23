@@ -1847,9 +1847,11 @@ struct ext_func_tab extcmdlist[] = {
               do_rush, PREFIXCMD, NULL },
     { 'S',    "save", "save the game and exit",
               dosave, IFBURIED | GENERALCMD | NOFUZZERCMD, NULL },
+#ifdef SAVECONFIG
     { '\0',   "saveoptions", "save the game configuration",
               do_write_config_file,
               IFBURIED | GENERALCMD | NOFUZZERCMD, NULL },
+#endif
     { 's',    "search", "search for traps and secret doors",
               dosearch, IFBURIED | CMD_M_PREFIX, "searching" },
     { '*',    "seeall", "show all equipment in use",

@@ -471,7 +471,7 @@ CLEAN_FILE += $(HLTARGETS)
 # Makedefs
 #==========================================
 OM = $(O)makedefs
-MOBJS = $(addprefix $(OM)/, alloc.o date.o makedefs.o monst.o objects.o panic.o)
+MOBJS = $(addprefix $(OM)/, alloc.o hackperm.o date.o makedefs.o monst.o objects.o panic.o)
 MTARGETS = $(U)makedefs.exe
 
 makedefs: $(MTARGETS)
@@ -495,7 +495,7 @@ CLEAN_FILE += $(MTARGETS) $(MOBJS)
 # Recover
 #==========================================
 OR = $(OBJ)
-ROBJS = $(OR)/recover.o $(OR)/rversion.o
+ROBJS = $(OR)/recover.o $(OR)/rversion.o $(OR)/hackperm.o
 RTARGETS = $(GAMEDIR)/recover.txt $(GAMEDIR)/recover.exe
 
 recover: $(RTARGETS)
@@ -511,6 +511,9 @@ $(OR)/recover.o: $(U)recover.c | $(OR)
 
 $(OR)/rversion.o: $(SRC)/version.c | $(OR)
 	$(cc) $(CFLAGSU) -DMINIMAL_FOR_RECOVER $< -o$@
+
+$(OR)/hackperm.o: $(SRC)/hackperm.c | $(OR)
+	$(cc) $(CFLAGSU) $< -o$@
 
 # $(OR):
 #	@mkdir -p $@
@@ -617,7 +620,7 @@ CLEAN_FILE += $(TTARGETS) $(TOBJS)
 # Optional Tile Utilities
 #==========================================
 TEXT_IO = $(addprefix $(OT)/, drawing.o monst.o objects.o tiletext.o tiletxt.o)
-TUCOMMON = $(OT)/alloc.o $(OT)/panic.o
+TUCOMMON = $(OT)/alloc.o $(OT)/hackperm.o $(OT)/panic.o
 TUOBJS = $(TUCOMMON) $(TEXT_IO)
 
 T32OBJS = $(OT)/tilete32.o $(OT)/tiletx32.o
@@ -759,7 +762,7 @@ SFCTARGETS = $(U)sftags.exe $(GAMEDIR)/sfctool.exe
 SFCCOREOBJS =
 SFCCOREOBJS = sfctool sf-alloc sf-artifact sf-calendar sf-cfgfiles sfdata \
 	      sf-date sf-decl sf-dungeon sf-end sf-engrave \
-	      sf-files sf-light sf-mdlib sf-mkmaze sf-mkroom sf-monst \
+	      sf-files sf-hackperm sf-light sf-mdlib sf-mkmaze sf-mkroom sf-monst \
 	      sf-nhlua sf-objects sf-o_init panic sf-region sf-restore \
 	      sf-rumors sfbase sfexpasc sf-struct strutil sf-sys \
 	      sf-timeout sf-track sf-version sf-worm sf-windsys
@@ -798,6 +801,8 @@ $(OSFC)/sf-engrave.o: $(SRC)/engrave.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/engrave.c -o$@
 $(OSFC)/sf-files.o: $(SRC)/files.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/files.c -o$@
+$(OSFC)/sf-hackperm.o: $(SRC)/hackperm.c $(HACK_H) | $(OSFC)
+	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/hackperm.c -o$@
 $(OSFC)/sf-light.o: $(SRC)/light.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/light.c -o$@
 $(OSFC)/sf-mdlib.o: $(SRC)/mdlib.c $(HACK_H) | $(OSFC)
@@ -920,9 +925,9 @@ CLEAN_FILE += $(SFCTARGETS) $(SFCTOOLOBJS) $(U)sf.tags $(U)sfdata.c $(INCL)/sfpr
 # Data librarian
 #==========================================
 ODLB = $(O)dlb
-DLBOBJS = $(addprefix $(ODLB)/, alloc.o dlb.o dlb_main.o panic.o)
+DLBOBJS = $(addprefix $(ODLB)/, alloc.o dlb.o dlb_main.o hackperm.o panic.o)
 DAT_CLEAN = $(addprefix $(DAT)/, data oracles options porthelp rumors engrave epitaph bogusmon)
-DAT_NOCLEAN = $(addprefix $(DAT)/, help hh cmdhelp keyhelp history opthelp optmenu \
+DAT_NOCLEAN = $(addprefix $(DAT)/, help hh cmdhelp keyhelp history opthelp optmenu usagehlp \
 	      wizhelp license engrave epitaph bogusmon tribute)
 DLBLST = $(DAT)/dlb.lst
 DLB = $(GAMEDIR)/nhdat$(NHV)
@@ -979,6 +984,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo history >> $(DLBLST)
 	echo opthelp >> $(DLBLST)
 	echo optmenu >> $(DLBLST)
+	echo usagehlp >> $(DLBLST)
 	echo wizhelp >> $(DLBLST)
 	echo license >> $(DLBLST)
 	echo engrave >> $(DLBLST)
@@ -1168,7 +1174,7 @@ COREOBJS = $(addsuffix .o, allmain alloc apply artifact attrib ball bones botl \
 	   dbridge decl detect dig display dlb do do_name do_wear \
 	   dog dogmove dokick dothrow drawing dungeon \
 	   earlyarg eat end engrave exper explode extralev files fountain \
-	   getpos glyphs hack iactions insight invent isaac64 light lock \
+	   getpos glyphs hack hackperm iactions insight invent isaac64 light lock \
 	   mail makemon mcastu mdlib mhitm mhitu minion mklev mkmap mkmaze mkobj mkroom \
 	   mon mondata monmove monst mplayer mthrowu muse music \
 	   nhlobj nhlsel nhlua windsound o_init objects objnam options \
@@ -1456,8 +1462,8 @@ $(GAMEDIR)/NetHack.txt: $(DOC)/nethack.txt
 $(GAMEDIR)/record:
 	touch $@
 
-$(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
-	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
+$(GAMEDIR)/sysconf.template: $(MSWSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
+	cat $(MSWSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@

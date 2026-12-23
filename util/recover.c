@@ -41,6 +41,7 @@ int restore_savefile(char *);
 void set_levelfile_name(int);
 int open_levelfile(int);
 int create_savefile(void);
+extern boolean nh_surrender_privs(void);
 
 extern int get_critical_size_count(void);
 extern uchar cscbuf[];
@@ -122,16 +123,16 @@ main(int argc, char *argv[])
         }
         argno++;
     }
-#if defined(SECURE) && !defined(VMS)
     if (dir
 #ifdef HACKDIR
         && strcmp(dir, HACKDIR)
 #endif
             ) {
-        (void) setgid(getgid());
-        (void) setuid(getuid());
+        if (!nh_surrender_privs()) {
+            Fprintf(stderr, "%s: unable to give up permissions.\n", argv[0]);
+            exit(EXIT_FAILURE);
+        }
     }
-#endif /* SECURE && !VMS */
 
 #ifdef HACKDIR
     if (!dir)

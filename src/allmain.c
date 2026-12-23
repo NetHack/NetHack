@@ -48,8 +48,8 @@ moveloop_preamble(boolean resuming)
     refresh_inventory = (iflags.perm_invent
 #if defined(QT_GRAPHICS)
         /* Qt needs this update_inventory, regardless of iflags.perm_invent,
-	 * to first populate its paperdoll */
-	                || WINDOWPORT(Qt)
+         * to first populate its paperdoll */
+                    || WINDOWPORT(Qt)
 #endif
                         );
 

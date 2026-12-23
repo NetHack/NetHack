@@ -711,6 +711,15 @@ enum nhcb_calls {
     NUM_NHCB
 };
 
+/* NetHack's own permissions while the player's are temporarily in use */
+struct nh_privs {
+    boolean dropped; /* TRUE if there is something to regain */
+#ifdef UNIX
+    uid_t uid;
+    gid_t gid;
+#endif
+};
+
 #define NHUUIDSZ 37
 
 struct plinemsg_type {

@@ -500,7 +500,8 @@ HACKCSRC = \
 	$(SRC)drawing.c  $(SRC)dungeon.c  $(SRC)earlyarg.c $(SRC)eat.c \
 	$(SRC)end.c      $(SRC)engrave.c  $(SRC)exper.c    $(SRC)explode.c \
 	$(SRC)files.c    $(SRC)fountain.c $(SRC)getpos.c   $(SRC)glyphs.c \
-	$(SRC)hack.c     $(SRC)iactions.c $(SRC)insight.c  $(SRC)invent.c \
+	$(SRC)hack.c     $(SRC)hackperm.c $(SRC)iactions.c $(SRC)insight.c \
+	$(SRC)invent.c \
 	$(SRC)isaac64.c  $(SRC)light.c    $(SRC)lock.c     $(SRC)mail.c \
 	$(SRC)makemon.c  $(SRC)mcastu.c   $(SRC)mdlib.c    $(SRC)mhitm.c \
 	$(SRC)mhitu.c    $(SRC)minion.c   $(SRC)mklev.c    $(SRC)mkmap.c \
@@ -612,9 +613,9 @@ luawildcards = asmodeus.lua baalz.lua bigrm-*.lua castle.lua fakewiz?.lua \
 MAKESRC       = $(U)makedefs.c
 
 MAKEDEFSOBJS  = $(OBJUTIL)makedefs.o $(OBJUTIL)monst$(HOST).o $(OBJUTIL)objects$(HOST).o \
-		$(OBJUTIL)date.o $(OBJUTIL)alloc.o $(OBJUTIL)panic.o
+		$(OBJUTIL)date.o $(OBJUTIL)alloc.o $(OBJUTIL)panic.o $(OBJUTIL)hackperm.o
 
-RECOVOBJS      = $(OBJUTIL)recover.o
+RECOVOBJS      = $(OBJUTIL)recover.o $(OBJUTIL)hackperm.o
 
 TILEFILES      = $(WSHR)monsters.txt $(WSHR)objects.txt $(WSHR)other.txt
 
@@ -670,7 +671,8 @@ COREOBJTTY = \
 	$(OBJTTY)drawing.o  $(OBJTTY)dungeon.o  $(OBJTTY)earlyarg.o $(OBJTTY)eat.o \
 	$(OBJTTY)end.o      $(OBJTTY)engrave.o  $(OBJTTY)exper.o    $(OBJTTY)explode.o \
 	$(OBJTTY)extralev.o $(OBJTTY)files.o    $(OBJTTY)fountain.o $(OBJTTY)getpos.o \
-	$(OBJTTY)glyphs.o   $(OBJTTY)iactions.o $(OBJTTY)hack.o     $(OBJTTY)insight.o \
+	$(OBJTTY)glyphs.o   $(OBJTTY)iactions.o $(OBJTTY)hack.o     $(OBJTTY)hackperm.o \
+	$(OBJTTY)insight.o \
 	$(OBJTTY)invent.o   $(OBJTTY)isaac64.o  $(OBJTTY)light.o    $(OBJTTY)lock.o \
 	$(OBJTTY)mail.o     $(OBJTTY)makemon.o  $(OBJTTY)mcastu.o   $(OBJTTY)mhitm.o \
 	$(OBJTTY)mhitu.o    $(OBJTTY)minion.o   $(OBJTTY)mklev.o    $(OBJTTY)mkmap.o \
@@ -733,7 +735,8 @@ COREOBJGUI = \
 	$(OBJGUI)drawing.o  $(OBJGUI)dungeon.o  $(OBJGUI)earlyarg.o $(OBJGUI)eat.o \
 	$(OBJGUI)end.o      $(OBJGUI)engrave.o  $(OBJGUI)exper.o    $(OBJGUI)explode.o \
 	$(OBJGUI)extralev.o $(OBJGUI)files.o    $(OBJGUI)fountain.o $(OBJGUI)getpos.o \
-	$(OBJGUI)glyphs.o   $(OBJGUI)iactions.o $(OBJGUI)hack.o     $(OBJGUI)insight.o \
+	$(OBJGUI)glyphs.o   $(OBJGUI)iactions.o $(OBJGUI)hack.o     $(OBJGUI)hackperm.o \
+	$(OBJGUI)insight.o \
 	$(OBJGUI)invent.o   $(OBJGUI)isaac64.o  $(OBJGUI)light.o    $(OBJGUI)lock.o \
 	$(OBJGUI)mail.o     $(OBJGUI)makemon.o  $(OBJGUI)mcastu.o   $(OBJGUI)mhitm.o \
 	$(OBJGUI)mhitu.o    $(OBJGUI)minion.o   $(OBJGUI)mklev.o    $(OBJGUI)mkmap.o \
@@ -1534,6 +1537,7 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	if exist $(DAT)options copy $(DAT)options $(GAMEDIR)
 	if exist $(DAT)porthelp copy $(DAT)porthelp $(GAMEDIR)
 	if exist $(DAT)ttyoptions copy $(DAT)ttyoptions $(GAMEDIR)
+	if exist $(DAT)usagehlp copy $(DAT)usagehlp $(GAMEDIR)
 ! ENDIF
 	echo binary built > $@
 
@@ -1941,7 +1945,8 @@ $(DAT)porthelp: $(MSWSYS)porthelp
 nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	$(DAT)rumors $(DAT)help $(DAT)hh $(DAT)cmdhelp $(DAT)keyhelp \
 	$(DAT)history $(DAT)opthelp $(DAT)optmenu $(DAT)wizhelp $(DAT)porthelp \
-	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute
+	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute \
+	$(DAT)usagehlp
 	@echo Building $@
 	@cd $(DAT)
 	@echo data >dlb.lst
@@ -1950,6 +1955,7 @@ nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	@if exist ttyoptions @echo ttyoptions >>dlb.lst
 	@if exist guioptions @echo guioptions >>dlb.lst
 	@if exist porthelp @echo porthelp >>dlb.lst
+	@if exist usagehlp @echo usagehlp >>dlb.lst
 	@echo rumors >>dlb.lst
 	@echo help >>dlb.lst
 	@echo hh >>dlb.lst
@@ -2054,7 +2060,7 @@ $(SRC)tiles.bmp: $(U)tile2bmp.exe $(TILEFILES)
 	@echo Creating 16x16 binary tile files (this may take some time)
 	@$(U)tile2bmp $@
 
-$(U)tile2bmp.exe: $(OBJUTIL)tile2bmp.o $(TEXT_IO) $(OBJUTIL)alloc.o $(OBJUTIL)panic.o
+$(U)tile2bmp.exe: $(OBJUTIL)tile2bmp.o $(TEXT_IO) $(OBJUTIL)alloc.o $(OBJUTIL)panic.o $(OBJUTIL)hackperm.o
 	@echo Linking $(@:\=/)
 	@$(link) $(LFLAGS) /PDB:"$(OBJUTIL)$(@B).PDB" /MAP:"$(OBJUTIL)$(@B).MAP" $(OUTLHACKLIB) -out:$@ @<<$(@B).lnk
 		$(OBJUTIL)tile2bmp.o
@@ -2062,6 +2068,7 @@ $(U)tile2bmp.exe: $(OBJUTIL)tile2bmp.o $(TEXT_IO) $(OBJUTIL)alloc.o $(OBJUTIL)pa
 		)
 		$(OBJUTIL)alloc.o
 		$(OBJUTIL)panic.o
+		$(OBJUTIL)hackperm.o
 <<
 
 $(U)til2bm32.exe: $(OBJUTIL)til2bm32.o $(TEXT_IO32)
@@ -2079,7 +2086,7 @@ $(OBJUTIL)tile2bmp.o: $(WSHR)tile2bmp.c $(HACK_H) $(TILE_H) $(MSWSYS)win32api.h
 #	$(Q)$(CC) $(CFLAGS) $(TTYDEF) $(CROSSCOMPILE) -I$(WSHR) /DPACKED_FILE /DTILE_X=32 /DTILE_Y=32 /Fo$@ $(WSHR)tile2bmp.c
 
 $(U)tile2x11.exe: $(OBJUTIL)tile2x11.o $(OBJUTIL)tiletext.o $(OBJUTIL)tiletxt.o $(OBJUTIL)alloc.o \
-		$(OBJUTIL)panic.o $(OBJUTIL)monst.o $(OBJUTIL)objects.o
+		$(OBJUTIL)panic.o $(OBJUTIL)monst.o $(OBJUTIL)objects.o $(OBJUTIL)hackperm.o
 	@echo Linking $(@:\=/)
 	@$(link) $(LFLAGS) /PDB:"$(OBJUTIL)$(@B).PDB" /MAP:"$(OBJUTIL)$(@B).MAP" -out:$@ @<<$(@B).lnk
 		$(OBJUTIL)tile2x11.o
@@ -2090,6 +2097,7 @@ $(U)tile2x11.exe: $(OBJUTIL)tile2x11.o $(OBJUTIL)tiletext.o $(OBJUTIL)tiletxt.o 
 		$(OBJUTIL)objects.o
 		$(OBJUTIL)alloc.o
 		$(OBJUTIL)panic.o
+		$(OBJUTIL)hackperm.o
 <<
 
 $(OBJUTIL)tile2x11.o: $(X11)tile2x11.c $(HACK_H) $(TILE_H) $(INCL)tile2x11.h
@@ -2237,8 +2245,8 @@ $(OBJGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDH
 #$(OBJGUI)cppregex.o: $(SSYS)cppregex.cpp $(HACK_H)
 #	$(Q)$(CC) $(CPPFLAGS) $(GUIDEF) $(CROSSCOMPILE) $(CROSSCOMPILE_TARGET) -Fo$@ $(SSYS)cppregex.cpp
 
-$(GAMEDIR)sysconf.template: $(UNIXSYS)sysconf $(MSWSYS)sysconf-addons.txt
-	copy $(UNIXSYS)sysconf+$(MSWSYS)sysconf-addons.txt $@
+$(GAMEDIR)sysconf.template: $(MSWSYS)sysconf $(MSWSYS)sysconf-addons.txt
+	copy $(MSWSYS)sysconf+$(MSWSYS)sysconf-addons.txt $@
 
 #===============================================================================
 # CROSSCOMPILE
@@ -2313,6 +2321,9 @@ $(OBJUTIL)objects.o: objects.c $(CONFIG_H) $(INCL)obj.h $(INCL)objclass.h \
 $(OBJUTIL)alloc.o: alloc.c $(CONFIG_H)
 	$(Q)$(CC) $(CFLAGS) $(TTYDEF) -Fo$@ alloc.c
 
+$(OBJUTIL)hackperm.o: hackperm.c $(CONFIG_H)
+	$(Q)$(CC) $(CFLAGS) $(TTYDEF) -Fo$@ hackperm.c
+
 #===================================================================
 # DAT dependencies
 #===================================================================
@@ -2364,7 +2375,8 @@ SFCTOOLOBJS = $(OBJUTIL)sfctool.o \
 	    $(OBJUTIL)sf-alloc.o $(OBJUTIL)sf-artifact.o $(OBJUTIL)sfdata.o \
 	    $(OBJUTIL)sf-date.o $(OBJUTIL)sf-decl.o $(OBJUTIL)sf-calendar.o \
 	    $(OBJUTIL)sf-cfgfiles.o $(OBJUTIL)sf-dungeon.o $(OBJUTIL)sf-end.o \
-	    $(OBJUTIL)sf-engrave.o $(OBJUTIL)sf-files.o $(OBJUTIL)sf-light.o \
+	    $(OBJUTIL)sf-engrave.o $(OBJUTIL)sf-files.o $(OBJUTIL)sf-hackperm.o \
+	    $(OBJUTIL)sf-light.o \
 	    $(OBJUTIL)sf-mdlib.o $(OBJUTIL)sf-mkmaze.o $(OBJUTIL)sf-mkroom.o \
 	    $(OBJUTIL)sf-monst.o $(OBJUTIL)sf-nhlua.o $(OBJUTIL)sf-objects.o \
 	    $(OBJUTIL)sf-o_init.o $(OBJUTIL)panic.o $(OBJUTIL)sf-region.o \
@@ -2423,6 +2435,8 @@ $(OBJUTIL)sf-engrave.o: $(SRC)engrave.c $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) $(SFFLAGS) -Fo$@ -c $(SRC)engrave.c
 $(OBJUTIL)sf-files.o: $(SRC)files.c $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) $(SFFLAGS) -Fo$@ -c $(SRC)files.c
+$(OBJUTIL)sf-hackperm.o: $(SRC)hackperm.c $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(SFFLAGS) -Fo$@ -c $(SRC)hackperm.c
 $(OBJUTIL)sf-light.o: $(SRC)light.c $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) $(SFFLAGS) -Fo$@ -c $(SRC)light.c
 $(OBJUTIL)sf-mdlib.o: $(SRC)mdlib.c $(HACK_H)
@@ -2456,7 +2470,7 @@ $(OBJUTIL)sf-windsys.o: $(MSWSYS)windsys.c $(HACK_H)
 
 $(UTIL)sftags.exe: $(OBJUTIL)sftags.o $(OBJUTIL)sf-alloc.o $(OBJUTIL)panic.o $(OUTLHACKLIB)
 	$(link) $(LFLAGS) /OUT:$@ $(OBJUTIL)sftags.o \
-		$(OBJUTIL)sf-alloc.o $(OBJUTIL)panic.o \
+		$(OBJUTIL)sf-alloc.o $(OBJUTIL)panic.o $(OBJUTIL)hackperm.o \
 		$(OUTLHACKLIB)
 $(OBJUTIL)sftags.o: $(UTIL)sftags.c $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) -Fo$@ -c $(UTIL)sftags.c
@@ -3071,6 +3085,7 @@ $(OBJTTY)fountain.o: fountain.c $(HACK_H)
 $(OBJTTY)getpos.o: getpos.c $(HACK_H)
 $(OBJTTY)glyphs.o: glyphs.c $(HACK_H)
 $(OBJTTY)hack.o: hack.c $(HACK_H)
+$(OBJTTY)hackperm.o: hackperm.c $(HACK_H)
 $(OBJTTY)hacklib.o: hacklib.c $(HACK_H)
 $(OBJTTY)iactions.o: iactions.c $(HACK_H)
 $(OBJTTY)insight.o: insight.c $(HACK_H)
@@ -3452,6 +3467,7 @@ $(OBJGUI)files.o: files.c $(HACK_H) $(INCL)dlb.h \
 $(OBJGUI)fountain.o: fountain.c $(HACK_H)
 $(OBJGUI)getpos.o: getpos.c $(HACK_H)
 $(OBJGUI)glyphs.o: glyphs.c $(HACK_H)
+$(OBJGUI)hackperm.o: hackperm.c $(HACK_H)
 $(OBJGUI)hack.o: hack.c $(HACK_H)
 $(OBJGUI)hacklib.o: hacklib.c $(HACK_H)
 $(OBJGUI)iactions.o: iactions.c $(HACK_H)

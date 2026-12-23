@@ -323,7 +323,9 @@ extern int midnight(void);
 extern int l_get_config_errors(lua_State *) NONNULLARG1;
 #endif
 #endif
+#ifdef SAVECONFIG
 extern int do_write_config_file(void);
+#endif
 extern boolean parse_config_line(char *) NONNULLARG1;
 #ifdef USER_SOUNDS
 extern boolean can_read_file(const char *) NONNULLARG1;
@@ -1271,6 +1273,14 @@ extern int inv_cnt(boolean);
 extern long money_cnt(struct obj *) NO_NNARGS;
 extern void spot_checks(coordxy, coordxy, schar);
 extern int rounddiv(long, int);
+
+/* ### hackperm.c ### */
+
+extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
+extern FILE *fcreate_userfile(const char *) NONNULLPTRS;
+extern boolean nh_drop_privs(struct nh_privs *) NONNULLARG1;
+extern void nh_regain_privs(struct nh_privs *) NONNULLARG1;
+extern boolean nh_surrender_privs(void);
 
 /* ### strutil.c ### */
 

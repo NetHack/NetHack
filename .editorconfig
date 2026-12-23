@@ -1,0 +1,49 @@
+# $NHDT-Header: NetHack 5.0 .editorconfig 2026/12/21_20:52:49 NetHack-5.0:1.0 $
+# Copyright (c) Patric Mueller 2026.
+# NetHack may be freely redistributed.  See license for details.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+max_line_length = 78
+
+# Makefiles and nmake scripts need hard tabs
+[{Makefile*,GNUmakefile*,*.mak}]
+indent_style = tab
+indent_size = tab
+tab_width = 8
+
+[*.{yml,yaml}]
+indent_size = 2
+
+# map definitions may use trailing spaces for alignment
+[dat/*.lua]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Visual Studio files
+[*.vcxproj]
+charset = unset
+end_of_line = crlf
+insert_final_newline = false
+indent_size = 2
+
+[*.sln]
+charset = unset
+end_of_line = crlf
+indent_style = tab
+
+[*.{xml,props}]
+indent_size = 2
+
+[nhlua/lua/**]
+indent_size = 2
+
+[.git/COMMIT_EDITMSG]
+max_line_length = 72

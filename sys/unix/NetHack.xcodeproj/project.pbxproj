@@ -209,6 +209,10 @@
 		F5857AA22DED026700A8CB4F /* version.c in Sources */ = {isa = PBXBuildFile; fileRef = 31B8A32721A238010055BD01 /* version.c */; };
 		F5857AA42DED032D00A8CB4F /* cfgfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = F5857AA32DED032C00A8CB4F /* cfgfiles.c */; };
 		F5857AA62DED03BB00A8CB4F /* sfbase.c in Sources */ = {isa = PBXBuildFile; fileRef = F5857AA52DED03BB00A8CB4F /* sfbase.c */; };
+		F599E52430DAF58800EA4ADD /* hackperm.c in Sources */ = {isa = PBXBuildFile; fileRef = F599E52330DAF58800EA4ADD /* hackperm.c */; };
+		F599E52630DAF5F000EA4ADD /* hackperm.c in Sources */ = {isa = PBXBuildFile; fileRef = F599E52530DAF5F000EA4ADD /* hackperm.c */; };
+		F599E52830DAF5FD00EA4ADD /* hackperm.c in Sources */ = {isa = PBXBuildFile; fileRef = F599E52730DAF5FD00EA4ADD /* hackperm.c */; };
+		F599E52C30DAF64000EA4ADD /* hackperm.c in Sources */ = {isa = PBXBuildFile; fileRef = F599E52B30DAF64000EA4ADD /* hackperm.c */; };
 		F5E1A4CF2FA2F74C0014D115 /* macuuid.m in Sources */ = {isa = PBXBuildFile; fileRef = F5E1A4CE2FA2F74C0014D115 /* macuuid.m */; };
 		F5E66A222F7D4B30000E30B7 /* earlyarg.c in Sources */ = {isa = PBXBuildFile; fileRef = F5E66A212F7D4B30000E30B7 /* earlyarg.c */; };
 /* End PBXBuildFile section */
@@ -637,6 +641,10 @@
 		F54C1AE42E43D22A006CAA8E /* sfprocs.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = sfprocs.h; path = ../../include/include/sfprocs.h; sourceTree = "<group>"; };
 		F5857AA32DED032C00A8CB4F /* cfgfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = cfgfiles.c; path = ../../src/cfgfiles.c; sourceTree = "<group>"; };
 		F5857AA52DED03BB00A8CB4F /* sfbase.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = sfbase.c; path = ../../src/sfbase.c; sourceTree = "<group>"; };
+		F599E52330DAF58800EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
+		F599E52530DAF5F000EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
+		F599E52730DAF5FD00EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
+		F599E52B30DAF64000EA4ADD /* hackperm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = hackperm.c; path = ../../src/hackperm.c; sourceTree = "<group>"; };
 		F5E1A4CE2FA2F74C0014D115 /* macuuid.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = macuuid.m; sourceTree = "<group>"; };
 		F5E66A212F7D4B30000E30B7 /* earlyarg.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = earlyarg.c; path = ../../src/earlyarg.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -698,6 +706,10 @@
 		3189576821A1FCC100FB2ABE = {
 			isa = PBXGroup;
 			children = (
+				F599E52B30DAF64000EA4ADD /* hackperm.c */,
+				F599E52330DAF58800EA4ADD /* hackperm.c */,
+				F599E52530DAF5F000EA4ADD /* hackperm.c */,
+				F599E52730DAF5FD00EA4ADD /* hackperm.c */,
 				872AE36E30642123002F3E28 /* revision.c */,
 				F5E1A4CE2FA2F74C0014D115 /* macuuid.m */,
 				F5E66A212F7D4B30000E30B7 /* earlyarg.c */,
@@ -1839,6 +1851,7 @@
 				31B8A3C621A238060055BD01 /* dbridge.c in Sources */,
 				31B8A38521A238060055BD01 /* rnd.c in Sources */,
 				31B8A38B21A238060055BD01 /* topten.c in Sources */,
+				F599E52C30DAF64000EA4ADD /* hackperm.c in Sources */,
 				5462D14823E7B19200969423 /* insight.c in Sources */,
 				31B8A41321A23F650055BD01 /* version.c in Sources */,
 				31B8A3BB21A238060055BD01 /* allmain.c in Sources */,
@@ -1986,6 +1999,7 @@
 				31B8A31021A20DC10055BD01 /* monst.c in Sources */,
 				31B8A30F21A20DC10055BD01 /* objects.c in Sources */,
 				31B8A30C21A20D8B0055BD01 /* makedefs.c in Sources */,
+				F599E52830DAF5FD00EA4ADD /* hackperm.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1996,6 +2010,7 @@
 				F5857AA22DED026700A8CB4F /* version.c in Sources */,
 				54BD340D2D8B70350073C484 /* hacklib.c in Sources */,
 				31B8A45221A26A750055BD01 /* recover.c in Sources */,
+				F599E52630DAF5F000EA4ADD /* hackperm.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2008,6 +2023,7 @@
 				31B8A45E21A26ACF0055BD01 /* dlb.c in Sources */,
 				31B8A46021A26AE70055BD01 /* dlb_main.c in Sources */,
 				31B8A46221A26B020055BD01 /* alloc.c in Sources */,
+				F599E52430DAF58800EA4ADD /* hackperm.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

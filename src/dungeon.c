@@ -1025,7 +1025,7 @@ init_dungeon_dungeons(
 {
     char *dgn_name, *dgn_bonetag, *dgn_protoname, *dgn_fill;
     char *dgn_themerms;
-    int dgn_base, dgn_range, dgn_align, dgn_entry, dgn_chance, dgn_flags;
+    int dgn_base, dgn_range, dgn_d_align, dgn_align, dgn_entry, dgn_chance, dgn_flags;
 
     dgn_name = get_table_str(L, "name");
     /* TODO: accept single char or "none" for bonetag */
@@ -1033,7 +1033,8 @@ init_dungeon_dungeons(
     dgn_protoname = get_table_str_opt(L, "protofile", emptystr);
     dgn_base = get_table_int(L, "base");
     dgn_range = get_table_int_opt(L, "range", 0);
-    dgn_align = get_dgn_align(L);
+    dgn_d_align = get_dgn_align(L);
+    dgn_align = ((dgn_d_align & D_ALIGN_MASK) >> 4);
     dgn_entry = get_table_int_opt(L, "entry", 0);
     dgn_chance = get_table_int_opt(L, "chance", 100);
     dgn_flags = get_dgn_flags(L);

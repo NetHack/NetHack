@@ -75,7 +75,7 @@ MAKEOBJS = makedefs.obj,$(NAMEOBJ1)
 RECOVOBJS = recover.obj
 
 # object files for dlb utility
-DLBOBJS = dlb_main.obj,panic.obj,$(SRC)alloc.obj,$(SRC)dlb.obj
+DLBOBJS = dlb_main.obj,panic.obj,$(SRC)alloc.obj,$(SRC)hackperm.obj,$(SRC)dlb.obj
 
 
 #	fake target
@@ -150,8 +150,8 @@ TXT2PPM    = $(UTL)txt2ppm.exe;
 TILE2X11   = $(UTL)tile2x11.exe;
 TILEUTILS  = $(TILEMAP),$(GIF2TXT),$(TXT2PPM),$(TILE2X11)
 TEXTIO	   = $(UTL)tiletxt.obj,tiletext.obj,$(NAMEOBJS),$(SRC)vmsmisc.obj
-GIFREADERS = gifread.obj,panic.obj,$(SRC)alloc.obj
-PPMWRITERS = ppmwrite.obj,panic.obj,$(SRC)alloc.obj
+GIFREADERS = gifread.obj,panic.obj,$(SRC)alloc.obj,$(SRC)hackperm.obj
+PPMWRITERS = ppmwrite.obj,panic.obj,$(SRC)alloc.obj,$(SRC)hackperm.obj
 
 tileutils : $(TILEUTILS)
 	@ $(NOOP)
@@ -188,6 +188,11 @@ tile2x11.obj : $(HACK_H) $(INC)tile.h $(INC)tile2x11.h $(WINX11)tile2x11.c
 $(SRC)alloc.obj : $(SRC)alloc.c $(CONFIG_H)
 	$(CD) $(SRC)
 	$(MAKE)$(MAKEFLAGS) alloc.obj
+      @ $(CD) $(UTL)
+
+$(SRC)hackperm.obj : $(SRC)hackperm.c $(CONFIG_H)
+	$(CD) $(SRC)
+	$(MAKE)$(MAKEFLAGS) hackperm.obj
       @ $(CD) $(UTL)
 
 $(SRC)monst.obj : $(SRC)monst.c $(CONFIG_H)

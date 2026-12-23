@@ -45,6 +45,7 @@
     <ClCompile Include="$(SrcDir)end.c" />
     <ClCompile Include="$(SrcDir)engrave.c" />
     <ClCompile Include="$(SrcDir)files.c" />
+    <ClCompile Include="$(SrcDir)hackperm.c" />
     <ClCompile Include="$(SrcDir)light.c" />
     <ClCompile Include="$(SrcDir)mkmaze.c" />
     <ClCompile Include="$(SrcDir)mkroom.c" />

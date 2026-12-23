@@ -813,10 +813,8 @@ void
 chdirx(const char *dir, boolean wr UNUSED)
 {
     if (dir) {
-#ifdef SECURE
-        (void) setgid(getgid());
-        (void) setuid(getuid()); /* Ron Wessels */
-#endif
+        if (!nh_surrender_privs())
+            error("Unable to give up permissions.");
     } else {
         /* non-default data files is a sign that scores may not be
          * compatible, or perhaps that a binary not fitting this

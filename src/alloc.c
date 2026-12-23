@@ -13,7 +13,7 @@
 #include "nhlua.h"
 #endif
 
-
+extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
 /*#define FITSint(x) FITSint_(x, __func__, __LINE__)*/
 extern int FITSint_(LUA_INTEGER, const char *, int) NONNULLARG2;
 /*#define FITSuint(x) FITSuint_(x, __func__, __LINE__)*/
@@ -144,7 +144,7 @@ heapmon_init(void)
     char *logname = getenv("NH_HEAPLOG");
 
     if (logname && *logname)
-        heaplog = fopen(logname, "w");
+        heaplog = fopen_userfile(logname, "w");
     tried_heaplog = TRUE;
 }
 

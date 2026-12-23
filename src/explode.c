@@ -553,7 +553,8 @@ explode(
                         /* inside_engulfer: <xx,yy> == <u.ux,u.uy> */
                         if (cansee(xx, yy) || inside_engulfer)
                             pline("%s resists the %s%s!", Monnam(mtmp),
-                                  unmorphed_str ? s_suffix(unmorphed_str) : str,
+                                  unmorphed_str ? s_suffix(unmorphed_str)
+                                                : str,
                                   unmorphed_str ? " explosion" : "");
                         mdam = (dam + 1) / 2;
                     }
@@ -595,9 +596,8 @@ explode(
                                                                 : "killed");
                         xkilled(mtmp, XKILL_NOMSG | XKILL_NOCONDUCT | xkflg);
                     } else {
-                        if (xkflg)
-                            adtyp = AD_RBRE; /* no corpse */
-                        monkilled(mtmp, "", (int) adtyp);
+                        /* AD_RBRE prevents corpse */
+                        monkilled(mtmp, "", xkflg ? AD_RBRE : (int) adtyp);
                     }
                 } else if (!svc.context.mon_moving) {
                     /* all affected monsters, even if mdef is set */

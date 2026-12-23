@@ -110,8 +110,8 @@ $(VSBINDIR)\symbols.template: $(BinDir)\symbols.template
 	copy /Y $(BinDir)\symbols.template $@
 $(VSBINDIR)\nethackrc.template: $(BinDir)\nethackrc.template
 	copy /Y $(BinDir)\nethackrc.template $@
-$(VSBINDIR)\sysconf.template: $(UNIXSYS)\sysconf $(MSWSYS)\sysconf-addons.txt
-	copy /Y $(UNIXSYS)\sysconf+$(MSWSYS)\sysconf-addons.txt $@
+$(VSBINDIR)\sysconf.template: $(MSWSYS)\sysconf $(MSWSYS)\sysconf-addons.txt
+	copy /Y $(MSWSYS)\sysconf+$(MSWSYS)\sysconf-addons.txt $@
 
 $(VSBINDIR)\record:
 	-if not exist $(VSBINDIR)\record. goto>$(VSBINDIR)\record.

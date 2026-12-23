@@ -1,4 +1,4 @@
-$NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/11/06_18:21:11 NetHack-5.0:1.108 $
+$NHDT-Header: NetHack 5.0 fixes5-0-1.txt 2026/12/21_11:50:00 NetHack-5.0:1.108 $
 Copyright (c) Michael Allison 2026.
 NetHack may be freely redistributed.  See license for details.
 	
@@ -71,7 +71,7 @@ thrown ball travel did not check for regions (pr #1595 by copperwater)
 remove deprecated option --version:paste
 the timeout for stasis wasn't decrementing while off-level; ensure the elapsed
 	 time is taken into consideration upon return to the level
-Some optimizations of the glyph lookup - don't produce names for swallow
+some optimizations of the glyph lookup - don't produce names for swallow
 	glyphs that can never appear to speed up the building of the
 	glyph index in populate_glyphname_hash_indices; build a sorted
 	index for loadsyms so that it can be searched with bsearch
@@ -149,7 +149,7 @@ when snuffing out potions of oil, check for obj->quan > 1 and adjust the
 	messages accordingly
 win/tty/wintty.c had a variable declaration immediately after a switch
 	"default:", which isn't allowed in C99 (pr #1766 by ameliemcm)
-Suppress price quote when object not seen up close (pr #1765 by ars3niy)
+suppress price quote when object not seen up close (pr #1765 by ars3niy)
 recognize timed monster sleep when checking resistance to light-induced
 	blindness, without treating paralysis or armor delays as sleep
 Master Key of Thievery for autounlock didn't behave the same as applying
@@ -170,6 +170,26 @@ if a priest(ess) of Foo got polymorphed, monster name formatting continued
 	to describe him/her as priest(ess) rather than "<monster> of Foo"
 clairvoyance didn't remove "remembered, unseen creature" symbol or tile when
 	detecting a spot where that was no longer relevant
+if a spellbook became blank while the hero was reading it without the hero
+	being interrupted, the "spell of blank paper" could be learned and
+	a divide by 0 crash would occur if/when the chance to successfully
+	cast it was calculated
+a price change could hang with two bills on a level
+a potion breaking on the stairs could crash a punished hero's game
+a shopkeeper's long worm tail could get left where
+	it was during #wizfliplevel
+code for magic portal, that a wizard wished for, read outside dungeons[]
+"(null) was trapped" after a fatal riding accident
+s_suffix("") reads before its buffer
+without themed rooms, ordinary levels got no doors or corridors: join()
+	finds no roomn
+des.object() returns an object that merged into a monster's inventory
+a dungeon's alignment was never used
+non-co-aligned altars and monsters were drawing their alignment twice
+	or three times
+align_shift() was keeping the previous level's alignment within a turn
+if an explosion of fire destroyed a paper golem, the damage type was changed
+	and inadvertently protected further monsters from the blast
 
 
 Platform- and/or Interface-Specific Fixes
@@ -322,6 +342,11 @@ musl: musl libc does not have __sighandler_t so don't use it in the
 tty: allow custom glyph colors if they're basic 16 nethack colors
 	on terminals with less than 256 colors
 tty: fix uninitialized framecolor
+Unix: since setuid() and setgid() can fail on some systems, check for
+	that and don't proceed
+Unix: use seteuid()/setegid() for checking whether the user can access
+	files, not access() which has a race condition
+Unix: correctly verify file permissions when using #saveoptions
 WASM: resolve some build failures in 'make CROSS_TO_WASM=1'
 WASM: hints file cross-pre2.500 update to CFLAGS to include -DNHUUID
 Windows: don't demand keypress on intentional exit
@@ -422,8 +447,8 @@ Code Cleanup and Reorganization
 -------------------------------
 add Contributing.md with some guidelines for making a pull request that
 	is in an acceptable format
-Make all top-level .md files subject to nhsub substitutions
-Fix subst for luahelper
+make all top-level .md files subject to nhsub substitutions
+fix subst for luahelper
 Amiga: delete dead files and dead-macro code
 Amiga: delete the .p prototype headers
 Amiga: drop #if 0 dead-code blocks
