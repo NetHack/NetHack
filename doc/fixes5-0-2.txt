@@ -1,0 +1,26 @@
+$NHDT-Header: NetHack 5.0 fixes5-0-2.txt 2026/12/23_11:50:00 NetHack-5.0:1.108 $
+Copyright (c) Patric Mueller, 2026.
+NetHack may be freely redistributed.  See license for details.
+	
+General Fixes and Modified Features
+-----------------------------------
+
+
+Platform- and/or Interface-Specific Fixes
+-----------------------------------------
+
+
+General New Features
+--------------------
+
+
+Platform- and/or Interface-Specific New Features
+------------------------------------------------
+
+
+NetHack Community Patches (or Variation) Included
+-------------------------------------------------
+
+
+Code Cleanup and Reorganization
+-------------------------------
