@@ -1721,9 +1721,8 @@ docompress_file(const char *filename, boolean uncomp)
             redirect(filename, RDBMODE, stdin, uncomp);
             redirect(cfn, WRBMODE, stdout, uncomp);
         }
-        (void) setgid(getgid());
-        (void) setuid(getuid());
-        (void) execv(args[0], (char *const *) args);
+        if (nh_surrender_privs())
+            (void) execv(args[0], (char *const *) args);
         perror((char *) 0);
         (void) fprintf(stderr, "Exec to %scompress %s failed.\n",
                        uncomp ? "un" : "", filename);
@@ -2494,7 +2493,7 @@ unlock_file(const char *filename)
 
 /* ----------  BEGIN FILE PERMISSIONS HANDLING ----------- */
 
-/* fopen_userfile() has been relocated to hacklib.h so
+/* fopen_userfile() has been relocated to hackperm.c so
    NetHack and utilities can use it */
 
 /* ----------  END FILE PERMISSIONS HANDLING ----------- */

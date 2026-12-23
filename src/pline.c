@@ -661,16 +661,12 @@ execplinehandler(const char *line)
         args[0] = sysopt.msghandler;
         args[1] = line;
         args[2] = NULL;
-        if (setgid(getgid()) == -1) {
-            _exit(EXIT_FAILURE);
-        }
-        if (setuid(getuid()) == -1) {
-            _exit(EXIT_FAILURE);
-        }
-        (void) execv(args[0], (char *const *) args);
+        if (nh_surrender_privs())
+            (void) execv(args[0], (char *const *) args);
+
         perror((char *) 0);
         (void) fprintf(stderr, "Exec to message handler %s failed.\n", sysopt.msghandler);
-        nh_terminate(EXIT_FAILURE);
+        _exit(EXIT_FAILURE); /* forked child */
     } else if (f > 0) {
         int status;
 

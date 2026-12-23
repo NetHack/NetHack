@@ -72,6 +72,12 @@ the file NewInstall.unx.
     you'll need to go back and set FCMASK to 0666 in unixconf.h and let
     everybody fiddle with the files NetHack creates.)
 
+    When NetHack is setuid or setgid, it uses the permissions of whoever is
+    running it, not its own, for files which belong to that person:  the
+    run-time configuration file, wizkit file, and dumplog.  The sysconf file
+    and everything else in the playground only need to be accessible to
+    NetHack itself.
+
     If the tbl, nroff or col commands are not available on your system,
     edit the doc/Makefile and change the GUIDECMD as directed.
 

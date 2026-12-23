@@ -12,8 +12,8 @@
 #ifndef LUA_INTEGER
 #include "nhlua.h"
 #endif
-#include "hacklib.h"
 
+extern FILE *fopen_userfile(const char *, const char *) NONNULLPTRS;
 /*#define FITSint(x) FITSint_(x, __func__, __LINE__)*/
 extern int FITSint_(LUA_INTEGER, const char *, int) NONNULLARG2;
 /*#define FITSuint(x) FITSuint_(x, __func__, __LINE__)*/
