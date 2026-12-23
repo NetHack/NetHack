@@ -2351,7 +2351,10 @@ use_tinning_kit(struct obj *obj)
         } else {
             pline("Tinning %s without wearing gloves is a fatal mistake...",
                   corpse_name);
-            Sprintf(kbuf, "trying to tin %s without gloves", corpse_name);
+            i18n_names_suspend(1); /* a cause of death stays English */
+            Sprintf(kbuf, "trying to tin %s without gloves",
+                    an(cxname(corpse)));
+            i18n_names_suspend(-1);
         }
         instapetrify(kbuf);
     }
@@ -2413,12 +2416,16 @@ use_unicorn_horn(struct obj **optr)
 
     if (obj && obj->cursed) {
         long lcount = (long) rn1(90, 10);
+        char *cause;
 
         switch (rn2(13) / 2) { /* case 6 is half as likely as the others */
         case 0:
+            i18n_names_suspend(1); /* a cause of death stays English */
+            cause = xname(obj);
+            i18n_names_suspend(-1);
             make_sick((Sick & TIMEOUT) ? (Sick & TIMEOUT) / 3L + 1L
                                        : (long) rn1(ACURR(A_CON), 20),
-                      xname(obj), TRUE, SICK_NONVOMITABLE);
+                      cause, TRUE, SICK_NONVOMITABLE);
             break;
         case 1:
             make_blinded(BlindedTimeout + lcount, TRUE);
@@ -3424,6 +3431,11 @@ use_whip(struct obj *obj)
                         Strcpy(kbuf, (otmp->quan == 1L) ? an(onambuf)
                                                         : onambuf);
                         pline("Snatching %s is a fatal mistake.", kbuf);
+                        i18n_names_suspend(1); /* cause of death: English */
+                        Strcpy(kbuf, cxname(otmp));
+                        if (otmp->quan == 1L)
+                            Strcpy(kbuf, an(kbuf));
+                        i18n_names_suspend(-1);
                         /* corpse probably has a rot timer but is now
                            OBJ_FREE; end of game cleanup will panic if
                            it isn't part of current level; plus it would

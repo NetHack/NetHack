@@ -1397,7 +1397,7 @@ mon_break_armor(struct monst *mon, boolean polyspot)
 
             You("touch %s.", mon_nam(u.usteed));
             Sprintf(buf, "falling off %s",
-                    an(pmname(u.usteed->data, Mgender(u.usteed))));
+                    killer_an(pmname(u.usteed->data, Mgender(u.usteed))));
             instapetrify(buf);
         }
         dismount_steed(DISMOUNT_FELL);

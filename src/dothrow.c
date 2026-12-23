@@ -903,7 +903,7 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             /* this is a bodily collision, so check for body armor */
             && !uarmu && !uarm && !uarmc) {
             Sprintf(svk.killer.name, "bumping into %s",
-                    an(pmname(mon->data, NEUTRAL)));
+                    killer_an(pmname(mon->data, NEUTRAL)));
             instapetrify(svk.killer.name);
         }
         if (touch_petrifies(gy.youmonst.data)
@@ -1086,12 +1086,14 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
         }
         /* and whether hero is turned to stone by being touched by 'mon' */
         if (touch_petrifies(mon->data) && !(uarmu || uarm || uarmc)) {
+            i18n_names_suspend(1); /* a cause of death stays English */
             Snprintf(svk.killer.name, sizeof svk.killer.name,
                      "being hit by %s",
                      /* combine m_monnam() and noname_monnam():
                         "{your,a} hurtling cockatrice" w/o assigned name */
                      x_monnam(mon, mon->mtame ? ARTICLE_YOUR : ARTICLE_A,
                               "hurtling", EXACT_NAME | SUPPRESS_NAME, FALSE));
+            i18n_names_suspend(-1);
             instapetrify(svk.killer.name);
             newsym(u.ux, u.uy);
         }

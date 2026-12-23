@@ -626,6 +626,7 @@ wielding_corpse(
             (how && is_gloves(how)) ? "now wield" : "are wielding",
             corpse_xname(obj, (const char *) 0, CXN_ARTICLE),
             makeplural(body_part(HAND)));
+        i18n_names_suspend(1); /* a cause of death stays English */
         /* "removing" ought to be "taking off" but that makes the
            tombstone text more likely to be truncated */
         if (how)
@@ -636,6 +637,7 @@ wielding_corpse(
             Strcpy(hbuf, "resistance timing out");
         Snprintf(kbuf, sizeof kbuf, "%s while wielding %s",
                  hbuf, killer_xname(obj));
+        i18n_names_suspend(-1);
         instapetrify(kbuf);
         /* life-saved or got poly'd into a stone golem; can't continue
            wielding cockatrice corpse unless have now become resistant */

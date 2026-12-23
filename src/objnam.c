@@ -2091,6 +2091,20 @@ killer_xname(struct obj *obj)
     return buf;
 }
 
+/* an() for a cause of death.  The name is English, as the whole cause is,
+   but the player's language can spell it the same way ("goblin"), and then
+   an() would give it that language's article. */
+char *
+killer_an(const char *str)
+{
+    char *res;
+
+    i18n_names_suspend(1);
+    res = an(str);
+    i18n_names_suspend(-1);
+    return res;
+}
+
 /* xname,doname,&c with long results reformatted to omit some stuff */
 char *
 short_oname(

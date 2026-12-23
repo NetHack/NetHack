@@ -721,7 +721,9 @@ nh_timeout(void)
                     if (type_is_pname(&mons[m_idx])) {
                         svk.killer.format = KILLED_BY;
                     } else if (mons[m_idx].geno & G_UNIQ) {
+                        i18n_names_suspend(1); /* the name is English */
                         Strcpy(svk.killer.name, the(svk.killer.name));
+                        i18n_names_suspend(-1);
                         svk.killer.format = KILLED_BY;
                     }
                 }
@@ -1323,7 +1325,7 @@ slip_or_trip(void)
         if (!uarmf && otmp->otyp == CORPSE
             && touch_petrifies(&mons[otmp->corpsenm]) && !Stone_resistance) {
             Sprintf(svk.killer.name, "tripping over %s corpse",
-                    an(mons[otmp->corpsenm].pmnames[NEUTRAL]));
+                    killer_an(mons[otmp->corpsenm].pmnames[NEUTRAL]));
             instapetrify(svk.killer.name);
         }
     } else if ((HFumbling & FROMOUTSIDE) || (is_ice(u.ux, u.uy) && !rn2(3))) {

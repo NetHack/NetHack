@@ -70,7 +70,7 @@ use_saddle(struct obj *otmp)
         You("touch %s.", mon_nam(mtmp));
         if (!(poly_when_stoned(gy.youmonst.data) && polymon(PM_STONE_GOLEM))) {
             Sprintf(kbuf, "attempting to saddle %s",
-                    an(pmname(mtmp->data, Mgender(mtmp))));
+                    killer_an(pmname(mtmp->data, Mgender(mtmp))));
             instapetrify(kbuf);
         }
     }
@@ -290,7 +290,7 @@ mount_steed(
 
         You("touch %s.", mon_nam(mtmp));
         Sprintf(kbuf, "attempting to ride %s",
-                an(pmname(mtmp->data, Mgender(mtmp))));
+                killer_an(pmname(mtmp->data, Mgender(mtmp))));
         instapetrify(kbuf);
     }
     if (!mtmp->mtame || mtmp->isminion) {
@@ -347,12 +347,14 @@ mount_steed(
         }
         You("slip while trying to get on %s.", mon_nam(mtmp));
 
+        i18n_names_suspend(1); /* a cause of death stays English */
         Sprintf(buf, "slipped while mounting %s",
                 /* "a saddled mumak" or "a saddled pony called Dobbin" */
                 x_monnam(mtmp, ARTICLE_A, (char *) 0,
                          SUPPRESS_IT | SUPPRESS_INVISIBLE
                              | SUPPRESS_HALLUCINATION,
                          TRUE));
+        i18n_names_suspend(-1);
         losehp(Maybe_Adjust_Phys(rn1(5, 10), STRANGE_OBJECT), buf,
                NO_KILLER_PREFIX);
         return (FALSE);

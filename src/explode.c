@@ -1085,8 +1085,8 @@ mon_explodes(
 
     if (recent_altform != NON_PM && is_shapeshifter(mon->data)) {
         Sprintf(svk.killer.name, "explosion of %s morphed into %s",
-                an(pmname(mon->data, Mgender(mon))),
-                an(pmname(&mons[recent_altform], Mgender(mon))));
+                killer_an(pmname(mon->data, Mgender(mon))),
+                killer_an(pmname(&mons[recent_altform], Mgender(mon))));
     } else {
         Sprintf(svk.killer.name, "%s explosion",
                 s_suffix(pmname(mon->data, Mgender(mon))));

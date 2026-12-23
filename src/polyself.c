@@ -1030,7 +1030,7 @@ polymon(int mntmp)
             pline("No longer petrify-resistant, you touch %s.",
                   mon_nam(u.usteed));
             Sprintf(buf, "riding %s",
-                    an(pmname(u.usteed->data, Mgender(u.usteed))));
+                    killer_an(pmname(u.usteed->data, Mgender(u.usteed))));
             instapetrify(buf);
         }
         if (!can_ride(u.usteed))
@@ -1933,7 +1933,11 @@ dohide(void)
                 pline("Hiding under %s is a fatal mistake...", corpse_name);
             else
                 pline("Hiding under %ss is a fatal mistake...", corpse_name);
-            Sprintf(kbuf, "hiding under %s%s", corpse_name, plur(ct));
+            i18n_names_suspend(1); /* a cause of death stays English */
+            corpse_name = cxname(otop);
+            Sprintf(kbuf, "hiding under %s%s",
+                    (ct == 1) ? an(corpse_name) : corpse_name, plur(ct));
+            i18n_names_suspend(-1);
             instapetrify(kbuf);
             /* only reach here if life-saved */
             u.uundetected = 0;

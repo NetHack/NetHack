@@ -377,11 +377,11 @@ death_inflicted_by(
            shape changed, it won't be a vampshifter or mimic since they
            can't cast spells */
         if (!type_is_pname(champtr) && !the_unique_pm(mptr))
-            realnm = an(realnm);
+            realnm = killer_an(realnm);
         Sprintf(eos(outbuf), " inflicted by %s%s",
                 the_unique_pm(mptr) ? "the " : "", realnm);
         if (champtr != mptr)
-            Sprintf(eos(outbuf), " imitating %s", an(fakenm));
+            Sprintf(eos(outbuf), " imitating %s", killer_an(fakenm));
     }
     return outbuf;
 }
