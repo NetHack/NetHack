@@ -55708,6 +55708,13 @@ msgstr "Voli giù in un pozzo!"
 msgid "You fall down a shaft!"
 msgstr "Precipiti in un pozzo!"
 
+#. buffer
+#. %1$s = ceiling(u.ux, u.uy) [terrain: noun]
+#: src/trap.c:979
+#, c-format
+msgid "The hole in the %s above you closes up."
+msgstr "Il buco %{the:in}1$s sopra di te si richiude."
+
 #: src/trap.c:997
 msgid "The statue disappears!"
 msgstr "La statua scompare!"
@@ -79011,3 +79018,528 @@ msgstr "Senti odore di gas di palude!"
 #: src/zap.c:3086
 msgid "Your vision quickly clears."
 msgstr "La tua vista si schiarisce subito."
+
+#. %1$s = e_nam(etmp)
+#: src/dbridge.c:590
+#, c-format
+msgid "The portcullis misses %s!"
+msgstr "La saracinesca manca %s!"
+
+#. %1$s = fruitnames_i18n()
+#: src/do.c:568
+#, c-format
+msgid "You smell rotten %s."
+msgstr "Senti odore di %s in putrefazione."
+
+#. whole message given to pline1()
+#: src/dokick.c:782
+msgid "Thwwpingg!"
+msgstr "Tuiiing!"
+
+#. %1$s = Monnam(mtmp), %2$s = owner
+#: src/explode.c:553
+#, c-format
+msgid "%s is caught in the %s explosion!"
+msgstr "%1$s è travolt%{1:o|a|i|e} dall'esplosione %{the:di}2$s!"
+
+#. %1$s = Monnam(mtmp), %2$s = i18n_gettext(str)
+#: src/explode.c:556
+#, c-format
+msgid "%s is caught in the %s!"
+msgstr "%s è travolt%{1:o|a|i|e} da %s!"
+
+#. %1$s = Monnam(mtmp), %2$s = owner
+#: src/explode.c:588
+#, c-format
+msgid "%s resists the %s explosion!"
+msgstr "%1$s resiste all'esplosione %{the:di}2$s!"
+
+#. %1$s = Monnam(mtmp), %2$s = i18n_gettext(str)
+#: src/explode.c:591
+#, c-format
+msgid "%s resists the %s!"
+msgstr "%s resiste a %s!"
+
+#. %1$s = owner
+#: src/explode.c:659
+#, c-format
+msgid "You are caught in the %s explosion!"
+msgstr "Sei travolt%{u:o|a} dall'esplosione %{the:di}1$s!"
+
+#. %1$s = i18n_gettext(str)
+#: src/explode.c:661
+#, c-format
+msgid "You are caught in the %s!"
+msgstr "Sei travolt%{u:o|a} da %s!"
+
+#. %1$s = s_suffix(Mn)
+#: src/lock.c:966
+#, c-format
+msgid "%s tail blocks the way!"
+msgstr "La coda %{:di}1$s blocca la strada!"
+
+#. %1$s = Mn
+#: src/lock.c:968
+#, c-format
+msgid "%s blocks the way!"
+msgstr "%s blocca la strada!"
+
+#. %1$s = seducer, %2$s = str
+#: src/mhitu.c:2430
+#, c-format
+msgid "%s takes off your %s."
+msgstr "%1$s ti toglie %{the}2$s."
+
+#. %1$s = str
+#: src/mhitu.c:2441
+#, c-format
+msgid "\"Take off your %s; let's get a little closer.\""
+msgstr "\"Togliti %{the}1$s; avviciniamoci un po' di più.\""
+
+#. %1$s = str
+#: src/mhitu.c:2443
+#, c-format
+msgid "\"Take off your %s; it's in the way.\""
+msgstr "\"Togliti %{the}1$s; è d'intralcio.\""
+
+#. %1$s = str
+#: src/mhitu.c:2445
+#, c-format
+msgid "\"Take off your %s; let me rub your feet.\""
+msgstr "\"Togliti %{the}1$s; lascia che ti massaggi i piedi.\""
+
+#. %1$s = str
+#: src/mhitu.c:2447
+#, c-format
+msgid "\"Take off your %s; they're too clumsy.\""
+msgstr "\"Togliti %{the}1$s; sono troppo ingombranti.\""
+
+#. %1$s = str
+#: src/mhitu.c:2449
+#, c-format
+msgid "\"Take off your %s; let me massage you.\""
+msgstr "\"Togliti %{the}1$s; lascia che ti massaggi.\""
+
+#. %1$s = str, %2$s = body_part(HAIR) [body part: noun]
+#: src/mhitu.c:2451
+#, c-format
+msgid "\"Take off your %s; let me run my fingers through your %s.\""
+msgstr "\"Togliti %{the}1$s; lascia che ti passi le dita tra %{the}2$s.\""
+
+#. %1$s = Monnam(mtmp), %2$s = the(xname(otmp))
+#: src/mthrowu.c:516
+#, c-format
+msgid "%s is blinded by %s."
+msgstr "%1$s è accecat%{1:o|a|i|e} %{the:da}2$s."
+
+#. %1$s = "You hear"
+#: src/music.c:185
+#, c-format
+msgid "%s the rattle of battle gear being readied."
+msgstr "Senti il rumore di armi e armature che vengono preparate."
+
+#. %1$s = fruitname_i18n(TRUE)
+#: src/potion.c:999
+#, c-format
+msgid "(But in fact it was mildly stale %s.)"
+msgstr "(Ma in realtà aveva solo il sapore stantio %{the:di}1$s.)"
+
+#. %1$s = fruitname_i18n(TRUE)
+#: src/potion.c:1006
+#, c-format
+msgid "(But in fact it was biologically contaminated %s.)"
+msgstr "(Ma in realtà era %1$s %{1:contaminato|contaminata|contaminati|contaminate} biologicamente.)"
+
+#. %1$s = owner
+#: src/timeout.c:1542
+#, c-format
+msgid "%s potion of oil has burnt away."
+msgstr "La pozione d'olio %{:di}1$s si è consumata."
+
+#. %1$s = owner
+#: src/timeout.c:1608
+#, c-format
+msgid "%s lantern has run out of power."
+msgstr "La lanterna %{:di}1$s ha esaurito l'energia."
+
+#. %1$s = owner
+#: src/timeout.c:1647
+#, c-format
+msgid "%s candelabrum's candles are getting short."
+msgstr "Le candele del candelabro %{:di}1$s si stanno accorciando."
+
+#. %1$s = owner
+#: src/timeout.c:1647
+#, c-format
+msgid "%s candelabrum's candle is getting short."
+msgstr "La candela del candelabro %{:di}1$s si sta accorciando."
+
+#. %1$s = owner
+#: src/timeout.c:1647
+#, c-format
+msgid "%s candles are getting short."
+msgstr "Le candele %{:di}1$s si stanno accorciando."
+
+#. %1$s = owner
+#: src/timeout.c:1647
+#, c-format
+msgid "%s candle is getting short."
+msgstr "La candela %{:di}1$s si sta accorciando."
+
+#. %1$s = owner
+#: src/timeout.c:1682
+#, c-format
+msgid "%s candelabrum's candles' flames flicker low!"
+msgstr "Le fiamme delle candele del candelabro %{:di}1$s tremolano debolmente!"
+
+#. %1$s = owner
+#: src/timeout.c:1682
+#, c-format
+msgid "%s candelabrum's candle's flame flickers low!"
+msgstr "La fiamma della candela del candelabro %{:di}1$s tremola debolmente!"
+
+#. %1$s = owner
+#: src/timeout.c:1682
+#, c-format
+msgid "%s candles' flames flicker low!"
+msgstr "Le fiamme delle candele %{:di}1$s tremolano debolmente!"
+
+#. %1$s = owner
+#: src/timeout.c:1682
+#, c-format
+msgid "%s candle's flame flickers low!"
+msgstr "La fiamma della candela %{:di}1$s tremola debolmente!"
+
+#. %1$s = owner
+#: src/timeout.c:1723
+#, c-format
+msgid "%s candelabrum's flames die."
+msgstr "Le fiamme del candelabro %{:di}1$s si spengono."
+
+#. %1$s = owner
+#: src/timeout.c:1723
+#, c-format
+msgid "%s candelabrum's flame dies."
+msgstr "La fiamma del candelabro %{:di}1$s si spegne."
+
+#. %1$s = mdefbuf, %2$s = how, %3$s = with
+#: src/uhitm.c:5551
+#, c-format
+msgid "You knock %s %s with %s!"
+msgstr "Spingi %s %s con %s!"
+
+#. %1$s = magrbuf, %2$s = vtense(magrbuf, "knock"), %3$s = y_monnam(u.usteed), %4$s = how, %5$s = with
+#: src/uhitm.c:5553
+#, c-format
+msgid "%s %s you and %s %s with %s!"
+msgstr "%1$s ti spinge %4$s insieme %{:a}3$s con %5$s!"
+
+#. %1$s = magrbuf, %2$s = vtense(magrbuf, "knock"), %3$s = how, %4$s = with
+#: src/uhitm.c:5556
+#, c-format
+msgid "%s %s you %s with %s!"
+msgstr "%1$s ti spinge %3$s con %4$s!"
+
+#. %1$s = magrbuf, %2$s = vtense(magrbuf, "knock"), %3$s = mdefbuf, %4$s = how, %5$s = with
+#: src/uhitm.c:5559
+#, c-format
+msgid "%s %s %s %s with %s!"
+msgstr "%1$s spinge %3$s %4$s con %5$s!"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "explosion"
+msgstr "un'esplosione"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "splash of acid"
+msgstr "uno spruzzo di acido"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "poison gas cloud"
+msgstr "una nube di gas velenoso"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "ball of lightning"
+msgstr "una sfera di fulmini"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "death field"
+msgstr "un campo di morte"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "disintegration field"
+msgstr "un campo di disintegrazione"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "ball of cold"
+msgstr "una palla di gelo"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "burning oil"
+msgstr "olio in fiamme"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "tower of flame"
+msgstr "una colonna di fiamme"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "fireball"
+msgstr "una palla di fuoco"
+
+#. text
+#: src/explode.c:557 src/explode.c:592 src/explode.c:661
+msgid "magical blast"
+msgstr "una vampata magica"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "flamingo"
+msgstr "fenicotteri"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "parrot"
+msgstr "pappagalli"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "toucan"
+msgstr "tucani"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "bird of paradise"
+msgstr "uccelli del paradiso"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "sea turtle"
+msgstr "tartarughe marine"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "tropical fish"
+msgstr "pesci tropicali"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "jellyfish"
+msgstr "meduse"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "giant eel"
+msgstr "anguille giganti"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "water nymph"
+msgstr "ninfe d'acqua"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "plumeria"
+msgstr "plumerie"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "orchid"
+msgstr "orchidee"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "hibiscus flower"
+msgstr "fiori di ibisco"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "palm tree"
+msgstr "palme"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "hula dancer"
+msgstr "ballerine di hula"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "sailboat"
+msgstr "barche a vela"
+
+#. text
+#: src/i18n_obj.c:745
+msgid "ukulele"
+msgstr "ukulele"
+
+#. buffer
+#. %1$s = fingers_or_gloves(FALSE) [body part or garment: noun]
+#. %1$s = body_part(FINGERTIP) [body part: noun]
+#. %1$s = makeplural(body_part(HAND)) [body part: noun]
+#: src/invent.c:1736 src/invent.c:1738 src/invent.c:1755
+#, c-format
+msgid "your %s"
+msgstr "%{your}1$s"
+
+#. buffer
+#. %1$s = hands
+#: src/invent.c:1744
+#, c-format
+msgid "your gloved %s (wielded)"
+msgstr "%{your}1$s inguantat%{1:o|a|i|e} (impugnat%{1:o|a|i|e})"
+
+#. buffer
+#. %1$s = hands
+#: src/invent.c:1744
+#, c-format
+msgid "your gloved %s"
+msgstr "%{your}1$s inguantat%{1:o|a|i|e}"
+
+#. buffer
+#. %1$s = hands
+#: src/invent.c:1748
+#, c-format
+msgid "your bare %s (wielded)"
+msgstr "%{your}1$s nud%{1:o|a|i|e} (impugnat%{1:o|a|i|e})"
+
+#. buffer
+#. %1$s = hands
+#: src/invent.c:1748
+#, c-format
+msgid "your bare %s"
+msgstr "%{your}1$s nud%{1:o|a|i|e}"
+
+#. buffer
+#: src/invent.c:1752
+msgid "empty quiver (nothing readied)"
+msgstr "faretra vuota (nulla di pronto)"
+
+#. buffer
+#: src/invent.c:1752
+msgid "empty quiver"
+msgstr "faretra vuota"
+
+#. buffer
+#. %1$s = formattedobj
+#: src/invent.c:3421
+#, c-format
+msgid "gloved %s (no weapon)"
+msgstr "%s inguantat%{1:o|a|i|e} (senza arma)"
+
+#. buffer
+#. %1$s = formattedobj
+#: src/invent.c:3421
+#, c-format
+msgid "bare %s (no weapon)"
+msgstr "%s nud%{1:o|a|i|e} (senza arma)"
+
+#. buffer
+#. %1$s = str, %2$s = i18n_gettext(!rn2(2) ? "lover" : !rn2(2) ? "dear" : "swee...
+#: src/mhitu.c:2433
+#, c-format
+msgid "\"Shall I remove your %s, %s?\""
+msgstr "\"Vuoi che ti tolga %{the}1$s, %2$s?\""
+
+#. text
+#: src/mhitu.c:2434
+msgid "lover"
+msgstr "amore"
+
+#. text
+#: src/mhitu.c:2434
+msgid "dear"
+msgstr "tesoro"
+
+#. text
+#: src/mhitu.c:2434
+msgid "sweetheart"
+msgstr "dolcezza"
+
+#. prompt
+#: src/spell.c:615
+msgid "This spellbook is very difficult to comprehend.  Continue?"
+msgstr "Questo libro di incantesimi è molto difficile da comprendere.  Vuoi continuare?"
+
+#. prompt
+#: src/spell.c:615
+msgid "This spellbook is difficult to comprehend.  Continue?"
+msgstr "Questo libro di incantesimi è difficile da comprendere.  Vuoi continuare?"
+
+#. text
+#: src/uhitm.c:5537
+msgid "out of your saddle"
+msgstr "fuori dalla tua sella"
+
+#. text
+#: src/uhitm.c:5537
+msgid "backward"
+msgstr "indietro"
+
+#. text
+#: src/uhitm.c:5537
+msgid "back"
+msgstr "indietro"
+
+#. text
+#: src/uhitm.c:5538
+msgid "a forceful blow"
+msgstr "un colpo violento"
+
+#. text
+#: src/uhitm.c:5538
+msgid "a forceful strike"
+msgstr "una botta violenta"
+
+#. text
+#: src/uhitm.c:5538
+msgid "a powerful blow"
+msgstr "un colpo potente"
+
+#. text
+#: src/uhitm.c:5538
+msgid "a powerful strike"
+msgstr "una botta potente"
+
+#. a template i18n_obj.c applies
+#: src/i18n_obj.c:685
+#, c-format
+msgctxt "objnam"
+msgid "%s with text \"%s\""
+msgstr "%s con la scritta \"%s\""
+
+#. a template i18n_obj.c applies
+#: src/i18n_obj.c:685
+#, c-format
+msgctxt "objnam"
+msgid "%s labeled \"%s\""
+msgstr "%s con l'etichetta \"%s\""
+
+#. a template i18n_obj.c applies
+#: src/i18n_obj.c:685
+#, c-format
+msgctxt "objnam"
+msgid "%s with %s motif"
+msgstr "%s con motivo a %s"
+
+#. identified name
+#: include/objects.h:1094
+msgctxt "object"
+msgid "slime mold"
+msgid_plural "slime molds"
+msgstr[0] "{f}muffa mucillaginosa"
+msgstr[1] "muffe mucillaginose"
+
+#. looked up directly
+#: src/objnam.c:451
+msgctxt "liquid"
+msgid "slime mold juice"
+msgstr "{m}succo di muffa mucillaginosa"
