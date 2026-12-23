@@ -24463,13 +24463,13 @@ msgstr "Scrivi una lettera avvelenata?"
 #: src/engrave.c:966
 #, c-format
 msgid "You add to the weird writing on the %s with your %s."
-msgstr "Aggiungi alla strana scrittura %{the:su}1$s con %{your}2$s."
+msgstr "Aggiungi alla strana scrittura %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:966
 #, c-format
 msgid "You write strangely on the %s with your %s."
-msgstr "Scrivi in modo strano %{the:su}1$s con %{your}2$s."
+msgstr "Scrivi in modo strano %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = doname(de->otmp)
 #: src/engrave.c:971
@@ -24487,25 +24487,25 @@ msgstr "Scrivi in modo strano %{the:su}1$s con %2$s."
 #: src/engrave.c:979
 #, c-format
 msgid "You add to the writing in the frost with your %s."
-msgstr "Aggiungi alla scrittura nella brina con %{your}1$s."
+msgstr "Aggiungi alla scrittura nella brina con %{the}1$s."
 
 #. %1$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:979
 #, c-format
 msgid "You write in the frost with your %s."
-msgstr "Scrivi nella brina con %{your}1$s."
+msgstr "Scrivi nella brina con %{the}1$s."
 
 #. %1$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:984
 #, c-format
 msgid "You add to the writing in the dust with your %s."
-msgstr "Aggiungi alla scrittura nella polvere con %{your}1$s."
+msgstr "Aggiungi alla scrittura nella polvere con %{the}1$s."
 
 #. %1$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:984
 #, c-format
 msgid "You write in the dust with your %s."
-msgstr "Scrivi nella polvere con %{your}1$s."
+msgstr "Scrivi nella polvere con %{the}1$s."
 
 #. %1$s = doname(de->otmp)
 #: src/engrave.c:989
@@ -24541,13 +24541,13 @@ msgstr "usare per scrivere"
 #: src/engrave.c:1000
 #, c-format
 msgid "You add to the epitaph on the %s with your %s."
-msgstr "Aggiungi all'epitaffio %{the:su}1$s con %{your}2$s."
+msgstr "Aggiungi all'epitaffio %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1000
 #, c-format
 msgid "You engrave on the %s with your %s."
-msgstr "Incidi %{the:su}1$s con %{your}2$s."
+msgstr "Incidi %{the:su}1$s con %{the}2$s."
 
 #. %1$s = body_part(HAND) [body part: noun]
 #: src/engrave.c:1000
@@ -24575,13 +24575,13 @@ msgstr "Il tuo messaggio si dissolve..."
 #: src/engrave.c:1010
 #, c-format
 msgid "You add to the engraving in the %s with your %s."
-msgstr "Aggiungi all'incisione %{the:su}1$s con %{your}2$s."
+msgstr "Aggiungi all'incisione %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1010
 #, c-format
 msgid "You engrave in the %s with your %s."
-msgstr "Incidi %{the:su}1$s con %{your}2$s."
+msgstr "Incidi %{the:su}1$s con %{the}2$s."
 
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/engrave.c:1014
@@ -24617,7 +24617,7 @@ msgstr "Incidi %{the:su}1$s con %2$s."
 #: src/engrave.c:1027
 #, c-format
 msgid "You tickle %s with your %s."
-msgstr "Solletichi %1$s con %{your}2$s."
+msgstr "Solletichi %1$s con %{the}2$s."
 
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/engrave.c:1027
@@ -24629,13 +24629,13 @@ msgstr "Faresti solo una piccola sbavatura %{the:su}1$s."
 #: src/engrave.c:1028
 #, c-format
 msgid "You add to the text melted into the %s with your %s."
-msgstr "Aggiungi al testo fuso %{the:in}1$s con %{your}2$s."
+msgstr "Aggiungi al testo fuso %{the:in}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1028
 #, c-format
 msgid "You add to the text burned into the %s with your %s."
-msgstr "Aggiungi al testo bruciato %{the:in}1$s con %{your}2$s."
+msgstr "Aggiungi al testo bruciato %{the:in}1$s con %{the}2$s."
 
 #. %1$s = mon_nam(u.ustuck), %2$s = de->writer
 #: src/engrave.c:1030
@@ -24647,13 +24647,13 @@ msgstr "Solletichi %1$s con %2$s."
 #: src/engrave.c:1033
 #, c-format
 msgid "You melt into the %s with your %s."
-msgstr "Fondi %{the:in}1$s con %{your}2$s."
+msgstr "Fondi %{the:in}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1033
 #, c-format
 msgid "You burn into the %s with your %s."
-msgstr "Bruci %{the:in}1$s con %{your}2$s."
+msgstr "Bruci %{the:in}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = doname(de->otmp)
 #: src/engrave.c:1037
@@ -24683,19 +24683,19 @@ msgstr "Bruci %{the:in}1$s con %2$s."
 #: src/engrave.c:1047
 #, c-format
 msgid "You make a motion towards the altar with your %s."
-msgstr "Fai un gesto verso l'altare con %{your}1$s."
+msgstr "Fai un gesto verso l'altare con %{the}1$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1049
 #, c-format
 msgid "You add to the graffiti on the %s with your %s."
-msgstr "Aggiungi ai graffiti %{the:su}1$s con %{your}2$s."
+msgstr "Aggiungi ai graffiti %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1049
 #, c-format
 msgid "You scribble on the %s with your %s."
-msgstr "Scarabocchi %{the:su}1$s con %{your}2$s."
+msgstr "Scarabocchi %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->writer
 #: src/engrave.c:1050
@@ -24719,13 +24719,13 @@ msgstr "Scarabocchi %{the:su}1$s con %2$s."
 #: src/engrave.c:1059
 #, c-format
 msgid "You add to the scrawl on the %s with your %s."
-msgstr "Aggiungi alla scritta %{the:su}1$s con %{your}2$s."
+msgstr "Aggiungi alla scritta %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = body_part(FINGERTIP) [body part: noun]
 #: src/engrave.c:1059
 #, c-format
 msgid "You scrawl on the %s with your %s."
-msgstr "Tracci una scritta %{the:su}1$s con %{your}2$s."
+msgstr "Tracci una scritta %{the:su}1$s con %{the}2$s."
 
 #. %1$s = de->eloc, %2$s = doname(de->otmp)
 #: src/engrave.c:1063
