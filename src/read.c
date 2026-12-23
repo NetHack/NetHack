@@ -386,15 +386,16 @@ doread(void)
         /* can't read shirt worn under suit (under cloak is ok though) */
         if ((otyp == T_SHIRT || otyp == HAWAIIAN_SHIRT) && uarm
             && scroll == uarmu) {
+            (void) shk_your(buf, uarm);
             /* an owner other than "your " keeps the composed sentence */
-            if (!strcmp(shk_your(buf, uarm), "your "))
+            if (!strcmp(buf, "your "))
                 pline(scroll->unpaid
                           ? "That shirt is obscured by your %s."
                           : "Your shirt is obscured by your %s.",
                       suit_simple_name(uarm));
             else
                 pline("%s shirt is obscured by %s%s.",
-                      scroll->unpaid ? "That" : "Your", shk_your(buf, uarm),
+                      scroll->unpaid ? "That" : "Your", buf,
                       suit_simple_name(uarm));
             return ECMD_OK;
         }
