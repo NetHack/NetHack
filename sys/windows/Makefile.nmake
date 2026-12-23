@@ -1537,6 +1537,7 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	if exist $(DAT)options copy $(DAT)options $(GAMEDIR)
 	if exist $(DAT)porthelp copy $(DAT)porthelp $(GAMEDIR)
 	if exist $(DAT)ttyoptions copy $(DAT)ttyoptions $(GAMEDIR)
+	if exist $(DAT)usagehlp copy $(DAT)usagehlp $(GAMEDIR)
 ! ENDIF
 	echo binary built > $@
 
@@ -1944,7 +1945,8 @@ $(DAT)porthelp: $(MSWSYS)porthelp
 nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	$(DAT)rumors $(DAT)help $(DAT)hh $(DAT)cmdhelp $(DAT)keyhelp \
 	$(DAT)history $(DAT)opthelp $(DAT)optmenu $(DAT)wizhelp $(DAT)porthelp \
-	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute
+	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute \
+	$(DAT)usagehlp
 	@echo Building $@
 	@cd $(DAT)
 	@echo data >dlb.lst
@@ -1953,6 +1955,7 @@ nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	@if exist ttyoptions @echo ttyoptions >>dlb.lst
 	@if exist guioptions @echo guioptions >>dlb.lst
 	@if exist porthelp @echo porthelp >>dlb.lst
+	@if exist usagehlp @echo usagehlp >>dlb.lst
 	@echo rumors >>dlb.lst
 	@echo help >>dlb.lst
 	@echo hh >>dlb.lst
