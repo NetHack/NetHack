@@ -2213,8 +2213,12 @@ rot_corpse(anything *arg, long timeout)
         if (flags.verbose) {
             char *cname = corpse_xname(obj, (const char *) 0, CXN_NO_PFX);
 
-            Your("%s%s %s away%c", obj == uwep ? "wielded " : "", cname,
-                 otense(obj, "rot"), obj == uwep ? '!' : '.');
+            if (is_plural(obj))
+                Your(obj == uwep ? "wielded %s rot away!" : "%s rot away.",
+                     cname);
+            else
+                Your(obj == uwep ? "wielded %s rots away!" : "%s rots away.",
+                     cname);
         }
         if (obj->owornmask) {
             remove_worn_item(obj, TRUE);

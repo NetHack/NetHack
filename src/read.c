@@ -1546,12 +1546,13 @@ seffect_scare_monster(struct obj **sobjp)
     if (otyp == SCR_SCARE_MONSTER || !ct) {
         if (confused || scursed) {
             Soundeffect(se_sad_wailing, 50);
+            You_hear(!ct ? "sad wailing in the distance."
+                         : "sad wailing close by.");
         } else {
             Soundeffect(se_maniacal_laughter, 50);
+            You_hear(!ct ? "maniacal laughter in the distance."
+                         : "maniacal laughter close by.");
         }
-        You_hear("%s %s.", (confused || scursed) ? "sad wailing"
-                 : "maniacal laughter",
-                 !ct ? "in the distance" : "close by");
     }
 }
 
@@ -2751,12 +2752,12 @@ do_class_genocide(void)
         (void) mungspaces(buf);
         /* avoid 'that does not represent any monster' for empty input */
         if (!*buf) {
-            pline("%s.", (j + 1 < 5)
-                         ? "Type letter (or punctuation)"
-                           " or name used for a class of monsters or 'none'"
-                         /* next iteration gives "that's enough tries"
-                            so don't suggest typing anything this time */
-                         : "No class of monsters specified");
+            pline((j + 1 < 5)
+                  ? "Type letter (or punctuation)"
+                    " or name used for a class of monsters or 'none'."
+                  /* next iteration gives "that's enough tries"
+                     so don't suggest typing anything this time */
+                  : "No class of monsters specified.");
             continue; /* try again */
         }
         /* choosing "none" preserves genocideless conduct */
@@ -2968,11 +2969,11 @@ do_genocide(
             (void) mungspaces(buf);
             /* avoid 'such creatures do not exist' for empty input */
             if (!*buf) {
-                pline("%s.", (i + 1 < 5)
-                             ? "Type the name of a type of monster or 'none'"
-                             /* next iteration gives "that's enough tries"
-                                so don't suggest typing anything this time */
-                             : "No type of monster specified");
+                pline((i + 1 < 5)
+                      ? "Type the name of a type of monster or 'none'."
+                      /* next iteration gives "that's enough tries"
+                         so don't suggest typing anything this time */
+                      : "No type of monster specified.");
                 continue; /* try again */
             }
             /* choosing "none" preserves genocideless conduct */

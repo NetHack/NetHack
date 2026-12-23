@@ -978,9 +978,9 @@ getpos(coord *ccp, boolean force, const char *goal)
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_LIMITVIEW]) {
             static const char *const view_filters[NUM_GFILTER] = {
-                "Not limiting targets",
-                "Limiting targets to those in sight",
-                "Limiting targets to those in same area"
+                "Not limiting targets.",
+                "Limiting targets to those in sight.",
+                "Limiting targets to those in same area."
             };
 
             iflags.getloc_filter = (iflags.getloc_filter + 1) % NUM_GFILTER;
@@ -991,7 +991,7 @@ getpos(coord *ccp, boolean force, const char *goal)
                 }
                 gidx[i] = gcount[i] = 0;
             }
-            pline("%s.", view_filters[iflags.getloc_filter]);
+            pline("%s", view_filters[iflags.getloc_filter]);
             msg_given = TRUE;
             goto nxtc;
         } else if (c == gc.Cmd.spkeys[NHKF_GETPOS_MENU]) {
