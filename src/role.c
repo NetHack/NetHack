@@ -2412,6 +2412,43 @@ genl_player_selection(void)
     /*NOTREACHED*/
 }
 
+/* the line that shows the role aspects chosen so far: "<role> <race>
+   <gender> <alignment>" with the missing ones in angle brackets, or, when
+   all are chosen, "<name> the <alignment> <gender> <race> <role>";
+   outside the #if below because nhlua.c calls it in every build */
+char *
+plsel_header(
+    char *buf,
+    size_t siz,
+    const char *name,
+    int role, int race, int gend, int algn)
+{
+    const char *rolename, *racename;
+    boolean female = (gend == 1);
+
+    rolename = (role < 0) ? i18n_pgettext("plsel", "<role>")
+                          : role_shown(role, female);
+    if (!*name || role < 0 || race < 0 || gend < 0 || algn < 0) {
+        /* "<role> <race.noun> <gender> <alignment>" */
+        racename = (race < 0) ? i18n_pgettext("plsel", "<race>")
+                              : race_shown(race, RW_NOUN, female);
+        Snprintf(buf, siz, "%.20s %.20s %.20s %.20s",
+                 rolename, racename,
+                 (gend < 0) ? i18n_pgettext("plsel", "<gender>")
+                            : gender_shown(gend),
+                 (algn < 0) ? i18n_pgettext("plsel", "<alignment>")
+                            : alignidx_shown(algn));
+    } else if (i18n_pformat(buf, siz, "rolefmt", "%s the %s %s %s %s", name,
+                            alignidx_shown(algn), gender_shown(gend),
+                            race_shown(race, RW_ADJ, female), rolename) < 0) {
+        /* "<name> the <alignment> <gender> <race.adjective> <role>" */
+        Snprintf(buf, siz, "%.20s the %.20s %.20s %.20s %.20s",
+                 name, alignidx_shown(algn), gender_shown(gend),
+                 race_shown(race, RW_ADJ, female), rolename);
+    }
+    return buf;
+}
+
 #if defined(TTY_GRAPHICS) || defined(CURSES_GRAPHICS) || defined(SHIM_GRAPHICS)
 /* ['#else' far below] */
 
@@ -3031,42 +3068,6 @@ maybe_skip_seps(int rows, int aspect)
     if (rows > 0 && n > rows)
         return n - rows;
     return 0;
-}
-
-/* the line that shows the role aspects chosen so far: "<role> <race>
-   <gender> <alignment>" with the missing ones in angle brackets, or, when
-   all are chosen, "<name> the <alignment> <gender> <race> <role>" */
-char *
-plsel_header(
-    char *buf,
-    size_t siz,
-    const char *name,
-    int role, int race, int gend, int algn)
-{
-    const char *rolename, *racename;
-    boolean female = (gend == 1);
-
-    rolename = (role < 0) ? i18n_pgettext("plsel", "<role>")
-                          : role_shown(role, female);
-    if (!*name || role < 0 || race < 0 || gend < 0 || algn < 0) {
-        /* "<role> <race.noun> <gender> <alignment>" */
-        racename = (race < 0) ? i18n_pgettext("plsel", "<race>")
-                              : race_shown(race, RW_NOUN, female);
-        Snprintf(buf, siz, "%.20s %.20s %.20s %.20s",
-                 rolename, racename,
-                 (gend < 0) ? i18n_pgettext("plsel", "<gender>")
-                            : gender_shown(gend),
-                 (algn < 0) ? i18n_pgettext("plsel", "<alignment>")
-                            : alignidx_shown(algn));
-    } else if (i18n_pformat(buf, siz, "rolefmt", "%s the %s %s %s %s", name,
-                            alignidx_shown(algn), gender_shown(gend),
-                            race_shown(race, RW_ADJ, female), rolename) < 0) {
-        /* "<name> the <alignment> <gender> <race.adjective> <role>" */
-        Snprintf(buf, siz, "%.20s the %.20s %.20s %.20s %.20s",
-                 name, alignidx_shown(algn), gender_shown(gend),
-                 race_shown(race, RW_ADJ, female), rolename);
-    }
-    return buf;
 }
 
 /* start a menu; show role aspects specified so far as a header line */
