@@ -270,19 +270,19 @@ ready_weapon(struct obj *wep)
             if (!Blind) {
                 switch (arti_light_radius(wep)) {
                 case 4:
-                    pline("%s to shine radiantly!", Tobjnam(wep, "begin"));
+                    pline("%s begins to shine radiantly!", The(xname(wep)));
                     break;
                 case 3:
-                    pline("%s to shine brilliantly!", Tobjnam(wep, "begin"));
+                    pline("%s begins to shine brilliantly!", The(xname(wep)));
                     break;
                 case 2:
-                    pline("%s to shine brightly!", Tobjnam(wep, "begin"));
+                    pline("%s begins to shine brightly!", The(xname(wep)));
                     break;
                 case 1:
-                    pline("%s to shine dimly!", Tobjnam(wep, "begin"));
+                    pline("%s begins to shine dimly!", The(xname(wep)));
                     break;
                 default:
-                    pline("%s to shine strangely!", Tobjnam(wep, "begin"));
+                    pline("%s begins to shine strangely!", The(xname(wep)));
                     break;
                 }
             }

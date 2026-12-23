@@ -11,7 +11,7 @@ static NEARDATA const char c_armor[] = "armor", c_suit[] = "suit",
                            c_gloves[] = "gloves", c_boots[] = "boots",
                            c_helmet[] = "helmet", c_shield[] = "shield",
                            c_weapon[] = "weapon", c_sword[] = "sword",
-                           c_axe[] = "axe", c_that_[] = "that";
+                           c_axe[] = "axe";
 
 static NEARDATA const long takeoff_order[] = {
     WORN_BLINDF, W_WEP,      WORN_SHIELD, WORN_GLOVES, LEFT_RING,
@@ -42,7 +42,6 @@ staticfn void count_worn_stuff(struct obj **, boolean);
 staticfn int armor_or_accessory_off(struct obj *);
 staticfn int accessory_or_armor_on(struct obj *);
 staticfn void already_wearing(const char *);
-staticfn void already_wearing2(const char *, const char *);
 staticfn int equip_ok(struct obj *, boolean, boolean);
 staticfn int puton_ok(struct obj *);
 staticfn int remove_ok(struct obj *);
@@ -2017,14 +2016,7 @@ armoroff(struct obj *otmp)
 staticfn void
 already_wearing(const char *cc)
 {
-    You((cc == c_that_) ? "are already wearing %s!"
-                        : "are already wearing %s.", cc);
-}
-
-staticfn void
-already_wearing2(const char *cc1, const char *cc2)
-{
-    You_cant("wear %s because you're wearing %s there already.", cc1, cc2);
+    You("are already wearing %s.", cc);
 }
 
 /*
@@ -2067,7 +2059,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
         return 0;
     } else if (otmp->owornmask & W_ARMOR) {
         if (noisy)
-            already_wearing(c_that_);
+            You("are already wearing that!");
         return 0;
     }
 
@@ -2096,7 +2088,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
     } else if (is_shield(otmp)) {
         if (uarms) {
             if (noisy)
-                already_wearing(an(c_shield));
+                You("are already wearing a shield.");
             err++;
         } else if (uwep && bimanual(uwep)) {
             if (noisy)
@@ -2118,7 +2110,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
     } else if (is_boots(otmp)) {
         if (uarmf) {
             if (noisy)
-                already_wearing(c_boots);
+                You("are already wearing boots.");
             err++;
         } else if (Upolyd && slithy(gy.youmonst.data)) {
             if (noisy)
@@ -2154,7 +2146,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
     } else if (is_gloves(otmp)) {
         if (uarmg) {
             if (noisy)
-                already_wearing(c_gloves);
+                You("are already wearing gloves.");
             err++;
         } else if (welded(uwep)) {
             if (noisy)
@@ -2174,7 +2166,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
         if (uarm || uarmc || uarmu) {
             if (uarmu) {
                 if (noisy)
-                    already_wearing(an(c_shirt));
+                    You("are already wearing a shirt.");
             } else {
                 if (noisy)
                     You_cant("wear that over your %s.",
@@ -2198,7 +2190,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
             err++;
         } else if (uarm) {
             if (noisy)
-                already_wearing("some armor");
+                You("are already wearing some armor.");
             err++;
         } else
             *mask = W_ARM;
@@ -2228,7 +2220,7 @@ accessory_or_armor_on(struct obj *obj)
     boolean armor, ring, amulet, eyewear;
 
     if (obj->owornmask & (W_ACCESSORY | W_ARMOR)) {
-        already_wearing(c_that_);
+        You("are already wearing that!");
         return ECMD_OK;
     }
     armor = (obj->oclass == ARMOR_CLASS);
@@ -2337,7 +2329,7 @@ accessory_or_armor_on(struct obj *obj)
             }
         } else if (amulet) {
             if (uamul) {
-                already_wearing("an amulet");
+                You("are already wearing an amulet.");
                 return ECMD_OK;
             }
         } else if (eyewear) {
@@ -2352,16 +2344,18 @@ accessory_or_armor_on(struct obj *obj)
                          body_part(FACE));
                 else if (ublindf->otyp == BLINDFOLD) {
                     if (obj->otyp == LENSES)
-                        already_wearing2("lenses", "a blindfold");
+                        You_cant("wear lenses because you're wearing"
+                                 " a blindfold there already.");
                     else
-                        already_wearing("a blindfold");
+                        You("are already wearing a blindfold.");
                 } else if (ublindf->otyp == LENSES) {
                     if (obj->otyp == BLINDFOLD)
-                        already_wearing2("a blindfold", "some lenses");
+                        You_cant("wear a blindfold because you're wearing"
+                                 " some lenses there already.");
                     else
-                        already_wearing("some lenses");
+                        You("are already wearing some lenses.");
                 } else {
-                    already_wearing(something); /* ??? */
+                    You("are already wearing something."); /* ??? */
                 }
                 return ECMD_OK;
             }
