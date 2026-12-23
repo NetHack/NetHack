@@ -379,6 +379,11 @@ msgstr "%{^}1$s cerca di prendere %{your}2$s, ma rinuncia."
 msgid "She"
 msgstr "Lei"
 
+#. text
+#: src/mhitu.c:2106
+msgid "He"
+msgstr "Lui"
+
 #. %1$s = !seen ? i18n_gettext("She") : Monnambuf, %2$s = armor_simple_name(otmp) [garment: noun]
 #: src/steal.c:572
 #, c-format
