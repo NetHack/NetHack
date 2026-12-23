@@ -372,7 +372,7 @@ s_suffix(const char *s)
         Strcat(buf, "s");
     else if (!strcmpi(buf, "you")) /* you -> your */
         Strcat(buf, "r");
-    else if (*(eos(buf) - 1) == 's') /* Xs -> Xs' */
+    else if (buf[0] != '\0' && *(eos(buf) - 1) == 's') /* Xs -> Xs' */
         Strcat(buf, "'");
     else /* X -> X's */
         Strcat(buf, "'s");
@@ -751,7 +751,9 @@ strNsubst(
             }
         }
         /* no match (or len==0) so retain current character */
-        *op++ = *bp++;
+        if (op < &workbuf[BUFSZ - 1]) {
+            *op++ = *bp++;
+        }
     }
     if (!len && n == ocount + 1) {
         /* special case: orig=="" (!len) and n==strlen(inoutbuf)+1,
@@ -1469,3 +1471,4 @@ what_datamodel_is_this(int retidx, int szshort, int szint, int szlong, int szll,
 }
 #undef MAX_D
 /*hacklib.c*/
+

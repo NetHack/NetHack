@@ -579,7 +579,7 @@ getreturn(const char *str)
     static boolean in_getreturn = FALSE;
     char buf[BUFSZ];
 
-    if (in_getreturn || !getreturn_enabled)
+    if (in_getreturn || !getreturn_enabled || iflags.debug_fuzzer > 0)
         return;
     in_getreturn = TRUE;
     Sprintf(buf,"Hit <Enter> %s.", str);

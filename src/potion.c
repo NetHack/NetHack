@@ -313,8 +313,15 @@ make_blinded(long xtime, boolean talk)
                 pline("A cloud of darkness falls upon you.");
         }
         /* Before the hero goes blind, set the ball&chain variables. */
-        if (Punished)
-            set_bc(0);
+        if (Punished) {
+            /* need to be careful here; can't assume that uchain
+             * or the ball are on the floor, because we can get
+             * here while falling down the stairs.
+             * Check that first.
+             */
+            if (uchain && uchain->where == OBJ_FLOOR)
+                set_bc(0);
+        }
     } else if (!old && xtime) {
         /* setting temporary blindness without toggling blindness */
         if (talk) {

@@ -398,6 +398,16 @@
 /* # define ZLIB_COMP */            /* ZLIB for compression */
 #endif
 
+
+/*
+ *      SAVECONFIG.
+ *      include the ability to select an option to save your current
+ *      config settings out to a config file.
+ *      Do not enable this option on a NetHack installation that
+ *      requires setgid/setuid at this time.
+ */
+/* #define SAVECONFIG */     /* Be aware of security implications */
+
 /*
  *      Data librarian.  Defining DLB places most of the support files into
  *      a tar-like file, thus making a neater installation.  See *conf.h

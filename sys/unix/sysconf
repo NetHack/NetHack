@@ -9,6 +9,9 @@
 #
 # This file can also be used to set local system defaults for run-time
 # options, using the same syntax as an individual user's ./nethackrc file.
+#
+# If NetHack is installed setuid or setgid, this file only needs to be
+# readable by NetHack, not by the users who are running it.
 
 # Which users can use debug mode (aka wizard mode; accessed via '-D' command
 # line flag or OPTIONS=playmode:debug in the runtime options config file).
@@ -142,6 +145,12 @@ MAX_REROLL_RATE=0
 #   %D current time, YYYYMMDDhhmmss format
 #   %n player name
 #   %N first character of player name
+# Dumplogs are written using the permissions of the user running NetHack (not
+# NetHack's permissions), so if you are writing them to a shared directory you
+# should set the permissions on it accordingly (world-writable + sticky bit).
+# An existing file will only be replaced if it is an ordinary file (not a
+# link) which belongs to that user.  Failure to create a dumplog is noted in
+# paniclog.
 #DUMPLOGFILE=/tmp/nethack.%n.%d.log
 
 # Number of bones file pools.

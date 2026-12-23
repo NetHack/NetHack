@@ -422,11 +422,11 @@ $ gosub compile_list
 $ c_list = interface !ttysrc or cursessrc or both
 $ gosub compile_list
 $ c_list = "allmain,apply,artifact,attrib,ball,bones,botl,calendar,cmd" -
-	+ ",coloratt,dbridge,dothrow,drawing,detect,dig,display,do,do_name" -
+	+ ",cfgfiles,coloratt,dbridge,dothrow,drawing,detect,dig,display,do,do_name" -
 	+ ",do_wear,dog,dogmove,dokick,dungeon,eat,end,engrave,exper,explode" -
 	+ ",extralev,files,fountain,getpos,glyphs"
 $ gosub compile_list
-$ c_list = "hack,hacklib,i18n,i18n_mon,i18n_obj,iactions,insight,invent" -
+$ c_list = "hack,hacklib,hackperm,i18n,i18n_mon,i18n_obj,iactions,insight,invent" -
 	+ ",light,lock,mail,makemon,mcastu,mdlib,mhitm,mhitu,minion,mklev" -
 	+ ",mkmap,mkmaze,mkobj,mkroom,mon,mondata,monmove,mplayer,mthrowu,muse" -
 	+ ",music"

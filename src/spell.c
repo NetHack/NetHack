@@ -368,7 +368,7 @@ learn(void)
     /* the book can be destroyed mid-study without interrupting the hero
        (burned by a fire explosion, for one); book_disappears() has
        cleared the pointer, so just stop */
-    if (!book) {
+    if (!book || book->otyp == SPE_BLANK_PAPER) {
         svc.context.spbook.delay = 0;
         svc.context.spbook.o_id = 0;
         return 0;
@@ -675,12 +675,14 @@ void
 book_disappears(struct obj *obj)
 {
     if (obj == svc.context.spbook.book) {
+        if (go.occupation == learn)
+            stop_occupation();
         svc.context.spbook.book = (struct obj *) 0;
         svc.context.spbook.o_id = 0;
     }
 }
 
-/* renaming an object usually results in it having a different address;
+/* renaming an object used to result in it having a different address;
    so the sequence start reading, get interrupted, name the book, resume
    reading would read the "new" book from scratch */
 void
@@ -876,6 +878,8 @@ spelltypemnemonic(int skill)
     case P_MATTER_SPELL:
         return i18n_pgettext("spellmenu", "matter");
     default:
+        /* [we might get here if SPE_BLANK_PAPER somehow manages to make
+           it into the list of known spells]; treat that as impossible] */
         impossible("Unknown spell skill, %d;", skill);
         return "";
     }
@@ -2332,14 +2336,18 @@ percent_success(int spell)
     if (difficulty > 0) {
         /* Player is too low level or unskilled. */
         chance -= isqrt(900 * difficulty + 2000);
-    } else {
+
+    /* note: make sure to avoid divide by 0 if SPE_BLANK_PAPER manages to
+       make it into the known spells list */
+    } else if (spellev(spell) > 0) {
         /* Player is above level.  Learning continues, but the
          * law of diminishing returns sets in quickly for
          * low-level spells.  That is, a player quickly gains
          * no advantage for raising level.
          */
         int learning = 15 * -difficulty / spellev(spell);
-        chance += learning > 20 ? 20 : learning;
+
+        chance += (learning > 20) ? 20 : learning;
     }
 
     /* Clamp the chance: >18 stat and advanced learning only help

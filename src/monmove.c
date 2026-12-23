@@ -2331,7 +2331,7 @@ stuff_prevents_passage(struct monst *mtmp)
     for (obj = chain; obj; obj = obj->nobj) {
         int typ = obj->otyp;
 
-        if (typ == COIN_CLASS && obj->quan > 100L)
+        if (obj->oclass == COIN_CLASS && obj->quan > 100L)
             return TRUE;
         if (obj->oclass != GEM_CLASS && !(typ >= ARROW && typ <= BOOMERANG)
             && !(typ >= DAGGER && typ <= CRYSKNIFE) && typ != SLING

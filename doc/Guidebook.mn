@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 September 25, 2026
+.ds f2 December 23, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -6402,7 +6402,7 @@ large unless it is actively maintained.
 .
 .lp
 CRASHREPORTURL\ =\ If set to
-\f(CRhttps://www.nethack.org/links/cr-5.0.0.html\fP
+\f(CRhttps://www.nethack.org/links/cr-5.0.1.html\fP
 and support is compiled in, brings up a browser window pre-populated with
 the information needed to report a problem if the game panics or ends
 up in an internally inconsistent state, or if the #bugreport command is
@@ -6888,6 +6888,12 @@ With sadness, the devteam would like to acknowledge and remember the past
 contributions from the late \fBRon Van Iwaarden\fP, who was the sole maintainer
 of NetHack for OS/2 for several past NetHack releases. Ron will be missed.
 .pg
+NetHack 5.0.1 was released on December 23, 2026 containing over 200 bug
+and security fixes. NetHack 5.0.1 brought back support for old
+m68k Mac and Atari, and for PowerPC Mac thanks to \fBIngo Paschke\fP.
+\fBRay Chason\fP provided some needed modernization to X11 font-handling.
+\fBJoris Goosen\fP added a Nintendo 3DS port.
+.pg
 The official NetHack web site is maintained by \fBKen Lorber\fP
 at
 .UR https://www.nethack.org/ .
@@ -6971,8 +6977,9 @@ Ingo Paschke	Mike Engber	Yitzhak Sapir
 .pg
 .\"Microsoft and MS-DOS are registered trademarks of Microsoft Corporation.
 .\"Lattice is a trademark of Lattice, Inc.
-.\"Atari and 1040ST are trademarks of Atari, Inc.
-.\"Amiga is a trademark of Commodore-Amiga, Inc
+.\"Atari and 1040ST are trademarks of Atari Interactive, Inc.
+.\"Amiga is a trademark of Commodore-Amiga, Inc.
+.\"Nintendo, Nintendo 3DS are trademarks of Nintendo Co., Ltd.
 .sm "Brand and product names are trademarks or registered trademarks \
 of their respective holders."
 .\"EOF
