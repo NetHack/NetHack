@@ -60,6 +60,23 @@ check("the, contracted",
       nh.i18n_format("A coating wears off %s.",
                      sword:namefn("thesimpleoname", nil, true)),
       "Un rivestimento si stacca dalla spada lunga.");
+-- the missiles of a volley: the ordinal agrees and keeps "the", where
+-- English has "the 1st spear"; past the last ordinal there is only the name
+-- (no arrows here, one in a hundred is made poisoned)
+local spear = obj.new("uncursed spear");
+local function shot(o, n)
+   return nh.an(o:namefn("mshot_xname", nil, false, n));
+end
+check("volley, first", shot(spear, 1), "la prima lancia");
+check("volley, elision", shot(spear, 8), "l'ottava lancia");
+check("volley, masculine", shot(obj.new("uncursed elven dagger"), 2),
+      "il secondo pugnale elfico");
+check("volley, contracted", nh.i18n_format("You are hit by %s.",
+                                           shot(spear, 3)),
+      "Sei colpita dalla terza lancia.");
+check("volley, too long", shot(spear, 11), "una lancia");
+check("no volley", nh.an(spear:namefn("mshot_xname")), "una lancia");
+
 -- monsters: the noun with its article, the sex of the monster, a name
 -- takes none, what cannot be seen is "qualcosa", and an untranslated kind
 -- is English; the verb of the message agrees with the noun

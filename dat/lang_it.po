@@ -76454,6 +76454,66 @@ msgctxt "status2"
 msgid "UHd"
 msgstr "Tie"
 
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "first %s"
+msgstr "prim%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "second %s"
+msgstr "second%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "third %s"
+msgstr "terz%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "fourth %s"
+msgstr "quart%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "fifth %s"
+msgstr "quint%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "sixth %s"
+msgstr "sest%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "seventh %s"
+msgstr "settim%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "eighth %s"
+msgstr "ottav%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "ninth %s"
+msgstr "non%{1:o|a|i|e} %s"
+
+#. which missile of a volley, from mshot_xname() ("the 1st arrow"); the article is put in front later
+#, c-format
+msgctxt "objnam"
+msgid "tenth %s"
+msgstr "decim%{1:o|a|i|e} %s"
+
 #. owner and object, from yname() and the like: %1$s is the owner (a name, or a monster name), %2$s the object, with the English 's dropped
 #, c-format
 msgctxt "objnam"

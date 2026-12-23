@@ -1162,10 +1162,24 @@ minimal_xname(struct obj *obj)
 char *
 mshot_xname(struct obj *obj)
 {
+    /* a language has a template for each of these; no volley is longer */
+    static const char *const nth[] = {
+        "first %s", "second %s", "third %s", "fourth %s", "fifth %s",
+        "sixth %s", "seventh %s", "eighth %s", "ninth %s", "tenth %s",
+    };
     char tmpbuf[BUFSZ];
     char *onm = xname(obj);
 
     if (gm.m_shot.n > 1 && gm.m_shot.o == obj->otyp) {
+        if (i18n_names()) {
+            /* the() here for the same reason as "the " below; without a
+               template there is just the name */
+            if (gm.m_shot.i >= 1 && gm.m_shot.i <= SIZE(nth)
+                && i18n_template(nth[gm.m_shot.i - 1], onm,
+                                 tmpbuf, sizeof tmpbuf))
+                onm = the(tmpbuf);
+            return onm;
+        }
         /* "the Nth arrow"; value will eventually be passed to an() or
            The(), both of which correctly handle this "the " prefix */
         Sprintf(tmpbuf, "the %d%s ", gm.m_shot.i, ordin(gm.m_shot.i));

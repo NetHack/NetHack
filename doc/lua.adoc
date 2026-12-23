@@ -2089,13 +2089,14 @@ Example:
 
 === namefn
 
-Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname and Doname2; corpse_xname_singular, corpse_xname_no_pfx, corpse_xname_the and corpse_xname_article, which give corpse_xname() with that flag; or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam; also the kind of garment it is, with suit_simple_name, cloak_simple_name, helm_simple_name, gloves_simple_name, boots_simple_name, shield_simple_name and shirt_simple_name. A third argument true names it as if the hero knew everything about the object. For tests.
+Returns what another object name function says about the object: one of cxname, yname, Yname2, ysimple_name, Ysimple_name2, simpleonames, ansimpleoname, thesimpleoname, killer_xname, paydoname, Doname2 and mshot_xname; corpse_xname_singular, corpse_xname_no_pfx, corpse_xname_the and corpse_xname_article, which give corpse_xname() with that flag; or, with a verb, aobjnam, yobjnam, Yobjnam2 and Tobjnam; also the kind of garment it is, with suit_simple_name, cloak_simple_name, helm_simple_name, gloves_simple_name, boots_simple_name, shield_simple_name and shirt_simple_name. A third argument true names it as if the hero knew everything about the object. With mshot_xname a fourth argument says which missile of a volley the object is. For tests.
 
 Example:
 
  local str = o:namefn("yname");
  local str = o:namefn("yobjnam", "glow");
  local str = o:namefn("simpleonames", nil, true);
+ local str = o:namefn("mshot_xname", nil, false, 2);
 
 
 === setknown

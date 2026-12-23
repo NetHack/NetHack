@@ -701,7 +701,8 @@ cx_article(struct obj *o)
    corpse_xname_article (corpse_xname() with that flag);
    also suit_simple_name, cloak_simple_name, helm_simple_name,
    gloves_simple_name, boots_simple_name, shield_simple_name and
-   shirt_simple_name */
+   shirt_simple_name; o:namefn("mshot_xname", nil, false, 2) (the second
+   missile of a volley) */
 staticfn int
 l_obj_namefn(lua_State *L)
 {
@@ -725,6 +726,7 @@ l_obj_namefn(lua_State *L)
         { "killer_xname", killer_xname, 0 },
         { "paydoname", paydoname, 0 },
         { "Doname2", Doname2, 0 },
+        { "mshot_xname", mshot_xname, 0 },
         { "aobjnam", 0, aobjnam },
         { "yobjnam", 0, yobjnam },
         { "Yobjnam2", 0, Yobjnam2 },
@@ -748,8 +750,9 @@ l_obj_namefn(lua_State *L)
     const char *name = luaL_checkstring(L, 2);
     const char *verb = lua_isnoneornil(L, 3) ? (const char *) 0
                                        : luaL_checkstring(L, 3);
+    int i, shot = lua_isnoneornil(L, 5) ? 0 : (int) luaL_checkinteger(L, 5);
     boolean save_override = iflags.override_ID;
-    int i;
+    struct multishot save_shot = gm.m_shot;
 
     if (!lobj_is_ok(lo))
         nhl_error(L, "Obj is null");
@@ -768,8 +771,14 @@ l_obj_namefn(lua_State *L)
         nhl_error(L, "Unknown name function");
     if (lua_gettop(L) >= 4 && lua_toboolean(L, 4))
         iflags.override_ID = TRUE;
+    if (shot) {
+        gm.m_shot.i = shot;
+        gm.m_shot.n = shot + 1;
+        gm.m_shot.o = lo->obj->otyp;
+    }
     lua_pushstring(L, fns[i].f1 ? (*fns[i].f1)(lo->obj)
                                 : (*fns[i].f2)(lo->obj, verb));
+    gm.m_shot = save_shot;
     iflags.override_ID = save_override;
     return 1;
 }
