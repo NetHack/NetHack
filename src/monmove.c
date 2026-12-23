@@ -1284,10 +1284,8 @@ maybe_spin_web(struct monst *mtmp)
             && (trap = maketrap(mtmp->mx, mtmp->my, WEB)) != 0) {
             mtmp->mspec_used = d(4, 4); /* 4..16 */
             if (cansee(mtmp->mx, mtmp->my)) {
-                char mbuf[BUFSZ];
-
-                Strcpy(mbuf, canspotmon(mtmp) ? y_monnam(mtmp) : something);
-                pline_mon(mtmp, "%s spins a web.", upstart(mbuf));
+                pline_mon(mtmp, "%s spins a web.",
+                          canspotmon(mtmp) ? YMonnam(mtmp) : Something);
                 trap->tseen = 1;
             }
             if (*in_rooms(mtmp->mx, mtmp->my, SHOPBASE))

@@ -220,6 +220,7 @@ staticfn boolean i18n_scan(const char *, struct i18n_conv *, int *,
 staticfn int i18n_slots(const struct i18n_conv *, int, enum i18n_atype *);
 staticfn boolean i18n_fmt_ok(const char *, const char *);
 staticfn boolean i18n_is_format(const char *);
+staticfn const char *i18n_strarg(const char *);
 staticfn void i18n_fetch(struct i18n_arg *, const enum i18n_atype *, int,
                          int, const char *, va_list);
 staticfn void i18n_lit(char *, size_t, size_t *, const char *, size_t);
@@ -947,6 +948,26 @@ i18n_is_format(const char *msgid)
             && n > 0 && i18n_slots(cvs, n, slots) >= 0);
 }
 
+/* the shared words "something" and "Something", which stand for what the
+   hero cannot make out, are an argument of many messages: the language's
+   word for them.  They are told by address, so that a text of the player's
+   which reads the same stays as it is, like any other argument */
+staticfn const char *
+i18n_strarg(const char *s)
+{
+    static char words[2][I18N_SHORT];
+    char *w;
+
+    if ((s != something && s != Something) || !i18n_names())
+        return s;
+    w = words[(s == Something) ? 1 : 0];
+    if (!i18n_pronoun(something, w, sizeof words[0]))
+        return s;
+    if (s == Something)
+        i18n_cap(w);
+    return w;
+}
+
 /* read the arguments of an English format from the va_list; the types
    come from i18n_slots(); argument 'skip' (if not -1) is the string 'first'
    and is not in the va_list */
@@ -964,7 +985,7 @@ i18n_fetch(
     for (i = 0; i < n; ++i) {
         args[i].type = slots[i];
         if (i == skip) {
-            args[i].v.s = first;
+            args[i].v.s = i18n_strarg(first);
             continue;
         }
         switch (slots[i]) {
@@ -987,7 +1008,7 @@ i18n_fetch(
             args[i].v.ull = va_arg(ap, unsigned long long);
             break;
         case AT_STR:
-            args[i].v.s = va_arg(ap, const char *);
+            args[i].v.s = i18n_strarg(va_arg(ap, const char *));
             break;
         case AT_PTR:
             args[i].v.p = va_arg(ap, void *);
