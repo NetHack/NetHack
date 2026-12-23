@@ -304,9 +304,16 @@ worn_item_removal(
     struct obj *obj)
 {
     char objbuf[BUFSZ], article[20], lbuf[BUFSZ], *p;
+    long worn = obj->owornmask;
     int strip_art;
 
+    /* the states taken off the name below are looked for in English: a name
+       in the language is made without them (a ring keeps its hand) */
+    if (i18n_names())
+        obj->owornmask &= ~(W_ARMOR | W_AMUL | W_TOOL
+                            | (u.twoweap ? 0L : W_SWAPWEP));
     Strcpy(objbuf, doname(obj));
+    obj->owornmask = worn;
     /* massage the object description */
     if (i18n_names()
         && i18n_rekind(lbuf, sizeof lbuf, objbuf,
