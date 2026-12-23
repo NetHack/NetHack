@@ -646,7 +646,7 @@ enl_role_i18n(
                          urace_shown(RW_ADJ, innategend), role);
     if (r < 0 || strlen(tmp) + 2 > siz)
         return FALSE;
-    Sprintf(buf, " %s", tmp);
+    Snprintf(buf, siz, " %s", tmp);
     return TRUE;
 }
 
