@@ -290,9 +290,9 @@ staticfn boolean i18n_put_article(char *, size_t, const char *,
                                   boolean);
 
 /* Without a catalog text is taken for UTF-8, but not where the port has
-   another character set, nor on Windows and MS-DOS: there it is in the code
-   page of the console, one byte for a letter. */
-#if defined(WIN32) || defined(MSDOS) || I18N_CHARSET != I18N_UTF8
+   another character set, nor on Windows: there it is in the code page of
+   the console, one byte for a letter. */
+#if defined(WIN32) || I18N_CHARSET != I18N_UTF8
 #define ENGLISH_UTF8 FALSE
 #else
 #define ENGLISH_UTF8 TRUE

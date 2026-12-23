@@ -17,6 +17,8 @@
 -- the same text as before, which the other suites check.
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 if u.role ~= "Valkyrie" then
    error("test_sweep2 cannot run: the hero is not a Valkyrie");
 end
@@ -134,5 +136,6 @@ m = nh.monnames("newt", { priest = true });
 check("polymorphed priest", m.Monnam, "Il tritone di Odin");
 
 nh.language("");
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);
 nh.i18n_female(orig_female);

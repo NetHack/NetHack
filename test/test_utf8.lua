@@ -21,7 +21,7 @@ local function check(what, s, got, want)
    end
 end
 
--- without a translation, text on Windows and MS-DOS is not UTF-8
+-- not so on every system, see utf8_text in doc/lua.adoc
 local was = nh.utf8_text(true);
 
 local function width(s, want) check("width", s, nh.utf8_width(s), want) end

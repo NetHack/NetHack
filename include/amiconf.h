@@ -59,6 +59,8 @@ extern void ami_wininit_data(int);
 #include "micro.h"
 #endif
 
+#define I18N_CHARSET I18N_LATIN1 /* for translated text, see i18n.h */
+
 #ifndef PCCONF_H
 #include "pcconf.h" /* remainder of stuff is almost same as the PC */
 #endif

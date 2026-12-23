@@ -971,7 +971,7 @@ Example:
 
 === utf8_text
 
-Say whether text is UTF-8. If it is not, each byte is a character, for the other utf8 functions and for the game. Returns what was said before. The game says it by itself when it reads a translation or leaves it: without one, text on Windows and MS-DOS is not UTF-8.
+Say whether text is UTF-8. If it is not, each byte is a character, for the other utf8 functions and for the game. Returns what was said before. The game says it by itself when it reads a translation or leaves it: without one, text on Windows is not UTF-8, and on a system with a character set of its own (see i18n_charset) it never is.
 
 Example:
 

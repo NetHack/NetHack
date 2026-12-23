@@ -42,13 +42,13 @@ getlin_ungetc(int c)
         ungot[nungot++] = c;
 }
 
-/* number of bytes in a typed character which starts with 'c'; the consoles
-   of Windows and MS-DOS give a letter as one byte, also in a game with a
-   translation */
+/* number of bytes in a typed character which starts with 'c'; the console
+   of Windows, and a port with a character set of its own, give a letter as
+   one byte, also in a game with a translation */
 static int
 getlin_nbytes(int c)
 {
-#if !defined(WIN32) && !defined(MSDOS)
+#if !defined(WIN32) && I18N_CHARSET == I18N_UTF8
     if ((uchar) c >= 0xC2 && (uchar) c <= 0xF4)
         return ((uchar) c < 0xE0) ? 2 : ((uchar) c < 0xF0) ? 3 : 4;
 #else
