@@ -2,6 +2,39 @@
 # Copyright (c) Gabriele Brosulo, 2026.
 # NetHack may be freely redistributed.  See license for details.
 
+#. %1$s = stuff
+#: src/detect.c:712
+#, c-format
+msgid "You sense %s nearby."
+msgstr "Percepisci %s nelle vicinanze."
+
+#. def_oc_syms[].name: a class of objects
+#: src/detect.c:651
+msgid "food"
+msgstr "cibo"
+
+#. def_oc_syms[].name: a class of objects
+#: src/detect.c:651
+msgid "rocks"
+msgstr "rocce"
+
+#. def_oc_syms[].name: a class of objects
+#: src/detect.c:651
+msgid "large stones"
+msgstr "grandi pietre"
+
+#. text
+#: src/detect.c:652
+msgid "objects"
+msgstr "oggetti"
+
+#. buffer
+#. %1$s = stuff
+#: src/detect.c:654
+#, c-format
+msgid "%s and/or large stones"
+msgstr "%s e/o grandi pietre"
+
 # Italian messages for NetHack.
 #
 # Usage: OPTIONS=language:it in the config file or NETHACKOPTIONS.
