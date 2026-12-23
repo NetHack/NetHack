@@ -14,7 +14,6 @@ staticfn boolean known_hitum(struct monst *, struct obj *, int *, int, int,
                            struct attack *, int) NONNULLARG13;
 staticfn boolean theft_petrifies(struct obj *) NONNULLARG1;
 staticfn int fire_effect(struct permonst *, struct attack *) NONNULLARG12;
-staticfn int poison_subject(struct monst *, struct attack *) NONNULLARG12;
 staticfn void mhitm_really_poison(struct monst *, struct attack *,
                                   struct monst *, struct mhitm_data *);
 staticfn void steal_it(struct monst *, struct attack *) NONNULLARG1;
@@ -3219,20 +3218,6 @@ mhitm_ad_curs(
     }
 }
 
-/* which of the words of mpoisons_subj() applies, for choosing a whole
-   message */
-staticfn int
-poison_subject(struct monst *mon, struct attack *mattk)
-{
-    const char *subj = mpoisons_subj(mon, mattk);
-
-    return !strcmp(subj, "attack") ? 0
-           : !strcmp(subj, "weapon") ? 1
-             : !strcmp(subj, "contact") ? 2
-               : !strcmp(subj, "gaze") ? 3
-                 : !strcmp(subj, "bite") ? 4 : 5;
-}
-
 /* Helper for mhitm_ad_drst(), containing some code that is also called from
  * mhitm_ad_phys (for poisoned weapons) and shouldn't be subject to magic
  * cancellation or a 1/8 chance roll.
@@ -3243,14 +3228,19 @@ mhitm_really_poison(struct monst *magr, struct attack *mattk,
                     struct monst *mdef, struct mhitm_data *mhm)
 {
     if (gv.vis && canspotmon(magr)) {
-        int ps = poison_subject(magr, mattk);
+        const char *whose = s_suffix(Monnam(magr)),
+                   *subj = mpoisons_subj(magr, mattk);
 
-        pline(ps == 0 ? "%s attack was poisoned!"
-              : ps == 1 ? "%s weapon was poisoned!"
-                : ps == 2 ? "%s contact was poisoned!"
-                  : ps == 3 ? "%s gaze was poisoned!"
-                    : ps == 4 ? "%s bite was poisoned!"
-                      : "%s sting was poisoned!", s_suffix(Monnam(magr)));
+        if (!strcmp(subj, "attack"))
+            pline("%s attack was poisoned!", whose);
+        else if (!strcmp(subj, "weapon"))
+            pline("%s weapon was poisoned!", whose);
+        else if (!strcmp(subj, "bite"))
+            pline("%s bite was poisoned!", whose);
+        else if (!strcmp(subj, "sting"))
+            pline("%s sting was poisoned!", whose);
+        else /* no monster poisons by its touch or its gaze */
+            pline("%s %s was poisoned!", whose, subj);
     }
     if (resists_poison(mdef)) {
         if (gv.vis && canspotmon(mdef) && canspotmon(magr))
@@ -3274,14 +3264,14 @@ mhitm_ad_drst(
     if (magr == &gy.youmonst) {
         /* uhitm */
         if (!negated && !rn2(8)) {
-            int ps = poison_subject(magr, mattk);
+            const char *subj = mpoisons_subj(magr, mattk);
 
-            pline(ps == 0 ? "Your attack was poisoned!"
-                  : ps == 1 ? "Your weapon was poisoned!"
-                    : ps == 2 ? "Your contact was poisoned!"
-                      : ps == 3 ? "Your gaze was poisoned!"
-                        : ps == 4 ? "Your bite was poisoned!"
-                          : "Your sting was poisoned!");
+            if (!strcmp(subj, "bite"))
+                Your("bite was poisoned!");
+            else if (!strcmp(subj, "sting"))
+                Your("sting was poisoned!");
+            else /* no form of the hero poisons in another way */
+                Your("%s was poisoned!", subj);
             if (resists_poison(mdef)) {
                 pline_The("poison doesn't seem to affect %s.", mon_nam(mdef));
             } else {
@@ -5836,12 +5826,9 @@ hmonas(struct monst *mon)
                     if (!strcmp(verb, "hit")
                         || (mattk->aatyp == AT_CLAW && humanoid(mon->data)))
                         verb = "attack";
-                    /* the verbs come from the switch above */
-                    pline(!strcmp(verb, "attack")
-                              ? "Your attack passes harmlessly through %s."
-                          : !strcmp(verb, "claws")
-                              ? "Your claws pass harmlessly through %s."
-                          : !strcmp(verb, "touch")
+                    /* the verbs come from the switch above; claws are an
+                       "attack" because a shade is humanoid */
+                    pline(!strcmp(verb, "touch")
                               ? "Your touch passes harmlessly through %s."
                           : !strcmp(verb, "tentacles")
                               ? "Your tentacles pass harmlessly through %s."
@@ -5851,7 +5838,9 @@ hmonas(struct monst *mon)
                               ? "Your head butt passes harmlessly through %s."
                           : !strcmp(verb, "bite")
                               ? "Your bite passes harmlessly through %s."
-                              : "Your sting passes harmlessly through %s.",
+                          : !strcmp(verb, "sting")
+                              ? "Your sting passes harmlessly through %s."
+                              : "Your attack passes harmlessly through %s.",
                           mon_nam(mon));
                 } else {
                     /* either not a shade or no special silver/blessed damage,

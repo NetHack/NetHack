@@ -1226,25 +1226,18 @@ seffect_enchant_armor(struct obj **sobjp)
     s = scursed ? -otmp->spe : otmp->spe;
     if (s > (special_armor ? 5 : 3) && rn2(s)) {
         otmp->in_use = TRUE;
-        /* a blind hero and a color that is not named keep the composed
-           sentence */
-        if (!Blind && !same_color) {
-            const char *color = hcolor(scursed ? NH_BLACK : NH_SILVER);
-
-            if (is_plural(otmp))
-                pline("%s violently glow %s for a while, then evaporate.",
-                      Yname2(otmp), color);
-            else
-                pline("%s violently glows %s for a while, then evaporates.",
-                      Yname2(otmp), color);
-        } else {
+        /* a blind hero, a color that is not named and a plural (no armor
+           is one now) keep the composed sentence */
+        if (!Blind && !same_color && !is_plural(otmp))
+            pline("%s violently glows %s for a while, then evaporates.",
+                  Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
+        else
             pline("%s violently %s%s%s for a while, then %s.", Yname2(otmp),
                   otense(otmp, Blind ? "vibrate" : "glow"),
                   (!Blind && !same_color) ? " " : "",
                   (Blind || same_color) ? "" : hcolor(scursed ? NH_BLACK
                                                       : NH_SILVER),
                   otense(otmp, "evaporate"));
-        }
         remove_worn_item(otmp, FALSE);
         useup(otmp);
         return;
@@ -1311,29 +1304,14 @@ seffect_enchant_armor(struct obj **sobjp)
             maybe_adjust_light(otmp, old_light);
         return;
     }
-    if (!Blind && !same_color) {
-        const char *color = hcolor(scursed ? NH_BLACK : NH_SILVER);
-
-        if (is_plural(otmp)) {
-            if (s == 0)
-                pline("%s violently glow %s for a moment.", Yname2(otmp),
-                      color);
-            else if (s * s > 1)
-                pline("%s glow %s for a while.", Yname2(otmp), color);
-            else
-                pline("%s glow %s for a moment.", Yname2(otmp), color);
-        } else {
-            if (s == 0)
-                pline("%s violently glows %s for a moment.", Yname2(otmp),
-                      color);
-            else if (s * s > 1)
-                pline("%s glows %s for a while.", Yname2(otmp), color);
-            else
-                pline("%s glows %s for a moment.", Yname2(otmp), color);
-        }
-    } else {
-        /* a blind hero and a color that is not named keep the composed
-           sentence */
+    /* a blind hero, a color that is not named and a plural (no armor is
+       one now) keep the composed sentence */
+    if (!Blind && !same_color && !is_plural(otmp))
+        pline((s == 0) ? "%s violently glows %s for a moment."
+              : (s * s > 1) ? "%s glows %s for a while."
+                : "%s glows %s for a moment.",
+              Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
+    else
         pline("%s %s%s%s%s for a %s.", Yname2(otmp),
               (s == 0) ? "violently " : "",
               otense(otmp, Blind ? "vibrate" : "glow"),
@@ -1341,7 +1319,6 @@ seffect_enchant_armor(struct obj **sobjp)
               (Blind || same_color)
               ? "" : hcolor(scursed ? NH_BLACK : NH_SILVER),
               (s * s > 1) ? "while" : "moment");
-    }
     /* [this cost handling will need updating if shop pricing is
        ever changed to care about curse/bless status of armor] */
     if (s < 0)

@@ -207,17 +207,17 @@ flooreffects(
                 boolean fell = !strcmp(verb, "fall"),
                         dropped = !strcmp(verb, "drop");
 
-                /* other verbs, and a blind hero with a monster in the pit,
-                   keep the composed sentence */
-                if ((fell || dropped) && !Blind && mtmp)
-                    pline(fell ? "The boulder falls into the pit."
-                               : "The boulder drops into the pit.");
-                else if ((fell || dropped) && !Blind)
-                    pline(fell ? "The boulder falls into the pit with you."
-                               : "The boulder drops into the pit with you.");
-                else if ((fell || dropped) && !mtmp)
-                    pline(fell ? "A boulder falls into the pit with you."
-                               : "A boulder drops into the pit with you.");
+                /* other verbs, a boulder dropped on a monster and one that
+                   a blind hero notices falling on a monster keep the
+                   composed sentence */
+                if (mtmp && fell && !Blind)
+                    pline("The boulder falls into the pit.");
+                else if (!mtmp && fell)
+                    pline(Blind ? "A boulder falls into the pit with you."
+                                : "The boulder falls into the pit with you.");
+                else if (!mtmp && dropped)
+                    pline(Blind ? "A boulder drops into the pit with you."
+                                : "The boulder drops into the pit with you.");
                 else
                     pline("%s boulder %s into the pit%s.",
                           Blind ? "A" : "The",
@@ -747,21 +747,18 @@ canletgo(struct obj *obj, const char *word)
                 obj->corpsenm = 1;
             /* a count with a single stone, or another word, keeps the
                composed sentence */
-            if ((thr || drp) && !obj->corpsenm) {
-                if (obj->quan == 1L)
-                    pline(thr ? "For some reason, you cannot throw the stone!"
+            if ((thr || drp) && obj->quan == 1L && !obj->corpsenm)
+                pline(thr ? "For some reason, you cannot throw the stone!"
                           : "For some reason, you cannot drop the stone!");
-                else
-                    pline(thr ? "For some reason, you cannot throw the stones!"
-                          : "For some reason, you cannot drop the stones!");
-            } else if ((thr || drp) && obj->quan > 1L) {
-                pline(thr
-                      ? "For some reason, you cannot throw any of the stones!"
-                      : "For some reason, you cannot drop any of the stones!");
-            } else {
+            else if (drp && !obj->corpsenm)
+                pline("For some reason, you cannot drop the stones!");
+            else if (drp && obj->quan > 1L)
+                pline("For some reason, you cannot drop any of the stones!");
+            else if (thr && obj->quan > 1L)
+                pline("For some reason, you cannot throw any of the stones!");
+            else
                 pline("For some reason, you cannot %s%s the stone%s!", word,
                       obj->corpsenm ? " any of" : "", plur(obj->quan));
-            }
         }
         obj->corpsenm = 0; /* reset */
         set_bknown(obj, 1);

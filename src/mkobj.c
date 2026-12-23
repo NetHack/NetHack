@@ -1735,7 +1735,6 @@ shrinking_glob_gone(struct obj *obj)
 void
 maybe_adjust_light(struct obj *obj, int old_range)
 {
-    char buf[BUFSZ];
     coordxy ox, oy;
     int new_range = arti_light_radius(obj), delta = new_range - old_range;
 
@@ -1747,33 +1746,24 @@ maybe_adjust_light(struct obj *obj, int old_range)
            artifacts have to be in use to emit light and monsters' gear won't
            change bless or curse state */
         if (!Blind && get_obj_location(obj, &ox, &oy, 0)) {
-            *buf = '\0';
-            if (iflags.last_msg == PLNMSG_OBJ_GLOWS)
+            boolean glowed = (iflags.last_msg == PLNMSG_OBJ_GLOWS);
+
+            /* initial activation says "dimly" if cursed,
+               "brightly" if uncursed, and "brilliantly" if blessed;
+               when changing intensity, using "less brightly" is
+               straightforward for dimming, but we need "brighter"
+               rather than "more brightly" for brightening; ugh */
+            if (glowed && abs(delta) == 1)
                 /* we just saw "The <obj> glows <color>." from dipping */
-                Strcpy(buf, (obj->quan == 1L) ? "It" : "They");
-            else if (carried(obj) || cansee(ox, oy))
-                Strcpy(buf, Yname2(obj));
-            if (*buf) {
-                /* initial activation says "dimly" if cursed,
-                   "brightly" if uncursed, and "brilliantly" if blessed;
-                   when changing intensity, using "less brightly" is
-                   straightforward for dimming, but we need "brighter"
-                   rather than "more brightly" for brightening; ugh */
-                if (is_plural(obj))
-                    pline((abs(delta) > 1)
-                          ? ((delta > 0) ? "%s shine much brighter."
-                                         : "%s shine much less brightly.")
-                          : ((delta > 0) ? "%s shine brighter."
-                                         : "%s shine less brightly."),
-                          buf);
-                else
-                    pline((abs(delta) > 1)
-                          ? ((delta > 0) ? "%s shines much brighter."
-                                         : "%s shines much less brightly.")
-                          : ((delta > 0) ? "%s shines brighter."
-                                         : "%s shines less brightly."),
-                          buf);
-            }
+                pline((delta > 0) ? "It shines brighter."
+                                  : "It shines less brightly.");
+            else if (glowed || carried(obj) || cansee(ox, oy))
+                pline((abs(delta) > 1)
+                      ? ((delta > 0) ? "%s shines much brighter."
+                                     : "%s shines much less brightly.")
+                      : ((delta > 0) ? "%s shines brighter."
+                                     : "%s shines less brightly."),
+                      glowed ? "It" : Yname2(obj));
         }
     }
 }

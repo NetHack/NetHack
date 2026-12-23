@@ -76640,10 +76640,6 @@ msgstr "Rilevi l'assenza di %s."
 msgid "The boulder falls into the pit."
 msgstr "Il masso cade nella fossa."
 
-#: src/do.c:212
-msgid "The boulder drops into the pit."
-msgstr "Il masso finisce nella fossa."
-
 #: src/do.c:215
 msgid "The boulder falls into the pit with you."
 msgstr "Il masso cade nella fossa insieme a te."
@@ -76667,10 +76663,6 @@ msgstr "Per qualche motivo non riesci a lanciare la pietra!"
 #: src/do.c:751
 msgid "For some reason, you cannot drop the stone!"
 msgstr "Per qualche motivo non riesci a lasciar cadere la pietra!"
-
-#: src/do.c:754
-msgid "For some reason, you cannot throw the stones!"
-msgstr "Per qualche motivo non riesci a lanciare le pietre!"
 
 #: src/do.c:754
 msgid "For some reason, you cannot drop the stones!"
@@ -76949,30 +76941,6 @@ msgid "%s seems lighter."
 msgstr "%{^}1$s sembra più legger%{1:o|a|i|e}."
 
 #. %1$s = buf
-#: src/mkobj.c:1749
-#, c-format
-msgid "%s shine much brighter."
-msgstr "%{^}1$s brillano molto di più."
-
-#. %1$s = buf
-#: src/mkobj.c:1749
-#, c-format
-msgid "%s shine much less brightly."
-msgstr "%{^}1$s brillano molto meno."
-
-#. %1$s = buf
-#: src/mkobj.c:1749
-#, c-format
-msgid "%s shine brighter."
-msgstr "%{^}1$s brillano di più."
-
-#. %1$s = buf
-#: src/mkobj.c:1749
-#, c-format
-msgid "%s shine less brightly."
-msgstr "%{^}1$s brillano meno."
-
-#. %1$s = buf
 #: src/mkobj.c:1756
 #, c-format
 msgid "%s shines much brighter."
@@ -76995,6 +76963,14 @@ msgstr "%{^}1$s brilla di più."
 #, c-format
 msgid "%s shines less brightly."
 msgstr "%{^}1$s brilla meno."
+
+#: src/mkobj.c:1758
+msgid "It shines brighter."
+msgstr "Brilla di più."
+
+#: src/mkobj.c:1758
+msgid "It shines less brightly."
+msgstr "Brilla meno."
 
 #: src/mkobj.c:2914
 msgid "Some potions spill out."
@@ -77199,22 +77175,10 @@ msgid "Your shirt is obscured by your %s."
 msgstr "La tua camicia è nascosta %{your:da}1$s."
 
 #. %1$s = Yname2(otmp), %2$s = color
-#: src/read.c:1230
-#, c-format
-msgid "%s violently glow %s for a while, then evaporate."
-msgstr "%{^}1$s brillano violentemente di %2$s per un po', poi evaporano."
-
-#. %1$s = Yname2(otmp), %2$s = color
 #: src/read.c:1233
 #, c-format
 msgid "%s violently glows %s for a while, then evaporates."
 msgstr "%{^}1$s brilla violentemente di %2$s per un po', poi evapora."
-
-#. %1$s = Yname2(otmp), %2$s = color
-#: src/read.c:1314
-#, c-format
-msgid "%s violently glow %s for a moment."
-msgstr "%{^}1$s brillano violentemente di %2$s per un momento."
 
 #. %1$s = Yname2(otmp), %2$s = color
 #: src/read.c:1322
@@ -77407,18 +77371,6 @@ msgstr "L'arma %{the:di}1$s era avvelenata!"
 #. %1$s = s_suffix(Monnam(magr))
 #: src/uhitm.c:3232
 #, c-format
-msgid "%s contact was poisoned!"
-msgstr "Il contatto %{the:di}1$s era avvelenato!"
-
-#. %1$s = s_suffix(Monnam(magr))
-#: src/uhitm.c:3232
-#, c-format
-msgid "%s gaze was poisoned!"
-msgstr "Lo sguardo %{the:di}1$s era avvelenato!"
-
-#. %1$s = s_suffix(Monnam(magr))
-#: src/uhitm.c:3232
-#, c-format
 msgid "%s bite was poisoned!"
 msgstr "Il morso %{the:di}1$s era avvelenato!"
 
@@ -77427,22 +77379,6 @@ msgstr "Il morso %{the:di}1$s era avvelenato!"
 #, c-format
 msgid "%s sting was poisoned!"
 msgstr "La puntura %{the:di}1$s era avvelenata!"
-
-#: src/uhitm.c:3263
-msgid "Your attack was poisoned!"
-msgstr "Il tuo attacco era avvelenato!"
-
-#: src/uhitm.c:3263
-msgid "Your weapon was poisoned!"
-msgstr "La tua arma era avvelenata!"
-
-#: src/uhitm.c:3263
-msgid "Your contact was poisoned!"
-msgstr "Il tuo contatto era avvelenato!"
-
-#: src/uhitm.c:3263
-msgid "Your gaze was poisoned!"
-msgstr "Il tuo sguardo era avvelenato!"
 
 #: src/uhitm.c:3263
 msgid "Your bite was poisoned!"
@@ -77457,12 +77393,6 @@ msgstr "La tua puntura era avvelenata!"
 #, c-format
 msgid "Your attack passes harmlessly through %s."
 msgstr "Il tuo attacco passa innocuamente attraverso %s."
-
-#. %1$s = mon_nam(mon)
-#: src/uhitm.c:5823
-#, c-format
-msgid "Your claws pass harmlessly through %s."
-msgstr "I tuoi artigli passano innocuamente attraverso %s."
 
 #. %1$s = mon_nam(mon)
 #: src/uhitm.c:5823
