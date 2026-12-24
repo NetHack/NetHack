@@ -1070,6 +1070,55 @@ optfn_altkeyhandling(
 }
 
 staticfn int
+optfn_autosave(
+    int optidx, int req, boolean negated,
+    char *opts, char *op)
+{
+    if (req == do_init) {
+        return optn_ok;
+    }
+    if (req == do_set) {
+        if (negated) {
+            if (op != empty_optstr) {
+                bad_negation(allopt[optidx].name, TRUE);
+                return optn_err;
+            }
+            iflags.autosave = -1;
+            return optn_ok;
+        }
+        if (op == empty_optstr) {
+            config_error_add("Value is mandatory for %s",
+                             allopt[optidx].name);
+            return optn_err;
+        }
+        if (!strcmpi(op, "off")) {
+            iflags.autosave = -1;
+        } else {
+            char *end;
+            long turns = strtol(op, &end, 10);
+
+            if (*end != '\0' || turns <= 0L
+                || turns > (long) LARGEST_INT) {
+                config_error_add(
+                    "Invalid %s parameter '%s'; expected positive turns or "
+                    "'off'", allopt[optidx].name, op);
+                return optn_err;
+            }
+            iflags.autosave = (int) turns;
+        }
+        return optn_ok;
+    }
+    if (req == get_val || req == get_cnf_val) {
+        if (iflags.autosave < 0)
+            Strcpy(opts, "off");
+        else
+            Sprintf(opts, "%d", iflags.autosave);
+        return optn_ok;
+    }
+    return optn_ok;
+}
+
+staticfn int
 optfn_autounlock(
     int optidx,
     int req,
@@ -7196,6 +7245,7 @@ initoptions_init(void)
     flags.pile_limit = PILE_LIMIT_DFLT;  /* 5 */
     flags.runmode = RUN_LEAP;
     iflags.msg_history = 20;
+    iflags.autosave = -1;
 
     /* msg_window has conflicting defaults for multi-interface binary */
 #ifdef TTY_GRAPHICS

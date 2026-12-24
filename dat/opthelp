@@ -156,6 +156,8 @@ Compound options are written as option_name:option_value.
 
 Compound options which can be set during the game are:
 
+autosave      save and quit after N turns, waiting for multi-turn     [off]
+              actions to finish; use autosave:off or !autosave to disable
 autounlock    when attempting to open a locked door or loot     [Apply-Key]
               a locked container, specifies an action to take: can be
               None, or one or more of Untrap + Apply-Key + Kick + Force;

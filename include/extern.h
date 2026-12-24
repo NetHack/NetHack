@@ -2886,6 +2886,7 @@ extern void free_CapMons(void);
 /* ### save.c ### */
 
 extern int dosave(void);
+extern void doautosave(void);
 extern int dosave0(void);
 extern boolean tricked_fileremoved(NHFILE *, char *) NONNULLARG2;
 #ifdef INSURANCE
