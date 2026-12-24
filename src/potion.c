@@ -1334,8 +1334,11 @@ peffect_polymorph(struct obj *otmp)
             polyself(POLY_NOFLAGS);
         else {
             polyself(POLY_CONTROLLED|POLY_LOW_CTRL);
-            if (u.mtimedone && u.umonnum != u.umonster)
-                u.mtimedone = min(u.mtimedone, rn2(15) + 10);
+            if (u.mtimedone && u.umonnum != u.umonster) {
+                int tmp = rn2(15) + 10;
+
+                u.mtimedone = min(u.mtimedone, tmp);
+            }
         }
     }
 }
