@@ -178,6 +178,19 @@ check("something, an argument", said[#said],
       "Non riesci nemmeno a vedere il fondo, figuriamoci a raccogliere"
       .. " qualcosa.");
 nh.debug_flags({ mongen = true });
+
+-- the number of a name is the one the catalog declares: English takes a
+-- word that ends in "ia" for a plural, and these two are singular
+for name, line in pairs({
+   ["grid bug"] = "Un insetto a griglia appare accanto a te.",
+   monkey = "Una scimmia appare accanto a te." }) do
+   mark = nh.msgmark();
+   nh.pushkey("\7" .. name .. "\n"); -- ^G: create a monster
+   nh.doturn();
+   nh.keyflush();
+   said = nh.msgsince(mark);
+   check("a new " .. name, said[2], line);
+end
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);

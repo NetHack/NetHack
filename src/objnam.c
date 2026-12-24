@@ -2091,6 +2091,20 @@ killer_xname(struct obj *obj)
     return buf;
 }
 
+/* an() for a cause of death.  The name is English, as the whole cause is,
+   but the player's language can spell it the same way ("goblin"), and then
+   an() would give it that language's article. */
+char *
+killer_an(const char *str)
+{
+    char *res;
+
+    i18n_names_suspend(1);
+    res = an(str);
+    i18n_names_suspend(-1);
+    return res;
+}
+
 /* xname,doname,&c with long results reformatted to omit some stuff */
 char *
 short_oname(
@@ -2769,6 +2783,8 @@ vtense(const char *subj, const char *verb)
     int len, ltmp;
     const char *sp, *spot;
     const char *const *spec;
+    struct i18n_noun noun;
+    size_t nounlen;
 
     /*
      * verb is given in plural (without trailing s).  Return as input
@@ -2781,6 +2797,13 @@ vtense(const char *subj, const char *verb)
      * present tense form so we don't duplicate this code elsewhere.
      */
     if (subj) {
+        /* the number of a name in the player's language is on record; how
+           the name ends tells nothing about it */
+        if (i18n_names() && i18n_recall(subj, &noun, &nounlen)) {
+            if (noun.number != 0)
+                return strcpy(buf, verb);
+            goto sing;
+        }
         if (!strncmpi(subj, "a ", 2) || !strncmpi(subj, "an ", 3))
             goto sing;
         spot = (const char *) 0;

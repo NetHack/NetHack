@@ -2997,7 +2997,7 @@ observe_quantum_cat(struct obj *box, boolean makecat, boolean givemsg)
         if (givemsg) {
             if (Hallucination)
                 pline_The("%s inside the box is dead!",
-                          rndmonnam((char *) 0));
+                          i18n_species(rndmonnam((char *) 0), FALSE));
             else
                 pline_The("housecat inside the box is dead!");
         }
@@ -4265,11 +4265,20 @@ tipcontainer_checks(
         boolean empty_it = FALSE;
 
         observe_quantum_cat(box, TRUE, TRUE);
-        if (!Has_contents(box)) /* evidently a live cat came out */
-            /* container type of "large box" is inferred */
-            pline("%sbox is now empty.", Shk_Your(yourbuf, box));
-        else /* holds cat corpse */
+        if (!Has_contents(box)) { /* evidently a live cat came out */
+            const char *whose = Shk_Your(yourbuf, box);
+
+            /* container type of "large box" is inferred;
+               somebody else's box keeps the composed sentence */
+            if (!strcmp(whose, "Your "))
+                pline("Your box is now empty.");
+            else if (!strcmp(whose, "The "))
+                pline("The box is now empty.");
+            else
+                pline("%sbox is now empty.", whose);
+        } else { /* holds cat corpse */
             empty_it = TRUE;
+        }
         box->cknown = 1;
         return (empty_it || allowempty) ? TIPCHECK_OK : TIPCHECK_EMPTY;
 

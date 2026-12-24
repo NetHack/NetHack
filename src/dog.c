@@ -852,10 +852,12 @@ keepdogs(
             }
             if (stay_behind) {
                 if (mtmp->mleashed) {
-                    pline("%s leash suddenly comes loose.",
-                          humanoid(mtmp->data)
-                              ? (mtmp->female ? "Her" : "His")
-                              : "Its");
+                    if (!humanoid(mtmp->data))
+                        pline("Its leash suddenly comes loose.");
+                    else if (mtmp->female)
+                        pline("Her leash suddenly comes loose.");
+                    else
+                        pline("His leash suddenly comes loose.");
                     m_unleash(mtmp, FALSE);
                 }
                 if (mtmp == u.usteed) {
@@ -1332,12 +1334,15 @@ wary_dog(struct monst *mtmp, boolean was_dead)
                 mtmp->mpeaceful = 1;
         if (!quietly && cansee(mtmp->mx, mtmp->my)) {
             if (haseyes(gy.youmonst.data)) {
-                if (haseyes(mtmp->data))
-                    pline_mon(mtmp,
-                             "%s %s to look you in the %s.", Monnam(mtmp),
-                             mtmp->mpeaceful ? "seems unable" : "refuses",
-                             body_part(EYE));
-                else
+                if (haseyes(mtmp->data)) {
+                    if (mtmp->mpeaceful)
+                        pline_mon(mtmp,
+                                  "%s seems unable to look you in the %s.",
+                                  Monnam(mtmp), body_part(EYE));
+                    else
+                        pline_mon(mtmp, "%s refuses to look you in the %s.",
+                                  Monnam(mtmp), body_part(EYE));
+                } else
                     pline_mon(mtmp, "%s avoids your gaze.", Monnam(mtmp));
             }
         }

@@ -104,12 +104,15 @@ dynamic_multi_reason(struct monst *mon, const char *verb, boolean by_gaze)
     /* combination of noname_monnam() and m_monnam(), more or less;
        accurate regardless of visibility or hallucination (only seen
        if game ends) and without personal name (M2_PNAME excepted) */
-    char *who = x_monnam(mon, ARTICLE_A, (char *) 0,
-                         (SUPPRESS_IT | SUPPRESS_INVISIBLE
-                          | SUPPRESS_HALLUCINATION | SUPPRESS_SADDLE
-                          | SUPPRESS_NAME),
-                         FALSE),
-         *p = gm.multireasonbuf;
+    char *who, *p = gm.multireasonbuf;
+
+    i18n_names_suspend(1); /* part of a cause of death: English */
+    who = x_monnam(mon, ARTICLE_A, (char *) 0,
+                   (SUPPRESS_IT | SUPPRESS_INVISIBLE
+                    | SUPPRESS_HALLUCINATION | SUPPRESS_SADDLE
+                    | SUPPRESS_NAME),
+                   FALSE);
+    i18n_names_suspend(-1);
 
     /* prefix info for done_in_by() */
     Sprintf(p, "%u:", mon->m_id);
@@ -3540,7 +3543,7 @@ mhitm_ad_wrap(
                     svk.killer.format = KILLED_BY_AN;
                     Sprintf(svk.killer.name, "%s by %s",
                             moat ? "moat" : "pool of water",
-                            an(pmname(magr->data, Mgender(magr))));
+                            killer_an(pmname(magr->data, Mgender(magr))));
                     done(DROWNING);
                 } else if (mattk->aatyp == AT_HUGS) {
                     You("are being crushed.");
@@ -4075,8 +4078,11 @@ do_stone_u(struct monst *mtmp)
         const char *kname = pmname(mtmp->data, Mgender(mtmp));
 
         if (mtmp->data->geno & G_UNIQ) {
-            if (!type_is_pname(mtmp->data))
+            if (!type_is_pname(mtmp->data)) {
+                i18n_names_suspend(1); /* a cause of death is English */
                 kname = the(kname);
+                i18n_names_suspend(-1);
+            }
             kformat = KILLED_BY;
         }
         make_stoned(5L, (char *) 0, kformat, kname);
@@ -5185,7 +5191,7 @@ gulpum(struct monst *mdef, struct attack *mattk)
             const char *mnam = pmname(pd, Mgender(mdef));
 
             if (!type_is_pname(pd))
-                mnam = an(mnam);
+                mnam = killer_an(mnam);
             if (u_digest)
                 You("englut %s.", mon_nam(mdef));
             else

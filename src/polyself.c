@@ -656,7 +656,8 @@ polyself(int psflags)
                        0 and trigger thats_enough_tries message */
                     ++tryct;
                 }
-                pm_name = pmname(&mons[mntmp], flags.female ? FEMALE : MALE);
+                pm_name = pmname_shown(&mons[mntmp],
+                                       flags.female ? FEMALE : MALE);
                 if (the_unique_pm(&mons[mntmp]))
                     pm_name = the(pm_name);
                 else if (!type_is_pname(&mons[mntmp]))
@@ -783,8 +784,7 @@ polymon(int mntmp)
 
     if (svm.mvitals[mntmp].mvflags & G_GENOD) { /* allow G_EXTINCT */
         You_feel("rather %s-ish.",
-                 i18n_species(pmname(&mons[mntmp],
-                                     flags.female ? FEMALE : MALE), FALSE));
+                 pmname_shown(&mons[mntmp], flags.female ? FEMALE : MALE));
         exercise(A_WIS, TRUE);
         return 0;
     }
@@ -1027,10 +1027,10 @@ polymon(int mntmp)
 
     if (u.usteed) {
         if (touch_petrifies(u.usteed->data) && !Stone_resistance && rnl(3)) {
-            pline("%s touch %s.", no_longer_petrify_resistant,
+            pline("No longer petrify-resistant, you touch %s.",
                   mon_nam(u.usteed));
             Sprintf(buf, "riding %s",
-                    an(pmname(u.usteed->data, Mgender(u.usteed))));
+                    killer_an(pmname(u.usteed->data, Mgender(u.usteed))));
             instapetrify(buf);
         }
         if (!can_ride(u.usteed))
@@ -1929,9 +1929,15 @@ dohide(void)
                 corpse_name = an(corpse_name);
             /* no need to check poly_when_stoned(); no hide-underers can
                turn into stone golems instead of becoming petrified */
-            pline("Hiding under %s%s is a fatal mistake...",
-                  corpse_name, plur(ct));
-            Sprintf(kbuf, "hiding under %s%s", corpse_name, plur(ct));
+            if (ct == 1)
+                pline("Hiding under %s is a fatal mistake...", corpse_name);
+            else
+                pline("Hiding under %ss is a fatal mistake...", corpse_name);
+            i18n_names_suspend(1); /* a cause of death stays English */
+            corpse_name = cxname(otop);
+            Sprintf(kbuf, "hiding under %s%s",
+                    (ct == 1) ? an(corpse_name) : corpse_name, plur(ct));
+            i18n_names_suspend(-1);
             instapetrify(kbuf);
             /* only reach here if life-saved */
             u.uundetected = 0;
@@ -1979,7 +1985,7 @@ dopoly(void)
         polyself(POLY_MONSTER);
         if (savedat != gy.youmonst.data) {
             You("transform into %s.",
-                an(pmname(gy.youmonst.data, Ugender)));
+                an(pmname_shown(gy.youmonst.data, Ugender)));
             newsym(u.ux, u.uy);
         }
     }

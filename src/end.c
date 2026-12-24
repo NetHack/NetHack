@@ -1481,7 +1481,7 @@ really_done(int how)
         Your((u.ugrave_arise != PM_GREEN_SLIME)
                  ? "body rises from the dead as %s..."
                  : "revenant persists as %s...",
-             an(pmname(&mons[u.ugrave_arise], Ugender)));
+             an(pmname_shown(&mons[u.ugrave_arise], Ugender)));
         display_nhwindow(WIN_MESSAGE, FALSE);
     }
 

@@ -171,8 +171,25 @@ msummon(struct monst *mon)
                 const char *cloud = 0,
                            *what = msummon_environ(mtmp->data, &cloud);
 
-                pline("%s appears in a %s of %s!", Amonnam(mtmp),
-                      cloud, what);
+                /* msummon_environ() chose the cloud for the 'what' */
+                if (!strcmp(what, "vapor"))
+                    pline("%s appears in a cloud of vapor!", Amonnam(mtmp));
+                else if (!strcmp(what, "steam"))
+                    pline("%s appears in a cloud of steam!", Amonnam(mtmp));
+                else if (!strcmp(what, "sparks"))
+                    pline("%s appears in a shower of sparks!",
+                          Amonnam(mtmp));
+                else if (!strcmp(what, "dust"))
+                    pline("%s appears in a cloud of dust!", Amonnam(mtmp));
+                else if (!strcmp(what, "flame"))
+                    pline("%s appears in a ball of flame!", Amonnam(mtmp));
+                else if (!strcmp(what, "light"))
+                    pline("%s appears in a flash of light!", Amonnam(mtmp));
+                else if (!strcmp(what, "smoke"))
+                    pline("%s appears in a cloud of smoke!", Amonnam(mtmp));
+                else
+                    pline("%s appears in a %s of %s!", Amonnam(mtmp),
+                          cloud, what);
             }
         }
         cnt--;
@@ -295,12 +312,15 @@ demon_talk(struct monst *mtmp)
         newsym(mtmp->mx, mtmp->my);
     }
     if (gy.youmonst.data->mlet == S_DEMON) { /* Won't blackmail their own. */
-        if (!Deaf)
-            pline("%s says, \"Good hunting, %s.\"", Amonnam(mtmp),
-                  flags.female ? "Sister" : "Brother");
-        else if (canseemon(mtmp))
-            pline("%s %s something.", Amonnam(mtmp),
-                  says());
+        if (!Deaf) {
+            if (flags.female)
+                pline("%s says, \"Good hunting, Sister.\"", Amonnam(mtmp));
+            else
+                pline("%s says, \"Good hunting, Brother.\"", Amonnam(mtmp));
+        } else if (canseemon(mtmp)) {
+            /* says() would give "signs": the hero is Deaf */
+            pline("%s signs something.", Amonnam(mtmp));
+        }
         if (!tele_restrict(mtmp))
             (void) rloc(mtmp, RLOC_MSG);
         return 1;

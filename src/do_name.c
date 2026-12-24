@@ -1358,6 +1358,15 @@ pmname(struct permonst *pm, int mgender)
 }
 #endif /* PMNAME_MACROS */
 
+/* pmname() for a sentence the player reads: the language's name of the
+   species, in its form for a female if it has one, which an() and the()
+   then know how to treat; without a language it is pmname() */
+const char *
+pmname_shown(struct permonst *pm, int mgender)
+{
+    return i18n_sexterm("monster", pmname(pm, mgender), mgender == FEMALE);
+}
+
 /* mons[]->pmname for a monster */
 const char *
 mon_pmname(struct monst *mon)

@@ -26,6 +26,123 @@ staticfn void kick_door(coordxy, coordxy, int);
 staticfn int kick_nondoor(coordxy, coordxy, int);
 staticfn void otransit_msg(struct obj *, boolean, boolean, long);
 staticfn void drop_to(coord *, schar, coordxy, coordxy) NONNULLARG1;
+staticfn int gate_index(void);
+staticfn void object_fall_msg(int, int, const char *) NONNULLARG3;
+staticfn void object_hit_msg(int, int, int, const char *) NONNULLARG4;
+
+/* whole formats for objects that fall through a hole or down stairs: the
+   place is gg.gate_str, found by gate_index(): 0 down the stairs, 1 down the
+   ladder, 2 through the trap door, 3 through the hole */
+static const char *const adjacent_fall_msgs[2][2][4] = {
+    { /* all of them */
+      { "The adjacent object falls down the stairs.",
+        "The adjacent object falls down the ladder.",
+        "The adjacent object falls through the trap door.",
+        "The adjacent object falls through the hole." },
+      { "All the adjacent objects fall down the stairs.",
+        "All the adjacent objects fall down the ladder.",
+        "All the adjacent objects fall through the trap door.",
+        "All the adjacent objects fall through the hole." },
+    },
+    { /* some of them */
+      { "One of the adjacent objects falls down the stairs.",
+        "One of the adjacent objects falls down the ladder.",
+        "One of the adjacent objects falls through the trap door.",
+        "One of the adjacent objects falls through the hole." },
+      { "Some of the adjacent objects fall down the stairs.",
+        "Some of the adjacent objects fall down the ladder.",
+        "Some of the adjacent objects fall through the trap door.",
+        "Some of the adjacent objects fall through the hole." },
+    },
+};
+
+static const char *const object_fall_msgs[2][4] = {
+    { "%s falls down the stairs.",
+      "%s falls down the ladder.",
+      "%s falls through the trap door.",
+      "%s falls through the hole." },
+    { "%s fall down the stairs.",
+      "%s fall down the ladder.",
+      "%s fall through the trap door.",
+      "%s fall through the hole." },
+};
+
+/* an object that hits others or rattles the hero's chain on its way;
+   the first message of each group is for one that does not fall */
+static const char *const object_hit_msgs[3][2][5] = {
+    { /* hits one object */
+      { "%s hits another object.",
+        "%s hits another object and falls down the stairs.",
+        "%s hits another object and falls down the ladder.",
+        "%s hits another object and falls through the trap door.",
+        "%s hits another object and falls through the hole." },
+      { "%s hit another object.",
+        "%s hit another object and fall down the stairs.",
+        "%s hit another object and fall down the ladder.",
+        "%s hit another object and fall through the trap door.",
+        "%s hit another object and fall through the hole." },
+    },
+    { /* hits more than one */
+      { "%s hits other objects.",
+        "%s hits other objects and falls down the stairs.",
+        "%s hits other objects and falls down the ladder.",
+        "%s hits other objects and falls through the trap door.",
+        "%s hits other objects and falls through the hole." },
+      { "%s hit other objects.",
+        "%s hit other objects and fall down the stairs.",
+        "%s hit other objects and fall down the ladder.",
+        "%s hit other objects and fall through the trap door.",
+        "%s hit other objects and fall through the hole." },
+    },
+    { /* hits nothing but the chain */
+      { "%s rattles your chain.",
+        "%s rattles your chain and falls down the stairs.",
+        "%s rattles your chain and falls down the ladder.",
+        "%s rattles your chain and falls through the trap door.",
+        "%s rattles your chain and falls through the hole." },
+      { "%s rattle your chain.",
+        "%s rattle your chain and fall down the stairs.",
+        "%s rattle your chain and fall down the ladder.",
+        "%s rattle your chain and fall through the trap door.",
+        "%s rattle your chain and fall through the hole." },
+    },
+};
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* an object falls: one of object_fall_msgs[] with the object's name */
+staticfn void
+object_fall_msg(int plural, int gate, const char *obuf)
+{
+    pline(object_fall_msgs[plural][gate], obuf);
+}
+
+/* an object hits others: 'what' is the first index of object_hit_msgs[],
+   'gate' is -1 if it does not fall */
+staticfn void
+object_hit_msg(int what, int plural, int gate, const char *obuf)
+{
+    pline(object_hit_msgs[what][plural][gate + 1], obuf);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* which place gg.gate_str names, for the tables above; -1 for any other */
+staticfn int
+gate_index(void)
+{
+    if (!gg.gate_str)
+        return -1;
+    if (!strcmp(gg.gate_str, "down the stairs"))
+        return 0;
+    if (!strcmp(gg.gate_str, "down the ladder"))
+        return 1;
+    if (!strcmp(gg.gate_str, "through the trap door"))
+        return 2;
+    if (!strcmp(gg.gate_str, "through the hole"))
+        return 3;
+    return -1;
+}
 
 /* kicking damage when not poly'd into a form with a kick attack */
 staticfn void
@@ -168,8 +285,10 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
             map_invisible(x, y);
         else
             newsym(x, y);
-        There("is %s here.",
-              canspotmon(mon) ? a_monnam(mon) : "something hidden");
+        if (canspotmon(mon))
+            There("is %s here.", a_monnam(mon));
+        else
+            There("is something hidden here.");
     }
 
     /* Kick attacks by kicking monsters are normal attacks, not special.
@@ -1088,7 +1207,7 @@ kick_nondoor(coordxy x, coordxy y, int avrg_attrib)
             kick_dumb(x, y);
             return ECMD_TIME;
         }
-        You("kick %s.", (Blind ? something : "the altar"));
+        You("kick %s.", Blind ? something : the(featname("altar")));
         altar_wrath(x, y);
         if (!rn2(3)) {
             kick_ouch(x, y, "");
@@ -1621,16 +1740,25 @@ impact_drop(
     if (dct && cansee(x, y)) { /* at least one object fell */
         const char *what = (dct == 1L ? "object falls" : "objects fall");
 
-        if (missile)
-            pline("From the impact, %sother %s.",
-                  dct == oct ? "the " : dct == 1L ? "an" : "", what);
-        else if (oct == dct)
+        if (missile) {
+            if (dct == oct)
+                pline(dct == 1L ? "From the impact, the other object falls."
+                                : "From the impact, the other objects fall.");
+            else
+                pline(dct == 1L ? "From the impact, another object falls."
+                                : "From the impact, other objects fall.");
+        } else if (gate_index() >= 0) {
+            pline("%s",
+                  adjacent_fall_msgs[oct == dct ? 0 : 1][dct == 1L ? 0 : 1]
+                                    [gate_index()]);
+        } else if (oct == dct) {
             pline("%s adjacent %s %s.", dct == 1L ? "The" : "All the", what,
                   gg.gate_str);
-        else
+        } else {
             pline("%s adjacent %s %s.",
                   dct == 1L ? "One of the" : "Some of the",
                   dct == 1L ? "objects falls" : what, gg.gate_str);
+        }
     }
 
     if (costly && shkp && price) {
@@ -1946,7 +2074,12 @@ otransit_msg(struct obj *otmp, boolean nodrop, boolean chainthere, long num)
     }
     Strcpy(obuf, optr);
 
-    if (num || chainthere) {
+    if ((num || chainthere) && (nodrop || gate_index() >= 0)) {
+        /* num: other objects are impacted; otherwise only the chain is */
+        object_hit_msg((num == 1L) ? 0 : num ? 1 : 2,
+                       is_plural(otmp) ? 1 : 0, nodrop ? -1 : gate_index(),
+                       obuf);
+    } else if (num || chainthere) {
         /* As of 3.6.2: use a separate buffer for the suffix to avoid risk of
            overrunning obuf[] (let pline() handle truncation if necessary) */
         if (num) { /* means: other objects are impacted */
@@ -1961,8 +2094,12 @@ otransit_msg(struct obj *otmp, boolean nodrop, boolean chainthere, long num)
             Sprintf(eos(xbuf), " and %s %s.",
                     otense(otmp, "fall"), gg.gate_str);
         pline("%s%s", obuf, xbuf);
-    } else if (!nodrop)
-        pline("%s %s %s.", obuf, otense(otmp, "fall"), gg.gate_str);
+    } else if (!nodrop) {
+        if (gate_index() >= 0)
+            object_fall_msg(is_plural(otmp) ? 1 : 0, gate_index(), obuf);
+        else
+            pline("%s %s %s.", obuf, otense(otmp, "fall"), gg.gate_str);
+    }
 }
 
 /* migration destination for objects which fall down to next level */

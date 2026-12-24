@@ -118,7 +118,7 @@ formatkiller(
     case NO_KILLER_PREFIX:
         break;
     case KILLED_BY_AN:
-        kname = an(kname);
+        kname = killer_an(kname);
         FALLTHROUGH;
         /*FALLTHRU*/
     case KILLED_BY:

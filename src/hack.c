@@ -4286,7 +4286,8 @@ unmul(const char *msg_override)
            declining to die since can't be both Unchanging and Lifesaved) */
         if (Upolyd && !strncmpi(gn.nomovemsg, "You survived that ", 18))
             You("are %s.",
-                an(pmname(&mons[u.umonnum], Ugender))); /* (ignore Hallu) */
+                /* (ignore Hallu) */
+                an(pmname_shown(&mons[u.umonnum], Ugender)));
     }
     gn.nomovemsg = 0;
     u.usleep = 0;

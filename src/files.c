@@ -1733,7 +1733,10 @@ docompress_file(const char *filename, boolean uncomp)
         _exit(EXIT_FAILURE);  /* forked child, no tear down */
     } else if (f == -1) {
         perror((char *) 0);
-        pline("Fork to %scompress %s failed.", uncomp ? "un" : "", filename);
+        if (uncomp)
+            pline("Fork to uncompress %s failed.", filename);
+        else
+            pline("Fork to compress %s failed.", filename);
         free((genericptr_t) cfn);
         return;
     }
@@ -3508,7 +3511,6 @@ read_tribute(const char *tribsection, const char *tribtitle,
 
     int scope = 0;
     int linect = 0, passagecnt = 0, targetpassage = 0;
-    const char *badtranslation = "an incomprehensible foreign translation";
     boolean matchedsection = FALSE, matchedtitle = FALSE;
     winid tribwin = WIN_ERR;
     boolean grasped = FALSE;
@@ -3520,7 +3522,8 @@ read_tribute(const char *tribsection, const char *tribtitle,
     /* check for mandatories */
     if (!tribsection || !tribtitle) {
         if (!nowin_buf)
-            pline("It's %s of \"%s\"!", badtranslation, tribtitle);
+            pline("It's an incomprehensible foreign translation of \"%s\"!",
+                  tribtitle);
         return grasped;
     }
 
@@ -3667,7 +3670,8 @@ read_tribute(const char *tribsection, const char *tribtitle,
         }
         if (!grasped)
             /* multi-line window, problem */
-            pline("It seems to be %s of \"%s\"!", badtranslation, tribtitle);
+            pline("It seems to be an incomprehensible foreign translation of"
+                  " \"%s\"!", tribtitle);
     }
     return grasped;
 }

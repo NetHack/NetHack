@@ -1577,7 +1577,7 @@ consume_tin(const char *mesg)
         which = 0; /* 0=>plural, 1=>as-is, 2=>"the" prefix */
         if ((mnum == PM_COCKATRICE || mnum == PM_CHICKATRICE)
             && (Stone_resistance || Hallucination)) {
-            what = "chicken";
+            what = i18n_gettext("chicken");
             which = 1; /* suppress pluralization */
         } else if (Hallucination) {
             what = rndmonnam(NULL);
@@ -1587,6 +1587,8 @@ consume_tin(const char *mesg)
                 which = 2;
             else if (type_is_pname(&mons[mnum]))
                 which = 1;
+            if (which)
+                what = i18n_species(what, FALSE);
         }
         if (which == 0)
             what = i18n_species(what, TRUE); /* makeplural() in English */

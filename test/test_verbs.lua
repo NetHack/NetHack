@@ -695,6 +695,10 @@ it("erosion, protected", erode("uncursed long sword", "you", ERODE_RUST,
    "In qualche modo, la tua spada lunga non risente dell'ossidazione.");
 it("erosion, several", erode("3 uncursed daggers", "you", ERODE_RUST,
    EF_VERBOSE, { erosion = 1 }), "I tuoi pugnali si arrugginiscono ulteriormente!");
+-- one arrow: the word ends in "ia", which English takes for a plural
+it("erosion, one, by the noun's number", erode("uncursed arrow", "you",
+   ERODE_RUST, EF_VERBOSE, { erosion = 1 }),
+   "La tua freccia si arrugginisce ulteriormente!");
 it("erosion, a monster's", erode("uncursed long sword", "mon", ERODE_RUST,
    EF_VERBOSE, { erosion = 0 }), "La spada lunga del tritone si arrugginisce!");
 it("erosion, a monster's, protected", erode("uncursed long sword", "mon",

@@ -4357,7 +4357,7 @@ selftouch(const char *arg)
         && !Stone_resistance) {
         corpse_pmname = obj_pmname(uwep);
         selftouch_msg(arg, uwep);
-        Sprintf(kbuf, "%s corpse", an(corpse_pmname));
+        Sprintf(kbuf, "%s corpse", killer_an(corpse_pmname));
         instapetrify(kbuf);
         /* life-saved; unwield the corpse if we can't handle it */
         if (!uarmg && !Stone_resistance)
@@ -4369,7 +4369,7 @@ selftouch(const char *arg)
         && touch_petrifies(&mons[uswapwep->corpsenm]) && !Stone_resistance) {
         corpse_pmname = obj_pmname(uswapwep);
         selftouch_msg(arg, uswapwep);
-        Sprintf(kbuf, "%s corpse", an(corpse_pmname));
+        Sprintf(kbuf, "%s corpse", killer_an(corpse_pmname));
         instapetrify(kbuf);
         /* life-saved; unwield the corpse */
         if (!uarmg && !Stone_resistance)
@@ -6296,7 +6296,8 @@ help_monster_out(
         } else {
             char kbuf[BUFSZ];
 
-            Sprintf(kbuf, "trying to help %s out of a pit", an(mtmp_pmname));
+            Sprintf(kbuf, "trying to help %s out of a pit",
+                    killer_an(mtmp_pmname));
             instapetrify(kbuf);
             return 1;
         }

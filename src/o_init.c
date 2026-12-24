@@ -990,7 +990,7 @@ doclassdisco(void)
 
     /* there might not be anything for us to do... */
     if (!discosyms[0]) {
-        You(havent_discovered_any, "items");
+        You("haven't discovered any items yet.");
         if (tmpwin != WIN_ERR)
             destroy_nhwindow(tmpwin);
         return ECMD_OK;
@@ -1059,7 +1059,7 @@ doclassdisco(void)
             }
         }
         if (!ct)
-            You(havent_discovered_any, unique_items);
+            You("haven't discovered any unique items or relics yet.");
         break;
     case 'a':
         /* note: this will work all the time for menustyle traditional
@@ -1074,7 +1074,7 @@ doclassdisco(void)
         /* disp_artifact_discoveries() includes a header */
         ct = disp_artifact_discoveries(tmpwin);
         if (!ct)
-            You(havent_discovered_any, artifact_items);
+            You("haven't discovered any artifacts yet.");
         break;
     default:
         oclass = def_char_to_objclass(c);
