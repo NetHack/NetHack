@@ -114,6 +114,11 @@ typedef struct {
 } RGB;
 
 static char nilstring[] = "";
+
+/* the first bytes of a character of a translation; see xputc_text() */
+static char mbheld[5];
+static int mbheldcnt = 0;
+
 /*
  * Define the console_t data structs.
  *    cell_t        substruct of console_t, used twice (fg and bg) use
@@ -333,8 +338,12 @@ const char *esc_seq_bkcolors[CLR_MAX] = { 0 };
 /* function prototypes */
 
 static BOOL CtrlHandler(DWORD);
-static void xputc_core_ConsoleAPI(char);
+static void xputc_text(int);
+static void xputc_flush(void);
+static void xputc_wide(int);
+static void xputc_core_ConsoleAPI(char, WCHAR);
 static void xputc_core_wt(int, int);
+static void xputw_core_wt(const WCHAR *);
 void cmov(int, int);
 void nocmov(int, int);
 int process_keystroke(INPUT_RECORD *, boolean *, uchar numberpad,
@@ -926,7 +935,7 @@ xputs(const char *s)
     if (s) {
         if (console.WindowsTerminal) {
             for (k = 0; s[k]; ++k)
-                xputc_core_wt(s[k], 0);
+                xputc_text(s[k]);
         } else {
             /* console.ConsoleAPI */
             int slen = (int) strlen(s);
@@ -936,7 +945,7 @@ xputs(const char *s)
             else
                 set_console_cursor(console.cursor.X, console.cursor.Y);
             for (k = 0; k < slen && s[k]; ++k) {
-                xputc_core_ConsoleAPI((int) s[k]);
+                xputc_text(s[k]);
             }
         }
     }
@@ -949,16 +958,96 @@ int
 xputc(int ch)
 {
     if (console.WindowsTerminal) {
-        xputc_core_wt(ch, 0);
+        xputc_text(ch);
     } else {
         int x = ttyDisplay->curx, y = ttyDisplay->cury;
 
         if (x < console.width && y < console.height) {
-            set_console_cursor(ttyDisplay->curx, ttyDisplay->cury);
-            xputc_core_ConsoleAPI((char) ch);
+            /* the cursor stands still between the bytes of a character */
+            if (!mbheldcnt || !utf8_is_cont(ch))
+                set_console_cursor(ttyDisplay->curx, ttyDisplay->cury);
+            xputc_text(ch);
         }
     }
     return ch;
+}
+
+/*
+ * One byte of text.  A translation is UTF-8: the bytes of a character are
+ * held until it is whole, and it is then written as a wide character, which
+ * does not depend on the code page.  Bytes that are not UTF-8, as those of
+ * a name typed in, and all text when there is no translation, are written
+ * one by one as characters of the code page.
+ */
+static void
+xputc_text(int ch)
+{
+    int c = (uchar) ch, need, cp = 0;
+
+    if (mbheldcnt && !utf8_is_cont(c))
+        xputc_flush();
+    if (!mbheldcnt
+        && (c < 0xC2 || c > 0xF4 || !console.has_unicode
+            || !*i18n_language())) {
+        if (console.WindowsTerminal)
+            xputc_core_wt(c, 0);
+        else
+            xputc_core_ConsoleAPI((char) c, 0);
+        return;
+    }
+    mbheld[mbheldcnt++] = (char) c;
+    mbheld[mbheldcnt] = '\0';
+    c = (uchar) mbheld[0];
+    need = (c < 0xE0) ? 2 : (c < 0xF0) ? 3 : 4;
+    if (mbheldcnt < need)
+        return;
+    if (utf8_decode(mbheld, &cp) == need) {
+        mbheldcnt = 0;
+        xputc_wide(cp);
+    } else {
+        xputc_flush();
+    }
+}
+
+/* the bytes held are not a character of a translation after all */
+static void
+xputc_flush(void)
+{
+    int k, n = mbheldcnt;
+
+    mbheldcnt = 0;
+    for (k = 0; k < n; ++k) {
+        if (console.WindowsTerminal)
+            xputc_core_wt((uchar) mbheld[k], 0);
+        else
+            xputc_core_ConsoleAPI(mbheld[k], 0);
+    }
+}
+
+/* write a character given by its Unicode value */
+static void
+xputc_wide(int cp)
+{
+    if (console.WindowsTerminal) {
+        WCHAR wstr[3];
+        int k = 0;
+
+        if (cp >= 0x10000) {
+            wstr[k++] = (WCHAR) (0xD800 + ((cp - 0x10000) >> 10));
+            cp = 0xDC00 + ((cp - 0x10000) & 0x3FF);
+        }
+        wstr[k++] = (WCHAR) cp;
+        wstr[k] = 0;
+        xputw_core_wt(wstr);
+    } else {
+        /* a cell holds one WCHAR; nothing can be put on top of it */
+        int width = utf8_cpwidth(cp);
+
+        if (width > 0)
+            xputc_core_ConsoleAPI('?', (cp < 0x10000) ? (WCHAR) cp : 0);
+        if (width > 1 && console.cursor.X < console.width - 1)
+            console.cursor.X++;
+    }
 }
 
 void
@@ -988,10 +1077,8 @@ xputc_core_wt(int ch, int xcwflags)
                          ? console.cpMap[ch]
                          : ch;
             wch[1] = 0;
-            /* we have to convert it to UTF-8 for utf8str */
-            ccount =
-                WideCharToMultiByte(CP_UTF8, 0, wch, -1, (char *) utf8str,
-                                    (int) sizeof utf8str, NULL, NULL);
+            xputw_core_wt(wch);
+            break;
         }
     } else {
         /* we can just use the UTF-8 utf8str field, since ascii is a
@@ -1005,8 +1092,28 @@ xputc_core_wt(int ch, int xcwflags)
     }
 }
 
+/* write wide characters: given UTF-8, the console would take each byte for a
+   character of its code page */
+static void
+xputw_core_wt(const WCHAR *wstr)
+{
+    DWORD unused;
+
+    if (!isatty(1)) {
+        uint8 utf8str[MAX_UTF8_SEQUENCE];
+
+        if (WideCharToMultiByte(CP_UTF8, 0, wstr, -1, (char *) utf8str,
+                                (int) sizeof utf8str, NULL, NULL))
+            fprintf(stdout, "%s", (char *) utf8str);
+    } else if (console.is_ready) {
+        WriteConsoleW(console.hConOut, wstr, (DWORD) wcslen(wstr), &unused,
+                      NULL);
+    }
+}
+
+/* 'wch', if not 0, is shown instead of what 'ch' is in the code page */
 void
-xputc_core_ConsoleAPI(char ch)
+xputc_core_ConsoleAPI(char ch, WCHAR wch)
 {
     DWORD ccount = 1; /* default to non-zero */
     boolean inverse = FALSE;
@@ -1044,7 +1151,9 @@ xputc_core_ConsoleAPI(char ch)
 
         cell.attribute_consoleAPI = console.api.attribute;
         cell.character_consoleAPI =
-            (console.has_unicode ? console.cpMap[(unsigned char) ch] : ch);
+            wch ? wch
+                : (console.has_unicode ? console.cpMap[(unsigned char) ch]
+                                       : ch);
         if (ccount) {
             buffer_write_ConsoleAPI(console.api.back_buffer, &cell,
                                     console.cursor);
@@ -1260,7 +1369,7 @@ backsp(void)
         if (console.WindowsTerminal)
             xputc_core_wt('\b', 0);
         else
-            xputc_core_ConsoleAPI('\b');
+            xputc_core_ConsoleAPI('\b', 0);
     }
 }
 
@@ -1412,6 +1521,8 @@ term_attr_fixup(int attrmsk)
 void
 term_start_attr(int attrib)
 {
+    if (mbheldcnt)
+        xputc_flush(); /* it belongs to what came before */
     if (attrib) {
         if (console.WindowsTerminal) {
             const char *astr = s_atr2str(attrib);
@@ -1444,6 +1555,8 @@ term_start_attr(int attrib)
 void
 term_end_attr(int attrib)
 {
+    if (mbheldcnt)
+        xputc_flush(); /* it belongs to what came before */
     if (console.WindowsTerminal) {
         const char *astr = e_atr2str(attrib);
 
@@ -1492,6 +1605,8 @@ term_start_raw_bold(void)
 void
 term_start_color(int color)
 {
+    if (mbheldcnt)
+        xputc_flush(); /* it belongs to what came before */
     if (console.WindowsTerminal) {
         if (color == NO_COLOR)
             emit_HE(); /* inline term_end_color() */
@@ -1531,6 +1646,8 @@ term_start_bgcolor(int color)
 void
 term_end_color(void)
 {
+    if (mbheldcnt)
+        xputc_flush(); /* it belongs to what came before */
     if (console.WindowsTerminal) {
         emit_HE();
     } else {
@@ -1803,6 +1920,8 @@ back_buffer_flip_ConsoleAPI(void)
 void
 buffer_fill_to_end_ConsoleAPI(cell_t *buffer, cell_t *fill, int x, int y)
 {
+    if (mbheldcnt)
+        xputc_flush();
     if (!console.is_ready || !console.api.back_buffer || !console.api.front_buffer)
         return;
 
@@ -2399,6 +2518,8 @@ set_console_cursor(int x, int y)
         buffer_write_wt((uint8_t *) tmp, sz);
     } else {
         /* console.ConsoleAPI) */
+        if (mbheldcnt)
+            xputc_flush();
         nhassert(x >= 0 && x < console.width);
         nhassert(y >= 0 && y < console.height);
 
@@ -2412,6 +2533,8 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 static void
 really_move_cursor(void)
 {
+    if (mbheldcnt)
+        xputc_flush();
     if (console.WindowsTerminal) {
         /* do nothing */
     } else {
@@ -2442,6 +2565,8 @@ buffer_write_wt(uint8_t *buffer, size_t sz)
 {
     DWORD unused;
 
+    if (mbheldcnt)
+        xputc_flush();
     if (!isatty(1)) {
         fprintf(stdout, "%s", buffer);
     } else {
