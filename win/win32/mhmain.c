@@ -39,6 +39,8 @@ static void nhlock_windows(BOOL lock);
 static char *nh_compose_ascii_screenshot(void);
 #ifdef ENHANCED_SYMBOLS
 static WCHAR *nh_compose_unicode_screenshot(void);
+/* map symbols or a translation that char text cannot hold */
+#define screen_is_wide() (SYMHANDLING(H_UTF8) || *i18n_language())
 #endif
 static void mswin_apply_window_style_all(void);
 // returns strdup() created pointer - callee assumes the ownership
@@ -891,7 +893,7 @@ onWMCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
         HANDLE hglbCopy;
 
 #ifdef ENHANCED_SYMBOLS
-        if (SYMHANDLING(H_UTF8)) {
+        if (screen_is_wide()) {
             wp = nh_compose_unicode_screenshot();
             if (!wp)
                 return 0;
@@ -929,7 +931,7 @@ onWMCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
         }
 
 #ifdef ENHANCED_SYMBOLS
-        if (SYMHANDLING(H_UTF8)) {
+        if (screen_is_wide()) {
             WCHAR *p_copy;
 
             if ((p_copy = (WCHAR *) GlobalLock(hglbCopy)) != 0) {
@@ -950,7 +952,7 @@ onWMCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
         GlobalUnlock(hglbCopy);
 
 #ifdef ENHANCED_SYMBOLS
-        if (SYMHANDLING(H_UTF8))
+        if (screen_is_wide())
             SetClipboardData(CF_UNICODETEXT, hglbCopy);
         else
 #endif
@@ -1004,7 +1006,7 @@ onWMCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
             return FALSE;
 
 #ifdef ENHANCED_SYMBOLS
-        if (SYMHANDLING(H_UTF8)) {
+        if (screen_is_wide()) {
             text = NULL;
             wtext = nh_compose_unicode_screenshot();
             if (!wtext)
@@ -1405,9 +1407,9 @@ nh_compose_unicode_screenshot(void)
             ZeroMemory(text->buffer, TEXT_BUFFER_SIZE);
             SendMessage(mswin_hwnd_from_winid(WIN_MESSAGE), WM_MSNH_COMMAND,
                         (WPARAM) MSNH_MSG_GETTEXT, (LPARAM) text);
-            retsize += MultiByteToWideChar(
-                CP_ACP, 0, text->buffer, strlen(text->buffer),
-                retval + retsize, max_size - retsize);
+            retsize += mswin_text_to_wide(
+                text->buffer, (int) strlen(text->buffer),
+                retval + retsize, (int) (max_size - retsize), NH_CODEPAGE);
 
             ZeroMemory(wtext->buffer, TEXT_BUFFER_SIZE * sizeof(WCHAR));
             SendMessage(mswin_hwnd_from_winid(WIN_MAP), WM_MSNH_COMMAND,
@@ -1418,9 +1420,9 @@ nh_compose_unicode_screenshot(void)
             ZeroMemory(text->buffer, TEXT_BUFFER_SIZE);
             SendMessage(mswin_hwnd_from_winid(WIN_STATUS), WM_MSNH_COMMAND,
                         (WPARAM) MSNH_MSG_GETTEXT, (LPARAM) text);
-            retsize += MultiByteToWideChar(
-                CP_ACP, 0, text->buffer, strlen(text->buffer),
-                retval + retsize, max_size - retsize);
+            retsize += mswin_text_to_wide(
+                text->buffer, (int) strlen(text->buffer),
+                retval + retsize, (int) (max_size - retsize), NH_CODEPAGE);
             retval[retsize] = L'\0';
             free(wtext);
         }

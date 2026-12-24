@@ -48,8 +48,9 @@ mswin_getlin_window(const char *question, char *result, size_t result_size)
     data.result_size = result_size;
 
     /* create modal dialog window */
-    ret = DialogBoxParam(GetNHApp()->hApp, MAKEINTRESOURCE(IDD_GETLIN),
-                         GetNHApp()->hMainWnd, GetlinDlgProc, (LPARAM) &data);
+    ret = DialogBoxParamW(GetNHApp()->hApp, MAKEINTRESOURCEW(IDD_GETLIN),
+                          GetNHApp()->hMainWnd, GetlinDlgProc,
+                          (LPARAM) &data);
     if (ret == -1)
         panic("Cannot create getlin window");
 

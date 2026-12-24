@@ -102,8 +102,8 @@ NHTextWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
         /* subclass edit control */
         editControlWndProc =
-            (WNDPROC)GetWindowLongPtr(control, GWLP_WNDPROC);
-        SetWindowLongPtr(control, GWLP_WNDPROC, (LONG_PTR)NHEditHookWndProc);
+            (WNDPROC)GetWindowLongPtrW(control, GWLP_WNDPROC);
+        SetWindowLongPtrW(control, GWLP_WNDPROC, (LONG_PTR)NHEditHookWndProc);
 
         SetFocus(control);
 
@@ -330,7 +330,9 @@ NHEditHookWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch(get_menu_key_cmd(wParam)) {
+        /* a UTF-16 unit */
+        switch (wParam < 256 ? get_menu_key_cmd((char) wParam)
+                             : MENUCMD_NONE) {
         case MENUCMD_FIRST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_TOP, 0);
             return 0;
@@ -368,8 +370,8 @@ NHEditHookWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     }
 
     if (editControlWndProc)
-        return CallWindowProc(editControlWndProc, hWnd, message, wParam,
-                              lParam);
+        return CallWindowProcW(editControlWndProc, hWnd, message, wParam,
+                               lParam);
     else
         return 0;
 }

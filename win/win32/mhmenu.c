@@ -323,8 +323,9 @@ MenuWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
         /* subclass edit control */
         editControlWndProc =
-            (WNDPROC) GetWindowLongPtr(control, GWLP_WNDPROC);
-        SetWindowLongPtr(control, GWLP_WNDPROC, (LONG_PTR) NHMenuTextWndProc);
+            (WNDPROC) GetWindowLongPtrW(control, GWLP_WNDPROC);
+        SetWindowLongPtrW(control, GWLP_WNDPROC,
+                          (LONG_PTR) NHMenuTextWndProc);
 
         /* Even though the dialog has no caption, you can still set the title
            which shows on Alt-Tab */
@@ -593,7 +594,7 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
         cached_font * font = mswin_get_font(NHW_MENU, ATR_NONE, hdc, FALSE);
         saveFont = SelectObject(hdc, font->hFont);
         SetRect(&text_rt, 0, 0, 0, 0);
-        DrawTextA(hdc, msg_data->text, strlen(msg_data->text), &text_rt,
+        DrawText(hdc, msg_data->text, strlen(msg_data->text), &text_rt,
                  DT_CALCRECT | DT_TOP | DT_LEFT | DT_NOPREFIX
                      | DT_SINGLELINE);
         data->menui.text.text_box_size.cx =
@@ -864,11 +865,11 @@ SetMenuListType(HWND hWnd, int how)
     RECT rt;
     DWORD dwStyles;
     char buf[BUFSZ];
-    TCHAR wbuf[BUFSZ];
+    WCHAR wbuf[BUFSZ];
     int nItem;
     int i;
     HWND control;
-    LVCOLUMN lvcol;
+    LVCOLUMNW lvcol;
     LRESULT fnt;
 
     data = (PNHMenuWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA);
@@ -934,12 +935,15 @@ SetMenuListType(HWND hWnd, int how)
     ZeroMemory(&lvcol, sizeof(lvcol));
     lvcol.mask = LVCF_WIDTH | LVCF_TEXT;
     lvcol.cx = monitorInfo.width;
-    lvcol.pszText = NH_A2W(data->menui.menu.prompt, wbuf, BUFSZ);
-    ListView_InsertColumn(control, 0, &lvcol);
+    mswin_text_to_wide(data->menui.menu.prompt,
+                       (int) strlen(data->menui.menu.prompt),
+                       wbuf, BUFSZ, CP_ACP);
+    lvcol.pszText = wbuf;
+    SendMessage(control, LVM_INSERTCOLUMNW, (WPARAM) 0, (LPARAM) &lvcol);
 
     /* add items to the list view */
     for (i = 0; i < data->menui.menu.size; i++) {
-        LVITEM lvitem;
+        LVITEMW lvitem;
         ZeroMemory(&lvitem, sizeof(lvitem));
         Snprintf(buf, sizeof buf, "%c - %s", max(data->menui.menu.items[i].accelerator, ' '),
                 data->menui.menu.items[i].str);
@@ -948,11 +952,13 @@ SetMenuListType(HWND hWnd, int how)
         lvitem.iItem = i;
         lvitem.iSubItem = 0;
         lvitem.state = data->menui.menu.items[i].presel ? LVIS_SELECTED : 0;
-        lvitem.pszText = NH_A2W(buf, wbuf, BUFSZ);
+        mswin_text_to_wide(buf, (int) strlen(buf), wbuf, BUFSZ, CP_ACP);
+        lvitem.pszText = wbuf;
         lvitem.lParam = (LPARAM) &data->menui.menu.items[i];
         nItem = (int) SendMessage(control, LB_ADDSTRING, (WPARAM) 0,
                                   (LPARAM) buf);
-        if (ListView_InsertItem(control, &lvitem) == -1) {
+        if (SendMessage(control, LVM_INSERTITEMW, (WPARAM) 0,
+                        (LPARAM) &lvitem) == -1) {
             panic("cannot insert menu item");
         }
     }
@@ -1798,7 +1804,9 @@ NHMenuTextWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
 
     case WM_CHAR:
-        switch(get_menu_key_cmd(wParam)) {
+        /* a UTF-16 unit */
+        switch (wParam < 256 ? get_menu_key_cmd((char) wParam)
+                             : MENUCMD_NONE) {
         case MENUCMD_FIRST_PAGE:
             SendMessage(hWnd, EM_SCROLL, SB_TOP, 0);
             return 0;
@@ -1835,8 +1843,8 @@ NHMenuTextWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     }
 
     if (editControlWndProc)
-        return CallWindowProc(editControlWndProc, hWnd, message, wParam,
-                              lParam);
+        return CallWindowProcW(editControlWndProc, hWnd, message, wParam,
+                               lParam);
     else
         return 0;
 }

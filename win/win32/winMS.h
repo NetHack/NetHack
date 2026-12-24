@@ -257,6 +257,26 @@ extern COLORREF message_fg_color;
 #define NH_W2A(w, a, cb) (strncpy((a), (w), (cb)))
 
 #define NH_A2W(a, w, cb) (strncpy((w), (a), (cb)))
+
+/* A translation is UTF-8, which the functions of Windows for char text do
+   not take.  These do, and are the ones of Windows if none is loaded. */
+extern int mswin_text_to_wide(const char *, int, WCHAR *, int, UINT);
+extern int mswin_DrawText(HDC, const char *, int, RECT *, UINT);
+extern BOOL mswin_GetTextExtentPoint32(HDC, const char *, int, SIZE *);
+extern BOOL mswin_GetTextExtentExPoint(HDC, const char *, int, int, int *,
+                                       int *, SIZE *);
+extern BOOL mswin_SetWindowText(HWND, const char *);
+extern int mswin_MessageBox(HWND, const char *, const char *, UINT);
+#undef DrawText
+#define DrawText mswin_DrawText
+#undef GetTextExtentPoint32
+#define GetTextExtentPoint32 mswin_GetTextExtentPoint32
+#undef GetTextExtentExPoint
+#define GetTextExtentExPoint mswin_GetTextExtentExPoint
+#undef SetWindowText
+#define SetWindowText mswin_SetWindowText
+#undef MessageBox
+#define MessageBox mswin_MessageBox
 #endif
 
 /* map mode macros */

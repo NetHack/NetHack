@@ -231,6 +231,147 @@ mswin_charset(void)
         return ANSI_CHARSET;
 }
 
+/* Convert text of len bytes to UTF-16, which never needs more units than
+   that, and return its length.  If a translation is loaded the text can hold
+   UTF-8.  All other bytes, as in a text typed by the player, are of the code
+   page that Windows would take the text for. */
+int
+mswin_text_to_wide(const char *text, int len, WCHAR *wide, int size,
+                   UINT codepage)
+{
+    const char *p, *end = text + len;
+    boolean utf8 = *i18n_language() != '\0';
+    int n = 0, letter = 0, bytes;
+
+    --size; /* for the terminator */
+    while (text < end && n < size) {
+        for (bytes = 0, p = text; p < end; ++p)
+            if (utf8 && (bytes = utf8_decode(p, &letter)) > 1)
+                break;
+        if (p > text)
+            n += MultiByteToWideChar(codepage, 0, text, (int) (p - text),
+                                     wide + n, size - n);
+        if (p < end) {
+            if (letter > 0xFFFF && n < size) { /* a surrogate pair */
+                wide[n++] = (WCHAR) ((letter >> 10) + 0xD7C0);
+                letter = (letter & 0x3FF) + 0xDC00;
+            }
+            if (n < size)
+                wide[n++] = (WCHAR) letter;
+            p += bytes;
+        }
+        text = p;
+    }
+    wide[n] = L'\0';
+    return n;
+}
+
+/* the code page that Windows takes char text for when drawn in the font of
+   this device context */
+static UINT
+font_codepage(HDC hdc)
+{
+    CHARSETINFO cis;
+    int charset = GetTextCharset(hdc);
+
+    if (charset == OEM_CHARSET)
+        return GetOEMCP();
+    if (TranslateCharsetInfo((DWORD *) (UINT_PTR) charset, &cis,
+                             TCI_SRCCHARSET))
+        return cis.ciACP;
+    return CP_ACP;
+}
+
+/* mswin_text_to_wide() to memory that the caller has to free */
+static WCHAR *
+wide_text(const char *text, int *len, UINT codepage)
+{
+    WCHAR *wide = (WCHAR *) alloc((unsigned) ((*len + 1)
+                                              * sizeof (WCHAR)));
+
+    *len = mswin_text_to_wide(text, *len, wide, *len + 1, codepage);
+    return wide;
+}
+
+int
+mswin_DrawText(HDC hdc, const char *text, int len, RECT *rt, UINT format)
+{
+    WCHAR *wide;
+    int res;
+
+    if (!*i18n_language())
+        return DrawTextA(hdc, text, len, rt, format);
+    wide = wide_text(text, &len, font_codepage(hdc));
+    res = DrawTextW(hdc, wide, len, rt, format);
+    free((genericptr_t) wide);
+    return res;
+}
+
+BOOL
+mswin_GetTextExtentPoint32(HDC hdc, const char *text, int len, SIZE *size)
+{
+    WCHAR *wide;
+    BOOL res;
+
+    if (!*i18n_language())
+        return GetTextExtentPoint32A(hdc, text, len, size);
+    wide = wide_text(text, &len, font_codepage(hdc));
+    res = GetTextExtentPoint32W(hdc, wide, len, size);
+    free((genericptr_t) wide);
+    return res;
+}
+
+/* *fit is a number of bytes; dx is for UTF-16 */
+BOOL
+mswin_GetTextExtentExPoint(HDC hdc, const char *text, int len, int maxwidth,
+                           int *fit, int *dx, SIZE *size)
+{
+    WCHAR *wide;
+    BOOL res;
+    int i, units, letter = 0;
+
+    if (!*i18n_language())
+        return GetTextExtentExPointA(hdc, text, len, maxwidth, fit, dx, size);
+    wide = wide_text(text, &len, font_codepage(hdc));
+    res = GetTextExtentExPointW(hdc, wide, len, maxwidth, fit, dx, size);
+    free((genericptr_t) wide);
+    for (i = 0, units = *fit; units > 0; units -= (letter > 0xFFFF) ? 2 : 1)
+        i += utf8_decode(text + i, &letter);
+    *fit = i;
+    return res;
+}
+
+BOOL
+mswin_SetWindowText(HWND hWnd, const char *text)
+{
+    WCHAR *wide;
+    BOOL res;
+    int len = (int) strlen(text);
+
+    if (!*i18n_language())
+        return SetWindowTextA(hWnd, text);
+    wide = wide_text(text, &len, CP_ACP);
+    res = SetWindowTextW(hWnd, wide);
+    free((genericptr_t) wide);
+    return res;
+}
+
+int
+mswin_MessageBox(HWND hWnd, const char *text, const char *title, UINT type)
+{
+    WCHAR *wide, *widetitle;
+    int res, len = (int) strlen(text), titlelen = (int) strlen(title);
+
+    if (!*i18n_language())
+        return MessageBoxA(hWnd, text, title, type);
+    wide = wide_text(text, &len, CP_ACP);
+    widetitle = wide_text(title, &titlelen, CP_ACP);
+    res = MessageBoxW(hWnd, wide, widetitle, type);
+    free((genericptr_t) wide);
+    free((genericptr_t) widetitle);
+    return res;
+}
+
 void __cdecl font_table_cleanup(void)
 {
     int i;

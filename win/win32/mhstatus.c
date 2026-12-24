@@ -358,7 +358,14 @@ onWMPaint(HWND hWnd, WPARAM wParam UNUSED, LPARAM lParam UNUSED)
 
                 BOOL useUnicode = fnt->supportsUnicode;
 
-                winos_ascii_to_wide_str((const unsigned char *) str, wbuf, SIZE(wbuf));
+                if (*i18n_language()) {
+                    vlen = mswin_text_to_wide(str, vlen, wbuf, SIZE(wbuf),
+                                              NH_CODEPAGE);
+                    useUnicode = TRUE;
+                } else {
+                    winos_ascii_to_wide_str((const unsigned char *) str,
+                                            wbuf, SIZE(wbuf));
+                }
 
                 nFg = (clr == NO_COLOR ? status_fg_color
                     : ((clr >= 0 && clr < CLR_MAX) ? nhcolor_to_RGB(clr)

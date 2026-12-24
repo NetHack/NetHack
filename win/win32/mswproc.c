@@ -1446,9 +1446,8 @@ mswin_raw_print_flush(void)
                 wchar_t *rawprint_text = (wchar_t *) alloc(neededsz);
 
                 if ((size_t) raw_print_strbuf.len < neededsz) {
-                    MultiByteToWideChar(
-                        CP_ACP, 0, raw_print_strbuf.str, -1, rawprint_text,
-                        neededsz);
+                    (void) mswin_text_to_wide(raw_print_strbuf.str, wlen - 1,
+                                              rawprint_text, wlen, CP_ACP);
 
                     TASKDIALOG_BUTTON buttons[] = { { ID_BTN_COPY, L"Copy" },
                                                     { IDOK, L"OK" } };
