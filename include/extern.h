@@ -3943,6 +3943,9 @@ extern void end_menu(winid, const char *);
 
 #ifdef WIN32
 extern void nethack_enter_windows(void);
+#if defined(CURSES_GRAPHICS) && !defined(PDC_WIDE)
+extern int console_letter(int);
+#endif
 #endif
 
 /* ### wizard.c ### */

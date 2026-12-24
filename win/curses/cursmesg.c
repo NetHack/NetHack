@@ -230,8 +230,7 @@ curses_message_win_puts(const char *message, boolean recursed)
             nhUse(have_mixed_leadin);
         }
 #endif
-        mvwprintw(win, my, mx, "%s", tmpstr),
-            mx += curses_str_cols(tmpstr, -1);
+        mvwaddstr(win, my, mx, tmpstr), mx += curses_str_cols(tmpstr, -1);
         /* one space to separate first part of message from rest [is this
            actually useful?] */
         if (mx < width)
@@ -253,7 +252,7 @@ curses_message_win_puts(const char *message, boolean recursed)
             nhUse(have_mixed_leadin);
         }
 #endif
-        mvwprintw(win, my, mx, "%s", message), mx += message_length;
+        mvwaddstr(win, my, mx, message), mx += message_length;
         if (bold || adjustbold)
             curses_toggle_color_attr(win, NONE, A_BOLD, OFF);
     }
@@ -641,7 +640,7 @@ curses_count_window(const char *count_text)
     curses_set_wid_colors(MESSAGE_WIN, NULL);
     werase(countwin);
 
-    mvwprintw(countwin, 0, 0, "%s", count_text);
+    mvwaddstr(countwin, 0, 0, count_text);
     wrefresh(countwin);
     if (activemenu) {
         touchwin(activemenu);
@@ -931,7 +930,13 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                 if (len >= buffer)
                     len = buffer - 1;
                 else
+#ifdef PDCURSES
+                    /* a letter of the code page, as in all other text;
+                       mvwaddch() would take 'ch' for a Unicode value */
+                    mvwaddnstr(win, my, mx, &p_answer[len - 1], 1);
+#else
                     mvwaddch(win, my, mx, ch);
+#endif
                 p_answer[len] = '\0';
             }
         }

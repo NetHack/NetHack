@@ -563,13 +563,13 @@ curs_show_invt(WINDOW *win)
                     linestr = curses_break_str(str + stroffset,
                                                available_width,
                                                (int) lineoff + 1);
-                    wprintw(win, "%s", linestr);
+                    waddstr(win, linestr);
                     free(linestr);
                 } else {
                     /* as much as fits, in columns, never half a character */
-                    wprintw(win, "%.*s",
-                            curses_cut_cols(str + stroffset, available_width),
-                            str + stroffset);
+                    waddnstr(win, str + stroffset,
+                             curses_cut_cols(str + stroffset,
+                                             available_width));
                 }
                 curses_menu_color_attr(win, color, attr, OFF);
             }

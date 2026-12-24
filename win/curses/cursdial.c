@@ -1357,7 +1357,7 @@ menu_display_page(
             tmpstr = curses_break_str(menu->prompt, menu->width, count + 1);
             curses_menu_color_attr(win, curses_menu_promptstyle.color,
 			             curses_menu_promptstyle.attr, ON);
-            mvwprintw(win, count + 1, 1, "%s", tmpstr);
+            mvwaddstr(win, count + 1, 1, tmpstr);
             curses_menu_color_attr(win, curses_menu_promptstyle.color,
 			             curses_menu_promptstyle.attr, OFF);
             free(tmpstr);
@@ -1441,8 +1441,8 @@ menu_display_page(
             if (menu_item_ptr->str && *menu_item_ptr->str) {
                 tmpstr = curses_break_str(menu_item_ptr->str,
                                           entry_cols, count + 1);
-                mvwprintw(win, menu_item_ptr->line_num + count + 1, start_col,
-                          "%s", tmpstr);
+                mvwaddstr(win, menu_item_ptr->line_num + count + 1, start_col,
+                          tmpstr);
                 free(tmpstr);
             }
         }

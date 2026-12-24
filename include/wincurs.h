@@ -49,6 +49,16 @@ extern WINDOW *activemenu;         /* curses window for menu requesting a
 #define A_ITALIC A_UNDERLINE
 #endif
 
+/* For PDCurses a char is a letter of a code page, which on Windows is not
+   UTF-8 as a translation is */
+#if defined(PDCURSES) && defined(WIN32)
+extern int curses_waddnstr(WINDOW *, const char *, int);
+#define waddnstr(w, s, n) curses_waddnstr(w, s, n)
+#define waddstr(w, s) curses_waddnstr(w, s, -1)
+#define mvwaddstr(w, y, x, s) \
+    ((wmove(w, y, x) == ERR) ? ERR : curses_waddnstr(w, s, -1))
+#endif
+
 /* COLOR_PAIR() and PAIR_NUMBER() only carry 8 bits of pair number;
    the wide-character API can address the pairs above 255 that
    256-color mode allocates */

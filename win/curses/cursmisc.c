@@ -480,6 +480,40 @@ curses_char_len(const char *s, int *cols)
     return n;
 }
 
+#if defined(PDCURSES) && defined(WIN32)
+/* waddnstr() for all of win/curses, see wincurs.h: with a translation, the
+   UTF-8 characters of 'str' are written by their Unicode values, and what
+   is not UTF-8, such as a letter that the player typed, as ever; the
+   parentheses keep the macro away */
+int
+curses_waddnstr(WINDOW *win, const char *str, int nbytes)
+{
+    int i, n, cp;
+
+    if (!*i18n_language())
+        return (waddnstr)(win, str, nbytes);
+    for (i = 0; (i < nbytes || nbytes < 0) && str[i]; i += n) {
+        n = utf8_decode(str + i, &cp);
+        if (n > 1) {
+#ifndef PDC_WIDE
+            cp = console_letter(cp);
+#endif
+            if (waddch(win, (chtype) cp) == ERR)
+                return ERR;
+        } else {
+            /* with the ones that follow: in some code pages a letter is
+               two bytes */
+            while ((i + n < nbytes || nbytes < 0) && str[i + n]
+                   && utf8_decode(str + i + n, (int *) 0) == 1)
+                ++n;
+            if ((waddnstr)(win, str + i, n) == ERR)
+                return ERR;
+        }
+    }
+    return OK;
+}
+#endif /* PDCURSES && WIN32 */
+
 /* width in columns of the first 'nbytes' bytes of 's' (all of it if
    nbytes is negative) */
 int

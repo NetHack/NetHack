@@ -604,6 +604,26 @@ WindowsTerminalActive(void)
 }
 
 
+#if defined(CURSES_GRAPHICS) && !defined(PDC_WIDE)
+/* PDCurses built without wide characters, as the Visual Studio project for
+   the console does, writes letters of the console's code page: get the one
+   for a character, or '?'; for some signs, a bullet or an arrow, Windows
+   gives a control character, which is no letter either */
+int
+console_letter(int cp)
+{
+    WCHAR wide = (WCHAR) cp;
+    char letter;
+
+    if (cp > 0xFFFF
+        || WideCharToMultiByte(GetConsoleOutputCP(), 0, &wide, 1, &letter, 1,
+                               NULL, NULL) != 1
+        || (uchar) letter < ' ' || letter == 0x7F)
+        return '?';
+    return (uchar) letter;
+}
+#endif /* CURSES_GRAPHICS && !PDC_WIDE */
+
 /* nethack_enter_windows() is called from main immediately after
    initializing the window port */
 void nethack_enter_windows(void)
