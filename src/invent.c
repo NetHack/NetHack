@@ -1733,18 +1733,26 @@ staticfn char *
 getobj_hands_txt(const char *action, char *qbuf)
 {
     if (!strcmp(action, "grease")) {
-        Sprintf(qbuf, "your %s", fingers_or_gloves(FALSE));
+        i18n_snprintf(qbuf, QBUFSZ, "your %s", fingers_or_gloves(FALSE));
     } else if (!strcmp(action, "write with")) {
-        Sprintf(qbuf, "your %s", body_part(FINGERTIP));
+        i18n_snprintf(qbuf, QBUFSZ, "your %s", body_part(FINGERTIP));
     } else if (!strcmp(action, "wield")) {
-        Sprintf(qbuf, "your %s %s%s", uarmg ? "gloved" : "bare",
-                makeplural(body_part(HAND)),
-                !uwep ? " (wielded)" : "");
+        const char *hands = makeplural(body_part(HAND));
+
+        if (uarmg)
+            i18n_snprintf(qbuf, QBUFSZ,
+                          !uwep ? "your gloved %s (wielded)"
+                                : "your gloved %s", hands);
+        else
+            i18n_snprintf(qbuf, QBUFSZ,
+                          !uwep ? "your bare %s (wielded)"
+                                : "your bare %s", hands);
     } else if (!strcmp(action, "ready")) {
-        Sprintf(qbuf, "empty quiver%s",
-                !uquiver ? " (nothing readied)" : "");
+        i18n_snprintf(qbuf, QBUFSZ,
+                      !uquiver ? "empty quiver (nothing readied)"
+                               : "empty quiver");
     } else {
-        Sprintf(qbuf, "your %s", makeplural(body_part(HAND)));
+        i18n_snprintf(qbuf, QBUFSZ, "your %s", makeplural(body_part(HAND)));
     }
     return qbuf;
 }
@@ -3409,8 +3417,9 @@ display_pickinv(
 
                 /* like doname() below, makeplural() returns an obuf[] */
                 formattedobj = makeplural(body_part(HAND));
-                Sprintf(barehands, "%s %s (no weapon)",
-                        uarmg ? "gloved" : "bare", formattedobj);
+                i18n_snprintf(barehands, sizeof barehands,
+                              uarmg ? "gloved %s (no weapon)"
+                                    : "bare %s (no weapon)", formattedobj);
                 add_menu(win, &nul_glyphinfo, &any, ilet, 0,
                          ATR_NONE, clr, barehands, MENU_ITEMFLAGS_NONE);
             } else {

@@ -40,6 +40,9 @@
 -- language, with a catalog that has no grammar section, and, for the names
 -- it does not translate, with one that has.  A deliberate change to a name
 -- means editing its rows.
+--
+-- At the end the shipped Italian catalog names the default fruit and the
+-- artifacts.
 
 local orig_lang = nh.language();
 
@@ -1964,6 +1967,70 @@ local orig_iu = nh.get_config("implicit_uncursed");
 local orig_ww = nh.get_config("wizweight");
 nh.parse_config("OPTIONS=implicit_uncursed,!wizweight");
 
+-- the game's own fruit is a noun of the Italian catalog (dat/lang_it.po)
+local function fruits_in_italian()
+   local lang, nbad = nh.language("it");
+   check("language(it)", lang, "it");
+   check("entries dropped at load", nbad, 0);
+   check("default fruit", obj.new("uncursed fruit"):doname(true),
+         "una muffa mucillaginosa non maledetta");
+   check("default fruit, plural", obj.new("2 blessed fruit"):doname(true),
+         "2 muffe mucillaginose benedette");
+   check("default fruit, xname", obj.new("2 uncursed fruit"):xname(true),
+         "muffe mucillaginose");
+   -- (a fruit the player named cannot be made here: parse_config() is
+   -- "initial" and does not add the fruit; played with fruit:kumquat in
+   -- the options it is left as typed)
+   nh.language("");
+   check("named fruit, English", obj.new("2 uncursed fruit"):doname(true),
+         "2 uncursed slime molds");
+end
+
+-- an artifact is "named" until the hero knows all about it, then its name is
+-- the noun; the name is translated if it is made of words, and takes no
+-- article if English gives it none
+local function artifacts_in_italian()
+   local rows = {
+      -- wish, unidentified xname and doname, identified xname and doname,
+      -- the English behind them
+      { "blessed +2 Excalibur",
+        "spada lunga chiamata Excalibur",
+        "una spada lunga chiamata Excalibur",
+        "Excalibur", "Excalibur benedetta +2",
+        "long sword named Excalibur", "Excalibur" },
+      { "cursed +0 Mjollnir",
+        "martello da guerra chiamato Mjollnir",
+        "un martello da guerra chiamato Mjollnir",
+        "Mjollnir", "Mjollnir maledetto +0",
+        "war hammer named Mjollnir", "Mjollnir" },
+      { "blessed Orb of Fate",
+        "sfera di vetro chiamata Sfera del Fato",
+        "una sfera di vetro chiamata Sfera del Fato",
+        "Sfera del Fato", false,
+        "glass orb named the Orb of Fate", "The Orb of Fate" },
+      { "blessed +1 Eyes of the Overworld",
+        false, false,
+        "Occhi del Soprammondo", "gli Occhi del Soprammondo benedetti",
+        false, "The Eyes of the Overworld" },
+   };
+   local lang, nbad = nh.language("it");
+   check("language(it)", lang, "it");
+   check("entries dropped at load", nbad, 0);
+   for _, r in ipairs(rows) do
+      local o = obj.new(r[1]);
+      local got = { o:xname(), o:doname() };
+      got[5] = nh.i18n_english(got[1]);
+      got[3], got[4] = o:xname(true), o:doname(true);
+      got[6] = nh.i18n_english(got[3]);
+      for i = 1, 6 do
+         if r[i + 1] then
+            check(r[1] .. ", " .. i, got[i], r[i + 1]);
+         end
+      end
+   end
+   nh.language("");
+end
+
 local function run()
    nh.language("");
    english();
@@ -1990,6 +2057,8 @@ local function run()
    end);
    nh.language("");
    english();
+   fruits_in_italian();
+   artifacts_in_italian();
 end
 
 local ok, err = pcall(run);

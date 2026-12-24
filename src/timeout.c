@@ -1469,7 +1469,7 @@ burn_object(anything *arg, long timeout)
     struct obj *obj = arg->a_obj;
     boolean canseeit, many, menorah, need_newsym, need_invupdate, bytouch;
     coordxy x, y;
-    char whose[BUFSZ];
+    char whose[BUFSZ], owner[BUFSZ];
 
     menorah = obj->otyp == CANDELABRUM_OF_INVOCATION;
     many = menorah ? obj->spe > 1 : obj->quan > 1L;
@@ -1512,6 +1512,11 @@ burn_object(anything *arg, long timeout)
         canseeit = !Blind && cansee(x, y);
         /* set `whose[]' to be "Your " or "Fred's " or "The goblin's " */
         (void) Shk_Your(whose, obj);
+        /* 'owner' is "Fred's" or "The goblin's", a phrase of its own for
+           the whole-sentence formats below */
+        Strcpy(owner, whose);
+        if (*owner && owner[strlen(owner) - 1] == ' ')
+            owner[strlen(owner) - 1] = '\0';
     } else {
         canseeit = FALSE;
     }
@@ -1536,7 +1541,7 @@ burn_object(anything *arg, long timeout)
                 if (!strcmp(whose, "Your "))
                     pline("Your potion of oil has burnt away.");
                 else
-                    pline("%spotion of oil has burnt away.", whose);
+                    pline("%s potion of oil has burnt away.", owner);
                 break;
             case OBJ_FLOOR:
                 You_see("a burning potion of oil go out.");
@@ -1602,7 +1607,7 @@ burn_object(anything *arg, long timeout)
                     if (obj->otyp == BRASS_LANTERN && !strcmp(whose, "Your "))
                         pline("Your lantern has run out of power.");
                     else if (obj->otyp == BRASS_LANTERN)
-                        pline("%slantern has run out of power.", whose);
+                        pline("%s lantern has run out of power.", owner);
                     else
                         pline("%s has gone out.", Yname2(obj));
                     break;
@@ -1640,11 +1645,15 @@ burn_object(anything *arg, long timeout)
                 switch (obj->where) {
                 case OBJ_INVENT:
                 case OBJ_MINVENT:
-                    /* somebody else's candles keep the composed sentence */
                     if (strcmp(whose, "Your "))
-                        pline("%s%scandle%s getting short.", whose,
-                              menorah ? "candelabrum's " : "",
-                              many ? "s are" : " is");
+                        pline(menorah
+                              ? (many ? "%s candelabrum's candles are"
+                                        " getting short."
+                                      : "%s candelabrum's candle is"
+                                        " getting short.")
+                              : (many ? "%s candles are getting short."
+                                      : "%s candle is getting short."),
+                              owner);
                     else if (menorah)
                         pline(many ? "Your candelabrum's candles are"
                                      " getting short."
@@ -1672,10 +1681,14 @@ burn_object(anything *arg, long timeout)
                 case OBJ_INVENT:
                 case OBJ_MINVENT:
                     if (strcmp(whose, "Your "))
-                        pline("%s%scandle%s flame%s flicker%s low!", whose,
-                              menorah ? "candelabrum's " : "",
-                              many ? "s'" : "'s", many ? "s" : "",
-                              many ? "" : "s");
+                        pline(menorah
+                              ? (many ? "%s candelabrum's candles' flames"
+                                        " flicker low!"
+                                      : "%s candelabrum's candle's flame"
+                                        " flickers low!")
+                              : (many ? "%s candles' flames flicker low!"
+                                      : "%s candle's flame flickers low!"),
+                              owner);
                     else if (menorah)
                         pline(many ? "Your candelabrum's candles' flames"
                                      " flicker low!"
@@ -1709,8 +1722,9 @@ burn_object(anything *arg, long timeout)
                         /*FALLTHRU*/
                     case OBJ_MINVENT:
                         if (strcmp(whose, "Your "))
-                            pline("%scandelabrum's flame%s.", whose,
-                                  many ? "s die" : " dies");
+                            pline(many ? "%s candelabrum's flames die."
+                                       : "%s candelabrum's flame dies.",
+                                  owner);
                         else
                             pline(many ? "Your candelabrum's flames die."
                                        : "Your candelabrum's flame dies.");

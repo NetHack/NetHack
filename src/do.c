@@ -565,7 +565,7 @@ dosinkring(struct obj *obj)
         pline_The("sink quivers upward for a moment.");
         break;
     case RIN_POISON_RESISTANCE:
-        You("smell rotten %s.", makeplural(fruitname(FALSE)));
+        You("smell rotten %s.", fruitnames_i18n());
         break;
     case RIN_AGGRAVATE_MONSTER:
         if (Hallucination)

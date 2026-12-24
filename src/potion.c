@@ -886,11 +886,11 @@ peffect_see_invisible(struct obj *otmp)
         pline(Hallucination
               ? "This tastes like 10%% real reconstituted %s all-natural"
                 " beverage."
-              : "This tastes like reconstituted %s.", fruitname(TRUE));
+              : "This tastes like reconstituted %s.", fruitname_i18n(TRUE));
     else
         pline(Hallucination
               ? "This tastes like 10%% real %s all-natural beverage."
-              : "This tastes like %s.", fruitname(TRUE));
+              : "This tastes like %s.", fruitname_i18n(TRUE));
     if (otmp->otyp == POT_FRUIT_JUICE) {
         u.uhunger += (otmp->odiluted ? 5 : 10) * (2 + bcsign(otmp));
         newuhs(FALSE);
@@ -1003,7 +1003,7 @@ peffect_sickness(struct obj *otmp)
 {
     pline("Yecch!  This stuff tastes like poison.");
     if (otmp->blessed) {
-        pline("(But in fact it was mildly stale %s.)", fruitname(TRUE));
+        pline("(But in fact it was mildly stale %s.)", fruitname_i18n(TRUE));
         if (!Role_if(PM_HEALER)) {
             /* NB: blessed otmp->fromsink is not possible */
             losehp(1, "mildly contaminated potion", KILLED_BY_AN);
@@ -1011,7 +1011,7 @@ peffect_sickness(struct obj *otmp)
     } else {
         if (Poison_resistance)
             pline("(But in fact it was biologically contaminated %s.)",
-                  fruitname(TRUE));
+                  fruitname_i18n(TRUE));
         if (Role_if(PM_HEALER)) {
             pline("Fortunately, you have been immunized.");
         } else {

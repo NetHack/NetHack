@@ -17,6 +17,7 @@ staticfn void summonmu(struct monst *, boolean);
 staticfn int hitmu(struct monst *, struct attack *);
 staticfn int gulpmu(struct monst *, struct attack *);
 staticfn int explmu(struct monst *, struct attack *, boolean);
+staticfn const char *garment_word(const char *);
 staticfn void mayberem(struct monst *, const char *, struct obj *,
                        const char *);
 staticfn int assess_dmg(struct monst *, int);
@@ -2102,7 +2103,7 @@ doseduce(struct monst *mon)
     else
         You_feel("very attracted to %s.", mon_nam(mon));
     /* cache the seducer's name in a local buffer */
-    Strcpy(Who, (!seewho ? (fem ? "She" : "He") : Monnam(mon)));
+    Strcpy(Who, (!seewho ? i18n_gettext(fem ? "She" : "He") : Monnam(mon)));
 
     /* if in the process of putting armor on or taking armor off,
        interrupt that activity now */
@@ -2119,7 +2120,7 @@ doseduce(struct monst *mon)
             if (ring->owornmask && uarmg) {
                 /* don't take off worn ring if gloves are in the way */
                 if (!tried_gloves++)
-                    mayberem(mon, Who, uarmg, "gloves");
+                    mayberem(mon, Who, uarmg, garment_word("gloves"));
                 if (uarmg)
                     continue; /* next ring might not be worn */
             }
@@ -2149,7 +2150,7 @@ doseduce(struct monst *mon)
             if (uarmg) {
                 /* don't put on ring if gloves are in the way */
                 if (!tried_gloves++)
-                    mayberem(mon, Who, uarmg, "gloves");
+                    mayberem(mon, Who, uarmg, garment_word("gloves"));
                 if (uarmg)
                     break; /* no point trying further rings */
             }
@@ -2216,13 +2217,13 @@ doseduce(struct monst *mon)
     mayberem(mon, Who, uarmc, cloak_simple_name(uarmc));
     if (!uarmc)
         mayberem(mon, Who, uarm, suit_simple_name(uarm));
-    mayberem(mon, Who, uarmf, "boots");
+    mayberem(mon, Who, uarmf, garment_word("boots"));
     if (!tried_gloves)
-        mayberem(mon, Who, uarmg, "gloves");
-    mayberem(mon, Who, uarms, "shield");
+        mayberem(mon, Who, uarmg, garment_word("gloves"));
+    mayberem(mon, Who, uarms, garment_word("shield"));
     mayberem(mon, Who, uarmh, helm_simple_name(uarmh));
     if (!uarmc && !uarm)
-        mayberem(mon, Who, uarmu, "shirt");
+        mayberem(mon, Who, uarmu, garment_word("shirt"));
 
     /* removing armor (levitation boots, or levitation ring to make
        room for adornment ring with incubus case) might result in the
@@ -2402,6 +2403,13 @@ doseduce(struct monst *mon)
     return 1;
 }
 
+/* the kind of garment 'english' in the language, if it has a word for it */
+staticfn const char *
+garment_word(const char *english)
+{
+    return i18n_term("garment", english, 1L);
+}
+
 /* 'mon' tries to remove a piece of hero's armor */
 staticfn void
 mayberem(struct monst *mon,
@@ -2422,29 +2430,27 @@ mayberem(struct monst *mon,
         pline("%s takes off your %s.", seducer, str);
     } else if (rn2(20) < ACURR(A_CHA)) {
         SetVoice(mon, 0, 80, 0); /* y_n aka yn_function is set up for this */
-        Sprintf(qbuf, "\"Shall I remove your %s, %s?\"", str,
-                (!rn2(2) ? "lover" : !rn2(2) ? "dear" : "sweetheart"));
+        i18n_snprintf(qbuf, sizeof qbuf, "\"Shall I remove your %s, %s?\"",
+                      str, i18n_gettext(!rn2(2) ? "lover"
+                                        : !rn2(2) ? "dear" : "sweetheart"));
         if (y_n(qbuf) == 'n')
             return;
     } else {
-        char hairbuf[BUFSZ];
-
-        Sprintf(hairbuf, "let me run my fingers through your %s",
-                body_part(HAIR));
         SetVoice(mon, 0, 80, 0);
-        verbalize("Take off your %s; %s.", str,
-                  (obj == uarm)
-                     ? "let's get a little closer"
-                     : (obj == uarmc || obj == uarms)
-                        ? "it's in the way"
-                        : (obj == uarmf)
-                           ? "let me rub your feet"
-                           : (obj == uarmg)
-                              ? "they're too clumsy"
-                              : (obj == uarmu)
-                                 ? "let me massage you"
-                                 /* obj == uarmh */
-                                 : hairbuf);
+        if (obj == uarm)
+            verbalize("Take off your %s; let's get a little closer.", str);
+        else if (obj == uarmc || obj == uarms)
+            verbalize("Take off your %s; it's in the way.", str);
+        else if (obj == uarmf)
+            verbalize("Take off your %s; let me rub your feet.", str);
+        else if (obj == uarmg)
+            verbalize("Take off your %s; they're too clumsy.", str);
+        else if (obj == uarmu)
+            verbalize("Take off your %s; let me massage you.", str);
+        else /* obj == uarmh */
+            verbalize("Take off your %s; "
+                      "let me run my fingers through your %s.",
+                      str, body_part(HAIR));
     }
     remove_worn_item(obj, TRUE);
 }

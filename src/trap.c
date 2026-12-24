@@ -975,8 +975,9 @@ fall_through(
                                   : "fall down a shaft!");
     }
     if (!td)
-        Sprintf(msgbuf, "The hole in the %s above you closes up.",
-                ceiling(u.ux, u.uy));
+        i18n_snprintf(msgbuf, sizeof msgbuf,
+                      "The hole in the %s above you closes up.",
+                      ceiling(u.ux, u.uy));
 
     schedule_goto(&dtmp, !Flying ? UTOTYPE_FALLING : UTOTYPE_NONE, (char *) 0,
                   !td ? msgbuf : (char *) 0);

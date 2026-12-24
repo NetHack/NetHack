@@ -612,12 +612,11 @@ study_book(struct obj *spellbook)
 
                 /* only wizards know if a spell is too difficult */
                 if (Role_if(PM_WIZARD) && read_ability < 20 && !confused) {
-                    char qbuf[QBUFSZ];
-
-                    Sprintf(qbuf,
-                    "This spellbook is %sdifficult to comprehend.  Continue?",
-                            (read_ability < 12 ? "very " : ""));
-                    if (y_n(qbuf) != 'y') {
+                    if (y_n(read_ability < 12
+                            ? "This spellbook is very difficult to "
+                              "comprehend.  Continue?"
+                            : "This spellbook is difficult to "
+                              "comprehend.  Continue?") != 'y') {
                         spellbook->in_use = FALSE;
                         return 1;
                     }

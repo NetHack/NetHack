@@ -36,6 +36,9 @@ eng(dag, "ysimple_name", "the dagger");
 eng(dag, "aobjnam", "dagger", nil);
 eng(dag, "yobjnam", "the dagger glows", "glow");
 eng(dag, "Tobjnam", "The dagger glows", "glow");
+local second = dag:namefn("mshot_xname", nil, true, 2);
+check("English volley", second, "the 2nd dagger");
+check("English volley, an()", nh.an(second), "the 2nd dagger");
 check("English makeplural", nh.makeplural("dagger"), "daggers");
 check("English makesingular", nh.makesingular("daggers"), "dagger");
 
@@ -46,6 +49,8 @@ check("language(zi)", lang, "zi");
 local sword = obj.new("uncursed +0 long sword");
 check("yname, floor", sword:namefn("yname", nil, true), "la spada lunga");
 check("Yname2, floor", sword:namefn("Yname2", nil, true), "La spada lunga");
+check("an() of a definite phrase", nh.an(sword:namefn("yname", nil, true)),
+      "la spada lunga");
 check("ysimple_name, floor", sword:namefn("ysimple_name", nil, true),
       "la spada lunga");
 check("Tobjnam", sword:namefn("Tobjnam", "glow", true),

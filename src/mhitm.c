@@ -1203,7 +1203,12 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
             }
         } else if (newcham(mdef, (struct permonst *) 0, NO_NC_FLAGS)) {
             if (gv.vis) { /* either seen or adjacent */
-                boolean was_seen = !!strcmpi("It", Before),
+                char eng[BUFSZ];
+                /* a language has its own word for "It" */
+                boolean was_seen = !!strcmpi("It",
+                                             i18n_english(Before, eng,
+                                                          sizeof eng)
+                                                 ? eng : Before),
                         verbosely = flags.verbose || !was_seen;
 
                 if (canspotmon(mdef))

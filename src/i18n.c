@@ -2511,7 +2511,8 @@ i18n_known(const char *ctx, const char *msgid)
 }
 
 /* the() and an() for a phrase registered by a name producer; FALSE for
-   anything else, which then gets the English treatment */
+   anything else, which then gets the English treatment.  Like the English
+   an(), this one leaves a phrase that starts with "the" as it is. */
 boolean
 i18n_the(char *out, size_t siz, const char *str, boolean definite)
 {
@@ -2522,6 +2523,9 @@ i18n_the(char *out, size_t siz, const char *str, boolean definite)
     if (!i18n_hasgram || !i18n_recall(str, &m, &len))
         return FALSE;
     Snprintf(np, sizeof np, "%.*s", (int) len, str);
+    if (!definite && m.artlen > 0
+        && i18n_article(res, sizeof res, np, &m, TRUE) && !strcmp(res, np))
+        definite = TRUE;
     if (!i18n_article(res, sizeof res, np, &m, definite))
         return FALSE;
     Snprintf(out, siz, "%s%s", res, str + len);

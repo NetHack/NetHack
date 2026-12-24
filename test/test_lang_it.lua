@@ -27,8 +27,9 @@ local lang, nbad = nh.language("it");
 check("language(it)", lang, "it");
 check("entries dropped at load", nbad, 0);
 
-check("doname", obj.new("blessed +2 long sword"):doname(true),
-      "una spada lunga benedetta +2");
+-- made before a turn is played: after that, one in a hundred is rustproof
+local blessed = obj.new("blessed +2 long sword");
+check("doname", blessed:doname(true), "una spada lunga benedetta +2");
 check("xname, plural", obj.new("3 uncursed food rations"):xname(true),
       "razioni di cibo");
 -- messages with one object argument: the agreement follows the object, and
@@ -59,6 +60,23 @@ check("the, contracted",
       nh.i18n_format("A coating wears off %s.",
                      sword:namefn("thesimpleoname", nil, true)),
       "Un rivestimento si stacca dalla spada lunga.");
+-- the missiles of a volley: the ordinal agrees and keeps "the", where
+-- English has "the 1st spear"; past the last ordinal there is only the name
+-- (no arrows here, one in a hundred is made poisoned)
+local spear = obj.new("uncursed spear");
+local function shot(o, n)
+   return nh.an(o:namefn("mshot_xname", nil, false, n));
+end
+check("volley, first", shot(spear, 1), "la prima lancia");
+check("volley, elision", shot(spear, 8), "l'ottava lancia");
+check("volley, masculine", shot(obj.new("uncursed elven dagger"), 2),
+      "il secondo pugnale elfico");
+check("volley, contracted", nh.i18n_format("You are hit by %s.",
+                                           shot(spear, 3)),
+      "Sei colpita dalla terza lancia.");
+check("volley, too long", shot(spear, 11), "una lancia");
+check("no volley", nh.an(spear:namefn("mshot_xname")), "una lancia");
+
 -- monsters: the noun with its article, the sex of the monster, a name
 -- takes none, what cannot be seen is "qualcosa", and an untranslated kind
 -- is English; the verb of the message agrees with the noun
@@ -194,8 +212,7 @@ end
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);
-check("English again", obj.new("blessed +2 long sword"):doname(true),
-      "a blessed +2 long sword");
+check("English again", blessed:doname(true), "a blessed +2 long sword");
 nh.language(orig_lang);
 nh.parse_config("OPTIONS=" .. (orig_iu == "true" and "" or "!")
                 .. "implicit_uncursed," .. (orig_ww == "true" and "" or "!")

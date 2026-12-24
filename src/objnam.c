@@ -43,6 +43,7 @@ staticfn char *safe_qbuf_va(char *, struct obj *, char *(*)(struct obj *),
                             char *(*)(struct obj *), const char *, int,
                             const char *, va_list);
 staticfn char *minimal_xname(struct obj *);
+staticfn const char *default_fruit_word(boolean, boolean);
 staticfn void add_erosion_words(struct obj *, char *);
 staticfn char *doname_base(struct obj *obj, unsigned);
 staticfn boolean singplur_lookup(char *, char *, boolean,
@@ -428,6 +429,58 @@ fruitname(
         fruit_nam = svp.pl_fruit; /* use it as is */
 
     Sprintf(buf, "%s%s", makesingular(fruit_nam), juice ? " juice" : "");
+    return buf;
+}
+
+/* the game's own fruit, "slime mold", is a word of the language; a fruit
+   the player named stays as typed.  Returns the word, Null if there is
+   none (no language, another fruit, no entry).  For the messages that
+   name a fruit, whose translation builds its own sentence around it */
+staticfn const char *
+default_fruit_word(
+    boolean juice, /* "slime mold juice" rather than "slime mold" */
+    boolean plural)
+{
+    const char *key = juice ? "slime mold juice" : "slime mold", *word;
+
+    /* the default is not OBJ_NAME(): initoptions_finish() renames the
+       type "fruit", after initoptions_init() has set pl_fruit to this */
+    if (!i18n_names() || strcmp(svp.pl_fruit, "slime mold"))
+        return (const char *) 0;
+    if (juice)
+        word = i18n_term("liquid", "slime mold juice", 1L);
+    else
+        word = i18n_term("object", "slime mold", plural ? 2L : 1L);
+    return strcmp(word, key) ? word : (const char *) 0;
+}
+
+/* fruitname() for a message the language translates: the word for the
+   default fruit, or what fruitname() says */
+char *
+fruitname_i18n(boolean juice)
+{
+    const char *word = default_fruit_word(juice, FALSE);
+    char *buf;
+
+    if (!word)
+        return fruitname(juice);
+    buf = nextobuf();
+    Strcpy(buf, word);
+    return buf;
+}
+
+/* makeplural(fruitname(FALSE)), or the language's plural of the word for
+   the default fruit */
+char *
+fruitnames_i18n(void)
+{
+    const char *word = default_fruit_word(FALSE, TRUE);
+    char *buf;
+
+    if (!word)
+        return makeplural(fruitname(FALSE));
+    buf = nextobuf();
+    Strcpy(buf, word);
     return buf;
 }
 
@@ -1109,10 +1162,24 @@ minimal_xname(struct obj *obj)
 char *
 mshot_xname(struct obj *obj)
 {
+    /* a language has a template for each of these; no volley is longer */
+    static const char *const nth[] = {
+        "first %s", "second %s", "third %s", "fourth %s", "fifth %s",
+        "sixth %s", "seventh %s", "eighth %s", "ninth %s", "tenth %s",
+    };
     char tmpbuf[BUFSZ];
     char *onm = xname(obj);
 
     if (gm.m_shot.n > 1 && gm.m_shot.o == obj->otyp) {
+        if (i18n_names()) {
+            /* the() here for the same reason as "the " below; without a
+               template there is just the name */
+            if (gm.m_shot.i >= 1 && gm.m_shot.i <= SIZE(nth)
+                && i18n_template(nth[gm.m_shot.i - 1], onm,
+                                 tmpbuf, sizeof tmpbuf))
+                onm = the(tmpbuf);
+            return onm;
+        }
         /* "the Nth arrow"; value will eventually be passed to an() or
            The(), both of which correctly handle this "the " prefix */
         Sprintf(tmpbuf, "the %d%s ", gm.m_shot.i, ordin(gm.m_shot.i));
@@ -2027,13 +2094,16 @@ killer_xname(struct obj *obj)
     unsigned save_ocknown;
     char *buf, *save_ocuname, *save_oname = (char *) 0;
 
-    /* bypass object twiddling for artifacts */
-    if (obj->oartifact)
-        return bare_artifactname(obj);
-
     /* the killer's name goes into the record and the tombstone, which are
        English; so is this (and its article), whatever the language */
     i18n_names_suspend(1);
+
+    /* bypass object twiddling for artifacts */
+    if (obj->oartifact) {
+        buf = bare_artifactname(obj);
+        i18n_names_suspend(-1);
+        return buf;
+    }
 
     /* remember original settings for core of the object;
        oextra structs other than oname don't matter here--since they
@@ -2722,6 +2792,9 @@ bare_artifactname(struct obj *obj)
 
     if (obj->oartifact) {
         outbuf = nextobuf();
+        if (i18n_names()
+            && i18n_the(outbuf, BUFSZ, i18n_artiname(obj->oartifact), TRUE))
+            return outbuf; /* with the article the language wants */
         Strcpy(outbuf, artiname(obj->oartifact));
         if (!strncmp(outbuf, "The ", 4))
             outbuf[0] = lowc(outbuf[0]);

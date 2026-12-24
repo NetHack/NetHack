@@ -749,7 +749,10 @@ it("attribute, innate, a masculine word", attr(5, -1, 3),
 local function poison(reason) return nh.poison_test(reason, 0)[1]; end
 it("poison, a dart", poison("dart"), "Il dardo era avvelenato!");
 it("poison, spikes", poison("spikes"), "Le punte erano avvelenate!");
-it("poison, a name from xname", poison(obj.new("arrow"):xname(true)),
+-- one arrow in a hundred is made poisoned, and its name says so
+local arrow;
+repeat arrow = obj.new("arrow"); until arrow:totable().opoisoned == 0;
+it("poison, a name from xname", poison(arrow:xname(true)),
    "La freccia era avvelenata!");
 it("poison, a name that is not known", poison("The soldier ant's sting"),
    "The soldier ant's sting was poisoned!");
