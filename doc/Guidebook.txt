@@ -7608,15 +7608,15 @@
           The  official  NetHack  web  site  is maintained by Ken Lorber at
      https://www.nethack.org/.
 
+     12.1.  Special Thanks
 
-
-
-
-
-
-
-
-
+          On behalf of the NetHack community,  thank  you  very  much  once
+     again  to  M.  Drew  Streib  and  Pasi Kallinen for providing a public
+     NetHack server at nethack.alt.org. Thanks to Keith  Simpson  and  Andy
+     Thomson  for  hardfought.org.  Thanks to all those unnamed dungeoneers
+     who invest their time and effort into annual NetHack tournaments  such
+     as  Junethack,  The  November  NetHack  Tournament,  and in days past,
+     devnull.net (gone for now, but not forgotten).
 
 
 
@@ -7660,61 +7660,10 @@
 
 
 
-     12.1.  Special Thanks
-
-          On behalf of the NetHack community,  thank  you  very  much  once
-     again  to  M.  Drew  Streib  and  Pasi Kallinen for providing a public
-     NetHack server at nethack.alt.org. Thanks to Keith  Simpson  and  Andy
-     Thomson  for  hardfought.org.  Thanks to all those unnamed dungeoneers
-     who invest their time and effort into annual NetHack tournaments  such
-     as  Junethack,  The  November  NetHack  Tournament,  and in days past,
-     devnull.net (gone for now, but not forgotten).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
      12.2.  Dungeoneers
 
           From time to time, some depraved individual out there in  netland
      sends  a  particularly  intriguing  modification  to help out with the
-     NetHack 5.0.1                                        December 24, 2026
      game.  The NetHack Development Team sometimes makes note of the  names
      of the worst of these miscreants in this, the list of Dungeoneers:
 
@@ -7729,7 +7678,6 @@
            Bart House             John Kallen             Pat Rankin
        Benson I. Margulies        John Rupley           Patric Mueller
             Bill Dyer             John S. Bien           Paul Winner
-     NetHack 5.0.1                                        December 24, 2026
         Boudewijn Waijers          Johnny Lee          Pierre Martineau
             Bruce Cox              Jon W{tte              Ralf Brown
          Bruce Holloway         Jonathan Handler          Ray Chason
@@ -7763,13 +7711,12 @@
           Helge Hafting         Michael Sokolov        Warwick Allison
           Ingo Paschke            Mike Engber           Yitzhak Sapir
 
-
-
-
-
-
-     NetHack 5.0.1                                        December 24, 2026
           Brand  and  product names are trademarks or registered trademarks
      of their respective holders.
 
+
+
      NetHack 5.0.1                                        December 24, 2026
+
+
+
