@@ -301,7 +301,7 @@ special_throne_effect(int effect) {
     {
         /* summon demons; a NULL argument to msummon summons demons as
            though they were summoned by the Wizard of Yendor */
-        pline_The("throne seeems to be calling for help!");
+        pline_The("throne seems to be calling for help!");
         msummon(NULL);
         msummon(NULL);
         msummon(NULL);
