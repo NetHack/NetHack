@@ -8,6 +8,9 @@
 	<Exec Command="&quot;$(ToolsDir)$(HostTools)makedefs.exe&quot; -r" WorkingDirectory="$(DatDir)"/>
 	<Exec Command="&quot;$(ToolsDir)$(HostTools)makedefs.exe&quot; -s" WorkingDirectory="$(DatDir)"/>
 	<Exec Command="&quot;$(ToolsDir)$(HostTools)makedefs.exe&quot; -h" WorkingDirectory="$(DatDir)"/>
+	<!-- the translated ones, by language, which is the extension -->
+	<Exec Command="&quot;$(ToolsDir)$(HostTools)makedefs.exe&quot; %(LangMake.Option) $([System.String]::Copy('%(LangMake.Extension)').TrimStart('.'))"
+	      WorkingDirectory="$(DatDir)" Condition="'%(LangMake.Extension)'!=''"/>
   </Target>
   <Target Name="Clean">
 	<Delete Files="@(Defs)"/>

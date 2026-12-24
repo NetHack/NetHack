@@ -607,6 +607,11 @@ luawildcards = asmodeus.lua baalz.lua bigrm-*.lua castle.lua fakewiz?.lua \
 	???-goal.lua ???-fil?.lua ???-loca.lua ???-strt.lua \
 	dungeon.lua quest.lua
 
+# the text files that can have a translation, such as help.it; the English
+# file, which these match as well, is the one without a suffix
+LANGHELP = $(DAT)help.* $(DAT)hh.* $(DAT)keyhelp.* $(DAT)history.* \
+	$(DAT)opthelp.* $(DAT)optmenu.* $(DAT)usagehlp.* $(DAT)wizhelp.*
+
 #
 # - Utility
 #
@@ -1536,6 +1541,8 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	copy $(DAT)wizhelp $(GAMEDIR)
 	copy /Y $(DAT)*.lua $(GAMEDIR)
 	copy /Y $(DAT)lang_*.po $(GAMEDIR)
+	for /f %%N in ($(DAT)lang.lst) do copy /Y $(DAT)%%N $(GAMEDIR)
+	for %%N in ($(LANGHELP)) do if not "%%~xN"=="" copy /Y %%N $(GAMEDIR)
 	if exist $(DAT)guioptions copy $(DAT)guioptions $(GAMEDIR)
 	if exist $(DAT)keyhelp copy $(DAT)keyhelp $(GAMEDIR)
 	if exist $(DAT)options copy $(DAT)options $(GAMEDIR)
@@ -1947,7 +1954,7 @@ $(DAT)porthelp: $(MSWSYS)porthelp
 
 !IF ("$(USE_DLB)"=="Y")
 nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
-	$(DAT)rumors $(DAT)help $(DAT)hh $(DAT)cmdhelp $(DAT)keyhelp \
+	$(DAT)rumors $(DAT)lang.lst $(DAT)help $(DAT)hh $(DAT)cmdhelp $(DAT)keyhelp \
 	$(DAT)history $(DAT)opthelp $(DAT)optmenu $(DAT)wizhelp $(DAT)porthelp \
 	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute \
 	$(DAT)usagehlp
@@ -1977,6 +1984,8 @@ nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 #	@for %%N in ($(luawildcards)) do dir /b %%N >>dlb.lst
 	@for %%N in (*.lua) do @echo %%N >>dlb.lst
 	@for %%N in (lang_*.po) do @echo %%N >>dlb.lst
+	@type lang.lst >>dlb.lst
+	@for %%N in ($(LANGHELP)) do @if not "%%~xN"=="" echo %%~nxN >>dlb.lst
 	@$(U)dlb cIf dlb.lst $(SRC)nhdat
 	@cd $(SRC)
 !ENDIF
@@ -2355,6 +2364,31 @@ $(DAT)epitaph: $(U)makedefs.exe $(DAT)epitaph.txt
 $(DAT)bogusmon: $(U)makedefs.exe $(DAT)bogusmon.txt
 	$(U)makedefs -3
 
+# Translated data files: data.it is made from data.base.it, rumors.it from
+# rumors.tru.it and rumors.fal.it, and so on, as in sys/unix/Makefile.dat;
+# the third part of such a name is the language; '~' ends it too, so that an
+# editor's backup file, data.base.it~, gives "it" once more.  lang.lst lists
+# those made.
+$(DAT)lang.lst: $(U)makedefs.exe $(DAT)data.base.* $(DAT)rumors.tru.* \
+		$(DAT)rumors.fal.* $(DAT)oracles.txt.* $(DAT)engrave.txt.* \
+		$(DAT)epitaph.txt.*
+	@if exist $@ del $@
+	@for /f "tokens=3 delims=.~" %%L in ('dir /b $(DAT)data.base.*') do \
+		(@$(U)makedefs -d %%L & if errorlevel 1 (del $@ & exit 1) \
+		  else (echo data.%%L>>$@))
+	@for /f "tokens=3 delims=.~" %%L in ('dir /b $(DAT)rumors.tru.*') do \
+		(@$(U)makedefs -r %%L & if errorlevel 1 (del $@ & exit 1) \
+		  else (echo rumors.%%L>>$@))
+	@for /f "tokens=3 delims=.~" %%L in ('dir /b $(DAT)oracles.txt.*') do \
+		(@$(U)makedefs -h %%L & if errorlevel 1 (del $@ & exit 1) \
+		  else (echo oracles.%%L>>$@))
+	@for /f "tokens=3 delims=.~" %%L in ('dir /b $(DAT)engrave.txt.*') do \
+		(@$(U)makedefs -2 %%L & if errorlevel 1 (del $@ & exit 1) \
+		  else (echo engrave.%%L>>$@))
+	@for /f "tokens=3 delims=.~" %%L in ('dir /b $(DAT)epitaph.txt.*') do \
+		(@$(U)makedefs -1 %%L & if errorlevel 1 (del $@ & exit 1) \
+		  else (echo epitaph.%%L>>$@))
+
 # This is the universal ctags utility which produces the tags in the
 # format that util/readtags requires.
 # https://github.com/universal-ctags/ctags.git
@@ -2640,7 +2674,7 @@ binary:  envchk.tag libdir.tag ottydir$(TARGET_CPU).tag \
 		$(LUASRC)lua.h $(PDCDEP) \
 		$(OBJUTIL)utility.tag \
 		$(DAT)data $(DAT)rumors $(DAT)oracles $(DAT)engrave \
-		$(DAT)epitaph $(DAT)bogusmon $(GAMEDIR)NetHack.exe \
+		$(DAT)epitaph $(DAT)bogusmon $(DAT)lang.lst $(GAMEDIR)NetHack.exe \
 		$(GAMEDIR)NetHackW.exe $(SFCTOOLPKG) $(GAMEDIRDLLS) binary.tag
 	@echo NetHack is up to date.
 
@@ -2664,6 +2698,8 @@ spotless: clean
 	if exist $(DAT)epitaph          del $(DAT)epitaph
 	if exist $(DAT)bogusmon         del $(DAT)bogusmon
 	if exist $(DAT)porthelp	        del $(DAT)porthelp
+	if exist $(DAT)lang.lst for /f %%N in ($(DAT)lang.lst) do del $(DAT)%%N
+	if exist $(DAT)lang.lst         del $(DAT)lang.lst
 	if exist nhdat$(NHV).	        del nhdat$(NHV).
 	if exist outldirx86.tag         del outldirx86.tag
 	if exist ottydirx86.tag         del ottydirx86.tag

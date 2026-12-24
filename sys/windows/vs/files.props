@@ -14,6 +14,36 @@
 	<!-- -h -->
     <Defs Include = "$(DatDir)oracles"/>
   </ItemGroup>
+  <!-- translated data files: help.it is in the distribution, data.it is made
+       from data.base.it, rumors.it from rumors.tru.it and rumors.fal.it, and
+       so on, as in sys/unix/Makefile.dat -->
+  <PropertyGroup>
+    <LangSkip>$(DatDir)*~;$(DatDir)*.orig;$(DatDir)*.rej</LangSkip>
+  </PropertyGroup>
+  <ItemGroup>
+    <LangMake Include = "$(DatDir)data.base.*" Exclude = "$(DatDir)data.base;$(LangSkip)">
+      <Option>-d</Option>
+      <Made>data</Made>
+    </LangMake>
+    <LangMake Include = "$(DatDir)rumors.tru.*" Exclude = "$(DatDir)rumors.tru;$(LangSkip)">
+      <Option>-r</Option>
+      <Made>rumors</Made>
+    </LangMake>
+    <LangMake Include = "$(DatDir)oracles.txt.*" Exclude = "$(DatDir)oracles.txt;$(LangSkip)">
+      <Option>-h</Option>
+      <Made>oracles</Made>
+    </LangMake>
+    <LangMake Include = "$(DatDir)engrave.txt.*" Exclude = "$(DatDir)engrave.txt;$(LangSkip)">
+      <Option>-2</Option>
+      <Made>engrave</Made>
+    </LangMake>
+    <LangMake Include = "$(DatDir)epitaph.txt.*" Exclude = "$(DatDir)epitaph.txt;$(LangSkip)">
+      <Option>-1</Option>
+      <Made>epitaph</Made>
+    </LangMake>
+    <LangDefs Include = "@(LangMake->'$(DatDir)%(Made)%(Extension)')"/>
+    <Defs Include = "@(LangDefs)"/>
+  </ItemGroup>
   <ItemGroup>
     <Luafiles Include = "air.lua"/>
     <Luafiles Include = "Arc-fila.lua"/>
@@ -258,6 +288,12 @@
     <DlbList Include = "$(DatDir)license"/>
     <DlbList Include = "$(DatDir)*.lua"/>
     <DlbList Include = "$(DatDir)lang_*.po"/>
+    <LangCopy Include = "$(DatDir)help.*;$(DatDir)hh.*;$(DatDir)keyhelp.*"/>
+    <LangCopy Include = "$(DatDir)history.*;$(DatDir)opthelp.*"/>
+    <LangCopy Include = "$(DatDir)optmenu.*;$(DatDir)usagehlp.*"/>
+    <LangCopy Include = "$(DatDir)wizhelp.*"/>
+    <DlbList Include = "@(LangCopy)" Exclude = "@(DlbList);$(LangSkip)"/>
+    <DlbList Include = "@(LangDefs)"/>
   </ItemGroup>
   <ItemGroup>
     <Lua Include="$(LuaDir)lapi.c"/>

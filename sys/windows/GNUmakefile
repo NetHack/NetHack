@@ -933,6 +933,20 @@ DLBLST = $(DAT)/dlb.lst
 DLB = $(GAMEDIR)/nhdat$(NHV)
 DTARGETS = $(U)dlb.exe $(DAT_CLEAN) $(DLBLST) $(DLB)
 
+# translated data files: help.it is in the distribution, rumors.it is made
+# from rumors.tru.it and rumors.fal.it, and so on, as in sys/unix/Makefile.dat
+LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
+	$(patsubst $(DAT)/data.base.%,$(DAT)/data.%,$(wildcard $(DAT)/data.base.*)) \
+	$(patsubst $(DAT)/rumors.tru.%,$(DAT)/rumors.%,$(wildcard $(DAT)/rumors.tru.*)) \
+	$(patsubst $(DAT)/oracles.txt.%,$(DAT)/oracles.%,$(wildcard $(DAT)/oracles.txt.*)) \
+	$(patsubst $(DAT)/engrave.txt.%,$(DAT)/engrave.%,$(wildcard $(DAT)/engrave.txt.*)) \
+	$(patsubst $(DAT)/epitaph.txt.%,$(DAT)/epitaph.%,$(wildcard $(DAT)/epitaph.txt.*)))
+LANG_DAT = $(filter-out %~ %.orig %.rej, $(wildcard $(addprefix $(DAT)/, \
+	$(addsuffix .*, help hh keyhelp history opthelp optmenu usagehlp \
+	wizhelp))))
+DAT_CLEAN += $(LANG_VARDAT)
+DAT_NOCLEAN += $(LANG_DAT)
+
 dlb: $(DTARGETS)
 
 $(U)dlb.exe: $(DLBOBJS) $(HLHACKLIB)
@@ -969,6 +983,22 @@ $(DAT)/epitaph: $(DAT)/bogusmon
 $(DAT)/bogusmon: $(U)makedefs.exe $(DAT)/bogusmon.txt $(DAT)/engrave.txt $(DAT)/epitaph.txt
 	$< -s
 
+# the language code is the stem
+$(DAT)/data.%: $(U)makedefs.exe $(DAT)/data.base.%
+	$< -d $*
+
+$(DAT)/rumors.%: $(U)makedefs.exe $(DAT)/rumors.tru.% $(DAT)/rumors.fal.%
+	$< -r $*
+
+$(DAT)/oracles.%: $(U)makedefs.exe $(DAT)/oracles.txt.%
+	$< -h $*
+
+$(DAT)/engrave.%: $(U)makedefs.exe $(DAT)/engrave.txt.%
+	$< -2 $*
+
+$(DAT)/epitaph.%: $(U)makedefs.exe $(DAT)/epitaph.txt.%
+	$< -1 $*
+
 $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo data > $(DLBLST)
 	echo oracles >> $(DLBLST)
@@ -993,6 +1023,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo tribute >> $(DLBLST)
 	cd $(DAT) ; ls -1 *.lua >> $(DLBLST)
 	cd $(DAT) ; ls -1 lang_*.po >> $(DLBLST)
+	for f in $(notdir $(LANG_DAT) $(LANG_VARDAT)) ; do echo $$f >> $(DLBLST) ; done
 
 $(DLB): $(SRC)/nhdat$(NHV) | $(GAMEDIR)
 	cp $(SRC)/nhdat$(NHV) $@
