@@ -197,6 +197,9 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTB(autoquiver, Behavior, 0, opt_in, set_in_game,
            Off, Yes, No, No, NoAlias, &flags.autoquiver, Term_False,
            "fill empty quiver automatically when firing")
+    NHOPTC(autosave, Behavior, 20, opt_in, set_in_game,
+                Yes, Yes, No, No, NoAlias,
+                "save and quit after N turns")
     NHOPTC(autounlock, Behavior, 80, opt_out, set_in_game,
                 Yes, Yes, No, Yes, NoAlias,
                 "action to take when encountering locked door or chest")
