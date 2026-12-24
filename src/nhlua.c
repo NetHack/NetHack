@@ -58,6 +58,7 @@ staticfn int nhl_makesingular(lua_State *);
 staticfn int nhl_s_suffix(lua_State *);
 staticfn int nhl_ing_suffix(lua_State *);
 staticfn int nhl_an(lua_State *);
+staticfn int nhl_utf8_text(lua_State *);
 staticfn int nhl_utf8_decode(lua_State *);
 staticfn int nhl_utf8_width(lua_State *);
 staticfn int nhl_utf8_len(lua_State *);
@@ -987,6 +988,15 @@ nhl_an(lua_State *L)
 
 /* The utf8_*() bindings exist for test/test_utf8.lua.  Offsets are 0-based
    byte offsets, as in C. */
+
+/* was = utf8_text(is_utf8) */
+staticfn int
+nhl_utf8_text(lua_State *L)
+{
+    luaL_checktype(L, 1, LUA_TBOOLEAN);
+    lua_pushboolean(L, utf8_text((boolean) lua_toboolean(L, 1)));
+    return 1;
+}
 
 /* cp, nbytes = utf8_decode("str", offset) */
 staticfn int
@@ -3518,6 +3528,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "s_suffix", nhl_s_suffix },
     { "ing_suffix", nhl_ing_suffix },
     { "an", nhl_an },
+    { "utf8_text", nhl_utf8_text },
     { "utf8_decode", nhl_utf8_decode },
     { "utf8_width", nhl_utf8_width },
     { "utf8_len", nhl_utf8_len },

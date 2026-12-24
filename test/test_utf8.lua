@@ -21,6 +21,9 @@ local function check(what, s, got, want)
    end
 end
 
+-- without a translation, text on Windows and MS-DOS is not UTF-8
+local was = nh.utf8_text(true);
+
 local function width(s, want) check("width", s, nh.utf8_width(s), want) end
 local function len(s, want) check("len", s, nh.utf8_len(s), want) end
 local function cut(s, cols, want)
@@ -430,6 +433,33 @@ local function test_copynchars()
    copy("a\x80\x80\x80b", 3, "a\x80\x80")
 end
 
+-- Where one byte is a letter each byte must count as a character, also if a
+-- few in a row look like UTF-8: the property that keeps the prompts, the
+-- messages and the status lines of Windows and MS-DOS as they were.
+local function test_bytes()
+   local strs = { "", "Hello", "caf\xc3\xa9", "e\xcc\x81",
+                  "\x98\xa0\xe0\xa8\xaa",  -- a dog's name in code page 866
+                  "\xf0\x9f\x98\x80\xe1" }
+   check("utf8_text(false)", "", nh.utf8_text(false), true)
+   for _, s in ipairs(strs) do
+      width(s, #s)
+      len(s, #s)
+      for k = 0, #s + 2 do
+         local want = math.min(k, #s)
+         check("width(" .. k .. ")", s, nh.utf8_width(s, k), want)
+         cut(s, k, want)
+         cutb(s, k, want)
+         if k <= #s then
+            prev(s, k, math.max(k - 1, 0))
+         end
+      end
+      check("pad", s, nh.utf8_pad(s, 9), s .. string.rep(" ", 9 - #s))
+   end
+   decode("\xc3\xa9", 0xfffd, 1)
+   check("utf8_text(true)", "", nh.utf8_text(true), false)
+   decode("\xc3\xa9", 0xe9, 2)
+end
+
 -- A queued accented string must come back from nh.getlin byte for byte.
 -- nh.pushkey queues one byte per call of cmdq_add_key, and getlin() in
 -- src/windows.c drains that queue itself, so this exercises the core path
@@ -454,4 +484,7 @@ test_cutbytes()
 test_prev()
 test_pad()
 test_copynchars()
+test_bytes()
 test_getlin_roundtrip()
+
+nh.utf8_text(was);

@@ -95,6 +95,7 @@ extern void nh_snprintf_w_impossible(const char *func, int line, char *str,
 extern unsigned Strlen_(const char *, const char *, int) NONNULLPTRS;
 #endif
 extern int unicodeval_to_utf8str(int, uint8 *, size_t);
+extern boolean utf8_text(boolean);
 extern boolean utf8_is_cont(int);
 extern int utf8_decode(const char *, int *);
 extern int utf8_cpwidth(int);

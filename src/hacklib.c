@@ -61,6 +61,7 @@ staticfn const char *utf8_prev_cp(const char *, const char *);
         int             swapbits        (int, int, int)
         void            nh_snprintf     (const char *, int, char *, size_t,
                                          const char *, ...)
+        boolean         utf8_text       (boolean)
         boolean         utf8_is_cont    (int)
         int             utf8_decode     (const char *, int *)
         int             utf8_cpwidth    (int)
@@ -1116,11 +1117,25 @@ unicodeval_to_utf8str(int uval, uint8 *buffer, size_t bufsz)
  * progress and nothing reads past the terminating NUL.
  */
 
+static boolean text_is_utf8 = TRUE;
+
+/* say whether text is UTF-8; if it is in a character set with one byte for
+   a letter, no byte continues another, so that everything here takes each
+   byte for a character; returns what was said before */
+boolean
+utf8_text(boolean is_utf8)
+{
+    boolean was = text_is_utf8;
+
+    text_is_utf8 = is_utf8;
+    return was;
+}
+
 /* is 'c' a UTF-8 continuation byte (10xxxxxx)? */
 boolean
 utf8_is_cont(int c)
 {
-    return (boolean) (((uchar) c & 0xC0) == 0x80);
+    return (boolean) (text_is_utf8 && ((uchar) c & 0xC0) == 0x80);
 }
 
 /* decode one code point from at most 'lim' bytes of 's'; return the number

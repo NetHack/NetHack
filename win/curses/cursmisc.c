@@ -439,14 +439,14 @@ curses_copy_of(const char *s)
 
 
 /*
- * Text is UTF-8.  These measure it in terminal columns and step over it by
- * character, the way the tty port does through the utf8_xxx() helpers of
- * hacklib.c, with one difference: an ASCII byte is one column whatever it
- * is (a control character counts as one, as strlen() does), so ASCII
- * text is measured exactly as it was when everything counted bytes.  A
- * byte which does not start a well-formed multi-byte character is one
- * byte and one column.  A character and the combining marks which follow
- * it are one unit.
+ * Text is UTF-8, unless utf8_text() says otherwise.  These measure it in
+ * terminal columns and step over it by character, the way the tty port
+ * does through the utf8_xxx() helpers of hacklib.c, with one difference:
+ * an ASCII byte is one column whatever it is (a control character counts
+ * as one, as strlen() does), so ASCII text is measured exactly as it was
+ * when everything counted bytes.  A byte which does not start a
+ * well-formed multi-byte character is one byte and one column.  A
+ * character and the combining marks which follow it are one unit.
  */
 
 /* length in bytes of the character at 's', with its combining marks, 0 at

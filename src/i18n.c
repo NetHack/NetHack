@@ -287,6 +287,15 @@ staticfn boolean i18n_put_article(char *, size_t, const char *,
                                   const struct i18n_noun *, const char *,
                                   boolean);
 
+/* A catalog is UTF-8, and other text is taken for UTF-8 too.  Not so on
+   Windows and MS-DOS: without a catalog, text there is in the code page of
+   the console, one byte for a letter. */
+#if defined(WIN32) || defined(MSDOS)
+#define ENGLISH_UTF8 FALSE
+#else
+#define ENGLISH_UTF8 TRUE
+#endif
+
 void
 i18n_init(void)
 {
@@ -311,6 +320,7 @@ i18n_set_language(const char *code)
         return FALSE;
     i18n_check_grammar();
     Strcpy(i18n_lang, code);
+    (void) utf8_text(TRUE);
     return TRUE;
 }
 
@@ -580,6 +590,7 @@ i18n_unload(void)
     i18n_ntab = i18n_nent = 0;
     i18n_nskipped = 0;
     i18n_lang[0] = '\0';
+    (void) utf8_text(ENGLISH_UTF8);
     i18n_hasgram = FALSE;
     i18n_suspended = 0;
     for (k = 0; k < I18N_NREG; ++k)

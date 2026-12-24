@@ -959,6 +959,15 @@ Example:
  local off = nh.utf8_prev("caff\u{e8}", 6); -- 4
 
 
+=== utf8_text
+
+Say whether text is UTF-8. If it is not, each byte is a character, for the other utf8 functions and for the game. Returns what was said before. The game says it by itself when it reads a translation or leaves it: without one, text on Windows and MS-DOS is not UTF-8.
+
+Example:
+
+ local was = nh.utf8_text(true);
+
+
 === utf8_width
 
 Display columns of a UTF-8 string, or of its first bytes when a byte count is given.

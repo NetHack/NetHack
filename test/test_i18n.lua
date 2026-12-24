@@ -18,6 +18,8 @@ end
 
 -- no language: every function is the identity
 nh.language("");
+local eng_utf8 = nh.utf8_text(true); -- what English text is on this system
+nh.utf8_text(eng_utf8);
 do
    local s, need = nh.i18n_format_fit(4, "fit1 %s", "xy");
    check("fit, no language", s, "fit");
@@ -338,6 +340,13 @@ check("ngettext after unload", nh.ngettext("one thing", "many things", 2),
 nh.language("zz");
 check("en unloads", nh.language("en"), "");
 check("gettext after en", nh.gettext("plain"), "plain");
+-- a catalog is UTF-8, and so is the text of the game once it is read;
+-- without a catalog it is what it was
+nh.utf8_text(false);
+nh.language("zz");
+check("utf8_text after reading a catalog", nh.utf8_text(not eng_utf8), true);
+nh.language("");
+check("utf8_text after dropping it", nh.utf8_text(eng_utf8), eng_utf8);
 
 -- a prompt through getlin() with a language set: the answer is untouched
 -- (nh.pushkey takes the queued-input path, which echoes the prompt with

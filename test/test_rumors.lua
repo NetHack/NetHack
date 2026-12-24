@@ -220,6 +220,7 @@ local function valid(s)
    end
    return true;
 end
+local was = nh.utf8_text(true); -- not so in English on Windows and MS-DOS
 check("wipeout, ASCII, as it was", nh.wipeout_text("Elbereth", 3, 7),
       "E|bere?n");
 for seed = 1, 200 do
@@ -231,5 +232,6 @@ for seed = 1, 200 do
 end
 check("wipeout, an accented letter whole", nh.wipeout_text("\u{e8}", 1, 1),
       "?");
+nh.utf8_text(was);
 
 nh.language(orig_lang);
