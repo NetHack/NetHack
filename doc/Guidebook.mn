@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 December 23, 2026
+.ds f2 December 24, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -1625,6 +1625,7 @@ Default key is \(oqS\(cq.
 Save configuration options to the config file.
 This will overwrite the file, removing all comments, so if you have
 manually edited the config file, don't use this.
+Only available if SAVECONFIG was defined during the build.
 .lp "#search  "
 Search for traps and secret doors around you.
 Default key is \(oqs\(cq.
