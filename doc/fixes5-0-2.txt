@@ -15,6 +15,10 @@ some non-Unix operating systems require UNIX to be defined for the majority
 #invoke of the Staff of Aesculapius was saying "You feel better." twice
 using #sit puts suit into water rather than intended boots
 
+when slippery fingers transfers to worn gloves, they end up formatted
+	as "(being worn); slippery)" instead of getting inserted into
+	the existing parentheses
+
 
 Platform- and/or Interface-Specific Fixes
 -----------------------------------------
