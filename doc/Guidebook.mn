@@ -6890,7 +6890,6 @@ m68k Mac and Atari, and for PowerPC Mac thanks to \fBIngo Paschke\fP.
 The official NetHack web site is maintained by \fBKen Lorber\fP
 at
 .UR https://www.nethack.org/ .
-.BR 1
 .pg
 .hn 2
 Special Thanks
@@ -6908,6 +6907,7 @@ and in days past, devnull.net (gone for now, but not forgotten).
 .\" .                          \" far to right, so pad them with a few spaces
 .BR 1
 .pg
+.ne 52
 .hn 2
 Dungeoneers
 .pg
@@ -6915,8 +6915,7 @@ From time to time, some depraved individual out there in netland sends a
 particularly intriguing modification to help out with the game.  The NetHack
 Development Team sometimes makes note of the names of the worst of these
 miscreants in this, the list of Dungeoneers:
-.BR 1
-.
+.sp
 .TS
 center;
 c2 c2 c.
@@ -6966,7 +6965,6 @@ Helge Hafting	Michael Sokolov	Warwick Allison
 Ingo Paschke	Mike Engber	Yitzhak Sapir
 .\"TABLE_END  Do not delete this line.
 .TE
-.BR 1
 .pg
 .\"Microsoft and MS-DOS are registered trademarks of Microsoft Corporation.
 .\"Lattice is a trademark of Lattice, Inc.
