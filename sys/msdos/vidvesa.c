@@ -724,7 +724,8 @@ vesa_xputc(char ch, int attr)
         ++row;
         break;
     default:
-        vesa_WriteChar((unsigned char) ch, col, row, attr);
+        vesa_WriteChar(text_codepoint(ch, vesa_font && SYMHANDLING(H_UTF8)),
+                       col, row, attr);
         if (ch == '.') {
             vesa_flush_text();
         }
@@ -2174,6 +2175,7 @@ static void
 vesa_WriteStr(const char *s, int len, int col, int row, int colour)
 {
     const unsigned char *us;
+    boolean unicode = (vesa_font && SYMHANDLING(H_UTF8));
     int i = 0;
 
     /* protection from callers */
@@ -2183,7 +2185,7 @@ vesa_WriteStr(const char *s, int len, int col, int row, int colour)
     i = 0;
     us = (const unsigned char *) s;
     while ((*us != 0) && (i < len) && (col < (CO - 1))) {
-        vesa_WriteChar(*us, col, row, colour);
+        vesa_WriteChar(text_codepoint((char) *us, unicode), col, row, colour);
         ++us;
         ++i;
         ++col;

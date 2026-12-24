@@ -615,7 +615,8 @@ curses_putmixed(winid window, int attr, const char *str)
     } else {
         if ((substr = strstri(str, "\\G")) != 0) {
 #ifdef ENHANCED_SYMBOLS
-            if ((windowprocs.wincap2 & WC2_U_UTF8STR) && SYMHANDLING(H_UTF8)) {
+            if ((windowprocs.wincap2 & WC2_U_UTF8STR) && SYMHANDLING(H_UTF8)
+                && i18n_port_charset() == I18N_UTF8) {
                 mixed_to_utf8(buf, sizeof buf, str, &utf8flag);
             } else {
 #endif

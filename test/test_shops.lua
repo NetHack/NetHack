@@ -16,6 +16,8 @@
 -- test/README.md).
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 -- the messages are read back from the game's own message log; keeping them
 -- off the screen saves a --More-- for each
 nh.debug_flags({ prevent_pline = true });
@@ -316,4 +318,5 @@ end
 nh.language("");
 english_types("no language, after");
 nh.debug_flags({ prevent_pline = false });
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);

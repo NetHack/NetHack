@@ -72,6 +72,7 @@ staticfn int nhl_gettext(lua_State *);
 staticfn int nhl_ngettext(lua_State *);
 staticfn boolean nhl_i18n_check_args(lua_State *, int, const char *);
 staticfn int nhl_language(lua_State *);
+staticfn int nhl_i18n_charset(lua_State *);
 staticfn int nhl_datafile(lua_State *);
 staticfn int nhl_randtext(lua_State *);
 staticfn int nhl_wipeout_text(lua_State *);
@@ -1233,6 +1234,36 @@ nhl_language(lua_State *L)
     lua_pushstring(L, i18n_language());
     lua_pushinteger(L, i18n_skipped());
 
+    return 2;
+}
+
+/* i18n_charset() returns the name of the character set translations are
+   converted to when they are read, the port's own if nobody changed it;
+   i18n_charset("cp437") sets it first; i18n_charset("cp437", "text") also
+   returns the text, UTF-8, converted.  A language that is in use already
+   has to be loaded again.  For test/test_i18n.lua */
+staticfn int
+nhl_i18n_charset(lua_State *L)
+{
+    static const char *const sets[] = { "utf8", "latin1", "cp437",
+                                        "atarist", "macroman", NULL };
+    static const int setval[] = { I18N_UTF8, I18N_LATIN1, I18N_CP437,
+                                  I18N_ATARIST, I18N_MACROMAN };
+    int i, argc = lua_gettop(L);
+    char *buf;
+
+    if (argc > 2)
+        nhl_error(L, "Wrong args");
+    if (argc > 0)
+        i18n_set_charset(setval[luaL_checkoption(L, 1, NULL, sets)]);
+    for (i = 0; setval[i] != i18n_port_charset(); ++i)
+        ;
+    lua_pushstring(L, sets[i]);
+    if (argc < 2)
+        return 1;
+    buf = dupstr(luaL_checkstring(L, 2));
+    lua_pushstring(L, i18n_recode(buf));
+    free((genericptr_t) buf);
     return 2;
 }
 
@@ -3542,6 +3573,7 @@ static const struct luaL_Reg nhl_functions[] = {
     { "gettext", nhl_gettext },
     { "ngettext", nhl_ngettext },
     { "language", nhl_language },
+    { "i18n_charset", nhl_i18n_charset },
     { "datafile", nhl_datafile },
     { "randtext", nhl_randtext },
     { "wipeout_text", nhl_wipeout_text },

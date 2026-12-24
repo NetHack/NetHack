@@ -99,6 +99,13 @@
              /* amiconf.h).  In the future this will be the */
              /* hook for mail reader implementation.        */
 
+/* The screen shows a byte as a character of this set; translated text is
+   converted to it.  Defined already when tosconf.h or amiconf.h includes
+   this file.  See i18n.h. */
+#ifndef I18N_CHARSET
+#define I18N_CHARSET I18N_CP437
+#endif
+
 /* The following is needed for prototypes of certain functions */
 
 #if defined(_MSC_VER) || defined(__BORLANDC__) || defined(__SC__)

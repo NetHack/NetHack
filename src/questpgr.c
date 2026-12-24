@@ -444,7 +444,7 @@ qt_cut(char *s, size_t n)
 
     if (len <= n)
         return;
-    while (n > 0 && ((uchar) s[n] & 0xC0) == 0x80)
+    while (n > 0 && utf8_is_cont(s[n]))
         --n;
     s[n] = '\0';
 }

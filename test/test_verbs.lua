@@ -14,6 +14,8 @@
 -- them back from the message history of the dump log.
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 nh.language("");
 -- no message may stop at --More--: hide them (the hooks read the history)
 nh.parse_config('MSGTYPE=hide "^[A-Z][a-z]"');
@@ -765,5 +767,6 @@ it("poisontell, the highest", nh.poisontell_test(0, true, 1)[1],
 nh.language("");
 check("English again", erode("uncursed long sword", "you", ERODE_RUST,
    EF_VERBOSE, { erosion = 1 }), "Your long sword rusts further!");
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);
 nh.i18n_female(was_female);

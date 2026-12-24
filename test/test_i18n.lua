@@ -8,6 +8,8 @@
 -- Needs test/lang_zz.po copied into the game directory first.
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 
 local function check(what, got, want)
    if got ~= want then
@@ -357,6 +359,57 @@ check("getlin with a language", nh.getlin("zz prompt?"), "AbC");
 nh.pushkey("AbC");
 check("getlin, prompt not in the catalog", nh.getlin("not there?"), "AbC");
 nh.language("");
+
+-- a port that cannot display UTF-8 gets the translations in the character
+-- set it has, a byte for each character: { UTF-8, then one for each set }
+local sets = { "latin1", "cp437", "atarist", "macroman" };
+for _, t in ipairs({
+   { "plain ASCII", "plain ASCII", "plain ASCII", "plain ASCII",
+     "plain ASCII" },
+   { "\u{e0}\u{e8}\u{e9}\u{ec}\u{f2}\u{f9}", "\xe0\xe8\xe9\xec\xf2\xf9",
+     "\x85\x8a\x82\x8d\x95\x97", "\x85\x8a\x82\x8d\x95\x97",
+     "\x88\x8f\x8e\x93\x98\x9d" },
+   -- in all the sets, at different places
+   { "stra\u{df}e", "stra\xdfe", "stra\xe1e", "stra\x9ee", "stra\xa7e" },
+   -- a letter the set lacks loses its accent...
+   { "\u{c0} \u{f5} \u{161}", "\xc0 \xf5 s", "A o s", "\xb6 \xb1 s",
+     "\xcb \x9b s" },
+   -- ...but Italian needs the one of "E`", it is, to tell it from "and"
+   { "\u{c8} qui", "\xc8 qui", "E' qui", "E' qui", "\xe9 qui" },
+   { "\u{c8}", "\xc8", "E'", "E'", "\xe9" },
+   { "CR\u{c8}ME", "CR\xc8ME", "CREME", "CREME", "CR\xe9ME" },
+   -- typographic signs; a mark written after its letter; no such letter
+   { "\u{201c}\u{153}\u{2019}\u{201d}\u{2014}\u{2026}", "\"oe'\"-...",
+     "\"oe'\"-...", "\"oe'\"-...", "\"oe'\"-..." },
+   { "perche\u{301}", "perche", "perche", "perche", "perche" },
+   { "\u{65e5}\u{672c}!", "??!", "??!", "??!", "??!" },
+   -- not UTF-8: left alone
+   { "\xe8 \xff\x80", "\xe8 \xff\x80", "\xe8 \xff\x80",
+     "\xe8 \xff\x80", "\xe8 \xff\x80" },
+}) do
+   for i, set in ipairs(sets) do
+      local got, s = nh.i18n_charset(set, t[1]);
+      check("i18n_charset(" .. set .. ")", got, set);
+      check(t[1] .. " in " .. set, s, t[i + 1]);
+   end
+   local _, s = nh.i18n_charset("utf8", t[1]);
+   check(t[1] .. " in utf8", s, t[1]);
+end
+-- the catalog is converted when it is read, the English is not touched
+for i, want in ipairs({ "caff\xe8", "caff\x8a", "caff\x8a",
+                        "caff\x8f" }) do
+   nh.i18n_charset(sets[i]);
+   local _, bad = nh.language("zz");
+   check("entries dropped, " .. sets[i], bad, 25);
+   check("catalog in " .. sets[i], nh.gettext("coffee"), want);
+   -- and from then on a byte is a letter
+   check("utf8_text in " .. sets[i], nh.utf8_text(false), false);
+   nh.i18n_charset(sets[i], "x"); -- converting leaves it as it was
+   check("utf8_text after converting", nh.utf8_text(false), false);
+   check("signs in " .. sets[i], nh.gettext("signs"),
+         '"A" "B" <c> -- St');
+end
+nh.i18n_charset(orig_set);
 
 -- leave the game the way we found it
 nh.language(orig_lang);

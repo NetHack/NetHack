@@ -21,6 +21,23 @@ extern const char *i18n_chosen(void); /* "" when none */
 extern const char *i18n_language(void);    /* "" when none */
 extern int i18n_skipped(void);    /* entries dropped by the last load */
 
+/* the character sets text can be shown in.  Catalogs and translated data
+   files are UTF-8; a port that shows each byte as one character of another
+   set says which in its configuration header, #define I18N_CHARSET, and
+   what is read from them is converted at once: in memory and on the screen
+   a character of the translation is then one byte */
+#define I18N_UTF8 0     /* nothing to convert */
+#define I18N_LATIN1 1   /* ISO 8859-1: Amiga */
+#define I18N_CP437 2    /* IBM PC: MSDOS */
+#define I18N_ATARIST 3  /* Atari ST */
+#define I18N_MACROMAN 4 /* Mac OS before X */
+#ifndef I18N_CHARSET
+#define I18N_CHARSET I18N_UTF8
+#endif
+extern int i18n_port_charset(void);
+extern void i18n_set_charset(int);  /* for what is read from now on */
+extern char *i18n_recode(char *);  /* convert text just read, in place */
+
 /* data files: with a language set, name.<lang> if that file exists and is
    not empty, else name itself (in buf, or name, whichever is returned) */
 extern const char *i18n_datafile(const char *, char *, size_t);

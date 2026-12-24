@@ -26,6 +26,8 @@
 -- Without either it stops at once and says why.
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 nh.language("");
 -- the options set below, as they were
 local SAVED = {};
@@ -60,6 +62,7 @@ local cannot = (u.role ~= "Valkyrie" and "the hero is not a Valkyrie")
    or (#nh.msgsince(probe) == 0
        and "no message history (built without DUMPLOG or CRASHREPORT)");
 if cannot then
+   nh.i18n_charset(orig_set);
    nh.language(orig_lang);
    error("test_qbuf cannot run: " .. cannot);
 end
@@ -750,4 +753,5 @@ nh.language("");
 
 -- the options as they were (not the MSGTYPE line and the key bindings)
 restore_options();
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);

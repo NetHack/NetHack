@@ -395,7 +395,8 @@ void vga_xputc(char ch, int attr)
         ++row;
         break;
     default:
-        vga_WriteChar((unsigned char) ch, col, row, attr, FALSE);
+        vga_WriteChar(text_codepoint(ch, psf_font && SYMHANDLING(H_UTF8)),
+                      col, row, attr, FALSE);
         if (col < (CO - 1))
             ++col;
         break;
@@ -1342,6 +1343,7 @@ static void
 vga_WriteStr(char *s, int len, int col, int row, int colour)
 {
     unsigned char *us;
+    boolean unicode = (psf_font && SYMHANDLING(H_UTF8));
     int i = 0;
 
     /* protection from callers */
@@ -1351,7 +1353,8 @@ vga_WriteStr(char *s, int len, int col, int row, int colour)
     i = 0;
     us = (unsigned char *) s;
     while ((*us != 0) && (i < len) && (col < (CO - 1))) {
-        vga_WriteChar((uchar) *us, col, row, colour, FALSE);
+        vga_WriteChar(text_codepoint((char) *us, unicode), col, row, colour,
+                      FALSE);
         ++us;
         ++i;
         ++col;

@@ -14,6 +14,8 @@
 -- test/README.md).
 
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 
 local function check(what, got, want)
    if got ~= want then
@@ -186,4 +188,5 @@ check("an() on a phrase, feminine", nh.an(loc), "una scala che scende");
 
 nh.language("");
 english("no language, after");
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);

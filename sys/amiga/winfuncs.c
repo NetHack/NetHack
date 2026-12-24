@@ -1035,8 +1035,10 @@ amii_init_nhwindows(int *argcp, char **argv)
         if (bigscreen)
             TextsFont = OpenDiskFont(&TextsFont13);
 
-        /* Try hack/8 for texts if no user specified font */
-        if (TextsFont == NULL) {
+        /* Try hack/8 for texts if no user specified font.  Above 0x7f it
+           has map symbols where topaz/8, tried next, has the accented
+           letters that a translation needs */
+        if (TextsFont == NULL && !*i18n_chosen()) {
             Hack80.ta_Name = HackFontPath;
             TextsFont = OpenDiskFont(&Hack80);
             Hack80.ta_Name = HackFontName;

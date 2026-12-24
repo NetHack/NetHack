@@ -208,6 +208,28 @@ do
    nh.oraclelist("reset");
 end
 
+-- a port that cannot display UTF-8 gets the entries in its own character
+-- set: no letter of two bytes is left, and accented ones do turn up
+local orig_set = nh.i18n_charset();
+nh.language("it");
+nh.i18n_charset("cp437");
+for _, k in ipairs({ { "rumor", 1 }, { "rumor", -1 }, { "oracle", false },
+                     { "epitaph" }, { "engrave" } }) do
+   local accents = 0;
+   for i = 1, 200 do
+      local s = nh.randtext(k[1], k[2]);
+      if s:find("\195") then
+         error(k[1] .. " in cp437 has a UTF-8 letter: " .. s);
+      end
+      -- a, e, o and u with a grave accent
+      if s:find("[\x85\x8a\x95\x97]") then accents = accents + 1; end
+   end
+   if accents == 0 then
+      error(k[1] .. " in cp437: no accented letter in 200 entries");
+   end
+end
+nh.i18n_charset(orig_set);
+
 -- wipeout_text() rubs out single bytes of ASCII text, as always, and a
 -- character of several bytes whole, to one '?', so an Italian engraving
 -- stays valid UTF-8
@@ -220,7 +242,7 @@ local function valid(s)
    end
    return true;
 end
-local was = nh.utf8_text(true); -- not so in English on Windows and MS-DOS
+local was = nh.utf8_text(true); -- not so on every system
 check("wipeout, ASCII, as it was", nh.wipeout_text("Elbereth", 3, 7),
       "E|bere?n");
 for seed = 1, 200 do

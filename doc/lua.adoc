@@ -383,6 +383,16 @@ Example:
  local str = nh.hliquid("water", true);
 
 
+=== i18n_charset
+
+Returns the name of the character set that catalogs and translated data files are converted to when they are read: "utf8", "latin1", "cp437", "atarist" or "macroman". With an argument, sets it first; a language that is in use has to be loaded again. With a second argument, a text in UTF-8, returns that text converted too. For tests.
+
+Example:
+
+ local set = nh.i18n_charset(); -- the port's own
+ local set, text = nh.i18n_charset("cp437", "perch\u{e9}"); -- "perch\x82"
+
+
 === i18n_english
 
 Returns the English name of the noun of a noun phrase that the code producing names registered, or nil for a phrase it does not know. For tests.
@@ -961,7 +971,7 @@ Example:
 
 === utf8_text
 
-Say whether text is UTF-8. If it is not, each byte is a character, for the other utf8 functions and for the game. Returns what was said before. The game says it by itself when it reads a translation or leaves it: without one, text on Windows and MS-DOS is not UTF-8.
+Say whether text is UTF-8. If it is not, each byte is a character, for the other utf8 functions and for the game. Returns what was said before. The game says it by itself when it reads a translation or leaves it: without one, text on Windows is not UTF-8, and on a system with a character set of its own (see i18n_charset) it never is.
 
 Example:
 

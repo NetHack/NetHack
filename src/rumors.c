@@ -258,7 +258,7 @@ rumor_check(void)
         if ((endp = strchr(line, '\n')) != 0)
             *endp = 0;
         Sprintf(rumor_buf, "T %06ld %s", ftell_rumor_start,
-                xcrypt(line, xbuf));
+                i18n_recode(xcrypt(line, xbuf)));
         putstr(tmpwin, 0, rumor_buf);
         /* find last true rumor */
         while (dlb_fgets(line, sizeof line, rumors)
@@ -266,7 +266,8 @@ rumor_check(void)
             continue;
         if ((endp = strchr(line, '\n')) != 0)
             *endp = 0;
-        Sprintf(rumor_buf, "  %6s %s", "", xcrypt(line, xbuf));
+        Sprintf(rumor_buf, "  %6s %s", "",
+                i18n_recode(xcrypt(line, xbuf)));
         putstr(tmpwin, 0, rumor_buf);
 
         rumor_buf[0] = '\0';
@@ -276,7 +277,7 @@ rumor_check(void)
         if ((endp = strchr(line, '\n')) != 0)
             *endp = 0;
         Sprintf(rumor_buf, "F %06ld %s", ftell_rumor_start,
-                xcrypt(line, xbuf));
+                i18n_recode(xcrypt(line, xbuf)));
         putstr(tmpwin, 0, rumor_buf);
         /* find last false rumor */
         while (dlb_fgets(line, sizeof line, rumors)
@@ -284,7 +285,8 @@ rumor_check(void)
             continue;
         if ((endp = strchr(line, '\n')) != 0)
             *endp = 0;
-        Sprintf(rumor_buf, "  %6s %s", "", xcrypt(line, xbuf));
+        Sprintf(rumor_buf, "  %6s %s", "",
+                i18n_recode(xcrypt(line, xbuf)));
         putstr(tmpwin, 0, rumor_buf);
 
         (void) dlb_fclose(rumors);
@@ -378,14 +380,14 @@ others_check(
         ++entrycount;
         if ((endp = strchr(line, '\n')) != 0)
             *endp = 0;
-        putstr(tmpwin, 0, xcrypt(line, xbuf));
+        putstr(tmpwin, 0, i18n_recode(xcrypt(line, xbuf)));
         if (!dlb_fgets(line, sizeof line, fh)) {
             putstr(tmpwin, 0, "(no second entry)");
         } else {
             ++entrycount;
             if ((endp = strchr(line, '\n')) != 0)
                 *endp = 0;
-            putstr(tmpwin, 0, xcrypt(line, xbuf));
+            putstr(tmpwin, 0, i18n_recode(xcrypt(line, xbuf)));
             while (dlb_fgets(line, sizeof line, fh)) {
                 ++entrycount;
                 if ((endp = strchr(line, '\n')) != 0)
@@ -408,7 +410,8 @@ others_check(
                    issue are more common than 24 line terminals nowadays */
                 if (entrycount > 3)
                     putstr(tmpwin, 0, " ...");
-                putstr(tmpwin, 0, xbuf); /* already decrypted */
+                /* already decrypted */
+                putstr(tmpwin, 0, i18n_recode(xbuf));
             }
         }
 
@@ -499,7 +502,7 @@ get_rnd_line(
     /* decrypt line; make sure that our intermediate buffer is big enough */
     xbufp = (strlen(buf) <= sizeof xbuf - 1) ? &xbuf[0]
             : (char *) alloc((unsigned) strlen(buf) + 1);
-    Strcpy(buf, xcrypt(buf, xbufp));
+    Strcpy(buf, i18n_recode(xcrypt(buf, xbufp)));
     if (xbufp != &xbuf[0])
         free((genericptr_t) xbufp);
     /* strip padding that makedefs adds to short lines */
@@ -713,7 +716,7 @@ outoracle(boolean special, boolean delphi)
         while (dlb_fgets(line, COLNO, oracles) && strcmp(line, "---\n")) {
             if ((endp = strchr(line, '\n')) != 0)
                 *endp = 0;
-            putstr(tmpwin, 0, xcrypt(line, xbuf));
+            putstr(tmpwin, 0, i18n_recode(xcrypt(line, xbuf)));
         }
         display_nhwindow(tmpwin, TRUE);
         destroy_nhwindow(tmpwin);
@@ -757,7 +760,8 @@ oracle_text(boolean special, char *buf, size_t siz)
             *endp = '\0';
         if (*buf)
             (void) strncat(buf, "\n", siz - strlen(buf) - 1);
-        (void) strncat(buf, xcrypt(line, xbuf), siz - strlen(buf) - 1);
+        (void) strncat(buf, i18n_recode(xcrypt(line, xbuf)),
+                       siz - strlen(buf) - 1);
     }
     (void) dlb_fclose(fp);
     return buf;

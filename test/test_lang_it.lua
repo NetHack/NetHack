@@ -15,6 +15,8 @@ local orig_iu = nh.get_config("implicit_uncursed");
 local orig_ww = nh.get_config("wizweight");
 nh.parse_config("OPTIONS=implicit_uncursed,!wizweight");
 local orig_lang = nh.language();
+local orig_set = nh.i18n_charset();
+nh.i18n_charset("utf8"); -- also where the port has another set
 
 local function check(what, got, want)
    if got ~= want then
@@ -213,6 +215,7 @@ nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);
 check("English again", blessed:doname(true), "a blessed +2 long sword");
+nh.i18n_charset(orig_set);
 nh.language(orig_lang);
 nh.parse_config("OPTIONS=" .. (orig_iu == "true" and "" or "!")
                 .. "implicit_uncursed," .. (orig_ww == "true" and "" or "!")

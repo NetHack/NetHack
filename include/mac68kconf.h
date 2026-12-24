@@ -135,6 +135,8 @@ extern int macunlink(const char *);
  */
 #define PORT_HELP "MacHelp"
 
+#define I18N_CHARSET I18N_MACROMAN /* for translated text, see i18n.h */
+
 #define MAC_GRAPHICS_ENV
 
 #endif /* ! MACCONF_H */

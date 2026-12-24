@@ -17,6 +17,10 @@ msgstr ""
 msgid "plain"
 msgstr "PLAIN"
 
+# signs which become ASCII where text is not UTF-8, the quotes too
+msgid "signs"
+msgstr "„A“ “B” ‹c› −— Șț"
+
 # context: same msgid with and without it
 msgctxt "menu"
 msgid "Open"

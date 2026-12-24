@@ -4234,6 +4234,8 @@ The code of the language of the game's messages
 (for example \(lqlanguage:it\(rq).
 The game reads the catalog \f(CRlang_<code>.po\fP from its data files;
 if the option is unset or is \(lqen\(rq, messages are in English.
+On MS-DOS, Amiga, Atari and Mac OS before X, letters that the system's
+character set lacks are shown without their accents.
 Can only be set when the game starts, in the run-time configuration file
 or in \f(CRNETHACKOPTIONS\fP.
 Cannot be set with the \(oq\f(CRO\fP\(cq command.

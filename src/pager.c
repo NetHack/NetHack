@@ -1142,6 +1142,7 @@ checkfile(
                     if (!(ep = strchr(buf, '\n')))
                         goto bad_data_file;
                     (void) strip_newline((ep > buf) ? ep - 1 : ep);
+                    (void) i18n_recode(buf);
                     /* if we match a key that begins with "~", skip
                        this entry */
                     chk_skip = (*buf == '~') ? 1 : 0;
@@ -1229,6 +1230,7 @@ checkfile(
                         /* if a tab after the leading one is found,
                            convert tabs into spaces; the attributions
                            at the end of quotes typically have them */
+                        (void) i18n_recode(tp);
                         if (strchr(tp, '\t') != 0)
                             (void) tabexpand(tp);
                         putstr(datawin, 0, tp);
@@ -2653,7 +2655,7 @@ whatdoes_help(void)
         for (p = buf; *p; p++)
             if (*p != ' ' && *p != '\t')
                 break;
-        putstr(tmpwin, 0, p);
+        putstr(tmpwin, 0, i18n_recode(p));
     }
     (void) dlb_fclose(fp);
     display_nhwindow(tmpwin, TRUE);

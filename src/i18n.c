@@ -208,6 +208,7 @@ staticfn void i18n_pe_text(struct i18n_pe *, const char *);
 staticfn boolean i18n_plural_ok(struct i18n_pe *);
 staticfn void i18n_pe_flush(struct i18n_pe *);
 staticfn void i18n_parse_line(struct i18n_pe *, char *);
+staticfn uchar i18n_setbyte(int);
 staticfn boolean i18n_load(const char *);
 staticfn boolean i18n_valid_code(const char *);
 staticfn boolean i18n_conv(const char **, struct i18n_conv *);
@@ -282,16 +283,17 @@ static struct i18n_reg {
     char ctx[I18N_CTXLEN];  /* catalog context of a word, or "" */
 } i18n_regs[I18N_NREG];                 /* noun phrases, a ring */
 static int i18n_regnext;
+static int i18n_cset = I18N_CHARSET;    /* the port's character set */
 
 staticfn struct i18n_reg *i18n_reg_find(const char *, size_t *);
 staticfn boolean i18n_put_article(char *, size_t, const char *,
                                   const struct i18n_noun *, const char *,
                                   boolean);
 
-/* A catalog is UTF-8, and other text is taken for UTF-8 too.  Not so on
-   Windows and MS-DOS: without a catalog, text there is in the code page of
+/* Without a catalog text is taken for UTF-8, but not where the port has
+   another character set, nor on Windows: there it is in the code page of
    the console, one byte for a letter. */
-#if defined(WIN32) || defined(MSDOS)
+#if defined(WIN32) || I18N_CHARSET != I18N_UTF8
 #define ENGLISH_UTF8 FALSE
 #else
 #define ENGLISH_UTF8 TRUE
@@ -321,7 +323,7 @@ i18n_set_language(const char *code)
         return FALSE;
     i18n_check_grammar();
     Strcpy(i18n_lang, code);
-    (void) utf8_text(TRUE);
+    (void) utf8_text(i18n_cset == I18N_UTF8);
     return TRUE;
 }
 
@@ -2812,9 +2814,15 @@ staticfn void
 i18n_pe_flush(struct i18n_pe *pe)
 {
     char *key;
+    int i;
 
     if (pe->state == PE_NONE)
         return;
+    /* not done line by line: a quotation mark of the text can become the
+       ASCII one, which ends a string in the file */
+    for (i = 0; i < I18N_MAXFORMS; ++i)
+        if (pe->str[i].p)
+            pe->str[i].len = strlen(i18n_recode(pe->str[i].p));
     if (pe->state != PE_STR || pe->nforms == 0)
         pe->bad = TRUE; /* msgid without msgstr, or msgctxt alone */
     pe->quest = (pe->has_ctx && pe->ctx.p && !strcmp(pe->ctx.p, I18N_QCTX));
@@ -2920,6 +2928,160 @@ i18n_parse_line(struct i18n_pe *pe, char *line)
     } else {
         i18n_pe_bad(pe);
     }
+}
+
+/* ---- the character set of the port ---- */
+
+int
+i18n_port_charset(void)
+{
+    return i18n_cset;
+}
+
+void
+i18n_set_charset(int set)
+{
+    i18n_cset = set;
+}
+
+/* the byte for character 'cp' in the port's character set, or 0 if it is
+   not there or is not one of U+00A1 to U+00FF, the letters and signs of
+   the languages of western Europe */
+staticfn uchar
+i18n_setbyte(int cp)
+{
+    /* U+00A0 to U+00FF; Atari compilers define 'atarist' */
+    static const uchar cp437_tab[] = {
+           0, 0xAD, 0x9B, 0x9C,    0, 0x9D,    0,    0,
+           0,    0, 0xA6, 0xAE, 0xAA,    0,    0,    0,
+        0xF8, 0xF1, 0xFD,    0,    0, 0xE6,    0, 0xFA,
+           0,    0, 0xA7, 0xAF, 0xAC, 0xAB,    0, 0xA8,
+           0,    0,    0,    0, 0x8E, 0x8F, 0x92, 0x80,
+           0, 0x90,    0,    0,    0,    0,    0,    0,
+           0, 0xA5,    0,    0,    0,    0, 0x99,    0,
+           0,    0,    0,    0, 0x9A,    0,    0, 0xE1,
+        0x85, 0xA0, 0x83,    0, 0x84, 0x86, 0x91, 0x87,
+        0x8A, 0x82, 0x88, 0x89, 0x8D, 0xA1, 0x8C, 0x8B,
+           0, 0xA4, 0x95, 0xA2, 0x93,    0, 0x94, 0xF6,
+           0, 0x97, 0xA3, 0x96, 0x81,    0,    0, 0x98
+    }, atarist_tab[] = {
+           0, 0xAD, 0x9B, 0x9C,    0, 0x9D,    0, 0xDD,
+        0xB9, 0xBD, 0xA6, 0xAE, 0xAA,    0, 0xBE, 0xFF,
+        0xF8, 0xF1, 0xFD, 0xFE, 0xBA, 0xE6, 0xBC, 0xFA,
+           0,    0, 0xA7, 0xAF, 0xAC, 0xAB,    0, 0xA8,
+        0xB6,    0,    0, 0xB7, 0x8E, 0x8F, 0x92, 0x80,
+           0, 0x90,    0,    0,    0,    0,    0,    0,
+           0, 0xA5,    0,    0,    0, 0xB8, 0x99,    0,
+        0xB2,    0,    0,    0, 0x9A,    0,    0, 0x9E,
+        0x85, 0xA0, 0x83, 0xB0, 0x84, 0x86, 0x91, 0x87,
+        0x8A, 0x82, 0x88, 0x89, 0x8D, 0xA1, 0x8C, 0x8B,
+           0, 0xA4, 0x95, 0xA2, 0x93, 0xB1, 0x94, 0xF6,
+        0xB3, 0x97, 0xA3, 0x96, 0x81,    0,    0, 0x98
+    }, macroman_tab[] = {
+           0, 0xC1, 0xA2, 0xA3,    0, 0xB4,    0, 0xA4,
+        0xAC, 0xA9, 0xBB, 0xC7, 0xC2,    0, 0xA8, 0xF8,
+        0xA1, 0xB1,    0,    0, 0xAB, 0xB5, 0xA6, 0xE1,
+        0xFC,    0, 0xBC, 0xC8,    0,    0,    0, 0xC0,
+        0xCB, 0xE7, 0xE5, 0xCC, 0x80, 0x81, 0xAE, 0x82,
+        0xE9, 0x83, 0xE6, 0xE8, 0xED, 0xEA, 0xEB, 0xEC,
+           0, 0x84, 0xF1, 0xEE, 0xEF, 0xCD, 0x85,    0,
+        0xAF, 0xF4, 0xF2, 0xF3, 0x86,    0,    0, 0xA7,
+        0x88, 0x87, 0x89, 0x8B, 0x8A, 0x8C, 0xBE, 0x8D,
+        0x8F, 0x8E, 0x90, 0x91, 0x93, 0x92, 0x94, 0x95,
+           0, 0x96, 0x98, 0x97, 0x99, 0x9B, 0x9A, 0xD6,
+        0xBF, 0x9D, 0x9C, 0x9E, 0x9F,    0,    0, 0xD8
+    };
+
+    if (cp <= 0xA0 || cp > 0xFF)
+        return 0;
+    switch (i18n_cset) {
+    case I18N_CP437:
+        return cp437_tab[cp - 0xA0];
+    case I18N_ATARIST:
+        return atarist_tab[cp - 0xA0];
+    case I18N_MACROMAN:
+        return macroman_tab[cp - 0xA0];
+    }
+    return (uchar) cp; /* I18N_LATIN1 */
+}
+
+/* turn 's', UTF-8 text of a translation, into the port's character set, in
+   place: no character gets longer.  What the set lacks is written the way
+   people write without it: the letter without its accent, plain quotes and
+   dashes; "E'" for an E with a grave accent at the end of a word, since it
+   is "It is" in Italian, where a plain "E" is "And".  The rest becomes '?',
+   and bytes that are not UTF-8 stay as they are.  Returns 's'. */
+char *
+i18n_recode(char *s)
+{
+    /* U+00C0 to U+017F without their accents */
+    static const char plain[] =
+        "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty"
+        "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiIiJjKkkLlLlLlL"
+        "lLlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
+    static const struct {
+        int cp;
+        const char *sub;
+    } subs[] = {
+        { 0x00A0, " " }, /* no-break space */
+        { 0x202F, " " }, /* the narrow one, as in French */
+        { 0x0152, "OE" },
+        { 0x0153, "oe" },
+        { 0x0218, "S" }, /* Romanian, with a comma below */
+        { 0x0219, "s" },
+        { 0x021A, "T" },
+        { 0x021B, "t" },
+        { 0x2010, "-" }, /* hyphens, dashes, minus */
+        { 0x2011, "-" },
+        { 0x2012, "-" },
+        { 0x2013, "-" },
+        { 0x2014, "-" },
+        { 0x2212, "-" },
+        { 0x2018, "'" }, /* quotes */
+        { 0x2019, "'" },
+        { 0x201A, "'" },
+        { 0x201C, "\"" },
+        { 0x201D, "\"" },
+        { 0x201E, "\"" },
+        { 0x2039, "<" },
+        { 0x203A, ">" },
+        { 0x2026, "..." }
+    };
+    const char *p = s, *sub;
+    char *q = s;
+    uchar b;
+    int i, n, cp;
+    boolean was;
+
+    if (i18n_cset == I18N_UTF8)
+        return s;
+    was = utf8_text(TRUE); /* this text is, whatever the rest is */
+    while (*p) {
+        n = utf8_decode(p, &cp);
+        if (n == 1) { /* ASCII, or not UTF-8 */
+            *q++ = *p++;
+            continue;
+        }
+        p += n;
+        if (utf8_cpwidth(cp) == 0) /* a mark on the letter before it */
+            continue;
+        if ((b = i18n_setbyte(cp)) != 0) {
+            *q++ = (char) b;
+            continue;
+        }
+        sub = (cp == 0xC8 && !letter(*p) && (uchar) *p < 0x80) ? "E'" : 0;
+        for (i = 0; !sub && i < SIZE(subs); ++i)
+            if (subs[i].cp == cp)
+                sub = subs[i].sub;
+        if (sub)
+            while (*sub)
+                *q++ = *sub++;
+        else
+            *q++ = (cp >= 0xC0 && cp <= 0x17F) ? plain[cp - 0xC0] : '?';
+    }
+    *q = '\0';
+    (void) utf8_text(was);
+    return s;
 }
 
 /* read lang_<code>.po into the (empty) table; FALSE if it can't be opened */
