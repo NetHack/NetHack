@@ -5,19 +5,21 @@ NetHack may be freely redistributed.  See license for details.
 
 General Fixes and Modified Features
 -----------------------------------
-some non-Unix operating systems require UNIX to be defined for the majority of
-	the NetHack code, in order to make the most approriate system function calls;
-	Some of those operating systems lack Unix-like credential-capability,
-	or lack sgid/suid capability and therefore the '#ifdef UNIX' code in hackperm.c
-	was problematic; allow the problematic code in hackperm.c to be bypassed by defining
+some non-Unix operating systems require UNIX to be defined for the majority
+	of the NetHack code, in order to make the most approriate system
+	function calls; some of those operating systems lack Unix-like
+	credential-capability, or lack sgid/suid capability and therefore
+	the '#ifdef UNIX' code in hackperm.c was problematic; allow the
+	problematic code in hackperm.c to be bypassed by defining
 	OS_HAS_NO_CREDENTIALS during the build
 The Staff of Aesculapius was saying "You feel better." 
 
 
 Platform- and/or Interface-Specific Fixes
 -----------------------------------------
-3DS: define OS_HAS_NO_CREDENTIALS during the build by adding -DOS_HAS_NO_CREDENTIALS to the
-	cross-compiler's flags in cross-pre2.501
+3DS: define OS_HAS_NO_CREDENTIALS during the build by adding
+	-DOS_HAS_NO_CREDENTIALS to the cross-compiler's flags in
+	cross-pre2.501
 
 
 General New Features
@@ -34,5 +36,5 @@ NetHack Community Patches (or Variation) Included
 
 Code Cleanup and Reorganization
 -------------------------------
-	
+
 	
