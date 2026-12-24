@@ -42,6 +42,21 @@ getlin_ungetc(int c)
         ungot[nungot++] = c;
 }
 
+/* number of bytes in a typed character which starts with 'c'; the consoles
+   of Windows and MS-DOS give a letter as one byte, also in a game with a
+   translation */
+static int
+getlin_nbytes(int c)
+{
+#if !defined(WIN32) && !defined(MSDOS)
+    if ((uchar) c >= 0xC2 && (uchar) c <= 0xF4)
+        return ((uchar) c < 0xE0) ? 2 : ((uchar) c < 0xF0) ? 3 : 4;
+#else
+    nhUse(c);
+#endif
+    return 1;
+}
+
 /* redraw the prompt and the text typed so far; used instead of erasing on
    screen when that would have to back up over a line wrap, where the
    position of the end of the previous row depends on the characters */
@@ -78,7 +93,7 @@ hooked_tty_getlin(
     getlin_hook_proc hook)
 {
     char *obufp = bufp;
-    int c, k, w, mblen;
+    int c, k, w, mblen, need;
     boolean wrapped;
     char mb[5];
     struct WinDesc *cw = wins[WIN_MESSAGE];
@@ -123,8 +138,8 @@ hooked_tty_getlin(
            echoed, so that its bytes reach the terminal together */
         mb[0] = (char) c;
         mblen = 1;
-        if ((uchar) c >= 0xC2 && (uchar) c <= 0xF4) {
-            int need = ((uchar) c < 0xE0) ? 2 : ((uchar) c < 0xF0) ? 3 : 4;
+        need = getlin_nbytes(c);
+        if (need > 1) {
             int extra = -2; /* not a byte: nothing was read ahead */
 
             while (mblen < need) {
