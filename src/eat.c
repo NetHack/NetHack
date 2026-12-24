@@ -1092,15 +1092,17 @@ givit(int type, struct permonst *ptr)
     case ACID_RES:
         debugpline0("Giving timed acid resistance");
         if (!Acid_resistance)
-            You_feel("%s.", Hallucination ? "secure from flashbacks"
-                            : "less concerned about being harmed by acid");
+            You_feel(Hallucination
+                     ? "secure from flashbacks."
+                     : "less concerned about being harmed by acid.");
         incr_itimeout(&HAcid_resistance, d(3, 6));
         break;
     case STONE_RES:
         debugpline0("Giving timed stoning resistance");
         if (!Stone_resistance)
-            You_feel("%s.", Hallucination ? "unusually limber"
-                            : "less concerned about becoming petrified");
+            You_feel(Hallucination
+                     ? "unusually limber."
+                     : "less concerned about becoming petrified.");
         incr_itimeout(&HStone_resistance, d(3, 6));
         break;
     default:
@@ -2074,7 +2076,8 @@ eatcorpse(struct obj *otmp)
     } else if (noncorporeal(&mons[mnum])) {
         /* wraith should be the only noncorporeal corpse (traditional);
            avoid "stringy","fatty",&c for it */
-        pline("This tastes %s", Hallucination ? "funny." : "remarkable!");
+        pline(Hallucination ? "This tastes funny."
+                            : "This tastes remarkable!");
     } else {
         /* yummy is always False for omnivores, palatable always True */
         boolean yummy = (vegan(&mons[mnum])

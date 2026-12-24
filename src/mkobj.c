@@ -1629,10 +1629,10 @@ shrink_glob(
        inside-container-in-invent, and going away when can-see-on-floor */
     if (ininv) {
         if (shrink || gone)
-            pline("%s %s.", globnambuf,
-                  /* globs always have quantity 1 so we don't need otense()
-                     because the verb always references a singular item */
-                  gone ? "dissolves completely" : "shrinks");
+            /* globs always have quantity 1 so we don't need otense()
+               because the verb always references a singular item */
+            pline(gone ? "%s dissolves completely." : "%s shrinks.",
+                  globnambuf);
         updinv = TRUE;
     } else if (contnr) {
         /* when in a container, it might be nested so find outermost one */
@@ -1656,13 +1656,16 @@ shrink_glob(
                however, always say the bag is lighter for the 'gone' case */
             if (gone || (shrink && topcontnr->owt != old_top_owt)
                 || near_capacity() != go.oldcap)
-                pline("%s %s%s lighter.", Yname2(topcontnr),
-                      /* containers also always have quantity 1 */
-                      (topcontnr->owt != old_top_owt) ? "becomes" : "seems",
-                      /* TODO?  maybe also skip "slightly" if description
-                         is changing (from "very large" to "large",
-                         "large" to "medium", or "medium to "small") */
-                      !gone ? " slightly" : "");
+                /* containers also always have quantity 1;
+                   TODO?  maybe also skip "slightly" if description
+                   is changing (from "very large" to "large",
+                   "large" to "medium", or "medium to "small") */
+                pline((topcontnr->owt != old_top_owt)
+                      ? (!gone ? "%s becomes slightly lighter."
+                               : "%s becomes lighter.")
+                      : (!gone ? "%s seems slightly lighter."
+                               : "%s seems lighter."),
+                      Yname2(topcontnr));
             updinv = TRUE;
         }
     }
@@ -1732,7 +1735,6 @@ shrinking_glob_gone(struct obj *obj)
 void
 maybe_adjust_light(struct obj *obj, int old_range)
 {
-    char buf[BUFSZ];
     coordxy ox, oy;
     int new_range = arti_light_radius(obj), delta = new_range - old_range;
 
@@ -1744,22 +1746,24 @@ maybe_adjust_light(struct obj *obj, int old_range)
            artifacts have to be in use to emit light and monsters' gear won't
            change bless or curse state */
         if (!Blind && get_obj_location(obj, &ox, &oy, 0)) {
-            *buf = '\0';
-            if (iflags.last_msg == PLNMSG_OBJ_GLOWS)
+            boolean glowed = (iflags.last_msg == PLNMSG_OBJ_GLOWS);
+
+            /* initial activation says "dimly" if cursed,
+               "brightly" if uncursed, and "brilliantly" if blessed;
+               when changing intensity, using "less brightly" is
+               straightforward for dimming, but we need "brighter"
+               rather than "more brightly" for brightening; ugh */
+            if (glowed && abs(delta) == 1)
                 /* we just saw "The <obj> glows <color>." from dipping */
-                Strcpy(buf, (obj->quan == 1L) ? "It" : "They");
-            else if (carried(obj) || cansee(ox, oy))
-                Strcpy(buf, Yname2(obj));
-            if (*buf) {
-                /* initial activation says "dimly" if cursed,
-                   "brightly" if uncursed, and "brilliantly" if blessed;
-                   when changing intensity, using "less brightly" is
-                   straightforward for dimming, but we need "brighter"
-                   rather than "more brightly" for brightening; ugh */
-                pline("%s %s %s%s.", buf, otense(obj, "shine"),
-                      (abs(delta) > 1) ? "much " : "",
-                      (delta > 0) ? "brighter" : "less brightly");
-            }
+                pline((delta > 0) ? "It shines brighter."
+                                  : "It shines less brightly.");
+            else if (glowed || carried(obj) || cansee(ox, oy))
+                pline((abs(delta) > 1)
+                      ? ((delta > 0) ? "%s shines much brighter."
+                                     : "%s shines much less brightly.")
+                      : ((delta > 0) ? "%s shines brighter."
+                                     : "%s shines less brightly."),
+                      glowed ? "It" : Yname2(obj));
         }
     }
 }
@@ -2896,7 +2900,7 @@ hornoplenty(
         }
     } else {
         struct obj *obj;
-        const char *what;
+        int what; /* 0: some potions, 1: a potion, 2: some food */
 
         consume_obj_charge(horn, !tipping);
         if (!rn2(13)) {
@@ -2909,15 +2913,17 @@ hornoplenty(
                 if (obj->otyp == POT_OIL)
                     fixup_oil(obj, (struct obj *) NULL);
             }
-            what = (obj->quan > 1L) ? "Some potions" : "A potion";
+            what = (obj->quan > 1L) ? 0 : 1;
         } else {
             obj = mkobj(FOOD_CLASS, FALSE);
             if (obj->otyp == FOOD_RATION && !rn2(7))
                 obj->otyp = LUMP_OF_ROYAL_JELLY;
-            what = "Some food";
+            what = 2;
         }
         ++objcount;
-        pline("%s %s out.", what, vtense(what, "spill"));
+        pline(what == 0 ? "Some potions spill out."
+              : what == 1 ? "A potion spills out."
+                : "Some food spills out.");
         obj->blessed = horn->blessed;
         obj->cursed = horn->cursed;
         obj->owt = weight(obj);

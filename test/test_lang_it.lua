@@ -147,6 +147,37 @@ check("wishes, three numbers",
       nh.enl_test(" You have attempted 5 wishes (2 for artifacts), 1 failed"
                   .. " wish."),
       " Hai espresso 5 desideri (2 per artefatti), 1 fallito.");
+-- the shared word "something", which the game passes as an argument, is put
+-- in the language: a hero afloat over water looks for things to pick up
+nh.parse_config("OPTIONS=number_pad:0");
+des.reset_level();
+des.level_init({ style = "solidfill", fg = " " });
+des.level_flags("mazelevel", "noflip");
+des.map([[
+.....
+..}..
+.....
+]]);
+-- the stairs to another branch go on any square unless they have their own:
+-- keep them off the hero's
+des.levregion({ region = { 4, 2, 4, 2 }, type = "branch" });
+des.teleport_region({ region = { 1, 1, 1, 1 }, dir = "both" });
+des.finalize_level();
+nh.debug_flags({ mongen = false }); -- nobody else may have the last word
+u.clear_inventory();
+local ring = obj.new("uncursed ring of levitation");
+u.giveobj(ring);
+local mark = nh.msgmark();
+for _, keys in ipairs({ "P" .. ring:totable().invlet .. "r", "l", "," }) do
+   nh.pushkey(keys);
+   nh.doturn();
+end
+nh.keyflush();
+local said = nh.msgsince(mark);
+check("something, an argument", said[#said],
+      "Non riesci nemmeno a vedere il fondo, figuriamoci a raccogliere"
+      .. " qualcosa.");
+nh.debug_flags({ mongen = true });
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);

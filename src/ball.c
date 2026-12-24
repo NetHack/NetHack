@@ -774,8 +774,9 @@ drag_ball(coordxy x, coordxy y, int *bc_control,
  drag:
 
     if (near_capacity() > SLT_ENCUMBER && dist2(x, y, u.ux, u.uy) <= 2) {
-        You("cannot %sdrag the heavy iron ball.",
-            gi.invent ? "carry all that and also " : "");
+        You(gi.invent ? "cannot carry all that and also drag the heavy "
+                        "iron ball."
+                      : "cannot drag the heavy iron ball.");
         nomul(0);
         return FALSE;
     }
@@ -917,8 +918,9 @@ drop_ball(coordxy x, coordxy y)
                 pline("%s%s!", pullmsg, "bear trap");
                 set_wounded_legs(side, rn1(1000, 500));
                 if (!u.usteed) {
-                    Your("%s %s is severely damaged.",
-                         (side == LEFT_SIDE) ? "left" : "right",
+                    Your((side == LEFT_SIDE)
+                         ? "left %s is severely damaged."
+                         : "right %s is severely damaged.",
                          body_part(LEG));
                     losehp(Maybe_Adjust_Phys(2, BEARTRAP),
                            "leg damage from being pulled out of a bear trap",
@@ -976,9 +978,16 @@ litter(void)
         nextobj = otmp->nobj;
         if (otmp != uball && rnd(capacity) <= (int) otmp->owt) {
             if (canletgo(otmp, "")) {
-                You("drop %s and %s %s down the stairs with you.",
-                    yname(otmp), (otmp->quan == 1L) ? "it" : "they",
-                    otense(otmp, "fall"));
+                if (otmp->quan == 1L && !is_plural(otmp))
+                    You("drop %s and it falls down the stairs with you.",
+                        yname(otmp));
+                else if (otmp->quan != 1L)
+                    You("drop %s and they fall down the stairs with you.",
+                        yname(otmp));
+                else
+                    /* a singular object that is grammatically plural */
+                    You("drop %s and %s %s down the stairs with you.",
+                        yname(otmp), "it", otense(otmp, "fall"));
                 setnotworn(otmp);
                 freeinv(otmp);
                 hitfloor(otmp, FALSE);

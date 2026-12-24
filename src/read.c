@@ -48,6 +48,7 @@ staticfn void seffect_magic_mapping(struct obj **);
 staticfn void seffect_mail(struct obj **);
 #endif /* MAIL_STRUCTURES */
 staticfn void set_lit(coordxy, coordxy, genericptr);
+staticfn void feel_dead_inside(void);
 staticfn void do_class_genocide(void);
 staticfn void do_stinking_cloud(struct obj *, boolean);
 staticfn boolean create_particular_parse(char *,
@@ -385,9 +386,17 @@ doread(void)
         /* can't read shirt worn under suit (under cloak is ok though) */
         if ((otyp == T_SHIRT || otyp == HAWAIIAN_SHIRT) && uarm
             && scroll == uarmu) {
-            pline("%s shirt is obscured by %s%s.",
-                  scroll->unpaid ? "That" : "Your", shk_your(buf, uarm),
-                  suit_simple_name(uarm));
+            (void) shk_your(buf, uarm);
+            /* an owner other than "your " keeps the composed sentence */
+            if (!strcmp(buf, "your "))
+                pline(scroll->unpaid
+                          ? "That shirt is obscured by your %s."
+                          : "Your shirt is obscured by your %s.",
+                      suit_simple_name(uarm));
+            else
+                pline("%s shirt is obscured by %s%s.",
+                      scroll->unpaid ? "That" : "Your", buf,
+                      suit_simple_name(uarm));
             return ECMD_OK;
         }
         if (otyp == HAWAIIAN_SHIRT) {
@@ -1217,12 +1226,18 @@ seffect_enchant_armor(struct obj **sobjp)
     s = scursed ? -otmp->spe : otmp->spe;
     if (s > (special_armor ? 5 : 3) && rn2(s)) {
         otmp->in_use = TRUE;
-        pline("%s violently %s%s%s for a while, then %s.", Yname2(otmp),
-              otense(otmp, Blind ? "vibrate" : "glow"),
-              (!Blind && !same_color) ? " " : "",
-              (Blind || same_color) ? "" : hcolor(scursed ? NH_BLACK
-                                                  : NH_SILVER),
-              otense(otmp, "evaporate"));
+        /* a blind hero, a color that is not named and a plural (no armor
+           is one now) keep the composed sentence */
+        if (!Blind && !same_color && !is_plural(otmp))
+            pline("%s violently glows %s for a while, then evaporates.",
+                  Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
+        else
+            pline("%s violently %s%s%s for a while, then %s.", Yname2(otmp),
+                  otense(otmp, Blind ? "vibrate" : "glow"),
+                  (!Blind && !same_color) ? " " : "",
+                  (Blind || same_color) ? "" : hcolor(scursed ? NH_BLACK
+                                                      : NH_SILVER),
+                  otense(otmp, "evaporate"));
         remove_worn_item(otmp, FALSE);
         useup(otmp);
         return;
@@ -1289,13 +1304,21 @@ seffect_enchant_armor(struct obj **sobjp)
             maybe_adjust_light(otmp, old_light);
         return;
     }
-    pline("%s %s%s%s%s for a %s.", Yname2(otmp),
-          (s == 0) ? "violently " : "",
-          otense(otmp, Blind ? "vibrate" : "glow"),
-          (!Blind && !same_color) ? " " : "",
-          (Blind || same_color)
-          ? "" : hcolor(scursed ? NH_BLACK : NH_SILVER),
-          (s * s > 1) ? "while" : "moment");
+    /* a blind hero, a color that is not named and a plural (no armor is
+       one now) keep the composed sentence */
+    if (!Blind && !same_color && !is_plural(otmp))
+        pline((s == 0) ? "%s violently glows %s for a moment."
+              : (s * s > 1) ? "%s glows %s for a while."
+                : "%s glows %s for a moment.",
+              Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
+    else
+        pline("%s %s%s%s%s for a %s.", Yname2(otmp),
+              (s == 0) ? "violently " : "",
+              otense(otmp, Blind ? "vibrate" : "glow"),
+              (!Blind && !same_color) ? " " : "",
+              (Blind || same_color)
+              ? "" : hcolor(scursed ? NH_BLACK : NH_SILVER),
+              (s * s > 1) ? "while" : "moment");
     /* [this cost handling will need updating if shop pricing is
        ever changed to care about curse/bless status of armor] */
     if (s < 0)
@@ -1523,12 +1546,13 @@ seffect_scare_monster(struct obj **sobjp)
     if (otyp == SCR_SCARE_MONSTER || !ct) {
         if (confused || scursed) {
             Soundeffect(se_sad_wailing, 50);
+            You_hear(!ct ? "sad wailing in the distance."
+                         : "sad wailing close by.");
         } else {
             Soundeffect(se_maniacal_laughter, 50);
+            You_hear(!ct ? "maniacal laughter in the distance."
+                         : "maniacal laughter close by.");
         }
-        You_hear("%s %s.", (confused || scursed) ? "sad wailing"
-                 : "maniacal laughter",
-                 !ct ? "in the distance" : "close by");
     }
 }
 
@@ -1692,11 +1716,17 @@ seffect_enchant_weapon(struct obj **sobjp)
             uwep->rknown = FALSE;
             Your("weapon feels warm for a moment.");
         } else {
+            const char *color = hcolor(scursed ? NH_PURPLE : NH_GOLDEN);
+
             uwep->rknown = TRUE;
-            pline("%s covered by a %s %s %s!", Yobjnam2(uwep, "are"),
-                  scursed ? "mottled" : "shimmering",
-                  hcolor(scursed ? NH_PURPLE : NH_GOLDEN),
-                  scursed ? "glow" : "shield");
+            if (is_plural(uwep))
+                pline(scursed ? "%s are covered by a mottled %s glow!"
+                              : "%s are covered by a shimmering %s shield!",
+                      Yobjnam2(uwep, (char *) 0), color);
+            else
+                pline(scursed ? "%s is covered by a mottled %s glow!"
+                              : "%s is covered by a shimmering %s shield!",
+                      Yobjnam2(uwep, (char *) 0), color);
         }
         if (new_erodeproof && (uwep->oeroded || uwep->oeroded2)) {
             uwep->oeroded = uwep->oeroded2 = 0;
@@ -2685,6 +2715,18 @@ litroom(
     return;
 }
 
+/* polymorphed hero has genocided own role or race: one message for each
+   word that udeadinside() can return */
+staticfn void
+feel_dead_inside(void)
+{
+    const char *dead = udeadinside();
+
+    You_feel(!strcmp(dead, "dead") ? "dead inside."
+             : !strcmp(dead, "condemned") ? "condemned inside."
+               : "empty inside.");
+}
+
 staticfn void
 do_class_genocide(void)
 {
@@ -2710,12 +2752,12 @@ do_class_genocide(void)
         (void) mungspaces(buf);
         /* avoid 'that does not represent any monster' for empty input */
         if (!*buf) {
-            pline("%s.", (j + 1 < 5)
-                         ? "Type letter (or punctuation)"
-                           " or name used for a class of monsters or 'none'"
-                         /* next iteration gives "that's enough tries"
-                            so don't suggest typing anything this time */
-                         : "No class of monsters specified");
+            pline((j + 1 < 5)
+                  ? "Type letter (or punctuation)"
+                    " or name used for a class of monsters or 'none'."
+                  /* next iteration gives "that's enough tries"
+                     so don't suggest typing anything this time */
+                  : "No class of monsters specified.");
             continue; /* try again */
         }
         /* choosing "none" preserves genocideless conduct */
@@ -2825,7 +2867,7 @@ do_class_genocide(void)
                         u.uhp = -1;
                         if (Upolyd) {
                             if (!feel_dead++)
-                                You_feel("%s inside.", udeadinside());
+                                feel_dead_inside();
                         } else {
                             if (!feel_dead++)
                                 urgent_pline("You die.");
@@ -2927,11 +2969,11 @@ do_genocide(
             (void) mungspaces(buf);
             /* avoid 'such creatures do not exist' for empty input */
             if (!*buf) {
-                pline("%s.", (i + 1 < 5)
-                             ? "Type the name of a type of monster or 'none'"
-                             /* next iteration gives "that's enough tries"
-                                so don't suggest typing anything this time */
-                             : "No type of monster specified");
+                pline((i + 1 < 5)
+                      ? "Type the name of a type of monster or 'none'."
+                      /* next iteration gives "that's enough tries"
+                         so don't suggest typing anything this time */
+                      : "No type of monster specified.");
                 continue; /* try again */
             }
             /* choosing "none" preserves genocideless conduct */
@@ -3052,7 +3094,7 @@ do_genocide(
                KMH -- Unchanging prevents rehumanization. */
             if (Upolyd && ptr != gy.youmonst.data) {
                 delayed_killer(POLYMORPH, svk.killer.format, svk.killer.name);
-                You_feel("%s inside.", udeadinside());
+                feel_dead_inside();
             } else {
                 done(GENOCIDED);
             }

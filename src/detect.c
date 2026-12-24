@@ -619,7 +619,8 @@ object_detect(struct obj *detector, /* object doing the detecting */
               int class)            /* an object class, 0 for all */
 {
     coordxy x, y;
-    char stuff[BUFSZ];
+    char stuffbuf[BUFSZ];
+    const char *stuff;
     int is_cursed = (detector && detector->cursed);
     int do_dknown = (detector && (detector->oclass == POTION_CLASS
                                   || detector->oclass == SPBOOK_CLASS)
@@ -645,11 +646,15 @@ object_detect(struct obj *detector, /* object doing the detecting */
         boulder = ROCK_CLASS;
 
     if (Hallucination || (Confusion && class == SCROLL_CLASS))
-        Strcpy(stuff, something);
+        stuff = something;
     else
-        Strcpy(stuff, class ? def_oc_syms[class].name : "objects");
-    if (boulder && class != ROCK_CLASS)
-        Strcat(stuff, " and/or large stones");
+        stuff = class ? i18n_gettext(def_oc_syms[class].name)
+                      : i18n_gettext("objects");
+    if (boulder && class != ROCK_CLASS) {
+        i18n_snprintf(stuffbuf, sizeof stuffbuf, "%s and/or large stones",
+                      stuff);
+        stuff = stuffbuf;
+    }
 
     if (do_dknown)
         for (obj = gi.invent; obj; obj = obj->nobj)
@@ -792,7 +797,8 @@ object_detect(struct obj *detector, /* object doing the detecting */
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON;
     }
-    You("detect the %s of %s.", ct ? "presence" : "absence", stuff);
+    You(ct ? "detect the presence of %s." : "detect the absence of %s.",
+        stuff);
 
     if (!ct)
         display_nhwindow(WIN_MAP, TRUE);

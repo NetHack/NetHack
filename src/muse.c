@@ -2327,7 +2327,7 @@ mloot_container(
     struct obj *container,
     boolean vismon)
 {
-    char contnr_nam[BUFSZ], mpronounbuf[20];
+    char contnr_nam[BUFSZ], mpronounbuf[BUFSZ];
     boolean nearby;
     int takeout_indx, takeout_count, howfar, res = 0;
 
@@ -2358,8 +2358,9 @@ mloot_container(
     contnr_nam[0] = mpronounbuf[0] = '\0';
     if (vismon) {
         /* do this once so that when hallucinating it won't change
-           from one item to the next */
-        Strcpy(mpronounbuf, mhe(mon));
+           from one item to the next; the pronouns are English words, so
+           a sentence in another language is given the name again */
+        Strcpy(mpronounbuf, i18n_names() ? mon_nam(mon) : mhe(mon));
     }
 
     for (takeout_indx = 0; takeout_indx < takeout_count; ++takeout_indx) {

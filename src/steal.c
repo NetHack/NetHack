@@ -80,17 +80,25 @@ stealgold(struct monst *mtmp)
             what = makeplural(mbodypart(who, FOOT));
         } else {
             who = &gy.youmonst;
-            whose = "your";
+            whose = ""; /* "your" is in the message */
             what = makeplural(body_part(FOOT));
         }
         /* [ avoid "between your rear regions" :-] */
         if (slithy(who->data))
-            what = "coils";
+            what = i18n_term("body", "coils", 1L);
         /* reduce "rear hooves/claws" to "hooves/claws" */
         if (!strncmp(what, "rear ", 5))
             what += 5;
-        pline("%s quickly snatches some gold from %s %s %s!", Monnam(mtmp),
-              (Levitation || Flying) ? "beneath" : "between", whose, what);
+        if (who == &gy.youmonst)
+            pline((Levitation || Flying)
+                  ? "%s quickly snatches some gold from beneath your %s!"
+                  : "%s quickly snatches some gold from between your %s!",
+                  Monnam(mtmp), what);
+        else
+            pline((Levitation || Flying)
+                  ? "%s quickly snatches some gold from beneath %s %s!"
+                  : "%s quickly snatches some gold from between %s %s!",
+                  Monnam(mtmp), whose, what);
         if (!ygold || !rn2(5)) {
             if (!tele_restrict(mtmp))
                 (void) rloc(mtmp, RLOC_MSG);
@@ -296,10 +304,16 @@ worn_item_removal(
     struct obj *obj)
 {
     char objbuf[BUFSZ], article[20], lbuf[BUFSZ], *p;
-    const char *verb;
+    long worn = obj->owornmask;
     int strip_art;
 
+    /* the states taken off the name below are looked for in English: a name
+       in the language is made without them (a ring keeps its hand) */
+    if (i18n_names())
+        obj->owornmask &= ~(W_ARMOR | W_AMUL | W_TOOL
+                            | (u.twoweap ? 0L : W_SWAPWEP));
     Strcpy(objbuf, doname(obj));
+    obj->owornmask = worn;
     /* massage the object description */
     if (i18n_names()
         && i18n_rekind(lbuf, sizeof lbuf, objbuf,
@@ -331,15 +345,17 @@ worn_item_removal(
     /* slightly iffy for alternate weapon that isn't actively dual-wielded,
        but it's better to alert the player to the change in equipment than
        to suppress the message for that case */
-    verb = ((obj->owornmask & W_WEAPONS) != 0L) ? "disarms"
-           : ((obj->owornmask & W_ACCESSORY) != 0L) ? "removes"
-             : "takes off";
-    pline("%s %s %s.", Some_Monnam(mon), verb, objbuf);
+    pline(((obj->owornmask & W_WEAPONS) != 0L) ? "%s disarms %s."
+          : ((obj->owornmask & W_ACCESSORY) != 0L) ? "%s removes %s."
+            : "%s takes off %s.",
+          Some_Monnam(mon), objbuf);
     iflags.last_msg = PLNMSG_MON_TAKES_OFF_ITEM;
     /* removal might trigger more messages (due to loss of Lev|Fly;
        descending happens before the theft in progress finishes) */
     remove_worn_item(obj, TRUE);
 }
+
+DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* Returns 1 when something was stolen (or at least, when N should flee now),
  * returns -1 if the monster died in the attempt.
@@ -482,14 +498,23 @@ steal(struct monst *mtmp, char *objnambuf)
 
         if (ostuck || can_carry(mtmp, otmp) == 0) {
             static const char *const how[] = {
-                "steal", "snatch", "grab", "take"
+                "%s tries to steal %s but gives up.",
+                "%s tries to snatch %s but gives up.",
+                "%s tries to grab %s but gives up.",
+                "%s tries to take %s but gives up."
+            };
+            static const char *const how_armor[] = {
+                "%s tries to steal your %s but gives up.",
+                "%s tries to snatch your %s but gives up.",
+                "%s tries to grab your %s but gives up.",
+                "%s tries to take your %s but gives up."
             };
  cant_take:
-            pline("%s tries to %s %s%s but gives up.", Monnambuf,
-                  ROLL_FROM(how),
-                  (otmp->owornmask & W_ARMOR) ? "your " : "",
-                  (otmp->owornmask & W_ARMOR) ? armor_simple_name(otmp)
-                                              : yname(otmp));
+            if (otmp->owornmask & W_ARMOR)
+                pline(ROLL_FROM(how_armor), Monnambuf,
+                      armor_simple_name(otmp));
+            else
+                pline(ROLL_FROM(how), Monnambuf, yname(otmp));
             /* the fewer items you have, the less likely the thief
                is going to stick around to try again (0) instead of
                running away (1) */
@@ -531,26 +556,32 @@ steal(struct monst *mtmp, char *objnambuf)
                 worn_item_removal(mtmp, otmp);
                 break;
             } else {
+                static const char *const charms[] = {
+                    "%s charms you.  You gladly let her take your %s.",
+                    "%s charms you.  You gladly hand over your %s.",
+                    "%s charms you.  You gladly continue removing your %s.",
+                    "%s charms you.  You gladly start removing your %s."
+                };
+                static const char *const seduces[] = {
+                    "%s seduces you and helps you to take off your %s.",
+                    "%s seduces you and you take off your %s.",
+                    "%s seduces you and you continue taking off your %s.",
+                    "%s seduces you and you start taking off your %s."
+                };
                 int curssv = otmp->cursed;
-                int slowly;
+                int slowly, how;
 
                 otmp->cursed = 0;
                 slowly = (armordelay >= 1 || gm.multi < 0);
+                how = curssv ? 0 : !slowly ? 1 : was_doffing ? 2 : 3;
                 if (flags.female)
-                    urgent_pline("%s charms you.  You gladly %s your %s.",
-                                 !seen ? "She" : Monnambuf,
-                                 curssv ? "let her take"
-                                 : !slowly ? "hand over"
-                                   : was_doffing ? "continue removing"
-                                     : "start removing",
+                    urgent_pline(charms[how],
+                                 !seen ? i18n_gettext("She") : Monnambuf,
                                  armor_simple_name(otmp));
                 else
-                    urgent_pline("%s seduces you and %s off your %s.",
-                                 !seen ? "She" : Adjmonnam(mtmp, "beautiful"),
-                                 curssv ? "helps you to take"
-                                 : !slowly ? "you take"
-                                   : was_doffing ? "you continue taking"
-                                     : "you start taking",
+                    urgent_pline(seduces[how],
+                                 !seen ? i18n_gettext("She")
+                                       : Adjmonnam(mtmp, "beautiful"),
                                  armor_simple_name(otmp));
                 named++;
                 /* the following is to set multi for later on */
@@ -608,7 +639,8 @@ steal(struct monst *mtmp, char *objnambuf)
     if (iflags.last_msg == PLNMSG_MON_TAKES_OFF_ITEM
         && mtmp->data->mlet == S_NYMPH)
         ++named;
-    urgent_pline("%s stole %s.", named ? "She" : Monnambuf, doname(otmp));
+    urgent_pline("%s stole %s.", named ? i18n_gettext("She") : Monnambuf,
+                 doname(otmp));
     encumber_msg();
     could_petrify = (otmp->otyp == CORPSE
                      && touch_petrifies(&mons[otmp->corpsenm]));
@@ -620,6 +652,8 @@ steal(struct monst *mtmp, char *objnambuf)
     }
     return (gm.multi < 0) ? 0 : 1;
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* Returns 1 if otmp is free'd, 0 otherwise. */
 int
@@ -803,8 +837,9 @@ maybe_absorb_item(
 
             if (bimanual(obj))
                 hand_s = makeplural(hand_s);
-            pline("%s %s pulled from your %s!", upstart(yname(obj)),
-                  otense(obj, "are"), hand_s);
+            pline(is_plural(obj) ? "%s are pulled from your %s!"
+                                 : "%s is pulled from your %s!",
+                  upstart(yname(obj)), hand_s);
         }
         freeinv(obj);
         encumber_msg();

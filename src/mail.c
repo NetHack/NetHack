@@ -623,8 +623,8 @@ read_simplemail(const char *mbox, boolean adminmsg)
             fl.l_type = F_UNLCK;
             fcntl(fileno(mb), F_UNLCK, &fl);
 #endif
-            There("is a%s message on this scroll.",
-                  seen_one_already ? "nother" : "");
+            There(seen_one_already ? "is another message on this scroll."
+                                   : "is a message on this scroll.");
         }
         msg = strchr(curline, ':');
 
