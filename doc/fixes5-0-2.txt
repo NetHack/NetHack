@@ -21,6 +21,8 @@ prayers made by hero poly'd into a demon were supposed to allowed for
 	chaotic characters but were rejected
 potion of polymorph called rn2() inside min() which evaluated it twice
 corpses placed in iron-bar niches were always for female monsters
+monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
+	up as intended due to bad room check
 
 
 Platform- and/or Interface-Specific Fixes
