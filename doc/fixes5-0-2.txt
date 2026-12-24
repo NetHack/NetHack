@@ -23,6 +23,8 @@ potion of polymorph called rn2() inside min() which evaluated it twice
 corpses placed in iron-bar niches were always for female monsters
 monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
 	up as intended due to bad room check
+the '*' commaad shows the intended "items in use' header but omitted the
+	object class header if there was only 1 eligible item to display
 
 
 Platform- and/or Interface-Specific Fixes

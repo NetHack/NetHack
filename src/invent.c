@@ -631,9 +631,15 @@ sortloot(
 
     /* do the sort; if no sorting is requested, we'll just return
        a sortloot_item array reflecting the current ordering */
-    if (mode && n > 1) {
+    if (mode) {
         gs.sortlootmode = mode; /* extra input for sortloot_cmp() */
-        qsort((genericptr_t) sliarray, n, sizeof *sliarray, sortloot_cmp);
+        if (n > 1) {
+            qsort((genericptr_t) sliarray, n, sizeof *sliarray, sortloot_cmp);
+        } else if (n == 1 && (mode & SORTLOOT_INUSE) != 0) {
+            /* only one item so no sorting needed, but '*' needs the single
+               item to be classified in order to display its header line */
+            inuse_classify(&sliarray[0], sliarray[0].obj);
+        }
         gs.sortlootmode = 0; /* reset static mode flags */
         /* if sortloot_cmp formatted any objects, discard their strings now */
         for (i = 0; i < n; ++i)
