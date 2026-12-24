@@ -12,7 +12,7 @@ some non-Unix operating systems require UNIX to be defined for the majority
 	the '#ifdef UNIX' code in hackperm.c was problematic; allow the
 	problematic code in hackperm.c to be bypassed by defining
 	OS_HAS_NO_CREDENTIALS during the build
-The Staff of Aesculapius was saying "You feel better." 
+The Staff of Aesculapius was saying "You feel better." twice
 
 
 Platform- and/or Interface-Specific Fixes
