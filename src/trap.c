@@ -4388,9 +4388,21 @@ mselftouch(
     if (mwep && mwep->otyp == CORPSE && touch_petrifies(&mons[mwep->corpsenm])
         && !resists_ston(mon)) {
         if (cansee(mon->mx, mon->my)) {
-            pline_mon(mon, "%s%s touches %s.", arg ? arg : "",
-                  arg ? mon_nam(mon) : Monnam(mon),
-                  corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
+            /* the two openings the callers use are whole formats, any other
+               keeps the composed sentence */
+            if (!arg)
+                pline_mon(mon, "%s touches %s.", Monnam(mon),
+                      corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
+            else if (!strcmp(arg, "Falling, "))
+                pline_mon(mon, "Falling, %s touches %s.", mon_nam(mon),
+                      corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
+            else if (!strcmp(arg, "No longer petrify-resistant, "))
+                pline_mon(mon, "No longer petrify-resistant, %s touches %s.",
+                      mon_nam(mon),
+                      corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
+            else
+                pline_mon(mon, "%s%s touches %s.", arg, mon_nam(mon),
+                      corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
         }
         minstapetrify(mon, byplayer);
         /* if life-saved, might not be able to continue wielding */
@@ -6474,9 +6486,12 @@ untrap(
             Strcpy(the_trap, the(trapdescr));
             if (boxcnt) {
                 if (is_pit(ttmp->ttyp)) {
-                    You_cant("do much about %s%s.", the_trap,
-                             u.utrap ? " that you're stuck in"
-                                     : " while standing on the edge of it");
+                    if (u.utrap)
+                        You_cant("do much about %s that you're stuck in.",
+                                 the_trap);
+                    else
+                        You_cant("do much about %s while standing on the"
+                                 " edge of it.", the_trap);
                     trap_skipped = TRUE;
                     deal_with_floor_trap = FALSE;
                 } else {
@@ -6500,8 +6515,11 @@ untrap(
             }
             if (deal_with_floor_trap) {
                 if (u.utrap) {
-                    You("cannot deal with %s while trapped%s!", the_trap,
-                        u_at(x, y) ? " in it" : "");
+                    if (u_at(x, y))
+                        You("cannot deal with %s while trapped in it!",
+                            the_trap);
+                    else
+                        You("cannot deal with %s while trapped!", the_trap);
                     return 1;
                 }
                 if ((mtmp = m_at(x, y)) != 0

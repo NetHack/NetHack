@@ -445,8 +445,8 @@ fix_worst_trouble(int trouble)
         break;
     case TROUBLE_COLLAPSING:
         /* override Fixed_abil; uncurse that if feasible */
-        You_feel("%sstronger.",
-                 (AMAX(A_STR) - ABASE(A_STR) > 6) ? "much " : "");
+        You_feel((AMAX(A_STR) - ABASE(A_STR) > 6) ? "much stronger."
+                                                  : "stronger.");
         ABASE(A_STR) = AMAX(A_STR);
         disp.botl = TRUE;
         if (Fixed_abil) {
@@ -804,21 +804,27 @@ angrygods(aligntyp resp_god)
     return;
 }
 
-/* helper to print "str appears at your feet", or appropriate */
+/* helper to print "str appears at your feet", or appropriate;
+   str is always a single object, with its article and capitalized */
 staticfn void
 at_your_feet(const char *str)
 {
-    if (Blind)
-        str = Something;
     if (u.uswallow) {
         /* barrier between you and the floor */
-        pline("%s %s into %s %s.", str, vtense(str, "drop"),
-              s_suffix(mon_nam(u.ustuck)), mbodypart(u.ustuck, STOMACH));
-    } else {
-        pline("%s %s %s your %s!", str,
-              vtense(str, Blind ? "land" : "appear"),
-              Levitation ? "beneath" : "at",
+        if (Blind)
+            pline("Something drops into %s %s.",
+                  s_suffix(mon_nam(u.ustuck)), mbodypart(u.ustuck, STOMACH));
+        else
+            pline("%s drops into %s %s.", str,
+                  s_suffix(mon_nam(u.ustuck)), mbodypart(u.ustuck, STOMACH));
+    } else if (Blind) {
+        pline(Levitation ? "Something lands beneath your %s!"
+                         : "Something lands at your %s!",
               makeplural(body_part(FOOT)));
+    } else {
+        pline(Levitation ? "%s appears beneath your %s!"
+                         : "%s appears at your %s!",
+              str, makeplural(body_part(FOOT)));
     }
 }
 
@@ -953,7 +959,7 @@ gcrownu(void)
             obj = oname(obj, artiname(ART_VORPAL_BLADE),
                         ONAME_GIFT | ONAME_KNOW_ARTI);
             obj->spe = 1;
-            at_your_feet("A sword");
+            at_your_feet(i18n_gettext("A sword"));
             dropy(obj);
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
@@ -967,19 +973,24 @@ gcrownu(void)
         break;
     case A_CHAOTIC: {
         char swordbuf[BUFSZ];
+        const char *blackcolor = hcolor(NH_BLACK);
 
-        Sprintf(swordbuf, "%s sword", hcolor(NH_BLACK));
         if (class_gift != STRANGE_OBJECT) {
             ; /* already got bonus above */
         } else if (obj && in_hand) {
-            Your("%s hums ominously!", swordbuf);
+            Your("%s sword hums ominously!", blackcolor);
             observe_object(obj);
         } else if (!already_exists) {
             obj = mksobj(RUNESWORD, FALSE, FALSE);
             obj = oname(obj, artiname(ART_STORMBRINGER),
                         ONAME_GIFT | ONAME_KNOW_ARTI);
             obj->spe = 1;
-            at_your_feet(An(swordbuf));
+            if (i18n_pformat(swordbuf, sizeof swordbuf, "rolefmt",
+                             "A %s sword", blackcolor) < 0) {
+                Sprintf(swordbuf, "%s sword", blackcolor);
+                Strcpy(swordbuf, An(swordbuf));
+            }
+            at_your_feet(swordbuf);
             dropy(obj);
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
@@ -1068,11 +1079,12 @@ give_spell(void)
                    might not recognize that 'spe_name' is a spell */
                 pline("Divine knowledge of %s fills your mind!  Spell '%c'.",
                       spe_name, spe_let);
+            else if (spe_knowledge == spe_Forgotten)
+                Your("knowledge of spell '%c' - %s is restored.",
+                     spe_let, spe_name);
             else
-                Your("knowledge of spell '%c' - %s is %s.",
-                     spe_let, spe_name,
-                     (spe_knowledge == spe_Forgotten) ? "restored"
-                                                      : "refreshed");
+                Your("knowledge of spell '%c' - %s is refreshed.",
+                     spe_let, spe_name);
         }
         obfree(otmp, (struct obj *) 0); /* discard the book */
     } else {
@@ -1254,9 +1266,8 @@ pleased(aligntyp g_align)
                 if (u.uevent.uheard_tune < 1) {
                     godvoice(g_align, (char *) 0);
                     SetVoice((struct monst *) 0, 0, 80, voice_deity);
-                    verbalize("Hark, %s!", is_human(gy.youmonst.data)
-                                               ? "mortal"
-                                               : "creature");
+                    verbalize(is_human(gy.youmonst.data) ? "Hark, mortal!"
+                                                         : "Hark, creature!");
                     SetVoice((struct monst *) 0, 0, 80, voice_deity);
                     verbalize(
                        "To enter the castle, thou must play the right tune!");
@@ -1339,22 +1350,19 @@ pleased(aligntyp g_align)
             break;
         }
         case 5: {
-            static NEARDATA const char msg[] =
-                "\"and thus I grant thee the gift of %s!\"";
-
             godvoice(u.ualign.type,
                      "\"Thou hast pleased me with thy progress,\"");
             if (!(HTelepat & INTRINSIC)) {
                 HTelepat |= FROMOUTSIDE;
-                pline(msg, "Telepathy");
+                pline("\"and thus I grant thee the gift of Telepathy!\"");
                 if (Blind)
                     see_monsters();
             } else if (!(HFast & INTRINSIC)) {
                 HFast |= FROMOUTSIDE;
-                pline(msg, "Speed");
+                pline("\"and thus I grant thee the gift of Speed!\"");
             } else if (!(HStealth & INTRINSIC)) {
                 HStealth |= FROMOUTSIDE;
-                pline(msg, "Stealth");
+                pline("\"and thus I grant thee the gift of Stealth!\"");
             } else {
                 if (!(HProtection & INTRINSIC)) {
                     HProtection |= FROMOUTSIDE;
@@ -1362,7 +1370,7 @@ pleased(aligntyp g_align)
                         u.ublessed = rn1(3, 2);
                 } else
                     u.ublessed++;
-                pline(msg, "my protection");
+                pline("\"and thus I grant thee the gift of my protection!\"");
             }
             SetVoice((struct monst *) 0, 0, 80, voice_deity);
             verbalize("Use it wisely in my name!");
@@ -1433,11 +1441,23 @@ water_prayer(boolean bless_water)
             other = TRUE;
     }
     if (!Blind && changed) {
-        pline("%s potion%s on the altar glow%s %s for a moment.",
-              ((other && changed > 1L) ? "Some of the"
-                                       : (other ? "One of the" : "The")),
-              ((other || changed > 1L) ? "s" : ""), (changed > 1L ? "" : "s"),
-              (bless_water ? hcolor(NH_LIGHT_BLUE) : hcolor(NH_BLACK)));
+        const char *glowcolor = (bless_water ? hcolor(NH_LIGHT_BLUE)
+                                             : hcolor(NH_BLACK));
+
+        /* "Some of the potions", "One of the potions", "The potions" or
+           "The potion" */
+        if (other && changed > 1L)
+            pline("Some of the potions on the altar glow %s for a moment.",
+                  glowcolor);
+        else if (other)
+            pline("One of the potions on the altar glows %s for a moment.",
+                  glowcolor);
+        else if (changed > 1L)
+            pline("The potions on the altar glow %s for a moment.",
+                  glowcolor);
+        else
+            pline("The potion on the altar glows %s for a moment.",
+                  glowcolor);
     }
     return (boolean) (changed > 0L);
 }
@@ -1492,12 +1512,11 @@ consume_offering(struct obj *otmp)
     else if (Blind && u.ualign.type == A_LAWFUL)
         Your("sacrifice disappears!");
     else
-        Your("sacrifice is consumed in a %s!",
-             (u.ualign.type == A_LAWFUL)
-                ? "flash of light"
-                : (u.ualign.type == A_NEUTRAL)
-                    ? "plume of smoke"
-                    : "burst of flame");
+        Your((u.ualign.type == A_LAWFUL)
+                 ? "sacrifice is consumed in a flash of light!"
+                 : (u.ualign.type == A_NEUTRAL)
+                     ? "sacrifice is consumed in a plume of smoke!"
+                     : "sacrifice is consumed in a burst of flame!");
     if (carried(otmp))
         useup(otmp);
     else
@@ -1609,8 +1628,8 @@ offer_real_amulet(struct obj *otmp, aligntyp altaralign)
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
         verbalize(
           "In return for thy service, I grant thee the gift of Immortality!");
-        You("ascend to the status of Demigod%s...",
-            flags.female ? "dess" : "");
+        You(flags.female ? "ascend to the status of Demigoddess..."
+                         : "ascend to the status of Demigod...");
         done(ASCENDED);
         /*NOTREACHED*/
     }
@@ -1640,8 +1659,8 @@ offer_fake_amulet(
     Soundeffect(se_thunderclap, 100);
     You_hear("a nearby thunderclap.");
     if (!otmp->known) {
-        You("realize you have made a %s.",
-            Hallucination ? "boo-boo" : "mistake");
+        You(Hallucination ? "realize you have made a boo-boo."
+                          : "realize you have made a mistake.");
         otmp->known = TRUE;
         change_luck(-1);
     } else {
@@ -1773,14 +1792,12 @@ sacrifice_your_race(
         if ((pm = dlord(altaralign)) != NON_PM
             && (dmon = makemon(&mons[pm], u.ux, u.uy, MM_NOMSG))
                     != 0) {
-            char dbuf[BUFSZ];
-
-            Strcpy(dbuf, a_monnam(dmon));
-            if (!strcmpi(dbuf, "it"))
-                Strcpy(dbuf, "something dreadful");
-            else
+            if (canspotmon(dmon)) {
                 dmon->mstrategy &= ~STRAT_APPEARMSG;
-            You("have summoned %s!", dbuf);
+                You("have summoned %s!", a_monnam(dmon));
+            } else {
+                You("have summoned something dreadful!");
+            }
             if (sgn(u.ualign.type) == sgn(dmon->data->maligntyp))
                 dmon->mpeaceful = TRUE;
             You("are terrified, and unable to move.");
@@ -1828,6 +1845,7 @@ bestow_artifact(uchar max_giftvalue)
                            max_giftvalue, TRUE);
         if (otmp) {
             char buf[BUFSZ];
+            const char *gift;
 
             artifact_origin(otmp, ONAME_GIFT | ONAME_KNOW_ARTI);
             if (otmp->spe < 0)
@@ -1835,12 +1853,14 @@ bestow_artifact(uchar max_giftvalue)
             if (otmp->cursed)
                 uncurse(otmp);
             otmp->oerodeproof = TRUE;
-            Strcpy(buf, (Hallucination ? "a doodad"
-                            : Blind ? "an object"
-                            : ansimpleoname(otmp)));
-            if (!Blind)
-                Sprintf(eos(buf), " named %s",
-                        bare_artifactname(otmp));
+            gift = (Hallucination ? i18n_gettext("a doodad")
+                    : Blind ? "an object"
+                      : ansimpleoname(otmp));
+            if (Blind)
+                Strcpy(buf, gift);
+            else
+                i18n_snprintf(buf, sizeof buf, "%s named %s", gift,
+                              bare_artifactname(otmp));
             at_your_feet(upstart(buf));
             dropy(otmp);
             godvoice(u.ualign.type, "\"Use my gift wisely!\"");
@@ -1952,9 +1972,10 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
         if (unicalign == altaralign) {
             /* When same as altar, always a very bad action.
              */
-            pline("Such an action is an insult to %s!",
-                  (unicalign == A_CHAOTIC) ? "chaos"
-                     : unicalign ? "law" : "balance");
+            pline((unicalign == A_CHAOTIC)
+                  ? "Such an action is an insult to chaos!"
+                  : unicalign ? "Such an action is an insult to law!"
+                              : "Such an action is an insult to balance!");
             (void) adjattrib(A_WIS, -1, TRUE);
             return -1;
         } else if (u.ualign.type == altaralign) {
@@ -1962,7 +1983,11 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
              * it's a very good action.
              */
             if (u.ualign.record < ALIGNLIM)
-                You_feel("appropriately %s.", align_str(u.ualign.type));
+                You_feel((u.ualign.type == A_LAWFUL)
+                             ? "appropriately lawful."
+                             : (u.ualign.type == A_NEUTRAL)
+                                 ? "appropriately neutral."
+                                 : "appropriately chaotic.");
             else
                 You_feel("you are thoroughly on the right path.");
             adjalign(5);
@@ -2137,8 +2162,7 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
             u.uluck = 0;
         if (u.uluck != orig_luck) {
             if (Blind)
-                You("think %s brushed your %s.", something,
-                    body_part(FOOT));
+                You("think something brushed your %s.", body_part(FOOT));
             else
                 You(Hallucination
                 ? "see crabgrass at your %s.  A funny thing in a dungeon."
@@ -2160,8 +2184,11 @@ can_pray(boolean praying) /* false means no messages should be given */
     if (is_demon(gy.youmonst.data) /* ok if chaotic or none (Moloch) */
         && (gp.p_aligntyp == A_LAWFUL || gp.p_aligntyp != A_NEUTRAL)) {
         if (praying)
-            pline_The("very idea of praying to a %s god is repugnant to you.",
-                      gp.p_aligntyp ? "lawful" : "neutral");
+            pline_The(gp.p_aligntyp
+                      ? "very idea of praying to a lawful god"
+                        " is repugnant to you."
+                      : "very idea of praying to a neutral god"
+                        " is repugnant to you.");
         return FALSE;
     }
 
@@ -2309,8 +2336,9 @@ prayer_done(void) /* M. Stephenson (1.0.3b) */
     u.uinvulnerable = FALSE;
     if (gp.p_type == -2) {
         /* praying at an unaligned altar, not necessarily in Gehennom */
-        You("%s diabolical laughter all around you...",
-            !Deaf ? "hear" : "intuit");
+        /* Deaf-aware */
+        You(!Deaf ? "hear diabolical laughter all around you..."
+                  : "intuit diabolical laughter all around you...");
         wake_nearby(FALSE);
         adjalign(-2);
         exercise(A_WIS, FALSE);
@@ -2460,8 +2488,12 @@ doturn(void)
     /* [What about needing free hands (does #turn involve any gesturing)?] */
     if (!can_chant(&gy.youmonst)) {
         /* "evilness": "demons and undead" is too verbose and too precise */
-        You("are %s upon %s to turn aside evilness.",
-            Strangled ? "not able to call" : "incapable of calling", Gname);
+        if (Strangled)
+            You("are not able to call upon %s to turn aside evilness.",
+                Gname);
+        else
+            You("are incapable of calling upon %s to turn aside evilness.",
+                Gname);
         /* violates agnosticism due to intent; conduct tracking is not
            supposed to affect play but we make an exception here:  use a
            move if this is the first time agnostic conduct has been broken */
@@ -2477,10 +2509,12 @@ doturn(void)
         return ECMD_TIME;
     }
     if (Inhell) {
-        pline("Since you are in Gehennom, %s %s help you.",
-              /* not actually calling upon Moloch but use alternate
-                 phrasing anyway if hallucinatory feedback says it's him */
-              Gname, !strcmp(Gname, Moloch) ? "won't" : "can't");
+        /* not actually calling upon Moloch but use alternate
+           phrasing anyway if hallucinatory feedback says it's him */
+        if (!strcmp(Gname, Moloch))
+            pline("Since you are in Gehennom, %s won't help you.", Gname);
+        else
+            pline("Since you are in Gehennom, %s can't help you.", Gname);
         aggravate();
         return ECMD_TIME;
     }
@@ -2695,11 +2729,12 @@ altar_wrath(coordxy x, coordxy y)
         (void) adjattrib(A_WIS, -1, FALSE);
         u.ualign.record--;
     } else {
-        pline("%s %s%s:",
-              !Deaf ? "A voice (could it be"
-                    : "Despite your deafness, you seem to hear",
-              align_gname(altaralign),
-              !Deaf ? "?) whispers" : " say");
+        if (!Deaf)
+            pline("A voice (could it be %s?) whispers:",
+                  align_gname(altaralign));
+        else
+            pline("Despite your deafness, you seem to hear %s say:",
+                  align_gname(altaralign));
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
         verbalize("Thou shalt pay, infidel!");
         /* higher luck is more likely to be reduced; as it approaches -5

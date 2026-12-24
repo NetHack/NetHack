@@ -142,6 +142,11 @@ check("dungeon, ^X line", enl(mines),
 check("dungeon, ^X line not in the catalog",
       enl(" You dreamt of the Gnomish Mines, on level 4."),
       " You dreamt of the Gnomish Mines, on level 4.");
+-- ^X and #conduct: each number of the finished line is %s in the catalog
+check("wishes, three numbers",
+      nh.enl_test(" You have attempted 5 wishes (2 for artifacts), 1 failed"
+                  .. " wish."),
+      " Hai espresso 5 desideri (2 per artefatti), 1 fallito.");
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);

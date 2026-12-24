@@ -514,8 +514,11 @@ ghost_from_bottle(void)
         pline("As you open the bottle, %s emerges.", something);
         return;
     }
-    pline("As you open the bottle, an enormous %s emerges!",
-          Hallucination ? rndmonnam(NULL) : (const char *) "ghost");
+    if (Hallucination)
+        pline("As you open the bottle, an enormous %s emerges!",
+              i18n_species(rndmonnam(NULL), FALSE));
+    else
+        pline("As you open the bottle, an enormous ghost emerges!");
     if (flags.verbose)
         You("are frightened to death, and unable to move.");
     nomul(-3);
@@ -650,8 +653,9 @@ dopotion(struct obj *otmp)
 
     if (gp.potion_nothing) {
         gp.potion_unkn++;
-        You("have a %s feeling for a moment, then it passes.",
-            Hallucination ? "normal" : "peculiar");
+        You(Hallucination
+            ? "have a normal feeling for a moment, then it passes."
+            : "have a peculiar feeling for a moment, then it passes.");
     }
     if (otmp->dknown && !objects[otmp->otyp].oc_name_known) {
         if (!gp.potion_unkn) {
@@ -1497,8 +1501,9 @@ void
 strange_feeling(struct obj *obj, const char *txt)
 {
     if (flags.beginner || !txt)
-        You("have a %s feeling for a moment, then it passes.",
-            Hallucination ? "normal" : "strange");
+        You(Hallucination
+            ? "have a normal feeling for a moment, then it passes."
+            : "have a strange feeling for a moment, then it passes.");
     else
         pline1(txt);
 
@@ -2643,10 +2648,23 @@ potion_dip(struct obj *obj, struct obj *potion)
 
     if (potion->otyp == POT_ACID && obj->otyp == CORPSE
         && obj->corpsenm == PM_LICHEN) {
-        pline("%s %s %s around the edges.", The(cxname(obj)),
-              otense(obj, "turn"), Blind ? "wrinkled"
-                                   : potion->odiluted ? hcolor(NH_ORANGE)
-                                     : hcolor(NH_RED));
+        if (is_plural(obj)) {
+            if (Blind)
+                pline("%s turn wrinkled around the edges.",
+                      The(cxname(obj)));
+            else
+                pline("%s turn %s around the edges.", The(cxname(obj)),
+                      potion->odiluted ? hcolor(NH_ORANGE)
+                                       : hcolor(NH_RED));
+        } else {
+            if (Blind)
+                pline("%s turns wrinkled around the edges.",
+                      The(cxname(obj)));
+            else
+                pline("%s turns %s around the edges.", The(cxname(obj)),
+                      potion->odiluted ? hcolor(NH_ORANGE)
+                                       : hcolor(NH_RED));
+        }
         potion->in_use = FALSE; /* didn't go poof */
         if (potion->dknown)
             trycall(potion);
@@ -2926,13 +2944,13 @@ split_mon(
     struct monst *mtmp) /* optional attacker whose heat triggered it */
 {
     struct monst *mtmp2;
-    char reason[BUFSZ];
+    char heatof[BUFSZ];
 
-    reason[0] = '\0';
+    /* copied, because s_suffix() has one static buffer */
+    heatof[0] = '\0';
     if (mtmp)
-        Sprintf(reason, " from %s heat",
-                (mtmp == &gy.youmonst) ? the_your[1]
-                                    : (const char *) s_suffix(mon_nam(mtmp)));
+        Strcpy(heatof, (mtmp == &gy.youmonst) ? the_your[1]
+                       : (const char *) s_suffix(mon_nam(mtmp)));
 
     if (mon == &gy.youmonst) {
         if (u.mh > u.mhmax) /* sanity precaution */
@@ -2945,7 +2963,10 @@ split_mon(
             mtmp2->mhpmax = u.mhmax / 2;
             u.mhmax -= mtmp2->mhpmax;
             disp.botl = TRUE;
-            You("multiply%s!", reason);
+            if (!mtmp)
+                You("multiply!");
+            else
+                You("multiply from %s heat!", heatof);
         }
     } else {
         if (mon->mhp > mon->mhpmax) /* sanity precaution */
@@ -2958,8 +2979,15 @@ split_mon(
                dividing max by 2 can't result in it exceeding current */
             mtmp2->mhpmax = mon->mhpmax / 2;
             mon->mhpmax -= mtmp2->mhpmax;
-            if (canspotmon(mon))
-                pline("%s multiplies%s!", Monnam(mon), reason);
+            if (canspotmon(mon)) {
+                if (!mtmp)
+                    pline("%s multiplies!", Monnam(mon));
+                else if (mtmp == &gy.youmonst)
+                    pline("%s multiplies from your heat!", Monnam(mon));
+                else
+                    pline("%s multiplies from %s heat!", Monnam(mon),
+                          heatof);
+            }
         }
     }
     return mtmp2;

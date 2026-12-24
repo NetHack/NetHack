@@ -122,10 +122,12 @@ charm_snakes(int distance)
             if (canseemon(mtmp)) {
                 if (!could_see_mon)
                     You("notice %s, swaying with the music.", a_monnam(mtmp));
+                else if (was_peaceful)
+                    pline("%s freezes, then sways with the music.",
+                          Monnam(mtmp));
                 else
-                    pline("%s freezes, then sways with the music%s.",
-                          Monnam(mtmp),
-                          was_peaceful ? "" : ", and now seems quieter");
+                    pline("%s freezes, then sways with the music,"
+                          " and now seems quieter.", Monnam(mtmp));
             }
         }
     }
@@ -233,8 +235,9 @@ do_pit(coordxy x, coordxy y, unsigned tu_pit)
     mtmp = m_at(x, y); /* (redundant?) */
     if ((otmp = sobj_at(BOULDER, x, y)) != 0) {
         if (cansee(x, y))
-            pline("KADOOM!  The boulder falls into a chasm%s!",
-                  u_at(x, y) ? " below you" : "");
+            pline(u_at(x, y)
+                  ? "KADOOM!  The boulder falls into a chasm below you!"
+                  : "KADOOM!  The boulder falls into a chasm!");
         if (mtmp)
             mtmp->mtrapped = 0;
         obj_extract_self(otmp);
@@ -344,7 +347,6 @@ do_pit(coordxy x, coordxy y, unsigned tu_pit)
 staticfn void
 do_earthquake(int force)
 {
-    static const char into_a_chasm[] = " into a chasm";
     coordxy x, y;
     struct monst *mtmp;
     struct trap *trap_at_u = t_at(u.ux, u.uy);
@@ -409,12 +411,12 @@ do_earthquake(int force)
             switch (levl[x][y].typ) {
             case FOUNTAIN: /* make the fountain disappear */
                 if (cansee(x, y))
-                    pline_The("fountain falls%s.", into_a_chasm);
+                    pline_The("fountain falls into a chasm.");
                 do_pit(x, y, tu_pit);
                 break;
             case SINK:
                 if (cansee(x, y))
-                    pline_The("kitchen sink falls%s.", into_a_chasm);
+                    pline_The("kitchen sink falls into a chasm.");
                 do_pit(x, y, tu_pit);
                 break;
             case ALTAR:
@@ -424,19 +426,24 @@ do_earthquake(int force)
                     break;
                 algn = Amask2align(amsk & AM_MASK);
                 if (cansee(x, y))
-                    pline_The("%s altar falls%s.",
-                              align_str(algn), into_a_chasm);
+                    pline_The(algn == A_LAWFUL
+                              ? "lawful altar falls into a chasm."
+                              : algn == A_NEUTRAL
+                                ? "neutral altar falls into a chasm."
+                                : algn == A_CHAOTIC
+                                  ? "chaotic altar falls into a chasm."
+                                  : "unaligned altar falls into a chasm.");
                 desecrate_altar(FALSE, algn);
                 do_pit(x, y, tu_pit);
                 break;
             case GRAVE:
                 if (cansee(x, y))
-                    pline_The("headstone topples%s.", into_a_chasm);
+                    pline_The("headstone topples into a chasm.");
                 do_pit(x, y, tu_pit);
                 break;
             case THRONE:
                 if (cansee(x, y))
-                    pline_The("throne falls%s.", into_a_chasm);
+                    pline_The("throne falls into a chasm.");
                 do_pit(x, y, tu_pit);
                 break;
             case SCORR:
@@ -590,9 +597,21 @@ do_improvisation(struct obj *instr)
     case MAGIC_FLUTE: /* Make monster fall asleep */
         consume_obj_charge(instr, TRUE);
 
-        You("%sproduce %s%s music.", !Deaf ? "" : "seem to ",
-            Hallucination ? "piped" : "soft",
-            same_old_song ? ", familiar" : "");
+        if (!Deaf) {
+            if (Hallucination)
+                You(same_old_song ? "produce piped, familiar music."
+                                  : "produce piped music.");
+            else
+                You(same_old_song ? "produce soft, familiar music."
+                                  : "produce soft music.");
+        } else {
+            if (Hallucination)
+                You(same_old_song ? "seem to produce piped, familiar music."
+                                  : "seem to produce piped music.");
+            else
+                You(same_old_song ? "seem to produce soft, familiar music."
+                                  : "seem to produce soft music.");
+        }
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
         put_monsters_to_sleep(u.ulevel * 5);
         exercise(A_DEX, TRUE);
@@ -639,8 +658,9 @@ do_improvisation(struct obj *instr)
         break;
     case TOOLED_HORN: /* Awaken or scare monsters */
         if (!Deaf)
-            You("produce a frightful, grave%s sound.",
-                same_old_song ? ", yet familiar," : "");
+            You(same_old_song ? "produce a frightful, grave, yet familiar,"
+                                " sound."
+                              : "produce a frightful, grave sound.");
         else
             You("blow into the horn.");
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 80);
@@ -649,8 +669,9 @@ do_improvisation(struct obj *instr)
         break;
     case BUGLE: /* Awaken & attract soldiers */
         if (!Deaf)
-            You("extract a loud%s noise from %s.",
-                same_old_song ? ", familiar" : "", yname(instr));
+            You(same_old_song ? "extract a loud, familiar noise from %s."
+                              : "extract a loud noise from %s.",
+                yname(instr));
         else
             You("blow into the bugle.");
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 80);
@@ -704,8 +725,8 @@ do_improvisation(struct obj *instr)
     case LEATHER_DRUM: /* Awaken monsters */
         if (!mundane) {
             if (!Deaf) {
-                You("beat a %sdeafening row!",
-                    same_old_song ? "familiar " : "");
+                You(same_old_song ? "beat a familiar deafening row!"
+                                  : "beat a deafening row!");
                 Hero_playnotes(obj_to_instr(&itmp), "CCC", 100);
                 incr_itimeout(&HDeaf, rn1(20, 30));
             } else {

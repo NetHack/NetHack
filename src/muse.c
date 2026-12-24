@@ -83,11 +83,15 @@ precheck(struct monst *mon, struct obj *obj)
                         pline1(empty);
                 } else {
                     if (vis) {
-                        pline(
-                            "As %s opens the bottle, an enormous %s emerges!",
-                              mon_nam(mon),
-                              Hallucination ? rndmonnam(NULL)
-                                            : (const char *) "ghost");
+                        if (Hallucination)
+                            pline("As %s opens the bottle,"
+                                  " an enormous %s emerges!",
+                                  mon_nam(mon),
+                                  i18n_species(rndmonnam(NULL), FALSE));
+                        else
+                            pline("As %s opens the bottle,"
+                                  " an enormous ghost emerges!",
+                                  mon_nam(mon));
                         pline("%s is frightened to death,"
                               " and unable to move.",
                               Monnam(mon));
@@ -1087,9 +1091,16 @@ use_defensive(struct monst *mtmp)
         m_flee(mtmp);
         t = t_at(gt.trapx, gt.trapy);
         if (vis) {
-            pline_mon(mtmp, "%s %s into a %s!", Monnam(mtmp),
-                  vtense(fakename[0], locomotion(mtmp->data, "jump")),
-                  trapname(t->ttyp, FALSE));
+            /* a monster that does not simply jump keeps the composed
+               sentence */
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump"))
+                pline_mon(mtmp, "%s jumps into a %s!", Monnam(mtmp),
+                          trapname(t->ttyp, FALSE));
+            else
+                pline_mon(mtmp, "%s %s into a %s!", Monnam(mtmp),
+                          vtense(fakename[0],
+                                 locomotion(mtmp->data, "jump")),
+                          trapname(t->ttyp, FALSE));
         }
         /* if trap was in a concealed niche, it's no longer concealed */
         reveal_trap(t, vis);
@@ -1185,9 +1196,14 @@ use_defensive(struct monst *mtmp)
         m_flee(mtmp);
         t = t_at(gt.trapx, gt.trapy);
         if (vis) {
-            pline_mon(mtmp, "%s %s onto a %s!", Monnam(mtmp),
-                  vtense(fakename[0], locomotion(mtmp->data, "jump")),
-                  trapname(t->ttyp, FALSE));
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump"))
+                pline_mon(mtmp, "%s jumps onto a %s!", Monnam(mtmp),
+                          trapname(t->ttyp, FALSE));
+            else
+                pline_mon(mtmp, "%s %s onto a %s!", Monnam(mtmp),
+                          vtense(fakename[0],
+                                 locomotion(mtmp->data, "jump")),
+                          trapname(t->ttyp, FALSE));
         }
         /* if trap was in a concealed niche, it's no longer concealed */
         reveal_trap(t, vis);
@@ -2496,9 +2512,12 @@ use_misc(struct monst *mtmp)
         mon_set_minvis(mtmp, !otmp->cursed ? FALSE : TRUE);
         if (vismon && mtmp->minvis) { /* was seen, now invisible */
             if (canspotmon(mtmp)) {
-                pline("%s body takes on a %s transparency.",
-                      upstart(s_suffix(nambuf)),
-                      Hallucination ? "normal" : "strange");
+                if (Hallucination)
+                    pline("%s body takes on a normal transparency.",
+                          upstart(s_suffix(nambuf)));
+                else
+                    pline("%s body takes on a strange transparency.",
+                          upstart(s_suffix(nambuf)));
             } else {
                 pline("Suddenly you cannot see %s.", nambuf);
                 if (vis)
@@ -2567,9 +2586,22 @@ use_misc(struct monst *mtmp)
         if (vis || vistrapspot)
             seetrap(t);
         if (vismon || vistrapspot) {
-            pline_mon(mtmp, "%s deliberately %s onto a %s!", Some_Monnam(mtmp),
-                  vtense(fakename[0], locomotion(mtmp->data, "jump")),
-                  t->tseen ? trapname(t->ttyp, FALSE) : "hidden trap");
+            if (!strcmp(locomotion(mtmp->data, "jump"), "jump")) {
+                if (t->tseen)
+                    pline_mon(mtmp, "%s deliberately jumps onto a %s!",
+                              Some_Monnam(mtmp), trapname(t->ttyp, FALSE));
+                else
+                    pline_mon(mtmp,
+                              "%s deliberately jumps onto a hidden trap!",
+                              Some_Monnam(mtmp));
+            } else {
+                pline_mon(mtmp, "%s deliberately %s onto a %s!",
+                          Some_Monnam(mtmp),
+                          vtense(fakename[0],
+                                 locomotion(mtmp->data, "jump")),
+                          t->tseen ? trapname(t->ttyp, FALSE)
+                                   : "hidden trap");
+            }
             /* note: if mtmp is unseen because it is invisible, its new
                shape will also be invisible and could produce "Its armor
                falls off" messages during the transformation; those make
@@ -2594,7 +2626,6 @@ use_misc(struct monst *mtmp)
     case MUSE_BULLWHIP:
         /* attempt to disarm hero */
         {
-            const char *The_whip = vismon ? "The bullwhip" : "A whip";
             int where_to = rn2(4);
             struct obj *obj = uwep;
             const char *hand;
@@ -2617,11 +2648,19 @@ use_misc(struct monst *mtmp)
                 pline_mon(mtmp, "%s flicks a bullwhip towards your %s!",
                           Monnam(mtmp), hand_buf);
             if (obj->otyp == HEAVY_IRON_BALL) {
-                pline("%s fails to wrap around %s.", The_whip, the_weapon);
+                if (vismon)
+                    pline("The bullwhip fails to wrap around %s.",
+                          the_weapon);
+                else
+                    pline("A whip fails to wrap around %s.", the_weapon);
                 return 1;
             }
-            urgent_pline("%s wraps around %s you're wielding!", The_whip,
-                         the_weapon);
+            if (vismon)
+                urgent_pline("The bullwhip wraps around %s you're wielding!",
+                             the_weapon);
+            else
+                urgent_pline("A whip wraps around %s you're wielding!",
+                             the_weapon);
             if (welded(obj)) {
                 if (!is_plural(obj))
                     pline(!obj->bknown ? "It is welded to your %s!"
@@ -2634,7 +2673,7 @@ use_misc(struct monst *mtmp)
                 where_to = 0;
             }
             if (!where_to) {
-                pline_The("whip slips free."); /* not `The_whip' */
+                pline_The("whip slips free."); /* never "A whip" here */
                 return 1;
             } else if (where_to == 3 && mon_hates_silver(mtmp)
                        && objects[obj->otyp].oc_material == SILVER) {
@@ -2974,15 +3013,22 @@ mon_consume_unstone(
         long save_quan = obj->quan;
 
         obj->quan = 1L;
-        pline_mon(mon, "%s %s %s.", Monnam(mon),
-              ((obj->oclass == POTION_CLASS) ? "quaffs"
-               : (obj->otyp == TIN) ? "opens and eats the contents of"
-                 : "eats"),
-              distant_name(obj, doname));
+        if (obj->oclass == POTION_CLASS)
+            pline_mon(mon, "%s quaffs %s.", Monnam(mon),
+                      distant_name(obj, doname));
+        else if (obj->otyp == TIN)
+            pline_mon(mon, "%s opens and eats the contents of %s.",
+                      Monnam(mon), distant_name(obj, doname));
+        else
+            pline_mon(mon, "%s eats %s.", Monnam(mon),
+                      distant_name(obj, doname));
         obj->quan = save_quan;
-    } else if (!Deaf)
-        You_hear("%s.",
-                 (obj->oclass == POTION_CLASS) ? "drinking" : "chewing");
+    } else if (!Deaf) {
+        if (obj->oclass == POTION_CLASS)
+            You_hear("drinking."); /* Deaf-aware */
+        else
+            You_hear("chewing."); /* Deaf-aware */
+    }
 
     m_useup(mon, obj);
     /* obj is now gone */
@@ -3184,11 +3230,20 @@ muse_unslime(
             if (mon->wormno) /* won't happen; worms don't MUSE to unslime */
                 worm_move(mon);
             newsym(mon->mx, mon->my);
-            if (vis)
-                pline("%s %s %s %s fire trap!", Mnam,
-                      vtense(fakename[0], locomotion(mon->data, "move")),
-                      is_floater(mon->data) ? "over" : "onto",
-                      trap->tseen ? "the" : "a");
+            if (vis) {
+                /* a monster that does not simply move keeps the composed
+                   sentence */
+                if (!strcmp(locomotion(mon->data, "move"), "move")) {
+                    /* (a floater never "moves", so it is not "over") */
+                    pline(trap->tseen ? "%s moves onto the fire trap!"
+                                      : "%s moves onto a fire trap!", Mnam);
+                } else {
+                    pline("%s %s %s %s fire trap!", Mnam,
+                          vtense(fakename[0], locomotion(mon->data, "move")),
+                          is_floater(mon->data) ? "over" : "onto",
+                          trap->tseen ? "the" : "a");
+                }
+            }
         }
         (void) mintrap(mon, FORCETRAP);
     } else if (otyp == STRANGE_OBJECT) { /* Is_pseudoobj */

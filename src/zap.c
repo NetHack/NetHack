@@ -5513,11 +5513,20 @@ zap_over_floor(
         /* target spot will now pass closed_door() test below
            (except on rogue level) */
         newsym(x, y);
-        if (see_it)
-            pline("%s %s reveals a secret door.",
-                  yourzap ? "Your" : "The", zapverb);
-        else if (Is_rogue_level(&u.uz))
+        if (see_it) {
+            /* zapverb is "blast", "bolt" or "spell" */
+            if (!strcmp(zapverb, "bolt"))
+                pline(yourzap ? "Your bolt reveals a secret door."
+                              : "The bolt reveals a secret door.");
+            else if (!strcmp(zapverb, "spell"))
+                pline(yourzap ? "Your spell reveals a secret door."
+                              : "The spell reveals a secret door.");
+            else
+                pline(yourzap ? "Your blast reveals a secret door."
+                              : "The blast reveals a secret door.");
+        } else if (Is_rogue_level(&u.uz)) {
             draft_message(FALSE); /* "You feel a draft." (open doorway) */
+        }
     }
 
     /* regular door absorbs remaining zap range, possibly gets destroyed */
@@ -5567,9 +5576,15 @@ zap_over_floor(
                    other adjacent locations still get hit */
                 if (exploding_wand_typ)
                     pline_The("door remains intact.");
+                else if (!strcmp(zapverb, "bolt"))
+                    pline_The(yourzap ? "door absorbs your bolt!"
+                                      : "door absorbs the bolt!");
+                else if (!strcmp(zapverb, "spell"))
+                    pline_The(yourzap ? "door absorbs your spell!"
+                                      : "door absorbs the spell!");
                 else
-                    pline_The("door absorbs %s %s!", yourzap ? "your" : "the",
-                              zapverb);
+                    pline_The(yourzap ? "door absorbs your blast!"
+                                      : "door absorbs the blast!");
             } else
                 You_feel("vibrations.");
             break;
