@@ -559,7 +559,7 @@ local GOLD = {
    ["untrap_check"] =
       "There is a large box here.~Check it for traps? q",
    ["untrap_disarm"] =
-      "Disarm this large box q",
+      "Disarm this large box? q",
    ["pickup_each"] =
       "What kinds of thing do you want to pick up? [%) aA:mX] ) | Pick up a dagger? q",
    ["lift_named"] =
@@ -705,7 +705,7 @@ local ITA = {
    { "untrap_check",
      "Qui c'è una cassa grande.~Vuoi cercare trappole? q" },
    { "untrap_disarm",
-     "Disinnescare questa cassa grande q" },
+     "Disinnescare questa cassa grande? q" },
    { "lift_up_little",
      "Fai un po' di fatica a sollevare una palla di ferro pesante.~Continui? q" },
    { "lift_up_some",

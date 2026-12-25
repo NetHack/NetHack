@@ -210,8 +210,8 @@ msgid "There is %s here; force its lock?"
 msgstr "Qui c'è %1$s; vuoi forzare la serratura?"
 
 #, c-format
-msgid "Disarm this %s"
-msgstr "Disinnescare %{this}1$s"
+msgid "Disarm this %s?"
+msgstr "Disinnescare %{this}1$s?"
 
 #, c-format
 msgid "There is %s here.  Check it for traps?"

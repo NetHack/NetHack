@@ -51957,7 +51957,7 @@ msgid "You dream that you feel extremely disoriented for a moment."
 msgstr "Sogni di perdere completamente l'orientamento per un momento."
 
 #: src/sit.c:304
-msgid "The throne seeems to be calling for help!"
+msgid "The throne seems to be calling for help!"
 msgstr "Il trono sembra chiamare aiuto!"
 
 #: src/sit.c:331
@@ -58080,11 +58080,11 @@ msgid "You trigger a trap!"
 msgstr "Fai scattare una trappola!"
 
 #. prompt
-#. %1$s = xname(box), no article; no question mark, as in English
+#. %1$s = xname(box), no article
 #: src/trap.c:6367
 #, c-format
-msgid "Disarm this %s"
-msgstr "Disinnescare %{this}1$s"
+msgid "Disarm this %s?"
+msgstr "Disinnescare %{this}1$s?"
 
 #. prompt
 #. %1$s = doname(box)
