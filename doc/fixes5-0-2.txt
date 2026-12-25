@@ -32,6 +32,7 @@ Platform- and/or Interface-Specific Fixes
 3DS: define OS_HAS_NO_CREDENTIALS during the build by adding
 	-DOS_HAS_NO_CREDENTIALS to the cross-compiler's flags in
 	cross-pre2.501
+Qt: fix about dialog in qt_main.cpp when Qt is using wayland
 
 
 General New Features
