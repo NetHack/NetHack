@@ -224,5 +224,7 @@ nh_surrender_privs(void)
     return TRUE;
 }
 
+#undef NH_O_NOFOLOW
+
 /*hackperm.c*/
 
