@@ -312,6 +312,7 @@ loot_xname(struct obj *obj)
     struct obj saveo;
     boolean save_debug;
     char *res, *save_oname;
+    int save_worth_saving = program_state.something_worth_saving;
 
     /*
      * Deal with things that xname() includes as a prefix.  We don't
@@ -354,7 +355,12 @@ loot_xname(struct obj *obj)
 
     if (save_debug) {
         flags.debug = TRUE;
-        program_state.something_worth_saving = 1;
+        /* something_worth_saving is probably True during play but False
+           during end of game disclosure; in 5.0.0 and .1, this was
+           unconditionally setting it to 1; that would re-enable status
+           highlight updaring and potentionally turn a subsequent panic
+           save file into a seemingly normal one */
+        program_state.something_worth_saving = save_worth_saving;
     }
     /* restore the object */
     if (obj->oclass == POTION_CLASS) {

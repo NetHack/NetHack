@@ -25,6 +25,8 @@ monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
 	up as intended due to bad room check
 the '*' commaad shows the intended "items in use' header but omitted the
 	object class header if there was only 1 eligible item to display
+in wizard mode, during end-of-game disclosure the 'something_worth_saving'
+	state got re-enabled and that re-enabled status highlighting
 
 
 Platform- and/or Interface-Specific Fixes
