@@ -1113,7 +1113,7 @@ checkfile(
         else if (!alt)
             alt = makesingular(dbase_str);
 
-        pass1found_in_file = FALSE;
+        pass1found_in_file = found_in_file = FALSE;
  lookup:
         for (pass = !strcmp(alt, dbase_str) ? 0 : 1; pass >= 0; --pass) {
             found_in_file = skipping_entry = FALSE;
