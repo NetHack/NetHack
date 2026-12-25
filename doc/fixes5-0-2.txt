@@ -27,6 +27,8 @@ the '*' commaad shows the intended "items in use' header but omitted the
 	object class header if there was only 1 eligible item to display
 in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 	state got re-enabled and that re-enabled status highlighting
+if slippery fingers was enabled as a status condition, it wasn't toggled on
+	and off properly when the actual condition changed
 
 
 Platform- and/or Interface-Specific Fixes
