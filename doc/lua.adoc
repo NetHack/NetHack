@@ -541,7 +541,7 @@ Example:
 === drawbridge
 
 Create a drawbridge. Location is where the open drawbridge would be,
-and there should be a wall when moving one step towards the diven direction;
+and there should be a wall when moving one step towards the given direction;
 this is where the portcullis will be placed.
 
 * dir is one of "north", "south", "west", "east", or "random".
