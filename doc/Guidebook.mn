@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 December 23, 2026
+.ds f2 December 24, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -1625,6 +1625,7 @@ Default key is \(oqS\(cq.
 Save configuration options to the config file.
 This will overwrite the file, removing all comments, so if you have
 manually edited the config file, don't use this.
+Only available if SAVECONFIG was defined during the build.
 .lp "#search  "
 Search for traps and secret doors around you.
 Default key is \(oqs\(cq.
@@ -6899,7 +6900,6 @@ m68k Mac and Atari, and for PowerPC Mac thanks to \fBIngo Paschke\fP.
 The official NetHack web site is maintained by \fBKen Lorber\fP
 at
 .UR https://www.nethack.org/ .
-.BR 1
 .pg
 .hn 2
 Special Thanks
@@ -6917,6 +6917,7 @@ and in days past, devnull.net (gone for now, but not forgotten).
 .\" .                          \" far to right, so pad them with a few spaces
 .BR 1
 .pg
+.ne 52
 .hn 2
 Dungeoneers
 .pg
@@ -6924,8 +6925,7 @@ From time to time, some depraved individual out there in netland sends a
 particularly intriguing modification to help out with the game.  The NetHack
 Development Team sometimes makes note of the names of the worst of these
 miscreants in this, the list of Dungeoneers:
-.BR 1
-.
+.sp
 .TS
 center;
 c2 c2 c.
@@ -6975,7 +6975,6 @@ Helge Hafting	Michael Sokolov	Warwick Allison
 Ingo Paschke	Mike Engber	Yitzhak Sapir
 .\"TABLE_END  Do not delete this line.
 .TE
-.BR 1
 .pg
 .\"Microsoft and MS-DOS are registered trademarks of Microsoft Corporation.
 .\"Lattice is a trademark of Lattice, Inc.

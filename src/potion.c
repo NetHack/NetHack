@@ -484,8 +484,8 @@ make_deaf(long xtime, boolean talk)
 void
 make_glib(int xtime)
 {
-    disp.botl |= (!Glib ^ !!xtime);
     set_itimeout(&Glib, xtime);
+    disp.botl |= (!Glib ^ !xtime);
     /* may change "(being worn)" to "(being worn; slippery)" or vice versa */
     if (uarmg)
         update_inventory();
@@ -1363,8 +1363,11 @@ peffect_polymorph(struct obj *otmp)
             polyself(POLY_NOFLAGS);
         else {
             polyself(POLY_CONTROLLED|POLY_LOW_CTRL);
-            if (u.mtimedone && u.umonnum != u.umonster)
-                u.mtimedone = min(u.mtimedone, rn2(15) + 10);
+            if (u.mtimedone && u.umonnum != u.umonster) {
+                int tmp = rn2(15) + 10;
+
+                u.mtimedone = min(u.mtimedone, tmp);
+            }
         }
     }
 }

@@ -1,13 +1,42 @@
 $NHDT-Header: NetHack 5.0 fixes5-0-2.txt 2026/12/23_11:50:00 NetHack-5.0:1.108 $
 Copyright (c) Patric Mueller, 2026.
 NetHack may be freely redistributed.  See license for details.
-	
+
+
 General Fixes and Modified Features
 -----------------------------------
+some non-Unix operating systems require UNIX to be defined for the majority
+	of the NetHack code, in order to make the most appropriate system
+	function calls; some of those operating systems lack Unix-like
+	credential-capability, or lack sgid/suid capability and therefore
+	the '#ifdef UNIX' code in hackperm.c was problematic; allow the
+	problematic code in hackperm.c to be bypassed by defining
+	OS_HAS_NO_CREDENTIALS during the build
+#invoke of the Staff of Aesculapius was saying "You feel better." twice
+using #sit puts suit into water rather than intended boots
+when slippery fingers transfers to worn gloves, they end up formatted
+	as "(being worn); slippery)" instead of getting inserted into
+	the existing parentheses
+prayers made by hero poly'd into a demon were supposed to be allowed for
+	chaotic characters but were rejected
+potion of polymorph called rn2() inside min() which evaluated it twice
+corpses placed in iron-bar niches were always for female monsters
+monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
+	up as intended due to bad room check
+the '*' commaad shows the intended "items in use' header but omitted the
+	object class header if there was only 1 eligible item to display
+in wizard mode, during end-of-game disclosure the 'something_worth_saving'
+	state got re-enabled and that re-enabled status highlighting
+if slippery fingers was enabled as a status condition, it wasn't toggled on
+	and off properly when the actual condition changed
 
 
 Platform- and/or Interface-Specific Fixes
 -----------------------------------------
+3DS: define OS_HAS_NO_CREDENTIALS during the build by adding
+	-DOS_HAS_NO_CREDENTIALS to the cross-compiler's flags in
+	cross-pre2.501
+Qt: fix about dialog in qt_main.cpp when Qt is using wayland
 
 
 General New Features
@@ -24,3 +53,5 @@ NetHack Community Patches (or Variation) Included
 
 Code Cleanup and Reorganization
 -------------------------------
+consolidate options processing for symset and roguesymset
+

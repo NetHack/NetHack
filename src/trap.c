@@ -6574,7 +6574,7 @@ untrap(
                     continue;
                 if (otmp->tknown && otmp->otrapped && otmp->dknown)
                     (void) safe_qbuf_fmt(qbuf, otmp, xname, ansimpleoname,
-                                         "a box", "Disarm this %s");
+                                         "a box", "Disarm this %s?");
                 else
                     (void) safe_qbuf_fmt(qbuf, otmp, doname, ansimpleoname,
                                          "a box",
