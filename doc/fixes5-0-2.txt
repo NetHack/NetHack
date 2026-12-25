@@ -37,6 +37,11 @@ Platform- and/or Interface-Specific Fixes
 	-DOS_HAS_NO_CREDENTIALS to the cross-compiler's flags in
 	cross-pre2.501
 Qt: fix about dialog in qt_main.cpp when Qt is using wayland
+tty: due to an incorrect test, a build with TTY_PERM_INVENT was
+	calling cls() everytime a pickup was done, even autopickup,
+	and that causing a lot of extra --more-- pauses, with no
+	beneficial results; now tests whether a pickup menu was
+	actually displayed first.
 
 
 General New Features
