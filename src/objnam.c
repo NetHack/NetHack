@@ -72,11 +72,7 @@ struct Jitem {
 /* Concat(): append text to base, adjusted by delta, with bounds checking
    via a pair of behind-the-scenes variables; delta is either 0 for normal
    concatenation or 1 to replace the final character with something */
-#define Concat(base, delta, text) \
-    do {                                                                \
-        Strncat(base ## _eos - delta, text, base ## spaceleft + delta); \
-        ConcUpdate(base);                                               \
-    } while (0)
+#define Concat(base, delta, text) ConcatF1(base, delta, "%s", text)
 #define ConcatF1(base, delta, fmt, arg1) \
     do {                                                                \
         Snprintf(base ## _eos - delta, base ## spaceleft + delta,       \

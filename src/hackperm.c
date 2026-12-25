@@ -3,7 +3,7 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h" /* for config.h+extern.h */
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -40,7 +40,7 @@ FILE *
 fopen_userfile(const char *filename, const char *mode)
 {
     FILE *rv;
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     uid_t game_uid = geteuid();
     uid_t player_uid = getuid();
     gid_t game_gid = getegid();
@@ -63,7 +63,7 @@ fopen_userfile(const char *filename, const char *mode)
 
     rv = fopen(filename, mode);
 
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     if (game_uid != player_uid) {
         if (seteuid(game_uid) != 0) {
             panic("Could not regain UID permissions after opening user file");
@@ -90,7 +90,7 @@ fopen_userfile(const char *filename, const char *mode)
 FILE *
 fcreate_userfile(const char *filename)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     struct nh_privs privs;
     struct stat st;
     FILE *fp = (FILE *) 0;
@@ -149,7 +149,7 @@ boolean
 nh_drop_privs(struct nh_privs *privs)
 {
     privs->dropped = FALSE;
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     privs->uid = geteuid();
     privs->gid = getegid();
     /* skip redundant calls; some systems don't allow them */
@@ -174,7 +174,7 @@ nh_drop_privs(struct nh_privs *privs)
 void
 nh_regain_privs(struct nh_privs *privs)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     int save_errno = errno;
 
     if (privs->dropped) {
@@ -196,7 +196,7 @@ nh_regain_privs(struct nh_privs *privs)
 boolean
 nh_surrender_privs(void)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     uid_t uid = getuid(), old_euid = geteuid();
     gid_t gid = getgid(), old_egid = getegid();
 

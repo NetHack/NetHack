@@ -3792,10 +3792,12 @@ check_special_room(boolean newlev)
             }
             if (rt == COURT || rt == SWAMP || rt == MORGUE || rt == ZOO)
                 for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+                    coordxy mx = mtmp->mx, my = mtmp->my;
+
                     if (DEADMONSTER(mtmp))
                         continue;
-                    if (!isok(mtmp->mx,mtmp->my)
-                        || roomno != (int) levl[mtmp->mx][mtmp->my].roomno)
+                    if (!isok(mx, my)
+                        || roomno != (int) levl[mx][my].roomno - ROOMOFFSET)
                         continue;
                     if (!Stealth && !rn2(3)) {
                         wake_msg(mtmp, FALSE);
