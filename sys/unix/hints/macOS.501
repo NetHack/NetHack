@@ -744,9 +744,9 @@ ifndef ARCHIVE_BRANCH
 ARCHIVE_BRANCH=NetHack-5.0
 endif
 
-archives: include/nhgitsha.h nethack-501-src.tar.gz nethack-501-src.zip
-nethack-501-src.tar.gz: include/nhgitsha.h
-	git archive --format=tar.gz \
+archives: include/nhgitsha.h nethack-501-src.tgz nethack-501-src.zip
+nethack-501-src.tgz: include/nhgitsha.h
+	git archive --format=tgz \
 		    --prefix=NetHack-5.0.1/include/ \
 		    --add-file=include/nhgitsha.h \
 		    --prefix=NetHack-5.0.1/ \
