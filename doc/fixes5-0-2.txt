@@ -38,7 +38,7 @@ Platform- and/or Interface-Specific Fixes
 	cross-pre2.501
 Qt: fix about dialog in qt_main.cpp when Qt is using wayland
 tty: due to an incorrect test, a build with TTY_PERM_INVENT was
-	calling cls() everytime a pickup was done, even autopickup,
+	calling docrt() everytime a pickup was done, even autopickup,
 	and that causing a lot of extra --more-- pauses, with no
 	beneficial results; now tests whether a pickup menu was
 	actually displayed first.
