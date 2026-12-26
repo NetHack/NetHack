@@ -209,8 +209,20 @@ query_classes(
         oclasses[oclassct = 0] = '\0';
         *one_at_a_time = *everything = FALSE;
         not_everything = filtered = FALSE;
-        Sprintf(qbuf, "What kinds of thing do you want to %s? [%s]", action,
-                ilets);
+        /* the question names the container, if there is one */
+        if (!strcmp(action, "put in"))
+            (void) safe_qbuf_fmt(qbuf, gc.current_container, doname,
+                                 ansimpleoname, "it",
+             "What kinds of thing do you want to put into %s? [%s]", ilets);
+        else if (!strcmp(action, "take out"))
+            (void) safe_qbuf_fmt(qbuf, gc.current_container, doname,
+                                 ansimpleoname, "it",
+             "What kinds of thing do you want to take out of %s? [%s]",
+                                 ilets);
+        else /* "pick up" */
+            i18n_snprintf_fit(qbuf, sizeof qbuf,
+                     "What kinds of thing do you want to pick up? [%s]",
+                              ilets);
         getlin(qbuf, inbuf);
         if (*inbuf == '\033')
             return FALSE;
@@ -792,7 +804,7 @@ pickup(int what) /* should be a long */
         if (count) { /* looking for N of something */
             char qbuf[QBUFSZ];
 
-            Sprintf(qbuf, "Pick %d of what?", count);
+            i18n_snprintf_fit(qbuf, sizeof qbuf, "Pick %d of what?", count);
             gv.val_for_n_or_more = count; /* set up callback selector */
             n = query_objlist(qbuf, objchain_p, traverse_how,
                               &pick_list, PICK_ONE, n_or_more);
@@ -1192,11 +1204,10 @@ query_objlist(const char *qstr,        /* query string */
         char buf[BUFSZ];
 
         any = cg.zeroany;
-        if (sorted && n > 1) {
-            Sprintf(buf, "%s Creatures",
-                    digests(u.ustuck->data) ? "Swallowed" : "Engulfed");
-            add_menu_heading(win, buf);
-        }
+        if (sorted && n > 1)
+            add_menu_heading(win, digests(u.ustuck->data)
+                                      ? "Swallowed Creatures"
+                                      : "Engulfed Creatures");
         fake_hero_object = cg.zeroobj;
         fake_hero_object.quan = 1L; /* not strictly necessary... */
         any.a_obj = &fake_hero_object;
@@ -2561,9 +2572,10 @@ loot_mon(struct monst *mtmp, int *passed_info, boolean *prev_loot)
     if (mtmp && mtmp != u.usteed && (otmp = which_armor(mtmp, W_SADDLE))) {
         if (passed_info)
             *passed_info = 1;
-        Sprintf(qbuf, "Do you want to remove the saddle from %s?",
-                x_monnam(mtmp, ARTICLE_THE, (char *) 0,
-                         SUPPRESS_SADDLE, FALSE));
+        i18n_snprintf_fit(qbuf, sizeof qbuf,
+                          "Do you want to remove the saddle from %s?",
+                          x_monnam(mtmp, ARTICLE_THE, (char *) 0,
+                                   SUPPRESS_SADDLE, FALSE));
         if ((c = yn_function(qbuf, ynqchars, 'n', TRUE)) == 'y') {
             if (nolimbs(gy.youmonst.data)) {
                 You_cant("do that without limbs."); /* not body_part(HAND) */
@@ -3170,9 +3182,10 @@ use_container(
     /* might take something out if container isn't empty */
     outokay = Has_contents(gc.current_container);
     if (!outokay) /* preformat the empty-container message */
-        Sprintf(emptymsg, "%s is %sempty.",
-                Ysimple_name2(gc.current_container),
-                (quantum_cat || cursed_mbag) ? "now " : "");
+        i18n_snprintf_fit(emptymsg, sizeof emptymsg,
+                          (quantum_cat || cursed_mbag) ? "%s is now empty."
+                                                       : "%s is empty.",
+                          Ysimple_name2(gc.current_container));
 
     /*
      * What-to-do prompt's list of possible actions:
@@ -3235,8 +3248,10 @@ use_container(
             Strcat(pbuf, "q");                   /* quit */
             if (iflags.cmdassist)
                 /* this unintentionally allows user to answer with 'o' or
-                   'r'; fortunately, those are already valid choices here */
-                Strcat(pbuf, " or ?"); /* help */
+                   'r'; fortunately, those are already valid choices here;
+                   the letters of a translation are accepted as well, and
+                   one that is no choice ends the loop without an action */
+                Strcat(pbuf, i18n_gettext_fit(" or ?", 24)); /* help */
             else
                 Strcat(xbuf, "?");
             if (*xbuf)
@@ -3366,7 +3381,6 @@ traditional_loot(boolean put_in)
     int (*actionfunc)(OBJ_P), (*checkfunc)(OBJ_P);
     struct obj **objlist;
     char selection[MAXOCLASSES + 10]; /* +10: room for B,U,C,X plus slop */
-    char actbuf[QBUFSZ];
     const char *action;
     boolean one_by_one, allflag;
     int used = ECMD_OK, menu_on_request = 0;
@@ -3384,10 +3398,7 @@ traditional_loot(boolean put_in)
         gp.pickup_encumbrance = 0; /* used to limit verbosity */
     }
 
-    /* prompt names the container; per-item prompts keep the short verb */
-    (void) safe_qbuf(actbuf, put_in ? "put into " : "take out of ", "",
-                     gc.current_container, doname, ansimpleoname, "it");
-    if (query_classes(selection, &one_by_one, &allflag, actbuf, *objlist,
+    if (query_classes(selection, &one_by_one, &allflag, action, *objlist,
                       FALSE, &menu_on_request)) {
         if (askchain(objlist, (one_by_one ? (char *) 0 : selection), allflag,
                      actionfunc, checkfunc, 0, action))
@@ -3418,10 +3429,10 @@ menu_loot(int retry, boolean put_in)
     } else if (flags.menu_style == MENU_FULL) {
         all_categories = FALSE;
         /* name the container so it's clear what is being loaded/unloaded */
-        (void) safe_qbuf(buf, put_in ? "Put what type of objects into "
-                                     : "Take what type of objects out of ",
-                         "?", gc.current_container, doname, ansimpleoname,
-                         "it");
+        (void) safe_qbuf_fmt(buf, gc.current_container, doname,
+                             ansimpleoname, "it",
+                             put_in ? "Put what type of objects into %s?"
+                                    : "Take what type of objects out of %s?");
         mflags = (ALL_TYPES | UNPAID_TYPES | BUCX_TYPES | CHOOSE_ALL
                   | JUSTPICKED );
         n = query_category(buf,
@@ -3499,9 +3510,10 @@ menu_loot(int retry, boolean put_in)
             mflags |= JUSTPICKED;
         if (!put_in)
             gc.current_container->cknown = 1;
-        (void) safe_qbuf(buf, put_in ? "Put what into " : "Take what out of ",
-                         "?", gc.current_container, doname, ansimpleoname,
-                         "it");
+        (void) safe_qbuf_fmt(buf, gc.current_container, doname,
+                             ansimpleoname, "it",
+                             put_in ? "Put what into %s?"
+                                    : "Take what out of %s?");
         n = query_objlist(buf,
                           put_in ? &gi.invent : &(gc.current_container->cobj),
                           mflags, &pick_list, PICK_ANY,
@@ -3713,7 +3725,7 @@ dotip(void)
     struct obj *cobj, *nobj;
     coord cc;
     int boxes;
-    char c, buf[BUFSZ], qbuf[BUFSZ];
+    char c, qbuf[BUFSZ];
     const char *spillage = 0;
 
     /*
@@ -3738,9 +3750,12 @@ dotip(void)
     if (boxes > 0
         && (!iflags.menu_requested
             || (flags.menu_style == MENU_TRADITIONAL && boxes > 1))) {
-        Sprintf(buf, "You can't tip %s while carrying so much.",
-                !flags.verbose ? "a container" : (boxes > 1) ? "one" : "it");
-        if (!check_capacity(buf) && able_to_loot(cc.x, cc.y, FALSE)) {
+        if (!check_capacity(!flags.verbose
+                         ? "You can't tip a container while carrying so much."
+                         : (boxes > 1)
+                           ? "You can't tip one while carrying so much."
+                           : "You can't tip it while carrying so much.")
+            && able_to_loot(cc.x, cc.y, FALSE)) {
             if (boxes > 1) {
                 int res;
                 /* pick one container via menu or ... */
@@ -4120,7 +4135,8 @@ tipcontainer_gettarget(
             any = cg.zeroany;
             any.a_obj = &dummyobj;
             /* tip to floor does not require free hands */
-            Sprintf(on_the_surface, "on the %s", surface(u.ux, u.uy));
+            i18n_snprintf_fit(on_the_surface, sizeof on_the_surface,
+                              "on the %s", surface(u.ux, u.uy));
             add_menu(win, &nul_glyphinfo, &any, '-', 0, ATR_NONE, clr,
                      on_the_surface, MENU_ITEMFLAGS_SELECTED);
             add_menu_str(win, "");
@@ -4157,7 +4173,8 @@ tipcontainer_gettarget(
         }
     }
     if (!skip_targetmenu) {
-        Sprintf(buf, "Where to tip the contents of %s", doname(box));
+        i18n_snprintf_fit(buf, sizeof buf, "Where to tip the contents of %s",
+                          doname(box));
         end_menu(win, buf);
         n = select_menu(win, PICK_ONE, &pick_list);
         destroy_nhwindow(win);
