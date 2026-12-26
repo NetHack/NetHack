@@ -489,10 +489,10 @@ newman(void)
     newuhs(FALSE);
     /* use saved gender we're about to revert to, not current */
     newform = ((Upolyd ? u.mfemale : flags.female) && gu.urace.individual.f)
-                ? gu.urace.individual.f
+                ? i18n_term("race", gu.urace.individual.f, 1L)
                 : (gu.urace.individual.m)
-                   ? gu.urace.individual.m
-                   : gu.urace.noun;
+                   ? i18n_term("race", gu.urace.individual.m, 1L)
+                   : urace_shown(RW_NOUN, Upolyd ? u.mfemale : flags.female);
     polyman("You feel like a new %s!", newform);
 
     newgend = poly_gender();
@@ -731,8 +731,9 @@ polyself(int psflags)
                     mntmp = gy.youmonst.cham;
             }
             if (controllable_poly) {
-                Sprintf(buf, "Become %s?",
-                        an(pmname(&mons[mntmp], gvariant)));
+                (void) i18n_snprintf_fit(buf, sizeof buf, "Become %s?",
+                                         an(pmname_shown(&mons[mntmp],
+                                                         gvariant)));
                 if (y_n(buf) != 'y')
                     return;
             }
@@ -1400,8 +1401,8 @@ staticfn void
 drop_weapon(int alone)
 {
     struct obj *otmp;
-    const char *what, *which, *whichtoo;
-    boolean candropwep, candropswapwep, updateinv = TRUE;
+    const char *which, *whichtoo;
+    boolean candropwep, candropswapwep, updateinv = TRUE, corpse;
 
     if (uwep) {
         /* !alone check below is currently superfluous but in the
@@ -1412,7 +1413,6 @@ drop_weapon(int alone)
             candropwep = canletgo(uwep, "");
             candropswapwep = !u.twoweap || canletgo(uswapwep, "");
             if (alone) {
-                what = (candropwep && candropswapwep) ? "drop" : "release";
                 which = is_sword(uwep) ? "sword" : weapon_descr(uwep);
                 if (u.twoweap) {
                     whichtoo =
@@ -1420,11 +1420,17 @@ drop_weapon(int alone)
                     if (strcmp(which, whichtoo))
                         which = "weapon";
                 }
+                corpse = !strncmp(which, "corpse", 6);
+                which = i18n_term("object", which, 1L);
                 if (uwep->quan != 1L || u.twoweap)
                     which = makeplural(which);
 
-                You("find you must %s %s %s!", what,
-                    the_your[!!strncmp(which, "corpse", 6)], which);
+                if (candropwep && candropswapwep)
+                    You(corpse ? "find you must drop the %s!"
+                               : "find you must drop your %s!", which);
+                else
+                    You(corpse ? "find you must release the %s!"
+                               : "find you must release your %s!", which);
             }
             /* if either uwep or wielded uswapwep is flagged as 'in_use'
                then don't drop it or explicitly update inventory; leave
@@ -1783,9 +1789,11 @@ dogaze(void)
                 You("avoid gazing at %s.", y_monnam(mtmp));
             } else {
                 if (flags.confirm && mtmp->mpeaceful && !Confusion) {
-                    Sprintf(qbuf, "Really %s %s?",
-                            (adtyp == AD_CONF) ? "confuse" : "attack",
-                            mon_nam(mtmp));
+                    (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                             (adtyp == AD_CONF)
+                                             ? "Really confuse %s?"
+                                             : "Really attack %s?",
+                                             mon_nam(mtmp));
                     if (y_n(qbuf) != 'y')
                         continue;
                 }
