@@ -2375,7 +2375,8 @@ mkgrave(struct mkroom *croom)
         return;
 
     /* Put a grave at <m.x,m.y> */
-    make_grave(m.x, m.y, dobell ? "Saved by the bell!" : (char *) 0);
+    make_grave(m.x, m.y,
+               dobell ? i18n_gettext("Saved by the bell!") : (char *) 0);
 
     /* Possibly fill it with objects */
     if (!rn2(3)) {

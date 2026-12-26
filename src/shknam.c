@@ -725,7 +725,6 @@ stock_room(int shp_indx, struct mkroom *sroom)
      */
     int sx, sy, sh;
     int stockcount = 0, specialspot = 0;
-    char buf[BUFSZ];
     int rmno = (int) ((sroom - svr.rooms) + ROOMOFFSET);
     const struct shclass *shp = &shtypes[shp_indx];
 
@@ -758,8 +757,8 @@ stock_room(int shp_indx, struct mkroom *sroom)
             n--;
         else if (inside_shop(sx, sy - 1))
             n++;
-        Sprintf(buf, "Closed for inventory");
-        make_engr_at(m, n, buf, NULL, 0L, DUST);
+        make_engr_at(m, n, i18n_gettext("Closed for inventory"), NULL,
+                     0L, DUST);
         if (levl[m][n].typ != CORR && levl[m][n].typ != ROOM)
             levl[m][n].typ = (Is_special(&u.uz)
                               || *in_rooms(m, n, 0)) ? ROOM : CORR;
