@@ -78,6 +78,9 @@ staticfn boolean candle_used(struct obj *);
 staticfn boolean price_quoted(int, boolean);
 staticfn boolean dn_unsupported(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
+staticfn boolean typenoun(int, boolean, boolean, char *, size_t,
+                          struct i18n_noun *, struct onoun *);
+staticfn char *barelook(char *, const char *, const char *);
 
 /* the English key for obj's noun: xname() as if single, unpoisoned,
    undiluted and unnamed (a corpse as cxname() says it); FALSE for a fruit
@@ -1026,6 +1029,143 @@ i18n_doname(
     }
     i18n_note_ex(np, &m, x.key, (const char *) 0);
     Snprintf(out, siz, "%s", np);
+    return TRUE;
+}
+
+/* the noun for an object of type otyp, as xname() would have it if the type
+   were discovered (known) or not and the object seen from close (seen) or
+   not, whatever the player calls the type; this discovers nothing */
+staticfn boolean
+typenoun(
+    int otyp,
+    boolean known,
+    boolean seen,
+    char *out,
+    size_t siz,
+    struct i18n_noun *m,
+    struct onoun *x)
+{
+    struct obj o;
+    struct objclass *ocl = &objects[otyp];
+    char *save_uname = ocl->oc_uname;
+    unsigned save_known = ocl->oc_name_known;
+    int save_override = iflags.override_ID;
+    boolean res;
+
+    (void) init_dummyobj(&o, (short) otyp, 1L);
+    o.dknown = seen ? 1 : 0;
+    if (known && o.oclass == AMULET_CLASS)
+        o.known = 1; /* tells the real Amulet from its imitation */
+    ocl->oc_uname = (char *) 0;
+    ocl->oc_name_known = known ? 1 : 0;
+    iflags.override_ID = 0; /* xname() would take the type for known */
+    ++gd.distantname; /* keep xname() from noting that o has been seen */
+    res = objnoun(&o, 1L, FALSE, out, siz, m, x);
+    --gd.distantname;
+    iflags.override_ID = save_override;
+    ocl->oc_name_known = save_known;
+    ocl->oc_uname = save_uname;
+    return res;
+}
+
+/* how a type looks without the noun of its class, cls, when its name says
+   that already: "pink" of "pink potion" beside "potion of healing", but the
+   whole "red gem" beside "ruby"; the noun can come first or last */
+staticfn char *
+barelook(char *look, const char *name, const char *cls)
+{
+    size_t looklen = strlen(look), namelen = strlen(name),
+           clslen = strlen(cls);
+
+    if (looklen > clslen + 1 && namelen >= clslen) {
+        char *lookend = look + looklen - clslen;
+        const char *nameend = name + namelen - clslen;
+
+        if (!strncmp(look, cls, clslen) && look[clslen] == ' '
+            && !strncmp(name, cls, clslen)
+            && (!name[clslen] || name[clslen] == ' '))
+            return look + clslen + 1;
+        if (!strcmp(lookend, cls) && lookend[-1] == ' '
+            && !strcmp(nameend, cls)
+            && (nameend == name || nameend[-1] == ' '))
+            lookend[-1] = '\0';
+    }
+    return look;
+}
+
+/* the name of an object type as obj_typename() has it: what it is, what the
+   player calls it and, in parentheses, how it looks.  'alt', if not Null, is
+   the type's usual English name, which the discoveries list shows in brackets
+   beside a Japanese one.  FALSE, and 'out' as it was, means use English */
+boolean
+i18n_typename(int otyp, const char *alt, char *out, size_t siz)
+{
+    char np[BUFSZ], tmp[BUFSZ], cls[BUFSZ], look[BUFSZ];
+    struct onoun x, x2;
+    struct i18n_noun m, m2;
+    const struct objclass *ocl = &objects[otyp];
+    const char *t, *un = ocl->oc_uname;
+    boolean nn = ocl->oc_name_known, byclass;
+    size_t len;
+
+    if (!OBJ_NAME(*ocl))
+        return FALSE;
+    if (otyp == STRANGE_OBJECT || otyp == SLIME_MOLD) {
+        /* xname() has no name for the first and says which fruit the second
+           is, but the type is called that whatever the fruit */
+        t = (otyp == SLIME_MOLD) ? i18n_term("object", "fruit", 1L)
+                                 : i18n_term("symbol", "strange object", 1L);
+        if (!i18n_recall(t, &m, &len))
+            return FALSE;
+        Snprintf(out, siz, "%s", t);
+        return TRUE;
+    }
+
+    /* what obj_typename() calls just "potion" until it is discovered; any
+       other type it calls by its looks */
+    byclass = (ocl->oc_class == POTION_CLASS || ocl->oc_class == SCROLL_CLASS
+               || ocl->oc_class == WAND_CLASS || ocl->oc_class == RING_CLASS
+               || ocl->oc_class == AMULET_CLASS
+               || ocl->oc_class == SPBOOK_CLASS);
+    if (!typenoun(otyp, nn, nn || !byclass, np, sizeof np, &m, &x))
+        return FALSE;
+    if (otyp == CORPSE)
+        Strcpy(x.key, "corpse"); /* xname() says of what */
+    /* for an(), makeplural() and the like: simple_typename() leaves this */
+    i18n_note_alt(np, &m, x.key, x.alt[0] ? x.alt : (const char *) 0, x.altg);
+
+    look[0] = '\0';
+    if (OBJ_DESCR(*ocl) && (nn || byclass)) {
+        if (ocl->oc_class == SCROLL_CLASS && ocl->oc_magic) {
+            Snprintf(look, sizeof look, " (%s)", OBJ_DESCR(*ocl)); /* label */
+        } else {
+            if (!typenoun(otyp, FALSE, TRUE, tmp, sizeof tmp, &m2, &x2)
+                || !typenoun(otyp, FALSE, FALSE, cls, sizeof cls, &m2, &x2))
+                return FALSE;
+            Snprintf(look, sizeof look, " (%s)", barelook(tmp, np, cls));
+        }
+    }
+
+    if (alt) {
+        t = i18n_term("object", alt, 1L);
+        if (t == alt) {
+            /* OBJ_NAME() leaves the noun of the class out */
+            Snprintf(tmp, sizeof tmp,
+                     (ocl->oc_class == POTION_CLASS) ? "potion of %s"
+                                                     : "pair of %s", alt);
+            if ((t = i18n_term("object", tmp, 1L)) == tmp)
+                return FALSE;
+        }
+        Snprintf(eos(np), sizeof np - strlen(np), " [%s]", t);
+    }
+    if (un) {
+        if (!usertext(np, sizeof np, &m, "%s called %s", un))
+            return FALSE;
+        /* a very long name gives way to the looks, as in xcalled() */
+        len = siz - 1 - min(strlen(look), siz - 1);
+        np[utf8_cut_bytes(np, len)] = '\0';
+    }
+    Snprintf(out, siz, "%s%s", np, look);
     return TRUE;
 }
 

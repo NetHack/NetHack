@@ -209,6 +209,8 @@ obj_typename(int otyp)
     const char *un = ocl->oc_uname;
     int nn = ocl->oc_name_known;
 
+    if (i18n_names() && i18n_typename(otyp, (const char *) 0, buf, BUFSZ))
+        return buf;
     if (Role_if(PM_SAMURAI)) {
         actualn = Japanese_item_name(otyp, actualn);
         if (otyp == WOODEN_HARP || otyp == MAGIC_HARP)

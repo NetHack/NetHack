@@ -36,6 +36,8 @@ staticfn char *cx_singular(struct obj *);
 staticfn char *cx_no_pfx(struct obj *);
 staticfn char *cx_the(struct obj *);
 staticfn char *cx_article(struct obj *);
+staticfn char *type_name(struct obj *);
+staticfn char *simple_type_name(struct obj *);
 staticfn struct _lua_obj *l_obj_push(lua_State *, struct obj *);
 
 #define lobj_is_ok(lo) ((lo) && (lo)->obj && (lo)->obj->where != OBJ_LUAFREE)
@@ -694,11 +696,40 @@ cx_article(struct obj *o)
     return corpse_xname(o, (const char *) 0, CXN_ARTICLE);
 }
 
+/* obj_typename() and simple_typename() of the object's type, discovered if
+   o:namefn() has been asked for the name of an identified object */
+staticfn char *
+type_name(struct obj *o)
+{
+    unsigned save_known = objects[o->otyp].oc_name_known;
+    char *res;
+
+    if (iflags.override_ID)
+        objects[o->otyp].oc_name_known = 1;
+    res = obj_typename(o->otyp);
+    objects[o->otyp].oc_name_known = save_known;
+    return res;
+}
+
+staticfn char *
+simple_type_name(struct obj *o)
+{
+    unsigned save_known = objects[o->otyp].oc_name_known;
+    char *res;
+
+    if (iflags.override_ID)
+        objects[o->otyp].oc_name_known = 1;
+    res = simple_typename(o->otyp);
+    objects[o->otyp].oc_name_known = save_known;
+    return res;
+}
+
 /* the other functions that name an object, for tests of the grammar layer:
    local str = o:namefn("yname"); o:namefn("yobjnam", "glow");
    o:namefn("simpleonames", nil, true) (true: as if fully identified);
    corpse_xname_singular, corpse_xname_no_pfx, corpse_xname_the and
    corpse_xname_article (corpse_xname() with that flag);
+   obj_typename and simple_typename (of the object's type);
    also suit_simple_name, cloak_simple_name, helm_simple_name,
    gloves_simple_name, boots_simple_name, shield_simple_name and
    shirt_simple_name; o:namefn("mshot_xname", nil, false, 2) (the second
@@ -727,6 +758,8 @@ l_obj_namefn(lua_State *L)
         { "paydoname", paydoname, 0 },
         { "Doname2", Doname2, 0 },
         { "mshot_xname", mshot_xname, 0 },
+        { "obj_typename", type_name, 0 },
+        { "simple_typename", simple_type_name, 0 },
         { "aobjnam", 0, aobjnam },
         { "yobjnam", 0, yobjnam },
         { "Yobjnam2", 0, Yobjnam2 },

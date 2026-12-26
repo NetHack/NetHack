@@ -156,6 +156,7 @@ extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
 extern const char *i18n_artiname(int);
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
 extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
+extern boolean i18n_typename(int, const char *, char *, size_t);
 extern boolean i18n_corpse_xname(struct obj *, const char *, unsigned, char *,
                                  size_t);
 extern boolean i18n_template(const char *, const char *, char *, size_t);
