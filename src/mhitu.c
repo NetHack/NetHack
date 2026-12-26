@@ -701,12 +701,13 @@ mattacku(struct monst *mtmp)
                         pline(
                              "Wait, %s!  There's a hidden %s named %s there!",
                               m_monnam(mtmp),
-                              pmname(gy.youmonst.data, Ugender), svp.plname);
+                              pmname_shown(gy.youmonst.data, Ugender),
+                              svp.plname);
                     else
                         pline(
                           "Wait, %s!  There's a %s named %s hiding under %s!",
                               m_monnam(mtmp),
-                              pmname(gy.youmonst.data, Ugender),
+                              pmname_shown(gy.youmonst.data, Ugender),
                               svp.plname,
                               doname(svl.level.objects[u.ux][u.uy]));
                     if (obj)
@@ -730,7 +731,7 @@ mattacku(struct monst *mtmp)
             pline("It gets stuck on you.");
         else /* see note about m_monnam() above */
             pline("Wait, %s!  That's a %s named %s!", m_monnam(mtmp),
-                  pmname(gy.youmonst.data, Ugender), svp.plname);
+                  pmname_shown(gy.youmonst.data, Ugender), svp.plname);
         if (sticky)
             set_ustuck(mtmp);
         gy.youmonst.m_ap_type = M_AP_NOTHING;
@@ -752,14 +753,17 @@ mattacku(struct monst *mtmp)
         } else /* see note about m_monnam() above */
             pline("Wait, %s!  That %s is really %s named %s!", m_monnam(mtmp),
                   mimic_obj_name(&gy.youmonst),
-                  an(pmname(&mons[u.umonnum], Ugender)), svp.plname);
+                  an(pmname_shown(&mons[u.umonnum], Ugender)), svp.plname);
         if (gm.multi < 0) { /* this should always be the case */
             char buf[BUFSZ];
 
-            Sprintf(buf, "You appear to be %s again.",
-                    Upolyd ? (const char *) an(pmname(gy.youmonst.data,
-                                                      flags.female))
-                           : (const char *) "yourself");
+            if (Upolyd)
+                i18n_snprintf_fit(buf, sizeof buf,
+                                  "You appear to be %s again.",
+                                  an(pmname_shown(gy.youmonst.data,
+                                                  flags.female)));
+            else
+                Strcpy(buf, "You appear to be yourself again.");
             unmul(buf); /* immediately stop mimicking */
         }
         return 0;
@@ -1062,25 +1066,21 @@ summonmu(struct monst *mtmp, boolean youseeit)
                     pline("But none comes.");
                 }
             } else {
-                const char *from_nowhere;
-
-                if (!Deaf) {
-                    pline("%s %s!", Something,
-                          makeplural(growl_sound(mtmp)));
-                    from_nowhere = "";
-                } else {
-                    from_nowhere = " from nowhere";
-                }
+                if (!Deaf)
+                    verb_msg(Something, growl_sound(mtmp), '!');
                 if (numhelp > 0) {
                     if (numseen < 1) {
                         You_feel("hemmed in.");
+                    } else if (numseen == 1) {
+                        Strcpy(buf, an(i18n_species(genericwere, FALSE)));
+                        pline(Deaf ? "%s appears from nowhere!"
+                                   : "%s appears!",
+                              upstart(buf));
                     } else {
-                        if (numseen == 1)
-                            Sprintf(buf, "%s appears", an(genericwere));
-                        else
-                            Sprintf(buf, "%s appear",
-                                    makeplural(genericwere));
-                        pline("%s%s!", upstart(buf), from_nowhere);
+                        Strcpy(buf, i18n_species(genericwere, TRUE));
+                        pline(Deaf ? "%s appear from nowhere!"
+                                   : "%s appear!",
+                              upstart(buf));
                     }
                 } /* else no help came; but you didn't know it tried */
             }
@@ -1239,7 +1239,7 @@ hitmu(struct monst *mtmp, struct attack *mattk)
                 if (Blind && !obj->dknown)
                     what = something;
                 else if (is_pool(mtmp->mx, mtmp->my) && !Underwater)
-                    what = "the water";
+                    what = (char *) 0; /* the water */
                 else
                     what = doname(obj);
 
@@ -1247,7 +1247,10 @@ hitmu(struct monst *mtmp, struct attack *mattk)
                 /* mtmp might be invisible with hero unable to see same */
                 if (!strcmp(Amonbuf, "It")) /* note: not strcmpi() */
                     Strcpy(Amonbuf, Something);
-                pline("%s was hidden under %s!", Amonbuf, what);
+                if (what)
+                    pline("%s was hidden under %s!", Amonbuf, what);
+                else
+                    pline("%s was hidden under the water!", Amonbuf);
             }
             newsym(mtmp->mx, mtmp->my);
         }
@@ -1985,10 +1988,11 @@ gazemu(struct monst *mtmp, struct attack *mattk)
             react = rn2(SIZE(reactions));
         /* cancelled/hallucinatory feedback; monster might look "confused",
            "stunned",&c but we don't actually set corresponding attribute */
-        pline_mon(mtmp, "%s looks %s%s.", Monnam(mtmp),
-              !rn2(3) ? "" : already ? "quite "
-                                     : (!rn2(2) ? "a bit " : "somewhat "),
-              reactions[react]);
+        pline_mon(mtmp, !rn2(3) ? "%s looks %s."
+                        : already ? "%s looks quite %s."
+                          : !rn2(2) ? "%s looks a bit %s."
+                            : "%s looks somewhat %s.",
+                  Monnam(mtmp), i18n_term("looks", reactions[react], 1L));
     }
     return M_ATTK_MISS;
 }
@@ -2088,8 +2092,10 @@ doseduce(struct monst *mon)
     char qbuf[QBUFSZ], Who[QBUFSZ];
 
     if (mon->mcan || mon->mspec_used) {
-        pline_mon(mon, "%s acts as though %s has got a %sheadache.",
-                  Monnam(mon), mhe(mon), mon->mcan ? "severe " : "");
+        pline_mon(mon, mon->mcan
+                       ? "%s acts as though %s has got a severe headache."
+                       : "%s acts as though %s has got a headache.",
+                  Monnam(mon), mhe(mon));
         return 0;
     }
     if (unresponsive()) {
@@ -2245,13 +2251,15 @@ doseduce(struct monst *mon)
 
                 /* have her call your gloves by their correct
                    name, possibly revealing them to you */
-                if (yourgloves)
+                if (yourgloves) {
                     observe_object(yourgloves);
-                verbalize("Well, then you owe me %s%s!",
-                          yourgloves ? yname(yourgloves)
-                                     : "twelve pairs of gloves",
-                          yourgloves ? " and eleven more pairs of gloves"
-                                     : "");
+                    verbalize(
+              "Well, then you owe me %s and eleven more pairs of gloves!",
+                              yname(yourgloves));
+                } else {
+                    verbalize(
+                           "Well, then you owe me twelve pairs of gloves!");
+                }
             }
         } else if (seewho)
             pline_mon(mon, "%s appears to sigh.", Monnam(mon));
@@ -2645,8 +2653,8 @@ passiveum(
                     && (perceives(mtmp->data) || !Invis)) {
                     if (Blind) {
                         pline("As a blind %s, you cannot defend yourself.",
-                              pmname(gy.youmonst.data,
-                                     flags.female ? FEMALE : MALE));
+                              pmname_shown(gy.youmonst.data,
+                                           flags.female ? FEMALE : MALE));
                     } else {
                         if (mon_reflects(mtmp,
                                          "Your gaze is reflected by %s %s."))
@@ -2681,8 +2689,8 @@ passiveum(
         case AD_STUN: /* Yellow mold */
             if (!mtmp->mstun) {
                 mtmp->mstun = 1;
-                pline_mon(mtmp, "%s %s.", Monnam(mtmp),
-                      makeplural(stagger(mtmp->data, "stagger")));
+                set_msg_xy(mtmp->mx, mtmp->my);
+                verb_msg(Monnam(mtmp), stagger(mtmp->data, "stagger"), '.');
             }
             tmp = 0;
             break;

@@ -1414,19 +1414,28 @@ enhance_weapon_skill(void)
            with "*" or "#" below */
         if (eventually_advance > 0 || maxxed_cnt > 0) {
             if (eventually_advance > 0) {
-                Sprintf(buf, "(Skill%s flagged by \"*\" may be enhanced %s.)",
-                        plur(eventually_advance),
-                        (u.ulevel < MAXULEV)
-                            ? "when you're more experienced"
-                            : "if skill slots become available");
-                add_menu_str(win, buf);
+                boolean one = (eventually_advance == 1);
+
+                add_menu_str(win,
+                             (u.ulevel < MAXULEV)
+                             ? (one
+                                ? "(Skill flagged by \"*\" may be enhanced"
+                                  " when you're more experienced.)"
+                                : "(Skills flagged by \"*\" may be enhanced"
+                                  " when you're more experienced.)")
+                             : (one
+                                ? "(Skill flagged by \"*\" may be enhanced"
+                                  " if skill slots become available.)"
+                                : "(Skills flagged by \"*\" may be enhanced"
+                                  " if skill slots become available.)"));
             }
-            if (maxxed_cnt > 0) {
-                Sprintf(buf,
-                 "(Skill%s flagged by \"#\" cannot be enhanced any further.)",
-                        plur(maxxed_cnt));
-                add_menu_str(win, buf);
-            }
+            if (maxxed_cnt > 0)
+                add_menu_str(win,
+                             (maxxed_cnt == 1)
+                             ? "(Skill flagged by \"#\" cannot be enhanced"
+                               " any further.)"
+                             : "(Skills flagged by \"#\" cannot be enhanced"
+                               " any further.)");
             add_menu_str(win, "");
         }
 

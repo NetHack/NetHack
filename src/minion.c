@@ -318,7 +318,6 @@ demon_talk(struct monst *mtmp)
             else
                 pline("%s says, \"Good hunting, Brother.\"", Amonnam(mtmp));
         } else if (canseemon(mtmp)) {
-            /* says() would give "signs": the hero is Deaf */
             pline("%s signs something.", Amonnam(mtmp));
         }
         if (!tele_restrict(mtmp))

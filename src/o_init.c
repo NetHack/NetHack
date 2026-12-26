@@ -675,6 +675,9 @@ disco_typename(int otyp)
 
         if (!actualn) { /* won't happen; used to pacify static analyzer */
             ;
+        } else if (i18n_names()
+                   && i18n_typename(otyp, actualn, result, BUFSZ)) {
+            ; /* the whole name in the language */
         } else if (strstri(result, " called")) {
             Sprintf(buf, " [%s] called", actualn);
             (void) strsubst(result, " called", buf);
@@ -708,12 +711,14 @@ disco_append_typename(char *buf, int dis)
            and we want to truncate from "really long user-applied name" while
            keeping " (actual type)" intact */
         --p; /* back up to space in front of open paren */
-        (void) strncat(buf, typnm, BUFSZ - 1 - (len + (unsigned) strlen(p)));
+        (void) strncat(buf, typnm,
+                       utf8_cut_bytes(typnm,
+                                      BUFSZ - 1 - (len + strlen(p))));
         Strcat(buf, p);
         eos = buf + strlen(buf);
     } else {
         /* unexpected; just truncate from end of typename */
-        (void) strncat(buf, typnm, BUFSZ - 1 - len);
+        (void) strncat(buf, typnm, utf8_cut_bytes(typnm, BUFSZ - 1 - len));
         eos = buf + strlen(buf);
     }
 
@@ -724,16 +729,18 @@ disco_append_typename(char *buf, int dis)
 staticfn void
 disco_fmt_uniq(int uidx, char *outbuf)
 {
-    Sprintf(outbuf, "  %s", objects[uidx].oc_name_known
-                              ? OBJ_NAME(objects[uidx])
-                              : OBJ_DESCR(objects[uidx]));
+    char name[BUFSZ];
+
+    Strcpy(name, objects[uidx].oc_name_known ? OBJ_NAME(objects[uidx])
+                                             : OBJ_DESCR(objects[uidx]));
     /* in the spellbooks section of main discoveries list, encountered
        but not fully discovered Book of the Dead is shown as
        "spellbook (papyrus)" like other encountered but not discovered books;
        in the unique/relics section we want "papyrus spellbook" instead */
     if (!objects[uidx].oc_name_known
         && objects[uidx].oc_class == SPBOOK_CLASS)
-        Strcat(outbuf, " spellbook");
+        Strcat(name, " spellbook");
+    Sprintf(outbuf, "  %s", i18n_term("object", name, 1L));
 }
 
 /* sort and output sorted_lines to window and free the lines */
@@ -785,7 +792,8 @@ dodiscovered(void) /* free after Robert Viduya */
     sortindx = strchr(disco_order_let, flags.discosort) - disco_order_let;
 
     tmpwin = create_nhwindow(NHW_TEXT);
-    Sprintf(buf, "Discoveries, %s", disco_orders_descr[sortindx]);
+    i18n_snprintf_fit(buf, sizeof buf, "Discoveries, %s",
+                      i18n_gettext(disco_orders_descr[sortindx]));
     putstr(tmpwin, 0, buf);
     putstr(tmpwin, 0, "");
 
@@ -1046,8 +1054,7 @@ doclassdisco(void)
     switch (c) {
     case 'u':
     case 'r':
-        putstr(tmpwin, iflags.menu_headings.attr,
-               upstart(strcpy(buf, unique_items)));
+        putstr(tmpwin, iflags.menu_headings.attr, "Unique items or relics");
         for (i = 0; i < SIZE(uniq_objs); i++) {
             uidx = uniq_objs[i];
             if (objects[uidx].oc_name_known
@@ -1081,10 +1088,13 @@ doclassdisco(void)
         /* this should never happen but has been observed via the fuzzer */
         if (oclass == MAXOCLASSES)
             impossible("doclassdisco: invalid object class '%s'", visctrl(c));
-        Sprintf(buf, "Discovered %s in %s", let_to_name(oclass, FALSE, FALSE),
-                (flags.discosort == 'o') ? "order of discovery"
-                : (flags.discosort == 's') ? "'sortloot' order"
-                  : "alphabetical order");
+        i18n_snprintf_fit(buf, sizeof buf,
+                          (flags.discosort == 'o')
+                              ? "Discovered %s in order of discovery"
+                          : (flags.discosort == 's')
+                              ? "Discovered %s in 'sortloot' order"
+                              : "Discovered %s in alphabetical order",
+                          i18n_gettext(let_to_name(oclass, FALSE, FALSE)));
         putstr(tmpwin, 0, buf); /* skip iflags.menu_headings */
         sorted_ct = 0;
         for (i = svb.bases[(int) oclass]; i <= svb.bases[oclass + 1] - 1;
@@ -1103,7 +1113,8 @@ doclassdisco(void)
             }
         }
         if (!ct) {
-            You(havent_discovered_any, oclass_to_name(oclass, buf));
+            You(havent_discovered_any,
+                i18n_gettext(oclass_to_name(oclass, buf)));
         } else if (sorted_ct) {
             qsort(sorted_lines, sorted_ct, sizeof (char *), discovered_cmp);
             for (i = 0; i < sorted_ct; ++i) {

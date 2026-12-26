@@ -97,6 +97,8 @@ thitu(
         if (!strncmpi(name, "the ", 4) || !strncmpi(name, "an ", 3)
             || !strncmpi(name, "a ", 2))
             kprefix = KILLED_BY;
+        /* the cause of death keeps the English name, in 'knm' */
+        name = i18n_term("object", name, 1L);
     }
     onm = (obj && obj_is_pname(obj)) ? the(name)
           : (obj && obj->quan > 1L) ? name
@@ -409,14 +411,9 @@ ohitmon(
                     pline("Splat!  %s is hit with an egg!", Monnam(mtmp));
                 }
             } else {
-                char how[BUFSZ];
-
-                if (!harmless)
-                    Strcpy(how, exclam(damage)); /* "!" or "." */
-                else
-                    Sprintf(how, " but passes harmlessly through %.9s.",
-                            mhim(mtmp));
-                hit(distant_name(otmp, mshot_xname), mtmp, how);
+                hit(distant_name(otmp, mshot_xname), mtmp,
+                    harmless ? " but passes harmlessly through %s."
+                             : exclam(damage)); /* "!" or "." */
             }
         } else if (verbose && !gm.mtarget) {
             /* damage is not negative, so exclam() is "." or "!" */
@@ -451,11 +448,11 @@ ohitmon(
 
             /* note: extra silver damage is handled by dmgval() */
             if (vis) {
-                char *m_name = mon_nam(mtmp);
-
-                if (flesh) /* s_suffix returns a modifiable buffer */
-                    m_name = strcat(s_suffix(m_name), " flesh");
-                pline_The("silver sears %s!", m_name);
+                if (flesh)
+                    pline_The("silver sears %s flesh!",
+                              s_suffix(mon_nam(mtmp)));
+                else
+                    pline_The("silver sears %s!", mon_nam(mtmp));
             } else if (verbose && !gm.mtarget) {
                 pline(flesh ? "Its flesh is seared!" : "It is seared!");
             }
@@ -576,7 +573,8 @@ u_catch_thrown_obj(struct obj *otmp)
         && calc_capacity(otmp->owt) <= SLT_ENCUMBER && !rn2(catch_chance)) {
         char buf[BUFSZ];
 
-        Snprintf(buf, BUFSZ, "You catch the %s!", simpleonames(otmp));
+        (void) i18n_snprintf_fit(buf, sizeof buf, "You catch the %s!",
+                                 simpleonames(otmp));
         (void) hold_another_object(otmp, "You catch, but drop, the %s.",
                                    simpleonames(otmp), buf);
         return TRUE;
@@ -804,14 +802,15 @@ m_throw(
                               something, body_part(FACE));
                 } else if (singleobj->otyp == BLINDING_VENOM) {
                     const char *eyes = body_part(EYE);
+                    boolean one_eye = eyecount(gy.youmonst.data) == 1;
 
-                    if (eyecount(gy.youmonst.data) != 1)
+                    if (!one_eye)
                         eyes = makeplural(eyes);
                     /* venom in the eyes */
                     if (!Blind)
                         pline_The("venom blinds you.");
                     else
-                        Your("%s %s.", eyes, vtense(eyes, "sting"));
+                        Your(one_eye ? "%s stings." : "%s sting.", eyes);
                 }
             }
             if (hitu && singleobj->otyp == EGG) {
@@ -1540,7 +1539,7 @@ hit_bars(
                 se_bars_clink, se_bars_clonk
             };
             static const char *const barsounds[] = {
-                "", "Whang", "Whap", "Flapp", "Clink", "Clonk"
+                "", "Whang!", "Whap!", "Flapp!", "Clink!", "Clonk!"
             };
             int bsindx = (obj_type == BOULDER || obj_type == HEAVY_IRON_BALL)
                          ? 1
@@ -1553,7 +1552,7 @@ hit_bars(
                            : SIZE(barsounds) - 1;
 
             Soundeffect(se[bsindx], 100);
-            pline("%s!", barsounds[bsindx]);
+            pline1(barsounds[bsindx]);
             nhUse(se[bsindx]);
         }
         if (!(harmless_missile(otmp) || is_flimsy(otmp)))

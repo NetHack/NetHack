@@ -325,9 +325,10 @@ do_oname(struct obj *obj)
         /* this used to give "The artifact seems to resist the attempt."
            but resisting is definite, no "seems to" about it */
         pline("%s resists the attempt.",
+              i18n_names() ? bare_artifactname(obj)
               /* any artifact should always pass the has_oname() test
                  but be careful just in case */
-              has_oname(obj) ? ONAME(obj) : "The artifact");
+              : has_oname(obj) ? ONAME(obj) : "The artifact");
         if (undiscovered_artifact(obj->oartifact)) {
             fully_identify_obj(obj);
             update_inventory();
@@ -656,8 +657,9 @@ docall(struct obj *obj)
 
     if (obj->oclass == POTION_CLASS && obj->fromsink)
         /* fromsink: kludge, meaning it's sink water */
-        Sprintf(qbuf, "Call a stream of %s fluid:",
-                OBJ_DESCR(objects[obj->otyp]));
+        i18n_snprintf_fit(qbuf, sizeof qbuf, "Call a stream of %s fluid:",
+                          i18n_term("color", OBJ_DESCR(objects[obj->otyp]),
+                                    1L));
     else
         (void) safe_qbuf_fmt(qbuf, obj, docall_xname, simpleonames, "thing",
                              "Call %s:");
@@ -699,10 +701,11 @@ namefloorobj(void)
     /* "dot for under/over you" only makes sense when the cursor hasn't
        been moved off the hero's '@' yet, but there's no way to adjust
        the help text once getpos() has started */
-    Sprintf(buf, "object on map (or '.' for one %s you)",
-            (u.uundetected && hides_under(gy.youmonst.data))
-              ? "over" : "under");
-    if (getpos(&cc, FALSE, buf) < 0 || cc.x <= 0)
+    if (getpos(&cc, FALSE,
+               (u.uundetected && hides_under(gy.youmonst.data))
+                   ? "object on map (or '.' for one over you)"
+                   : "object on map (or '.' for one under you)") < 0
+        || cc.x <= 0)
         return;
     if (u_at(cc.x, cc.y)) {
         obj = vobj_at(u.ux, u.uy);
@@ -1265,37 +1268,22 @@ mon_nam_too(struct monst *mon, struct monst *other_mon)
     return outbuf;
 }
 
-/* construct "<monnamtext> <verb> <othertext> {him|her|it}self" which might
-   be distorted by Hallu; if that's plural, adjust monnamtext and verb */
+/* "{him|her|it}self", for a sentence about what mon does to itself, which
+   might be distorted by Hallu; if that makes it plural ("themselves"),
+   adjust monnamtext, the subject, and tell the caller, who needs the
+   sentence with a plural verb */
 char *
-monverbself(
+mon_self(
     struct monst *mon,
     char *monnamtext, /* modifiable 'mbuf' with adequate room at end */
-    const char *verb,
-    const char *othertext)
+    boolean *plural)
 {
-    char *verbs, selfbuf[40]; /* sizeof "themselves" suffices */
+    char *self = mon_nam_too(mon, mon);
 
-    /* "himself"/"herself"/"itself", maybe "themselves" if hallucinating */
-    Strcpy(selfbuf, mon_nam_too(mon, mon));
-    /* verb starts plural; this will yield singular except for "themselves" */
-    verbs = vtense(selfbuf, verb);
-    if (!strcmp(verb, verbs)) { /* a match indicates that it stayed plural */
-        monnamtext = makeplural(monnamtext);
-        /* for "it", makeplural() produces "them" but we want "they" */
-        if (!strcmpi(monnamtext, genders[3].he)) {
-            boolean capitaliz = (monnamtext[0] == highc(monnamtext[0]));
-
-            Strcpy(monnamtext, genders[3].him);
-            if (capitaliz)
-                monnamtext[0] = highc(monnamtext[0]);
-        }
-    }
-    Strcat(strcat(monnamtext, " "), verbs);
-    if (othertext && *othertext)
-        Strcat(strcat(monnamtext, " "), othertext);
-    Strcat(strcat(monnamtext, " "), selfbuf);
-    return monnamtext;
+    *plural = !strcmp(self, "themselves");
+    if (*plural && strcmpi(monnamtext, genders[3].he)) /* not yet "they" */
+        Strcpy(monnamtext, makeplural(monnamtext));
+    return self;
 }
 
 /* for debugging messages, where data might be suspect and we aren't

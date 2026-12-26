@@ -1757,7 +1757,8 @@ throwit(
                         ? i18n_pgettext("skill",
                                         skill_name(weapon_type(obj)))
                         : an(skill_name(weapon_type(obj))),
-                      weapon_descr(obj), body_part(HAND));
+                      i18n_term("object", weapon_descr(obj), 1L),
+                      body_part(HAND));
             }
         }
         calc_othrow_ranges(obj, toss_type,
@@ -2463,15 +2464,17 @@ thitmonst(
 
 #undef special_obj_hits_leader
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 staticfn int
 gem_accept(struct monst *mon, struct obj *obj)
 {
     static NEARDATA const char
-        nogood[]     = " is not interested in your junk.",
-        acceptgift[] = " accepts your gift.",
-        maybeluck[]  = " hesitatingly",
-        noluck[]     = " graciously",
-        addluck[]    = " gratefully";
+        nogood[]     = "%s is not interested in your junk.",
+        maybeluck[]  = "%s hesitatingly accepts your gift.",
+        noluck[]     = "%s graciously accepts your gift.",
+        addluck[]    = "%s gratefully accepts your gift.";
+    const char *fmt;
     char buf[BUFSZ];
     boolean is_buddy = sgn(mon->data->maligntyp) == sgn(u.ualign.type);
     boolean is_gem = objects[obj->otyp].oc_material == GEMSTONE;
@@ -2485,14 +2488,14 @@ gem_accept(struct monst *mon, struct obj *obj)
     if (obj->dknown && objects[obj->otyp].oc_name_known) {
         if (is_gem) {
             if (is_buddy) {
-                Strcat(buf, addluck);
+                fmt = addluck;
                 change_luck(5);
             } else {
-                Strcat(buf, maybeluck);
+                fmt = maybeluck;
                 change_luck(rn2(7) - 3);
             }
         } else {
-            Strcat(buf, nogood);
+            fmt = nogood;
             goto nopick;
         }
 
@@ -2500,14 +2503,14 @@ gem_accept(struct monst *mon, struct obj *obj)
     } else if (has_oname(obj) || objects[obj->otyp].oc_uname) {
         if (is_gem) {
             if (is_buddy) {
-                Strcat(buf, addluck);
+                fmt = addluck;
                 change_luck(2);
             } else {
-                Strcat(buf, maybeluck);
+                fmt = maybeluck;
                 change_luck(rn2(3) - 1);
             }
         } else {
-            Strcat(buf, nogood);
+            fmt = nogood;
             goto nopick;
         }
 
@@ -2515,17 +2518,16 @@ gem_accept(struct monst *mon, struct obj *obj)
     } else {
         if (is_gem) {
             if (is_buddy) {
-                Strcat(buf, addluck);
+                fmt = addluck;
                 change_luck(1);
             } else {
-                Strcat(buf, maybeluck);
+                fmt = maybeluck;
                 change_luck(rn2(3) - 1);
             }
         } else {
-            Strcat(buf, noluck);
+            fmt = noluck;
         }
     }
-    Strcat(buf, acceptgift);
     if (*u.ushops || obj->unpaid)
         check_shop_obj(obj, mon->mx, mon->my, TRUE);
     (void) mpickobj(mon, obj); /* may merge and free obj */
@@ -2533,11 +2535,13 @@ gem_accept(struct monst *mon, struct obj *obj)
 
  nopick:
     if (!Blind)
-        pline1(buf);
+        pline(fmt, buf);
     if (!tele_restrict(mon))
         (void) rloc(mon, RLOC_MSG);
     return ret;
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /*
  * Comments about the restructuring of the old breaks() routine.

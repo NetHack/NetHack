@@ -406,7 +406,7 @@ exercise_steed(void)
 void
 kick_steed(void)
 {
-    char He[BUFSZ]; /* monverbself() appends to the "He"/"She"/"It" value */
+    char He[BUFSZ]; /* mon_self() might change the "He"/"She"/"It" value */
     if (!u.usteed)
         return;
 
@@ -426,12 +426,16 @@ kick_steed(void)
                 u.usteed->mfrozen = 0;
                 u.usteed->mcanmove = 1;
             }
-            if (helpless(u.usteed))
+            if (helpless(u.usteed)) {
                 pline("%s stirs.", He);
-            else
+            } else {
                 /* if hallucinating, might yield "He rouses herself" or
                    "She rouses himself" */
-                pline("%s!", monverbself(u.usteed, He, "rouse", (char *) 0));
+                boolean plural;
+                char *himself = mon_self(u.usteed, He, &plural);
+
+                pline(plural ? "%s rouse %s!" : "%s rouses %s!", He, himself);
+            }
         } else
             pline("%s does not respond.", He);
         return;
@@ -605,12 +609,12 @@ dismount_steed(
     otmp = which_armor(mtmp, W_SADDLE);
     switch (reason) {
     case DISMOUNT_THROWN:
-        verb = "are thrown";
-        FALLTHROUGH;
-        /*FALLTHRU*/
     case DISMOUNT_KNOCKED:
     case DISMOUNT_FELL:
-        You("%s off of %s!", verb, mon_nam(mtmp));
+        if (reason == DISMOUNT_THROWN)
+            You("are thrown off of %s!", mon_nam(mtmp));
+        else
+            You("%s off of %s!", verb, mon_nam(mtmp));
         if (!have_spot)
             have_spot = landing_spot(&cc, reason, 1);
         if (!ulev && !ufly) {

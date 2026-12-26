@@ -147,7 +147,7 @@ picklock(void)
     You("succeed in %s.", i18n_term("occupation", lock_action(), 1L));
     if (gx.xlock.door) {
         if (gx.xlock.door->doormask & D_TRAPPED) {
-            b_trapped("door", FINGER);
+            b_trapped(featname("door"), FINGER);
             gx.xlock.door->doormask = D_NODOOR;
             unblock_point(u.ux + u.dx, u.uy + u.dy);
             if (*in_rooms(u.ux + u.dx, u.uy + u.dy, SHOPBASE))
@@ -642,8 +642,8 @@ pick_lock(
                                          ? "Unlock it with %s?"
                                          : "Lock it with %s?");
             } else {
-                Sprintf(qbuf, "%s it?",
-                        (door->doormask & D_LOCKED) ? "Unlock" : "Lock");
+                Strcpy(qbuf, (door->doormask & D_LOCKED) ? "Unlock it?"
+                                                         : "Lock it?");
             }
             c = ynq(qbuf);
             if (c != 'y')
@@ -934,7 +934,7 @@ doopen_indir(coordxy x, coordxy y)
         set_msg_xy(cc.x, cc.y);
         pline_The("door opens.");
         if (door->doormask & D_TRAPPED) {
-            b_trapped("door", FINGER);
+            b_trapped(featname("door"), FINGER);
             door->doormask = D_NODOOR;
             if (*in_rooms(cc.x, cc.y, SHOPBASE))
                 add_damage(cc.x, cc.y, SHOP_DOOR_COST);

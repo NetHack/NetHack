@@ -989,8 +989,6 @@ hmon_hitmon_weapon_melee(
                                    50 + 15 * (greatest_erosion(obj)
                                               - greatest_erosion(monwep)),
                                    100))) {
-        static const char from_your_blow[] = " from the force of your blow!";
-        char buf[BUFSZ];
         /*
          * 2.5% chance of shattering defender's weapon when
          * using a two-handed weapon; less if uwep is rusted.
@@ -1004,19 +1002,22 @@ hmon_hitmon_weapon_melee(
         setmnotwielded(mon, monwep);
         mon->weapon_check = NEED_WEAPON;
         if (canseemon(mon))
-            /* Yobjnam2(X,"shatter") yields "Shk's X shatters" if X is owned
-               by a shop or "Mon's X shatters" if X is carried by a monster
-               (or "{Your|The} X shatters" if {carried by hero|last resort})*/
-            Strcpy(buf, Yobjnam2(monwep, "shatter"));
+            /* Yobjnam2(X, NULL) yields "Shk's X" if X is owned by a shop or
+               "Mon's X" if X is carried by a monster (or "{Your|The} X" if
+               {carried by hero|last resort}) */
+            pline(is_plural(monwep)
+                  ? "%s shatter from the force of your blow!"
+                  : "%s shatters from the force of your blow!",
+                  Yobjnam2(monwep, (char *) 0));
         else /* hero is blind or can't see invisible mon */
-            /* construct "Its weapon shatters"; not an exact replacement
-               for Yobjnam2() if an unseen mon other than the shopkeeper
+            /* "Its weapon shatters"; not an exact replacement for
+               Yobjnam2() if an unseen mon other than the shopkeeper
                is wielding a shop-owned weapon; telepathy or extended
                monster detection will name mon but not its weapon */
-            Sprintf(buf, "%s weapon%s %s", s_suffix(Monnam(mon)),
-                    plur(monwep->quan), otense(monwep, "shatter"));
-        buf[sizeof buf - sizeof from_your_blow] = '\0';
-        pline("%s%s", buf, from_your_blow);
+            pline((monwep->quan != 1L)
+                  ? "%s weapons shatter from the force of your blow!"
+                  : "%s weapon shatters from the force of your blow!",
+                  s_suffix(Monnam(mon)));
         m_useupall(mon, monwep);
         /* If someone just shattered MY weapon, I'd flee! */
         if (rn2(4)) {
@@ -1720,37 +1721,46 @@ hmon_hitmon_msg_silver(
     struct monst *mon,
     struct obj *obj UNUSED)
 {
-    const char *fmt;
     char *whom = mon_nam(mon);
-    char silverobjbuf[BUFSZ];
+    const char *oname = hmd->saved_oname; /* from cxname() */
+    boolean seen = canspotmon(mon),
+            flesh = (!noncorporeal(hmd->mdat) && !amorphous(hmd->mdat));
 
-    if (canspotmon(mon)) {
-        if (hmd->barehand_silver_rings == 1)
-            fmt = "Your silver ring sears %s!";
-        else if (hmd->barehand_silver_rings == 2)
-            fmt = "Your silver rings sear %s!";
-        else if (hmd->silverobj && hmd->saved_oname[0]) {
-            /* guard constructed format string against '%' in
-               saved_oname[] from xname(via cxname()) */
-            Snprintf(silverobjbuf, sizeof(silverobjbuf), "Your %s%s %s",
-                     strstri(hmd->saved_oname, "silver") ? "" : "silver ",
-                     hmd->saved_oname, vtense(hmd->saved_oname, "sear"));
-            (void) strNsubst(silverobjbuf, "%", "%%", 0);
-            strncat(silverobjbuf, " %s!",
-                    sizeof(silverobjbuf) - (strlen(silverobjbuf) + 1));
-            fmt = silverobjbuf;
-        } else
-            fmt = "The silver sears %s!";
-    } else {
+    if (!seen)
         *whom = highc(*whom); /* "it" -> "It" */
-        fmt = "%s is seared!";
+    if (flesh)
+        whom = s_suffix(whom);
+
+    if (!seen) {
+        pline(flesh ? "%s flesh is seared!" : "%s is seared!", whom);
+    } else if (hmd->barehand_silver_rings == 1) {
+        Your(flesh ? "silver ring sears %s flesh!"
+                   : "silver ring sears %s!", whom);
+    } else if (hmd->barehand_silver_rings == 2) {
+        Your(flesh ? "silver rings sear %s flesh!"
+                   : "silver rings sear %s!", whom);
+    } else if (hmd->silverobj && *oname) {
+        char engname[BUFSZ];
+        /* the name may be in another language: look at its English one */
+        boolean silver = !!strstri(i18n_english(oname, engname,
+                                                sizeof engname)
+                                   ? engname : oname, "silver"),
+                plural = !strcmp(vtense(oname, "sear"), "sear");
+
+        if (silver)
+            Your(plural ? (flesh ? "%s sear %s flesh!" : "%s sear %s!")
+                        : (flesh ? "%s sears %s flesh!" : "%s sears %s!"),
+                 oname, whom);
+        else
+            Your(plural ? (flesh ? "silver %s sear %s flesh!"
+                                 : "silver %s sear %s!")
+                        : (flesh ? "silver %s sears %s flesh!"
+                                 : "silver %s sears %s!"),
+                 oname, whom);
+    } else {
+        pline_The(flesh ? "silver sears %s flesh!" : "silver sears %s!",
+                  whom);
     }
-    /* note: s_suffix returns a modifiable buffer */
-    if (!noncorporeal(hmd->mdat) && !amorphous(hmd->mdat))
-        whom = strcat(s_suffix(whom), " flesh");
-    DISABLE_WARNING_FORMAT_NONLITERAL
-    pline(fmt, whom);
-    RESTORE_WARNING_FORMAT_NONLITERAL
 }
 
 staticfn void
@@ -1759,29 +1769,29 @@ hmon_hitmon_msg_lightobj(
     struct monst *mon,
     struct obj *obj UNUSED)
 {
-    const char *fmt;
     char *whom = mon_nam(mon);
-    char emitlightobjbuf[BUFSZ];
+    boolean seen = canspotmon(mon),
+            flesh = (!noncorporeal(hmd->mdat) && !amorphous(hmd->mdat));
 
-    if (canspotmon(mon)) {
-        if (hmd->saved_oname[0]) {
-            Sprintf(emitlightobjbuf,
-                    "%s radiance penetrates deep into",
-                    s_suffix(hmd->saved_oname));
-            Strcat(emitlightobjbuf, " %s!");
-            fmt = emitlightobjbuf;
-        } else
-            fmt = "The light sears %s!";
-    } else {
+    if (!seen)
         *whom = highc(*whom); /* "it" -> "It" */
-        fmt = "%s is seared!";
+
+    if (seen && hmd->saved_oname[0]) {
+        char whose[BUFSZ]; /* s_suffix() has only one buffer */
+
+        Strcpy(whose, s_suffix(hmd->saved_oname));
+        pline(flesh ? "%s radiance penetrates deep into %s flesh!"
+                    : "%s radiance penetrates deep into %s!",
+              whose, flesh ? s_suffix(whom) : whom);
+        return;
     }
-    /* note: s_suffix returns a modifiable buffer */
-    if (!noncorporeal(hmd->mdat) && !amorphous(hmd->mdat))
-        whom = strcat(s_suffix(whom), " flesh");
-    DISABLE_WARNING_FORMAT_NONLITERAL
-    pline(fmt, whom);
-    RESTORE_WARNING_FORMAT_NONLITERAL
+
+    if (flesh)
+        whom = s_suffix(whom);
+    if (seen)
+        pline_The(flesh ? "light sears %s flesh!" : "light sears %s!", whom);
+    else
+        pline(flesh ? "%s flesh is seared!" : "%s is seared!", whom);
 }
 
 /*
@@ -2082,7 +2092,6 @@ shade_miss(
     boolean thrown,
     boolean verbose)
 {
-    const char *what, *whose, *target;
     boolean youagr = (magr == &gy.youmonst), youdef = (mdef == &gy.youmonst);
 
     /* we're using dmgval() for zero/not-zero, not for actual damage amount */
@@ -2092,17 +2101,35 @@ shade_miss(
     if (verbose
         && ((youdef || cansee(mdef->mx, mdef->my) || sensemon(mdef))
             || (magr == &gy.youmonst && m_next2u(mdef)))) {
-        static const char harmlessly_thru[] = " harmlessly through ";
+        /* the object, unless it is something that could affect a shade */
+        const char *what = (!obj || shade_aware(obj)) ? (char *) 0
+                                                      : cxname(obj),
+                   *target = youdef ? "you" : mon_nam(mdef);
+        boolean one = what && strcmp(vtense(what, "pass"), "pass") != 0;
 
-        what = (!obj || shade_aware(obj)) ? "attack" : cxname(obj);
-        target = youdef ? "you" : mon_nam(mdef);
-        if (!thrown) {
-            whose = youagr ? "Your" : s_suffix(Monnam(magr));
-            pline("%s %s %s%s%s.", whose, what,
-                  vtense(what, "pass"), harmlessly_thru, target);
+        if (thrown) {
+            if (!what)
+                pline_The("attack passes harmlessly through %s.", target);
+            else
+                pline(one ? "%s passes harmlessly through %s."
+                          : "%s pass harmlessly through %s.",
+                      The(what), target); /* note: not pline_The() */
+        } else if (youagr) {
+            if (!what)
+                Your("attack passes harmlessly through %s.", target);
+            else
+                Your(one ? "%s passes harmlessly through %s."
+                         : "%s pass harmlessly through %s.", what, target);
         } else {
-            pline("%s %s%s%s.", The(what), /* note: not pline_The() */
-                  vtense(what, "pass"), harmlessly_thru, target);
+            const char *whose = s_suffix(Monnam(magr));
+
+            if (!what)
+                pline("%s attack passes harmlessly through %s.",
+                      whose, target);
+            else
+                pline(one ? "%s %s passes harmlessly through %s."
+                          : "%s %s pass harmlessly through %s.",
+                      whose, what, target);
         }
         if (!youdef && !canspotmon(mdef))
             map_invisible(mdef->mx, mdef->my);
@@ -3109,18 +3136,20 @@ mhitm_ad_blnd(
     } else {
         /* mhitm */
         if (can_blnd(magr, mdef, mattk->aatyp, (struct obj *) 0)) {
-            char buf[BUFSZ];
             unsigned rnd_tmp;
 
             if (gv.vis && mdef->mcansee && canspotmon(mdef)) {
                 /* feedback for becoming blinded is given if observed
                    telepathically (canspotmon suffices) but additional
                    info about archon's glow is only given if seen */
-                Snprintf(buf, sizeof buf, "%s is blinded", Monnam(mdef));
-                if (mdef->data == &mons[PM_ARCHON] && canseemon(mdef))
-                    Snprintf(eos(buf), sizeof buf - strlen(buf),
-                             " by %s radiance", s_suffix(mon_nam(magr)));
-                pline("%s.", buf);
+                if (mdef->data == &mons[PM_ARCHON] && canseemon(mdef)) {
+                    char *blinded = Monnam(mdef);
+
+                    pline("%s is blinded by %s radiance.", blinded,
+                          s_suffix(mon_nam(magr)));
+                } else {
+                    pline("%s is blinded.", Monnam(mdef));
+                }
             }
             rnd_tmp = d((int) mattk->damn, (int) mattk->damd);
             if ((rnd_tmp += mdef->mblinded) > 127)
@@ -5247,7 +5276,9 @@ gulpum(struct monst *mdef, struct attack *mattk)
                     } else {
                         tmp = 0;
                     }
-                    Sprintf(msgbuf, "You totally digest %s.", mon_nam(mdef));
+                    (void) i18n_snprintf_fit(msgbuf, sizeof msgbuf,
+                                             "You totally digest %s.",
+                                             mon_nam(mdef));
                     if (tmp != 0) {
                         /* setting afternmv = end_engulf is tempting,
                          * but will cause problems if the player is
@@ -5266,8 +5297,9 @@ gulpum(struct monst *mdef, struct attack *mattk)
                     } else
                         pline1(msgbuf);
                     if (pd == &mons[PM_GREEN_SLIME]) {
-                        Sprintf(msgbuf, "%s isn't sitting well with you.",
-                                The(pmname(pd, Mgender(mdef))));
+                        (void) i18n_snprintf_fit(msgbuf, sizeof msgbuf,
+                                         "%s isn't sitting well with you.",
+                                     The(pmname_shown(pd, Mgender(mdef))));
                         if (!Unchanging) {
                             make_slimed(5L, (char *) 0);
                         }
@@ -6268,12 +6300,16 @@ passive(
                                   s_suffix(Monnam(mon)))) {
                         ;
                     } else if (Hallucination && rn2(4)) {
+                        boolean numb = !rn2(2), rather = rn2(2) != 0;
+
                         /* [it's the hero who should be getting paralyzed
                            and isn't; this message describes the monster's
                            reaction rather than the hero's escape] */
-                        pline("%s looks %s%s.", Monnam(mon),
-                              !rn2(2) ? "" : "rather ",
-                              !rn2(2) ? "numb" : "stupefied");
+                        pline(numb ? (rather ? "%s looks rather numb."
+                                             : "%s looks numb.")
+                                   : (rather ? "%s looks rather stupefied."
+                                             : "%s looks stupefied."),
+                              Monnam(mon));
                     } else if (Free_action) {
                         You("momentarily stiffen under %s gaze!",
                             s_suffix(mon_nam(mon)));
@@ -6442,16 +6478,16 @@ that_is_a_mimic(
     struct monst *mtmp, /* a hidden mimic (nonnull) */
     unsigned mimic_flags) /* 0, MIM_REVEAL, MIM_OMIT_WAIT, REVEAL+OMIT */
 {
-    static char generic[] = "a monster";
-    char fmtbuf[BUFSZ];
-    const char *what = NULL;
+    char seen[BUFSZ]; /* what the mimic looked like, if that is to be told */
+    const char *what = NULL, *fmt;
     boolean reveal_it = (mimic_flags & MIM_REVEAL) != 0,
             omit_wait = (mimic_flags & MIM_OMIT_WAIT) != 0;
 
-    Strcpy(fmtbuf, "Wait!  That's %s!");
+    seen[0] = '\0';
+    fmt = omit_wait ? "That's %s!" : "Wait!  That's %s!";
     if (Blind) {
         if (!Blind_telepat)
-            what = generic; /* with default fmt */
+            what = i18n_gettext("a monster"); /* with default fmt */
         else if (M_AP_TYPE(mtmp) == M_AP_MONSTER)
             what = a_monnam(mtmp); /* differs from what was sensed */
     } else {
@@ -6462,38 +6498,38 @@ that_is_a_mimic(
             int sym = glyph_to_cmap(glyph);
 
             if (M_AP_TYPE(mtmp) == M_AP_FURNITURE
-                || (M_AP_TYPE(mtmp) == M_AP_OBJECT && sym == S_trapped_chest))
-                Snprintf(fmtbuf, sizeof fmtbuf, "That %s actually is %%s!",
-                         defsyms[sym].explanation);
+                || (M_AP_TYPE(mtmp) == M_AP_OBJECT
+                    && sym == S_trapped_chest)) {
+                Strcpy(seen, cmap_name(sym));
+                fmt = "That %s actually is %s!";
+            }
         } else if (glyph_is_object(glyph)) {
             boolean fakeobj;
-            const char *otmp_name;
             struct obj *otmp = NULL;
 
             fakeobj = object_from_map(glyph, x, y, &otmp);
-            otmp_name = (otmp && otmp->otyp != STRANGE_OBJECT)
-                        ? simpleonames(otmp) : "strange object";
-            Snprintf(fmtbuf, sizeof fmtbuf, "%s %s %s %%s!",
-                     (otmp && is_plural(otmp)) ? "Those" : "That",
-                     otmp_name, otmp ? otense(otmp, "are") : "is");
+            Strcpy(seen, (otmp && otmp->otyp != STRANGE_OBJECT)
+                         ? simpleonames(otmp)
+                         : i18n_term("symbol", "strange object", 1L));
+            fmt = (otmp && is_plural(otmp)) ? "Those %s are %s!"
+                                            : "That %s is %s!";
             if (fakeobj && otmp) {
                 otmp->where = OBJ_FREE; /* object_from_map set to OBJ_FLOOR */
                 dealloc_obj(otmp);
             }
         } else if (glyph_is_monster(glyph)) {
-            const char *mtmp_name;
             int mndx = glyph_to_mon(glyph);
 
             assert(mndx >= LOW_PM && mndx <= HIGH_PM);
-            mtmp_name = pmname(&mons[mndx], Mgender(mtmp));
-            Snprintf(fmtbuf, sizeof fmtbuf,
-                     "Wait!  That %s is really %%s!", mtmp_name);
+            Strcpy(seen, pmname_shown(&mons[mndx], Mgender(mtmp)));
+            fmt = omit_wait ? "That %s is really %s!"
+                            : "Wait!  That %s is really %s!";
         }
 
         /* cloned Wiz starts out mimicking some other monster and
            might make himself invisible before being revealed */
         if (mtmp->minvis && !See_invisible)
-            what = generic;
+            what = i18n_gettext("a monster");
         else if (M_AP_TYPE(mtmp) == M_AP_MONSTER)
             what = x_monnam(mtmp, ARTICLE_A, (char *) NULL, EXACT_NAME, TRUE);
         else if (mtmp->data->mlet == S_MIMIC
@@ -6507,9 +6543,10 @@ that_is_a_mimic(
     }
 
     if (what) {
-        int i = (omit_wait && !strncmp(fmtbuf, "Wait!  ", 7)) ? 7 : 0;
-
-        pline(&fmtbuf[i], what);
+        if (seen[0])
+            pline(fmt, seen, what);
+        else
+            pline(fmt, what);
     }
     if (reveal_it)
         seemimic(mtmp);

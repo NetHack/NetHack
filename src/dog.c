@@ -1225,7 +1225,7 @@ tamedog(
                     pline_mon(mtmp, "%s catches %s, or vice versa!",
                               Monnam(mtmp), the(xname(obj)));
             } else if (cansee(mtmp->mx, mtmp->my))
-                pline("%s.", Tobjnam(obj, "stop"));
+                pline("%s stops.", Tobjnam(obj, (char *) 0));
             /* dog_eat expects a floor object */
             place_object(obj, mtmp->mx, mtmp->my);
             (void) dog_eat(mtmp, obj, mtmp->mx, mtmp->my, FALSE);

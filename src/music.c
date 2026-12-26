@@ -486,22 +486,23 @@ staticfn const char *
 generic_lvl_desc(void)
 {
     if (Is_astralevel(&u.uz))
-        return "astral plane";
+        return i18n_term("dungeon", "astral plane", 1L);
     else if (In_endgame(&u.uz))
-        return "plane";
+        return i18n_term("dungeon", "plane", 1L);
     else if (Is_sanctum(&u.uz))
-        return "sanctum";
+        return i18n_term("dungeon", "sanctum", 1L);
     else if (In_sokoban(&u.uz))
-        return "puzzle";
+        return i18n_term("dungeon", "puzzle", 1L);
     else if (In_V_tower(&u.uz))
-        return "tower";
+        return i18n_term("dungeon", "tower", 1L);
     else
-        return "dungeon";
+        return i18n_term("dungeon", "dungeon", 1L);
 }
 
-static const char *beats[] = {
-    "stepper", "one drop", "slow two", "triple stroke roll",
-    "double shuffle", "half-time shuffle", "second line", "train"
+/* what a mundane drum can be made to play */
+static const char *const beats[] = {
+    "a stepper", "a one drop", "a slow two", "a triple stroke roll",
+    "a double shuffle", "a half-time shuffle", "a second line", "a train"
 };
 
 /*
@@ -618,11 +619,16 @@ do_improvisation(struct obj *instr)
         break;
     case WOODEN_FLUTE: /* May charm snakes */
         do_spec &= (rn2(ACURR(A_DEX)) + u.ulevel > 25);
-        if (!Deaf)
-            pline("%s%s.", Tobjnam(instr, do_spec ? "trill" : "toot"),
-                  same_old_song ? " a familiar tune" : "");
-        else
+        if (Deaf)
             You_feel(do_spec ? "%s trill." : "%s toot.", yname(instr));
+        else if (do_spec)
+            pline(same_old_song ? "%s trills a familiar tune."
+                                : "%s trills.",
+                  Tobjnam(instr, (char *) 0));
+        else
+            pline(same_old_song ? "%s toots a familiar tune."
+                                : "%s toots.",
+                  Tobjnam(instr, (char *) 0));
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
         if (do_spec)
             charm_snakes(u.ulevel * 3);
@@ -633,7 +639,7 @@ do_improvisation(struct obj *instr)
         consume_obj_charge(instr, TRUE);
 
         if (!getdir((char *) 0)) {
-            pline("%s.", Tobjnam(instr, "vibrate"));
+            pline("%s vibrates.", Tobjnam(instr, (char *) 0));
             break;
         } else if (!u.dx && !u.dy && !u.dz) {
             if ((damage = zapyourself(instr, TRUE)) != 0) {
@@ -648,7 +654,8 @@ do_improvisation(struct obj *instr)
                                                              : AD_FIRE);
 
             if (!Blind)
-                pline("A %s blasts out of the horn!", flash_str(type, FALSE));
+                pline("A %s blasts out of the horn!",
+                      i18n_term("zap", flash_str(type, FALSE), 1L));
             Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
             gc.current_wand = instr;
             ubuzz(BZ_U_WAND(type), rn1(6, 6));
@@ -682,9 +689,10 @@ do_improvisation(struct obj *instr)
         consume_obj_charge(instr, TRUE);
 
         if (!Deaf)
-            pline("%s very attractive%s music.",
-                  Tobjnam(instr, "produce"),
-                  same_old_song ? " and familiar" : "");
+            pline(same_old_song
+                  ? "%s produces very attractive and familiar music."
+                  : "%s produces very attractive music.",
+                  Tobjnam(instr, (char *) 0));
         else
             You_feel("very soothing vibrations.");
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
@@ -694,12 +702,12 @@ do_improvisation(struct obj *instr)
     case WOODEN_HARP: /* May calm Nymph */
         do_spec &= (rn2(ACURR(A_DEX)) + u.ulevel > 25);
         if (!Deaf)
-            pline("%s %s.", Yname2(instr),
-                  (do_spec && same_old_song)
-                  ? "produces a familiar, lilting melody"
-                  : (do_spec) ? "produces a lilting melody"
-                    : (same_old_song) ? "twangs a familiar tune"
-                      : "twangs");
+            pline((do_spec && same_old_song)
+                  ? "%s produces a familiar, lilting melody."
+                  : (do_spec) ? "%s produces a lilting melody."
+                    : (same_old_song) ? "%s twangs a familiar tune."
+                      : "%s twangs.",
+                  Yname2(instr));
         else
             You_feel("soothing vibrations.");
         Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
@@ -735,9 +743,11 @@ do_improvisation(struct obj *instr)
             exercise(A_WIS, FALSE);
         } else {
             /* TODO maybe: sound effects for these riffs */
-            You("%s %s.",
-                rn2(2) ? "butcher" : rn2(2) ? "manage" : "pull off",
-                an(ROLL_FROM(beats)));
+            const char *beat = ROLL_FROM(beats);
+
+            You(rn2(2) ? "butcher %s." : rn2(2) ? "manage %s."
+                                                : "pull off %s.",
+                i18n_gettext(beat));
             Hero_playnotes(obj_to_instr(&itmp), improvisation, 50);
         }
         awaken_monsters(u.ulevel * (mundane ? 5 : 40));

@@ -544,7 +544,7 @@ dig(void)
         }
         if (IS_DOOR(lev->typ) && (lev->doormask & D_TRAPPED)) {
             lev->doormask = D_NODOOR;
-            b_trapped("door", NO_PART);
+            b_trapped(featname("door"), NO_PART);
             recalc_block_point(dpx, dpy);
             newsym(dpx, dpy);
         }
@@ -695,14 +695,12 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
     furniture[0] = '\0';
     if (IS_FURNITURE(lev->typ)) {
         /* should mirror the word used by surface() for normal floor */
-        surface_type = (IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz)
-                         ? "floor" : "ground");
-        if (IS_ALTAR(lev->typ)) {
+        surface_type = i18n_term("terrain",
+                                 (IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz))
+                                 ? "floor" : "ground", 1L);
+        if (IS_ALTAR(lev->typ))
             old_aligntyp = Amask2align(levl[x][y].altarmask & AM_MASK);
-            Strcpy(furniture, align_str(old_aligntyp));
-            Strcat(furniture, " ");
-        }
-        Strcat(furniture, surface(x, y));
+        Strcpy(furniture, surface(x, y));
     } else {
         surface_type = surface(x, y);
     }
@@ -738,8 +736,13 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
         else
             pline("%s appears in the %s.", An(tname), surface_type);
     }
-    if (IS_FURNITURE(old_typ) && cansee(x, y))
-        pline_The("%s falls into the %s!", furniture, tname);
+    if (IS_FURNITURE(old_typ) && cansee(x, y)) {
+        if (IS_ALTAR(old_typ))
+            pline_The("%s altar falls into the %s!",
+                      align_shown(old_aligntyp), tname);
+        else
+            pline_The("%s falls into the %s!", furniture, tname);
+    }
     /* wrath should immediately follow altar destruction message */
     if (heros_fault && old_typ == ALTAR)
         desecrate_altar(FALSE, old_aligntyp);
@@ -1872,21 +1875,22 @@ adj_pit_checks(coord *cc, char *msg)
         const char *supporting = (const char *) 0;
 
         if (IS_FOUNTAIN(ltyp))
-            supporting = "fountain";
+            supporting
+                = "The fountain's supporting structures remain intact.";
         else if (IS_THRONE(ltyp))
-            supporting = "throne";
+            supporting = "The throne's supporting structures remain intact.";
         else if (IS_ALTAR(ltyp))
-            supporting = "altar";
+            supporting = "The altar's supporting structures remain intact.";
         else if (On_stairs(cc->x, cc->y))
             /* staircase up or down. On_ladder handled above. */
-            supporting = "stairs";
+            supporting = "The stairs' supporting structures remain intact.";
         else if (ltyp == DRAWBRIDGE_DOWN   /* "lowered drawbridge" */
                  || ltyp == DBWALL)        /* "raised drawbridge" */
-            supporting = "drawbridge";
+            supporting
+                = "The drawbridge's supporting structures remain intact.";
 
         if (supporting) {
-            Sprintf(msg, "The %s supporting structures remain intact.",
-                    s_suffix(supporting));
+            Strcpy(msg, supporting);
             return FALSE;
         }
     }

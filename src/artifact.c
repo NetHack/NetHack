@@ -1166,8 +1166,9 @@ disp_artifact_discoveries(
         if (!strcmp(algnstr, "unaligned"))
             algnstr = "non-aligned";
 
-        Sprintf(buf, "  %s [%s %s]", artiname(m),
-                algnstr, simple_typename(otyp));
+        i18n_snprintf_fit(buf, sizeof buf, "  %s [%s %s]", i18n_artiname(m),
+                          i18n_term("align", algnstr, 1L),
+                          simple_typename(otyp));
         putstr(tmpwin, 0, buf);
     }
     return i;

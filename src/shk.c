@@ -59,8 +59,6 @@ staticfn void kops_gone(boolean);
 
 extern const struct shclass shtypes[]; /* defined in shknam.c */
 
-static const char the_contents_of[] = "the contents of ";
-
 staticfn void append_honorific(char *);
 staticfn long addupbill(struct monst *);
 staticfn void pacify_shk(struct monst *, boolean);
@@ -131,7 +129,8 @@ staticfn void bill_box_content(struct obj *, boolean, boolean,
 staticfn boolean rob_shop(struct monst *);
 staticfn void deserted_shop(char *);
 staticfn boolean special_stock(struct obj *, struct monst *, boolean);
-staticfn const char *cad(boolean);
+staticfn char *goods_name(char *, size_t, struct obj *, boolean) NONNULLARG13;
+staticfn const char *cad(void);
 
 /*
         invariants: obj->unpaid iff onbill(obj) [unless bp->useup]
@@ -458,45 +457,50 @@ record_price_quote(int otyp, unsigned long price, boolean buyprice) {
     }
 }
 
+/* Puts what shopkeepers have quoted for a particular type of object in the
+   given buffer: "buy 20-30 sell 10", or "" if there was no quote. */
+char *
+price_quote_words(int otyp, char *buf, size_t siz)
+{
+    struct objclass *oc = &objects[otyp];
+    size_t len;
+
+    *buf = '\0';
+    if (oc->oc_buy_minseen < oc->oc_buy_maxseen)
+        (void) i18n_snprintf_fit(buf, siz, "buy %lu-%lu",
+                                 oc->oc_buy_minseen, oc->oc_buy_maxseen);
+    else if (oc->oc_buy_minseen == oc->oc_buy_maxseen)
+        (void) i18n_snprintf_fit(buf, siz, "buy %lu", oc->oc_buy_minseen);
+
+    len = strlen(buf);
+    if (len && len + 1 < siz && oc->oc_sell_minseen <= oc->oc_sell_maxseen) {
+        buf[len++] = ' ';
+        buf[len] = '\0';
+    }
+
+    if (oc->oc_sell_minseen < oc->oc_sell_maxseen)
+        (void) i18n_snprintf_fit(buf + len, siz - len, "sell %lu-%lu",
+                                 oc->oc_sell_minseen, oc->oc_sell_maxseen);
+    else if (oc->oc_sell_minseen == oc->oc_sell_maxseen)
+        (void) i18n_snprintf_fit(buf + len, siz - len, "sell %lu",
+                                 oc->oc_sell_minseen);
+    return buf;
+}
+
 /* Appends price-quote information to the given buffer, updating the
    given end of string position. *eos mut be buf + strlen(buf). If the
    update would make bug longer than BUFSZ, instead does nothing. */
 void
 append_price_quote(char *buf, char **eos, int otyp) {
-    char buf2[BUFSZ];
-    char *eos2 = buf2;
-    const char *sep = "";
+    char words[QBUFSZ], buf2[QBUFSZ + sizeof " {}"];
     size_t len = *eos - buf;
     size_t len2;
 
-    if (objects[otyp].oc_sell_minseen > objects[otyp].oc_sell_maxseen &&
-        objects[otyp].oc_buy_minseen > objects[otyp].oc_buy_maxseen)
+    if (!*price_quote_words(otyp, words, sizeof words))
         return;
 
-    eos2 += sprintf(eos2, " {");
-
-    if (objects[otyp].oc_buy_minseen < objects[otyp].oc_buy_maxseen) {
-        eos2 += sprintf(eos2, "buy %lu-%lu",
-                        objects[otyp].oc_buy_minseen,
-                        objects[otyp].oc_buy_maxseen);
-        sep = " ";
-    } else if (objects[otyp].oc_buy_minseen == objects[otyp].oc_buy_maxseen) {
-        eos2 += sprintf(eos2, "buy %lu",
-                        objects[otyp].oc_buy_minseen);
-        sep = " ";
-    }
-
-    if (objects[otyp].oc_sell_minseen < objects[otyp].oc_sell_maxseen) {
-        eos2 += sprintf(eos2, "%ssell %lu-%lu", sep,
-                        objects[otyp].oc_sell_minseen,
-                        objects[otyp].oc_sell_maxseen);
-    } else if (objects[otyp].oc_sell_minseen == objects[otyp].oc_sell_maxseen) {
-        eos2 += sprintf(eos2, "%ssell %lu", sep,
-                        objects[otyp].oc_sell_minseen);
-    }
-
-    eos2 += sprintf(eos2, "}");
-    len2 = eos2 - buf2;
+    Sprintf(buf2, " {%s}", words);
+    len2 = strlen(buf2);
     if (len2 < BUFSZ - len - 1) {
         Strcpy(*eos, buf2);
         *eos += len2;
@@ -988,12 +992,12 @@ pick_pick(struct obj *obj)
         if (svm.moves != pickmovetime) {
             if (!Deaf && !muteshk(shkp)) {
                 SetVoice(shkp, 0, 80, 0);
-                /* cad(FALSE) is "cad", "minx", "beast" or "fiend" */
-                verbalize(!strcmp(cad(FALSE), "cad")
+                /* cad() is "cad", "minx", "beast" or "fiend" */
+                verbalize(!strcmp(cad(), "cad")
                   ? "You sneaky cad!  Get out of here with that pick!"
-                  : !strcmp(cad(FALSE), "minx")
+                  : !strcmp(cad(), "minx")
                     ? "You sneaky minx!  Get out of here with that pick!"
-                    : !strcmp(cad(FALSE), "beast")
+                    : !strcmp(cad(), "beast")
                       ? "You sneaky beast!  Get out of here with that pick!"
                       : "You sneaky fiend!  Get out of here with that pick!");
             } else {
@@ -1781,19 +1785,17 @@ menu_pick_pay_items(
     /* show the "used up items" header if there are any used up items on
        the bill, no matter whether there are also any intact items;
        note: ibill[] has been sorted to hold used-up items first */
-    if (ibill[0].usedup <= PartlyUsedUp) {
-        Sprintf(buf, "Used up item%s:",
-                (ibillct > 1 && ibill[1].usedup <= PartlyUsedUp) ? "s" : "");
-        add_menu_heading(win, buf);
-    }
+    if (ibill[0].usedup <= PartlyUsedUp)
+        add_menu_heading(win, (ibillct > 1
+                               && ibill[1].usedup <= PartlyUsedUp)
+                              ? "Used up items:" : "Used up item:");
     for (i = 0; i < ibillct; ++i) {
         /* the "unpaid items" header is only shown if the "used up items"
            one was shown before the first menu entry */
         if (i > 0 && ibill[i - 1].usedup <= PartlyUsedUp
-            && ibill[i].usedup >= PartlyIntact) {
-            Sprintf(buf, "Unpaid item%s:", (i < ibillct - 1) ? "s" : "");
-            add_menu_heading(win, buf);
-        }
+            && ibill[i].usedup >= PartlyIntact)
+            add_menu_heading(win, (i < ibillct - 1) ? "Unpaid items:"
+                                                    : "Unpaid item:");
         otmp = ibill[i].obj;
         save_quan = otmp->quan;
         otmp->quan = ibill[i].quan; /* in case it's partly used */
@@ -2128,12 +2130,6 @@ dopay(void)
         nhUse(ibill);
     }
     return paid ? ECMD_TIME : ECMD_OK;
-}
-
-const char *
-says(void)
-{
-    return Deaf ? "signs" : "says";
 }
 
 /* for menustyle=Traditional, choose between paying for everything (by
@@ -4050,8 +4046,27 @@ stolen_value(
             ESHK(shkp)->debit += value;
 
         if (!silent) {
-            char buf[BUFSZ];
-            const char *still = "";
+            static const char *const owe_fmts[2][7] = {
+                {
+                    "owe %s %ld %s!",
+                    "owe %s %ld %s for it!",
+                    "owe %s %ld %s for them!",
+                    "owe %s %ld %s for its contents!",
+                    "owe %s %ld %s for some of its contents!",
+                    "owe %s %ld %s for it and its contents!",
+                    "owe %s %ld %s for it and some of its contents!",
+                },
+                {
+                    "still owe %s %ld %s!",
+                    "still owe %s %ld %s for it!",
+                    "still owe %s %ld %s for them!",
+                    "still owe %s %ld %s for its contents!",
+                    "still owe %s %ld %s for some of its contents!",
+                    "still owe %s %ld %s for it and its contents!",
+                    "still owe %s %ld %s for it and some of its contents!",
+                }
+            };
+            int still = 0, what = 0;
 
             if (credit_use) {
                 if (ESHK(shkp)->credit) {
@@ -4062,19 +4077,18 @@ stolen_value(
                     You("have no credit remaining.");
                     return 0;
                 }
-                still = "still ";
+                still = 1;
             }
-            Sprintf(buf, "%sowe %s %ld %s", still, shkname(shkp),
-                    value, currency(value));
             if (u_count) /* u_count > 0 implies Has_contents(obj) */
-                Sprintf(eos(buf), " for %s%sits contents",
-                        was_unpaid ? "it and " : "",
-                        (c_count > u_count) ? "some of " : "");
+                what = (was_unpaid ? 5 : 3) + ((c_count > u_count) ? 1 : 0);
             else if (obj->oclass != COIN_CLASS)
-                Sprintf(eos(buf), " for %s",
-                        (obj->quan > 1L) ? "them" : "it");
+                what = (obj->quan > 1L) ? 2 : 1;
 
-            You("%s!", buf); /* "You owe <shk> N zorkmids for it!" */
+            /* "You owe <shk> N zorkmids for it!" */
+            DISABLE_WARNING_FORMAT_NONLITERAL
+            You(owe_fmts[still][what], shkname(shkp), value,
+                currency(value));
+            RESTORE_WARNING_FORMAT_NONLITERAL
         }
     } else {
         ESHK(shkp)->robbed += value;
@@ -4510,11 +4524,13 @@ doinvbill(
         if (totused)
             putstr(datawin, 0, "");
         totused += eshkp->debit;
-        buf_p = xprname((struct obj *) 0, "usage charges and/or other fees",
+        buf_p = xprname((struct obj *) 0,
+                        i18n_gettext("usage charges and/or other fees"),
                         GOLD_SYM, FALSE, eshkp->debit, 0L);
         putstr(datawin, 0, buf_p);
     }
-    buf_p = xprname((struct obj *) 0, "Total:", '*', FALSE, totused, 0L);
+    buf_p = xprname((struct obj *) 0, i18n_gettext("Total:"), '*', FALSE,
+                    totused, 0L);
     putstr(datawin, 0, "");
     putstr(datawin, 0, buf_p);
     display_nhwindow(datawin, FALSE);
@@ -5342,13 +5358,11 @@ shopdig(int fall)
                     growl(shkp);
                 rile_shk(shkp);
                 return;
-            } else if (!knocks
-                       && !strcmp(locomotion(shkp->data, "leap"), "leap"))
-                pline("%s leaps, and grabs your backpack!", Shknam(shkp));
-            else
-                pline("%s %s, and %s your backpack!", Shknam(shkp),
-                      makeplural(locomotion(shkp->data, "leap")),
-                      knocks ? "knocks off" : "grabs");
+            } else
+                pline(knocks ? "%s %s, and knocks off your backpack!"
+                             : "%s %s, and grabs your backpack!",
+                      Shknam(shkp),
+                      makeplural(locomotion(shkp->data, "leap")));
         } else
             pline(knocks ? "%s knocks off your backpack!"
                          : "%s grabs your backpack!", Shknam(shkp));
@@ -5394,6 +5408,10 @@ makekops(coord *mm)
     }
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* 'dmgstr' is a verb from pay_for_damage()'s callers; it goes into the
+   sentence, or its format, so that each sentence can be translated whole */
 staticfn void
 getcad(
     struct monst *shkp, const char *dmgstr, coordxy x, coordxy y,
@@ -5401,6 +5419,8 @@ getcad(
 {
     boolean dugwall = (!strcmp(dmgstr, "dig into")    /* wand */
                     || !strcmp(dmgstr, "damage")); /* pick-axe */
+    const char *what = dugwall ? "shop" : "door";
+    char line[BUFSZ];
 
     if (muteshk(shkp)) {
         if (animal && !helpless(shkp))
@@ -5408,27 +5428,31 @@ getcad(
     } else if (pursue || uinshp || !um_dist(x, y, 1)) {
         if (!Deaf) {
             SetVoice(shkp, 0, 80, 0);
-            verbalize("How dare you %s my %s?", dmgstr,
-                        dugwall ? "shop" : "door");
+            Sprintf(line, "How dare you %s my %s?", dmgstr, what);
+            verbalize1(line);
         } else {
-            pline("%s is %s that you decided to %s %s %s!",
-                    Shknam(shkp), ROLL_FROM(angrytexts),
-                    dmgstr, noit_mhis(shkp), dugwall ? "shop" : "door");
+            Sprintf(line, "%%s is %%s that you decided to %s %%s %s!",
+                    dmgstr, what);
+            pline(line, Shknam(shkp), i18n_gettext(ROLL_FROM(angrytexts)),
+                  noit_mhis(shkp));
         }
     } else {
         if (!Deaf) {
             pline("%s shouts:", Shknam(shkp));
             SetVoice(shkp, 0, 80, 0);
-            verbalize("Who dared %s my %s?", dmgstr,
-                        dugwall ? "shop" : "door");
+            Sprintf(line, "Who dared %s my %s?", dmgstr, what);
+            verbalize1(line);
         } else {
-            pline("%s is %s that someone decided to %s %s %s!",
-                    Shknam(shkp), ROLL_FROM(angrytexts),
-                    dmgstr, noit_mhis(shkp), dugwall ? "shop" : "door");
+            Sprintf(line, "%%s is %%s that someone decided to %s %%s %s!",
+                    dmgstr, what);
+            pline(line, Shknam(shkp), i18n_gettext(ROLL_FROM(angrytexts)),
+                  noit_mhis(shkp));
         }
     }
     hot_pursuit(shkp);
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 void
 pay_for_damage(const char *dmgstr, boolean cant_mollify)
@@ -5436,7 +5460,7 @@ pay_for_damage(const char *dmgstr, boolean cant_mollify)
     struct monst *shkp = (struct monst *) 0;
     char shops_affected[5];
     boolean uinshp = (*u.ushops != '\0');
-    char qbuf[80];
+    char qbuf[QBUFSZ];
     coordxy x, y;
     boolean animal, pursue;
     struct damage *tmp_dam, *appear_here = 0;
@@ -5561,9 +5585,23 @@ pay_for_damage(const char *dmgstr, boolean cant_mollify)
 
     if (Invis)
         Your("invisibility does not fool %s!", shkname(shkp));
-    Sprintf(qbuf, "%sYou did %ld %s worth of damage!%s  Pay?",
-            !animal ? cad(TRUE) : "", cost_of_damage,
-            currency(cost_of_damage), !animal ? "\"" : "");
+    if (animal) {
+        (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                 "You did %ld %s worth of damage!  Pay?",
+                                 cost_of_damage, currency(cost_of_damage));
+    } else {
+        const char *who = cad(); /* "cad", "minx", "beast" or "fiend" */
+
+        (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                 !strcmp(who, "cad")
+                 ? "\"Cad!  You did %ld %s worth of damage!\"  Pay?"
+                 : !strcmp(who, "minx")
+                   ? "\"Minx!  You did %ld %s worth of damage!\"  Pay?"
+                   : !strcmp(who, "beast")
+                     ? "\"Beast!  You did %ld %s worth of damage!\"  Pay?"
+                     : "\"Fiend!  You did %ld %s worth of damage!\"  Pay?",
+                                 cost_of_damage, currency(cost_of_damage));
+    }
     if (y_n(qbuf) != 'n') {
         boolean is_seen, was_seen = canseemon(shkp),
                 was_outside = !inhishop(shkp);
@@ -5661,12 +5699,26 @@ shop_object(coordxy x, coordxy y)
                : (struct obj *) 0;
 }
 
+/* put doname(obj) in buf[], or "the contents of <doname(obj)>" when those are
+   what the price is for */
+staticfn char *
+goods_name(char *buf, size_t siz, struct obj *obj, boolean contentsonly)
+{
+    char *nam = doname(obj);
+
+    if (!contentsonly)
+        Snprintf(buf, siz, "%s", nam);
+    else if (!i18n_template("the contents of %s", nam, buf, siz))
+        Snprintf(buf, siz, "the contents of %s", nam);
+    return buf;
+}
+
 /* give price quotes for all objects linked to this one (ie, on this spot) */
 void
 price_quote(struct obj *first_obj)
 {
     struct obj *otmp;
-    char buf[BUFSZ], price[40];
+    char buf[BUFSZ], price[QBUFSZ];
     long cost = 0L;
     int cnt = 0;
     boolean contentsonly = FALSE;
@@ -5693,14 +5745,16 @@ price_quote(struct obj *first_obj)
         if (otmp->globby)
             cost *= get_pricing_units(otmp);  /* always quan 1, vary by wt */
         if (!cost) {
-            Strcpy(price, "no charge");
+            (void) i18n_snprintf_fit(price, sizeof price, "no charge");
             contentsonly = FALSE;
         } else {
-            Sprintf(price, "%ld %s%s", cost, currency(cost),
-                    (otmp->quan) > 1L ? " each" : "");
+            (void) i18n_snprintf_fit(price, sizeof price,
+                                     (otmp->quan > 1L) ? "%ld %s each"
+                                                       : "%ld %s",
+                                     cost, currency(cost));
         }
-        Sprintf(buf, "%s%s, %s", contentsonly ? the_contents_of : "",
-                doname(otmp), price);
+        (void) goods_name(buf, sizeof buf, otmp, contentsonly);
+        Snprintf(eos(buf), sizeof buf - strlen(buf), ", %s", price);
         putstr(tmpwin, 0, buf), cnt++;
     }
     if (cnt > 1) {
@@ -5713,8 +5767,7 @@ price_quote(struct obj *first_obj)
         } else {
             /* print cost in slightly different format, so can't reuse buf;
                cost and contentsonly are already set up */
-            Sprintf(buf, "%s%s", contentsonly ? the_contents_of : "",
-                    doname(first_obj));
+            (void) goods_name(buf, sizeof buf, first_obj, contentsonly);
             SetVoice(shkp, 0, 80, 0);
             verbalize((first_obj->quan > 1L) ? "%s, price %ld %s each%s"
                                              : "%s, price %ld %s%s",
@@ -5890,8 +5943,8 @@ kops_gone(boolean silent)
         }
     }
     if (cnt && !silent)
-        pline_The("Kop%s (disappointed) vanish%s into thin air.",
-                  plur(cnt), (cnt == 1) ? "es" : "");
+        pline_The((cnt == 1) ? "Kop (disappointed) vanishes into thin air."
+                             : "Kops (disappointed) vanish into thin air.");
 }
 
 staticfn long
@@ -5959,7 +6012,7 @@ void
 check_unpaid_usage(struct obj *otmp, boolean altusage)
 {
     struct monst *shkp;
-    const char *fmt, *arg1, *arg2;
+    const char *fmt;
     char buf[BUFSZ];
     long tmp;
 
@@ -5972,32 +6025,39 @@ check_unpaid_usage(struct obj *otmp, boolean altusage)
     if ((tmp = cost_per_charge(shkp, otmp, altusage)) == 0L)
         return;
 
-    arg1 = arg2 = "";
     if (otmp->oclass == SPBOOK_CLASS) {
-        fmt = "%sYou owe%s %ld %s.";
-        Sprintf(buf, "This is no free library, %s!  ", cad(FALSE));
-        arg1 = rn2(2) ? buf : "";
-        arg2 = ESHK(shkp)->debit > 0L ? " an additional" : "";
+        boolean more = (ESHK(shkp)->debit > 0L);
+
+        if (rn2(2)) {
+            /* what cad() says goes into the format, for a translation */
+            Sprintf(buf, "This is no free library, %s!  You owe%s %%ld %%s.",
+                    cad(), more ? " an additional" : "");
+            fmt = buf;
+        } else {
+            fmt = more ? "You owe an additional %ld %s."
+                       : "You owe %ld %s.";
+        }
     } else if (otmp->otyp == POT_OIL) {
-        fmt = "%s%sThat will cost you %ld %s (Yendorian Fuel Tax).";
+        fmt = "That will cost you %ld %s (Yendorian Fuel Tax).";
     } else if (altusage && (otmp->otyp == BAG_OF_TRICKS
                             || otmp->otyp == HORN_OF_PLENTY)) {
-        fmt = "%s%sEmptying that will cost you %ld %s.";
+        fmt = "Emptying that will cost you %ld %s.";
         if (!rn2(3))
-            arg1 = "Whoa!  ";
+            fmt = "Whoa!  Emptying that will cost you %ld %s.";
         if (!rn2(3))
-            arg1 = "Watch it!  ";
+            fmt = "Watch it!  Emptying that will cost you %ld %s.";
     } else {
-        fmt = "%s%sUsage fee, %ld %s.";
-        if (!rn2(3))
-            arg1 = "Hey!  ";
-        if (!rn2(3))
-            arg2 = "Ahem.  ";
+        boolean hey = !rn2(3), ahem = !rn2(3);
+
+        fmt = hey ? (ahem ? "Hey!  Ahem.  Usage fee, %ld %s."
+                          : "Hey!  Usage fee, %ld %s.")
+                  : (ahem ? "Ahem.  Usage fee, %ld %s."
+                          : "Usage fee, %ld %s.");
     }
 
     if (!Deaf && !muteshk(shkp)) {
         SetVoice(shkp, 0, 80, 0);
-        verbalize(fmt, arg1, arg2, tmp, currency(tmp));
+        verbalize(fmt, tmp, currency(tmp));
         exercise(A_WIS, TRUE); /* you just got info */
     }
     ESHK(shkp)->debit += tmp;
@@ -6193,9 +6253,10 @@ mon_owns(char *buf, struct obj *obj)
     return (char *) 0;
 }
 
+/* what a shopkeeper calls the hero; its callers choose a sentence with it,
+   or put it into one, before the sentence is looked up in the language */
 staticfn const char *
-cad(
-    boolean altusage) /* used as a verbalized exclamation:  \"Cad! ...\" */
+cad(void)
 {
     const char *res = 0;
 
@@ -6216,15 +6277,6 @@ cad(
         impossible("cad: unknown gender");
         res = "thing";
         break;
-    }
-    if (altusage) {
-        char *cadbuf = mon_nam(&gy.youmonst); /* snag an output buffer */
-
-        /* alternate usage adds a leading double quote and trailing
-           exclamation point plus sentence separating spaces */
-        Sprintf(cadbuf, "\"%s!  ", res);
-        cadbuf[1] = highc(cadbuf[1]);
-        res = cadbuf;
     }
     return res;
 }

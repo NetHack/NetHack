@@ -82,7 +82,8 @@ staticfn void traverse_mapseenchn(int, winid, int, int, int *);
 staticfn const char *seen_string(xint16, const char *) NONNULL NONNULLARG2;
 staticfn const char *br_string2(branch *, boolean) NONNULL NONNULLARG1;
 staticfn const char *shop_string(int) NONNULL;
-staticfn char *tunesuffix(mapseen *, char *, size_t) NONNULL NONNULLPTRS;
+staticfn boolean annotation_prompt_i18n(char *, size_t, d_level *)
+                                                                NONNULLPTRS;
 
 #ifdef DEBUG
 staticfn void dumpit(void);
@@ -2564,6 +2565,40 @@ print_level_annotation(void)
         You("remember this level as %s.", annotation);
 }
 
+/* the question of query_annotation() about 'lev', some level other than the
+   hero's, in the language; FALSE if there is none and English is right */
+staticfn boolean
+annotation_prompt_i18n(char *qbuf, size_t siz, d_level *lev)
+{
+    char tmpbuf[QBUFSZ];
+    const char *dname;
+
+    if (!i18n_names())
+        return FALSE;
+
+    dname = dungeon_name(lev->dnum);
+    if (Is_knox(lev))
+        i18n_snprintf_fit(qbuf, siz, "What do you want to call %s?", dname);
+    else if (In_endgame(lev))
+        i18n_snprintf_fit(qbuf, siz, "What do you want to call %s?",
+                          i18n_term("dungeon",
+                                    endgamelevelname(tmpbuf, depth(lev)),
+                                    1L));
+    else if (lev->dnum != u.uz.dnum)
+        i18n_snprintf_fit(qbuf, siz,
+                          In_quest(lev)
+                              ? "What do you want to call Home %d, %s?"
+                              : "What do you want to call level %d, %s?",
+                          In_quest(lev) ? dunlev(lev) : depth(lev), dname);
+    else
+        i18n_snprintf_fit(qbuf, siz,
+                          In_quest(lev)
+                              ? "What do you want to call Home %d?"
+                              : "What do you want to call level %d?",
+                          In_quest(lev) ? dunlev(lev) : depth(lev));
+    return TRUE;
+}
+
 /* ask user to annotate level lev.
    if lev is NULL, uses current level. */
 staticfn void
@@ -2585,8 +2620,10 @@ query_annotation(d_level *lev)
     if (mptr->custom) {
         char tmpbuf[BUFSZ];
 
-        Sprintf(tmpbuf, "Replace annotation \"%.30s%s\" with?", mptr->custom,
-                (strlen(mptr->custom) > 30) ? "..." : "");
+        i18n_snprintf_fit(tmpbuf, sizeof tmpbuf,
+                          "Replace annotation \"%.30s%s\" with?",
+                          mptr->custom,
+                          (strlen(mptr->custom) > 30) ? "..." : "");
         getlin(tmpbuf, nbuf);
     } else
 #endif
@@ -2610,7 +2647,9 @@ query_annotation(d_level *lev)
                values will end up with one anyway; remove it */
             (void) trimspaces(lbuf);
         }
-        Snprintf(qbuf, sizeof qbuf, "What do you want to call %s?", lbuf);
+        if (!lev || on_level(&u.uz, lev)
+            || !annotation_prompt_i18n(qbuf, sizeof qbuf, lev))
+            Snprintf(qbuf, sizeof qbuf, "What do you want to call %s?", lbuf);
         getlin(qbuf, nbuf);
     }
 
@@ -3532,28 +3571,7 @@ shop_string(int rtype)
     } else if (shtypes[shoptype].name) {
         str = shtypes[shoptype].name;
     }
-    return str;
-}
-
-/* if player knows about the mastermind tune, append it to Castle annotation;
-   if drawbridge has been destroyed, flags.castletune will be zero */
-staticfn char *
-tunesuffix(
-    mapseen *mptr,
-    char *outbuf,
-    size_t bsz) /* size of outbuf */
-{
-    *outbuf = '\0';
-    if (mptr->flags.castletune && u.uevent.uheard_tune) {
-        char tmp[BUFSZ];
-
-        if (u.uevent.uheard_tune == 2)
-            Sprintf(tmp, "notes \"%s\"", svt.tune);
-        else
-            Strcpy(tmp, "5-note tune");
-        Snprintf(outbuf, bsz, " (play %s to open or close drawbridge)", tmp);
-    }
-    return outbuf;
+    return i18n_term("shop", str, 1L);
 }
 
 /* some utility macros for print_mapseen */
@@ -3756,18 +3774,33 @@ print_mapseen(
     } else if (on_level(&mptr->lev, &qstart_level)) {
         Sprintf(buf, "%sHome%s.", PREFIX,
                 mptr->flags.notreachable ? " (no way back...)" : "");
-        if (u.uevent.qcompleted)
-            Sprintf(buf, "%sCompleted quest for %s.", PREFIX, ldrname());
-        else if (mptr->flags.questing)
-            Sprintf(buf, "%sGiven quest by %s.", PREFIX, ldrname());
+        if (u.uevent.qcompleted || mptr->flags.questing) {
+            Strcpy(buf, PREFIX);
+            i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf),
+                              u.uevent.qcompleted ? "Completed quest for %s."
+                                                  : "Given quest by %s.",
+                              ldrname_shown());
+        }
     } else if (mptr->flags.ludios) {
         /* presence of the ludios branch in #overview output indicates that
            the player has made it onto the level; presence of this annotation
            indicates that the fort's entrance has been seen (or mapped) */
         Sprintf(buf, "%sFort Ludios.", PREFIX);
     } else if (mptr->flags.castle) {
-        Snprintf(buf, sizeof buf, "%sThe castle%s.", PREFIX,
-                tunesuffix(mptr, tmpbuf, sizeof tmpbuf));
+        /* if player knows about the mastermind tune, append it;
+           if drawbridge has been destroyed, flags.castletune will be zero */
+        if (!mptr->flags.castletune || !u.uevent.uheard_tune) {
+            Sprintf(buf, "%sThe castle.", PREFIX);
+        } else if (u.uevent.uheard_tune == 2) {
+            Strcpy(buf, PREFIX);
+            i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf),
+                "The castle (play notes \"%s\" to open or close drawbridge).",
+                              svt.tune);
+        } else {
+            Sprintf(buf,
+               "%sThe castle (play 5-note tune to open or close drawbridge).",
+                    PREFIX);
+        }
     } else if (mptr->flags.valley) {
         Sprintf(buf, "%sValley of the Dead.", PREFIX);
     } else if (mptr->flags.vibrating_square) {
@@ -3780,7 +3813,9 @@ print_mapseen(
     }
     /* quest entrance is not mutually-exclusive with bigroom or rogue level */
     if (mptr->flags.quest_summons) {
-        Sprintf(buf, "%sSummoned by %s.", PREFIX, ldrname());
+        Strcpy(buf, PREFIX);
+        i18n_snprintf_fit(eos(buf), sizeof buf - strlen(buf),
+                          "Summoned by %s.", ldrname_shown());
         add_menu_str(win, buf);
     }
 

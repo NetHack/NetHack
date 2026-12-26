@@ -209,6 +209,8 @@ obj_typename(int otyp)
     const char *un = ocl->oc_uname;
     int nn = ocl->oc_name_known;
 
+    if (i18n_names() && i18n_typename(otyp, (const char *) 0, buf, BUFSZ))
+        return buf;
     if (Role_if(PM_SAMURAI)) {
         actualn = Japanese_item_name(otyp, actualn);
         if (otyp == WOODEN_HARP || otyp == MAGIC_HARP)
@@ -325,7 +327,9 @@ safe_typename(int otyp)
         /* force it to be treated as fully discovered */
         save_nameknown = objects[otyp].oc_name_known;
         objects[otyp].oc_name_known = 1;
+        i18n_names_suspend(1); /* such feedback is in English */
         res = simple_typename(otyp);
+        i18n_names_suspend(-1);
         objects[otyp].oc_name_known = save_nameknown;
     }
     return res;
@@ -1330,8 +1334,8 @@ doname_base(
            like xname(), leave room in front for callers' strprepend() */
         char *dnp = nextobuf();
 
-        if (i18n_doname(obj, with_price, vague_quan, dnp + PREFIX,
-                        BUFSZ - PREFIX)) {
+        if (i18n_doname(obj, with_price, vague_quan, with_corpse_genders,
+                        dnp + PREFIX, BUFSZ - PREFIX)) {
             gx.xnamep = dnp;
             return dnp + PREFIX;
         }
@@ -1612,14 +1616,8 @@ doname_base(
             unsigned cxarg = (((obj->quan != 1L) ? 0 : CXN_ARTICLE)
                               | CXN_NOCORPSE);
             char *cxstr, *save_xnamep;
-            int puzzidx = (obj->invlet >= 'A' && obj->invlet <= 'Z')
-                          ? obj->invlet - 'A'
-                      : (obj->invlet >= 'a' && obj->invlet <= 'z')
-                          ? obj->invlet - 'a' + 26
-                          : invlet_basic;  /* valid index, but always holds zero */
 
-            if (with_corpse_genders && puzzidx < invlet_basic
-                && gp.puzzling_criteria == 411 && gp.puzzling_ilets[puzzidx])
+            if (with_corpse_genders && puzzling_corpse(obj))
                 cxarg |= CXN_ADDGNDR;
             /* corpse_xname() sets xnamep; callers other than doname_base()
                itself shouldn't care about xnamep (pointer to start of
@@ -2665,6 +2663,58 @@ Ysimple_name2(struct obj *obj)
     *s = highc(*s);
     return s;
 }
+
+/* like ysimple_name(), for a caller that has its own simple name or word
+   for obj: "your lamp", "the lamp", "Izchak's lamp" */
+char *
+owned_name(struct obj *obj, const char *name)
+{
+    char *outbuf = nextobuf(), engbuf[BUFSZ];
+    boolean english = FALSE;
+
+    if (i18n_names()) {
+        /* the owner in the language, else both in English */
+        int r = i18n_possessive(obj, name, outbuf, BUFSZ);
+
+        if (r > 0)
+            return outbuf;
+        if (r < 0) {
+            if (i18n_english(name, engbuf, sizeof engbuf))
+                name = engbuf;
+            i18n_names_suspend(1);
+            english = TRUE;
+        }
+    }
+    (void) shk_your(outbuf, obj);
+    if (english)
+        i18n_names_suspend(-1);
+
+    return strncat(outbuf, name, BUFSZ - 1 - Strlen(outbuf));
+}
+
+/* "the pony's saddle" from "the pony" and "saddle", for a caller that has
+   the owner's name; in the language when both are phrases of it */
+char *
+whose_name(const char *owner, const char *name)
+{
+    char *outbuf = nextobuf(), pre[BUFSZ], engbuf[BUFSZ];
+
+    Sprintf(pre, "%s ", s_suffix(owner));
+    if (!i18n_names() || i18n_owned(pre, TRUE, name, outbuf, BUFSZ) < 1) {
+        /* English, or an owner whose name is no phrase of the language, or
+           one whose saddle has no name in it: then both in English */
+        if (i18n_english(owner, engbuf, sizeof engbuf)) {
+            i18n_names_suspend(1);
+            Sprintf(pre, "%s ", s_suffix(the(engbuf)));
+            i18n_names_suspend(-1);
+        }
+        if (i18n_english(name, engbuf, sizeof engbuf))
+            name = engbuf;
+        Snprintf(outbuf, BUFSZ, "%s%s", pre, name);
+    }
+    return outbuf;
+}
+
 /* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
 char *
 my_your_name(struct obj *obj)
@@ -5972,11 +6022,11 @@ mimic_obj_name(struct monst *mtmp)
 {
     if (M_AP_TYPE(mtmp) == M_AP_OBJECT) {
         if (mtmp->mappearance == GOLD_PIECE)
-            return "gold";
+            return i18n_term("object", "gold", 1L);
         if (mtmp->mappearance != STRANGE_OBJECT)
             return simple_typename(mtmp->mappearance);
     }
-    return "whatcha-may-callit";
+    return i18n_term("object", "whatcha-may-callit", 1L);
 }
 
 /*

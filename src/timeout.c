@@ -21,6 +21,8 @@ staticfn void slip_or_trip(void);
 staticfn void see_lamp_flicker(struct obj *, boolean) NONNULLPTRS;
 staticfn void lantern_message(struct obj *) NONNULLARG1;
 staticfn void cleanup_burn(ANY_P *, long) NONNULLARG1;
+staticfn void hatchling_msg(const char *, boolean, boolean, boolean)
+                                                                NONNULLARG1;
 
 /* used by wizard mode #timeout and #wizintrinsic; order by 'interest'
    for timeout countdown, where most won't occur in normal play */
@@ -1020,6 +1022,28 @@ kill_egg(struct obj *egg)
     (void) stop_timer(HATCH_EGG, obj_to_any(egg));
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* 'Its peeping sounds like "mommy."', said by what hatches from an egg of
+   the hero's; all but the cry is made part of the format, so that what gets
+   looked up for a translation is the whole sentence */
+staticfn void
+hatchling_msg(
+    const char *cry,  /* "peeping" */
+    boolean siblings, /* more than one of them */
+    boolean seems,    /* silent, or not heard */
+    boolean sure)     /* it knows its parent */
+{
+    char fmt[QBUFSZ];
+
+    Sprintf(fmt, "%s %%s %s like \"%s%c\"", siblings ? "Their" : "Its",
+            seems ? "seems" : "sounds", flags.female ? "mommy" : "daddy",
+            sure ? '.' : '?');
+    pline(fmt, cry);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 /* timer callback routine: hatch the given egg */
 void
 hatch_egg(anything *arg, long timeout)
@@ -1099,12 +1123,10 @@ hatch_egg(anything *arg, long timeout)
     }
 
     if (mon) {
-        char monnambuf[BUFSZ], carriedby[BUFSZ];
+        char monnambuf[BUFSZ];
         const char *mcarry = "";
         boolean siblings = (hatchcount > 1), redraw = FALSE;
         const char *loco = locomotion(mon->data, "drop");
-        boolean dropping = !strcmp(loco, "drop");
-        int where = 0; /* carried by a monster, in water, in the air */
 
         if (cansee_hatchspot) {
             /* [bug?  m_monnam() yields accurate monster type
@@ -1121,27 +1143,17 @@ hatch_egg(anything *arg, long timeout)
         switch (egg->where) {
         case OBJ_INVENT:
             knows_egg = TRUE; /* true even if you are blind */
-            /* a monster that does not simply drop (it flies, slithers,
-               ...) keeps the composed sentence */
-            if (!cansee_hatchspot) {
-                if (dropping)
-                    You_feel("something drop from your pack!");
-                else
-                    You_feel("%s %s from your pack!", something, loco);
-            } else if (!dropping) {
-                You_see("%s%s %s out of your pack!",
-                        siblings ? "some " : "", monnambuf, loco);
-            } else if (siblings) {
-                You_see("some %s drop out of your pack!", monnambuf);
-            } else {
-                You_see("%s drop out of your pack!", monnambuf);
-            }
+            /* (it might fly, slither, ... instead of dropping) */
+            if (!cansee_hatchspot)
+                You_feel("something %s from your pack!", loco);
+            else
+                You_see(siblings ? "some %s %s out of your pack!"
+                                 : "%s %s out of your pack!",
+                        monnambuf, loco);
             if (yours) {
-                pline("%s %s %s like \"%s%s\"",
-                      siblings ? "Their" : "Its",
-                      ing_suffix(cry_sound(mon)),
-                      (is_silent(mon->data) || Deaf) ? "seems" : "sounds",
-                      flags.female ? "mommy" : "daddy", egg->spe ? "." : "?");
+                hatchling_msg(ing_suffix(cry_sound(mon)), siblings,
+                              (is_silent(mon->data) || Deaf),
+                              egg->spe != 0);
             } else if (mon->data->mlet == S_DRAGON && !Deaf) {
                 SetVoice(mon, 0, 80, 0);
                 verbalize("Gleep!"); /* Mything eggs :-) */
@@ -1166,33 +1178,19 @@ hatch_egg(anything *arg, long timeout)
                 if (canseemon(mon2)
                     && (!mon2->wormno || cansee(mon2->mx, mon2->my))) {
                     mcarry = s_suffix(a_monnam(mon2));
-                    Sprintf(carriedby, "%s pack", mcarry);
                     knows_egg = TRUE;
-                    where = 0;
+                    You_see(siblings ? "some %s %s out of %s pack!"
+                                     : "%s %s out of %s pack!",
+                            monnambuf, loco, mcarry);
                 } else if (is_pool(mon->mx, mon->my)) {
-                    Strcpy(carriedby, "empty water");
-                    where = 1;
+                    You_see(siblings ? "some %s %s out of empty water!"
+                                     : "%s %s out of empty water!",
+                            monnambuf, loco);
                 } else {
-                    Strcpy(carriedby, "thin air");
-                    where = 2;
+                    You_see(siblings ? "some %s %s out of thin air!"
+                                     : "%s %s out of thin air!",
+                            monnambuf, loco);
                 }
-                if (!dropping)
-                    You_see("%s%s %s out of %s!", siblings ? "some " : "",
-                            monnambuf, loco, carriedby);
-                else if (siblings && where == 0)
-                    You_see("some %s drop out of %s pack!", monnambuf,
-                            mcarry);
-                else if (siblings && where == 1)
-                    You_see("some %s drop out of empty water!", monnambuf);
-                else if (siblings)
-                    You_see("some %s drop out of thin air!", monnambuf);
-                else if (where == 0)
-                    You_see("%s drop out of %s pack!", monnambuf,
-                            mcarry);
-                else if (where == 1)
-                    You_see("%s drop out of empty water!", monnambuf);
-                else
-                    You_see("%s drop out of thin air!", monnambuf);
             }
             break;
 #if 0

@@ -387,17 +387,19 @@ gold_detect(struct obj *sobj)
         char buf[BUFSZ];
 
         if (gy.youmonst.data == &mons[PM_GOLD_GOLEM])
-            Sprintf(buf, "You feel like a million %s!", currency(2L));
+            i18n_snprintf_fit(buf, sizeof buf,
+                              "You feel like a million %s!", currency(2L));
         else if (money_cnt(gi.invent) || hidden_gold(TRUE))
             Strcpy(buf,
                "You feel worried about your future financial situation.");
         else if (steedgold)
-            Sprintf(buf, "You feel interested in %s financial situation.",
-                    s_suffix(x_monnam(u.usteed,
-                                      u.usteed->mtame ? ARTICLE_YOUR
-                                                      : ARTICLE_THE,
-                                      (char *) 0,
-                                      SUPPRESS_SADDLE, FALSE)));
+            i18n_snprintf_fit(buf, sizeof buf,
+                             "You feel interested in %s financial situation.",
+                              s_suffix(x_monnam(u.usteed,
+                                                u.usteed->mtame ? ARTICLE_YOUR
+                                                                : ARTICLE_THE,
+                                                (char *) 0,
+                                                SUPPRESS_SADDLE, FALSE)));
         else
             Strcpy(buf, "You feel materially poor.");
 
@@ -522,10 +524,11 @@ food_detect(struct obj *sobj)
         } else if (sobj) {
             char buf[BUFSZ];
 
-            Sprintf(buf, "Your %s twitches%s.", body_part(NOSE),
-                    (sobj->blessed && !u.uedibility)
-                        ? " then starts to tingle"
-                        : "");
+            i18n_snprintf_fit(buf, sizeof buf,
+                              (sobj->blessed && !u.uedibility)
+                                  ? "Your %s twitches then starts to tingle."
+                                  : "Your %s twitches.",
+                              body_part(NOSE));
             if (sobj->blessed && !u.uedibility) {
                 boolean savebeginner = flags.beginner;
 
@@ -1099,7 +1102,8 @@ trap_detect(
     if (!found) {
         char buf[BUFSZ];
 
-        Sprintf(buf, "Your %s stop itching.", makeplural(body_part(TOE)));
+        i18n_snprintf_fit(buf, sizeof buf, "Your %s stop itching.",
+                          makeplural(body_part(TOE)));
         strange_feeling(sobj, buf);
         return 1;
     }
@@ -1375,8 +1379,8 @@ use_crystal_ball(struct obj **optr)
             ret = trap_detect((struct obj *) 0);
         } else {
             i = rn2(SIZE(level_detects));
-            You_see("%s, %s.", level_detects[i].what,
-                    level_distance(level_detects[i].where));
+            You_see("%s, %s.", i18n_gettext(level_detects[i].what),
+                    i18n_gettext(level_distance(level_detects[i].where)));
             ret = 0;
         }
 
@@ -1779,7 +1783,7 @@ openone(coordxy zx, coordxy zy, genericptr_t num)
             cvt_sdoor_to_door(&levl[zx][zy]); /* .typ = DOOR */
         if (levl[zx][zy].doormask & D_TRAPPED) {
             if (distu(zx, zy) < 3)
-                b_trapped("door", NO_PART);
+                b_trapped(featname("door"), NO_PART);
             else
                 Norep(cansee(zx, zy) ? "You see an explosion!"
                       : (!Deaf ? "You hear an explosion!" /* Deaf-aware */
@@ -1820,8 +1824,10 @@ openone(coordxy zx, coordxy zy, genericptr_t num)
 int
 findit(void)
 {
-    int num = 0, k;
-    char buf[BUFSZ];
+    int num = 0, parts = 0;
+    const char *part[4]; /* the things revealed, one text for each kind */
+    char buf[BUFSZ], doors[QBUFSZ], corrs[QBUFSZ], traps[QBUFSZ],
+         hiders[QBUFSZ];
     struct found_things found;
 
     /*
@@ -1842,37 +1848,29 @@ findit(void)
 #endif
     (void) memset((genericptr_t) &found, 0, sizeof found);
     do_clear_area(u.ux, u.uy, BOLT_LIM, findone, (genericptr_t) &found);
-    /* count that controls "reveal" punctuation; 0..4 */
-    k = !!found.num_sdoors + !!found.num_scorrs + !!found.num_traps
-        + !!found.num_mons;
 
-    buf[0] = '\0';
     if (found.num_sdoors) {
         if (found.num_sdoors > 1)
-            Sprintf(eos(buf), "%d secret doors", found.num_sdoors);
-        else
-            Strcat(buf, "a secret door");
+            i18n_snprintf_fit(doors, sizeof doors, "%d secret doors",
+                              found.num_sdoors);
+        part[parts++] = (found.num_sdoors > 1)
+                            ? doors : i18n_gettext("a secret door");
         num += found.num_sdoors;
     }
-    /* note: non-\0 *buf implies that at least one previous type is present */
     if (found.num_scorrs) {
-        if (*buf) /* "doors and corrs" or "doors, corrs ..." */
-            Strcat(buf, (k == 2) ? " and " : ", ");
         if (found.num_scorrs > 1)
-            Sprintf(eos(buf), "%d secret corridors", found.num_scorrs);
-        else
-            Strcat(buf, "a secret corridor");
+            i18n_snprintf_fit(corrs, sizeof corrs, "%d secret corridors",
+                              found.num_scorrs);
+        part[parts++] = (found.num_scorrs > 1)
+                            ? corrs : i18n_gettext("a secret corridor");
         num += found.num_scorrs;
     }
     if (found.num_traps) {
-        if (*buf) /* "doors, corrs, and traps" or "{doors|corrs} and traps"
-                   * or "..., traps ..." */
-            Strcat(buf, (k == 3 && !found.num_mons) ? ", and "
-                        : (k == 2) ? " and " : ", ");
         if (found.num_traps > 1)
-            Sprintf(eos(buf), "%d traps", found.num_traps);
-        else
-            Strcat(buf, "a trap");
+            i18n_snprintf_fit(traps, sizeof traps, "%d traps",
+                              found.num_traps);
+        part[parts++] = (found.num_traps > 1)
+                            ? traps : i18n_gettext("a trap");
         num += found.num_traps;
     }
 
@@ -1882,25 +1880,26 @@ findit(void)
 #endif
 
     if (found.num_mons) {
-        if (*buf)
-            Strcat(buf, (k > 2) ? ", and " : " and ");
         if (found.num_mons > 1)
-            Sprintf(eos(buf), "%d hidden monsters", found.num_mons);
-        else
-            Strcat(buf, "a hidden monster");
+            i18n_snprintf_fit(hiders, sizeof hiders, "%d hidden monsters",
+                              found.num_mons);
+        part[parts++] = (found.num_mons > 1)
+                            ? hiders : i18n_gettext("a hidden monster");
         num += found.num_mons;
     }
-    if (*buf)
+    if (parts) {
+        i18n_list(buf, sizeof buf, part, parts);
         You("reveal %s!", buf);
+    }
 
     if (found.num_invis) {
         if (found.num_invis > 1)
-            Sprintf(buf, "%d%s unseen monsters", found.num_invis,
-                    found.num_kept_invis ? " other" : "");
+            You(found.num_kept_invis ? "detect %d other unseen monsters!"
+                                     : "detect %d unseen monsters!",
+                found.num_invis);
         else
-            Sprintf(buf, "%s unseen monster",
-                    found.num_kept_invis ? "another" : "an");
-        You("detect %s!", buf);
+            You(found.num_kept_invis ? "detect another unseen monster!"
+                                     : "detect an unseen monster!");
         num += found.num_invis;
     }
 

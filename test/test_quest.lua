@@ -1119,6 +1119,9 @@ check("dropped, three forms",
       "\"Thy reckoning is at hand, wizard.\"");
 check("percent sign", nh.questtext("common", "angel_cuss", 14),
       "Ti colpiro' al 100%.");
+-- a line that its names make too long loses the end, never half a letter
+check("line cut between two letters", nh.questtext("common", "demon_cuss", 2),
+      "x" .. string.rep("wizard\u{e8}", 30) .. "wizard");
 
 -- the Italian catalog: every message but none lost, every one converts with
 -- no code or selector left over, for both genders of the hero and of the

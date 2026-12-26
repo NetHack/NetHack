@@ -70,6 +70,8 @@ extern int i18n_vsnprintf_at(char *, size_t, const char *, int, const char *,
 extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
 extern int i18n_snprintf_fit(char *, size_t, const char *,
                              ...) PRINTF_F(3, 4);
+/* up to four phrases in one: "A", "A and B", "A, B, and C"... */
+extern void i18n_list(char *, size_t, const char *const *, int);
 
 /* grammar: what is known about a noun phrase the game produced */
 struct i18n_noun {
@@ -153,7 +155,9 @@ extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
 /* i18n_obj.c: object names in the language; FALSE means use English */
 extern const char *i18n_artiname(int);
 extern boolean i18n_xname(struct obj *, unsigned, char *, size_t);
-extern boolean i18n_doname(struct obj *, boolean, boolean, char *, size_t);
+extern boolean i18n_doname(struct obj *, boolean, boolean, boolean, char *,
+                           size_t);
+extern boolean i18n_typename(int, const char *, char *, size_t);
 extern boolean i18n_corpse_xname(struct obj *, const char *, unsigned, char *,
                                  size_t);
 extern boolean i18n_template(const char *, const char *, char *, size_t);

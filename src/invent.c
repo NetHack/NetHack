@@ -20,6 +20,8 @@ staticfn char *cinv_ansimpleoname(struct obj *);
 staticfn boolean only_here(struct obj *);
 staticfn void compactify(char *);
 staticfn boolean taking_off(const char *);
+staticfn boolean getobj_text(char *, size_t, const char *,
+                             const char *) NONNULLPTRS;
 staticfn void mime_action(const char *);
 staticfn char *getobj_hands_txt(const char *, char *);
 staticfn int ckvalidcat(struct obj *);
@@ -1691,20 +1693,57 @@ taking_off(const char *action)
     return !strcmp(action, "take off") || !strcmp(action, "remove");
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 /* format a getobj() sentence around its verb ("eat", "put on") in the
-   language: one entry for each verb in context "getobj", and the whole
-   sentence stays English if the verb has none (it may carry an object's
-   name, as "dip %s into" does) */
-#define getobj_text(buf, siz, fmt, word) \
-    (i18n_known("getobj", word)                                         \
-     ? (void) i18n_snprintf(buf, siz, fmt, i18n_pgettext("getobj", word)) \
-     : (void) Snprintf(buf, siz, fmt, word))
+   language: one entry for each verb in context "getobj".  The verb of
+   #dip holds an object's name ("dip 3 daggers into"), so the sentence
+   around it ("What do you want to dip %s into?") has an entry of its own.
+   FALSE if the language has neither; the whole sentence is English then */
+staticfn boolean
+getobj_text(char *buf, size_t siz, const char *fmt, const char *word)
+{
+    static const char *const dips[] = {
+        "dip into one of %s", "dip into %s", "dip %s into"
+    };
+    char whole[QBUFSZ], name[BUFSZ];
+    const char *mark;
+    size_t len, pfxlen, sfxlen;
+    int i;
+
+    if (i18n_known("getobj", word)) {
+        i18n_snprintf(buf, siz, fmt, i18n_pgettext("getobj", word));
+        return TRUE;
+    }
+    for (i = 0; i18n_names() && i < SIZE(dips); ++i) {
+        mark = strstr(dips[i], "%s");
+        pfxlen = (size_t) (mark - dips[i]);
+        mark += 2; /* what follows the name */
+        sfxlen = strlen(mark);
+        len = strlen(word);
+        if (len <= pfxlen + sfxlen || strncmp(word, dips[i], pfxlen)
+            || strcmp(word + len - sfxlen, mark))
+            continue;
+        Snprintf(whole, sizeof whole, fmt, dips[i]);
+        if (i18n_gettext(whole) == whole)
+            break;
+        Snprintf(name, sizeof name, "%.*s", (int) (len - pfxlen - sfxlen),
+                 word + pfxlen);
+        i18n_snprintf_fit(buf, siz, whole, name);
+        return TRUE;
+    }
+    Snprintf(buf, siz, fmt, word);
+    return FALSE;
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 staticfn void
 mime_action(const char *word)
 {
     char buf[BUFSZ];
     char *bp, *pfx, *sfx;
+    size_t len;
 
     Strcpy(buf, word);
     bp = pfx = sfx = (char *) 0;
@@ -1727,8 +1766,18 @@ mime_action(const char *word)
     } else
         bp = buf;
 
-    You("mime %s%s%s something%s%s.", ing_suffix(bp),
-        pfx ? " " : "", pfx ? pfx : "", sfx ? " " : "", sfx ? sfx : "");
+    if (i18n_known("getobj", word)) {
+        You("mime %s something.", i18n_pgettext("getobj", word));
+    } else if (pfx && !sfx && !strcmp(buf, "dip")
+               && (len = strlen(pfx)) > 5
+               && !strcmp(pfx + len - 5, " into")) {
+        pfx[len - 5] = '\0'; /* just <foo> */
+        You("mime dipping %s into something.", pfx);
+    } else {
+        You("mime %s%s%s something%s%s.", ing_suffix(bp),
+            pfx ? " " : "", pfx ? pfx : "",
+            sfx ? " " : "", sfx ? sfx : "");
+    }
 }
 
 /* getobj callback that allows any object - but not hands. */
@@ -1805,6 +1854,7 @@ getobj(
     boolean cntgiven = FALSE;
     boolean msggiven = FALSE;
     boolean oneloop = FALSE;
+    boolean translated; /* is the question in the language? */
     Loot *sortedinvent, *srtinv;
     struct _cmd_queue cq, *cmdq;
     boolean need_more_cq = FALSE;
@@ -1944,25 +1994,29 @@ getobj(
     *ap = '\0';
 
     if (suggested == 0 && !forceprompt && !allownone) {
-        getobj_text(qbuf, sizeof qbuf,
-                    inaccess ? "You don't have anything else to %s."
-                             : "You don't have anything to %s.", word);
+        (void) getobj_text(qbuf, sizeof qbuf,
+                           inaccess ? "You don't have anything else to %s."
+                                    : "You don't have anything to %s.",
+                           word);
         pline1(qbuf);
         return (struct obj *) 0;
     }
     /* when stashing into a container, name it in the prompt */
     contbuf[0] = '\0';
     if (gc.current_container && !strcmp(word, "stash"))
-        (void) safe_qbuf(contbuf, "What do you want to stash in ", "?",
-                         gc.current_container, doname, ansimpleoname,
-                         "it");
+        (void) safe_qbuf_fmt(contbuf, gc.current_container, doname,
+                             ansimpleoname, "it",
+                             "What do you want to stash in %s?");
     for (;;) {
         cnt = 0L;
         cntgiven = FALSE;
-        if (*contbuf)
+        if (*contbuf) {
             Strcpy(qbuf, contbuf);
-        else
-            getobj_text(qbuf, sizeof qbuf, "What do you want to %s?", word);
+            translated = i18n_names();
+        } else {
+            translated = getobj_text(qbuf, sizeof qbuf,
+                                     "What do you want to %s?", word);
+        }
         if (gi.in_doagain) {
             ilet = readchar();
         } else if (iflags.force_invmenu) {
@@ -1976,7 +2030,7 @@ getobj(
         } else {
             if (!buf[0])
                 Strcat(qbuf, " [*]");
-            else if (!*contbuf && i18n_known("getobj", word))
+            else if (translated)
                 /* in the language of the question before it */
                 i18n_snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
                               " [%s or ?*]", buf);
@@ -2025,8 +2079,8 @@ getobj(
                 if (*contbuf)
                     Strcpy(menuquery, contbuf);
                 else
-                    getobj_text(menuquery, sizeof menuquery,
-                                "What do you want to %s?", word);
+                    (void) getobj_text(menuquery, sizeof menuquery,
+                                       "What do you want to %s?", word);
             }
             if (!allowed_choices || *allowed_choices == HANDS_SYM
                 || *buf == HANDS_SYM)
@@ -2064,7 +2118,8 @@ getobj(
                than one invent slot of gold and picking the non-'$' one */
             || (otmp && otmp->oclass == COIN_CLASS)) {
             if (otmp && obj_ok(otmp) <= GETOBJ_EXCLUDE) {
-                getobj_text(qbuf, sizeof qbuf, "You cannot %s gold.", word);
+                (void) getobj_text(qbuf, sizeof qbuf, "You cannot %s gold.",
+                                   word);
                 pline1(qbuf);
                 return (struct obj *) 0;
             }
@@ -2186,7 +2241,8 @@ silly_thing(const char *word,
     else {
         char qbuf[BUFSZ];
 
-        getobj_text(qbuf, sizeof qbuf, "That is a silly thing to %s.", word);
+        (void) getobj_text(qbuf, sizeof qbuf, "That is a silly thing to %s.",
+                           word);
         pline1(qbuf);
     }
 }
@@ -2274,7 +2330,8 @@ ggetobj(const char *word, int (*fn)(OBJ_P), int mx,
     char buf[BUFSZ] = DUMMY, qbuf[QBUFSZ];
 
     if (!gi.invent) {
-        getobj_text(qbuf, sizeof qbuf, "You have nothing to %s.", word);
+        (void) getobj_text(qbuf, sizeof qbuf, "You have nothing to %s.",
+                           word);
         pline1(qbuf);
         if (resultflags)
             *resultflags = ALL_FINISHED;
@@ -2320,8 +2377,9 @@ ggetobj(const char *word, int (*fn)(OBJ_P), int mx,
     ilets[iletct] = '\0';
 
     for (;;) {
-        Sprintf(qbuf, "What kinds of thing do you want to %s? [%s]",
-                word, ilets);
+        (void) getobj_text(qbuf, sizeof qbuf,
+                           "What kinds of thing do you want to %s?", word);
+        Snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf), " [%s]", ilets);
         getlin(qbuf, buf);
         if (buf[0] == '\033')
             return 0;
@@ -2721,14 +2779,13 @@ menu_identify(int id_limit)
 {
     menu_item *pick_list;
     int n, i, first = 1, tryct = 5;
-    char buf[BUFSZ];
     /* assumptions:  id_limit > 0 and at least one unID'd item is present */
 
     while (id_limit) {
-        Sprintf(buf, "What would you like to identify %s?",
-                first ? "first" : "next");
-        n = query_objlist(buf, &gi.invent, (SIGNAL_NOMENU | SIGNAL_ESCAPE
-                                           | USE_INVLET | INVORDER_SORT),
+        n = query_objlist(first ? "What would you like to identify first?"
+                                : "What would you like to identify next?",
+                          &gi.invent, (SIGNAL_NOMENU | SIGNAL_ESCAPE
+                                       | USE_INVLET | INVORDER_SORT),
                           &pick_list, PICK_ANY, not_fully_identified);
 
         if (n > 0) {
@@ -2810,6 +2867,20 @@ check_for_puzzling_nonmerge(struct obj *objchn)
             gp.puzzling_criteria = 411;
     }
     return puzzling_cnt;
+}
+
+/* is obj a corpse that check_for_puzzling_nonmerge() has marked? */
+boolean
+puzzling_corpse(struct obj *obj)
+{
+    int puzzidx = (obj->invlet >= 'A' && obj->invlet <= 'Z')
+                  ? obj->invlet - 'A'
+                  : (obj->invlet >= 'a' && obj->invlet <= 'z')
+                    ? obj->invlet - 'a' + 26
+                    : invlet_basic; /* valid index, but always holds zero */
+
+    return (obj->otyp == CORPSE && puzzidx < invlet_basic
+            && gp.puzzling_criteria == 411 && gp.puzzling_ilets[puzzidx]);
 }
 
 /* dialog with user to identify a given number of items; 0 means all */
@@ -3859,7 +3930,9 @@ dounpaid(
                     char contbuf[BUFSZ];
 
                     /* Shopkeeper knows what to charge for contents */
-                    Sprintf(contbuf, "%s contents", s_suffix(xname(otmp)));
+                    (void) i18n_snprintf_fit(contbuf, sizeof contbuf,
+                                             "%s contents",
+                                             s_suffix(xname(otmp)));
                     putstr(win, 0,
                            xprname((struct obj *) 0, contbuf, CONTAINED_SYM,
                                    TRUE, contcost, 0L));
@@ -3871,7 +3944,8 @@ dounpaid(
     if (count > 0) {
         putstr(win, 0, "");
         putstr(win, 0,
-               xprname((struct obj *) 0, "Total:", '*', FALSE, totcost, 0L));
+               xprname((struct obj *) 0, i18n_gettext("Total:"), '*', FALSE,
+                       totcost, 0L));
     }
 
     /* an unpaid item can be on the floor if dropped on the shop boundary
@@ -3989,8 +4063,7 @@ dotypeinv(void)
         prompt[] = "What type of object do you want an inventory of?";
     char c = '\0';
     int n, i = 0;
-    char *extra_types, types[BUFSZ], title[QBUFSZ];
-    const char *before = "", *after = "";
+    char *extra_types, types[BUFSZ];
     int class_count, oclass, itemcount,
         any_unpaid, u_carried, u_floor, u_buried;
     int bcnt, ccnt, ucnt, xcnt, ocnt, jcnt;
@@ -4004,7 +4077,6 @@ dotypeinv(void)
         You("aren't carrying anything.");
         goto doI_done;
     }
-    title[0] = '\0';
     u_carried = count_unpaid(gi.invent);
     u_floor = count_unpaid(fobj);
     u_buried = count_unpaid(svl.level.buriedobjlist);
@@ -4127,34 +4199,6 @@ dotypeinv(void)
         return doprgold();
     }
 #endif
-    /* these are used for traditional when not applicable and also for
-       constructing a title to be used by query_objlist() */
-    switch (c) {
-    case 'B':
-        before = "known to be blessed ";
-        break;
-    case 'U':
-        before = "known to be uncursed ";
-        break;
-    case 'C':
-        before = "known to be cursed ";
-        break;
-    case 'X':
-        after = " whose blessed/uncursed/cursed status is unknown";
-        break; /* better phrasing is desirable */
-    case 'P':
-        after = " that were just picked up";
-        break;
-    default:
-        /* 'c' is an object class, because we've already handled
-           all the non-class letters which were put into 'types[]';
-           could/should move object class names[] array from below
-           to somewhere above so that we can access it here (via
-           lcase(strcpy(classnamebuf, names[(int) c]))), but the
-           game-play value of doing so is low... */
-        before = "such ";
-        break;
-    }
 
     if (traditional) {
         if (strchr(types, c) > strchr(types, '\033')) {
@@ -4176,6 +4220,12 @@ dotypeinv(void)
                 You("have no objects that were just picked up.");
                 break;
             default:
+                /* 'c' is an object class, because we've already handled
+                   all the non-class letters which were put into 'types[]';
+                   could/should move object class names[] array from below
+                   to somewhere above so that we can access it here (via
+                   lcase(strcpy(classnamebuf, names[(int) c]))), but the
+                   game-play value of doing so is low... */
                 You("have no such objects.");
                 break;
             }
@@ -4183,15 +4233,26 @@ dotypeinv(void)
         }
         gt.this_type = oclass; /* extra input for this_type_only() */
     }
-    if (strchr("BUCXP", c)) {
-        /* the before and after phrases for "you have no..." can both be
-           treated as mutually-exclusive suffices when creating a title */
-        Sprintf(title, "Items %s", (before && *before) ? before : after);
-        /* get rid of trailing space from 'before' and double-space from
-           'after's leading space */
-        (void) mungspaces(title);
-        Strcat(title, ":"); /* after removing unwanted trailing space */
-        gt.this_title = title;
+    /* a title to be used by query_objlist() */
+    switch (c) {
+    case 'B':
+        gt.this_title = "Items known to be blessed:";
+        break;
+    case 'U':
+        gt.this_title = "Items known to be uncursed:";
+        break;
+    case 'C':
+        gt.this_title = "Items known to be cursed:";
+        break;
+    case 'X':
+        gt.this_title
+            = "Items whose blessed/uncursed/cursed status is unknown:";
+        break; /* better phrasing is desirable */
+    case 'P':
+        gt.this_title = "Items that were just picked up:";
+        break;
+    default:
+        break;
     }
 
     if (query_objlist((char *) 0, &gi.invent,
@@ -4304,7 +4365,6 @@ look_here(
 {
     struct obj *otmp;
     struct trap *trap;
-    const char *verb = Blind ? "feel" : "see";
     const char *dfeature = (char *) 0;
     char fbuf[BUFSZ], fbuf2[BUFSZ];
     winid tmpwin;
@@ -4319,6 +4379,8 @@ look_here(
     skip_objects = (flags.pile_limit > 0 && obj_cnt >= flags.pile_limit);
     if (u.uswallow) {
         struct monst *mtmp = u.ustuck;
+        const char *whose = s_suffix(mon_nam(mtmp)),
+                   *inside = mbodypart(mtmp, STOMACH);
 
         /*
          * FIXME?
@@ -4335,11 +4397,11 @@ look_here(
          *  something along the lines of "because it's worn on the outside
          *  so is unreachable from in here...").
          */
-        Sprintf(fbuf, "Contents of %s %s", s_suffix(mon_nam(mtmp)),
-                mbodypart(mtmp, STOMACH));
-        /* Skip "Contents of " by using fbuf index 12 */
-        You("%s to %s what is lying in %s.", Blind ? "try" : "look around",
-            verb, &fbuf[12]);
+        i18n_snprintf_fit(fbuf, sizeof fbuf, "Contents of %s %s:", whose,
+                          inside);
+        You(Blind ? "try to feel what is lying in %s %s."
+                  : "look around to see what is lying in %s %s.",
+            whose, inside);
         otmp = mtmp->minvent;
         if (otmp) {
             for (; otmp; otmp = otmp->nobj) {
@@ -4348,23 +4410,16 @@ look_here(
                 if (otmp->otyp == CORPSE)
                     feel_cockatrice(otmp, FALSE);
             }
-            if (Blind)
-                Strcpy(fbuf, "You feel");
-            Strcat(fbuf, ":");
-            (void) display_minventory(mtmp, MINV_ALL | PICK_NONE, fbuf);
+            (void) display_minventory(mtmp, MINV_ALL | PICK_NONE,
+                                      Blind ? "You feel:" : fbuf);
         } else {
             You(Blind ? "feel no objects here." : "see no objects here.");
         }
         return (!!Blind ? ECMD_TIME : ECMD_OK);
     }
     if (!skip_objects) {
-        NhRegion *reg;
-        char regbuf[QBUFSZ];
+        NhRegion *reg = visible_region_at(u.ux, u.uy);
 
-        regbuf[0] = '\0';
-        if ((reg = visible_region_at(u.ux, u.uy)) != 0)
-            Sprintf(regbuf, "a %s cloud",
-                    reg_damg(reg) ? "poison gas" : "vapor");
         if ((trap = t_at(u.ux, u.uy)) != 0 && !trap->tseen)
             trap = (struct trap *) NULL;
 
@@ -5394,11 +5449,18 @@ doorganize_core(struct obj *obj)
 
     /* get 'to' slot to use as destination */
     if (!splitting)
-        Strcpy(qbuf, "Adjust letter");
+        i18n_snprintf_fit(qbuf, sizeof qbuf,
+                          gi.invent
+                              ? "Adjust letter to what [%s] (? see used"
+                                " letters)?"
+                              : "Adjust letter to what [%s]?",
+                          lets);
     else /* note: splitting->quan is the amount being left in original slot */
-        Sprintf(qbuf, "Split %ld", obj->quan);
-    Sprintf(eos(qbuf), " to what [%s]%s?", lets,
-            gi.invent ? " (? see used letters)" : "");
+        i18n_snprintf_fit(qbuf, sizeof qbuf,
+                          gi.invent
+                              ? "Split %ld to what [%s] (? see used letters)?"
+                              : "Split %ld to what [%s]?",
+                          obj->quan, lets);
     for (trycnt = 1; ; ++trycnt) {
         let = !isgold ? yn_function(qbuf, (char *) 0, '\0', TRUE) : GOLD_SYM;
         if (let == '?' || let == '*') {
@@ -5600,7 +5662,7 @@ struct obj *
 display_minventory(
     struct monst *mon, /* monster whose minvent we're showing */
     int dflags,        /* control over what to display */
-    char *title)       /* menu title */
+    const char *title) /* menu title */
 {
     struct obj *ret;
     char tmp[QBUFSZ];
@@ -5612,8 +5674,9 @@ display_minventory(
         have_any = (have_inv || incl_hero),
         pickings = (dflags & MINV_PICKMASK);
 
-    Sprintf(tmp, "%s %s:", s_suffix(noit_Monnam(mon)),
-            do_all ? "possessions" : "armament");
+    i18n_snprintf_fit(tmp, sizeof tmp,
+                      do_all ? "%s possessions:" : "%s armament:",
+                      s_suffix(noit_Monnam(mon)));
 
     if (do_all ? have_any : (mon->misc_worn_check || MON_WEP(mon))) {
         /* Fool the 'weapon in hand' routine into
@@ -5760,7 +5823,8 @@ display_binventory(coordxy x, coordxy y, boolean as_if_seen)
 {
     struct obj *obj;
     char qbuf[QBUFSZ];
-    const char *underwhat = "here";
+    /* "buried here", but vary if we've already shown underwater items */
+    const char *buried = "Things that are buried here:";
     menu_item *selected = 0;
     int n, n2 = 0;
 
@@ -5783,15 +5847,18 @@ display_binventory(coordxy x, coordxy y, boolean as_if_seen)
             /* "pair of boots" is singular but "beneath it" sounds strange */
             if (pair_of(obj))
                 more_than_1 = TRUE;
-            underwhat = more_than_1 ? "under them" : "beneath it";
+            buried = more_than_1 ? "Things that are buried under them:"
+                                 : "Things that are buried beneath it:";
         } else {
-            Sprintf(qbuf, "Things that are under the %s here:", seen_liquid);
+            i18n_snprintf_fit(qbuf, sizeof qbuf,
+                              "Things that are under the %s here:",
+                              seen_liquid);
             if (query_objlist(qbuf, &svl.level.objects[x][y], BY_NEXTHERE,
                               &selected, PICK_NONE, allow_all) > 0)
                 free((genericptr_t) selected), selected = 0;
             for (n2 = 0; obj; obj = obj->nexthere)
                 ++n2;
-            underwhat = "beneath them";
+            buried = "Things that are buried beneath them:";
         }
     }
 
@@ -5806,9 +5873,7 @@ display_binventory(coordxy x, coordxy y, boolean as_if_seen)
     if (n) {
         go.only.x = x;
         go.only.y = y;
-        /* "buried here", but vary if we've already shown underwater items */
-        Sprintf(qbuf, "Things that are buried %s:", underwhat);
-        if (query_objlist(qbuf, &svl.level.buriedobjlist, INVORDER_SORT,
+        if (query_objlist(buried, &svl.level.buriedobjlist, INVORDER_SORT,
                           &selected, PICK_NONE, only_here) > 0)
             free((genericptr_t) selected);
         go.only.x = go.only.y = 0;

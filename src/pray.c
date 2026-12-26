@@ -348,8 +348,12 @@ worst_cursed_item(void)
     return otmp;
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 staticfn void
-fix_curse_trouble(struct obj *otmp, const char *what)
+fix_curse_trouble(
+    struct obj *otmp,
+    const char *what) /* message for a ring, format for the color, or Null */
 {
     if (!otmp) {
         impossible("fix_curse_trouble: nothing to uncurse.");
@@ -363,7 +367,7 @@ fix_curse_trouble(struct obj *otmp, const char *what)
     }
     if (!Blind || (otmp == ublindf && Blindfolded_only)) {
         if (what)
-            pline("%s %s.", what, hcolor(NH_AMBER));
+            pline(what, hcolor(NH_AMBER));
         else
             pline(is_plural(otmp) ? "%s softly glow %s."
                                   : "%s softly glows %s.",
@@ -375,14 +379,17 @@ fix_curse_trouble(struct obj *otmp, const char *what)
     update_inventory();
 }
 
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 staticfn void
 fix_worst_trouble(int trouble)
 {
     int i, maxhp;
     struct obj *otmp = 0;
     const char *what = (const char *) 0;
-    static NEARDATA const char leftglow[] = "Your left ring softly glows",
-                               rightglow[] = "Your right ring softly glows";
+    static NEARDATA const char
+        leftglow[] = "Your left ring softly glows %s.",
+        rightglow[] = "Your right ring softly glows %s.";
 
     switch (trouble) {
     case TROUBLE_STONED:
@@ -559,26 +566,28 @@ fix_worst_trouble(int trouble)
         encumber_msg();
         break;
     case TROUBLE_BLIND: { /* handles deafness as well as blindness */
-        char msgbuf[BUFSZ];
-        const char *eyes = body_part(EYE);
+        char eyes[BUFSZ];
         boolean cure_deaf = (HDeaf & TIMEOUT) ? TRUE : FALSE;
 
-        msgbuf[0] = '\0';
+        eyes[0] = '\0';
         if (Blinded) {
+            Strcpy(eyes, body_part(EYE));
             if (eyecount(gy.youmonst.data) != 1)
-                eyes = makeplural(eyes);
-            Sprintf(msgbuf, "Your %s %s better", eyes, vtense(eyes, "feel"));
+                Strcpy(eyes, makeplural(eyes));
             u.ucreamed = 0;
             make_blinded(0L, FALSE);
         }
         if (cure_deaf) {
             make_deaf(0L, FALSE);
-            if (!Deaf)
-                Sprintf(eos(msgbuf), "%s can hear again",
-                        !*msgbuf ? "You" : " and you");
+            if (Deaf)
+                cure_deaf = FALSE; /* there's another reason for it */
         }
-        if (*msgbuf)
-            pline("%s.", msgbuf);
+        if (*eyes)
+            Your(cure_deaf ? "%s %s better and you can hear again."
+                           : "%s %s better.",
+                 eyes, vtense(eyes, "feel"));
+        else if (cure_deaf)
+            You("can hear again.");
         break;
     }
     case TROUBLE_WOUNDED_LEGS:
@@ -1070,7 +1079,9 @@ give_spell(void)
         if ((spe_let = force_learn_spell(otmp->otyp)) != '\0') {
             /* for spellbook class, OBJ_NAME() yields the name of
                the spell rather than "spellbook of <spell-name>" */
-            const char *spe_name = OBJ_NAME(objects[otmp->otyp]);
+            const char *spe_name = i18n_term("spell",
+                                             OBJ_NAME(objects[otmp->otyp]),
+                                             1L);
 
             if (spe_knowledge == spe_Unknown) /* prior to learning */
                 /* appending "spell 'a'" seems slightly silly but
@@ -1212,36 +1223,49 @@ pleased(aligntyp g_align)
         case 1:
             if (uwep && (welded(uwep) || uwep->oclass == WEAPON_CLASS
                          || is_weptool(uwep))) {
-                char repair_buf[BUFSZ];
-
-                *repair_buf = '\0';
-                if (uwep->oeroded || uwep->oeroded2)
-                    Sprintf(repair_buf, " and %s now as good as new",
-                            otense(uwep, "are"));
+                boolean plural = is_plural(uwep),
+                        repaired = (uwep->oeroded || uwep->oeroded2);
 
                 if (uwep->cursed) {
                     if (!Blind) {
-                        pline("%s %s%s.", Yobjnam2(uwep, "softly glow"),
-                              hcolor(NH_AMBER), repair_buf);
+                        if (repaired)
+                            pline(plural
+                             ? "%s softly glow %s and are now as good as new."
+                            : "%s softly glows %s and is now as good as new.",
+                                  Yobjnam2(uwep, (char *) 0),
+                                  hcolor(NH_AMBER));
+                        else
+                            pline(plural ? "%s softly glow %s."
+                                         : "%s softly glows %s.",
+                                  Yobjnam2(uwep, (char *) 0),
+                                  hcolor(NH_AMBER));
                         iflags.last_msg = PLNMSG_OBJ_GLOWS;
                     } else
                         You_feel("the power of %s over %s.", u_gname(),
                                  yname(uwep));
                     uncurse(uwep);
                     uwep->bknown = 1; /* ok to bypass set_bknown() */
-                    *repair_buf = '\0';
+                    repaired = FALSE;
                 } else if (!uwep->blessed) {
                     if (!Blind) {
-                        pline("%s with %s aura%s.",
-                              Yobjnam2(uwep, "softly glow"),
-                              an(hcolor(NH_LIGHT_BLUE)), repair_buf);
+                        if (repaired)
+                            pline(plural
+              ? "%s softly glow with %s aura and are now as good as new."
+              : "%s softly glows with %s aura and is now as good as new.",
+                                  Yobjnam2(uwep, (char *) 0),
+                                  an(hcolor(NH_LIGHT_BLUE)));
+                        else
+                            pline(plural ? "%s softly glow with %s aura."
+                                         : "%s softly glows with %s aura.",
+                                  Yobjnam2(uwep, (char *) 0),
+                                  an(hcolor(NH_LIGHT_BLUE)));
                         iflags.last_msg = PLNMSG_OBJ_GLOWS;
                     } else
                         You_feel("the blessing of %s over %s.", u_gname(),
                                  yname(uwep));
                     bless(uwep);
                     uwep->bknown = 1; /* ok to bypass set_bknown() */
-                    *repair_buf = '\0';
+                    repaired = FALSE;
                 }
 
                 /* fix any rust/burn/rot damage, but don't protect
@@ -1250,7 +1274,7 @@ pleased(aligntyp g_align)
                     uwep->oeroded = uwep->oeroded2 = 0;
                     /* only give this message if we didn't just bless
                        or uncurse (which has already given a message) */
-                    if (*repair_buf)
+                    if (repaired)
                         pline("%s as good as new!",
                               Yobjnam2(uwep, Blind ? "feel" : "look"));
                 }
@@ -1538,13 +1562,13 @@ offer_too_soon(aligntyp altaralign)
         gods_upset(A_NONE); /* Moloch becomes angry */
         return;
     }
-    You_feel("%s.", Hallucination
-                    ? "homesick"
-                    /* if on track, give a big hint */
-                    : (altaralign == u.ualign.type)
-                        ? "an urge to return to the surface"
-                        /* else headed towards celestial disgrace */
-                        : "ashamed");
+    You_feel(Hallucination
+             ? "homesick."
+             /* if on track, give a big hint */
+             : (altaralign == u.ualign.type)
+                 ? "an urge to return to the surface."
+                 /* else headed towards celestial disgrace */
+                 : "ashamed.");
 }
 
 void
@@ -1764,7 +1788,8 @@ sacrifice_your_race(
         return;
     } else if (altaralign != A_CHAOTIC && altaralign != A_NONE) {
         /* curse the lawful/neutral altar */
-        pline_The("altar is stained with %s blood.", gu.urace.adj);
+        pline_The("altar is stained with %s blood.",
+                  urace_shown(RW_ADJ, FALSE));
         levl[u.ux][u.uy].altarmask = AM_CHAOTIC;
         newsym(u.ux, u.uy); /* in case Invisible to self */
         angry_priest();
@@ -1782,12 +1807,12 @@ sacrifice_your_race(
             levl[u.ux][u.uy].altarmask = 0;
             newsym(u.ux, u.uy);
             angry_priest();
-            demonless_msg = "cloud dissipates";
+            demonless_msg = "The cloud dissipates.";
         } else {
             /* either you're chaotic or altar is Moloch's or both */
             pline_The("blood covers the altar!");
             change_luck(altaralign == A_NONE ? -2 : 2);
-            demonless_msg = "blood coagulates";
+            demonless_msg = "The blood coagulates.";
         }
         if ((pm = dlord(altaralign)) != NON_PM
             && (dmon = makemon(&mons[pm], u.ux, u.uy, MM_NOMSG))
@@ -1805,7 +1830,7 @@ sacrifice_your_race(
             gm.multi_reason = "being terrified of a demon";
             gn.nomovemsg = 0;
         } else
-            pline_The("%s.", demonless_msg);
+            pline1(demonless_msg);
     }
 
     if (u.ualign.type != A_CHAOTIC) {

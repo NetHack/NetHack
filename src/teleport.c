@@ -1089,10 +1089,10 @@ dotele(
             /* casting isn't inhibited by being Stunned (...it ought to be) */
             castit = (knownsp >= spe_Fresh && !Confusion);
             if (!castit && !break_the_rules) {
-                You("%s.", (!Teleportation ? ((knownsp != spe_Unknown)
-                                              ? "can't cast that spell"
-                                              : "don't know that spell")
-                            : "are not able to teleport at will"));
+                You(!Teleportation ? ((knownsp != spe_Unknown)
+                                      ? "can't cast that spell."
+                                      : "don't know that spell.")
+                    : "are not able to teleport at will.");
                 return 0;
             }
         }
@@ -1123,15 +1123,18 @@ dotele(
         } else
 #endif
         if (u.uhunger <= 10) {
-            cantdoit = "are too weak from hunger";
+            cantdoit = castit
+                           ? "are too weak from hunger for a teleport spell."
+                           : "are too weak from hunger to teleport.";
         } else if (ACURR(A_STR) < 4) {
-            cantdoit = "lack the strength";
+            cantdoit = castit ? "lack the strength for a teleport spell."
+                              : "lack the strength to teleport.";
         } else if (energy > u.uen) {
-            cantdoit = "lack the energy";
+            cantdoit = castit ? "lack the energy for a teleport spell."
+                              : "lack the energy to teleport.";
         }
         if (cantdoit) {
-            You("%s %s.", cantdoit,
-                castit ? "for a teleport spell" : "to teleport");
+            You1(cantdoit);
             return 0;
         } else if (check_capacity(
                        "Your concentration falters from carrying so much.")) {
@@ -1365,9 +1368,9 @@ level_tele(void)
         if (svk.killer.name[0]) {
             ; /* arrival in heaven is pending */
         } else if (Levitation) {
-            escape_by_flying = "float gently down to earth";
+            escape_by_flying = "float gently down to earth.";
         } else if (Flying) {
-            escape_by_flying = "fly down to the ground";
+            escape_by_flying = "fly down to the ground.";
         } else {
             pline("Unfortunately, you don't know how to fly.");
             You("plummet a few thousand feet to your death.");
@@ -1388,13 +1391,13 @@ level_tele(void)
         done(DIED);
         /* can only get here via life-saving (or declining to die in
            explore|debug mode); the hero has now left the dungeon... */
-        escape_by_flying = "find yourself back on the surface";
+        escape_by_flying = "find yourself back on the surface.";
         u.uz = lsav; /* restore u.uz so escape code works */
     }
 
     /* calls done(ESCAPED) if newlevel==0 */
     if (escape_by_flying) {
-        You("%s.", escape_by_flying);
+        You1(escape_by_flying);
         /* [dlevel used to be set to 1, but it doesn't make sense to
             teleport out of the dungeon and float or fly down to the
             surface but then actually arrive back inside the dungeon] */

@@ -44,7 +44,7 @@ staticfn int trapeffect_vibrating_square(struct monst *, struct trap *,
 staticfn int trapeffect_selector(struct monst *, struct trap *, unsigned);
 staticfn char *trapnote(struct trap *, boolean);
 staticfn void selftouch_msg(const char *, struct obj *);
-staticfn void statue_msg(int, boolean, int, const char *);
+staticfn void statue_msg(int, boolean, const char *);
 staticfn int choose_trapnote(struct trap *);
 staticfn int steedintrap(struct trap *, struct obj *);
 staticfn void launch_drop_spot(struct obj *, coordxy, coordxy);
@@ -71,6 +71,9 @@ staticfn int try_lift(struct monst *, struct trap *, int, boolean);
 staticfn int help_monster_out(struct monst *, struct trap *);
 staticfn void disarm_box(struct obj *, boolean, boolean);
 staticfn void untrap_box(struct obj *, boolean, boolean);
+staticfn void untrap_out_of_reach(const char *, int, boolean);
+staticfn char *trap_holding(char *, size_t, const char *, const char *)
+                                                                NONNULLARG14;
 #if 0
 staticfn void join_adjacent_pits(struct trap *);
 #endif
@@ -116,8 +119,11 @@ burnarmor(struct monst *victim)
             item = hitting_u ? uarmh : which_armor(victim, W_ARMH);
             if (item) {
                 mat_idx = objects[item->otyp].oc_material;
-                Sprintf(buf, "%s %s", materialnm[mat_idx],
-                        helm_simple_name(item));
+                if (i18n_names()) /* the material is only an English word */
+                    Strcpy(buf, helm_simple_name(item));
+                else
+                    Sprintf(buf, "%s %s", materialnm[mat_idx],
+                            helm_simple_name(item));
             }
             if (!burn_dmg(item, item ? buf : "helmet"))
                 continue;
@@ -135,21 +141,21 @@ burnarmor(struct monst *victim)
             }
             item = hitting_u ? uarmu : which_armor(victim, W_ARMU);
             if (item)
-                (void) burn_dmg(item, "shirt");
+                (void) burn_dmg(item, i18n_term("garment", "shirt", 1L));
             return TRUE;
         case 2:
             item = hitting_u ? uarms : which_armor(victim, W_ARMS);
-            if (!burn_dmg(item, "wooden shield"))
+            if (!burn_dmg(item, i18n_term("garment", "wooden shield", 1L)))
                 continue;
             break;
         case 3:
             item = hitting_u ? uarmg : which_armor(victim, W_ARMG);
-            if (!burn_dmg(item, "gloves"))
+            if (!burn_dmg(item, i18n_term("garment", "gloves", 1L)))
                 continue;
             break;
         case 4:
             item = hitting_u ? uarmf : which_armor(victim, W_ARMF);
-            if (!burn_dmg(item, "boots"))
+            if (!burn_dmg(item, i18n_term("garment", "boots", 1L)))
                 continue;
             break;
         }
@@ -983,28 +989,18 @@ fall_through(
                   !td ? msgbuf : (char *) 0);
 }
 
-#define STATUE_NAMED 0 /* the statue is named by an argument */
-#define STATUE_THE 1   /* it is "the statue" */
-#define STATUE_A 2     /* it is "a statue" */
-
 /* what happens to a statue: how is 0 it disappears, 1 it turns into flesh,
-   2 it moves, 3 it comes to life; "the statue" and "a statue" are part of
-   the format, any other name is the argument */
+   2 it moves, 3 it comes to life; name can be Null, for "a statue", when
+   it should have been shattered */
 staticfn void
-statue_msg(int how, boolean shatter, int kind, const char *name)
+statue_msg(int how, boolean shatter, const char *name)
 {
     if (!shatter) {
-        if (kind == STATUE_THE)
-            pline(how == 0 ? "The statue disappears!"
-                  : how == 1 ? "The statue turns into flesh!"
-                    : how == 2 ? "The statue moves!"
-                      : "The statue comes to life!");
-        else
-            pline(how == 0 ? "%s disappears!"
-                  : how == 1 ? "%s turns into flesh!"
-                    : how == 2 ? "%s moves!"
-                      : "%s comes to life!", name);
-    } else if (kind == STATUE_A) {
+        pline(how == 0 ? "%s disappears!"
+              : how == 1 ? "%s turns into flesh!"
+                : how == 2 ? "%s moves!"
+                  : "%s comes to life!", name);
+    } else if (!name) {
         pline(how == 0 ? "Instead of shattering, a statue suddenly disappears!"
               : how == 1
                 ? "Instead of shattering, a statue suddenly turns into flesh!"
@@ -1063,7 +1059,6 @@ animate_statue(
                         && (statue->spe & CORPSTAT_HISTORIC) != 0),
             golem_xform = FALSE, use_saved_traits;
     int comes_to_life;
-    char statuename[BUFSZ], tmpbuf[BUFSZ];
 
     if (cant_revive(&mnum, TRUE, statue)) {
         /* mnum has changed; we won't be animating this statue as itself */
@@ -1152,25 +1147,20 @@ animate_statue(
                wasn't any living shk when statue was picked up) */
             && (mon != shkp || carried(statue))) {
             /* yname() is shk_your() and xname() in one, in the language */
-            statue_msg(comes_to_life, FALSE, STATUE_NAMED,
-                       upstart(yname(statue)));
+            statue_msg(comes_to_life, FALSE, upstart(yname(statue)));
         } else {
-            (void) shk_your(tmpbuf, statue);
-            if (!strcmp(tmpbuf, "the ")) {
-                statue_msg(comes_to_life, FALSE, STATUE_THE, "");
-            } else {
-                Snprintf(statuename, sizeof statuename, "%sstatue", tmpbuf);
-                statue_msg(comes_to_life, FALSE, STATUE_NAMED,
-                           upstart(statuename));
-            }
+            statue_msg(comes_to_life, FALSE,
+                       upstart(owned_name(statue,
+                                          i18n_term("object", "statue",
+                                                    1L))));
         }
     } else if (Hallucination) { /* They don't know it's a statue */
         pline_The("%s suddenly seems more animated.", rndmonnam((char *) 0));
     } else if (cause == ANIMATE_SHATTER) {
         if (cansee(x, y))
-            statue_msg(comes_to_life, TRUE, STATUE_NAMED, yname(statue));
+            statue_msg(comes_to_life, TRUE, yname(statue));
         else
-            statue_msg(comes_to_life, TRUE, STATUE_A, "");
+            statue_msg(comes_to_life, TRUE, (const char *) 0);
     } else { /* cause == ANIMATE_NORMAL */
         set_msg_xy(x, y);
         You("find %s posing as a statue.",
@@ -1962,7 +1952,8 @@ trapeffect_rust_trap(
             break;
         case 1:
             pline("A gush of water hits your left %s!", body_part(ARM));
-            if (water_damage(uarms, "shield", TRUE) != ER_NOTHING)
+            if (water_damage(uarms, i18n_term("garment", "shield", 1L), TRUE)
+                != ER_NOTHING)
                 break;
             if (u.twoweap || (uwep && bimanual(uwep)))
                 (void) water_damage(u.twoweap ? uswapwep : uwep, 0, TRUE);
@@ -1988,7 +1979,8 @@ trapeffect_rust_trap(
             else if (uarm)
                 (void) water_damage(uarm, suit_simple_name(uarm), TRUE);
             else if (uarmu)
-                (void) water_damage(uarmu, "shirt", TRUE);
+                (void) water_damage(uarmu, i18n_term("garment", "shirt", 1L),
+                                    TRUE);
         }
         update_inventory();
 
@@ -2021,7 +2013,8 @@ trapeffect_rust_trap(
                 pline_mon(mtmp, "A gush of water hits %s's left %s!",
                           mon_nam(mtmp), mbodypart(mtmp, ARM));
             target = which_armor(mtmp, W_ARMS);
-            if (water_damage(target, "shield", TRUE) != ER_NOTHING)
+            if (water_damage(target, i18n_term("garment", "shield", 1L), TRUE)
+                != ER_NOTHING)
                 break;
             target = MON_WEP(mtmp);
             if (target && bimanual(target))
@@ -2051,7 +2044,8 @@ trapeffect_rust_trap(
                 (void) water_damage(target, suit_simple_name(target),
                                     TRUE);
             else if ((target = which_armor(mtmp, W_ARMU)) != 0)
-                (void) water_damage(target, "shirt", TRUE);
+                (void) water_damage(target, i18n_term("garment", "shirt", 1L),
+                                    TRUE);
         }
 
         if (completelyrusts(mptr)) {
@@ -2823,7 +2817,9 @@ trapeffect_anti_magic(
             if (DEADMONSTER(mtmp))
                 monkilled(mtmp,
                           in_sight
-                          ? "compression from an anti-magic field"
+                          ? i18n_term("zap",
+                                      "compression from an anti-magic field",
+                                      1L)
                           : (const char *) 0,
                           -AD_MAGM);
             if (DEADMONSTER(mtmp))
@@ -5161,10 +5157,12 @@ acid_damage(struct obj *obj)
             ) {
             if (!Blind) {
                 if (victim == &gy.youmonst)
-                    Your("%s.", aobjnam(obj, "fade"));
+                    Your(is_plural(obj) ? "%s fade." : "%s fades.",
+                         aobjnam(obj, (char *) 0));
                 else if (vismon)
-                    pline("%s %s.", s_suffix(Monnam(victim)),
-                          aobjnam(obj, "fade"));
+                    pline(is_plural(obj) ? "%s %s fade." : "%s %s fades.",
+                          s_suffix(Monnam(victim)),
+                          aobjnam(obj, (char *) 0));
             }
         }
         obj->otyp = SCR_BLANK_PAPER;
@@ -5504,39 +5502,48 @@ rnd_nextto_goodpos(coordxy *x, coordxy *y, struct monst *mtmp)
 void
 back_on_ground(boolean rescued)
 {
-    const char *preposit = (Levitation || Flying) ? "over" : "on",
-               *surf, *you_are_back;
+    const char *surfeng, *surf;
     char icebuf[QBUFSZ];
+    boolean over = (Levitation || Flying), inside = FALSE;
 
-    /* the sentence is built in English from the name of the surface */
+    /* the English name of the surface decides how the sentence goes */
     i18n_names_suspend(1);
-    surf = surface(u.ux, u.uy);
+    surfeng = surface(u.ux, u.uy);
     i18n_names_suspend(-1);
+    surf = i18n_term("terrain", surfeng, 1L);
+    if (surf == surfeng)
+        surf = i18n_term("liquid", surfeng, 1L);
     if (is_ice(u.ux, u.uy)) {
         /* "on ice" */
-        surf = ice_descr(u.ux, u.uy, icebuf);
-    } else if (!strcmpi(surf, "floor") || !strcmpi(surf, "ground")) {
+        surf = featname(ice_descr(u.ux, u.uy, icebuf));
+    } else if (!strcmpi(surfeng, "floor") || !strcmpi(surfeng, "ground")) {
         /* "on solid ground" */
-        surf = "solid ground";
-    } else if (!strcmpi(surf, "bridge") || !strcmpi(surf, "altar")
-               || !strcmpi(surf, "headstone")) {
+        surf = i18n_term("terrain", "solid ground", 1L);
+    } else if (!strcmpi(surfeng, "bridge") || !strcmpi(surfeng, "altar")
+               || !strcmpi(surfeng, "headstone")) {
         /* "on a bridge" */
         surf = an(surf);
-    } else if (!strcmpi(surf, "stairs") || !strcmpi(surf, "lava")
-               || !strcmpi(surf, "bottom")) {
+    } else if (!strcmpi(surfeng, "stairs") || !strcmpi(surfeng, "lava")
+               || !strcmpi(surfeng, "bottom")) {
         /* "on the stairs" */
         surf = the(surf);
     } else { /* "cloud", "air", "air bubble", "wall", "fountain", "doorway" */
         /* "in a cloud", "in the air" */
-        surf = !strcmp(surf, "air") ? the(surf) : an(surf);
-        preposit = "in";
+        surf = !strcmp(surfeng, "air") ? the(surf) : an(surf);
+        inside = TRUE;
     }
-    if (rescued) {
-        you_are_back = "You find yourself";
-    } else {
-        you_are_back = flags.verbose ? "You are back" : "Back";
-    }
-    pline("%s %s %s.", you_are_back, preposit, surf);
+    if (rescued)
+        You(inside ? "find yourself in %s."
+            : over ? "find yourself over %s."
+              : "find yourself on %s.", surf);
+    else if (flags.verbose)
+        You(inside ? "are back in %s."
+            : over ? "are back over %s."
+              : "are back on %s.", surf);
+    else
+        pline(inside ? "Back in %s."
+              : over ? "Back over %s."
+                : "Back on %s.", surf);
     iflags.last_msg = PLNMSG_BACK_ON_GROUND;
 }
 
@@ -5740,29 +5747,26 @@ drown(void)
 void
 drain_en(int n, boolean max_already_drained)
 {
-    const char *mesg;
-    char punct = max_already_drained ? '!' : '.';
+    boolean exclaim = max_already_drained, /* "!" rather than "." */
+            gone = (u.uenmax < 1); /* energy is completely gone */
 
     /*
      * FIXME?
      *  u.uenmax should probably have a higher minimum than 0;
      *  perhaps u.ulevel or (u.ulevel + 1) / 2
      */
-    if (u.uenmax < 1) {
-        /* energy is completely gone */
+    if (gone) {
         if (u.uen || u.uenmax) { /* paranoia */
             u.uen = u.uenmax = 0;
             disp.botl = TRUE;
         }
-        mesg = "momentarily lethargic";
     } else {
         /* throttle further loss a bit when there's not much left to lose */
         if (n > (u.uen + u.uenmax) / 3)
             n = rnd(n);
 
-        mesg = "your magical energy drain away";
         if (n > u.uen)
-            punct = '!';
+            exclaim = TRUE;
 
         u.uen -= n;
         if (u.uen < 0) {
@@ -5779,7 +5783,12 @@ drain_en(int n, boolean max_already_drained)
     }
     /* after manipulating u.uen,uenmax and setting context.botl, so
        that You_feel() -> pline() will update status before the message */
-    You_feel("%s%c", mesg, punct);
+    if (gone)
+        You_feel(exclaim ? "momentarily lethargic!"
+                         : "momentarily lethargic.");
+    else
+        You_feel(exclaim ? "your magical energy drain away!"
+                         : "your magical energy drain away.");
 }
 
 /* the #untrap command - disarm a trap */
@@ -5805,14 +5814,18 @@ could_untrap(boolean verbosely, boolean check_floor)
                || !gy.youmonst.data->mmove) {
         Strcpy(buf, "And just how do you expect to do that?");
     } else if (u.ustuck && sticks(gy.youmonst.data)) {
-        Sprintf(buf, "You'll have to let go of %s first.", mon_nam(u.ustuck));
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "You'll have to let go of %s first.",
+                          mon_nam(u.ustuck));
     } else if (u.ustuck || (welded(uwep) && bimanual(uwep))) {
-        Sprintf(buf, "Your %s seem to be too busy for that.",
-                makeplural(body_part(HAND)));
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "Your %s seem to be too busy for that.",
+                          makeplural(body_part(HAND)));
     } else if (check_floor && !can_reach_floor(FALSE)) {
         /* only checked here for autounlock of chest/box and that will
            be !verbosely so precise details of the message don't matter */
-        Sprintf(buf, "You can't reach the %s.", surface(u.ux, u.uy));
+        i18n_snprintf_fit(buf, sizeof buf, "You can't reach the %s.",
+                          surface(u.ux, u.uy));
     }
     if (buf[0]) {
         if (verbosely)
@@ -6418,7 +6431,7 @@ untrap(
     struct trap *ttmp;
     struct monst *mtmp;
     const char *trapdescr;
-    boolean here, useplural, deal_with_floor_trap,
+    boolean here, deal_with_floor_trap,
             confused = (Confusion || Hallucination),
             trap_skipped = FALSE, autounlock_door = FALSE;
     int boxcnt = 0;
@@ -6467,20 +6480,8 @@ untrap(
     if (autounlock_door) {
         ; /* skip a bunch */
     } else if (!deal_with_floor_trap) {
-        *the_trap = '\0';
-        if (ttmp)
-            Strcat(the_trap, an(trapdescr));
-        if (ttmp && boxcnt)
-            Strcat(the_trap, " and ");
-        if (boxcnt)
-            Strcat(the_trap, (boxcnt == 1) ? "a container" : "containers");
-        useplural = ((ttmp && boxcnt > 0) || boxcnt > 1);
-        /* note: boxcnt and useplural will always be 0 for !here case */
-        if (ttmp || boxcnt)
-            There("%s %s %s but you can't reach %s%s.",
-                  useplural ? "are" : "is", the_trap, here ? "here" : "there",
-                  useplural ? "them" : "it",
-                  u.usteed ? " while mounted" : "");
+        /* note: boxcnt will always be 0 for !here case */
+        untrap_out_of_reach(trapdescr, boxcnt, here);
         trap_skipped = (ttmp != 0);
     } else { /* deal_with_floor_trap */
 
@@ -6497,14 +6498,15 @@ untrap(
                     trap_skipped = TRUE;
                     deal_with_floor_trap = FALSE;
                 } else {
-                    Snprintf(qbuf, sizeof(qbuf),
-                             "There %s and %s here.  %s %s?",
-                             (boxcnt == 1) ? "is a container"
-                                           : "are containers",
-                             an(trapdescr),
-                             (ttmp->ttyp == WEB) ? "Remove"
-                                                 : "Disarm",
-                             the_trap);
+                    i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                      (ttmp->ttyp == WEB)
+                       ? ((boxcnt == 1)
+                          ? "There is a container and %s here.  Remove %s?"
+                          : "There are containers and %s here.  Remove %s?")
+                       : ((boxcnt == 1)
+                          ? "There is a container and %s here.  Disarm %s?"
+                          : "There are containers and %s here.  Disarm %s?"),
+                                      an(trapdescr), the_trap);
                     switch (ynq(qbuf)) {
                     case 'q':
                         return 0;
@@ -6644,7 +6646,7 @@ untrap(
             if (!force && (confused || Fumbling
                            || rnd(75 + level_difficulty() / 2) > ch)) {
                 You("set it off!");
-                b_trapped("door", FINGER);
+                b_trapped(featname("door"), FINGER);
                 levl[x][y].doormask = D_NODOOR;
                 unblock_point(x, y);
                 newsym(x, y);
@@ -6666,6 +6668,62 @@ untrap(
     }
 }
 
+/* tell what there is to untrap when hero can't reach the floor */
+staticfn void
+untrap_out_of_reach(
+    const char *trapdescr, /* name of a known trap, or Null if none */
+    int boxcnt,            /* containers: 0, 1, or 2 for more than one */
+    boolean here)          /* on hero's spot; if not, there's only a trap */
+{
+    if (trapdescr && boxcnt == 1)
+        There(u.usteed
+    ? "are %s and a container here but you can't reach them while mounted."
+    : "are %s and a container here but you can't reach them.",
+              an(trapdescr));
+    else if (trapdescr && boxcnt)
+        There(u.usteed
+    ? "are %s and containers here but you can't reach them while mounted."
+    : "are %s and containers here but you can't reach them.",
+              an(trapdescr));
+    else if (trapdescr && here)
+        There(u.usteed ? "is %s here but you can't reach it while mounted."
+                       : "is %s here but you can't reach it.",
+              an(trapdescr));
+    else if (trapdescr)
+        There(u.usteed ? "is %s there but you can't reach it while mounted."
+                       : "is %s there but you can't reach it.",
+              an(trapdescr));
+    else if (boxcnt == 1)
+        There(u.usteed
+              ? "is a container here but you can't reach it while mounted."
+              : "is a container here but you can't reach it.");
+    else if (boxcnt)
+        There(u.usteed
+              ? "are containers here but you can't reach them while mounted."
+              : "are containers here but you can't reach them.");
+}
+
+/* "your web", "the pit" or "a bear trap", for openholdingtrap(): the trap's
+   name with one of the_your[], or with "a" or "an" if 'which' is Null */
+staticfn char *
+trap_holding(
+    char *buf,
+    size_t siz,
+    const char *which,
+    const char *trapdescr)
+{
+    char owner[20];
+
+    if (which) {
+        Sprintf(owner, "%s ", which);
+        if (i18n_owned(owner, FALSE, trapdescr, buf, siz) != 1)
+            Snprintf(buf, siz, "%s%s", owner, trapdescr);
+    } else {
+        Snprintf(buf, siz, "%s", an(trapdescr));
+    }
+    return buf;
+}
+
 /* for magic unlocking; returns true if targeted monster (which might
    be hero) gets untrapped; the trap remains intact */
 boolean
@@ -6675,7 +6733,7 @@ openholdingtrap(
                        * otherwise left with its previous value intact */
 {
     struct trap *t, tdummy;
-    char buf[BUFSZ], whichbuf[20];
+    char buf[BUFSZ];
     const char *trapdescr = 0, *which = 0;
     boolean ishero = (mon == &gy.youmonst);
 
@@ -6698,27 +6756,27 @@ openholdingtrap(
 
         switch (u.utraptype) {
         case TT_LAVA:
-            trapdescr = "molten lava";
+            trapdescr = i18n_term("terrain", "molten lava", 1L);
             break;
         case TT_INFLOOR:
             /* solidified lava, so not "floor" even if within a room */
-            trapdescr = "ground";
+            trapdescr = i18n_term("terrain", "ground", 1L);
             break;
         case TT_BURIEDBALL:
-            trapdescr = "your anchor";
-            which = "";
+            trapdescr = i18n_term("trap", "anchor", 1L);
+            which = the_your[1];
             break;
         case TT_BEARTRAP:
         case TT_PIT:
         case TT_WEB:
-            trapdescr = defsyms[(u.utraptype == TT_WEB) ? S_web
-                                : (u.utraptype == TT_PIT) ? S_pit
-                                  : S_bear_trap].explanation;
+            trapdescr = trapname((u.utraptype == TT_WEB) ? WEB
+                                 : (u.utraptype == TT_PIT) ? PIT
+                                   : BEAR_TRAP, TRUE);
             break;
         default:
             /* lint suppression in case 't' is unexpectedly Null
                or u.utraptype has new value we don't know about yet */
-            trapdescr = "trap";
+            trapdescr = i18n_term("trap", "trap", 1L);
             break;
         }
     } else {
@@ -6728,25 +6786,22 @@ openholdingtrap(
         trapdescr = trapname(t->ttyp, FALSE);
     }
     assert(t != NULL);
-    if (!which)
-        which = t->tseen ? the_your[t->madeby_u]
-                         : strchr(vowels, *trapdescr) ? "an" : "a";
-    assert(which != 0);
-    if (*which)
-        which = strcat(strcpy(whichbuf, which), " ");
+    if (!which && t->tseen)
+        which = the_your[t->madeby_u];
+    (void) trap_holding(buf, sizeof buf, which, trapdescr);
 
     if (ishero) {
         if (!u.utrap)
             return FALSE;
         *noticed = TRUE;
-        if (!u.usteed)
-            Strcpy(buf, "You are");
-        else if (u.utraptype == TT_BURIEDBALL)
-            Sprintf(buf, "You and %s are", y_monnam(u.usteed));
-        else
-            Sprintf(buf, "%s is", noit_Monnam(u.usteed));
         /* give release message before untrap in case it triggers a message */
-        pline("%s released from %s%s.", buf, which, trapdescr);
+        if (!u.usteed)
+            You("are released from %s.", buf);
+        else if (u.utraptype == TT_BURIEDBALL)
+            pline("You and %s are released from %s.", y_monnam(u.usteed),
+                  buf);
+        else
+            pline("%s is released from %s.", noit_Monnam(u.usteed), buf);
         /* might float up if Levitation is being unblocked */
         gv.vision_full_recalc = 1; /* vision limits can change (pit escape) */
         reset_utrap(TRUE);
@@ -6758,15 +6813,13 @@ openholdingtrap(
         mon->mtrapped = 0;
         if (canspotmon(mon)) {
             *noticed = TRUE;
-            pline("%s is released from %s%s.", Monnam(mon), which,
-                  trapdescr);
+            pline("%s is released from %s.", Monnam(mon), buf);
         } else if (cansee(t->tx, t->ty) && t->tseen) {
             *noticed = TRUE;
             if (t->ttyp == WEB)
-                pline("%s is released from %s%s.", Something, which,
-                      trapdescr);
+                pline("%s is released from %s.", Something, buf);
             else /* BEAR_TRAP */
-                pline("%s%s opens.", upstart(strcpy(buf, which)), trapdescr);
+                pline("%s opens.", upstart(buf));
         }
         /* might pacify monster if adjacent */
         if (rn2(2) && m_next2u(mon))
@@ -6928,7 +6981,7 @@ chest_trap(
             insider = (*u.ushops && inside_shop(u.ux, u.uy)
                        && *in_rooms(ox, oy, SHOPBASE) == *u.ushops);
 
-            pline("%s!", Tobjnam(obj, "explode"));
+            pline("%s explodes!", Tobjnam(obj, (char *) 0));
             /* suppress user-supplied name(s) here in case the explosion
                turns out to be fatal; 'buf' is passed to losehp() below
                where we'll need to avoid KILLED_BY_AN */
@@ -7050,18 +7103,10 @@ chest_trap(
                 if (Hallucination)
                     pline("What a groovy feeling!");
                 else
-                    /* stagger() gives "stagger" unless hero is not a
-                       biped, and then the other words are English */
-                    if (!strcmp(stagger(gy.youmonst.data, "stagger"),
-                                "stagger"))
-                        You(Halluc_resistance ? "stagger..."
-                            : Blind ? "stagger and get dizzy..."
-                              : "stagger and your vision blurs...");
-                    else
-                        You("%s%s...", stagger(gy.youmonst.data, "stagger"),
-                            Halluc_resistance ? ""
-                            : Blind ? " and get dizzy"
-                              : " and your vision blurs");
+                    You(Halluc_resistance ? "%s..."
+                        : Blind ? "%s and get dizzy..."
+                          : "%s and your vision blurs...",
+                        stagger(gy.youmonst.data, "stagger"));
             }
             make_stunned((HStun & TIMEOUT) + (long) rn1(7, 16), FALSE);
             (void) make_hallucinated(

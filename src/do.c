@@ -1024,10 +1024,10 @@ better_not_try_to_drop_that(struct obj *otmp)
      *  resistance before bothering to prompt you.
      */
     if (otmp->otyp == CORPSE && !u_safe_from_fatal_corpse(otmp, st_all)) {
-        Snprintf(
-            buf, sizeof buf,
-            "Drop the %s corpse without %s protection on?",
-            obj_pmname(otmp), body_part(HAND));
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "Drop the %s corpse without %s protection on?",
+                          i18n_species(obj_pmname(otmp), FALSE),
+                          body_part(HAND));
         return (paranoid_ynq(TRUE, buf, FALSE) != 'y');
     }
     return FALSE;
@@ -1313,8 +1313,8 @@ dodown(void)
             You(is_pool(u.ux, u.uy) ? "are floating in the water."
                                     : "are floating in a bubble of air.");
         else
-            floating_above(stairs_down ? "stairs"
-                           : ladder_down ? "ladder"
+            floating_above(stairs_down ? featname("stairs")
+                           : ladder_down ? featname("ladder")
                              : surface(u.ux, u.uy));
         return ECMD_OK; /* didn't move */
     }
@@ -1615,7 +1615,7 @@ familiar_level_msg(void)
         mesg = fam_msgs[which];
     if (mesg && strchr(mesg, '%')) {
         DISABLE_WARNING_FORMAT_NONLITERAL
-        Sprintf(buf, mesg, !Blind ? "looks" : "seems");
+        i18n_snprintf_fit(buf, sizeof buf, mesg, !Blind ? "looks" : "seems");
         RESTORE_WARNING_FORMAT_NONLITERAL
         mesg = buf;
     }
@@ -2501,11 +2501,13 @@ cmd_safety_prevention(const char *ucverb, const char *cmddesc,
 
         buf[0] = '\0';
         if (iflags.cmdassist || !(*flagcounter)++)
-            Sprintf(buf, "  Use '%s' prefix to force %s.",
-                    visctrl(cmd_from_func(do_reqmenu)), cmddesc);
+            i18n_snprintf_fit(buf, sizeof buf,
+                              "  Use '%s' prefix to force %s.",
+                              visctrl(cmd_from_func(do_reqmenu)),
+                              i18n_gettext(cmddesc));
 
         if (monster_nearby()) {
-            Norep("%s%s", act, buf);
+            Norep("%s%s", i18n_gettext(act), buf);
             return TRUE;
         } else if (danger_uprops()) {
             if (!strcmp(ucverb, "Waiting"))

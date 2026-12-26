@@ -34,7 +34,8 @@ staticfn void fixup_death(int);
 staticfn boolean end_where_i18n(char *, size_t, int);
 staticfn boolean end_gold_i18n(char *, size_t, long);
 staticfn boolean end_level_i18n(char *, size_t, int);
-staticfn boolean end_reward_i18n(char *, size_t, int);
+staticfn boolean end_reward_i18n(char *, size_t, int, boolean);
+staticfn void add_companion(char *, size_t, const char *);
 #endif /* SFCTOOL */
 staticfn int wordcount(char *);
 staticfn void bel_copy1(char **, char *);
@@ -570,22 +571,29 @@ dump_everything(
 
     /* game start and end date+time to disambiguate version date+time */
     Strcpy(datetimebuf, yyyymmddhhmmss(ubirthday));
-    Sprintf(pbuf, "Game began %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s",
-            &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
-            &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
+    i18n_snprintf_fit(pbuf, sizeof pbuf,
+                      "Game began %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s",
+                      &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
+                      &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
     Strcpy(datetimebuf, yyyymmddhhmmss(when));
-    Sprintf(eos(pbuf), ", ended %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s.",
-            &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
-            &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
+    i18n_snprintf_fit(eos(pbuf), sizeof pbuf - strlen(pbuf),
+                      ", ended %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s.",
+                      &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
+                      &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
     putstr(0, 0, pbuf);
     putstr(0, 0, "");
 
     /* character name and basic role info */
-    Sprintf(pbuf, "%s, %s %s %s %s",
-            svp.plname, aligns[1 - u.ualign.type].adj,
-            genders[flags.female].adj, gu.urace.adj,
-            (flags.female && gu.urole.name.f) ? gu.urole.name.f
-                                             : gu.urole.name.m);
+    if (i18n_pformat(pbuf, sizeof pbuf, "rolefmt", "%s, %s %s %s %s",
+                     svp.plname, alignidx_shown(1 - u.ualign.type),
+                     gender_shown(flags.female),
+                     urace_shown(RW_ADJ, flags.female),
+                     urole_shown(flags.female)) < 0)
+        Sprintf(pbuf, "%s, %s %s %s %s",
+                svp.plname, aligns[1 - u.ualign.type].adj,
+                genders[flags.female].adj, gu.urace.adj,
+                (flags.female && gu.urole.name.f) ? gu.urole.name.f
+                                                 : gu.urole.name.m);
     putstr(0, 0, pbuf);
     putstr(0, 0, "");
 
@@ -695,19 +703,28 @@ end_level_i18n(char *buf, size_t siz, int how)
                         i18n_sexterm("role", ends[how], flags.female)) >= 0;
 }
 
-/* "You went to your reward with 100 points," for a hero with no pets;
-   buf holds "You " for the English line, so it is written only when the
-   language has the format */
+/* "You went to your reward with 100 points," for a hero with no pets, or
+   for one with 'pets' the same without "You", since a line with all their
+   names came first; without pets buf holds "You " for the English line, so
+   it is written only when the language has the format */
 staticfn boolean
-end_reward_i18n(char *buf, size_t siz, int how)
+end_reward_i18n(char *buf, size_t siz, int how, boolean pets)
 {
     char line[BUFSZ];
     const char *fmt;
 
-    if (how == ASCENDED)
+    if (how == ASCENDED && pets)
+        fmt = (u.urexp == 1L)
+                  ? "went to your reward with %ld point,"
+                  : "went to your reward with %ld points,";
+    else if (how == ASCENDED)
         fmt = (u.urexp == 1L)
                   ? "You went to your reward with %ld point,"
                   : "You went to your reward with %ld points,";
+    else if (pets)
+        fmt = (u.urexp == 1L)
+                  ? "escaped from the dungeon with %ld point,"
+                  : "escaped from the dungeon with %ld points,";
     else
         fmt = (u.urexp == 1L)
                   ? "You escaped from the dungeon with %ld point,"
@@ -716,6 +733,16 @@ end_reward_i18n(char *buf, size_t siz, int how)
         return FALSE;
     Snprintf(buf, siz, "%s", line);
     return TRUE;
+}
+
+/* add one more pet to the line "You and Fido and the kitten" in buf */
+staticfn void
+add_companion(char *buf, size_t siz, const char *petname)
+{
+    size_t len = strlen(buf);
+
+    i18n_snprintf_fit(buf + len, siz - len,
+                      (len == 0) ? "You and %s" : " and %s", petname);
 }
 
 staticfn void
@@ -773,15 +800,16 @@ disclose(int how, boolean taken)
         if (should_query_disclose_option('c', &defquery)) {
             int acnt = count_achievements();
 
-            Sprintf(qbuf, "Do you want to see your conduct%s?",
-                    /* this was distinguishing between one achievement and
-                       multiple achievements, but "conduct and achievement"
-                       looked strange if multiple conducts got shown (which
-                       is usual for an early game death); we could switch
-                       to plural vs singular for conducts but the less
-                       specific "conduct and achievements" is sufficient */
-                    (acnt > 0) ? " and achievements" : "");
-            c = yn_function(qbuf, ynqchars, defquery, TRUE);
+            /* this was distinguishing between one achievement and
+               multiple achievements, but "conduct and achievement"
+               looked strange if multiple conducts got shown (which
+               is usual for an early game death); we could switch
+               to plural vs singular for conducts but the less
+               specific "conduct and achievements" is sufficient */
+            c = yn_function((acnt > 0)
+                       ? "Do you want to see your conduct and achievements?"
+                       : "Do you want to see your conduct?",
+                            ynqchars, defquery, TRUE);
         } else {
             c = defquery;
         }
@@ -1030,11 +1058,16 @@ artifact_score(
                 /* not observe_object; dead characters don't observe */
                 otmp->known = otmp->dknown = otmp->bknown = otmp->rknown = 1;
                 /* assumes artifacts don't have quan > 1 */
-                Sprintf(pbuf, "%s%s (worth %ld %s and %ld points)",
-                        the_unique_obj(otmp) ? "The " : "",
-                        otmp->oartifact ? artiname(otmp->oartifact)
-                                        : OBJ_NAME(objects[otmp->otyp]),
-                        value, currency(value), points);
+                i18n_snprintf_fit(pbuf, sizeof pbuf,
+                                  the_unique_obj(otmp)
+                                  ? "The %s (worth %ld %s and %ld points)"
+                                  : "%s (worth %ld %s and %ld points)",
+                                  otmp->oartifact
+                                  ? i18n_artiname(otmp->oartifact)
+                                  : i18n_term("object",
+                                              OBJ_NAME(objects[otmp->otyp]),
+                                              1L),
+                                  value, currency(value), points);
                 putstr(endwin, 0, pbuf);
             }
         }
@@ -1571,11 +1604,11 @@ really_done(int how)
 
         gv.viz_array[0][0] |= IN_SIGHT; /* need visibility for naming */
         mtmp = gm.mydogs;
-        Strcpy(pbuf, "You");
+        pbuf[0] = '\0';
         pets = (mtmp || Schroedingers_cat);
-        if (mtmp || Schroedingers_cat) {
+        if (pets) {
             while (mtmp) {
-                Sprintf(eos(pbuf), " and %s", mon_nam(mtmp));
+                add_companion(pbuf, sizeof pbuf, mon_nam(mtmp));
                 if (mtmp->mtame)
                     u.urexp = nowrap_add(u.urexp, mtmp->mhp);
                 mtmp = mtmp->nmon;
@@ -1587,14 +1620,15 @@ really_done(int how)
 
                 mhp = d(m_lev, 8);
                 u.urexp = nowrap_add(u.urexp, mhp);
-                Strcat(eos(pbuf), " and Schroedinger's cat");
+                add_companion(pbuf, sizeof pbuf,
+                              i18n_gettext("Schroedinger's cat"));
             }
             dump_forward_putstr(endwin, 0, pbuf, done_stopprint);
             pbuf[0] = '\0';
         } else {
-            Strcat(pbuf, " ");
+            Strcpy(pbuf, "You ");
         }
-        if (pets || !end_reward_i18n(pbuf, sizeof pbuf, how))
+        if (!end_reward_i18n(pbuf, sizeof pbuf, how, pets))
             Sprintf(eos(pbuf), "%s with %ld point%s,",
                     (how == ASCENDED) ? "went to your reward"
                                       : "escaped from the dungeon",
@@ -1629,13 +1663,17 @@ really_done(int how)
                     if (has_oname(otmp))
                         free_oname(otmp);
                     otmp->quan = count;
-                    Sprintf(pbuf, "%8ld %s (worth %ld %s),", count,
-                            xname(otmp), count * (long) objects[typ].oc_cost,
-                            currency(2L));
+                    i18n_snprintf_fit(pbuf, sizeof pbuf,
+                                      "%8ld %s (worth %ld %s),", count,
+                                      xname(otmp),
+                                      count * (long) objects[typ].oc_cost,
+                                      currency(2L));
                     obfree(otmp, (struct obj *) 0);
                 } else {
-                    Sprintf(pbuf, "%8ld worthless piece%s of colored glass,",
-                            count, plur(count));
+                    i18n_snprintf_fit(pbuf, sizeof pbuf, (count == 1L)
+                                ? "%8ld worthless piece of colored glass,"
+                                : "%8ld worthless pieces of colored glass,",
+                                      count);
                 }
                 dump_forward_putstr(endwin, 0, pbuf, 0);
             }
@@ -1753,7 +1791,8 @@ container_contents(
                    reports the box as containing "1 item" */
                 cat = SchroedingersBox(box);
 
-                Sprintf(buf, "Contents of %s:", the(xname(box)));
+                i18n_snprintf_fit(buf, sizeof buf, "Contents of %s:",
+                                  the(xname(box)));
                 putstr(tmpwin, 0, buf);
                 if (!dumping)
                     putstr(tmpwin, 0, "");
@@ -1778,7 +1817,7 @@ container_contents(
                     }
                     unsortloot(&sortedcobj);
                 } else if (cat) {
-                    Strcpy(&buf[2], "Schroedinger's cat!");
+                    Strcpy(&buf[2], i18n_gettext("Schroedinger's cat!"));
                     putstr(tmpwin, 0, buf);
                 }
                 if (dumping)

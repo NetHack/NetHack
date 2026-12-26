@@ -494,11 +494,14 @@ make_glib(int xtime)
 void
 self_invis_message(void)
 {
-    pline("%s %s.",
-          Hallucination ? "Far out, man!  You"
-                        : "Gee!  All of a sudden, you",
-          See_invisible ? "can see right through yourself"
-                        : "can't see yourself");
+    if (Hallucination)
+        pline(See_invisible
+              ? "Far out, man!  You can see right through yourself."
+              : "Far out, man!  You can't see yourself.");
+    else
+        pline(See_invisible
+              ? "Gee!  All of a sudden, you can see right through yourself."
+              : "Gee!  All of a sudden, you can't see yourself.");
 }
 
 staticfn void
@@ -1532,9 +1535,9 @@ const char *
 bottlename(void)
 {
     if (Hallucination)
-        return ROLL_FROM(hbottlenames);
+        return i18n_term("object", ROLL_FROM(hbottlenames), 1L);
     else
-        return ROLL_FROM(bottlenames);
+        return i18n_term("object", ROLL_FROM(bottlenames), 1L);
 }
 
 /* handle item dipped into water potion or steed saddle splashed by same */
@@ -1543,7 +1546,7 @@ H2Opotion_dip(
     struct obj *potion,    /* water */
     struct obj *targobj,   /* item being dipped into the water */
     boolean useeit,        /* will hero see the glow/aura? */
-    const char *objphrase) /* "Your widget glows" or "Steed's saddle glows" */
+    const char *objphrase) /* "Your widget" or "Steed's saddle" */
 {
     void (*func)(struct obj *) = (void (*)(struct obj *)) 0;
     const char *glowcolor = 0;
@@ -1594,11 +1597,16 @@ H2Opotion_dip(
            the effect; now hero has to see the glow, and bknown
            is cleared instead of set if perception is distorted */
         if (useeit) {
+            boolean plural = is_plural(targobj);
+
             glowcolor = hcolor(glowcolor);
             if (altfmt)
-                pline("%s with %s aura.", objphrase, an(glowcolor));
+                pline(plural ? "%s glow with %s aura."
+                             : "%s glows with %s aura.",
+                      objphrase, an(glowcolor));
             else
-                pline("%s %s.", objphrase, glowcolor);
+                pline(plural ? "%s glow %s." : "%s glows %s.",
+                      objphrase, glowcolor);
             iflags.last_msg = PLNMSG_OBJ_GLOWS;
             targobj->bknown = !Hallucination;
         } else {
@@ -1654,7 +1662,7 @@ impact_arti_light(
         curse(otmp);
     else
         bless(otmp);
-    H2Opotion_dip(otmp, obj, seeit, seeit ? Yobjnam2(obj, "glow") : "");
+    H2Opotion_dip(otmp, obj, seeit, seeit ? Yobjnam2(obj, (char *) 0) : "");
     dealloc_obj(otmp);
 #if 0   /* defer this until caller has used up the scroll so it won't be
          * visible; player was told that it disappeared as hero read it */
@@ -1699,22 +1707,22 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             pline("Crash!");
         } else {
             char *mnam = mon_nam(mon);
-            char buf[BUFSZ];
 
-            if (hit_saddle && saddle) {
-                Sprintf(buf, "%s saddle",
-                        s_suffix(x_monnam(mon, ARTICLE_THE, (char *) 0,
-                                          (SUPPRESS_IT | SUPPRESS_SADDLE),
-                                          FALSE)));
-            } else if (has_head(mon->data)) {
-                Sprintf(buf, "%s %s", s_suffix(mnam),
-                        (gn.notonhead ? "body" : "head"));
-            } else {
-                Strcpy(buf, mnam);
-            }
             Soundeffect(se_potion_crash_and_break, 60);
-            pline_The("%s crashes on %s and breaks into shards.", botlnam,
-                      buf);
+            if (hit_saddle && saddle)
+                pline_The("%s crashes on %s saddle and breaks into shards.",
+                          botlnam,
+                          s_suffix(x_monnam(mon, ARTICLE_THE, (char *) 0,
+                                            (SUPPRESS_IT | SUPPRESS_SADDLE),
+                                            FALSE)));
+            else if (has_head(mon->data))
+                pline_The(gn.notonhead
+                          ? "%s crashes on %s body and breaks into shards."
+                          : "%s crashes on %s head and breaks into shards.",
+                          botlnam, s_suffix(mnam));
+            else
+                pline_The("%s crashes on %s and breaks into shards.",
+                          botlnam, mnam);
         }
         if (rn2(5) && mon->mhp > 1 && !hit_saddle)
             mon->mhp--;
@@ -1722,7 +1730,8 @@ potionhit(struct monst *mon, struct obj *obj, int how)
 
     /* oil doesn't instantly evaporate; Neither does a saddle hit */
     if (obj->otyp != POT_OIL && !hit_saddle && cansee(tx, ty))
-        pline("%s.", Tobjnam(obj, "evaporate"));
+        pline(is_plural(obj) ? "%s evaporate." : "%s evaporates.",
+              Tobjnam(obj, (char *) 0));
 
     if (isyou) {
         switch (obj->otyp) {
@@ -1750,26 +1759,29 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             break;
         }
     } else if (hit_saddle && saddle) {
-        char *mnam, buf[BUFSZ], saddle_glows[BUFSZ];
+        char *mnam, steeds_saddle[BUFSZ];
         boolean affected = FALSE;
         boolean useeit = !Blind && canseemon(mon) && cansee(tx, ty);
 
         mnam = x_monnam(mon, ARTICLE_THE, (char *) 0,
                         (SUPPRESS_IT | SUPPRESS_SADDLE), FALSE);
-        Sprintf(buf, "%s", upstart(s_suffix(mnam)));
+        steeds_saddle[0] = '\0';
+        /* naming the saddle makes its type known */
+        if (useeit || obj->otyp == POT_WATER)
+            Strcpy(steeds_saddle,
+                   whose_name(mnam, aobjnam(saddle, (char *) 0)));
+        (void) upstart(steeds_saddle);
 
         switch (obj->otyp) {
         case POT_WATER:
-            Snprintf(saddle_glows, sizeof(saddle_glows), "%s %s",
-                     buf, aobjnam(saddle, "glow"));
-            affected = H2Opotion_dip(obj, saddle, useeit, saddle_glows);
+            affected = H2Opotion_dip(obj, saddle, useeit, steeds_saddle);
             break;
         case POT_POLYMORPH:
             /* Do we allow the saddle to polymorph? */
             break;
         }
         if (useeit && !affected)
-            pline("%s %s wet.", buf, aobjnam(saddle, "get"));
+            pline("%s gets wet.", steeds_saddle);
     } else {
         boolean angermon = your_fault, cureblind = FALSE;
 
@@ -2316,10 +2328,9 @@ hold_potion(
 int
 dodip(void)
 {
-    static const char Dip_[] = "Dip ";
     struct obj *potion, *obj;
     char qbuf[QBUFSZ], obuf[QBUFSZ];
-    const char *shortestname; /* last resort obj name for prompt */
+    const char *what; /* obj's name for the prompts */
     uchar here = levl[u.ux][u.uy].typ;
     boolean is_hands, at_pool = is_pool(u.ux, u.uy),
             at_fountain = IS_FOUNTAIN(here), at_sink = IS_SINK(here),
@@ -2333,8 +2344,6 @@ dodip(void)
         return ECMD_OK;
 
     is_hands = (obj == &pseudoobj[pseudo_hands] || Is_pseudoobj(obj));
-    shortestname = (is_hands || is_plural(obj) || pair_of(obj)) ? "them"
-                                                                : "it";
     drink_ok_extra = 0;
     /*
      * Bypass safe_qbuf() since it doesn't handle varying suffix without
@@ -2346,7 +2355,8 @@ dodip(void)
      * getobj: "What do you want to dip <the object> into? [xyz or ?*] "
      */
     if (is_hands) {
-        Snprintf(obuf, sizeof obuf, "your %s", makeplural(body_part(HAND)));
+        i18n_snprintf(obuf, sizeof obuf, "your %s",
+                      makeplural(body_part(HAND)));
     } else {
         Strcpy(obuf, short_oname(obj, doname, thesimpleoname,
                                  /* 128 - (24 + 54 + 1) leaves 49 for
@@ -2354,6 +2364,10 @@ dodip(void)
                                  QBUFSZ - sizeof "What do you want to dip\
  into? [abdeghjkmnpqstvwyzBCEFHIKLNOQRTUWXZ#-# or ?*] "));
     }
+    /* the pronouns of the terse prompts are English; a language, where they
+       would have to agree with the object, always gets its name */
+    what = (flags.verbose || i18n_names()) ? obuf
+           : (is_hands || is_plural(obj) || pair_of(obj)) ? "them" : "it";
 
     /* preceding #dip with 'm' skips the possibility of dipping into pools,
        fountains, and sinks plus the extra prompting which those entail */
@@ -2362,9 +2376,8 @@ dodip(void)
         if (!can_reach_floor(FALSE)) {
             ; /* can't dip something into fountain or pool if can't reach */
         } else if (at_fountain) {
-            Snprintf(qbuf, sizeof(qbuf), "%s%s into the fountain?", Dip_,
-                     flags.verbose ? obuf : shortestname);
-            /* "Dip <the object> into the fountain?" */
+            i18n_snprintf_fit(qbuf, sizeof qbuf,
+                              "Dip %s into the fountain?", what);
             if (y_n(qbuf) == 'y') {
                 if (!is_hands)
                     obj->pickup_prev = 0;
@@ -2373,8 +2386,8 @@ dodip(void)
             }
             ++drink_ok_extra;
         } else if (at_sink) {
-            Snprintf(qbuf, sizeof(qbuf), "%s%s into the sink?", Dip_,
-                     flags.verbose ? obuf : shortestname);
+            i18n_snprintf_fit(qbuf, sizeof qbuf, "Dip %s into the sink?",
+                              what);
             if (y_n(qbuf) == 'y') {
                 if (!is_hands)
                     obj->pickup_prev = 0;
@@ -2385,9 +2398,9 @@ dodip(void)
         } else if (at_pool) {
             const char *pooltype = waterbody_name(u.ux, u.uy);
 
-            Snprintf(qbuf, sizeof(qbuf), "%s%s into the %s?", Dip_,
-                     flags.verbose ? obuf : shortestname, pooltype);
             /* "Dip <the object> into the {pool, moat, &c}?" */
+            i18n_snprintf_fit(qbuf, sizeof qbuf, "Dip %s into the %s?",
+                              what, pooltype);
             if (y_n(qbuf) == 'y') {
                 if (Levitation) {
                     floating_above(pooltype);
@@ -2412,9 +2425,9 @@ dodip(void)
         }
     }
 
-    /* "What do you want to dip <the object> into? [xyz or ?*] " */
-    Snprintf(qbuf, sizeof qbuf, "dip %s into",
-             flags.verbose ? obuf : shortestname);
+    /* "What do you want to dip <the object> into? [xyz or ?*] "
+       (getobj_text() of invent.c knows this verb and dip_into()'s) */
+    Snprintf(qbuf, sizeof qbuf, "dip %s into", what);
     potion = getobj(qbuf, drink_ok, GETOBJ_NOFLAGS);
     if (!potion)
         return ECMD_CANCEL;
@@ -2492,7 +2505,6 @@ staticfn int
 potion_dip(struct obj *obj, struct obj *potion)
 {
     struct obj *singlepotion;
-    char qbuf[QBUFSZ];
     short mixture;
 
     if (potion == obj && potion->quan == 1L) {
@@ -2514,9 +2526,9 @@ potion_dip(struct obj *obj, struct obj *potion)
     potion->in_use = TRUE; /* assume it will be used up */
     if (potion->otyp == POT_WATER) {
         boolean useeit = !Blind || (obj == ublindf && Blindfolded_only);
-        const char *obj_glows = Yobjnam2(obj, "glow");
+        const char *objphrase = Yobjnam2(obj, (char *) 0);
 
-        if (H2Opotion_dip(potion, obj, useeit, obj_glows)) {
+        if (H2Opotion_dip(potion, obj, useeit, objphrase)) {
             poof(potion);
             return ECMD_TIME;
         }
@@ -2557,13 +2569,13 @@ potion_dip(struct obj *obj, struct obj *potion)
         return ECMD_TIME;
     } else if (obj->oclass == POTION_CLASS && obj->otyp != potion->otyp) {
         int amt = (int) obj->quan;
-        boolean magic;
+        boolean magic, one_of = (potion->quan > 1L),
+                some = FALSE; /* assume full stack */
 
         mixture = mixtype(obj, potion);
 
         magic = (mixture != STRANGE_OBJECT) ? objects[mixture].oc_magic
             : (objects[obj->otyp].oc_magic || objects[potion->otyp].oc_magic);
-        Strcpy(qbuf, "The"); /* assume full stack */
         if (amt > (obj->odiluted ? 2 : magic ? 3 : 7)) {
             /* Trying to dip multiple potions will usually affect only a
                subset; pick an amount between 3 and 8, inclusive, for magic
@@ -2582,13 +2594,22 @@ potion_dip(struct obj *obj, struct obj *potion)
 
             if ((long) amt < obj->quan) {
                 obj = splitobj(obj, (long) amt);
-                Sprintf(qbuf, "%ld of the", obj->quan);
+                some = TRUE;
             }
         }
         /* [N of] the {obj(s)} mix(es) with [one of] {the potion}... */
-        pline("%s %s %s with %s%s...", qbuf, simpleonames(obj),
-              otense(obj, "mix"), (potion->quan > 1L) ? "one of " : "",
-              thesimpleoname(potion));
+        if (some)
+            pline(one_of ? "%ld of the %s mix with one of %s..."
+                         : "%ld of the %s mix with %s...",
+                  obj->quan, simpleonames(obj), thesimpleoname(potion));
+        else if (is_plural(obj))
+            pline(one_of ? "The %s mix with one of %s..."
+                         : "The %s mix with %s...",
+                  simpleonames(obj), thesimpleoname(potion));
+        else
+            pline(one_of ? "The %s mixes with one of %s..."
+                         : "The %s mixes with %s...",
+                  simpleonames(obj), thesimpleoname(potion));
         /* get rid of 'dippee' before potential perm_invent updates */
         useup(potion); /* now gone */
         /* Mixing potions is dangerous...
@@ -2738,11 +2759,11 @@ potion_dip(struct obj *obj, struct obj *potion)
                 pline(is_plural(obj) ? "%s feel oily." : "%s feels oily.",
                       Yname2(obj));
         } else {
-            pline("%s %s less %s.", Yname2(obj),
-                  otense(obj, !Blind ? "are" : "feel"),
-                  (obj->oeroded && obj->oeroded2)
-                      ? "corroded and rusty"
-                      : obj->oeroded ? "rusty" : "corroded");
+            pline((obj->oeroded && obj->oeroded2)
+                      ? "%s %s less corroded and rusty."
+                      : obj->oeroded ? "%s %s less rusty."
+                                     : "%s %s less corroded.",
+                  Yname2(obj), otense(obj, !Blind ? "are" : "feel"));
             if (obj->oeroded > 0)
                 obj->oeroded--;
             if (obj->oeroded2 > 0)
@@ -2798,7 +2819,8 @@ potion_dip(struct obj *obj, struct obj *potion)
     potion->in_use = FALSE; /* didn't go poof */
     if ((obj->otyp == UNICORN_HORN || obj->otyp == AMETHYST)
         && (mixture = mixtype(obj, potion)) != STRANGE_OBJECT) {
-        char oldbuf[BUFSZ], newbuf[BUFSZ];
+        char oldbuf[BUFSZ];
+        const char *newcolor = (char *) 0; /* Null: it clears */
         short old_otyp = potion->otyp;
         boolean old_dknown = FALSE;
         boolean more_than_one = potion->quan > 1L;
@@ -2806,7 +2828,7 @@ potion_dip(struct obj *obj, struct obj *potion)
         oldbuf[0] = '\0';
         if (potion->dknown) {
             old_dknown = TRUE;
-            Sprintf(oldbuf, "%s ", hcolor(OBJ_DESCR(objects[potion->otyp])));
+            Strcpy(oldbuf, hcolor(OBJ_DESCR(objects[potion->otyp])));
         }
         /* with multiple merged potions, split off one and
            just clear it */
@@ -2827,18 +2849,24 @@ potion_dip(struct obj *obj, struct obj *potion)
         if (!Blind) {
             if (!Hallucination)
                 observe_object(singlepotion);
-            *newbuf = '\0';
-            if (mixture == POT_WATER && singlepotion->dknown)
-                Sprintf(newbuf, "clears");
-            else if (!Blind)
-                Sprintf(newbuf, "turns %s",
-                        hcolor(OBJ_DESCR(objects[mixture])));
-            if (*newbuf)
-                pline_The("%spotion%s %s.", oldbuf,
-                          more_than_one ? " that you dipped into" : "",
-                          newbuf);
+            if (mixture != POT_WATER || !singlepotion->dknown)
+                newcolor = hcolor(OBJ_DESCR(objects[mixture]));
+            if (*oldbuf && !newcolor)
+                pline_The(more_than_one
+                          ? "%s potion that you dipped into clears."
+                          : "%s potion clears.", oldbuf);
+            else if (*oldbuf)
+                pline_The(more_than_one
+                          ? "%s potion that you dipped into turns %s."
+                          : "%s potion turns %s.", oldbuf, newcolor);
+            else if (!newcolor)
+                pline_The(more_than_one
+                          ? "potion that you dipped into clears."
+                          : "potion clears.");
             else
-                pline("Something happens.");
+                pline_The(more_than_one
+                          ? "potion that you dipped into turns %s."
+                          : "potion turns %s.", newcolor);
 
             if (old_dknown
                 && !objects[old_otyp].oc_name_known

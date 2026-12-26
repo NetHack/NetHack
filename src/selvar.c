@@ -777,6 +777,26 @@ selection_size_description(struct selectionvar *sel, char *buf)
     return buf;
 }
 
+/* the same with an article, for a sentence: "a square 3 by 3";
+   a translation has a phrase of its own for each shape */
+char *
+selection_size_phrase(struct selectionvar *sel, char *buf, size_t siz)
+{
+    NhRect rect = cg.zeroNhRect;
+    int dx, dy;
+
+    selection_getbounds(sel, &rect);
+    dx = rect.hx - rect.lx + 1;
+    dy = rect.hy - rect.ly + 1;
+    (void) i18n_snprintf(buf, siz,
+                         selection_is_irregular(sel)
+                             ? "an irregularly shaped %d by %d"
+                             : (dx == dy) ? "a square %d by %d"
+                                          : "a rectangular %d by %d",
+                         dx, dy);
+    return buf;
+}
+
 struct selectionvar *
 selection_from_mkroom(struct mkroom *croom)
 {

@@ -619,31 +619,42 @@ failed_grab(
             || mattk->adtyp == AD_STCK  || mattk->adtyp == AD_DGST)) {
         if ((gv.vis && canspotmon(mdef)) /* mon-vs-mon */
             || magr == &gy.youmonst || mdef == &gy.youmonst) {
-            char magrnam[BUFSZ], mdefnam[BUFSZ];
-            boolean tailmiss = gn.notonhead;
-            const char *verb = (mattk->adtyp == AD_DGST) ? "gulp"
-                               : (mattk->adtyp == AD_STCK) ? "adhere"
-                                 : "grab";
+            char magrnam[BUFSZ];
+            boolean yours = (magr == &gy.youmonst);
+            const char *verb = i18n_pgettext("attempt",
+                                             (mattk->adtyp == AD_DGST)
+                                                 ? "gulp"
+                                             : (mattk->adtyp == AD_STCK)
+                                                 ? "adhere"
+                                                 : "grab");
 
             /* beware of "Foo's grab passes through Bar's ghost";
                mon_nam(x_monnam) calls s_suffix() for named ghosts and
-               s_suffix() uses a single static buffer; make copies of both
-               names to overcome that [note: comment predates 'tailmiss'] */
-            Strcpy(magrnam, (magr == &gy.youmonst) ? "Your"
-                                                   : s_suffix(Monnam(magr)));
-            if (!tailmiss) {
-                Strcpy(mdefnam, (mdef == &gy.youmonst) ? "you"
-                                                       : mon_nam(mdef));
-            } else {
-                /* hero poly'd into long worm can't grow tail
-                   so no 'youmonst' handling is needed here */
-                Sprintf(mdefnam, "%s tail", s_suffix(some_mon_nam(mdef)));
-            }
+               s_suffix() uses a single static buffer; make a copy of the
+               first name to overcome that */
+            if (!yours)
+                Strcpy(magrnam, s_suffix(Monnam(magr)));
             /* unsolid grab misses are actually somewhat iffy--how come
                ordinary attacks don't also pass right through? */
-            pline("%.99s %s attempt %s %.99s!", magrnam, verb,
-                  !tailmiss ? "passes right through" : "fails to hold",
-                  mdefnam);
+            if (gn.notonhead) {
+                /* hero poly'd into long worm can't grow tail
+                   so no 'youmonst' handling is needed here */
+                if (yours)
+                    Your("%s attempt fails to hold %.94s tail!", verb,
+                         s_suffix(some_mon_nam(mdef)));
+                else
+                    pline("%.99s %s attempt fails to hold %.94s tail!",
+                          magrnam, verb, s_suffix(some_mon_nam(mdef)));
+            } else if (yours) {
+                Your("%s attempt passes right through %.99s!", verb,
+                     mon_nam(mdef));
+            } else if (mdef == &gy.youmonst) {
+                pline("%.99s %s attempt passes right through you!", magrnam,
+                      verb);
+            } else {
+                pline("%.99s %s attempt passes right through %.99s!",
+                      magrnam, verb, mon_nam(mdef));
+            }
         }
         return TRUE;
     }
@@ -736,11 +747,14 @@ hitmm(
                         (void) strsubst(mdef_name, "herself", "her own");
                         (void) strsubst(mdef_name, "itself", "its own");
                     }
-                    Strcat(mdef_name, " flesh");
+                    pline("%s %s sears %s flesh!",
+                          magr_name, /* s_suffix(magr_name), */
+                          simpleonames(mwep), mdef_name);
+                } else {
+                    pline("%s %s sears %s!",
+                          magr_name, /* s_suffix(magr_name), */
+                          simpleonames(mwep), mdef_name);
                 }
-
-                pline("%s %s sears %s!", magr_name, /* s_suffix(magr_name), */
-                      simpleonames(mwep), mdef_name);
             }
         }
     } else
@@ -1433,12 +1447,9 @@ passivemm(
                     tmp = 127;
                 if (magr->mcansee && haseyes(madat) && mdef->mcansee
                     && (perceives(madat) || !mdef->minvis)) {
-                    /* construct format string; guard against '%' in Monnam */
                     Strcpy(buf, s_suffix(Monnam(mdef)));
-                    (void) strNsubst(buf, "%", "%%", 0);
-                    Strcat(buf, " gaze is reflected by %s %s.");
-                    if (mon_reflects(magr,
-                                     canseemon(magr) ? buf : (char *) 0))
+                    if (mon_reflects_gaze(magr, canseemon(magr)
+                                                    ? buf : (char *) 0))
                         return (mdead | mhit);
                     Strcpy(buf, Monnam(magr));
                     if (canseemon(magr))

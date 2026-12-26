@@ -520,10 +520,12 @@ dosit(void)
             }
             /* splitting--or failing to do so--protects gear from the water */
         } else {
+            const char *armor = i18n_term("garment", "armor", 1L);
+
             if (!rn2(10) && uarm)
-                (void) water_damage(uarm, "armor", TRUE);
+                (void) water_damage(uarm, armor, TRUE);
             if (!rn2(10) && uarmf && uarmf->otyp != WATER_WALKING_BOOTS)
-                (void) water_damage(uarmf, "armor", TRUE);
+                (void) water_damage(uarmf, armor, TRUE);
         }
     } else if (IS_SINK(typ)) {
         You(sit_message, cmap_name(S_sink));

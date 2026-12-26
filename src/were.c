@@ -209,8 +209,10 @@ you_were(void)
         return;
     if (controllable_poly) {
         /* `+4' => skip "were" prefix to get name of beast */
-        Sprintf(qbuf, "Do you want to change into %s?",
-                an(mons[u.ulycn].pmnames[NEUTRAL] + 4));
+        (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                  "Do you want to change into %s?",
+                  an(i18n_species(mons[u.ulycn].pmnames[NEUTRAL] + 4,
+                                  FALSE)));
         if (!paranoid_query(ParanoidWerechange, qbuf))
             return;
     } else if (monster_nearby()) {

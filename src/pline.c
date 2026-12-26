@@ -383,9 +383,10 @@ free_youbuf(void)
 #define YouMessage(pointer, prefix, text) \
     strcat((YouPrefix(pointer, prefix, text), pointer), text)
 
-/* You1(text), Your1(text) and You_hear1(text) pass "%s" and the text: the
-   catalog has the whole sentence, prefix included, so the text becomes the
-   line, unless it holds a '%' and so is not plain text */
+/* You1(text), Your1(text), You_hear1(text) and verbalize1(text) pass "%s"
+   and the text: the catalog has the whole sentence, prefix or quotes
+   included, so the text becomes the line, unless it holds a '%' and so is
+   not plain text */
 staticfn const char *
 whole_line(const char *line, va_list the_args)
 {
@@ -522,6 +523,7 @@ verbalize(const char *line, ...)
     char *tmp;
 
     va_start(the_args, line);
+    line = whole_line(line, the_args);
     gp.pline_flags |= PLINE_VERBALIZE;
     tmp = You_buf((int) strlen(line) + sizeof "\"\"");
     Strcpy(tmp, "\"");

@@ -1306,11 +1306,11 @@ dog_move(
                                ? vobj_at(nix, niy) : 0;
             const char *what = o ? distant_name(o, doname) : something;
 
-            pline_mon(mtmp, "%s %s reluctantly %s %s.", noit_Monnam(mtmp),
-                  vtense((char *) 0, locomotion(mtmp->data, "step")),
-                  (is_flyer(mtmp->data) || is_floater(mtmp->data)) ? "over"
-                                                                   : "onto",
-                  what);
+            pline_mon(mtmp, (is_flyer(mtmp->data) || is_floater(mtmp->data))
+                                ? "%s %s reluctantly over %s."
+                                : "%s %s reluctantly onto %s.",
+                  noit_Monnam(mtmp),
+                  vtense((char *) 0, locomotion(mtmp->data, "step")), what);
         }
         mon_track_add(mtmp, omx, omy);
         /* We have to know if the pet's going to do a combined eat and
@@ -1517,10 +1517,12 @@ quickmimic(struct monst *mtmp)
                              ? OBJ_DESCR(objects[mtmp->mappearance])
                              : (M_AP_TYPE(mtmp) == M_AP_OBJECT
                                 && OBJ_NAME(objects[mtmp->mappearance]))
-                               ? OBJ_NAME(objects[mtmp->mappearance])
+                               ? i18n_term("object",
+                                     OBJ_NAME(objects[mtmp->mappearance]),
+                                           1L)
                                : (M_AP_TYPE(mtmp) == M_AP_MONSTER)
-                                 ? pmname(&mons[mtmp->mappearance],
-                                          Mgender(mtmp))
+                                 ? pmname_shown(&mons[mtmp->mappearance],
+                                                Mgender(mtmp))
                                  : something;
 
         newsym(mtmp->mx, mtmp->my);

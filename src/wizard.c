@@ -853,20 +853,20 @@ cuss(struct monst *mtmp)
         } else if (u.uhave.amulet && !rn2(SIZE(random_insult))) {
             SetVoice(mtmp, 0, 80, 0);
             verbalize("Relinquish the amulet, %s!",
-                      ROLL_FROM(random_insult));
+                      i18n_gettext(ROLL_FROM(random_insult)));
         } else if (u.uhp < 5 && !rn2(2)) { /* Panic */
             SetVoice(mtmp, 0, 80, 0);
             verbalize(rn2(2) ? "Even now thy life force ebbs, %s!"
                              : "Savor thy breath, %s, it be thy last!",
-                      ROLL_FROM(random_insult));
+                      i18n_gettext(ROLL_FROM(random_insult)));
         } else if (mtmp->mhp < 5 && !rn2(2)) { /* Parthian shot */
             SetVoice(mtmp, 0, 80, 0);
             verbalize(rn2(2) ? "I shall return." : "I'll be back.");
         } else {
             SetVoice(mtmp, 0, 80, 0);
             verbalize("%s %s!",
-                      ROLL_FROM(random_malediction),
-                      ROLL_FROM(random_insult));
+                      i18n_gettext(ROLL_FROM(random_malediction)),
+                      i18n_gettext(ROLL_FROM(random_insult)));
         }
     } else if (is_lminion(mtmp)
                && !(mtmp->isminion && EMIN(mtmp)->renegade)) {

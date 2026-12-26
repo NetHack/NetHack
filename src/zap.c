@@ -213,11 +213,11 @@ bhitm(struct monst *mtmp, struct obj *otmp)
                 dmg *= 2;
             if (otyp == SPE_FORCE_BOLT)
                 dmg = spell_damage_bonus(dmg);
-            hit(zap_type_text, mtmp, exclam(dmg));
+            hit(i18n_term("zap", zap_type_text, 1L), mtmp, exclam(dmg));
             (void) resist(mtmp, otmp->oclass, dmg, TELL);
         } else {
             if (!disguised_mimic)
-                miss(zap_type_text, mtmp);
+                miss(i18n_term("zap", zap_type_text, 1L), mtmp);
             learn_it = FALSE;
         }
         break;
@@ -497,20 +497,18 @@ bhitm(struct monst *mtmp, struct obj *otmp)
         break;
     case SPE_STONE_TO_FLESH:
         if (mtmp->data->mlet == S_GOLEM) {
-            const char *mesg;
             char *name = Monnam(mtmp); /* before possible polymorph */
+            boolean stoned = (monsndx(mtmp->data) == PM_STONE_GOLEM), turned;
 
             /* turn stone golem into flesh golem */
-            if (monsndx(mtmp->data) == PM_STONE_GOLEM
-                && newcham(mtmp, &mons[PM_FLESH_GOLEM], NO_NC_FLAGS))
-                mesg = "turns to flesh!";
-            else if (monsndx(mtmp->data) == PM_FLESH_GOLEM)
-                mesg = "seems fleshier...";
-            else
-                mesg = "looks rather fleshy for a moment.";
-
+            turned = (stoned
+                      && newcham(mtmp, &mons[PM_FLESH_GOLEM], NO_NC_FLAGS));
             if (canseemon(mtmp))
-                pline("%s %s", name, mesg);
+                pline(turned ? "%s turns to flesh!"
+                      : (monsndx(mtmp->data) == PM_FLESH_GOLEM)
+                        ? "%s seems fleshier..."
+                        : "%s looks rather fleshy for a moment.",
+                      name);
         } else if (mtmp->data->mlet == S_MIMIC
                    && ((M_AP_TYPE(mtmp) == M_AP_FURNITURE
                         && stone_furniture_type(mtmp->mappearance))
@@ -1046,20 +1044,21 @@ revive(struct obj *corpse, boolean by_hero)
             shkp = shop_keeper(*in_rooms(x, y, SHOPBASE));
 
         if (cansee(x, y)) {
-            char buf[BUFSZ];
+            char *nm;
 
-            Strcpy(buf, one_of ? "one of " : "");
-            /* shk_your: "the " or "your " or "<mon>'s " or "<Shk>'s ".
-               If the result is "Shk's " then it will be ambiguous:
-               is Shk the mon carrying it, or does Shk's shop own it?
-               Let's not worry about that... */
-            (void) shk_your(eos(buf), corpse);
             if (one_of)
                 corpse->quan++; /* force plural */
-            Strcat(buf, corpse_xname(corpse, (const char *) 0, CXN_NO_PFX));
+            /* owned_name: "the " or "your " or "<mon>'s " or "<Shk>'s "
+               and the corpse.  If the result is "Shk's " then it will be
+               ambiguous: is Shk the mon carrying it, or does Shk's shop
+               own it?  Let's not worry about that... */
+            nm = owned_name(corpse, corpse_xname(corpse, (const char *) 0,
+                                                 CXN_NO_PFX));
             if (one_of) /* could be simplified to ''corpse->quan = 1L;'' */
                 corpse->quan--;
-            pline("%s glows iridescently.", upstart(buf));
+            pline(one_of ? "One of %s glows iridescently."
+                         : "%s glows iridescently.",
+                  one_of ? nm : upstart(nm));
             iflags.last_msg = PLNMSG_OBJ_GLOWS; /* usually for BUC change */
         } else if (shkp) {
             /* need some prior description of the corpse since
@@ -1179,16 +1178,34 @@ revive_egg(struct obj *obj) /* nonnull */
 int
 unturn_dead(struct monst *mon)
 {
+    /* index: 1 if what comes back is not alive, + 2 if it is another type
+       of monster, + 4 if the corpse is one of a stack */
+    static const char *const revive_msgs[] = {
+        "%s suddenly comes alive!",
+        "%s suddenly reanimates!",
+        "%s suddenly comes alive as %s!",
+        "%s suddenly reanimates as %s!",
+        "One of %s suddenly comes alive!",
+        "One of %s suddenly reanimates!",
+        "One of %s suddenly comes alive as %s!",
+        "One of %s suddenly reanimates as %s!",
+    }, *const it_revives_msgs[] = {
+        "It suddenly comes alive!",
+        "It suddenly reanimates!",
+        "It suddenly comes alive as %s!",
+        "It suddenly reanimates as %s!",
+    };
     struct obj *otmp, *otmp2;
     struct monst *mtmp2;
-    char owner[BUFSZ], corpse[BUFSZ];
+    char corpse[BUFSZ];
     unsigned save_norevive;
-    boolean youseeit, different_type, is_u = (mon == &gy.youmonst);
-    int corpsenm, res = 0;
+    boolean youseeit, one_of, is_u = (mon == &gy.youmonst);
+    int corpsenm, k, res = 0;
 
     youseeit = is_u ? TRUE : canseemon(mon);
     otmp2 = is_u ? gi.invent : mon->minvent;
-    owner[0] = corpse[0] = '\0'; /* lint suppression */
+    corpse[0] = '\0'; /* lint suppression */
+    one_of = FALSE;
 
     while ((otmp = otmp2) != 0) {
         otmp2 = otmp->nobj;
@@ -1198,13 +1215,10 @@ unturn_dead(struct monst *mon)
             continue;
         /* save the name; the object is liable to go away */
         if (youseeit) {
-            Strcpy(corpse, corpse_xname(otmp, (const char *) 0, CXN_NORMAL));
-            /* shk_your/Shk_Your produces a value with a trailing space */
-            if (otmp->quan > 1L) {
-                Strcpy(owner, "One of ");
-                (void) shk_your(eos(owner), otmp);
-            } else
-                (void) Shk_Your(owner, otmp);
+            one_of = (otmp->quan > 1L);
+            Strcpy(corpse, owned_name(otmp,
+                                      corpse_xname(otmp, (const char *) 0,
+                                                   CXN_NORMAL)));
         }
         /* for a stack, only one is revived; if is_u, revive() calls
            useup() which calls update_inventory() but not encumber_msg() */
@@ -1215,24 +1229,28 @@ unturn_dead(struct monst *mon)
 
         if ((mtmp2 = revive(otmp, !svc.context.mon_moving)) != 0) {
             ++res;
+            k = nonliving(mtmp2->data) ? 1 : 0;
             /* might get revived as a zombie rather than corpse's monster */
-            different_type = (mtmp2->data != &mons[corpsenm]);
-            if (iflags.last_msg == PLNMSG_OBJ_GLOWS) {
+            if (mtmp2->data != &mons[corpsenm])
+                k += 2;
+            if (youseeit) {
+                const char *as = an(pmname_shown(mtmp2->data,
+                                                 Mgender(mtmp2)));
+
+                DISABLE_WARNING_FORMAT_NONLITERAL
                 /* when hero zaps undead turning at self (or breaks
                    non-empty wand), revive() reports "[one of] your <mon>
-                   corpse[s] glows iridescently"; override saved corpse
-                   and owner names to say "It comes alive" [note: we did
+                   corpse[s] glows iridescently"; say "It comes alive"
+                   instead of using saved corpse name [note: we did
                    earlier setup because corpse gets used up but need to
                    do the override here after revive() sets 'last_msg'] */
-                Strcpy(corpse, "It");
-                owner[0] = '\0';
-            }
-            if (youseeit)
-                pline("%s%s suddenly %s%s%s!", owner, corpse,
-                      nonliving(mtmp2->data) ? "reanimates" : "comes alive",
-                      different_type ? " as " : "",
-                      different_type ? an(mon_pmname(mtmp2)) : "");
-            else if (canseemon(mtmp2))
+                if (iflags.last_msg == PLNMSG_OBJ_GLOWS)
+                    pline(it_revives_msgs[k], as);
+                else
+                    pline(revive_msgs[one_of ? k + 4 : k],
+                          one_of ? corpse : upstart(corpse), as);
+                RESTORE_WARNING_FORMAT_NONLITERAL
+            } else if (canseemon(mtmp2))
                 pline("%s suddenly appears!", Amonnam(mtmp2));
         } else {
             /* revival failed; corpse 'otmp' is intact */
@@ -1572,7 +1590,7 @@ create_polymon(struct obj *obj, int okind)
 {
     struct permonst *mdat = (struct permonst *) 0;
     struct monst *mtmp;
-    const char *material;
+    const char *fmt;
     int pm_index;
 
     if (svc.context.bypasses) {
@@ -1594,7 +1612,7 @@ create_polymon(struct obj *obj, int okind)
     case METAL:
     case MITHRIL:
         pm_index = PM_IRON_GOLEM;
-        material = "metal ";
+        fmt = "Some metal objects meld, and %s arises from the pile!";
         break;
     case COPPER:
     case SILVER:
@@ -1602,46 +1620,46 @@ create_polymon(struct obj *obj, int okind)
     case GEMSTONE:
     case MINERAL:
         pm_index = rn2(2) ? PM_STONE_GOLEM : PM_CLAY_GOLEM;
-        material = "lithic ";
+        fmt = "Some lithic objects meld, and %s arises from the pile!";
         break;
     case 0:
     case FLESH:
         /* there is no flesh type, but all food is type 0, so we use it */
         pm_index = PM_FLESH_GOLEM;
-        material = "organic ";
+        fmt = "Some organic objects meld, and %s arises from the pile!";
         break;
     case WOOD:
         pm_index = PM_WOOD_GOLEM;
-        material = "wood ";
+        fmt = "Some wood objects meld, and %s arises from the pile!";
         break;
     case LEATHER:
         pm_index = PM_LEATHER_GOLEM;
-        material = "leather ";
+        fmt = "Some leather objects meld, and %s arises from the pile!";
         break;
     case CLOTH:
         pm_index = PM_ROPE_GOLEM;
-        material = "cloth ";
+        fmt = "Some cloth objects meld, and %s arises from the pile!";
         break;
     case BONE:
         pm_index = PM_SKELETON; /* nearest thing to "bone golem" */
-        material = "bony ";
+        fmt = "Some bony objects meld, and %s arises from the pile!";
         break;
     case GOLD:
         pm_index = PM_GOLD_GOLEM;
-        material = "gold ";
+        fmt = "Some gold objects meld, and %s arises from the pile!";
         break;
     case GLASS:
         pm_index = PM_GLASS_GOLEM;
-        material = "glassy ";
+        fmt = "Some glassy objects meld, and %s arises from the pile!";
         break;
     case PAPER:
         pm_index = PM_PAPER_GOLEM;
-        material = "paper ";
+        fmt = "Some paper objects meld, and %s arises from the pile!";
         break;
     default:
         /* if all else fails... */
         pm_index = PM_STRAW_GOLEM;
-        material = "";
+        fmt = "Some objects meld, and %s arises from the pile!";
         break;
     }
 
@@ -1652,8 +1670,9 @@ create_polymon(struct obj *obj, int okind)
     polyuse(obj, okind, (int) mons[pm_index].cwt);
 
     if (mtmp && cansee(mtmp->mx, mtmp->my)) {
-        pline("Some %sobjects meld, and %s arises from the pile!", material,
-              a_monnam(mtmp));
+        DISABLE_WARNING_FORMAT_NONLITERAL
+        pline(fmt, a_monnam(mtmp));
+        RESTORE_WARNING_FORMAT_NONLITERAL
     }
 }
 
@@ -2266,11 +2285,16 @@ bhito(struct obj *obj, struct obj *otmp)
                     /* we don't want to force alive vs dead
                        determination for Schroedinger's Cat here,
                        so just make probing be inconclusive for it */
-                    You("aren't sure whether %s has %s or its corpse inside.",
-                        the(xname(obj)),
+                    if (Hallucination)
                         /* unfortunately, we can't tell whether rndmonnam()
                            picks a form which can't leave a corpse */
-                        an(Hallucination ? rndmonnam((char *) 0) : "cat"));
+                        You(
+                      "aren't sure whether %s has %s or its corpse inside.",
+                            the(xname(obj)), an(rndmonnam((char *) 0)));
+                    else
+                        You(
+                   "aren't sure whether %s has a cat or its corpse inside.",
+                            the(xname(obj)));
                     obj->cknown = 0;
                 } else {
                     struct obj *o;
@@ -3279,7 +3303,7 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
         if (u.dz < 0) {
             You("probe towards the %s.", ceiling(x, y));
         } else { /* down */
-            const char *surf;
+            const char *surf = (const char *) 0;
             schar ltyp, rememberedltyp = update_mapseen_for(x, y);
 
             ptmp += bhitpile(obj, bhito, x, y, u.dz);
@@ -3289,13 +3313,15 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
             zap_map(x, y, obj);
             /*map_zapped = TRUE; // not needed due to early return*/
             if (ltyp == ICE || IS_FURNITURE(ltyp)) {
-                surf = "it";
                 if (svl.lastseentyp[x][y] != rememberedltyp)
                     ptmp += 1;
             } else {
                 surf = the(surface(x, y));
             }
-            You("probe beneath %s.", surf);
+            if (surf)
+                You("probe beneath %s.", surf);
+            else
+                You("probe beneath it.");
             ptmp += display_binventory(x, y, TRUE);
         }
         if (!ptmp)
@@ -3653,6 +3679,15 @@ hit(
         else
             pline(one ? "%s hits it but doesn't hurt."
                       : "%s hit it but doesn't hurt.", The(str));
+    } else if (!strcmp(force, " but passes harmlessly through %s.")) {
+        if (verbosely)
+            pline(one ? "%s hits %s but passes harmlessly through %s."
+                      : "%s hit %s but passes harmlessly through %s.",
+                  The(str), mon_nam(mtmp), mhim(mtmp));
+        else
+            pline(one ? "%s hits it but passes harmlessly through %s."
+                      : "%s hit it but passes harmlessly through %s.",
+                  The(str), mhim(mtmp));
     } else {
         pline("%s %s %s%s", The(str), vtense(str, "hit"),
               verbosely ? mon_nam(mtmp) : "it", force);
@@ -4048,11 +4083,12 @@ bhit(
         if (skiprange_start && (range == skiprange_start) && allow_skip) {
             if (is_pool(x, y) && !mtmp) {
                 in_skip = TRUE;
-                if (!Blind)
-                    pline("%s %s%s.", Yname2(obj), otense(obj, "skip"),
-                          skipcount ? " again" : "");
-                else
+                if (Blind)
                     You_hear("%s skip.", yname(obj));
+                else if (skipcount)
+                    pline("%s skips again.", Yname2(obj));
+                else
+                    pline("%s skips.", Yname2(obj));
                 skipcount++;
             } else if (skiprange_start > skiprange_end + 1) {
                 --skiprange_start;
@@ -5020,11 +5056,11 @@ dobuzz(
                     }
 
                     if (tmp == MAGIC_COOKIE) { /* disintegration */
-                        disintegrate_mon(mon, type, flash_str(fltyp, FALSE));
+                        disintegrate_mon(mon, type, flash_name(fltyp));
                     } else if (DEADMONSTER(mon)) {
                         if (type < 0) {
                             /* mon has just been killed by another monster */
-                            monkilled(mon, flash_str(fltyp, FALSE), AD_RBRE);
+                            monkilled(mon, flash_name(fltyp), AD_RBRE);
                         } else {
                             int xkflags = XKILL_GIVEMSG; /* killed(mon); */
 
@@ -6337,8 +6373,6 @@ resist(struct monst *mtmp, char oclass, int damage, int tell)
 
 #define MAXWISHTRY 5
 
-DISABLE_WARNING_FORMAT_NONLITERAL
-
 staticfn void
 wishcmdassist(int triesleft)
 {
@@ -6362,16 +6396,19 @@ wishcmdassist(int triesleft)
   0,
     },
         preserve_wishless[] = "Doing so will preserve 'wishless' conduct.",
-        retry_info[] =
-                    "If you specify an unrecognized object name %s%s time%s,",
+        /* by the number of tries left, less one */
+        *retry_info[MAXWISHTRY] = {
+  "If you specify an unrecognized object name one more time,",
+  "If you specify an unrecognized object name two more times,",
+  "If you specify an unrecognized object name three more times,",
+  "If you specify an unrecognized object name four more times,",
+  "If you specify an unrecognized object name five times,",
+        },
         retry_too[] = "a randomly chosen item will be granted.",
         suppress_cmdassist[] =
-            "(Suppress this assistance with !cmdassist in your config file.)",
-        *cardinals[] = { "zero",  "one",  "two", "three", "four", "five" },
-        too_many[] = "too many";
+            "(Suppress this assistance with !cmdassist in your config file.)";
     int i;
     winid win;
-    char buf[BUFSZ];
 
     win = create_nhwindow(NHW_TEXT);
     if (!win)
@@ -6381,13 +6418,8 @@ wishcmdassist(int triesleft)
     if (!u.uconduct.wishes)
         putstr(win, 0, preserve_wishless);
     putstr(win, 0, "");
-    Sprintf(buf, retry_info,
-            (triesleft >= 0 && triesleft < SIZE(cardinals))
-               ? cardinals[triesleft]
-               : too_many,
-            (triesleft < MAXWISHTRY) ? " more" : "",
-            plur(triesleft));
-    putstr(win, 0, buf);
+    if (triesleft >= 1 && triesleft <= MAXWISHTRY)
+        putstr(win, 0, retry_info[triesleft - 1]);
     putstr(win, 0, retry_too);
     putstr(win, 0, "");
     if (iflags.cmdassist)
@@ -6485,8 +6517,6 @@ wish_history_menu(char *buf)
     }
 #endif /* DEBUG */
 }
-
-RESTORE_WARNING_FORMAT_NONLITERAL
 
 void
 makewish(void)

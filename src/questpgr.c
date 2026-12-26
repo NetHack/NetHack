@@ -325,6 +325,15 @@ quest_word(char c)
     return (const char *) 0;
 }
 
+/* ldrname() for the dungeon overview: in the language if there is one */
+const char *
+ldrname_shown(void)
+{
+    const char *word = i18n_names() ? quest_word('l') : (const char *) 0;
+
+    return word ? word : ldrname();
+}
+
 /* the quest message 'str' (allocated) in the language, allocated, with its
    selectors resolved; 'str' is freed; if the language has no translation
    it is returned as it is */
@@ -462,7 +471,9 @@ convert_line(char *in_line, char *out_line)
     for (c = in_line; *c; c++) {
         *cc = 0;
         if (lang && cc - out_line >= BUFSZ - 8) {
-            qt_cut(out_line, (size_t) (cc - out_line));
+            /* take back the bytes of a letter that isn't complete */
+            for (; cc > out_line && utf8_is_cont(*c); --c)
+                *--cc = '\0';
             return;
         }
         switch (*c) {

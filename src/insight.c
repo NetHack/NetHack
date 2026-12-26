@@ -18,9 +18,11 @@
 staticfn const char *enl_i18n(const char *, char *, size_t);
 staticfn void enl_name(const char *, const char *);
 staticfn void enlght_out(const char *);
+staticfn void enlght_contract(char *) NONNULLARG1;
 staticfn void enlght_line(const char *, const char *, const char *,
                           const char *);
-staticfn char *enlght_combatinc(const char *, int, int, char *);
+staticfn void enlght_fmt(const char *, const char *, ...) PRINTF_F(2, 3);
+staticfn void enlght_combatinc(const char *, int, int, const char *);
 staticfn void enlght_halfdmg(int, int);
 staticfn boolean walking_on_water(void);
 staticfn boolean cause_known(int);
@@ -35,6 +37,9 @@ staticfn void basics_enlightenment(int, int);
 staticfn void characteristics_enlightenment(int, int);
 staticfn void one_characteristic(int, int, int);
 staticfn void status_enlightenment(int, int);
+staticfn const char *skill_level_word(int, char *);
+staticfn int twoweap_insight(int, int, int);
+staticfn void twoweap_enhance(int, int, int);
 staticfn void weapon_insight(int);
 staticfn boolean enl_skill_i18n(int, int, int);
 staticfn boolean enl_wield_i18n(const char *, long, int);
@@ -45,7 +50,8 @@ staticfn void show_achievements(int);
 staticfn int QSORTCALLBACK vanqsort_cmp(const genericptr, const genericptr);
 staticfn int num_extinct(void);
 staticfn int num_gone(int, int *);
-staticfn char *size_str(int);
+staticfn const char *size_str(int);
+staticfn void clause(char *, const char *, ...) PRINTF_F(2, 3);
 staticfn void item_resistance_message(int, const char *, int);
 
 extern const char *const hu_stat[];  /* hunger status from eat.c */
@@ -173,7 +179,7 @@ enl_i18n(const char *line, char *out, size_t siz)
         }
         enl_named.text[0] = '\0';
     }
-    if (!i18n_names() || strchr(line, '%') || strlen(line) >= sizeof key / 2)
+    if (!i18n_names() || strlen(line) >= sizeof key / 2)
         return line;
     while (*p) {
         if (p == np) {
@@ -183,6 +189,8 @@ enl_i18n(const char *line, char *out, size_t siz)
             *k++ = '%';
             *k++ = 's';
             p += nlen;
+        } else if (*p == '%') {
+            return line; /* only the name may have one */
         } else if ((*p >= '0' && *p <= '9')
                    /* a minus sign that starts a word is the number's (AC -3) */
                    || (*p == '-' && p[1] >= '0' && p[1] <= '9'
@@ -268,12 +276,9 @@ enlght_out(const char *buf)
         putstr(ge.en_win, 0, buf);
 }
 
+/* "are not" to "aren't" and the like, in a line for enlightenment */
 staticfn void
-enlght_line(
-    const char *start,
-    const char *middle,
-    const char *end,
-    const char *ps)
+enlght_contract(char *buf)
 {
 #ifndef NO_ENLGHT_CONTRACTIONS
     static const struct contrctn {
@@ -287,29 +292,64 @@ enlght_line(
         { " could not ", " couldn't " },
     };
     int i;
-#endif
-    char buf[BUFSZ];
 
-    Sprintf(buf, " %s%s%s%s.", start, middle, end, ps);
-#ifndef NO_ENLGHT_CONTRACTIONS
     if (strstri(buf, " not ")) { /* TODO: switch to libc strstr() */
         for (i = 0; i < SIZE(contra); ++i)
             (void) strsubst(buf, contra[i].twowords, contra[i].contrctn);
     }
+#else
+    nhUse(buf);
 #endif
+}
+
+staticfn void
+enlght_line(
+    const char *start,
+    const char *middle,
+    const char *end,
+    const char *ps)
+{
+    char buf[BUFSZ];
+
+    Sprintf(buf, " %s%s%s%s.", start, middle, end, ps);
+    enlght_contract(buf);
     enlght_out(buf);
 }
 
-/* format increased chance to hit or damage or defense (Protection) */
-staticfn char *
+/* a line of enlightenment as a whole sentence in the language, for one that
+   has names in it; 'ps' is what wizard mode adds (where an attribute comes
+   from, a counter), or "", and goes before the final period */
+staticfn void
+enlght_fmt(const char *ps, const char *fmt, ...)
+{
+    char buf[BUFSZ];
+    va_list ap;
+    size_t len;
+
+    va_start(ap, fmt);
+    (void) i18n_vsnprintf_fit(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    if (*ps) {
+        len = strlen(buf);
+        if (len > 0 && buf[len - 1] == '.')
+            buf[--len] = '\0';
+        Snprintf(buf + len, sizeof buf - len, "%s.", ps);
+    }
+    enlght_contract(buf); /* in a name, the formats have none */
+    enlght_out(buf);
+}
+
+/* report increased chance to hit or damage or defense (Protection) */
+staticfn void
 enlght_combatinc(
     const char *inctyp, /* "to hit" or "damage" or "defense" */
-    int incamt,         /* amount of increment (negative if decrement) */
+    int incamt,         /* amount of increment (negative if decrement);
+                         * callers don't ask for 0 */
     int final,          /* ENL_{GAMEINPROGRESS,GAMEOVERALIVE,GAMEOVERDEAD} */
-    char *outbuf)
+    const char *why)    /* rest of the "to hit" sentence, or "" */
 {
-    const char *modif, *bonus;
-    boolean invrt;
+    const char *modif;
+    char amtbuf[QBUFSZ];
     int absamt;
 
     absamt = abs(incamt);
@@ -327,18 +367,41 @@ enlght_combatinc(
         modif = "large";
     else
         modif = "huge";
+    modif = i18n_term("size", modif, 1L);
 
-    modif = !incamt ? "no" : an(modif); /* ("no" case shouldn't happen) */
-    bonus = (incamt >= 0) ? "bonus" : "penalty";
-    /* "bonus <foo>" (to hit) vs "<bar> bonus" (damage, defense) */
-    invrt = strcmp(inctyp, "to hit") ? TRUE : FALSE;
-
-    Sprintf(outbuf, "%s %s %s", modif, invrt ? inctyp : bonus,
-            invrt ? bonus : inctyp);
+    amtbuf[0] = '\0';
     if (final || wizard)
-        Sprintf(eos(outbuf), " (%s%d)", (incamt > 0) ? "+" : "", incamt);
+        Sprintf(amtbuf, " (%s%d)", (incamt > 0) ? "+" : "", incamt);
 
-    return outbuf;
+    /* "<foo> bonus to hit" vs "<foo> damage bonus", "<foo> defense bonus" */
+    if (!strcmp(inctyp, "to hit")) {
+        if (incamt > 0)
+            enlght_fmt("", !final ? " You have a %s bonus to hit%s%s."
+                                  : " You had a %s bonus to hit%s%s.",
+                       modif, amtbuf, why);
+        else
+            enlght_fmt("", !final ? " You have a %s penalty to hit%s%s."
+                                  : " You had a %s penalty to hit%s%s.",
+                       modif, amtbuf, why);
+    } else if (!strcmp(inctyp, "damage")) {
+        if (incamt > 0)
+            enlght_fmt("", !final ? " You have a %s damage bonus%s."
+                                  : " You had a %s damage bonus%s.",
+                       modif, amtbuf);
+        else
+            enlght_fmt("", !final ? " You have a %s damage penalty%s."
+                                  : " You had a %s damage penalty%s.",
+                       modif, amtbuf);
+    } else {
+        if (incamt > 0)
+            enlght_fmt("", !final ? " You have a %s defense bonus%s."
+                                  : " You had a %s defense bonus%s.",
+                       modif, amtbuf);
+        else
+            enlght_fmt("", !final ? " You have a %s defense penalty%s."
+                                  : " You had a %s defense penalty%s.",
+                       modif, amtbuf);
+    }
 }
 
 /* report half physical or half spell damage */
@@ -373,36 +436,93 @@ walking_on_water(void)
     return (boolean) (Wwalking && is_pool_or_lava(u.ux, u.uy));
 }
 
-/* describe u.utraptype; used by status_enlightenment() and self_lookat() */
+/* describe u.utraptype, in the language: for status_enlightenment() a whole
+   sentence, about the hero or (steedname isn't Null) about the steed; for
+   self_lookat(), which has 'final' be -1, what follows the hero's name */
 char *
-trap_predicament(char *outbuf, int final, boolean wizxtra)
+trap_predicament(
+    char *outbuf,
+    size_t siz,
+    int final,
+    const char *steedname)
 {
     struct trap *t;
+    char where[BUFSZ], steed[BUFSZ];
+    boolean lookat = (final < 0);
 
     /* caller has verified u.utrap */
-    *outbuf = '\0';
-    i18n_names_suspend(1); /* the status text is built in English */
+    steed[0] = where[0] = '\0';
+    if (steedname) {
+        Strcpy(steed, steedname);
+        (void) upstart(steed);
+    }
     switch (u.utraptype) {
     case TT_BURIEDBALL:
-        Strcpy(outbuf, "tethered to something buried");
+        if (steedname)
+            (void) i18n_snprintf_fit(outbuf, siz,
+                    !final ? " You and %s are tethered to something buried."
+                           : " You and %s were tethered to something buried.",
+                                     steedname);
+        else
+            Snprintf(outbuf, siz, "%s", i18n_gettext(
+                         lookat ? ", tethered to something buried"
+                         : !final ? " You are tethered to something buried."
+                           : " You were tethered to something buried."));
         break;
     case TT_LAVA:
-        Sprintf(outbuf, "sinking into %s", final ? "lava" : hliquid("lava"));
+        Strcpy(where, (final > 0) ? i18n_term("liquid", "lava", 1L)
+                                  : hliquid("lava"));
+        if (steedname)
+            (void) i18n_snprintf_fit(outbuf, siz,
+                                     !final ? " %s is sinking into %s."
+                                            : " %s was sinking into %s.",
+                                     steed, where);
+        else
+            (void) i18n_snprintf_fit(outbuf, siz,
+                                     lookat ? ", sinking into %s"
+                                     : !final ? " You are sinking into %s."
+                                       : " You were sinking into %s.",
+                                     where);
         break;
     case TT_INFLOOR:
-        Sprintf(outbuf, "stuck in %s", the(surface(u.ux, u.uy)));
+        Strcpy(where, the(surface(u.ux, u.uy)));
+        if (steedname)
+            (void) i18n_snprintf_fit(outbuf, siz,
+                                     !final ? " %s is stuck in %s."
+                                            : " %s was stuck in %s.",
+                                     steed, where);
+        else
+            (void) i18n_snprintf_fit(outbuf, siz,
+                                     lookat ? ", stuck in %s"
+                                     : !final ? " You are stuck in %s."
+                                       : " You were stuck in %s.",
+                                     where);
         break;
     default: /* TT_BEARTRAP, TT_PIT, or TT_WEB */
-        Strcpy(outbuf, "trapped");
-        if ((t = t_at(u.ux, u.uy)) != 0) /* should never be null */
-            Sprintf(eos(outbuf), " in %s", an(trapname(t->ttyp, FALSE)));
+        if ((t = t_at(u.ux, u.uy)) != 0) { /* should never be null */
+            Strcpy(where, an(trapname(t->ttyp, FALSE)));
+            if (steedname)
+                (void) i18n_snprintf_fit(outbuf, siz,
+                                         !final ? " %s is trapped in %s."
+                                                : " %s was trapped in %s.",
+                                         steed, where);
+            else
+                (void) i18n_snprintf_fit(outbuf, siz,
+                                         lookat ? ", trapped in %s"
+                                         : !final ? " You are trapped in %s."
+                                           : " You were trapped in %s.",
+                                         where);
+        } else if (steedname) {
+            (void) i18n_snprintf_fit(outbuf, siz,
+                                     !final ? " %s is trapped."
+                                            : " %s was trapped.", steed);
+        } else {
+            Snprintf(outbuf, siz, "%s",
+                     i18n_gettext(lookat ? ", trapped"
+                                  : !final ? " You are trapped."
+                                    : " You were trapped."));
+        }
         break;
-    }
-    i18n_names_suspend(-1);
-    if (wizxtra) { /* give extra information for wizard mode enlightenment */
-        /* curly braces: u.utrap is an escape attempt counter rather than a
-           turn timer so use different ornamentation than usual parentheses */
-        Sprintf(eos(outbuf), " {%u}", u.utrap);
     }
     return outbuf;
 }
@@ -712,23 +832,32 @@ background_enlightenment(int unused_mode UNUSED, int final)
        (with countdown timer appended for wizard mode); we really want
        the player to know he's not a samurai at the moment... */
     if (Upolyd) {
-        char anbuf[20]; /* includes trailing space; [4] suffices */
         struct permonst *uasmon = gy.youmonst.data;
-        boolean altphrasing = vampshifted(&gy.youmonst);
-
-        tmpbuf[0] = '\0';
         /* here we always use current gender, not saved role gender */
+        int gend = flags.female ? FEMALE : MALE;
+        const char *form = pmname_shown(uasmon, gend), *vamp, *gendr = "";
+
         if (!is_male(uasmon) && !is_female(uasmon) && !is_neuter(uasmon))
-            Sprintf(tmpbuf, "%s ", genders[flags.female ? 1 : 0].adj);
-        if (altphrasing)
-            Sprintf(eos(tmpbuf), "%s in ",
-                    pmname(&mons[gy.youmonst.cham],
-                           flags.female ? FEMALE : MALE));
-        Snprintf(buf, sizeof(buf), "%s%s%s%s form",
-                 !final ? "currently " : "",
-                 altphrasing ? just_an(anbuf, tmpbuf) : "in ",
-                 tmpbuf, pmname(uasmon, flags.female ? FEMALE : MALE));
-        you_are(buf, "");
+            gendr = gender_shown(flags.female ? 1 : 0);
+        if (vampshifted(&gy.youmonst)) {
+            vamp = pmname_shown(&mons[gy.youmonst.cham], gend);
+            if (*gendr)
+                enlght_fmt("",
+                           !final ? " You are currently a %s %s in %s form."
+                                  : " You were a %s %s in %s form.",
+                           gendr, vamp, form);
+            else
+                enlght_fmt("", !final ? " You are currently a %s in %s form."
+                                      : " You were a %s in %s form.",
+                           vamp, form);
+        } else if (*gendr) {
+            enlght_fmt("", !final ? " You are currently in %s %s form."
+                                  : " You were in %s %s form.",
+                       gendr, form);
+        } else {
+            enlght_fmt("", !final ? " You are currently in %s form."
+                                  : " You were in %s form.", form);
+        }
     }
 
     /* report role; omit gender if it's redundant (eg, "female priestess") */
@@ -809,16 +938,23 @@ background_enlightenment(int unused_mode UNUSED, int final)
                + ((u.ualignbase[A_CURRENT] != u.ualignbase[A_ORIGINAL])
                   ? 2 : 0));
     if (difalgn & 1) { /* have temporary alignment so report permanent one */
-        Sprintf(buf, "actually %s", align_str(u.ualignbase[A_CURRENT]));
-        you_are(buf, "");
+        enlght_fmt("", !final ? " You are actually %s."
+                              : " You were actually %s.",
+                   align_shown(u.ualignbase[A_CURRENT]));
         difalgn &= ~1; /* suppress helm from "started out <foo>" message */
     }
     if (difgend || difalgn) { /* sex change or perm align change or both */
-        Sprintf(buf, " You started out %s%s%s.",
-                difgend ? genders[flags.initgend].adj : "",
-                (difgend && difalgn) ? " and " : "",
-                difalgn ? align_str(u.ualignbase[A_ORIGINAL]) : "");
-        enlght_out(buf);
+        const char *oldalgn = align_shown(u.ualignbase[A_ORIGINAL]);
+
+        if (!difalgn)
+            enlght_out(flags.initgend ? " You started out female."
+                                      : " You started out male.");
+        else if (!difgend)
+            enlght_fmt("", " You started out %s.", oldalgn);
+        else
+            enlght_fmt("", flags.initgend ? " You started out female and %s."
+                                          : " You started out male and %s.",
+                       oldalgn);
     }
 
     /* "You are left-handed." won't work well if polymorphed into something
@@ -1039,7 +1175,7 @@ basics_enlightenment(int mode UNUSED, int final)
     }
 
     if (flags.pickup) {
-        char ocl[MAXOCLASSES + 1];
+        char ocl[MAXOCLASSES + 1], types[MAXOCLASSES + 3];
 
         Strcpy(buf, "on");
         if (costly_spot(u.ux, u.uy)) {
@@ -1047,8 +1183,12 @@ basics_enlightenment(int mode UNUSED, int final)
             Strcat(buf, ", but temporarily disabled while inside the shop");
         } else {
             oc_to_str(flags.pickup_types, ocl);
-            Sprintf(eos(buf), " for %s%s%s", *ocl ? "'" : "",
-                    *ocl ? ocl : "all types", *ocl ? "'" : "");
+            Strcpy(types, "all types");
+            if (*ocl) {
+                Snprintf(types, sizeof types, "'%s'", ocl);
+                enl_name(types, ""); /* the line says them with %s */
+            }
+            Sprintf(eos(buf), " for %s", types);
             if (flags.pickup_thrown && *ocl)
                 Strcat(buf, " plus thrown"); /* show when not 'all types' */
             if (ga.apelist)
@@ -1211,17 +1351,22 @@ status_enlightenment(int mode, int final)
     /* not a trouble, but we want to display riding status before maybe
        reporting steed as trapped or hero stuck to cursed saddle */
     if (Riding) {
-        Sprintf(buf, "riding %s", steedname);
-        you_are(buf, "");
+        enlght_fmt("", !final ? " You are riding %s."
+                              : " You were riding %s.", steedname);
         Sprintf(eos(youtoo), "and %s ", steedname);
     }
     /* other movement situations that hero should always know */
     if (Levitation) {
-        if (Lev_at_will && magic)
+        if (Lev_at_will && magic) {
             you_are("levitating, at will", "");
-        else
+        } else {
+            if (Riding)
+                enl_name(steedname, ""); /* "You and %s are levitating." */
             enl_msg(youtoo, are, were, "levitating", from_what(LEVITATION));
+        }
     } else if (Flying) { /* can only fly when not levitating */
+        if (Riding)
+            enl_name(steedname, "");
         enl_msg(youtoo, are, were, "flying", from_what(FLYING));
     }
     if (Underwater) {
@@ -1323,28 +1468,31 @@ status_enlightenment(int mode, int final)
     }
     if (u.utrap) {
         char predicament[BUFSZ];
-        boolean anchored = (u.utraptype == TT_BURIEDBALL);
 
-        (void) trap_predicament(predicament, final, wizard);
-        if (u.usteed) { /* not `Riding' here */
-            if (!steedname) {
-                /* this can happen, so fix it */
-                steedname = (x_monnam(u.usteed,
-                                      u.usteed->mtame ? ARTICLE_YOUR : ARTICLE_THE,
-                                      (char *) 0,
-                                      (SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION),
-                                      FALSE));
-            }
-            Sprintf(buf, "%s%s ", anchored ? "you and " : "", steedname);
-            *buf = highc(*buf);
-            enl_msg(buf, (anchored ? "are " : "is "),
-                    (anchored ? "were " : "was "), predicament, "");
-        } else
-            you_are(predicament, "");
+        if (u.usteed && !steedname) { /* not `Riding' here */
+            /* this can happen, so fix it */
+            steedname = x_monnam(u.usteed,
+                                 u.usteed->mtame ? ARTICLE_YOUR : ARTICLE_THE,
+                                 (char *) 0,
+                                 (SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION),
+                                 FALSE);
+        }
+        (void) trap_predicament(predicament, sizeof predicament, final,
+                                u.usteed ? steedname : (char *) 0);
+        buf[0] = '\0';
+        if (wizard) {
+            /* give extra information for wizard mode enlightenment;
+               curly braces: u.utrap is an escape attempt counter rather
+               than a turn timer so use different ornamentation than usual
+               parentheses */
+            Sprintf(buf, " {%u}", u.utrap);
+        }
+        enlght_fmt(buf, "%s", predicament);
     } /* (u.utrap) */
     heldmon[0] = '\0'; /* lint suppression */
     if (u.ustuck) { /* includes u.uswallow */
         Strcpy(heldmon, a_monnam(u.ustuck));
+        /* (a language's own word for "it" says this already and is kept) */
         if (!strcmp(heldmon, "it")
             && (!has_mgivenname(u.ustuck)
                 || strcmp(MGIVENNAME(u.ustuck), "it") != 0))
@@ -1352,37 +1500,38 @@ status_enlightenment(int mode, int final)
     }
     if (u.uswallow) {
         assert(u.ustuck != NULL); /* implied by u.uswallow */
-        Snprintf(buf, sizeof buf, "%s by %s",
-                digests(u.ustuck->data) ? "swallowed" : "engulfed",
-                heldmon);
-        if (dmgtype(u.ustuck->data, AD_DGST)) {
+        buf[0] = '\0';
+        if (wizard)
+            Sprintf(buf, " (%u)", u.uswldtim);
+        if (digests(u.ustuck->data))
             /* if final, death via digestion can be deduced by u.uswallow
                still being True and u.uswldtim having been decremented to 0 */
-            if (final && !u.uswldtim)
-                Strcat(buf, " and got totally digested");
-            else
-                Sprintf(eos(buf), " and %s being digested",
-                        final ? "were" : "are");
-        }
-        if (wizard)
-            Sprintf(eos(buf), " (%u)", u.uswldtim);
-        you_are(buf, "");
+            enlght_fmt(buf,
+                   !final ? " You are swallowed by %s and are being digested."
+                   : u.uswldtim
+                     ? " You were swallowed by %s and were being digested."
+                     : " You were swallowed by %s and got totally digested.",
+                       heldmon);
+        else
+            enlght_fmt(buf, !final ? " You are engulfed by %s."
+                                   : " You were engulfed by %s.", heldmon);
     } else if (u.ustuck) {
         boolean ustick = (Upolyd && sticks(gy.youmonst.data));
         int dx = u.ustuck->mx - u.ux, dy = u.ustuck->my - u.uy;
 
-        Snprintf(buf, sizeof buf, "%s %s (%s)",
-                 ustick ? "holding" : "held by",
-                 heldmon, dxdy_to_dist_descr(dx, dy, TRUE));
-        you_are(buf, "");
+        enlght_fmt("", ustick ? (!final ? " You are holding %s (%s)."
+                                        : " You were holding %s (%s).")
+                              : (!final ? " You are held by %s (%s)."
+                                        : " You were held by %s (%s)."),
+                   heldmon, dxdy_to_dist_descr(dx, dy, TRUE));
     }
     if (Riding) {
         struct obj *saddle = which_armor(u.usteed, W_SADDLE);
 
         if (saddle && saddle->cursed) {
-            Sprintf(buf, "stuck to %s %s", s_suffix(steedname),
-                    simpleonames(saddle));
-            you_are(buf, "");
+            enlght_fmt("", !final ? " You are stuck to %s."
+                                  : " You were stuck to %s.",
+                       whose_name(steedname, simpleonames(saddle)));
         }
     }
     if (Wounded_legs) {
@@ -1416,10 +1565,12 @@ status_enlightenment(int mode, int final)
         }
     }
     if (Glib) {
-        Sprintf(buf, "slippery %s", fingers_or_gloves(TRUE));
+        buf[0] = '\0';
         if (wizard)
-            Sprintf(eos(buf), " (%ld)", (Glib & TIMEOUT));
-        you_have(buf, "");
+            Sprintf(buf, " (%ld)", (Glib & TIMEOUT));
+        enlght_fmt(buf, !final ? " You have slippery %s."
+                               : " You had slippery %s.",
+                   fingers_or_gloves(TRUE));
     }
     if (Fumbling) {
         if (magic || cause_known(FUMBLING))
@@ -1430,7 +1581,8 @@ status_enlightenment(int mode, int final)
             Strcpy(buf, from_what(SLEEPY));
             if (wizard)
                 Sprintf(eos(buf), " (%ld)", (HSleepy & TIMEOUT));
-            enl_msg("You ", "fall", "fell", " asleep uncontrollably", buf);
+            enlght_fmt(buf, !final ? " You fall asleep uncontrollably."
+                                   : " You fell asleep uncontrollably.");
         }
     }
     /* hunger/nutrition */
@@ -1497,11 +1649,11 @@ status_enlightenment(int mode, int final)
     /* unlike ring of increase accuracy's effect, the monk's suit penalty
        is too blatant to be restricted to magical enlightenment */
     if (iflags.tux_penalty && !Upolyd) {
-        (void) enlght_combatinc("to hit", -gu.urole.spelarmr, final, buf);
         /* if from_what() ever gets extended from wizard mode to normal
            play, it could be adapted to handle this */
-        Sprintf(eos(buf), " due to your %s", suit_simple_name(uarm));
-        you_have(buf, "");
+        (void) i18n_snprintf_fit(buf, sizeof buf, " due to your %s",
+                                 suit_simple_name(uarm));
+        enlght_combatinc("to hit", -gu.urole.spelarmr, final, buf);
     }
     /* report 'nudity' */
     if (!uarm && !uarmu && !uarmc && !uarms && !uarmg && !uarmf && !uarmh) {
@@ -1575,40 +1727,30 @@ enl_skill_i18n(int sklvl, int wtype, int final)
 RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* "You are wielding a long sword." whole, in the language: the kind of
-   weapon is the noun of an object of that name (spear, long sword,
-   pick-axe...; a few skills borrow one), and the quantity tells the
-   number.  FALSE if there is no language or no such noun (a skill that is
-   no object, "polearms"; a class name, "armor"), and the English line is
-   shown then. */
+   weapon is the noun of an object of that name, or a word beside them
+   ("polearm", "tool"), and the quantity tells the number.  FALSE if there
+   is no language or no such noun, and the English line is shown then. */
 staticfn boolean
 enl_wield_i18n(const char *what, long quan, int final)
 {
     char line[BUFSZ], tmp[BUFSZ];
     const char *noun;
+    struct i18n_noun m;
+    size_t len;
+    boolean some = (!strcmpi(what, "armor") || !strcmpi(what, "food")
+                    || !strcmpi(what, "venom"));
 
     if (!i18n_names())
         return FALSE;
-    noun = i18n_term("object", what, quan);
-    if (noun == what) {
-        /* a few skills have a name no object has; "saber" is left out:
-           a scimitar is one too, and no object's name fits both */
-        static const char *const skillobj[][2] = {
-            { "whip", "bullwhip" }, { "hammer", "war hammer" },
-            { "mattock", "dwarvish mattock" }, { "hook", "grappling hook" }
-        };
-        int i;
-
-        for (i = 0; i < SIZE(skillobj); i++)
-            if (!strcmp(what, skillobj[i][0])) {
-                what = skillobj[i][1];
-                noun = i18n_term("object", what, quan);
-                break;
-            }
-        if (noun == what)
-            return FALSE;
-    }
+    noun = i18n_term("object", what, some ? 1L : quan);
+    /* what shield_simple_name() gave is already in the language */
+    if (noun == what && !i18n_recall(what, &m, &len))
+        return FALSE;
     if (i18n_pformat(tmp, sizeof tmp, "rolefmt",
-                     (quan == 1L)
+                     some
+                         ? (!final ? "You are wielding some %s."
+                                   : "You were wielding some %s.")
+                         : (quan == 1L)
                          ? (!final ? "You are wielding %s."
                                    : "You were wielding %s.")
                          : (!final ? "You are wielding several %s."
@@ -1618,6 +1760,137 @@ enl_wield_i18n(const char *what, long quan, int final)
     Snprintf(line, sizeof line, " %s", tmp);
     enlght_out(line);
     return TRUE;
+}
+
+/* the name of a skill level for the middle of a sentence, in the language */
+staticfn const char *
+skill_level_word(int skill, char *buf)
+{
+    /* not ordinarily seen; skill_level_name() returns "Unknown" for it */
+    if (P_SKILL(skill) == P_ISRESTRICTED)
+        return i18n_pgettext("skill", "restricted");
+    return i18n_pgettext("skill", lcase(skill_level_name(skill, buf)));
+}
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* the skill with one of two weapons and the skill with two weapons limit
+   each other: say how; returns 1 if the weapon's skill is the limited one,
+   2 if the other is, 3 if they are equal; 'prior' is what this returned
+   for the other weapon, or 0 */
+staticfn int
+twoweap_insight(int wtype, int prior, int final)
+{
+    static const char *const twoweap_fmts[5][4] = {
+        /* now, now also, at the end, at the end also */
+        { " Your skill in %s is limited by being %s with two weapons.",
+          " Your skill in %s is also limited by being %s with two weapons.",
+          " Your skill in %s was limited by being %s with two weapons.",
+          " Your skill in %s was also limited by being %s with two weapons."
+        },
+        { " Your two weapon skill is limited by being %s with %s.",
+          " Your two weapon skill is also limited by being %s with %s.",
+          " Your two weapon skill was limited by being %s with %s.",
+          " Your two weapon skill was also limited by being %s with %s." },
+        {
+         " Your two weapon skill is limited by having no skill with %s.",
+         " Your two weapon skill is also limited by having no skill with %s.",
+         " Your two weapon skill was limited by having no skill with %s.",
+         " Your two weapon skill was also limited by having no skill with %s."
+        },
+        { " You have %s skill with %s and two weapons.",
+          " You also have %s skill with %s and two weapons.",
+          " You had %s skill with %s and two weapons.",
+          " You also had %s skill with %s and two weapons." },
+        { " You are %s in %s and two weapons.",
+          " You also are %s in %s and two weapons.",
+          " You were %s in %s and two weapons.",
+          " You also were %s in %s and two weapons." }
+    };
+    char lvlbuf[20];
+    const char *fmt, *skl = i18n_pgettext("skill", skill_name(wtype));
+    int how, row, sklvl = P_SKILL(wtype),
+        twoskl = P_SKILL(P_TWO_WEAPON_COMBAT);
+
+    /* normally hero must have access to two-weapon skill in order to
+       initiate u.twoweap, but not if polymorphed into a form which has
+       multiple weapon attacks, so we need to avoid getting bitten by
+       unexpected skill value; restricted is the same as unskilled as
+       far as bonus or penalty goes */
+    if (twoskl == P_ISRESTRICTED)
+        twoskl = P_UNSKILLED;
+    if (twoskl < sklvl) {
+        /* twoskl won't be restricted so sklvl is at least basic */
+        how = 1;
+        row = 0;
+    } else if (twoskl > sklvl) {
+        /* sklvl might be restricted */
+        how = 2;
+        row = (sklvl > P_ISRESTRICTED) ? 1 : 2;
+    } else {
+        /* equal; two-weapon is at least unskilled, so sklvl is too */
+        how = 3;
+        row = (sklvl != P_UNSKILLED && sklvl != P_SKILLED) ? 3 : 4;
+    }
+    fmt = twoweap_fmts[row][(final ? 2 : 0) + ((how == prior) ? 1 : 0)];
+    if (row == 0)
+        enlght_fmt("", fmt, skl,
+                   skill_level_word(P_TWO_WEAPON_COMBAT, lvlbuf));
+    else if (row == 2)
+        enlght_fmt("", fmt, skl);
+    else
+        enlght_fmt("", fmt, skill_level_word(wtype, lvlbuf), skl);
+    return how;
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* if training and available skill credits already allow #enhance for any
+   of primary, secondary, or two-weapon, tell the player; avoid attempting
+   figure out whether spending skill credits enhancing one might make either
+   or both of the others become ineligible for enhancement */
+staticfn void
+twoweap_enhance(int wtype, int wtype2, int final)
+{
+    const char *skl1 = i18n_pgettext("skill", skill_name(wtype)),
+               *skl2 = i18n_pgettext("skill", skill_name(wtype2));
+    boolean a1 = can_advance(wtype, FALSE),
+            /* when primary and secondary use the same skill, count it once */
+            a2 = (wtype2 != wtype) ? can_advance(wtype2, FALSE) : FALSE,
+            ab = can_advance(P_TWO_WEAPON_COMBAT, FALSE);
+
+    if (a1 && a2 && ab)
+        enlght_fmt("",
+                   !final
+                       ? " You can enhance skills with %s, %s,"
+                         " and two weapons."
+                       : " You could have enhanced skills with %s, %s,"
+                         " and two weapons.",
+                   skl1, skl2);
+    else if (a1 && a2)
+        enlght_fmt("",
+                   !final
+                       ? " You can enhance skills with %s and also with %s."
+                       : " You could have enhanced skills with %s"
+                         " and also with %s.",
+                   skl1, skl2);
+    else if ((a1 || a2) && ab)
+        enlght_fmt("",
+                   !final
+                       ? " You can enhance skills with %s"
+                         " and also with two weapons."
+                       : " You could have enhanced skills with %s"
+                         " and also with two weapons.",
+                   a1 ? skl1 : skl2);
+    else if (a1 || a2)
+        enlght_fmt("",
+                   !final ? " You can enhance skill with %s."
+                          : " You could have enhanced skill with %s.",
+                   a1 ? skl1 : skl2);
+    else if (ab)
+        enlght_out(!final
+                       ? " You can enhance skill with two weapons."
+                       : " You could have enhanced skill with two weapons.");
 }
 
 /* extracted from status_enlightenment() to reduce clutter there */
@@ -1693,134 +1966,14 @@ weapon_insight(int final)
                 you_are(buf, "");
 
         } else { /* two-weapon */
-            static const char also_[] = "also ";
-            char pfx[QBUFSZ], sfx[QBUFSZ],
-                sknambuf2[20], sklvlbuf2[20], twobuf[20];
-            const char *also = "", *also2 = "", *also3 = (char *) 0,
-                       *verb_present, *verb_past;
-            int wtype2 = weapon_type(uswapwep),
-                sklvl2 = P_SKILL(wtype2),
-                twoskl = P_SKILL(P_TWO_WEAPON_COMBAT);
-            boolean a1, a2, ab,
-                    hav2 = (sklvl2 != P_UNSKILLED && sklvl2 != P_SKILLED);
-
-            /* normally hero must have access to two-weapon skill in
-               order to initiate u.twoweap, but not if polymorphed into
-               a form which has multiple weapon attacks, so we need to
-               avoid getting bitten by unexpected skill value */
-            if (twoskl == P_ISRESTRICTED) {
-                twoskl = P_UNSKILLED;
-                /* restricted is the same as unskilled as far as bonus
-                   or penalty goes, and it isn't ordinarily seen so
-                   skill_level_name() returns "Unknown" for it */
-                Strcpy(twobuf, "restricted");
-            } else {
-                (void) lcase(skill_level_name(P_TWO_WEAPON_COMBAT, twobuf));
-            }
-
-            /* keep buf[] from above in case skill levels match */
-            pfx[0] = sfx[0] = '\0';
-            if (twoskl < sklvl) {
-                /* twoskil won't be restricted so sklvl is at least basic */
-                Sprintf(pfx, "Your skill in %s ", skill_name(wtype));
-                Sprintf(sfx, " limited by being %s with two weapons", twobuf);
-                also = also_;
-            } else if (twoskl > sklvl) {
-                /* sklvl might be restricted */
-                Strcpy(pfx, "Your two weapon skill ");
-                Strcpy(sfx, " limited by ");
-                if (sklvl > P_ISRESTRICTED)
-                    Sprintf(eos(sfx), "being %s", sklvlbuf);
-                else
-                    Sprintf(eos(sfx), "having no skill");
-                Sprintf(eos(sfx), " with %s", skill_name(wtype));
-                also2 = also_;
-            } else {
-                Strcat(buf, " and two weapons");
-                also3 = also_;
-            }
-            if (*pfx)
-                enl_msg(pfx, "is", "was", sfx, "");
-            else if (hav)
-                you_have(buf, "");
-            else
-                you_are(buf, "");
+            int wtype2 = weapon_type(uswapwep);
+            int how = twoweap_insight(wtype, 0, final);
 
             /* skip comparison between secondary and two-weapons if it is
                identical to the comparison between primary and twoweap */
-            if (wtype2 != wtype) {
-                Strcpy(sknambuf2, skill_name(wtype2));
-                (void) lcase(skill_level_name(wtype2, sklvlbuf2));
-                verb_present = "is", verb_past = "was";
-                pfx[0] = sfx[0] = buf[0] = '\0';
-                if (twoskl < sklvl2) {
-                    /* twoskil is at least unskilled, sklvl2 at least basic */
-                    Sprintf(pfx, "Your skill in %s ", sknambuf2);
-                    Sprintf(sfx, " %slimited by being %s with two weapons",
-                            also, twobuf);
-                } else if (twoskl > sklvl2) {
-                    /* sklvl2 might be restricted */
-                    Strcpy(pfx, "Your two weapon skill ");
-                    Sprintf(sfx, " %slimited by ", also2);
-                    if (sklvl2 > P_ISRESTRICTED)
-                        Sprintf(eos(sfx), "being %s", sklvlbuf2);
-                    else
-                        Strcat(eos(sfx), "having no skill");
-                    Sprintf(eos(sfx), " with %s", sknambuf2);
-                } else {
-                    /* equal; two-weapon is at least unskilled, so sklvl2 is
-                       too; "you [also] have basic/expert/master/grand-master
-                       skill with <skill>" or "you [also] are unskilled/
-                       skilled in <skill> */
-                    Sprintf(buf, "%s %s %s", sklvlbuf2,
-                            hav2 ? "skill with" : "in", sknambuf2);
-                    Strcat(buf, " and two weapons");
-                    if (also3) {
-                        Strcpy(pfx, "You also ");
-                        Snprintf(sfx, sizeof(sfx), " %s", buf), buf[0] = '\0';
-                        verb_present = hav2 ? "have" : "are";
-                        verb_past = hav2 ? "had" : "were";
-                    }
-                }
-                if (*pfx)
-                    enl_msg(pfx, verb_present, verb_past, sfx, "");
-                else if (hav2)
-                    you_have(buf, "");
-                else
-                    you_are(buf, "");
-            } /* wtype2 != wtype */
-
-            /* if training and available skill credits already allow
-               #enhance for any of primary, secondary, or two-weapon,
-               tell the player; avoid attempting figure out whether
-               spending skill credits enhancing one might make either
-               or both of the others become ineligible for enhancement */
-            a1 = can_advance(wtype, FALSE);
-            a2 = (wtype2 != wtype) ? can_advance(wtype2, FALSE) : FALSE;
-            ab = can_advance(P_TWO_WEAPON_COMBAT, FALSE);
-            if (a1 || a2 || ab) {
-                static const char also_wik_[] = " and also with ";
-
-                /* for just one, the conditionals yield
-                   1) "skill with <that one>"; for more than one:
-                   2) "skills with <primary> and also with <secondary>" or
-                   3) "skills with <primary> and also with two-weapons" or
-                   4) "skills with <secondary> and also with two-weapons" or
-                   5) "skills with <primary>, <secondary>, and two-weapons"
-                   (no 'also's or extra 'with's for case 5); when primary
-                   and secondary use the same skill, only cases 1 and 3 are
-                   possible because 'a2' gets forced to False above */
-                Sprintf(sfx, " skill%s with %s%s%s%s%s",
-                        ((int) a1 + (int) a2 + (int) ab > 1) ? "s" : "",
-                        a1 ? skill_name(wtype) : "",
-                        ((a1 && a2 && ab) ? ", "
-                         : (a1 && (a2 || ab)) ? also_wik_ : ""),
-                        a2 ? skill_name(wtype2) : "",
-                        ((a1 && a2 && ab) ? ", and "
-                         : (a2 && ab) ? also_wik_ : ""),
-                        ab ? "two weapons" : "");
-                enl_msg(You_, "can enhance", "could have enhanced", sfx, "");
-            }
+            if (wtype2 != wtype)
+                (void) twoweap_insight(wtype2, how, final);
+            twoweap_enhance(wtype, wtype2, final);
         } /* two-weapon */
     } /* skill applies */
 }
@@ -1964,9 +2117,10 @@ attributes_enlightenment(
     }
     warnspecies =  svc.context.warntype.speciesidx;
     if (Warn_of_mon && ismnum(warnspecies)) {
-        Sprintf(buf, "aware of the presence of %s",
-                makeplural(mons[warnspecies].pmnames[NEUTRAL]));
-        you_are(buf, from_what(WARN_OF_MON));
+        enlght_fmt(from_what(WARN_OF_MON),
+                   !final ? " You are aware of the presence of %s."
+                          : " You were aware of the presence of %s.",
+                   i18n_species(mons[warnspecies].pmnames[NEUTRAL], TRUE));
     }
     if (Undead_warning)
         you_are("warned of undead", from_what(WARN_UNDEAD));
@@ -1977,7 +2131,8 @@ attributes_enlightenment(
     } else if ((HClairvoyant || EClairvoyant) && BClairvoyant) {
         Strcpy(buf, from_what(-CLAIRVOYANT));
         (void) strsubst(buf, " because of ", " if not for ");
-        enl_msg(You_, "could be", "could have been", " clairvoyant", buf);
+        enlght_fmt(buf, !final ? " You could be clairvoyant."
+                               : " You could have been clairvoyant.");
     }
     if (Infravision)
         you_have("infravision", from_what(INFRAVISION));
@@ -2131,18 +2286,20 @@ attributes_enlightenment(
     if (Slow_digestion)
         you_have("slower digestion", from_what(SLOW_DIGESTION));
     if (u.uhitinc) {
-        (void) enlght_combatinc("to hit", u.uhitinc, final, buf);
+        const char *why = "";
+
         if (iflags.tux_penalty && !Upolyd)
-            Sprintf(eos(buf), " %s your suit's penalty",
-                    (u.uhitinc < 0) ? "increasing"
-                    : (u.uhitinc < 4 * gu.urole.spelarmr / 5)
-                      ? "partly offsetting"
-                      : (u.uhitinc < gu.urole.spelarmr) ? "nearly offsetting"
-                        : "overcoming");
-        you_have(buf, "");
+            why = i18n_gettext((u.uhitinc < 0)
+                               ? " increasing your suit's penalty"
+                               : (u.uhitinc < 4 * gu.urole.spelarmr / 5)
+                                 ? " partly offsetting your suit's penalty"
+                                 : (u.uhitinc < gu.urole.spelarmr)
+                                   ? " nearly offsetting your suit's penalty"
+                                   : " overcoming your suit's penalty");
+        enlght_combatinc("to hit", u.uhitinc, final, why);
     }
     if (u.udaminc)
-        you_have(enlght_combatinc("damage", u.udaminc, final, buf), "");
+        enlght_combatinc("damage", u.udaminc, final, "");
     if (u.uspellprot || Protection) {
         int prot = 0;
 
@@ -2156,7 +2313,7 @@ attributes_enlightenment(
             prot += u.ublessed;
         prot += u.uspellprot;
         if (prot)
-            you_have(enlght_combatinc("defense", prot, final, buf), "");
+            enlght_combatinc("defense", prot, final, "");
     }
     if ((armpro = magic_negation(&gy.youmonst)) > 0) {
         /* magic cancellation factor, conferred by worn armor */
@@ -2224,31 +2381,38 @@ attributes_enlightenment(
         && !(final == ENL_GAMEOVERDEAD
              && u.umonnum == PM_GREEN_SLIME && !Unchanging)) {
         /* foreign shape (except were-form which is handled below) */
-        if (!vampshifted(&gy.youmonst))
-            Sprintf(buf, "polymorphed into %s",
-                    an(pmname(gy.youmonst.data,
-                              flags.female ? FEMALE : MALE)));
-        else
-            Sprintf(buf, "polymorphed into %s in %s form",
-                    an(pmname(&mons[gy.youmonst.cham],
-                              flags.female ? FEMALE : MALE)),
-                    pmname(gy.youmonst.data, flags.female ? FEMALE : MALE));
+        int gend = flags.female ? FEMALE : MALE;
+
+        buf[0] = '\0';
         if (wizard)
-            Sprintf(eos(buf), " (%d)", u.mtimedone);
-        you_are(buf, "");
+            Sprintf(buf, " (%d)", u.mtimedone);
+        if (!vampshifted(&gy.youmonst))
+            enlght_fmt(buf, !final ? " You are polymorphed into %s."
+                                   : " You were polymorphed into %s.",
+                       an(pmname_shown(gy.youmonst.data, gend)));
+        else
+            enlght_fmt(buf,
+                       !final ? " You are polymorphed into %s in %s form."
+                              : " You were polymorphed into %s in %s form.",
+                       an(pmname_shown(&mons[gy.youmonst.cham], gend)),
+                       pmname_shown(gy.youmonst.data, gend));
     }
     if (lays_eggs(gy.youmonst.data) && flags.female) /* Upolyd */
         you_can("lay eggs", "");
     if (ismnum(u.ulycn)) {
         /* "you are a werecreature [in beast form]" */
-        Strcpy(buf, an(pmname(&mons[u.ulycn],
-               flags.female ? FEMALE : MALE)));
+        const char *lycn = an(pmname_shown(&mons[u.ulycn],
+                                           flags.female ? FEMALE : MALE));
+
         if (u.umonnum == u.ulycn) {
-            Strcat(buf, " in beast form");
+            buf[0] = '\0';
             if (wizard)
-                Sprintf(eos(buf), " (%d)", u.mtimedone);
+                Sprintf(buf, " (%d)", u.mtimedone);
+            enlght_fmt(buf, !final ? " You are %s in beast form."
+                                   : " You were %s in beast form.", lycn);
+        } else {
+            enlght_fmt("", !final ? " You are %s." : " You were %s.", lycn);
         }
-        you_are(buf, "");
     }
     if (Unchanging && Upolyd) /* !Upolyd handled above */
         you_can("not change from your current form", from_what(UNCHANGING));
@@ -2392,57 +2556,70 @@ void
 youhiding(boolean via_enlghtmt, /* enlightenment line vs topl message */
           int msgflag)          /* for variant message phrasing */
 {
-    char *bp, buf[BUFSZ];
+    char where[BUFSZ]; /* a phrase in the language, with its leading space */
+    boolean mimicking = (U_AP_TYPE != M_AP_NOTHING);
 
-    Strcpy(buf, "hiding");
-    if (U_AP_TYPE != M_AP_NOTHING) {
+    where[0] = '\0';
+    if (mimicking) {
         /* mimic; hero is only able to mimic a strange object or gold
            or hallucinatory alternative to gold, so we skip the details
            for the hypothetical furniture and monster cases */
-        bp = eos(strcpy(buf, "mimicking"));
         if (U_AP_TYPE == M_AP_OBJECT) {
-            Sprintf(bp, " %s", an(simple_typename(gy.youmonst.mappearance)));
+            Snprintf(where, sizeof where, " %s",
+                     an(simple_typename(gy.youmonst.mappearance)));
         } else if (U_AP_TYPE == M_AP_FURNITURE) {
-            Strcpy(bp, " something");
+            Strcpy(where, i18n_gettext(" something"));
         } else if (U_AP_TYPE == M_AP_MONSTER) {
-            Strcpy(bp, " someone");
+            Strcpy(where, i18n_gettext(" someone"));
         } else {
-            ; /* something unexpected; leave 'buf' as-is */
+            ; /* something unexpected; leave 'where' empty */
         }
     } else if (u.uundetected) {
-        bp = eos(buf); /* points past "hiding" */
         if (gy.youmonst.data->mlet == S_EEL) {
             if (is_pool(u.ux, u.uy))
-                Sprintf(bp, " in the %s", waterbody_name(u.ux, u.uy));
+                (void) i18n_snprintf_fit(where, sizeof where, " in the %s",
+                                         waterbody_name(u.ux, u.uy));
         } else if (hides_under(gy.youmonst.data)) {
             struct obj *o = svl.level.objects[u.ux][u.uy];
 
             if (o)
-                Sprintf(bp, " underneath %s", ansimpleoname(o));
+                (void) i18n_snprintf_fit(where, sizeof where,
+                                         " underneath %s", ansimpleoname(o));
         } else if (is_clinger(gy.youmonst.data) || Flying) {
             /* Flying: 'lurker above' hides on ceiling but doesn't cling */
-            Sprintf(bp, " on the %s", ceiling(u.ux, u.uy));
+            (void) i18n_snprintf_fit(where, sizeof where, " on the %s",
+                                     ceiling(u.ux, u.uy));
         } else {
             /* on floor; is_hider() but otherwise not special: 'trapper' */
             if (u.utrap && u.utraptype == TT_PIT) {
                 struct trap *t = t_at(u.ux, u.uy);
 
-                Sprintf(bp, " in a %spit",
-                        (t && t->ttyp == SPIKED_PIT) ? "spiked " : "");
+                Strcpy(where, i18n_gettext((t && t->ttyp == SPIKED_PIT)
+                                           ? " in a spiked pit"
+                                           : " in a pit"));
             } else
-                Sprintf(bp, " on the %s", surface(u.ux, u.uy));
+                (void) i18n_snprintf_fit(where, sizeof where, " on the %s",
+                                         surface(u.ux, u.uy));
         }
     } else {
         ; /* shouldn't happen; will result in generic "you are hiding" */
     }
 
-    if (via_enlghtmt) {
-        int final = msgflag; /* 'final' is used by you_are() macro */
-
-        you_are(buf, "");
+    if (via_enlghtmt) { /* msgflag: game is over */
+        if (mimicking)
+            enlght_fmt("", !msgflag ? " You are mimicking%s."
+                                    : " You were mimicking%s.", where);
+        else
+            enlght_fmt("", !msgflag ? " You are hiding%s."
+                                    : " You were hiding%s.", where);
     } else {
         /* for dohide(), when player uses '#monster' command */
-        You("are %s %s.", msgflag ? "already" : "now", buf);
+        if (mimicking)
+            You(msgflag ? "are already mimicking%s."
+                        : "are now mimicking%s.", where);
+        else
+            You(msgflag ? "are already hiding%s."
+                        : "are now hiding%s.", where);
     }
 }
 
@@ -2763,12 +2940,16 @@ show_achievements(
 
         /* rank 0 is the starting condition, not an achievement; 8 is Xp 30 */
         case ACH_RNK1: case ACH_RNK2: case ACH_RNK3: case ACH_RNK4:
-        case ACH_RNK5: case ACH_RNK6: case ACH_RNK7: case ACH_RNK8:
-            Sprintf(buf, "attained the rank of %s",
-                    rank_of(rank_to_xlev(absidx - (ACH_RNK1 - 1)),
-                            Role_switch, (achidx < 0) ? TRUE : FALSE));
-            you_have_X(buf);
+        case ACH_RNK5: case ACH_RNK6: case ACH_RNK7: case ACH_RNK8: {
+            boolean fem = (achidx < 0) ? TRUE : FALSE;
+            const char *rank = rank_of(rank_to_xlev(absidx - (ACH_RNK1 - 1)),
+                                       Role_switch, fem);
+
+            enlght_fmt("", !final ? " You have attained the rank of %s."
+                                  : " You attained the rank of %s.",
+                       rank_shown(rank, fem));
             break;
+        }
 
         default:
             Sprintf(buf, " [Unexpected achievement #%d.]", achidx);
@@ -3100,7 +3281,6 @@ set_vanq_order(boolean for_vanq)
     winid tmpwin;
     menu_item *selected;
     anything any;
-    char buf[BUFSZ];
     const char *desc;
     int i, n, choice,
         clr = NO_COLOR;
@@ -3126,10 +3306,10 @@ set_vanq_order(boolean for_vanq)
                  (i == flags.vanq_sortmode) ? MENU_ITEMFLAGS_SELECTED
                                             : MENU_ITEMFLAGS_NONE);
     }
-    Sprintf(buf, "Sort order for %s",
-            for_vanq ? "vanquished monster counts (also genocided types)"
-                     : "genocided monster types (also vanquished counts)");
-    end_menu(tmpwin, buf);
+    desc = for_vanq
+        ? "Sort order for vanquished monster counts (also genocided types)"
+        : "Sort order for genocided monster types (also vanquished counts)";
+    end_menu(tmpwin, desc);
 
     n = select_menu(tmpwin, PICK_ONE, &selected);
     destroy_nhwindow(tmpwin);
@@ -3644,35 +3824,37 @@ align_shown(aligntyp alignment)
     return i18n_term("align", align_str(alignment), 1L);
 }
 
-staticfn char *
+/* a monster's size, an adjective in the language */
+staticfn const char *
 size_str(int msize)
 {
     static char outbuf[40];
+    const char *size;
 
     switch (msize) {
     case MZ_TINY:
-        Strcpy(outbuf, "tiny");
+        size = "tiny";
         break;
     case MZ_SMALL:
-        Strcpy(outbuf, "small");
+        size = "small";
         break;
     case MZ_MEDIUM:
-        Strcpy(outbuf, "medium");
+        size = "medium";
         break;
     case MZ_LARGE:
-        Strcpy(outbuf, "large");
+        size = "large";
         break;
     case MZ_HUGE:
-        Strcpy(outbuf, "huge");
+        size = "huge";
         break;
     case MZ_GIGANTIC:
-        Strcpy(outbuf, "gigantic");
+        size = "gigantic";
         break;
     default:
         Sprintf(outbuf, "unknown size (%d)", msize);
-        break;
+        return outbuf;
     }
-    return outbuf;
+    return i18n_term("size", size, 1L);
 }
 
 /* used for self-probing */
@@ -3715,16 +3897,50 @@ piousness(boolean showneg, const char *suffix)
     return buf;
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* append a clause to the line of mstatusline() or ustatusline(), whose
+   buffers have BUFSZ for it.  A clause about a monster gets the monster's
+   name with "%.0s", which shows nothing: it is there for a translation,
+   whose adjective agrees with it */
+staticfn void
+clause(char *info, const char *fmt, ...)
+{
+    va_list ap;
+    size_t ln = strlen(info);
+
+    va_start(ap, fmt);
+    if (!strchr(fmt, '%'))
+        Snprintf(info + ln, BUFSZ - ln, "%s", i18n_gettext(fmt));
+    else
+        (void) i18n_vsnprintf_fit(info + ln, BUFSZ - ln, fmt, ap);
+    va_end(ap);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
 /* stethoscope or probing applied to monster -- one-line feedback */
 void
 mstatusline(struct monst *mtmp)
 {
     aligntyp alignment = mon_aligntyp(mtmp);
-    char info[BUFSZ], monnambuf[BUFSZ];
+    char info[BUFSZ], monnambuf[BUFSZ], hidden[BUFSZ];
 
-    info[0] = 0;
+    info[0] = hidden[0] = '\0';
+    /* what it is hiding as or under; found first because the name, which the
+       clauses need, comes after it when hallucination picks both */
+    if (mtmp->mundetected || mtmp->m_ap_type
+        || visible_region_at(gb.bhitpos.x, gb.bhitpos.y))
+        mhidden_description(mtmp,
+                       MHID_PREFIX | MHID_ARTICLE | MHID_ALTMON | MHID_REGION,
+                            hidden);
+    /* avoid "Status of the invisible newt ..., invisible" */
+    /* and unlike a normal mon_nam, use "saddled" even if it has a name */
+    Strcpy(monnambuf, x_monnam(mtmp, ARTICLE_YOUR, (char *) 0,
+                               (SUPPRESS_IT | SUPPRESS_INVISIBLE), FALSE));
+
     if (mtmp->mtame) {
-        Strcat(info, ", tame");
+        clause(info, ", tame%.0s", monnambuf);
         if (wizard) {
             Sprintf(eos(info), " (%d", mtmp->mtame);
             if (!mtmp->isminion)
@@ -3733,7 +3949,7 @@ mstatusline(struct monst *mtmp)
             Strcat(info, ")");
         }
     } else if (mtmp->mpeaceful)
-        Strcat(info, ", peaceful");
+        clause(info, ", peaceful%.0s", monnambuf);
 
     if (mtmp->data == &mons[PM_LONG_WORM]) {
         int segndx, nsegs = count_wsegs(mtmp);
@@ -3742,68 +3958,62 @@ mstatusline(struct monst *mtmp)
            the worm's segments, but we count it as such when presenting
            worm feedback to the player */
         if (!nsegs) {
-            Strcat(info, ", single segment");
+            clause(info, ", single segment");
         } else {
             ++nsegs; /* include head in the segment count */
             segndx = wseg_at(mtmp, gb.bhitpos.x, gb.bhitpos.y);
-            Sprintf(eos(info), ", %d%s of %d segments",
-                    segndx, ordin(segndx), nsegs);
+            clause(info, ", %d%s of %d segments",
+                   segndx, ordin(segndx), nsegs);
         }
     }
     if (ismnum(mtmp->cham) && mtmp->data != &mons[mtmp->cham])
         /* don't reveal the innate form (chameleon, vampire, &c),
            just expose the fact that this current form isn't it */
-        Strcat(info, ", shapechanger");
+        clause(info, ", shapechanger");
     /* pets eating mimic corpses mimic while eating, so this comes first */
     if (mtmp->meating)
-        Strcat(info, ", eating");
+        clause(info, ", eating");
     /* a stethoscope exposes mimic before getting here so this
        won't be relevant for it, but wand of probing doesn't */
-    if (mtmp->mundetected || mtmp->m_ap_type
-        || visible_region_at(gb.bhitpos.x, gb.bhitpos.y)) {
-        i18n_names_suspend(1); /* the probe line is built in English */
-        mhidden_description(mtmp,
-                       MHID_PREFIX | MHID_ARTICLE | MHID_ALTMON | MHID_REGION,
-                            eos(info));
-        i18n_names_suspend(-1);
-    }
+    if (*hidden)
+        clause(info, "%s", hidden);
     if (mtmp->mcan)
-        Strcat(info, ", cancelled");
+        clause(info, ", cancelled%.0s", monnambuf);
     if (mtmp->mconf)
-        Strcat(info, ", confused");
+        clause(info, ", confused%.0s", monnambuf);
     if (mtmp->mblinded || !mtmp->mcansee)
-        Strcat(info, ", blind");
+        clause(info, ", blind%.0s", monnambuf);
     if (mtmp->mstun)
-        Strcat(info, ", stunned");
+        clause(info, ", stunned%.0s", monnambuf);
     if (mtmp->msleeping)
-        Strcat(info, ", asleep");
+        clause(info, ", asleep%.0s", monnambuf);
 #if 0 /* unfortunately mfrozen covers temporary sleep and being busy
        * (donning armor, for instance) as well as paralysis */
     else if (mtmp->mfrozen)
-        Strcat(info, ", paralyzed");
+        clause(info, ", paralyzed%.0s", monnambuf);
 #else
     else if (mtmp->mfrozen || !mtmp->mcanmove)
-        Strcat(info, ", can't move");
+        clause(info, ", can't move");
 #endif
     /* [arbitrary reason why it isn't moving] */
     else if ((mtmp->mstrategy & STRAT_WAITMASK) != 0)
-        Strcat(info, ", meditating");
+        clause(info, ", meditating");
     if (mtmp->mflee)
-        Strcat(info, ", scared");
+        clause(info, ", scared%.0s", monnambuf);
     if (mtmp->mtrapped)
-        Strcat(info, ", trapped");
+        clause(info, ", trapped%.0s", monnambuf);
     if (mtmp->mspeed)
-        Strcat(info, (mtmp->mspeed == MFAST) ? ", fast"
-                      : (mtmp->mspeed == MSLOW) ? ", slow"
-                         : ", [? speed]");
+        clause(info, (mtmp->mspeed == MFAST) ? ", fast%.0s"
+                      : (mtmp->mspeed == MSLOW) ? ", slow%.0s"
+                         : ", [? speed]%.0s", monnambuf);
     if (mtmp->minvis)
-        Strcat(info, ", invisible");
+        clause(info, ", invisible%.0s", monnambuf);
     if (mtmp == u.ustuck) {
         struct permonst *pm = u.ustuck->data;
 
         /* being swallowed/engulfed takes priority over sticks(youmonst);
            this used to have that backwards and checked sticks() first */
-        Strcat(info, u.uswallow ? (digests(pm)
+        clause(info, u.uswallow ? (digests(pm)
                                    ? ", digesting you"
                                    /* note: the "swallowing you" case won't
                                       happen because all animal engulfers
@@ -3819,7 +4029,7 @@ mstatusline(struct monst *mtmp)
                                                  : ", held by you"));
     }
     if (mtmp == u.usteed) {
-        Strcat(info, ", carrying you");
+        clause(info, ", carrying you");
         if (Wounded_legs) {
             /* EWounded_legs is used to track left/right/both rather than
                some form of extrinsic impairment; HWounded_legs is used for
@@ -3829,62 +4039,52 @@ mstatusline(struct monst *mtmp)
 
             if (legs == BOTH_SIDES)
                 what = makeplural(what);
-            Sprintf(eos(info), ", injured %s", what);
+            clause(info, ", injured %s", what);
         }
     }
     if (mtmp->mleashed)
-        Strcat(info, ", leashed");
-
-    /* avoid "Status of the invisible newt ..., invisible" */
-    /* and unlike a normal mon_nam, use "saddled" even if it has a name */
-    Strcpy(monnambuf, x_monnam(mtmp, ARTICLE_YOUR, (char *) 0,
-                               (SUPPRESS_IT | SUPPRESS_INVISIBLE), FALSE));
+        clause(info, ", leashed%.0s", monnambuf);
 
     pline("Status of %s (%s, %s):  Level %d  HP %d(%d)  AC %d%s.",
-          monnambuf, align_str(alignment), size_str(mtmp->data->msize),
+          monnambuf, align_shown(alignment), size_str(mtmp->data->msize),
           mtmp->m_lev, mtmp->mhp, mtmp->mhpmax, find_mac(mtmp), info);
 }
+
+DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* stethoscope or probing applied to hero -- one-line feedback */
 void
 ustatusline(void)
 {
     NhRegion *reg;
-    char info[BUFSZ];
-    size_t ln;
+    char info[BUFSZ], pious[QBUFSZ];
 
     info[0] = '\0';
-    if (Sick) {
-        Strcat(info, ", dying from");
-        if (u.usick_type & SICK_VOMITABLE)
-            Strcat(info, " food poisoning");
-        if (u.usick_type & SICK_NONVOMITABLE) {
-            if (u.usick_type & SICK_VOMITABLE)
-                Strcat(info, " and");
-            Strcat(info, " illness");
-        }
-    }
+    if (Sick)
+        clause(info, (u.usick_type & SICK_VOMITABLE) == 0
+                     ? ", dying from illness"
+                     : (u.usick_type & SICK_NONVOMITABLE) == 0
+                       ? ", dying from food poisoning"
+                       : ", dying from food poisoning and illness");
     if (Stoned)
-        Strcat(info, ", solidifying");
+        clause(info, ", solidifying");
     if (Slimed)
-        Strcat(info, ", becoming slimy");
+        clause(info, ", becoming slimy");
     if (Strangled)
-        Strcat(info, ", being strangled");
+        clause(info, ", being strangled");
     if (Vomiting)
-        Strcat(info, ", nauseated"); /* !"nauseous" */
+        clause(info, ", nauseated"); /* !"nauseous" */
     if (Confusion)
-        Strcat(info, ", confused");
-    if (Blind) {
-        Strcat(info, ", blind");
-        if (u.ucreamed) {
-            if ((long) u.ucreamed < BlindedTimeout || Blindfolded
-                || !haseyes(gy.youmonst.data))
-                Strcat(info, ", cover");
-            Strcat(info, "ed by sticky goop");
-        } /* note: "goop" == "glop"; variation is intentional */
-    }
+        clause(info, ", confused");
+    if (Blind) /* note: "goop" == "glop"; variation is intentional */
+        clause(info, !u.ucreamed
+                     ? ", blind"
+                     : ((long) u.ucreamed < BlindedTimeout || Blindfolded
+                        || !haseyes(gy.youmonst.data))
+                       ? ", blind, covered by sticky goop"
+                       : ", blinded by sticky goop");
     if (Stunned)
-        Strcat(info, ", stunned");
+        clause(info, ", stunned");
     if (Wounded_legs && !u.usteed) {
         /* EWounded_legs is used to track left/right/both rather than some
            form of extrinsic impairment; HWounded_legs is used for timeout;
@@ -3896,45 +4096,47 @@ ustatusline(void)
             what = makeplural(what);
         /* when it's just one leg, ^X reports which, left or right;
            ustatusline() doesn't, in order to keep the output a bit shorter */
-        Sprintf(eos(info), ", injured %s", what);
+        clause(info, ", injured %s", what);
     }
     if (Glib)
-        Sprintf(eos(info), ", slippery %s", fingers_or_gloves(TRUE));
+        clause(info, ", slippery %s", fingers_or_gloves(TRUE));
     if (u.utrap)
-        Strcat(info, ", trapped");
+        clause(info, ", trapped");
     if (Fast)
-        Strcat(info, Very_fast ? ", very fast" : ", fast");
+        clause(info, Very_fast ? ", very fast" : ", fast");
     if (u.uundetected)
-        Strcat(info, ", concealed");
+        clause(info, ", concealed");
     else if (U_AP_TYPE != M_AP_NOTHING)
-        Strcat(info, ", disguised");
+        clause(info, ", disguised");
     if (Invis)
-        Strcat(info, ", invisible");
+        clause(info, ", invisible");
     if (u.ustuck) {
-        if (u.uswallow)
-            Strcat(info, digests(u.ustuck->data) ? ", being digested by "
-                                                 : ", engulfed by ");
-        else if (!sticks(gy.youmonst.data))
-            Strcat(info, ", held by ");
-        else
-            Strcat(info, ", holding ");
         /* FIXME? a_monnam() uses x_monnam() which has a special case that
            forces "the" instead of "a" when formatting u.ustuck while hero
            is swallowed; we don't really want that here but it isn't worth
            fiddling with just for self-probing while engulfed */
-        Strcat(info, a_monnam(u.ustuck));
+        clause(info, u.uswallow ? (digests(u.ustuck->data)
+                                   ? ", being digested by %s"
+                                   : ", engulfed by %s")
+                     : !sticks(gy.youmonst.data) ? ", held by %s"
+                                                 : ", holding %s",
+               a_monnam(u.ustuck));
     }
     if (!u.uswallow
-        && (reg = visible_region_at(u.ux, u.uy)) != 0
-        && (ln = strlen(info)) < sizeof info)
-        Snprintf(eos(info), sizeof info - ln, ", in a cloud of %s",
-                 reg_damg(reg) ? "poison gas" : "vapor");
+        && (reg = visible_region_at(u.ux, u.uy)) != 0)
+        clause(info, reg_damg(reg) ? ", in a cloud of poison gas"
+                                   : ", in a cloud of vapor");
 
+    /* "piously lawful", or just "lawful" */
+    (void) i18n_snprintf_fit(pious, sizeof pious, piousness(FALSE, "%s"),
+                             align_shown(u.ualign.type));
     pline("Status of %s (%s):  Level %d  HP %d(%d)  AC %d%s.", svp.plname,
-          piousness(FALSE, align_str(u.ualign.type)),
+          pious,
           Upolyd ? mons[u.umonnum].mlevel : u.ulevel, Upolyd ? u.mh : u.uhp,
           Upolyd ? u.mhmax : u.uhpmax, u.uac, info);
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* for 'onefile' processing where end of this file isn't necessarily the
    end of the source code seen by the compiler */

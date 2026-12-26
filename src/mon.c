@@ -1025,10 +1025,11 @@ minliquid_core(struct monst *mtmp)
                     struct attack *dummy = &mtmp->data->mattk[0];
                     const char *how = on_fire(mtmp->data, dummy);
 
-                    pline_mon(mtmp, "%s %s.", Monnam(mtmp),
-                          !strcmp(how, "boiling") ? "boils away"
-                             : !strcmp(how, "melting") ? "melts away"
-                                : "burns to a crisp");
+                    pline_mon(mtmp,
+                              !strcmp(how, "boiling") ? "%s boils away."
+                              : !strcmp(how, "melting") ? "%s melts away."
+                                : "%s burns to a crisp.",
+                              Monnam(mtmp));
                 }
                 /* unlike fire -> melt ice -> pool, there's no way for the
                    hero to create lava beneath a monster, so the !mon_moving
@@ -1610,9 +1611,12 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
                the result won't be printed */
             otmpname = distant_name(otmp, doname);
             if (ecount == 1)
-                Sprintf(buf, "%s engulfs %s.", Monnam(mtmp), otmpname);
+                (void) i18n_snprintf_fit(buf, sizeof buf, "%s engulfs %s.",
+                                         Monnam(mtmp), otmpname);
             else if (ecount == 2)
-                Sprintf(buf, "%s engulfs several objects.", Monnam(mtmp));
+                (void) i18n_snprintf_fit(buf, sizeof buf,
+                                         "%s engulfs several objects.",
+                                         Monnam(mtmp));
             obj_extract_self(otmp);
             (void) mpickobj(mtmp, otmp); /* slurp */
 
@@ -1820,10 +1824,11 @@ mon_givit(struct monst *mtmp, struct permonst *ptr)
             Strcpy(mtmpbuf, Monnam(mtmp));
             mon_set_minvis(mtmp, FALSE);
             if (vis)
-                pline_mon(mtmp, "%s %s.", mtmpbuf,
-                      !canspotmon(mtmp) ? "vanishes"
-                      : mtmp->invis_blkd ? "seems to flicker"
-                        : "becomes invisible");
+                pline_mon(mtmp,
+                          !canspotmon(mtmp) ? "%s vanishes."
+                          : mtmp->invis_blkd ? "%s seems to flicker."
+                            : "%s becomes invisible.",
+                          mtmpbuf);
         }
         mtmp->mstun = 1; /* no timeout but will eventually wear off */
         return;
@@ -2914,25 +2919,21 @@ vamprises(struct monst *mtmp)
      */
     if (ismnum(mndx) && mndx != monsndx(mtmp->data)
         && !(svm.mvitals[mndx].mvflags & G_GENOD)) {
-        char action[BUFSZ];
+        char before[BUFSZ];
         /* alternate message phrasing for some monster types */
         boolean spec_mon = (nonliving(mtmp->data)
                             || noncorporeal(mtmp->data)
                             || amorphous(mtmp->data)),
                 spec_death = (gd.disintegested /* disintegrated/digested */
                               || noncorporeal(mtmp->data)
-                              || amorphous(mtmp->data));
+                              || amorphous(mtmp->data)),
+                dreaming = Unaware;
         coordxy x = mtmp->mx, y = mtmp->my;
 
-        /* construct a 'before' argument to pass to pline(); this used
-           to construct a dynamic format string but that's overkill */
-        Snprintf(action, sizeof action, "%s%s %s%s and rises as",
-                 Unaware ? "you dream that " : "",
-                 x_monnam(mtmp, ARTICLE_THE,
-                          spec_mon ? (char *) 0 : "seemingly dead",
-                          (SUPPRESS_INVISIBLE | AUGMENT_IT), FALSE),
-                 Unaware ? "" : "suddenly ",
-                 spec_death ? "reconstitutes" : "transforms");
+        /* the 'before' name for the message given after the change */
+        Strcpy(before, x_monnam(mtmp, ARTICLE_THE,
+                                spec_mon ? (char *) 0 : "seemingly dead",
+                                (SUPPRESS_INVISIBLE | AUGMENT_IT), FALSE));
         mtmp->mcanmove = 1;
         mtmp->mfrozen = 0;
         set_mon_min_mhpmax(mtmp, 10); /* mtmp->mhpmax=max(m_lev+1,10) */
@@ -2954,7 +2955,17 @@ vamprises(struct monst *mtmp)
             /* 3.6.0 used a_monnam(mtmp); that was weird if mtmp was
                named: "Dracula suddenly transforms and rises as Dracula";
                3.6.1 used mtmp->data->mname; that ignored hallucination */
-            pline_mon(mtmp, "%s %s!", upstart(action),
+            pline_mon(mtmp,
+                      dreaming
+                          ? (spec_death
+                             ? "You dream that %s reconstitutes and rises"
+                               " as %s!"
+                             : "You dream that %s transforms and rises"
+                               " as %s!")
+                          : (spec_death
+                             ? "%s suddenly reconstitutes and rises as %s!"
+                             : "%s suddenly transforms and rises as %s!"),
+                      dreaming ? before : upstart(before),
                       x_monnam(mtmp, ARTICLE_A, (char *) 0,
                            (SUPPRESS_NAME | SUPPRESS_IT | SUPPRESS_INVISIBLE),
                                FALSE));
@@ -3812,14 +3823,16 @@ vamp_stone(struct monst *mtmp)
             && !(svm.mvitals[mndx].mvflags & G_GENOD)) {
             char buf[BUFSZ];
 
-            /* construct a format string before transformation */
-            Sprintf(buf, "The lapidifying %s %s %s",
+            /* construct the message before transformation */
+            (void) i18n_snprintf_fit(buf, sizeof buf,
+                    amorphous(mtmp->data)
+                        ? "The lapidifying %s coalesces on the %s!"
+                        : is_flyer(mtmp->data)
+                            ? "The lapidifying %s drops to the %s!"
+                            : "The lapidifying %s writhes on the %s!",
                     x_monnam(mtmp, ARTICLE_NONE, (char *) 0,
                              (SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION
                               | SUPPRESS_INVISIBLE | SUPPRESS_IT), FALSE),
-                    amorphous(mtmp->data) ? "coalesces on the"
-                       : is_flyer(mtmp->data) ? "drops to the"
-                          : "writhes on the",
                     surface(x, y));
             mtmp->mcanmove = 1;
             mtmp->mfrozen = 0;
@@ -3836,7 +3849,7 @@ vamp_stone(struct monst *mtmp)
                 }
             }
             if (canspotmon(mtmp)) {
-                pline_mon(mtmp, "%s!", buf);
+                pline_mon(mtmp, "%s", buf);
                 display_nhwindow(WIN_MESSAGE, FALSE);
             }
             (void) newcham(mtmp, &mons[mndx], NO_NC_FLAGS);
@@ -4219,10 +4232,10 @@ peacefuls_respond(struct monst *mtmp)
         if (!mindless(mon->data) && mon->mpeaceful
             && couldsee(mon->mx, mon->my) && !mon->msleeping
             && mon->mcansee && m_canseeu(mon)) {
-            char buf[BUFSZ];
-            boolean exclaimed = FALSE, needpunct = FALSE, alreadyfleeing;
+            char who[BUFSZ];
+            const char *gasp = 0;
+            boolean exclaimed = FALSE, turns = FALSE, alreadyfleeing;
 
-            buf[0] = '\0';
             if (humanoid(mon->data) || mon->isshk || mon->ispriest) {
                 if (is_watch(mon->data)) {
                     SetVoice(mon, 0, 80, 0);
@@ -4230,16 +4243,13 @@ peacefuls_respond(struct monst *mtmp)
                     (void) angry_guards(!!Deaf);
                 } else {
                     if (!Deaf && !rn2(5)) {
-                        const char *gasp = maybe_gasp(mon);
+                        gasp = maybe_gasp(mon);
 
                         if (gasp) {
-                            if (!strncmpi(gasp, "gasp", 4)) {
-                                Sprintf(buf, "%s gasps", Monnam(mon));
-                                needpunct = TRUE;
-                            } else {
-                                Sprintf(buf, "%s exclaims \"%s\"",
-                                        Monnam(mon), gasp);
-                            }
+                            Strcpy(who, Monnam(mon));
+                            /* a gasp is described, words are quoted */
+                            if (!strncmpi(gasp, "gasp", 4))
+                                gasp = "";
                             exclaimed = TRUE;
                         }
                     }
@@ -4250,8 +4260,14 @@ peacefuls_respond(struct monst *mtmp)
                     if (mon->isshk || mon->ispriest
                         || (mon->data == &mons[quest_info(MS_LEADER)]
                             && mtmp->data != &mons[gu.urole.guardnum])) {
-                        if (exclaimed)
-                            pline_mon(mon, "%s%s", buf, " then shrugs.");
+                        if (exclaimed) {
+                            if (*gasp)
+                                pline_mon(mon,
+                                          "%s exclaims \"%s\" then shrugs.",
+                                          who, i18n_gettext(gasp));
+                            else
+                                pline_mon(mon, "%s gasps then shrugs.", who);
+                        }
                         continue;
                     }
 
@@ -4260,16 +4276,22 @@ peacefuls_respond(struct monst *mtmp)
                         && (mon->data != &mons[gu.urole.guardnum])) {
                         alreadyfleeing = (mon->mflee || mon->mfleetim);
                         monflee(mon, rn2(50) + 25, TRUE, !exclaimed);
-                        if (exclaimed) {
-                            if (flags.verbose && !alreadyfleeing) {
-                                Strcat(buf, " and then turns to flee.");
-                                needpunct = FALSE;
-                            }
-                        } else
+                        if (exclaimed)
+                            turns = (flags.verbose && !alreadyfleeing);
+                        else
                             exclaimed = TRUE; /* got msg from monflee() */
                     }
-                    if (*buf)
-                        pline_mon(mon, "%s%s", buf, needpunct ? "." : "");
+                    if (gasp && *gasp)
+                        pline_mon(mon,
+                                  turns ? "%s exclaims \"%s\" and then turns"
+                                          " to flee."
+                                        : "%s exclaims \"%s\"",
+                                  who, i18n_gettext(gasp));
+                    else if (gasp)
+                        pline_mon(mon,
+                                  turns ? "%s gasps and then turns to flee."
+                                        : "%s gasps.",
+                                  who);
                     if (mon->mtame) {
                         ; /* mustn't set mpeaceful to 0 as below;
                            * perhaps reduce tameness? */
@@ -5140,10 +5162,10 @@ wiz_force_cham_form(struct monst *mon)
 
     /* construct prompt in pieces */
     Sprintf(pprompt, "Change %s", noit_mon_nam(mon));
-    Sprintf(parttwo, " @ %s into what?",
-            coord_desc((int) mon->mx, (int) mon->my, buf,
-                       (iflags.getpos_coords != GPCOORDS_NONE)
-                       ? iflags.getpos_coords : GPCOORDS_MAP));
+    Snprintf(parttwo, sizeof parttwo, " @ %s into what?",
+             coord_desc((int) mon->mx, (int) mon->my, buf,
+                        (iflags.getpos_coords != GPCOORDS_NONE)
+                        ? iflags.getpos_coords : GPCOORDS_MAP));
     /* combine the two parts, not exceeding QBUFSZ-1 in overall length;
        if combined length is too long it has to be due to monster's
        name so we'll chop enough of that off to fit the second part */

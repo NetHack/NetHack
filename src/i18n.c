@@ -1311,6 +1311,29 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
+/* put the num phrases of part[], at most four, in one, with the commas and
+   the "and" of the language; buf must have room for the English */
+void
+i18n_list(char *buf, size_t siz, const char *const *part, int num)
+{
+    switch (num) {
+    case 4:
+        i18n_snprintf_fit(buf, siz, "%s, %s, %s, and %s",
+                          part[0], part[1], part[2], part[3]);
+        break;
+    case 3:
+        i18n_snprintf_fit(buf, siz, "%s, %s, and %s",
+                          part[0], part[1], part[2]);
+        break;
+    case 2:
+        i18n_snprintf_fit(buf, siz, "%s and %s", part[0], part[1]);
+        break;
+    default:
+        copynchars(buf, (num == 1) ? part[0] : "", (int) siz - 1);
+        break;
+    }
+}
+
 /* ---- grammar ---- */
 
 /* the catalog's grammar entry 'name' (msgctxt "grammar"), or Null */
@@ -2394,6 +2417,12 @@ i18n_put_article(
     if ((src = i18n_reg_find(np, &len)) != 0)
         Strcpy(eng, src->eng);
     bare = np + (((size_t) m->artlen <= strlen(np)) ? m->artlen : 0);
+    if (m->fixed && src && !np[len] && bare == np) {
+        /* a name or an adjective takes none.  It is known already, and an
+           adjective noted again would lose the context of its other forms */
+        Snprintf(out, siz, "%s", np);
+        return TRUE;
+    }
     if (m->fixed)
         art[0] = '\0'; /* a name takes none */
     else

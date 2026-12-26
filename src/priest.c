@@ -405,8 +405,6 @@ findpriest(char roomno)
     return (struct monst *) 0;
 }
 
-DISABLE_WARNING_FORMAT_NONLITERAL
-
 /* called from check_special_room() when the player enters the temple room */
 void
 intemple(int roomno)
@@ -416,7 +414,6 @@ intemple(int roomno)
     boolean shrined, sanctum, can_speak;
     long *this_time, *other_time;
     const char *msg1, *msg2;
-    char buf[BUFSZ];
 
     /* don't do anything if hero is already in the room */
     if (temple_occupied(u.urooms0))
@@ -463,9 +460,8 @@ intemple(int roomno)
                 msg1 = "You desecrate this place by your presence!";
             }
         } else if (svm.moves >= epri_p->enter_time) {
-            Sprintf(buf, "Pilgrim, you enter a %s place!",
-                    !shrined ? "desecrated" : "sacred");
-            msg1 = buf;
+            msg1 = !shrined ? "Pilgrim, you enter a desecrated place!"
+                            : "Pilgrim, you enter a sacred place!";
         }
         if (msg1 && can_speak && !Deaf) {
             SetVoice(priest, 0, 80, 0);
@@ -475,15 +471,19 @@ intemple(int roomno)
             epri_p->enter_time = svm.moves + (long) d(10, 100); /* ~505 */
         }
         if (!sanctum) {
+            const char *feeling;
+
             if (!shrined || !p_coaligned(priest)
                 || u.ualign.record <= ALGN_SINNED) {
-                msg1 = "have a%s forbidding feeling...";
-                msg2 = (!shrined || !p_coaligned(priest)) ? "" : " strange";
+                feeling = (!shrined || !p_coaligned(priest))
+                              ? "have a forbidding feeling..."
+                              : "have a strange forbidding feeling...";
                 this_time = &epri_p->hostile_time;
                 other_time = &epri_p->peaceful_time;
             } else {
-                msg1 = "experience %s sense of peace.";
-                msg2 = (u.ualign.record >= ALGN_DEVOUT) ? "a" : "an unusual";
+                feeling = (u.ualign.record >= ALGN_DEVOUT)
+                              ? "experience a sense of peace."
+                              : "experience an unusual sense of peace.";
                 this_time = &epri_p->peaceful_time;
                 other_time = &epri_p->hostile_time;
             }
@@ -491,7 +491,7 @@ intemple(int roomno)
                if alignment update has caused it to switch from
                forbidding to sense-of-peace or vice versa */
             if (svm.moves >= *this_time || *other_time >= *this_time) {
-                You(msg1, msg2);
+                You1(feeling);
                 *this_time = svm.moves + (long) d(10, 20); /* ~55 */
                 /* avoid being tricked by the RNG:  switch might have just
                    happened and previous random threshold could be larger */
@@ -543,8 +543,6 @@ intemple(int roomno)
         }
     }
 }
-
-RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* reset the move counters used to limit temple entry feedback;
    leaving the level and then returning yields a fresh start */
@@ -652,8 +650,10 @@ priest_talk(struct monst *priest)
         if (quan < 1)
             quan = 1;
 
-        Sprintf(buf, "How much will you offer (suggested: %ld or %ld)?",
-                suggested * quan, suggested * quan * 2);
+        (void) i18n_snprintf_fit(buf, sizeof buf,
+                                 "How much will you offer"
+                                 " (suggested: %ld or %ld)?",
+                                 suggested * quan, suggested * quan * 2);
 
         if (flags.debug)
             pline("%s asks you for a contribution for the temple (base %ld).",

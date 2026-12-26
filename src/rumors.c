@@ -573,8 +573,8 @@ outrumor(
     case BY_ORACLE:
         /* Oracle delivers the rumor */
         {
-            /* how she says it: offhandedly, casually, nonchalantly or not
-               at all, with says() being "signs" if the hero is Deaf */
+            /* how she says it (or signs it, if the hero is Deaf):
+               offhandedly, casually, nonchalantly or not at all */
             int how = (!rn2(4) ? 0 : (!rn2(3) ? 1 : (rn2(2) ? 2 : 3)));
 
             if (how == 0)
@@ -871,8 +871,10 @@ doconsult(struct monst *oracl)
     if (oracle_offsets_stale())
         oracle_list_reset();
 
-    Sprintf(qbuf, "\"Wilt thou settle for a minor consultation?\" (%d %s)",
-            minor_cost, currency((long) minor_cost));
+    (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                             "\"Wilt thou settle for a minor consultation?\""
+                             " (%d %s)",
+                             minor_cost, currency((long) minor_cost));
     switch (ynq(qbuf)) {
     default:
     case 'q':
@@ -888,8 +890,10 @@ doconsult(struct monst *oracl)
         if (umoney <= (long) minor_cost /* don't even ask */
             || (svo.oracle_cnt == 1 || go.oracle_flg < 0))
             return ECMD_OK;
-        Sprintf(qbuf, "\"Then dost thou desire a major one?\" (%d %s)",
-                major_cost, currency((long) major_cost));
+        (void) i18n_snprintf_fit(qbuf, sizeof qbuf,
+                                 "\"Then dost thou desire a major one?\""
+                                 " (%d %s)",
+                                 major_cost, currency((long) major_cost));
         if (y_n(qbuf) != 'y')
             return ECMD_OK;
         u_pay = (umoney < (long) major_cost) ? (int) umoney : major_cost;

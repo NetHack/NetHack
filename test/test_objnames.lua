@@ -10,6 +10,7 @@
 -- Part 2 checks the same names in Italian with test/lang_zo.po, a frozen
 -- copy of what the Italian catalog says; the words are the translators' to
 -- change, and when they do the second table is what to change.
+-- Part 3 checks the names of types, which have no object: both languages.
 -- The views of a wish are o:doname(), o:xname(), and the same two as if
 -- everything were known (o:doname(true), o:xname(true)); a corpse adds
 -- cxname() and corpse_xname() with each of its four flags alone.  A "called"
@@ -217,6 +218,61 @@ local italian = {
    { "uncursed +0 hiking boots named Bob", "u", 66, { "un paio di stivali detto foo chiamato Bob", "paio di stivali detto foo chiamato Bob" } },
 };
 
+-- Part 3: the names of types, as the list of discoveries, #name and the
+-- disguise of a mimic show them.  { wish, what the player calls the type,
+-- obj_typename() before the type is discovered and after, simple_typename()
+-- before and after }; a type that this hero knows from the start has only
+-- the names after checked.
+local english_types = {
+   { "cornuthaum", nil, "conical hat", "cornuthaum (conical hat)", "conical hat", "cornuthaum" },
+   { "luckstone", nil, "gray stone", "luckstone (gray)", "gray stone", "luckstone" },
+   { "luckstone", "foo", "gray stone called foo", "luckstone called foo (gray)", "gray stone", "luckstone" },
+   { "ruby", "foo", "red gem called foo", "ruby called foo (red)", "red gem", "ruby" },
+   { "worthless piece of red glass", nil, "red gem", "worthless piece of red glass (red)", "red gem", "worthless piece of red glass" },
+   { "uncursed potion of water", nil, "potion (clear)", "potion of water (clear)", "potion", "potion of water" },
+   { "scroll of blank paper", "foo", "scroll called foo (unlabeled)", "scroll of blank paper called foo (unlabeled)", "scroll", "scroll of blank paper" },
+   { "novel", nil, "book (paperback)", "novel (paperback)", "book", "novel" },
+   { "bag of tricks", nil, "bag", "bag of tricks (bag)", "bag", "bag of tricks" },
+   { "long sword", "foo", "long sword called foo", "long sword called foo", "long sword", "long sword" },
+   { "small glob of gray ooze", nil, "glob of gray ooze", "glob of gray ooze", "glob of gray ooze", "glob of gray ooze" },
+   { "newt corpse", nil, "corpse", "corpse", "corpse", "corpse" },
+   { "slime mold", nil, "fruit", "fruit", "fruit", "fruit" },
+};
+local italian_types = {
+   { "cornuthaum", nil, "cappello conico", "cornuthaum (cappello conico)", "cappello conico", "cornuthaum" },
+   { "luckstone", nil, "pietra grigia", "pietra della fortuna (grigia)", "pietra grigia", "pietra della fortuna" },
+   { "luckstone", "foo", "pietra grigia detta foo", "pietra della fortuna detta foo (grigia)", "pietra grigia", "pietra della fortuna" },
+   { "ruby", "foo", "gemma rossa detta foo", "rubino detto foo (gemma rossa)", "gemma rossa", "rubino" },
+   { "worthless piece of red glass", nil, "gemma rossa", "pezzo di vetro rosso senza valore (gemma rossa)", "gemma rossa", "pezzo di vetro rosso senza valore" },
+   { "uncursed potion of water", nil, "pozione (trasparente)", "pozione d'acqua (trasparente)", "pozione", "pozione d'acqua" },
+   { "scroll of blank paper", "foo", "pergamena detta foo (senza scritte)", "pergamena vuota detta foo (senza scritte)", "pergamena", "pergamena vuota" },
+   { "novel", nil, "libro (tascabile)", "romanzo (libro tascabile)", "libro", "romanzo" },
+   { "bag of tricks", nil, "borsa", "borsa dei trucchi (borsa)", "borsa", "borsa dei trucchi" },
+   { "long sword", "foo", "spada lunga detta foo", "spada lunga detta foo", "spada lunga", "spada lunga" },
+   { "small glob of gray ooze", nil, "massa di limo grigio", "massa di limo grigio", "massa di limo grigio", "massa di limo grigio" },
+   { "newt corpse", nil, "cadavere", "cadavere", "cadavere", "cadavere" },
+   { "slime mold", nil, "frutto", "frutto", "frutto", "frutto" },
+};
+local function run_types(lang, rows)
+   local before = 0;
+   for _, c in ipairs(rows) do
+      local o = obj.new(c[1]);
+      local class = o:class();
+      local what = lang .. " type of " .. c[1] .. ", ";
+      o:setknown({ dknown = true, uname = c[2] or false });
+      if class.name_known == 0 then
+         before = before + 1;
+         check(what .. "unknown", o:namefn("obj_typename"), c[3]);
+         check(what .. "unknown, simple", o:namefn("simple_typename"), c[5]);
+      end
+      check(what .. "known", o:namefn("obj_typename", nil, true), c[4]);
+      check(what .. "known, simple", o:namefn("simple_typename", nil, true),
+            c[6]);
+      o:setknown({ uname = class.uname or false });
+   end
+   check(lang .. ": unknown types checked, more than none", before > 0, true);
+end
+
 nh.language("");
 local cannot = (u.role == "Priest" and "the hero is a priest")
    or (not obj.new("male newt corpse named Foo"):xname():find("Foo", 1, true)
@@ -231,10 +287,12 @@ for _, o in ipairs({ "implicit_uncursed", "wizweight", "wizmgender" }) do
 end
 nh.parse_config("OPTIONS=implicit_uncursed,!wizweight,!wizmgender");
 run("no language", english);
+run_types("no language", english_types);
 local lang, nbad = nh.language("zo");
 check("language(zo)", lang, "zo");
 check("entries dropped at load", nbad, 0);
 run("zo", italian);
+run_types("zo", italian_types);
 nh.language(orig_lang);
 for o, v in pairs(OPTS) do
    nh.parse_config("OPTIONS=" .. (v == "true" and "" or "!") .. o);

@@ -48,24 +48,29 @@ item_naming_classification(
     char *onamebuf,
     char *ocallbuf)
 {
-    static const char
-        Name[] = "Name",
-        Rename[] = "Rename or un-name",
-        Call[] = "Call",
-        /* "re-call" seems a bit weird, but "recall" and
-           "rename" don't fit for changing a type name */
-        Recall[] = "Re-call or un-call";
-
     onamebuf[0] = ocallbuf[0] = '\0';
     if (name_ok(obj) == GETOBJ_SUGGEST) {
-        Sprintf(onamebuf, "%s %s %s",
-                (!has_oname(obj) || !*ONAME(obj)) ? Name : Rename,
-                the_unique_obj(obj) ? "the"
-                : !is_plural(obj) ? "this specific"
-                  : "this stack of", /*"these",*/
-                simpleonames(obj));
+        boolean named = has_oname(obj) && *ONAME(obj);
+        char *objname = simpleonames(obj);
+
+        if (the_unique_obj(obj))
+            i18n_snprintf_fit(onamebuf, BUFSZ,
+                              !named ? "Name the %s"
+                                     : "Rename or un-name the %s",
+                              objname);
+        else if (!is_plural(obj))
+            i18n_snprintf_fit(onamebuf, BUFSZ,
+                              !named ? "Name this specific %s"
+                                     : "Rename or un-name this specific %s",
+                              objname);
+        else /* rather than "these" */
+            i18n_snprintf_fit(onamebuf, BUFSZ,
+                              !named ? "Name this stack of %s"
+                                     : "Rename or un-name this stack of %s",
+                              objname);
     }
     if (call_ok(obj) == GETOBJ_SUGGEST) {
+        const char *uname = objects[obj->otyp].oc_uname;
         char *callname = simpleonames(obj);
 
         /* prefix known unique item with "the", make all other types plural */
@@ -73,10 +78,13 @@ item_naming_classification(
             callname = the(callname);
         else if (!is_plural(obj))
             callname = makeplural(callname);
-        Sprintf(ocallbuf, "%s the type for %s",
-                (!objects[obj->otyp].oc_uname
-                 || !*objects[obj->otyp].oc_uname) ? Call : Recall,
-                callname);
+        /* "re-call" seems a bit weird, but "recall" and
+           "rename" don't fit for changing a type name */
+        i18n_snprintf_fit(ocallbuf, BUFSZ,
+                          (!uname || !*uname)
+                          ? "Call the type for %s"
+                          : "Re-call or un-call the type for %s",
+                          callname);
     }
     return (*onamebuf || *ocallbuf) ? TRUE : FALSE;
 }
@@ -97,15 +105,15 @@ item_reading_classification(struct obj *obj, char *outbuf)
     } else if (otyp == HAWAIIAN_SHIRT) {
         Strcpy(outbuf, "Look at the pattern on the shirt");
     } else if (obj->oclass == SCROLL_CLASS) {
-        const char *magic = ((obj->dknown
+        boolean magic = (obj->dknown
 #ifdef MAIL_STRUCTURES
-                              && otyp != SCR_MAIL
+                         && otyp != SCR_MAIL
 #endif
-                              && (otyp != SCR_BLANK_PAPER
-                                  || !objects[otyp].oc_name_known))
-                             ? " to activate its magic" : "");
+                         && (otyp != SCR_BLANK_PAPER
+                             || !objects[otyp].oc_name_known));
 
-        Sprintf(outbuf, "Read this scroll%s", magic);
+        Strcpy(outbuf, magic ? "Read this scroll to activate its magic"
+                             : "Read this scroll");
     } else if (obj->oclass == SPBOOK_CLASS) {
         boolean novel = (otyp == SPE_NOVEL),
                 blank = (otyp == SPE_BLANK_PAPER
@@ -113,10 +121,13 @@ item_reading_classification(struct obj *obj, char *outbuf)
                 tome = (otyp == SPE_BOOK_OF_THE_DEAD
                         && objects[otyp].oc_name_known);
 
-        Sprintf(outbuf, "%s this %s",
-                (novel || blank) ? "Read" : tome ? "Examine" : "Study",
-                novel ? simpleonames(obj) /* "novel" or "paperback book" */
-                      : tome ? "tome" : "spellbook");
+        if (novel) /* "novel" or "paperback book" */
+            i18n_snprintf_fit(outbuf, BUFSZ, "Read this %s",
+                              simpleonames(obj));
+        else
+            Strcpy(outbuf, blank ? "Read this spellbook"
+                           : tome ? "Examine this tome"
+                             : "Study this spellbook");
     } else {
         res = IA_NONE;
     }
@@ -282,7 +293,6 @@ itemactions(struct obj *otmp)
     char buf[BUFSZ], buf2[BUFSZ];
     menu_item *selected;
     struct monst *mtmp;
-    const char *light = otmp->lamplit ? "Extinguish" : "Light";
     boolean already_worn = (otmp->owornmask & (W_ARMOR | W_ACCESSORY)) != 0;
 
     win = create_nhwindow(NHW_MENU);
@@ -291,18 +301,29 @@ itemactions(struct obj *otmp)
     /* -: unwield; picking current weapon offers an opportunity for 'w-'
        to wield bare/gloved hands; likewise for 'Q-' with quivered item(s) */
     if (otmp == uwep || otmp == uswapwep || otmp == uquiver) {
-        const char *verb = (otmp == uquiver) ? "Quiver" : "Wield",
-                   *action = (otmp == uquiver) ? "un-ready" : "un-wield",
-                   *which = is_plural(otmp) ? "these" : "this",
-                   *what = ((otmp->oclass == WEAPON_CLASS || is_weptool(otmp))
-                            ? "weapon" : "item");
+        boolean several = is_plural(otmp),
+                wep = (otmp->oclass == WEAPON_CLASS || is_weptool(otmp));
+
         /*
          * TODO: if uwep is ammo, tell player that to shoot instead of toss,
          *       the corresponding launcher must be wielded;
          */
-        Sprintf(buf,  "%s '%c' to %s %s %s",
-                verb, HANDS_SYM, action, which,
-                is_plural(otmp) ? makeplural(what) : what);
+        if (otmp == uquiver)
+            i18n_snprintf_fit(buf, sizeof buf,
+                              several
+                              ? (wep ? "Quiver '%c' to un-ready these weapons"
+                                     : "Quiver '%c' to un-ready these items")
+                              : (wep ? "Quiver '%c' to un-ready this weapon"
+                                     : "Quiver '%c' to un-ready this item"),
+                              HANDS_SYM);
+        else
+            i18n_snprintf_fit(buf, sizeof buf,
+                              several
+                              ? (wep ? "Wield '%c' to un-wield these weapons"
+                                     : "Wield '%c' to un-wield these items")
+                              : (wep ? "Wield '%c' to un-wield this weapon"
+                                     : "Wield '%c' to un-wield this item"),
+                              HANDS_SYM);
         ia_addmenu(win, IA_UNWIELD, '-', buf);
     }
 
@@ -355,34 +376,50 @@ itemactions(struct obj *otmp)
         ia_addmenu(win, IA_APPLY_OBJ, 'a', "Show something its reflection");
     else if (otmp->otyp == BELL || otmp->otyp == BELL_OF_OPENING)
         ia_addmenu(win, IA_APPLY_OBJ, 'a', "Ring the bell");
-    else if (otmp->otyp == CANDELABRUM_OF_INVOCATION) {
-        Sprintf(buf, "%s the candelabrum", light);
-        ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
-    } else if (otmp->otyp == WAX_CANDLE || otmp->otyp == TALLOW_CANDLE) {
+    else if (otmp->otyp == CANDELABRUM_OF_INVOCATION)
+        ia_addmenu(win, IA_APPLY_OBJ, 'a',
+                   otmp->lamplit ? "Extinguish the candelabrum"
+                                 : "Light the candelabrum");
+    else if (otmp->otyp == WAX_CANDLE || otmp->otyp == TALLOW_CANDLE) {
         boolean multiple = (otmp->quan == 1L) ? FALSE : TRUE;
-        const char *s = multiple ? "these" : "this";
         struct obj *o = carrying(CANDELABRUM_OF_INVOCATION);
 
         if (o && o->spe < 7)
-            Sprintf(buf, "Attach %s to your candelabrum, or %s %s", s,
-                    !otmp->lamplit ? "light" : "extinguish", /* [lowercase] */
-                    multiple ? "them" : "it");
-        else
-            Sprintf(buf, "%s %s %s", light, s, simpleonames(otmp));
-        ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
+            ia_addmenu(win, IA_APPLY_OBJ, 'a',
+                       !otmp->lamplit
+                       ? (multiple
+                          ? "Attach these to your candelabrum, or light them"
+                          : "Attach this to your candelabrum, or light it")
+                       : (multiple
+                          ? "Attach these to your candelabrum,"
+                            " or extinguish them"
+                          : "Attach this to your candelabrum,"
+                            " or extinguish it"));
+        else {
+            i18n_snprintf_fit(buf, sizeof buf,
+                              !otmp->lamplit
+                              ? (multiple ? "Light these %s"
+                                          : "Light this %s")
+                              : (multiple ? "Extinguish these %s"
+                                          : "Extinguish this %s"),
+                              simpleonames(otmp));
+            ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
+        }
     } else if (otmp->otyp == OIL_LAMP || otmp->otyp == MAGIC_LAMP
-               || otmp->otyp == BRASS_LANTERN) {
-        Sprintf(buf, "%s this light source", light);
-        ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
-    } else if (otmp->otyp == POT_OIL && objects[otmp->otyp].oc_name_known) {
-        Sprintf(buf, "%s this oil", light);
-        ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
-    } else if (otmp->oclass == POTION_CLASS) {
+               || otmp->otyp == BRASS_LANTERN)
+        ia_addmenu(win, IA_APPLY_OBJ, 'a',
+                   otmp->lamplit ? "Extinguish this light source"
+                                 : "Light this light source");
+    else if (otmp->otyp == POT_OIL && objects[otmp->otyp].oc_name_known)
+        ia_addmenu(win, IA_APPLY_OBJ, 'a',
+                   otmp->lamplit ? "Extinguish this oil" : "Light this oil");
+    else if (otmp->oclass == POTION_CLASS)
         /* FIXME? this should probably be moved to 'D' rather than be 'a' */
-        Sprintf(buf, "Dip something into %s potion%s",
-                is_plural(otmp) ? "one of these" : "this", plur(otmp->quan));
-        ia_addmenu(win, IA_DIP_OBJ, 'a', buf);
-    } else if (otmp->otyp == EXPENSIVE_CAMERA)
+        ia_addmenu(win, IA_DIP_OBJ, 'a',
+                   is_plural(otmp)
+                   ? "Dip something into one of these potions"
+                   : "Dip something into this potion");
+    else if (otmp->otyp == EXPENSIVE_CAMERA)
         ia_addmenu(win, IA_APPLY_OBJ, 'a', "Take a photograph");
     else if (otmp->otyp == TOWEL)
         ia_addmenu(win, IA_APPLY_OBJ, 'a',
@@ -419,22 +456,27 @@ itemactions(struct obj *otmp)
     /* d: drop item, works on everything except worn items; those will
        always have a takeoff/remove choice so we don't have to worry
        about the menu maybe being empty when 'd' is suppressed */
-    if (!already_worn) {
-        Sprintf(buf, "Drop this %s", (otmp->quan > 1L) ? "stack" : "item");
-        ia_addmenu(win, IA_DROP_OBJ, 'd', buf);
-    }
+    if (!already_worn)
+        ia_addmenu(win, IA_DROP_OBJ, 'd',
+                   (otmp->quan > 1L) ? "Drop this stack" : "Drop this item");
 
     /* e: eat item */
     if (otmp->otyp == TIN) {
-        Sprintf(buf, "Open %s%s and eat the contents",
-                (otmp->quan > 1L) ? "one of these tins" : "this tin",
-                (otmp->otyp == TIN && uwep && uwep->otyp == TIN_OPENER)
-                ? " with your tin opener" : "");
-        ia_addmenu(win, IA_EAT_OBJ, 'e', buf);
-    } else if (is_edible(otmp)) {
-        Sprintf(buf, "Eat %s", (otmp->quan > 1L) ? "one of these" : "this");
-        ia_addmenu(win, IA_EAT_OBJ, 'e', buf);
-    }
+        if (uwep && uwep->otyp == TIN_OPENER)
+            ia_addmenu(win, IA_EAT_OBJ, 'e',
+                       (otmp->quan > 1L)
+                       ? "Open one of these tins with your tin opener"
+                         " and eat the contents"
+                       : "Open this tin with your tin opener"
+                         " and eat the contents");
+        else
+            ia_addmenu(win, IA_EAT_OBJ, 'e',
+                       (otmp->quan > 1L)
+                       ? "Open one of these tins and eat the contents"
+                       : "Open this tin and eat the contents");
+    } else if (is_edible(otmp))
+        ia_addmenu(win, IA_EAT_OBJ, 'e',
+                   (otmp->quan > 1L) ? "Eat one of these" : "Eat this");
 
     /* E: engrave with item */
     if (otmp->otyp == TOWEL) {
@@ -445,12 +487,19 @@ itemactions(struct obj *otmp)
                    "Scribble graffiti on the floor");
     } else if (otmp->oclass == WEAPON_CLASS || otmp->oclass == WAND_CLASS
              || otmp->oclass == GEM_CLASS || otmp->oclass == RING_CLASS) {
-        Sprintf(buf, "%s on the %s with %s",
-                (is_blade(otmp) || otmp->oclass == WAND_CLASS
-                 || ((otmp->oclass == GEM_CLASS || otmp->oclass == RING_CLASS)
-                     && objects[otmp->otyp].oc_tough)) ? "Engrave" : "Write",
-                surface(u.ux, u.uy),
-                (otmp->quan > 1L) ? "one of these items" : "this item");
+        boolean engraves = (is_blade(otmp) || otmp->oclass == WAND_CLASS
+                            || ((otmp->oclass == GEM_CLASS
+                                 || otmp->oclass == RING_CLASS)
+                                && objects[otmp->otyp].oc_tough));
+
+        i18n_snprintf_fit(buf, sizeof buf,
+                          (otmp->quan > 1L)
+                          ? (engraves
+                             ? "Engrave on the %s with one of these items"
+                             : "Write on the %s with one of these items")
+                          : (engraves ? "Engrave on the %s with this item"
+                                      : "Write on the %s with this item"),
+                          surface(u.ux, u.uy));
         ia_addmenu(win, IA_ENGRAVE_OBJ, 'E', buf);
     }
 
@@ -459,11 +508,16 @@ itemactions(struct obj *otmp)
         boolean shoot = ammo_and_launcher(otmp, uwep);
 
         /* FIXME: see the multi-shot FIXME about "one of" for 't: throw' */
-        Sprintf(buf, "%s %s", shoot ? "Shoot" : "Throw",
-                (otmp->quan > 1L) ? "one of these" : "this");
         if (shoot) {
             assert(uwep != NULL);
-            Sprintf(eos(buf), " with your wielded %s", simpleonames(uwep));
+            i18n_snprintf_fit(buf, sizeof buf,
+                              (otmp->quan > 1L)
+                              ? "Shoot one of these with your wielded %s"
+                              : "Shoot this with your wielded %s",
+                              simpleonames(uwep));
+        } else {
+            Strcpy(buf, (otmp->quan > 1L) ? "Throw one of these"
+                                          : "Throw this");
         }
         ia_addmenu(win, IA_FIRE_OBJ, 'f', buf);
     }
@@ -496,11 +550,10 @@ itemactions(struct obj *otmp)
         /* FIXME: should also handle player owned container (so not
            flagged 'unpaid') holding shop owned items */
         && (mtmp = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))) != 0
-        && inhishop(mtmp)) {
-        Sprintf(buf, "Buy this unpaid %s",
-                (otmp->quan > 1L) ? "stack" : "item");
-        ia_addmenu(win, IA_BUY_OBJ, 'p', buf);
-    }
+        && inhishop(mtmp))
+        ia_addmenu(win, IA_BUY_OBJ, 'p',
+                   (otmp->quan > 1L) ? "Buy this unpaid stack"
+                                     : "Buy this unpaid item");
 
     /* P: put on accessory */
     if (!already_worn) {
@@ -517,8 +570,8 @@ itemactions(struct obj *otmp)
             if (!uleft || !uright)
                 Strcpy(buf, "Put this ring on");
             else
-                Sprintf(buf, "[both ring %s in use]",
-                        makeplural(body_part(FINGER)));
+                i18n_snprintf_fit(buf, sizeof buf, "[both ring %s in use]",
+                                  makeplural(body_part(FINGER)));
         } else if (otmp->otyp == BLINDFOLD || otmp->otyp == TOWEL
                    || otmp->otyp == LENSES) {
             if (ublindf)
@@ -526,52 +579,61 @@ itemactions(struct obj *otmp)
             else if (otmp->otyp == LENSES)
                 Strcpy(buf, "Put these lenses on");
             else
-                Sprintf(buf, "Put this on%s",
-                        (otmp->otyp == TOWEL) ? " to blindfold yourself" : "");
+                Strcpy(buf, (otmp->otyp == TOWEL)
+                            ? "Put this on to blindfold yourself"
+                            : "Put this on");
         }
         if (*buf)
             ia_addmenu(win, IA_WEAR_OBJ, 'P', buf);
     }
 
     /* q: drink item */
-    if (otmp->oclass == POTION_CLASS) {
-        Sprintf(buf, "Quaff (drink) %s",
-                (otmp->quan > 1L) ? "one of these potions" : "this potion");
-        ia_addmenu(win, IA_QUAFF_OBJ, 'q', buf);
-    }
+    if (otmp->oclass == POTION_CLASS)
+        ia_addmenu(win, IA_QUAFF_OBJ, 'q',
+                   (otmp->quan > 1L) ? "Quaff (drink) one of these potions"
+                                     : "Quaff (drink) this potion");
 
     /* Q: quiver throwable item */
     if ((otmp->oclass == GEM_CLASS || otmp->oclass == WEAPON_CLASS)
-        && otmp != uquiver) {
-        Sprintf(buf, "Quiver this %s for easy %s with \'f\'ire",
-                (otmp->quan > 1L) ? "stack" : "item",
-                ammo_and_launcher(otmp, uwep) ? "shooting" : "throwing");
-        ia_addmenu(win, IA_QUIVER_OBJ, 'Q', buf);
-    }
+        && otmp != uquiver)
+        ia_addmenu(win, IA_QUIVER_OBJ, 'Q',
+                   ammo_and_launcher(otmp, uwep)
+                   ? ((otmp->quan > 1L)
+                      ? "Quiver this stack for easy shooting with 'f'ire"
+                      : "Quiver this item for easy shooting with 'f'ire")
+                   : ((otmp->quan > 1L)
+                      ? "Quiver this stack for easy throwing with 'f'ire"
+                      : "Quiver this item for easy throwing with 'f'ire"));
 
     /* r: read item */
     if (item_reading_classification(otmp, buf) == IA_READ_OBJ)
         ia_addmenu(win, IA_READ_OBJ, 'r', buf);
 
     /* R: remove accessory or rub item */
-    if (otmp->owornmask & W_ACCESSORY) {
-        Sprintf(buf, "Remove this %s",
-                (otmp->owornmask & W_AMUL) ? "amulet"
-                : (otmp->owornmask & W_RING) ? "ring"
-                  : (otmp->owornmask & W_TOOL) ? "eyewear"
-                    : "accessory"); /* catchall -- can't happen */
-        ia_addmenu(win, IA_TAKEOFF_OBJ, 'R', buf);
-    }
+    if (otmp->owornmask & W_ACCESSORY)
+        ia_addmenu(win, IA_TAKEOFF_OBJ, 'R',
+                   (otmp->owornmask & W_AMUL) ? "Remove this amulet"
+                   : (otmp->owornmask & W_RING) ? "Remove this ring"
+                     : (otmp->owornmask & W_TOOL) ? "Remove this eyewear"
+                       /* catchall -- can't happen */
+                       : "Remove this accessory");
     if (otmp->otyp == OIL_LAMP || otmp->otyp == MAGIC_LAMP
         || otmp->otyp == BRASS_LANTERN) {
-        Sprintf(buf, "Rub this %s", simpleonames(otmp));
+        i18n_snprintf_fit(buf, sizeof buf, "Rub this %s",
+                          simpleonames(otmp));
         ia_addmenu(win, IA_RUB_OBJ, 'R', buf);
     } else if (otmp->oclass == GEM_CLASS && is_graystone(otmp))
         ia_addmenu(win, IA_RUB_OBJ, 'R', "Rub something on this stone");
 
     /* t: throw item */
     if (!already_worn) {
-        boolean shoot = ammo_and_launcher(otmp, uwep);
+        boolean shoot = ammo_and_launcher(otmp, uwep),
+                /* if otmp is quivered, we've already listed
+                   'f - shoot|throw this item' as a choice;
+                   if 't' is duplicating that, say so ('t' and 'f'
+                   behavior differs for throwing a stack of gold) */
+                same = (otmp == uquiver && (otmp->otyp != GOLD_PIECE
+                                            || otmp->quan == 1L));
 
         /*
          * FIXME:
@@ -581,18 +643,22 @@ itemactions(struct obj *otmp)
          *  volley count and that could randomly yield 1 here and 2..N
          *  while throwing or vice versa.
          */
-        Sprintf(buf, "%s %s%s", shoot ? "Shoot" : "Throw",
-                (otmp->quan == 1L) ? "this item"
-                : (otmp->otyp == GOLD_PIECE) ? "them"
-                  : "one of these",
-                /* if otmp is quivered, we've already listed
-                   'f - shoot|throw this item' as a choice;
-                   if 't' is duplicating that, say so ('t' and 'f'
-                   behavior differs for throwing a stack of gold) */
-                (otmp == uquiver && (otmp->otyp != GOLD_PIECE
-                                     || otmp->quan == 1L))
-                ? " (same as 'f')" : "");
-        ia_addmenu(win, IA_THROW_OBJ, 't', buf);
+        if (shoot) /* never gold */
+            ia_addmenu(win, IA_THROW_OBJ, 't',
+                       (otmp->quan == 1L)
+                       ? (same ? "Shoot this item (same as 'f')"
+                               : "Shoot this item")
+                       : (same ? "Shoot one of these (same as 'f')"
+                               : "Shoot one of these"));
+        else if (otmp->otyp == GOLD_PIECE && otmp->quan != 1L)
+            ia_addmenu(win, IA_THROW_OBJ, 't', "Throw them");
+        else
+            ia_addmenu(win, IA_THROW_OBJ, 't',
+                       (otmp->quan == 1L)
+                       ? (same ? "Throw this item (same as 'f')"
+                               : "Throw this item")
+                       : (same ? "Throw one of these (same as 'f')"
+                               : "Throw one of these"));
     }
 
     /* T: take off armor, tip carried container */
@@ -618,9 +684,9 @@ itemactions(struct obj *otmp)
         ; /* either already wielded or can't wield anything; skip 'w' */
     } else if (otmp->oclass == WEAPON_CLASS || is_weptool(otmp)
                || is_wet_towel(otmp) || otmp->otyp == HEAVY_IRON_BALL) {
-        Sprintf(buf, "Wield this %s as your weapon",
-                (otmp->quan > 1L) ? "stack" : "item");
-        ia_addmenu(win, IA_WIELD_OBJ, 'w', buf);
+        ia_addmenu(win, IA_WIELD_OBJ, 'w',
+                   (otmp->quan > 1L) ? "Wield this stack as your weapon"
+                                     : "Wield this item as your weapon");
     } else if (otmp->otyp == TIN_OPENER) {
         ia_addmenu(win, IA_WIELD_OBJ, 'w',
                    "Wield the tin opener to easily open tins");
@@ -628,12 +694,13 @@ itemactions(struct obj *otmp)
         /* originally this was using "hold this item in your hands" but
            there's no concept of "holding an item", plus it unwields
            whatever item you already have wielded so use "wield this item" */
-        Sprintf(buf, "Wield this %s in your %s",
-                (otmp->quan > 1L) ? "stack" : "item",
+        i18n_snprintf_fit(buf, sizeof buf,
+                          (otmp->quan > 1L) ? "Wield this stack in your %s"
+                                            : "Wield this item in your %s",
                 /* only two-handed weapons and unicorn horns care about
                    pluralizing "hand" and they won't reach here, but plural
                    sounds better when poly'd into something with "claw" */
-                makeplural(body_part(HAND)));
+                          makeplural(body_part(HAND)));
         ia_addmenu(win, IA_WIELD_OBJ, 'w', buf);
     }
 
@@ -651,7 +718,8 @@ itemactions(struct obj *otmp)
             if (!o)
                 Strcpy(buf, "Wear this armor");
             else
-                Sprintf(buf, "[already wearing %s]", an(armor_simple_name(o)));
+                i18n_snprintf_fit(buf, sizeof buf, "[already wearing %s]",
+                                  an(armor_simple_name(o)));
 
             ia_addmenu(win, IA_WEAR_OBJ, 'W', buf);
         }
@@ -685,10 +753,10 @@ itemactions(struct obj *otmp)
         /* but if not, try to filter most "you can't do that" here */
             || (could_twoweap(gy.youmonst.data) && !uarms
                 && uwep && MAYBETWOWEAPON(uwep)
-                && uswapwep && MAYBETWOWEAPON(uswapwep)))) {
-        Sprintf(buf, "Toggle two-weapon combat %s", u.twoweap ? "off" : "on");
-        ia_addmenu(win, IA_TWOWEAPON, 'X', buf);
-    }
+                && uswapwep && MAYBETWOWEAPON(uswapwep))))
+        ia_addmenu(win, IA_TWOWEAPON, 'X',
+                   u.twoweap ? "Toggle two-weapon combat off"
+                             : "Toggle two-weapon combat on");
 
 #undef MAYBETWOWEAPON
 
@@ -698,13 +766,13 @@ itemactions(struct obj *otmp)
                    "Zap this wand to release its magic");
 
     /* ?: Look up an item in the game's database */
-    if (ia_checkfile(otmp)) {
-        Sprintf(buf, "Look up information about %s",
-                (otmp->quan > 1L) ? "these" : "this");
-        ia_addmenu(win, IA_WHATIS_OBJ, '/', buf);
-    }
+    if (ia_checkfile(otmp))
+        ia_addmenu(win, IA_WHATIS_OBJ, '/',
+                   (otmp->quan > 1L) ? "Look up information about these"
+                                     : "Look up information about this");
 
-    Sprintf(buf, "Do what with %s?", the(cxname(otmp)));
+    i18n_snprintf_fit(buf, sizeof buf, "Do what with %s?",
+                      the(cxname(otmp)));
     end_menu(win, buf);
 
     n = select_menu(win, PICK_ONE, &selected);

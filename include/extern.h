@@ -733,8 +733,7 @@ extern char *Amonnam(struct monst *) NONNULLARG1;
 extern char *a_monnam(struct monst *) NONNULLARG1;
 extern char *distant_monnam(struct monst *, int, char *) NONNULLARG1;
 extern char *mon_nam_too(struct monst *, struct monst *) NONNULLPTRS;
-extern char *monverbself(struct monst *, char *,
-                         const char *, const char *) NONNULLARG123;
+extern char *mon_self(struct monst *, char *, boolean *) NONNULLPTRS;
 extern char *minimal_monnam(struct monst *, boolean);
 extern char *bogusmon(char *, char *) NONNULLARG1;
 extern char *rndmonnam(char *);
@@ -1316,7 +1315,7 @@ extern void enlightenment(int, int);
 extern const char *enl_line_i18n(const char *, const char *, const char *,
                                  char *, size_t) NONNULLARG14;
 extern void youhiding(boolean, int);
-extern char *trap_predicament(char *, int, boolean) NONNULLARG1;
+extern char *trap_predicament(char *, size_t, int, const char *) NONNULLARG1;
 extern int doconduct(void);
 extern void show_conduct(int);
 extern void record_achievement(schar);
@@ -1397,7 +1396,8 @@ extern int ddoinv(void);
 extern char display_inventory(const char *, boolean);
 extern int display_binventory(coordxy, coordxy, boolean);
 extern struct obj *display_cinventory(struct obj *) NONNULLARG1;
-extern struct obj *display_minventory(struct monst *, int, char *) NONNULLARG1;
+extern struct obj *display_minventory(struct monst *, int,
+                                      const char *) NONNULLARG1;
 extern int dotypeinv(void);
 extern const char *dfeature_at(coordxy, coordxy, char *) NONNULLARG3;
 extern const char *dfeature_name(coordxy, coordxy, char *) NONNULLARG3;
@@ -1438,6 +1438,7 @@ extern void prepare_perminvent(winid window);
 extern struct obj *carrying_stoning_corpse(void);
 extern void repopulate_perminvent(void);
 extern int check_for_puzzling_nonmerge(struct obj *);
+extern boolean puzzling_corpse(struct obj *) NONNULLARG1;
 
 /* ### ioctl.c ### */
 
@@ -2114,6 +2115,7 @@ extern int use_misc(struct monst *) NONNULLARG1;
 extern int rnd_misc_item(struct monst *) NONNULLARG1;
 extern boolean searches_for_item(struct monst *, struct obj *) NONNULLARG12;
 extern boolean mon_reflects(struct monst *, const char *) NONNULLARG1;
+extern boolean mon_reflects_gaze(struct monst *, const char *) NONNULLARG1;
 extern boolean ureflects(const char *, const char *) NO_NNARGS;
 extern void mcureblindness(struct monst *, boolean) NONNULLARG1;
 extern boolean munstone(struct monst *, boolean) NONNULLARG1;
@@ -2312,6 +2314,8 @@ extern char *yname(struct obj *) NONNULL NONNULLARG1;
 extern char *Yname2(struct obj *) NONNULL NONNULLARG1;
 extern char *ysimple_name(struct obj *) NONNULL NONNULLARG1;
 extern char *Ysimple_name2(struct obj *) NONNULL NONNULLARG1;
+extern char *owned_name(struct obj *, const char *) NONNULL NONNULLARG12;
+extern char *whose_name(const char *, const char *) NONNULL NONNULLARG12;
 extern char *my_your_name(struct obj *obj) NONNULL NONNULLARG1;
 extern char *simpleonames(struct obj *) NONNULL NONNULLARG1;
 extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;
@@ -2700,6 +2704,7 @@ extern void load_qtlist(void);
 extern void unload_qtlist(void);
 extern short quest_info(int);
 extern const char *ldrname(void);
+extern const char *ldrname_shown(void);
 extern boolean is_quest_artifact(struct obj *) NONNULLARG1;
 extern struct obj *find_quest_artifact(unsigned);
 extern int stinky_nemesis(struct monst *);
@@ -2976,6 +2981,7 @@ extern void selection_iterate(struct selectionvar *, select_iter_func,
                               genericptr_t);
 extern boolean selection_is_irregular(struct selectionvar *);
 extern char *selection_size_description(struct selectionvar *, char *);
+extern char *selection_size_phrase(struct selectionvar *, char *, size_t);
 extern struct selectionvar *selection_from_mkroom(struct mkroom *) NO_NNARGS;
 extern void selection_force_newsyms(struct selectionvar *) NONNULLARG1;
 
@@ -2996,6 +3002,7 @@ extern void bclose(int);
    function, where arg1 is tested for NULL, preventing NONNULLARG1 */
 extern void setpaid(struct monst *) NO_NNARGS;
 extern void record_price_quote(int, unsigned long, boolean);
+extern char *price_quote_words(int, char *, size_t) NONNULL NONNULLARG2;
 extern void append_price_quote(char *, char **, int) NONNULLARG12;
 extern long money2mon(struct monst *, long) NONNULLARG1;
 extern void money2u(struct monst *, long) NONNULLARG1;
@@ -3076,7 +3083,6 @@ extern void credit_report(struct monst *shkp, int idx,
                           boolean silent) NONNULLARG1;
 extern void use_unpaid_trapobj(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern void noisy_shop(struct mkroom *);
-extern const char *says(void);
 
 
 /* ### shknam.c ### */
@@ -3103,6 +3109,7 @@ extern int attrcurse(void);
 
 extern void dosounds(void);
 extern const char *growl_sound(struct monst *) NONNULLARG1;
+extern void verb_msg(const char *, const char *, char) NONNULLARG12;
 extern void growl(struct monst *) NONNULLARG1;
 extern void yelp(struct monst *) NONNULLARG1;
 extern void whimper(struct monst *) NONNULLARG1;

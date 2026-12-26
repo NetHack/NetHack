@@ -51,6 +51,7 @@ staticfn boolean muse_unslime(struct monst *, struct obj *, struct trap *,
                             boolean);
 staticfn int cures_sliming(struct monst *, struct obj *);
 staticfn boolean green_mon(struct monst *);
+staticfn const char *mon_reflector(struct monst *, int *) NONNULLPTRS;
 
 /* Any preliminary checks which may result in the monster being unable to use
  * the item.  Returns 0 if nothing happened, 2 if the monster can't do
@@ -185,9 +186,11 @@ mzapwand(
                                                  : "a distant zap.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
-        pline("%s with %s!",
-              monverbself(mtmp, Monnam(mtmp), "zap", (char *) 0),
-              doname(otmp));
+        boolean plural;
+        char *who = Monnam(mtmp), *himself = mon_self(mtmp, who, &plural);
+
+        pline(plural ? "%s zap %s with %s!" : "%s zaps %s with %s!",
+              who, himself, doname(otmp));
     } else {
         pline_mon(mtmp, "%s zaps %s!", Monnam(mtmp), an(xname(otmp)));
         stop_occupation();
@@ -202,7 +205,7 @@ mplayhorn(
     struct obj *otmp,
     boolean self)
 {
-    char *objnamp, objbuf[BUFSZ];
+    char *objnamp;
 
     if (!canseemon(mtmp)) {
         int range = couldsee(mtmp->mx, mtmp->my) /* 9 or 5 */
@@ -214,21 +217,26 @@ mplayhorn(
                  : "a horn being played in the distance.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
+        boolean plural;
+        char *who, *himself;
+
         observe_object(otmp);
         objnamp = xname(otmp);
         if (strlen(objnamp) >= QBUFSZ)
             objnamp = simpleonames(otmp);
-        Sprintf(objbuf, "a %s directed at", objnamp);
-        /* "<mon> plays a <horn> directed at himself!" */
-        pline("%s!", monverbself(mtmp, Monnam(mtmp), "play", objbuf));
+        who = Monnam(mtmp);
+        himself = mon_self(mtmp, who, &plural);
+        pline(plural ? "%s play a %s directed at %s!"
+                     : "%s plays a %s directed at %s!",
+              who, objnamp, himself);
         makeknown(otmp->otyp); /* (wands handle this slightly differently) */
     } else {
         observe_object(otmp);
         objnamp = xname(otmp);
         if (strlen(objnamp) >= QBUFSZ)
             objnamp = simpleonames(otmp);
-        /* monverbself() would adjust the verb if hallucination made
-           subject plural; stick with singular here, at least for now */
+        /* mon_self() would tell if hallucination made the subject
+           plural; stick with singular here, at least for now */
         pline("%s plays %s directed at you!", Monnam(mtmp), an(objnamp));
         makeknown(otmp->otyp);
         stop_occupation();
@@ -255,7 +263,8 @@ mreadmsg(struct monst *mtmp, struct obj *otmp)
         /* directly see the monster reading the scroll */
         pline_mon(mtmp, "%s reads %s!", Monnam(mtmp), onambuf);
     } else { /* !Deaf, otherwise we wouldn't reach here */
-        char blindbuf[BUFSZ];
+        static const char labeled[] = "a scroll labeled ";
+        char engname[BUFSZ];
         boolean similar = same_race(gy.youmonst.data, mtmp->data),
                 uniqmon = ((mtmp->data->geno & G_UNIQ) != 0
                            /* shopkeepers aren't unique monsters but since
@@ -279,12 +288,20 @@ mreadmsg(struct monst *mtmp, struct obj *otmp)
             map_invisible(mtmp->mx, mtmp->my);
         }
 
-        Snprintf(blindbuf, sizeof blindbuf, "reading %s", onambuf);
-        strsubst(blindbuf, "reading a scroll labeled",
-                 mtmp->mconf ? "attempting to incant" : "incant");
-        You_hear("%s %s.",
-                 x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
-                 blindbuf);
+        /* a label is what the monster is heard to say; it is the same in
+           every language, so take it from the scroll's English name */
+        i18n_names_suspend(1);
+        Strcpy(engname, singular(otmp, ansimpleoname));
+        i18n_names_suspend(-1);
+        if (!strncmp(engname, labeled, sizeof labeled - 1))
+            You_hear(mtmp->mconf ? "%s attempting to incant %s."
+                                 : "%s incant %s.",
+                     x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
+                     engname + (sizeof labeled - 1));
+        else
+            You_hear("%s reading %s.",
+                     x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
+                     onambuf);
         if (tpindicator)
             flash_mon(mtmp);
     }
@@ -1696,11 +1713,11 @@ mbhitm(struct monst *mtmp, struct obj *otmp)
             learnit = TRUE;
         } else if (rnd(20) < 10 + find_mac(mtmp)) {
             tmp = d(2, 12);
-            hit("wand", mtmp, exclam(tmp));
+            hit(i18n_term("zap", "wand", 1L), mtmp, exclam(tmp));
             (void) resist(mtmp, otmp->oclass, tmp, TELL);
             learnit = TRUE;
         } else {
-            miss("wand", mtmp);
+            miss(i18n_term("zap", "wand", 1L), mtmp);
         }
         /* need to see the wand being zapped and also the spot where the
            target is hit; don't have to see the target itself though */
@@ -2596,12 +2613,17 @@ use_misc(struct monst *mtmp)
                               "%s deliberately jumps onto a hidden trap!",
                               Some_Monnam(mtmp));
             } else {
-                pline_mon(mtmp, "%s deliberately %s onto a %s!",
-                          Some_Monnam(mtmp),
-                          vtense(fakename[0],
-                                 locomotion(mtmp->data, "jump")),
-                          t->tseen ? trapname(t->ttyp, FALSE)
-                                   : "hidden trap");
+                const char *loco = vtense(fakename[0],
+                                          locomotion(mtmp->data, "jump"));
+
+                if (t->tseen)
+                    pline_mon(mtmp, "%s deliberately %s onto a %s!",
+                              Some_Monnam(mtmp), loco,
+                              trapname(t->ttyp, FALSE));
+                else
+                    pline_mon(mtmp,
+                              "%s deliberately %s onto a hidden trap!",
+                              Some_Monnam(mtmp), loco);
             }
             /* note: if mtmp is unseen because it is invisible, its new
                shape will also be invisible and could produce "Its armor
@@ -2880,45 +2902,68 @@ searches_for_item(struct monst *mon, struct obj *obj)
     return FALSE;
 }
 
+/* what 'mon' reflects things with, as a word for a message, or Null when it
+   doesn't reflect; '*otyp' is the type of a worn item which the hero gets
+   to know by seeing the reflection, 0 if none */
+staticfn const char *
+mon_reflector(struct monst *mon, int *otyp)
+{
+    struct obj *orefl = which_armor(mon, W_ARMS);
+
+    *otyp = 0;
+    if (orefl && orefl->otyp == SHIELD_OF_REFLECTION) {
+        *otyp = SHIELD_OF_REFLECTION;
+        return i18n_term("garment", "shield", 1L);
+    } else if (arti_reflects(MON_WEP(mon))) {
+        /* due to wielded artifact weapon */
+        return i18n_term("object", "weapon", 1L);
+    } else if ((orefl = which_armor(mon, W_AMUL))
+               && orefl->otyp == AMULET_OF_REFLECTION) {
+        *otyp = AMULET_OF_REFLECTION;
+        return i18n_term("object", "amulet", 1L);
+    } else if ((orefl = which_armor(mon, W_ARM))
+               && (orefl->otyp == SILVER_DRAGON_SCALES
+                   || orefl->otyp == SILVER_DRAGON_SCALE_MAIL)) {
+        return i18n_term("garment", "armor", 1L);
+    } else if (mon->data == &mons[PM_SILVER_DRAGON]
+               || mon->data == &mons[PM_CHROMATIC_DRAGON]) {
+        /* Silver dragons only reflect when mature; babies do not */
+        return i18n_term("body", "scales", 1L);
+    }
+    return (const char *) 0;
+}
+
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 boolean
 mon_reflects(struct monst *mon, const char *str)
 {
-    struct obj *orefl = which_armor(mon, W_ARMS);
+    int otyp;
+    const char *what = mon_reflector(mon, &otyp);
 
-    if (orefl && orefl->otyp == SHIELD_OF_REFLECTION) {
-        if (str) {
-            pline(str, s_suffix(mon_nam(mon)), "shield");
-            makeknown(SHIELD_OF_REFLECTION);
-        }
-        return TRUE;
-    } else if (arti_reflects(MON_WEP(mon))) {
-        /* due to wielded artifact weapon */
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "weapon");
-        return TRUE;
-    } else if ((orefl = which_armor(mon, W_AMUL))
-               && orefl->otyp == AMULET_OF_REFLECTION) {
-        if (str) {
-            pline(str, s_suffix(mon_nam(mon)), "amulet");
-            makeknown(AMULET_OF_REFLECTION);
-        }
-        return TRUE;
-    } else if ((orefl = which_armor(mon, W_ARM))
-               && (orefl->otyp == SILVER_DRAGON_SCALES
-                   || orefl->otyp == SILVER_DRAGON_SCALE_MAIL)) {
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "armor");
-        return TRUE;
-    } else if (mon->data == &mons[PM_SILVER_DRAGON]
-               || mon->data == &mons[PM_CHROMATIC_DRAGON]) {
-        /* Silver dragons only reflect when mature; babies do not */
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "scales");
-        return TRUE;
+    if (what && str) {
+        pline(str, s_suffix(mon_nam(mon)), what);
+        if (otyp)
+            makeknown(otyp);
     }
-    return FALSE;
+    return what ? TRUE : FALSE;
+}
+
+/* same thing for the gaze of another monster; 'whose' is "Foo's", or Null
+   to suppress the message */
+boolean
+mon_reflects_gaze(struct monst *mon, const char *whose)
+{
+    int otyp;
+    const char *what = mon_reflector(mon, &otyp);
+
+    if (what && whose) {
+        pline("%s gaze is reflected by %s %s.", whose,
+              s_suffix(mon_nam(mon)), what);
+        if (otyp)
+            makeknown(otyp);
+    }
+    return what ? TRUE : FALSE;
 }
 
 boolean
@@ -2927,28 +2972,30 @@ ureflects(const char *fmt, const char *str)
     /* Check from outermost to innermost objects */
     if (EReflecting & W_ARMS) {
         if (fmt && str) {
-            pline(fmt, str, "shield");
+            pline(fmt, str, i18n_term("garment", "shield", 1L));
             makeknown(SHIELD_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_WEP) {
         /* Due to wielded artifact weapon */
         if (fmt && str)
-            pline(fmt, str, "weapon");
+            pline(fmt, str, i18n_term("object", "weapon", 1L));
         return TRUE;
     } else if (EReflecting & W_AMUL) {
         if (fmt && str) {
-            pline(fmt, str, "medallion");
+            pline(fmt, str, i18n_term("garment", "medallion", 1L));
             makeknown(AMULET_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_ARM) {
         if (fmt && str)
-            pline(fmt, str, uskin ? "luster" : "armor");
+            pline(fmt, str,
+                  uskin ? i18n_term("body", "luster", 1L)
+                        : i18n_term("garment", "armor", 1L));
         return TRUE;
     } else if (gy.youmonst.data == &mons[PM_SILVER_DRAGON]) {
         if (fmt && str)
-            pline(fmt, str, "scales");
+            pline(fmt, str, i18n_term("body", "scales", 1L));
         return TRUE;
     }
     return FALSE;
@@ -3239,19 +3286,31 @@ muse_unslime(
                     pline(trap->tseen ? "%s moves onto the fire trap!"
                                       : "%s moves onto a fire trap!", Mnam);
                 } else {
-                    pline("%s %s %s %s fire trap!", Mnam,
-                          vtense(fakename[0], locomotion(mon->data, "move")),
-                          is_floater(mon->data) ? "over" : "onto",
-                          trap->tseen ? "the" : "a");
+                    const char *loco = vtense(fakename[0],
+                                              locomotion(mon->data, "move"));
+
+                    if (is_floater(mon->data))
+                        pline(trap->tseen ? "%s %s over the fire trap!"
+                                          : "%s %s over a fire trap!",
+                              Mnam, loco);
+                    else
+                        pline(trap->tseen ? "%s %s onto the fire trap!"
+                                          : "%s %s onto a fire trap!",
+                              Mnam, loco);
                 }
             }
         }
         (void) mintrap(mon, FORCETRAP);
     } else if (otyp == STRANGE_OBJECT) { /* Is_pseudoobj */
         /* monster is using fire breath on self */
-        if (vis)
-            pline_mon(mon, "%s.",
-                      monverbself(mon, Monnam(mon), "breath", "fire on"));
+        if (vis) {
+            boolean plural;
+            char *who = Monnam(mon), *himself = mon_self(mon, who, &plural);
+
+            pline_mon(mon, plural ? "%s breathe fire on %s."
+                                  : "%s breathes fire on %s.",
+                      who, himself);
+        }
         if (!rn2(3))
             mon->mspec_used = rn1(10, 5);
         /* -21 => monster's fire breath; 1 => # of damage dice */
@@ -3300,8 +3359,10 @@ muse_unslime(
         if (vis) {
             if (!Unaware)
                 observe_object(obj); /* hero is watching mon drink obj */
+            /* the pronoun is an English word */
             pline("%s quaffs a burning %s.",
-                  saw_lit ? upstart(strcpy(Pronoun, mhe(mon))) : Monnam(mon),
+                  (saw_lit && !i18n_names())
+                      ? upstart(strcpy(Pronoun, mhe(mon))) : Monnam(mon),
                   simpleonames(obj));
             makeknown(POT_OIL);
         }
@@ -3332,7 +3393,7 @@ muse_unslime(
                               : "%s is killed by the fire!", Monnam(mon));
                 xkilled(mon, XKILL_NOMSG | XKILL_NOCONDUCT);
             } else
-                monkilled(mon, "fire", AD_FIRE);
+                monkilled(mon, i18n_term("zap", "fire", 1L), AD_FIRE);
         } else {
             /* non-fatal damage occurred */
             if (vis)

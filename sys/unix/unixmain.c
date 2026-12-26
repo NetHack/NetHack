@@ -256,7 +256,7 @@ main(int argc, char *argv[])
         /* if there are early trouble-messages issued, let's
          * not go overtop of them with a pline just yet */
         if (ge.early_raw_messages)
-            raw_print("Restoring save file...");
+            raw_print(i18n_gettext("Restoring save file..."));
         else
             pline("Restoring save file...");
         mark_synch(); /* flush output */

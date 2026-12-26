@@ -567,9 +567,11 @@ magic_whistled(struct obj *obj)
          shiftbuf[BUFSZ + sizeof "shifts location"],
          appearbuf[BUFSZ + sizeof "appears"],
          disappearbuf[BUFSZ + sizeof "disappears"];
+    const char *part[3]; /* the clauses of the cumulative message */
     boolean oseen, nseen,
             already_discovered = objects[obj->otyp].oc_name_known != 0;
-    int omx, omy, shift = 0, appear = 0, disappear = 0, trapped = 0;
+    int omx, omy, shift = 0, appear = 0, disappear = 0, trapped = 0,
+        parts = 0;
 
     /* stasis prevents magic-whistling */
     if (svl.level.flags.stasis_until >= svm.moves)
@@ -640,14 +642,17 @@ magic_whistled(struct obj *obj)
                 mnam = y_monnam(mtmp);
                 if (oseen) {
                     if (++shift == 1)
-                        Sprintf(shiftbuf, "%s shifts location", mnam);
+                        i18n_snprintf_fit(shiftbuf, sizeof shiftbuf,
+                                          "%s shifts location", mnam);
                 } else {
                     if (++appear == 1)
-                        Sprintf(appearbuf, "%s appears", mnam);
+                        i18n_snprintf_fit(appearbuf, sizeof appearbuf,
+                                          "%s appears", mnam);
                 }
             } else if (oseen) {
                 if (++disappear == 1)
-                    Sprintf(disappearbuf, "%s disappears", mnam);
+                    i18n_snprintf_fit(disappearbuf, sizeof disappearbuf,
+                                      "%s disappears", mnam);
             }
         }
     }
@@ -670,7 +675,6 @@ magic_whistled(struct obj *obj)
      * and greatly reduce verbosity for multiple pets regardless of
      * each one's case.
      */
-    buf[0] = '\0';
     if (!already_discovered) {
         /* message(s) were handled by rloc(); if only noticeable change was
            pet(s) disappearing, the magic whistle won't become discovered */
@@ -687,15 +691,19 @@ magic_whistled(struct obj *obj)
                             : "many")
         /* magic whistle is already discovered so rloc() message(s)
            were suppressed above; if any discernible relocation occurred,
-           construct a message now and issue it below */
+           construct a message now and issue it below; a clause with a
+           number is looked up whole ("three others appear"), as there
+           are few of them */
         if (shift > 0) {
-            if (shift > 1)
+            if (shift > 1) {
                 Sprintf(shiftbuf, "%s creatures shift locations",
                         HowMany(shift));
-            copynchars(buf, upstart(shiftbuf), (int) sizeof buf - 1);
+                part[parts++] = i18n_gettext(shiftbuf);
+            } else
+                part[parts++] = shiftbuf;
         }
         if (appear > 0) {
-            if (appear > 1)
+            if (appear > 1) {
                 /* shift==0: N creatures appear;
                    shift==1: Foo shifts location and N other creatures appear;
                    shift >1: M creatures shift locations and N others appear */
@@ -703,31 +711,25 @@ magic_whistled(struct obj *obj)
                         (shift == 0) ? "creatures"
                         : (shift == 1) ? "other creatures"
                           : "others");
-            if (shift == 0)
-                copynchars(buf, upstart(appearbuf), (int) sizeof buf - 1);
-            else
-                Snprintf(eos(buf), sizeof buf - strlen(buf), "%s %s",
-                         /* to get here:  appear > 0 and shift != 0,
-                            so "shifters, appearers" if disappear != 0
-                            with ", and disappearers" yet to be appended,
-                            or "shifters and appearers" otherwise */
-                         disappear ? "," : " and", appearbuf);
+                part[parts++] = i18n_gettext(appearbuf);
+            } else
+                part[parts++] = appearbuf;
         }
         if (disappear > 0) {
-            if (disappear > 1)
+            if (disappear > 1) {
                 Sprintf(disappearbuf, "%s %s disappear", HowMany(disappear),
                         (shift == 0 && appear == 0) ? "creatures"
                         : (shift < 2 && appear < 2) ? "other creatures"
                           : "others");
-            if (shift + appear == 0)
-                copynchars(buf, upstart(disappearbuf), (int) sizeof buf - 1);
-            else
-                Snprintf(eos(buf), sizeof buf - strlen(buf), "%s and %s",
-                         (shift && appear) ? "," : "", disappearbuf);
+                part[parts++] = i18n_gettext(disappearbuf);
+            } else
+                part[parts++] = disappearbuf;
+        }
+        if (parts) {
+            i18n_list(buf, sizeof buf, part, parts);
+            pline("%s.", upstart(buf));
         }
     }
-    if (*buf)
-        pline("%s.", buf);
     return;
 }
 
@@ -889,16 +891,12 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
             pline("%s has no extremities the leash would fit.",
                   Monnam(mtmp));
         } else if (!leashable(mtmp)) {
-            char lmonbuf[BUFSZ];
             char *lmonnam = l_monnam(mtmp);
 
-            if (cc->x != mtmp->mx || cc->y != mtmp->my) {
-                Sprintf(lmonbuf, "%s tail", s_suffix(lmonnam));
-                lmonnam = lmonbuf;
-            }
-            if (lmonnam == lmonbuf) /* a long worm's tail */
-                pline("The leash won't fit onto %s%s.",
-                      spotmon ? "your " : "", lmonnam);
+            if (cc->x != mtmp->mx || cc->y != mtmp->my) /* long worm */
+                pline(spotmon ? "The leash won't fit onto your %s tail."
+                              : "The leash won't fit onto %s tail.",
+                      s_suffix(lmonnam));
             else if (spotmon)
                 pline("The leash won't fit onto your %s.", lmonnam);
             else
@@ -1066,24 +1064,23 @@ beautiful(void)
                      : (cha >= 6) ? "homely"
                        : (cha >= 4) ? "ugly"
                          : "hideous"); /* 3 is the minimum possible */
-    return res;
+    return i18n_term("looks", res, 1L);
 }
 
 
 staticfn int
 use_mirror(struct obj *obj)
 {
-    const char *mirror, *uvisage;
+    const char *mirror;
     struct monst *mtmp;
     unsigned how_seen;
     char mlet;
-    boolean vis, invis_mirror, useeit, monable;
+    boolean vis, invis_mirror, useeit, monable, plural;
 
     if (!getdir((char *) 0))
         return ECMD_CANCEL;
     invis_mirror = Invis;
     useeit = !Blind && (!invis_mirror || See_invisible);
-    uvisage = beautiful();
     mirror = simpleonames(obj); /* "mirror" or "looking glass" */
     if (obj->cursed && !rn2(2)) {
         if (!Blind)
@@ -1094,7 +1091,7 @@ use_mirror(struct obj *obj)
     }
     if (!u.dx && !u.dy && !u.dz) {
         if (!useeit) {
-            You_cant("see your %s %s.", uvisage, body_part(FACE));
+            You_cant("see your %s %s.", beautiful(), body_part(FACE));
         } else {
             if (u.umonnum == PM_FLOATING_EYE) {
                 if (Free_action) {
@@ -1123,9 +1120,10 @@ use_mirror(struct obj *obj)
             } else if (u.uhs >= WEAK) {
                 You("look undernourished.");
             } else if (Upolyd) {
-                You("look like %s.", an(pmname(&mons[u.umonnum], Ugender)));
+                You("look like %s.",
+                    an(pmname_shown(&mons[u.umonnum], Ugender)));
             } else {
-                You("look as %s as ever.", uvisage);
+                You("look as %s as ever.", beautiful());
             }
         }
         return ECMD_TIME;
@@ -1177,10 +1175,13 @@ use_mirror(struct obj *obj)
             pline("%s fails to notice your %s.", Monnam(mtmp), mirror);
         /* infravision doesn't produce an image in the mirror */
     } else if ((how_seen & SEENMON) == MONSEEN_INFRAVIS) {
-        if (vis) /* (redundant) */
-            pline("%s in the dark.",
-                  monverbself(mtmp, Monnam(mtmp), "are",
-                              "too far away to see"));
+        if (vis) { /* (redundant) */
+            char *who = Monnam(mtmp), *self = mon_self(mtmp, who, &plural);
+
+            pline(plural ? "%s are too far away to see %s in the dark."
+                         : "%s is too far away to see %s in the dark.",
+                  who, self);
+        }
         /* some monsters do special things */
     } else if (mlet == S_VAMPIRE || mlet == S_GHOST || is_vampshifter(mtmp)) {
         if (vis)
@@ -1209,10 +1210,10 @@ use_mirror(struct obj *obj)
                            || mtmp->data == &mons[PM_AMOROUS_DEMON])) {
         if (vis) {
             char buf[BUFSZ]; /* "She" or "He" */
+            char *who = Monnam(mtmp), *self = mon_self(mtmp, who, &plural);
 
-            pline("%s in your %s.", /* "<mon> admires self in your mirror " */
-                  monverbself(mtmp, Monnam(mtmp), "admire", (char *) 0),
-                  mirror);
+            pline(plural ? "%s admire %s in your %s."
+                         : "%s admires %s in your %s.", who, self, mirror);
             pline("%s takes it!", upstart(strcpy(buf, mhe(mtmp))));
         } else
             pline("It steals your %s!", mirror);
@@ -1564,8 +1565,6 @@ snuff_candle(struct obj *otmp)
 
         (void) get_obj_location(otmp, &x, &y, 0);
         if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind) {
-            /* the hero's candles and those that nobody holds have whole
-               sentences; a monster's or a shop's keep the composed one */
             (void) Shk_Your(buf, otmp);
             if (candle && !strcmp(buf, "Your "))
                 pline(many ? "Your candles' flames are extinguished."
@@ -1583,10 +1582,17 @@ snuff_candle(struct obj *otmp)
                              " extinguished."
                            : "The candelabrum's candle's flame is"
                              " extinguished.");
-            else
-                pline("%s%scandle%s flame%s extinguished.", buf,
-                      (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
-                      (many ? "s are" : " is"));
+            else { /* "Izchak's" or "The goblin's", without the blank */
+                *strrchr(buf, ' ') = '\0';
+                if (candle)
+                    pline(many ? "%s candles' flames are extinguished."
+                               : "%s candle's flame is extinguished.", buf);
+                else
+                    pline(many ? "%s candelabrum's candles' flames are"
+                                 " extinguished."
+                               : "%s candelabrum's candle's flame is"
+                                 " extinguished.", buf);
+            }
         }
         end_burn(otmp, TRUE);
         return TRUE;
@@ -1736,12 +1742,13 @@ catch_lit(struct obj *obj)
 staticfn void
 use_lamp(struct obj *obj)
 {
-    char buf[BUFSZ];
     const char *lamp = (obj->otyp == OIL_LAMP
                         || obj->otyp == MAGIC_LAMP) ? "lamp"
                        : (obj->otyp == BRASS_LANTERN) ? "lantern"
                          : NULL;
 
+    if (lamp)
+        lamp = i18n_term("object", lamp, 1L);
     /*
      * When blind, lamps' and candles' on/off state can be distinguished
      * by heat.  For brass lantern assume that there is an on/off switch
@@ -1749,11 +1756,8 @@ use_lamp(struct obj *obj)
      */
 
     if (obj->lamplit) {
-        if (lamp && !strcmp(Shk_Your(buf, obj), "Your "))
-            pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now off."
-                                             : "Your lamp is now off.");
-        else if (lamp) /* lamp or lantern, somebody else's */
-            pline("%s%s is now off.", buf, lamp);
+        if (lamp) /* lamp or lantern */
+            pline("%s is now off.", upstart(owned_name(obj, lamp)));
         else
             You("snuff out %s.", yname(obj));
         end_burn(obj, TRUE);
@@ -1791,11 +1795,7 @@ use_lamp(struct obj *obj)
     } else {
         if (lamp) { /* lamp or lantern */
             check_unpaid(obj);
-            if (!strcmp(Shk_Your(buf, obj), "Your "))
-                pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now on."
-                                                 : "Your lamp is now on.");
-            else
-                pline("%s%s is now on.", buf, lamp);
+            pline("%s is now on.", upstart(owned_name(obj, lamp)));
         } else { /* candle(s) */
             const char *nm = Yname2(obj);
             /* as s_suffix(): just "'" after a final 's', which a plural
@@ -1833,7 +1833,6 @@ staticfn void
 light_cocktail(struct obj **optr)
 {
     struct obj *obj = *optr; /* obj is a potion of oil */
-    char buf[BUFSZ];
     boolean split1off;
 
     if (u.uswallow) {
@@ -1876,13 +1875,8 @@ light_cocktail(struct obj **optr)
     if (split1off)
         obj = splitobj(obj, 1L);
 
-    if (strcmp(shk_your(buf, obj), "your "))
-        You("light %spotion.%s", buf,
-            Blind ? "" : "  It gives off a dim light.");
-    else if (Blind)
-        You("light your potion.");
-    else
-        You("light your potion.  It gives off a dim light.");
+    You(Blind ? "light %s." : "light %s.  It gives off a dim light.",
+        owned_name(obj, i18n_term("object", "potion", 1L)));
 
     if (obj->unpaid && costly_spot(u.ux, u.uy)) {
         struct monst *shkp VOICEONLY = shop_keeper(*in_rooms(u.ux, u.uy,
@@ -2558,7 +2552,7 @@ fig_transform(anything *arg, long timeout)
     boolean cansee_spot, silent, okay_spot;
     boolean redraw = FALSE;
     boolean suppress_see = FALSE;
-    char monnambuf[BUFSZ], carriedby[BUFSZ];
+    char monnambuf[BUFSZ];
     const char *loco, *mcarry = "";
     boolean dropping, plain;
     int where = 0; /* carried by a monster, in water, in the air */
@@ -2586,7 +2580,7 @@ fig_transform(anything *arg, long timeout)
 
         /* [m_monnam() yields accurate mon type, overriding hallucination] */
         Sprintf(monnambuf, "%s", an(m_monnam(mtmp)));
-        and_vanish[0] = '\0';
+        and_vanish[0] = '\0'; /* looked up by itself, blank included */
         if ((mtmp->minvis && !See_invisible)
             || (mtmp->data->mlet == S_MIMIC
                 && M_AP_TYPE(mtmp) != M_AP_NOTHING))
@@ -2594,13 +2588,16 @@ fig_transform(anything *arg, long timeout)
 
         if (mtmp->mundetected) {
             if (hides_under(mtmp->data) && mshelter) {
-                Sprintf(and_vanish, " and %s under %s",
-                        locomotion(mtmp->data, "crawl"), doname(mshelter));
+                i18n_snprintf_fit(and_vanish, sizeof and_vanish,
+                                  " and %s under %s",
+                                  locomotion(mtmp->data, "crawl"),
+                                  doname(mshelter));
             } else if (mtmp->data->mlet == S_MIMIC
                        || mtmp->data->mlet == S_EEL) {
                 suppress_see = TRUE;
             } else
-                Strcpy(and_vanish, " and vanish");
+                Strcpy(and_vanish,
+                       i18n_gettext_fit(" and vanish", sizeof and_vanish));
         }
 
         /* a monster that does not simply drop keeps the composed
@@ -2647,19 +2644,21 @@ fig_transform(anything *arg, long timeout)
                 if (canseemon(figurine->ocarry)
                     && (!mon->wormno || cansee(mon->mx, mon->my))) {
                     mcarry = s_suffix(a_monnam(mon));
-                    Sprintf(carriedby, "%s pack", mcarry);
                     where = 0;
                 } else if (is_pool(mon->mx, mon->my)) {
-                    Strcpy(carriedby, "empty water");
                     where = 1;
                 } else {
-                    Strcpy(carriedby, "thin air");
                     where = 2;
                 }
-                if (!dropping || !plain)
-                    You_see("%s %s out of %s%s!", monnambuf, loco, carriedby,
-                            and_vanish);
-                else if (where == 0)
+                if (!dropping || !plain) {
+                    if (where == 0)
+                        You_see("%s %s out of %s pack%s!", monnambuf, loco,
+                                mcarry, and_vanish);
+                    else
+                        You_see((where == 1) ? "%s %s out of empty water%s!"
+                                             : "%s %s out of thin air%s!",
+                                monnambuf, loco, and_vanish);
+                } else if (where == 0)
                     You_see("%s drop out of %s pack!", monnambuf, mcarry);
                 else if (where == 1)
                     You_see("%s drop out of empty water!", monnambuf);
@@ -2874,19 +2873,18 @@ use_stone(struct obj *tstone)
     struct obj *obj;
     boolean do_scratch;
     const char *streak_color;
-    char stonebuf[QBUFSZ];
     int oclass;
-    boolean known;
+    boolean known, stones = (tstone->quan != 1L);
 
     /* in case it was acquired while blinded */
     if (!Blind)
         observe_object(tstone);
     known = (tstone->otyp == TOUCHSTONE && tstone->dknown
               && objects[TOUCHSTONE].oc_name_known);
-    Sprintf(stonebuf, "rub on the stone%s", plur(tstone->quan));
     /* when the touchstone is fully known, don't bother listing extra
        junk as likely candidates for rubbing */
-    if ((obj = getobj(stonebuf, known ? touchstone_ok : any_obj_ok,
+    if ((obj = getobj(stones ? "rub on the stones" : "rub on the stone",
+                      known ? touchstone_ok : any_obj_ok,
                       GETOBJ_PROMPT)) == 0)
         return ECMD_CANCEL;
 
@@ -2989,13 +2987,17 @@ use_stone(struct obj *tstone)
         break; /* default oclass */
     }
 
-    Sprintf(stonebuf, "stone%s", plur(tstone->quan));
-    if (do_scratch)
-        You("make %s%sscratch marks on the %s.",
-            streak_color ? streak_color : (const char *) "",
-            streak_color ? " " : "", stonebuf);
+    if (streak_color)
+        streak_color = i18n_term("color", streak_color, 1L);
+    if (do_scratch && !streak_color)
+        You(stones ? "make scratch marks on the stones."
+                   : "make scratch marks on the stone.");
+    else if (do_scratch)
+        You(stones ? "make %s scratch marks on the stones."
+                   : "make %s scratch marks on the stone.", streak_color);
     else if (streak_color)
-        You_see("%s streaks on the %s.", streak_color, stonebuf);
+        You_see(stones ? "%s streaks on the stones."
+                       : "%s streaks on the stone.", streak_color);
     else
         pline(scritch);
     return ECMD_TIME;
@@ -3053,10 +3055,7 @@ use_trap(struct obj *otmp)
     }
     ttyp = (otmp->otyp == LAND_MINE) ? LANDMINE : BEAR_TRAP;
     if (otmp == gt.trapinfo.tobj && u_at(gt.trapinfo.tx, gt.trapinfo.ty)) {
-        if (strcmp(shk_your(buf, otmp), "your "))
-            You("resume setting %s%s.", buf, trapname(ttyp, FALSE));
-        else
-            You("resume setting your %s.", trapname(ttyp, FALSE));
+        You("resume setting %s.", owned_name(otmp, trapname(ttyp, FALSE)));
         set_occupation(set_trap, occutext, 0);
         return;
     }
@@ -3080,8 +3079,9 @@ use_trap(struct obj *otmp)
         else
             chance = (rnl(10) > 5);
         You("aren't very skilled at reaching from %s.", mon_nam(u.usteed));
-        Sprintf(buf, "Continue your attempt to set %s?",
-                the(trapname(ttyp, FALSE)));
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "Continue your attempt to set %s?",
+                          the(trapname(ttyp, FALSE)));
         if (y_n(buf) == 'y') {
             if (chance) {
                 switch (ttyp) {
@@ -3101,10 +3101,7 @@ use_trap(struct obj *otmp)
             return;
         }
     }
-    if (strcmp(shk_your(buf, otmp), "your "))
-        You("begin setting %s%s.", buf, trapname(ttyp, FALSE));
-    else
-        You("begin setting your %s.", trapname(ttyp, FALSE));
+    You("begin setting %s.", owned_name(otmp, trapname(ttyp, FALSE)));
     use_unpaid_trapobj(otmp, u.ux, u.uy);
     set_occupation(set_trap, occutext, 0);
     return;
@@ -3770,7 +3767,7 @@ use_pole(struct obj *obj, boolean autohit)
                 ? featname("stone")
                 : glyph_is_cmap(glyph)
                   ? the(cmap_name(glyph_to_cmap(glyph)))
-                  : (const char *) "an unknown obstacle");
+                  : an(featname("unknown obstacle")));
         } else {
             You("miss; there is no one there to hit.");
         }
@@ -4004,14 +4001,15 @@ use_grapple(struct obj *obj)
         any.a_int = 1; /* use index+1 (can't use 0) as identifier */
         start_menu(tmpwin, MENU_BEHAVE_STANDARD);
         any.a_int++;
-        Sprintf(buf, "an object on the %s", surface(cc.x, cc.y));
+        i18n_snprintf_fit(buf, sizeof buf, "an object on the %s",
+                          surface(cc.x, cc.y));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, buf, MENU_ITEMFLAGS_NONE);
         any.a_int++;
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, "a monster", MENU_ITEMFLAGS_NONE);
         any.a_int++;
-        Sprintf(buf, "the %s", surface(cc.x, cc.y));
+        Strcpy(buf, the(surface(cc.x, cc.y)));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE, clr,
                  buf, MENU_ITEMFLAGS_NONE);
         end_menu(tmpwin, "Aim for what?");
