@@ -1228,7 +1228,8 @@ kick_nondoor(coordxy x, coordxy y, int avrg_attrib)
         }
         /* make metal boots rust */
         if (uarmf && rn2(3))
-            if (water_damage(uarmf, "metal boots", TRUE) == ER_NOTHING) {
+            if (water_damage(uarmf, i18n_term("garment", "metal boots", 1L),
+                             TRUE) == ER_NOTHING) {
                 Your("boots get wet.");
                 /* could cause short-lived fumbling here */
             }
