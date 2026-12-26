@@ -15,6 +15,7 @@ staticfn boolean is_swallow_sym(int);
 staticfn int append_str(char *, const char *) NONNULLPTRS;
 staticfn void trap_description(char *, int, coordxy, coordxy) NONNULLARG1;
 staticfn void look_at_object(char *, coordxy, coordxy, int) NONNULLARG1;
+staticfn void add_seen_how(char *, size_t, const char *) NONNULLPTRS;
 staticfn void look_at_monster(char *, char *, struct monst *,
                                                coordxy, coordxy) NONNULLARG13;
 /* lookat() can return Null */
@@ -53,6 +54,7 @@ staticfn char *setopt_cmd(char *) NONNULL NONNULLARG1;
 staticfn const char *cmap_word(int, const char *);
 staticfn const char *farlook_first(const char *);
 staticfn const char *symword(const char *);
+staticfn const char *entry_name(const char *, struct permonst *) NONNULLARG1;
 staticfn boolean add_quoted_engraving(coordxy, coordxy, char *, int, boolean)
                                                                   NONNULLARG3;
 
@@ -242,7 +244,7 @@ mhidden_description(
             fakeobj = object_from_map(glyph, x, y, &otmp);
             what = (otmp && otmp->otyp != STRANGE_OBJECT)
                    ? simpleonames(otmp)
-                   : obj_descr[STRANGE_OBJECT].oc_name;
+                   : i18n_term("symbol", "strange object", 1L);
             if (incl_article && (!otmp || otmp->quan == 1L))
                 what = an(what);
             Strcat(outbuf, what);
@@ -252,7 +254,7 @@ mhidden_description(
                 dealloc_obj(otmp); /* has no contents */
             }
         } else {
-            Strcat(outbuf, something);
+            Strcat(outbuf, i18n_term("pronoun", something, 1L));
         }
     } else if (M_AP_TYPE(mon) == M_AP_MONSTER) {
         if (show_altmon) {
@@ -271,7 +273,7 @@ mhidden_description(
             /* remembered glyph, not glyph_at() which is 'mon' */
             if (glyph_is_object(glyph))
                 goto objfrommap;
-            Strcat(outbuf, something);
+            Strcat(outbuf, i18n_term("pronoun", something, 1L));
         } else if (is_hider(mon->data)) {
             i18n_snprintf_fit(eos(outbuf), BUFSZ - strlen(outbuf),
                               " on the %s",
@@ -418,13 +420,14 @@ look_at_object(
         Strcpy(buf, (otmp->otyp != STRANGE_OBJECT)
                      ? distant_name(otmp, otmp->dknown ? doname_with_price
                                                        : doname_vague_quan)
-                     : obj_descr[STRANGE_OBJECT].oc_name);
+                     : i18n_term("symbol", "strange object", 1L));
         if (fakeobj) {
             otmp->where = OBJ_FREE; /* object_from_map set it to OBJ_FLOOR */
             dealloc_obj(otmp), otmp = NULL; /* has no contents */
         }
     } else {
-        Strcpy(buf, something); /* sanity precaution */
+        /* sanity precaution */
+        Strcpy(buf, i18n_term("pronoun", something, 1L));
     }
 
     /* where it is: each way is a whole format around the name, so that
@@ -451,6 +454,16 @@ look_at_object(
         /* [can this ever happen?] */
         i18n_snprintf_fit(buf, BUFSZ, "%s in molten lava", name);
     return;
+}
+
+/* add one of the ways a monster is seen to the list of them in buf[] */
+staticfn void
+add_seen_how(char *buf, size_t siz, const char *how)
+{
+    size_t len = strlen(buf);
+
+    Snprintf(buf + len, siz - len, "%s%s", len ? ", " : "",
+             i18n_gettext(how));
 }
 
 staticfn void
@@ -543,48 +556,23 @@ look_at_monster(
 
         monbuf[0] = '\0';
         if (how_seen != 0 && how_seen != MONSEEN_NORMAL) {
-            if (how_seen & MONSEEN_NORMAL) {
-                Strcat(monbuf, "normal vision");
-                how_seen &= ~MONSEEN_NORMAL;
-                /* how_seen can't be 0 yet... */
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
-            if (how_seen & MONSEEN_SEEINVIS) {
-                Strcat(monbuf, "see invisible");
-                how_seen &= ~MONSEEN_SEEINVIS;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
-            if (how_seen & MONSEEN_INFRAVIS) {
-                Strcat(monbuf, "infravision");
-                how_seen &= ~MONSEEN_INFRAVIS;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
-            if (how_seen & MONSEEN_TELEPAT) {
-                Strcat(monbuf, "telepathy");
-                how_seen &= ~MONSEEN_TELEPAT;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
-            if (how_seen & MONSEEN_XRAYVIS) {
-                /* Eyes of the Overworld */
-                Strcat(monbuf, "astral vision");
-                how_seen &= ~MONSEEN_XRAYVIS;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
-            if (how_seen & MONSEEN_DETECT) {
-                Strcat(monbuf, "monster detection");
-                how_seen &= ~MONSEEN_DETECT;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
-            }
+            if (how_seen & MONSEEN_NORMAL)
+                add_seen_how(monbuf, BUFSZ, "normal vision");
+            if (how_seen & MONSEEN_SEEINVIS)
+                add_seen_how(monbuf, BUFSZ, "see invisible");
+            if (how_seen & MONSEEN_INFRAVIS)
+                add_seen_how(monbuf, BUFSZ, "infravision");
+            if (how_seen & MONSEEN_TELEPAT)
+                add_seen_how(monbuf, BUFSZ, "telepathy");
+            if (how_seen & MONSEEN_XRAYVIS) /* Eyes of the Overworld */
+                add_seen_how(monbuf, BUFSZ, "astral vision");
+            if (how_seen & MONSEEN_DETECT)
+                add_seen_how(monbuf, BUFSZ, "monster detection");
             if (how_seen & MONSEEN_WARNMON) {
                 if (Hallucination) {
-                    Strcat(monbuf, "paranoid delusion");
+                    add_seen_how(monbuf, BUFSZ, "paranoid delusion");
                 } else {
+                    char warned[QBUFSZ];
                     unsigned long mW = (svc.context.warntype.obj
                                         | svc.context.warntype.polyd),
                                   m2 = mtmp->data->mflags2;
@@ -595,16 +583,18 @@ look_at_monster(
                                               : pmname(mtmp->data,
                                                        Mgender(mtmp)));
 
-                    Sprintf(eos(monbuf), "warned of %s", makeplural(whom));
+                    i18n_snprintf_fit(warned, sizeof warned, "warned of %s",
+                                      i18n_species(whom, TRUE));
+                    add_seen_how(monbuf, BUFSZ, warned);
                 }
-                how_seen &= ~MONSEEN_WARNMON;
-                if (how_seen)
-                    Strcat(monbuf, ", ");
             }
+            how_seen &= ~(MONSEEN_NORMAL | MONSEEN_SEEINVIS | MONSEEN_INFRAVIS
+                          | MONSEEN_TELEPAT | MONSEEN_XRAYVIS | MONSEEN_DETECT
+                          | MONSEEN_WARNMON);
             /* should have used up all the how_seen bits by now */
             if (how_seen) {
                 impossible("lookat: unknown method of seeing monster");
-                Sprintf(eos(monbuf), "(%u)", how_seen);
+                Sprintf(eos(monbuf), "%s(%u)", *monbuf ? ", " : "", how_seen);
             }
         } /* seen by something other than normal vision */
     } /* monbuf is non-null */
@@ -785,24 +775,19 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
            were by normal vision (cf canseeself()). */
         if ((Invisible || u.uundetected) && !Blind
             && !(u.uswallow || iflags.save_uswallow)) {
-            unsigned how = 0;
+            char how[QBUFSZ];
 
+            how[0] = '\0';
             if (Infravision)
-                how |= 1;
+                add_seen_how(how, sizeof how, "infravision");
             if (Unblind_telepat)
-                how |= 2;
+                add_seen_how(how, sizeof how, "telepathy");
             if (Detect_monsters)
-                how |= 4;
+                add_seen_how(how, sizeof how, "monster detection");
 
-            if (how)
-                Sprintf(eos(buf), " [seen: %s%s%s%s%s]",
-                        (how & 1) ? "infravision" : "",
-                        /* add comma if telep and infrav */
-                        ((how & 3) > 2) ? ", " : "",
-                        (how & 2) ? "telepathy" : "",
-                        /* add comma if detect and (infrav or telep or both) */
-                        ((how & 7) > 4) ? ", " : "",
-                        (how & 4) ? "monster detection" : "");
+            if (*how)
+                i18n_snprintf_fit(eos(buf), BUFSZ - strlen(buf),
+                                  " [seen: %s]", how);
         }
     } else if (u.uswallow) {
         /* when swallowed, we're only called for spots adjacent to hero,
@@ -826,9 +811,9 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
     } else if (glyph_is_warning(glyph)) {
         int warnindx = glyph_to_warning(glyph);
 
-        Strcpy(buf, def_warnsyms[warnindx].explanation);
+        Strcpy(buf, symword(def_warnsyms[warnindx].explanation));
     } else if (glyph_is_invisible(glyph)) {
-        Strcpy(buf, invisexplain); /* redundant; handled by caller */
+        Strcpy(buf, symword(invisexplain)); /* redundant; handled by caller */
     } else if (glyph_is_nothing(glyph)) {
         Strcpy(buf, featname("dark part of a room"));
     } else if (glyph_is_unexplored(glyph)) {
@@ -914,7 +899,7 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
             break;
         }
     } else { /* not mon, obj, trap, or cmap */
-        Strcpy(buf, "unexplored area");
+        Strcpy(buf, featname("unexplored area"));
     }
     return (pm && !Hallucination) ? pm : (struct permonst *) 0;
 }
@@ -1184,12 +1169,10 @@ checkfile(
                     char *entrytext = pass ? alt : dbase_str;
                     char question[QBUFSZ];
 
-                    Strcpy(question, "More info about \"");
-                    /* +2 => length of "\"?" */
-                    copynchars(eos(question), entrytext,
-                               (int) (sizeof question - 1
-                                      - (strlen(question) + 2)));
-                    Strcat(question, "\"?");
+                    /* the precision leaves room for the rest */
+                    i18n_snprintf_fit(question, sizeof question,
+                                      "More info about \"%.108s\"?",
+                                      entry_name(entrytext, pm));
                     if (y_n(question) == 'y')
                         yes_to_moreinfo = TRUE;
                 }
@@ -1265,6 +1248,27 @@ checkfile(
         destroy_nhwindow(datawin);
     (void) dlb_fclose(fp);
     return res;
+}
+
+/* what an entry of the encyclopedia is about, for the question whether to
+   show it.  The file's keys are English; if the key is the name of a monster,
+   an object or something else that a map can show, ask with the language's */
+staticfn const char *
+entry_name(const char *key, struct permonst *pm)
+{
+    const char *name;
+
+    if (i18n_names()) {
+        if (pm && !strcmpi(key, pm->pmnames[NEUTRAL]))
+            return i18n_species(pm->pmnames[NEUTRAL], FALSE);
+        if ((name = i18n_term("object", key, 1L)) != key
+            || (name = i18n_term("trap", key, 1L)) != key
+            || (name = i18n_term("feature", key, 1L)) != key
+            || (name = i18n_term("terrain", key, 1L)) != key
+            || (name = i18n_term("symbol", key, 1L)) != key)
+            return name;
+    }
+    return key;
 }
 
 /* *firstmatch must outlive the word it points to, which the language's word
@@ -1682,16 +1686,17 @@ do_screen_description(
         x_str = def_warnsyms[i].explanation;
         if (sym == (looked ? gw.warnsyms[i] : def_warnsyms[i].sym)) {
             if (!found) {
-                Sprintf(out_str, "%s%s", prefix, x_str);
-                *firstmatch = x_str;;
+                Sprintf(out_str, "%s%s", prefix, symword(x_str));
+                *firstmatch = farlook_first(symword(x_str));
                 found++;
             } else {
-                found += append_str(out_str, x_str);
+                found += append_str(out_str, symword(x_str));
             }
             /* Kludge: warning trumps boulders on the display.
                Reveal the boulder too or player can get confused */
             if (looked && sobj_at(BOULDER, cc.x, cc.y))
-                Strcat(out_str, " co-located with a boulder");
+                i18n_snprintf_fit(eos(out_str), BUFSZ - strlen(out_str),
+                                  " co-located with a boulder");
             break; /* out of for loop*/
         }
     }
@@ -2214,12 +2219,13 @@ look_all(
                     }
                 } else if (glyph_is_invisible(glyph)) {
                     /* remembered, unseen, creature */
-                    Strcpy(lookbuf, invisexplain);
+                    Strcpy(lookbuf, symword(invisexplain));
                     ++count;
                 } else if (glyph_is_warning(glyph)) {
                     int warnindx = glyph_to_warning(glyph);
 
-                    Strcpy(lookbuf, def_warnsyms[warnindx].explanation);
+                    Strcpy(lookbuf,
+                           symword(def_warnsyms[warnindx].explanation));
                     ++count;
                 }
             } else { /* !do_mons */
@@ -2229,22 +2235,34 @@ look_all(
                 }
             }
             if (*lookbuf) {
-                char coordbuf[20], which[12], cmode;
+                char coordbuf[QBUFSZ], cmode;
 
                 cmode = (iflags.getpos_coords != GPCOORDS_NONE)
                            ? iflags.getpos_coords : GPCOORDS_MAP;
                 if (count == 1) {
-                    Strcpy(which, do_mons ? "monsters" : "objects");
-                    if (nearby)
-                        Sprintf(outbuf, "%s currently shown near %s:",
-                                upstart(which),
-                                (cmode != GPCOORDS_COMPASS)
-                                  ? coord_desc(u.ux, u.uy, coordbuf, cmode)
-                                  : !canspotself() ? "your position" : "you");
-                    else
-                        Sprintf(outbuf, "All %s currently shown on the map:",
-                                which);
-                    putstr(win, 0, outbuf);
+                    if (!nearby) {
+                        putstr(win, 0,
+                               do_mons
+                                 ? "All monsters currently shown on the map:"
+                                 : "All objects currently shown on the map:");
+                    } else if (cmode != GPCOORDS_COMPASS) {
+                        i18n_snprintf_fit(outbuf, sizeof outbuf,
+                              do_mons ? "Monsters currently shown near %s:"
+                                      : "Objects currently shown near %s:",
+                                          coord_desc(u.ux, u.uy, coordbuf,
+                                                     cmode));
+                        putstr(win, 0, outbuf);
+                    } else if (!canspotself()) {
+                        putstr(win, 0,
+                               do_mons
+                             ? "Monsters currently shown near your position:"
+                             : "Objects currently shown near your position:");
+                    } else {
+                        putstr(win, 0,
+                               do_mons
+                                 ? "Monsters currently shown near you:"
+                                 : "Objects currently shown near you:");
+                    }
                     /* hack alert! Qt watches a text window for any line
                        with 4 consecutive spaces and renders the window
                        in a fixed-width font it if finds at least one */
@@ -2310,23 +2328,22 @@ look_traps(boolean nearby)
                           clouds except when hero has direct line of sight */
                        && ((!Is_waterlevel(&u.uz) && !Is_airlevel(&u.uz))
                            || couldsee(x, y))) {
-                i18n_names_suspend(1); /* farlook is built in English */
-                Strcpy(lookbuf, trapname(t->ttyp, FALSE));
-                i18n_names_suspend(-1);
-                Sprintf(eos(lookbuf), ", obscured by %s", encglyph(glyph));
+                i18n_snprintf_fit(lookbuf, sizeof lookbuf,
+                                  "%s, obscured by %s",
+                                  trapname(t->ttyp, FALSE), encglyph(glyph));
                 glyph = trap_to_glyph(t);
                 ++count;
             }
             if (*lookbuf) {
-                char coordbuf[20], cmode;
+                char coordbuf[QBUFSZ], cmode;
 
                 cmode = (iflags.getpos_coords != GPCOORDS_NONE)
                            ? iflags.getpos_coords : GPCOORDS_MAP;
                 if (count == 1) {
-                    Sprintf(outbuf, "%sseen or remembered traps%s:",
-                            nearby ? "nearby " : "",
-                            nearby ? "" : " on this level");
-                    putstr(win, 0, upstart(outbuf));
+                    putstr(win, 0,
+                           nearby
+                             ? "Nearby seen or remembered traps:"
+                             : "Seen or remembered traps on this level:");
                     /* hack alert! Qt watches a text window for any line
                        with 4 consecutive spaces and renders the window
                        in a fixed-width font it if finds at least one */
@@ -2382,20 +2399,29 @@ look_engrs(boolean nearby)
             if (!e)
                 continue;
             is_headstone = IS_GRAVE(svl.lastseentyp[x][y]);
-            Sprintf(lookbuf, " (%s", is_headstone ? "grave" : "engraving");
-            /* the text is cut and pasted below as English */
-            i18n_names_suspend(1);
-            (void) add_quoted_engraving(x, y, lookbuf, is_headstone ? 2 : 1,
-                                        TRUE);
-            i18n_names_suspend(-1);
-            /* the paren is used by farlook and add_quoted_engraving()
-               expected to see it; we don't want it here */
-            if (is_headstone) {
-                (void) strsubst(lookbuf, "(grave with ", "");
-                (void) strsubst(lookbuf, "(grave whose ", "");
+            if (i18n_names()) {
+                /* a language's text can't be cut like the English one below;
+                   show all of it */
+                Sprintf(lookbuf, " %s",
+                        cmap_name(is_headstone ? S_grave : S_engroom));
+                (void) add_quoted_engraving(x, y, lookbuf,
+                                            is_headstone ? 2 : 1, TRUE);
             } else {
-                (void) strsubst(lookbuf, "(engraving with ", "");
-                (void) strsubst(lookbuf, "(engraving ", "engraving ");
+                Sprintf(lookbuf, " (%s",
+                        is_headstone ? "grave" : "engraving");
+                i18n_names_suspend(1); /* English, for the cuts below */
+                (void) add_quoted_engraving(x, y, lookbuf,
+                                            is_headstone ? 2 : 1, TRUE);
+                i18n_names_suspend(-1);
+                /* the paren is used by farlook and add_quoted_engraving()
+                   expected to see it; we don't want it here */
+                if (is_headstone) {
+                    (void) strsubst(lookbuf, "(grave with ", "");
+                    (void) strsubst(lookbuf, "(grave whose ", "");
+                } else {
+                    (void) strsubst(lookbuf, "(engraving with ", "");
+                    (void) strsubst(lookbuf, "(engraving ", "engraving ");
+                }
             }
 
             glyph = glyph_at(x, y);
@@ -2405,22 +2431,24 @@ look_engrs(boolean nearby)
                 ++count;
             } else {
                 /* engraving or grave covered by object(s) */
-                Snprintf(eos(lookbuf), sizeof lookbuf - strlen(lookbuf),
-                         ", obscured by %s", encglyph(glyph));
+                Strcpy(outbuf, lookbuf);
+                i18n_snprintf_fit(lookbuf, sizeof lookbuf,
+                                  "%s, obscured by %s",
+                                  outbuf, encglyph(glyph));
                 glyph = is_headstone ? cmap_to_glyph(S_grave)
                                      : engraving_to_glyph(e);
                 ++count;
             }
             if (*lookbuf) { /* (redundant) */
-                char coordbuf[20], cmode;
+                char coordbuf[QBUFSZ], cmode;
 
                 cmode = (iflags.getpos_coords != GPCOORDS_NONE)
                            ? iflags.getpos_coords : GPCOORDS_MAP;
                 if (count == 1) {
-                    Sprintf(outbuf, "%sseen or remembered engravings%s:",
-                            nearby ? "nearby " : "",
-                            nearby ? "" : " on this level");
-                    putstr(win, 0, upstart(outbuf));
+                    putstr(win, 0,
+                           nearby
+                            ? "Nearby seen or remembered engravings:"
+                            : "Seen or remembered engravings on this level:");
                     /* hack alert! Qt watches a text window for any line
                        with 4 consecutive spaces and renders the window
                        in a fixed-width font it if finds at least one */
@@ -2496,11 +2524,9 @@ do_supplemental_info(
         if (bp || bp2) {
             Strcpy(fullname, name);
             if (!without_asking) {
-                Strcpy(question, "More info about \"");
-                /* +2 => length of "\"?" */
-                copynchars(eos(question), entrytext,
-                        (int) (sizeof question - 1 - (strlen(question) + 2)));
-                Strcat(question, "\"?");
+                /* the precision leaves room for the rest */
+                i18n_snprintf_fit(question, sizeof question,
+                                  "More info about \"%.108s\"?", entrytext);
                 if (y_n(question) == 'y')
                 yes_to_moreinfo = TRUE;
             }
@@ -2522,7 +2548,8 @@ do_supplemental_info(
                     const char *txt;
 
                     if (strstri(textp[i], "%s") != 0) {
-                        Sprintf(buf, textp[i], subs++ ? gang : fullname);
+                        i18n_snprintf_fit(buf, sizeof buf, textp[i],
+                                          subs++ ? gang : fullname);
                         txt = buf;
                     } else
                         txt = textp[i];
@@ -2942,20 +2969,21 @@ docontact(void)
     char buf[BUFSZ];
 
     if (sysopt.support) {
-        /*XXX overflow possibilities*/
-        Sprintf(buf, "To contact local support, %s", sysopt.support);
+        i18n_snprintf_fit(buf, sizeof buf, "To contact local support, %s",
+                          sysopt.support);
         putstr(cwin, 0, buf);
         putstr(cwin, 0, "");
     } else if (sysopt.fmtd_wizard_list) { /* formatted SYSCF WIZARDS */
-        Sprintf(buf, "To contact local support, contact %s.",
-                sysopt.fmtd_wizard_list);
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "To contact local support, contact %s.",
+                          sysopt.fmtd_wizard_list);
         putstr(cwin, 0, buf);
         putstr(cwin, 0, "");
     }
     putstr(cwin, 0, "To contact the NetHack development team directly,");
-    /*XXX overflow possibilities*/
-    Sprintf(buf, "see the 'Contact' form on our website or email <%s>.",
-            DEVTEAM_EMAIL);
+    i18n_snprintf_fit(buf, sizeof buf,
+                      "see the 'Contact' form on our website or email <%s>.",
+                      DEVTEAM_EMAIL);
     putstr(cwin, 0, buf);
     putstr(cwin, 0, "");
     putstr(cwin, 0, "For more information on NetHack, or to report a bug,");
@@ -3099,9 +3127,11 @@ dohelp(void)
             continue;
 
         if (help_menu_items[i].text[0] == '%') {
-            Sprintf(helpbuf, help_menu_items[i].text, PORT_ID);
+            i18n_snprintf_fit(helpbuf, sizeof helpbuf,
+                              help_menu_items[i].text, PORT_ID);
         } else if (help_menu_items[i].f == dispfile_optmenu) {
-            Sprintf(helpbuf, help_menu_items[i].text, setopt_cmd(tmpbuf));
+            i18n_snprintf_fit(helpbuf, sizeof helpbuf,
+                              help_menu_items[i].text, setopt_cmd(tmpbuf));
         } else {
             Strcpy(helpbuf, help_menu_items[i].text);
         }
@@ -3146,7 +3176,8 @@ setopt_cmd(char *outbuf)
         Sprintf(eos(outbuf), "%s%.31s", (*cmdnm != '#') ? "#" : "", cmdnm);
 
         /* since there's no key bound to #optionsfull, include 'm O' */
-        Strcat(outbuf, "\' or \'");
+        /* between two commands in quotes */
+        Strcat(outbuf, i18n_gettext("\' or \'"));
         /* m prefix plus #options */
         key = cmd_from_func(do_reqmenu);
         if (key) {
