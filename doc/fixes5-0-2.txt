@@ -58,6 +58,8 @@ Platform- and/or Interface-Specific New Features
 
 NetHack Community Patches (or Variation) Included
 -------------------------------------------------
+keep the check for divide-by-zero in rn2(), rnl(0, rnd() and d()
+	active on release builds (pr #1863 by K2)
 
 
 Code Cleanup and Reorganization
