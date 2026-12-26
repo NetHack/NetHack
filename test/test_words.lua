@@ -557,6 +557,10 @@ check("aura, English color",
       nh.i18n_format("You are surrounded by %s aura.", nh.hcolor("silver")),
       "Sei circondato da un'aura silver.");
 check("a color takes no article", nh.an(nh.hcolor("red")), "rosso");
+check("and still agrees after an()",
+      nh.i18n_format("You are surrounded by %s aura.",
+                     nh.an(nh.hcolor("red"))),
+      "Sei circondato da un'aura rossa.");
 -- random colors: a real color, translated if the catalog has it
 local seen = {};
 for i = 1, 400 do

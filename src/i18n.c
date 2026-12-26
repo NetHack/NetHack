@@ -2417,6 +2417,12 @@ i18n_put_article(
     if ((src = i18n_reg_find(np, &len)) != 0)
         Strcpy(eng, src->eng);
     bare = np + (((size_t) m->artlen <= strlen(np)) ? m->artlen : 0);
+    if (m->fixed && src && !np[len] && bare == np) {
+        /* a name or an adjective takes none.  It is known already, and an
+           adjective noted again would lose the context of its other forms */
+        Snprintf(out, siz, "%s", np);
+        return TRUE;
+    }
     if (m->fixed)
         art[0] = '\0'; /* a name takes none */
     else
