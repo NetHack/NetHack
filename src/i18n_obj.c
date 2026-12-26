@@ -740,8 +740,8 @@ named(
 
 /* the text that xname() adds when the game is over: " with text ..." on a
    T-shirt or an alchemy smock, " labeled ..." on a candy bar, " with a ...
-   motif" on a Hawaiian shirt.  The templates are the language's, the words
-   on the cloth and the wrapper stay as they are, the motif is a word */
+   motif" on a Hawaiian shirt.  The templates are the language's, so are
+   the words on the cloth; the wrapper stays as it is, the motif is a word */
 staticfn boolean
 endtext(struct obj *obj, char *np, size_t siz, const struct i18n_noun *m)
 {

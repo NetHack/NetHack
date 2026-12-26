@@ -10,7 +10,7 @@
 
 staticfn boolean learnscrolltyp(short);
 staticfn void cap_spe(struct obj *);
-staticfn char *erode_obj_text(struct obj *, char *);
+staticfn char *erode_obj_text(struct obj *, const char *, char *);
 staticfn char *hawaiian_design(struct obj *, char *);
 staticfn int read_ok(struct obj *);
 staticfn void stripspe(struct obj *);
@@ -87,10 +87,13 @@ cap_spe(struct obj *obj)
 }
 
 staticfn char *
-erode_obj_text(struct obj *otmp, char *buf)
+erode_obj_text(struct obj *otmp, const char *text, char *buf)
 {
     int erosion = greatest_erosion(otmp);
 
+    /* what is written there can be in the player's language, except in a
+       name that is made in English */
+    Strcpy(buf, i18n_names() ? i18n_gettext_fit(text, BUFSZ) : text);
     if (erosion)
         wipeout_text(buf, (int) (strlen(buf) * erosion / (2 * MAX_ERODE)),
                      otmp->o_id ^ (unsigned) ubirthday);
@@ -184,8 +187,8 @@ tshirt_text(struct obj *tshirt, char *buf)
         "Asidonhopo once said: the namesake of my enemy is my enemy",
     };
 
-    Strcpy(buf, shirt_msgs[tshirt->o_id % SIZE(shirt_msgs)]);
-    return erode_obj_text(tshirt, buf);
+    return erode_obj_text(tshirt,
+                          shirt_msgs[tshirt->o_id % SIZE(shirt_msgs)], buf);
 }
 
 char *
@@ -227,28 +230,34 @@ hawaiian_design(struct obj *shirt, char *buf)
 {
     static const char *const hawaiian_bgs[] = {
         /* solid colors */
-        "purple",
-        "yellow",
-        "red",
-        "blue",
-        "orange",
-        "black",
-        "green",
+        "%s on a purple background",
+        "%s on a yellow background",
+        "%s on a red background",
+        "%s on a blue background",
+        "%s on an orange background",
+        "%s on a black background",
+        "%s on a green background",
         /* adjectives */
-        "abstract",
-        "geometric",
-        "patterned",
-        "naturalistic",
+        "%s on an abstract background",
+        "%s on a geometric background",
+        "%s on a patterned background",
+        "%s on a naturalistic background",
     };
+    const char *motif, *motifs;
 
     /* This hash method is slightly different than the one in hawaiian_motif;
        using the same formula in both cases may lead to some shirt combos
        never appearing, if the sizes of the two lists have common factors. */
     unsigned bg = shirt->o_id ^ (unsigned) ~ubirthday;
 
-    Sprintf(buf, "%s on %s background",
-            makeplural(hawaiian_motif(shirt, buf)),
-            an(hawaiian_bgs[bg % SIZE(hawaiian_bgs)]));
+    motif = hawaiian_motif(shirt, buf);
+    motifs = i18n_gettext(motif); /* a catalog has the plural of a motif */
+    if (motifs == motif)
+        motifs = makeplural(motif);
+    DISABLE_WARNING_FORMAT_NONLITERAL
+    i18n_snprintf_fit(buf, BUFSZ, hawaiian_bgs[bg % SIZE(hawaiian_bgs)],
+                      motifs);
+    RESTORE_WARNING_FORMAT_NONLITERAL
     return buf;
 }
 
@@ -278,8 +287,8 @@ apron_text(struct obj *apron, char *buf)
         "I am an alchemist; if you see me running, try to catch up...",
     };
 
-    Strcpy(buf, apron_msgs[apron->o_id % SIZE(apron_msgs)]);
-    return erode_obj_text(apron, buf);
+    return erode_obj_text(apron, apron_msgs[apron->o_id % SIZE(apron_msgs)],
+                          buf);
 }
 
 static const char *const candy_wrappers[] = {
@@ -436,7 +445,8 @@ doread(void)
            rather than inked on or painted on, treat them as stitched
            or even separate pieces of fabric which have been attached
            (don't recall whether the books mention anything like that...) */
-        const char *cap_text = (otyp == DUNCE_CAP) ? "DUNCE" : "WIZZARD";
+        const char *cap_text = i18n_gettext((otyp == DUNCE_CAP) ? "DUNCE"
+                                                                : "WIZZARD");
 
         if (scroll->o_id % 3) {
             /* no need to vary this when blind; "on this ___" is important
@@ -481,9 +491,10 @@ doread(void)
             if (flags.verbose)
                 pline("It reads:");
             pline("\"%s\"",
-                  scroll->oartifact
-                      ? card_msgs[SIZE(card_msgs) - 1]
-                      : card_msgs[scroll->o_id % (SIZE(card_msgs) - 1)]);
+                  i18n_gettext(scroll->oartifact
+                                   ? card_msgs[SIZE(card_msgs) - 1]
+                                   : card_msgs[scroll->o_id
+                                               % (SIZE(card_msgs) - 1)]));
         }
         /* Make a credit card number */
         pline("\"%d0%d %ld%d1 0%d%d0\"%s",
