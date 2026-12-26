@@ -1433,12 +1433,9 @@ passivemm(
                     tmp = 127;
                 if (magr->mcansee && haseyes(madat) && mdef->mcansee
                     && (perceives(madat) || !mdef->minvis)) {
-                    /* construct format string; guard against '%' in Monnam */
                     Strcpy(buf, s_suffix(Monnam(mdef)));
-                    (void) strNsubst(buf, "%", "%%", 0);
-                    Strcat(buf, " gaze is reflected by %s %s.");
-                    if (mon_reflects(magr,
-                                     canseemon(magr) ? buf : (char *) 0))
+                    if (mon_reflects_gaze(magr, canseemon(magr)
+                                                    ? buf : (char *) 0))
                         return (mdead | mhit);
                     Strcpy(buf, Monnam(magr));
                     if (canseemon(magr))

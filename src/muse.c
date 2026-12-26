@@ -51,6 +51,7 @@ staticfn boolean muse_unslime(struct monst *, struct obj *, struct trap *,
                             boolean);
 staticfn int cures_sliming(struct monst *, struct obj *);
 staticfn boolean green_mon(struct monst *);
+staticfn const char *mon_reflector(struct monst *, int *) NONNULLPTRS;
 
 /* Any preliminary checks which may result in the monster being unable to use
  * the item.  Returns 0 if nothing happened, 2 if the monster can't do
@@ -2887,45 +2888,68 @@ searches_for_item(struct monst *mon, struct obj *obj)
     return FALSE;
 }
 
+/* what 'mon' reflects things with, as a word for a message, or Null when it
+   doesn't reflect; '*otyp' is the type of a worn item which the hero gets
+   to know by seeing the reflection, 0 if none */
+staticfn const char *
+mon_reflector(struct monst *mon, int *otyp)
+{
+    struct obj *orefl = which_armor(mon, W_ARMS);
+
+    *otyp = 0;
+    if (orefl && orefl->otyp == SHIELD_OF_REFLECTION) {
+        *otyp = SHIELD_OF_REFLECTION;
+        return i18n_term("garment", "shield", 1L);
+    } else if (arti_reflects(MON_WEP(mon))) {
+        /* due to wielded artifact weapon */
+        return i18n_term("object", "weapon", 1L);
+    } else if ((orefl = which_armor(mon, W_AMUL))
+               && orefl->otyp == AMULET_OF_REFLECTION) {
+        *otyp = AMULET_OF_REFLECTION;
+        return i18n_term("object", "amulet", 1L);
+    } else if ((orefl = which_armor(mon, W_ARM))
+               && (orefl->otyp == SILVER_DRAGON_SCALES
+                   || orefl->otyp == SILVER_DRAGON_SCALE_MAIL)) {
+        return i18n_term("garment", "armor", 1L);
+    } else if (mon->data == &mons[PM_SILVER_DRAGON]
+               || mon->data == &mons[PM_CHROMATIC_DRAGON]) {
+        /* Silver dragons only reflect when mature; babies do not */
+        return i18n_term("body", "scales", 1L);
+    }
+    return (const char *) 0;
+}
+
 DISABLE_WARNING_FORMAT_NONLITERAL
 
 boolean
 mon_reflects(struct monst *mon, const char *str)
 {
-    struct obj *orefl = which_armor(mon, W_ARMS);
+    int otyp;
+    const char *what = mon_reflector(mon, &otyp);
 
-    if (orefl && orefl->otyp == SHIELD_OF_REFLECTION) {
-        if (str) {
-            pline(str, s_suffix(mon_nam(mon)), "shield");
-            makeknown(SHIELD_OF_REFLECTION);
-        }
-        return TRUE;
-    } else if (arti_reflects(MON_WEP(mon))) {
-        /* due to wielded artifact weapon */
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "weapon");
-        return TRUE;
-    } else if ((orefl = which_armor(mon, W_AMUL))
-               && orefl->otyp == AMULET_OF_REFLECTION) {
-        if (str) {
-            pline(str, s_suffix(mon_nam(mon)), "amulet");
-            makeknown(AMULET_OF_REFLECTION);
-        }
-        return TRUE;
-    } else if ((orefl = which_armor(mon, W_ARM))
-               && (orefl->otyp == SILVER_DRAGON_SCALES
-                   || orefl->otyp == SILVER_DRAGON_SCALE_MAIL)) {
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "armor");
-        return TRUE;
-    } else if (mon->data == &mons[PM_SILVER_DRAGON]
-               || mon->data == &mons[PM_CHROMATIC_DRAGON]) {
-        /* Silver dragons only reflect when mature; babies do not */
-        if (str)
-            pline(str, s_suffix(mon_nam(mon)), "scales");
-        return TRUE;
+    if (what && str) {
+        pline(str, s_suffix(mon_nam(mon)), what);
+        if (otyp)
+            makeknown(otyp);
     }
-    return FALSE;
+    return what ? TRUE : FALSE;
+}
+
+/* same thing for the gaze of another monster; 'whose' is "Foo's", or Null
+   to suppress the message */
+boolean
+mon_reflects_gaze(struct monst *mon, const char *whose)
+{
+    int otyp;
+    const char *what = mon_reflector(mon, &otyp);
+
+    if (what && whose) {
+        pline("%s gaze is reflected by %s %s.", whose,
+              s_suffix(mon_nam(mon)), what);
+        if (otyp)
+            makeknown(otyp);
+    }
+    return what ? TRUE : FALSE;
 }
 
 boolean
@@ -2934,28 +2958,30 @@ ureflects(const char *fmt, const char *str)
     /* Check from outermost to innermost objects */
     if (EReflecting & W_ARMS) {
         if (fmt && str) {
-            pline(fmt, str, "shield");
+            pline(fmt, str, i18n_term("garment", "shield", 1L));
             makeknown(SHIELD_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_WEP) {
         /* Due to wielded artifact weapon */
         if (fmt && str)
-            pline(fmt, str, "weapon");
+            pline(fmt, str, i18n_term("object", "weapon", 1L));
         return TRUE;
     } else if (EReflecting & W_AMUL) {
         if (fmt && str) {
-            pline(fmt, str, "medallion");
+            pline(fmt, str, i18n_term("garment", "medallion", 1L));
             makeknown(AMULET_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_ARM) {
         if (fmt && str)
-            pline(fmt, str, uskin ? "luster" : "armor");
+            pline(fmt, str,
+                  uskin ? i18n_term("body", "luster", 1L)
+                        : i18n_term("garment", "armor", 1L));
         return TRUE;
     } else if (gy.youmonst.data == &mons[PM_SILVER_DRAGON]) {
         if (fmt && str)
-            pline(fmt, str, "scales");
+            pline(fmt, str, i18n_term("body", "scales", 1L));
         return TRUE;
     }
     return FALSE;
