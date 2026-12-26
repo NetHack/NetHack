@@ -77,10 +77,18 @@ staticfn int nhl_datafile(lua_State *);
 staticfn int nhl_randtext(lua_State *);
 staticfn int nhl_wipeout_text(lua_State *);
 staticfn int nhl_oraclelist(lua_State *);
-staticfn int nhl_i18n_format_common(lua_State *, int, size_t, boolean);
+staticfn int nhl_i18n_format_common(lua_State *, int, size_t,
+                                    int (*)(char *, size_t, const char *,
+                                            ...));
 staticfn int nhl_i18n_format(lua_State *);
 staticfn int nhl_i18n_format_n(lua_State *);
 staticfn int nhl_i18n_format_fit(lua_State *);
+#ifdef LIVELOG
+staticfn int nhl_snprintf_log(char *, size_t, const char *, ...)
+                                                             PRINTF_F(3, 4);
+#endif
+staticfn int nhl_i18n_format_log(lua_State *);
+staticfn int nhl_chronicle(lua_State *);
 staticfn int nhl_i18n_note(lua_State *);
 staticfn int nhl_i18n_female(lua_State *);
 staticfn int nhl_status_field(lua_State *);
@@ -1207,7 +1215,8 @@ nhl_i18n_check_args(lua_State *L, int fmtidx, const char *fmt)
         boolean lng = (types[i] == 'l' || types[i] == 'L'),
                 integer = (lng || types[i] == 'i' || types[i] == 'u');
 
-        if (types[i] == 's' ? lua_type(L, fmtidx + 1 + i) != LUA_TSTRING
+        if (types[i] == 's' ? (lua_type(L, fmtidx + 1 + i) != LUA_TSTRING
+                               && lua_type(L, fmtidx + 1 + i) != LUA_TTABLE)
             : (!integer || !lua_isinteger(L, fmtidx + 1 + i)))
             nhl_error(L, "Arg does not match the format");
         if (integer)
@@ -1357,7 +1366,7 @@ nhl_oraclelist(lua_State *L)
    first and also returns the length the text would have had. */
 staticfn int
 nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
-                       boolean fit)
+                       int (*snp)(char *, size_t, const char *, ...))
 {
     char buf[BUFSZ * 10];
     const char *fmt = luaL_checkstring(L, fmtidx), *sv[3] = { 0, 0, 0 };
@@ -1365,8 +1374,6 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
     long lv[3] = { 0L, 0L, 0L };
     int i, mask = 0, ret = 0, n = lua_gettop(L) - fmtidx;
     boolean lng;
-    int (*snp)(char *, size_t, const char *, ...)
-        = fit ? i18n_snprintf_fit : i18n_snprintf;
 
     lng = nhl_i18n_check_args(L, fmtidx, fmt);
     if (n > 3)
@@ -1375,6 +1382,15 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
         if (lua_type(L, fmtidx + 1 + i) == LUA_TSTRING) {
             mask |= 1 << i;
             sv[i] = lua_tostring(L, fmtidx + 1 + i);
+        } else if (lua_type(L, fmtidx + 1 + i) == LUA_TTABLE) {
+            /* { "text", "english" }, for the log file */
+            mask |= 1 << i;
+            lua_rawgeti(L, fmtidx + 1 + i, 1);
+            lua_rawgeti(L, fmtidx + 1 + i, 2);
+            luaL_checktype(L, -2, LUA_TSTRING);
+            luaL_checktype(L, -1, LUA_TSTRING);
+            sv[i] = i18n_logname(lua_tostring(L, -2), lua_tostring(L, -1));
+            lua_pop(L, 2); /* the table still has them */
         } else {
             lv[i] = (long) luaL_checkinteger(L, fmtidx + 1 + i);
             iv[i] = (int) lv[i];
@@ -1456,7 +1472,8 @@ nhl_i18n_format_common(lua_State *L, int fmtidx, size_t siz,
 staticfn int
 nhl_i18n_format(lua_State *L)
 {
-    (void) nhl_i18n_format_common(L, 1, (size_t) BUFSZ * 10, FALSE);
+    (void) nhl_i18n_format_common(L, 1, (size_t) BUFSZ * 10,
+                                  i18n_snprintf);
     lua_pop(L, 1); /* leave just the text */
     return 1;
 }
@@ -1466,7 +1483,7 @@ staticfn int
 nhl_i18n_format_n(lua_State *L)
 {
     return nhl_i18n_format_common(L, 2, (size_t) luaL_checkinteger(L, 1),
-                                  FALSE);
+                                  i18n_snprintf);
 }
 
 /* i18n_format_fit(8, "fmt %s %d", "str", 5): i18n_snprintf_fit() */
@@ -1474,7 +1491,56 @@ staticfn int
 nhl_i18n_format_fit(lua_State *L)
 {
     return nhl_i18n_format_common(L, 2, (size_t) luaL_checkinteger(L, 1),
-                                  TRUE);
+                                  i18n_snprintf_fit);
+}
+
+#ifdef LIVELOG
+staticfn int
+nhl_snprintf_log(char *buf, size_t siz, const char *fmt, ...)
+{
+    va_list the_args;
+    int ret;
+
+    va_start(the_args, fmt);
+    ret = i18n_vsnprintf_eng(buf, siz, fmt, the_args);
+    va_end(the_args);
+    return ret;
+}
+#endif
+
+/* i18n_format_log("fmt %s %d", "str", 5): the English line livelog_printf()
+   writes to the log file; nil in a game that has none */
+staticfn int
+nhl_i18n_format_log(lua_State *L)
+{
+#ifdef LIVELOG
+    (void) nhl_i18n_format_common(L, 1, (size_t) BUFSZ * 10,
+                                  nhl_snprintf_log);
+    lua_pop(L, 1); /* leave just the text */
+#else
+    lua_pushnil(L);
+#endif
+    return 1;
+}
+
+/* Test hook for test/test_lang_it.lua: the events so far as #chronicle
+   shows them, oldest first; an empty table in a game without them */
+staticfn int
+nhl_chronicle(lua_State *L)
+{
+#ifdef CHRONICLE
+    struct gamelog_line *event;
+    int i = 0;
+#endif
+
+    lua_newtable(L);
+#ifdef CHRONICLE
+    for (event = gg.gamelog; event; event = event->next) {
+        lua_pushstring(L, event->text);
+        lua_rawseti(L, -2, ++i);
+    }
+#endif
+    return 1;
 }
 
 /* Test hook for test/test_grammar.lua: register a noun phrase as the code
@@ -3605,6 +3671,8 @@ static const struct luaL_Reg nhl_functions[] = {
     { "i18n_format", nhl_i18n_format },
     { "i18n_format_n", nhl_i18n_format_n },
     { "i18n_format_fit", nhl_i18n_format_fit },
+    { "i18n_format_log", nhl_i18n_format_log },
+    { "chronicle", nhl_chronicle },
     { "i18n_note", nhl_i18n_note },
     { "i18n_female", nhl_i18n_female },
     { "status_field", nhl_status_field },

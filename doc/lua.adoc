@@ -72,6 +72,16 @@ Example:
  nh.callback("level_enter", "tutorial_enter", true);
 
 
+=== chronicle
+
+Returns a table of the events so far, oldest first, as the #chronicle command shows them: in the language that was in use when each happened. Empty in a game built without CHRONICLE. For tests.
+
+Example:
+
+ local events = nh.chronicle();
+ nh.pline(events[#events]);
+
+
 === copynchars
 
 Copy at most the given number of bytes of a string, as copynchars() does in C: it stops at a newline, and a UTF-8 character that would be cut is left out whole. For tests.
@@ -438,6 +448,16 @@ Like i18n_format_n, but a translation that does not fit in the buffer gives way 
 Example:
 
  local str, len = nh.i18n_format_fit(40, "You see %s.", "a newt");
+
+
+=== i18n_format_log
+
+Like i18n_format, but returns the line in English, as it goes to the log file of a game built with LIVELOG: names that the game gave in the language are put back into English. A table of two texts in place of a text is a name and the English that the code tells for it, as i18n_logname() does. Returns nil in a game built without LIVELOG. For tests.
+
+Example:
+
+ local str = nh.i18n_format_log("killed %s", nh.monnames("newt").mon_nam);
+ local str = nh.i18n_format_log("lost %s", {"una daga +1", "a +1 dagger"});
 
 
 === i18n_format_n

@@ -238,6 +238,44 @@ for i = 1, 40 do
          priest:find(" of ") or priest:find(" the "), nil);
 end
 
+-- #chronicle is in the language; the same line for the log file, which other
+-- programs read, is English (nil in a game that has no log file)
+local function event(keys)
+   nh.pushkey(keys);
+   nh.doturn();
+   nh.keyflush();
+   local all = nh.chronicle();
+   return all[#all];
+end
+if #nh.chronicle() > 0 then -- none in a game built without it
+   check("chronicle, a wish", event("\23newt corpse\n"), -- ^W
+         "hai espresso il tuo primo desiderio - \"newt corpse\", e hai avuto"
+         .. " \"un cadavere di tritone\"");
+end
+local function logged(want, ...)
+   local got = nh.i18n_format_log(...);
+   if got ~= nil then
+      check("log file", got, want);
+   end
+end
+local newt = nh.monnames("newt");
+check("chronicle, a kill", nh.i18n_format("killed %s", newt.a_monnam),
+      "hai ucciso un tritone");
+logged("killed a newt", "killed %s", newt.a_monnam);
+logged("killed the newt", "killed %s", newt.mon_nam);
+for _, name in ipairs({ "yeti", "gnome", "homunculus" }) do -- uno, lo, un, l'
+   local mon = nh.monnames(name);
+   logged("killed a " .. name, "killed %s", mon.a_monnam);
+   logged("killed the " .. name, "killed %s", mon.mon_nam);
+end
+logged("entered The Gnomish Mines", "entered %s", dng("The Gnomish Mines"));
+logged("lost experience level 3", "lost experience level %d", 3);
+logged("killed Fido", "killed %s", "Fido"); -- a name is left as it is
+-- the English told for a name is not meant for a word that reads the same: a
+-- kitten called "gattino" is a kitten all the same
+local kitten = nh.monnames("kitten").pmname;
+logged("murdered " .. kitten .. ", her faithful kitten",
+       "murdered %s, %s faithful %s", { kitten, kitten }, "her", kitten);
 nh.language("");
 check("dungeon, English", dng("The Gnomish Mines"), "The Gnomish Mines");
 check("dungeon, ^X line in English", enl(mines), mines);
