@@ -873,10 +873,10 @@ dorecover(NHFILE *nhfp)
         clear_nhwindow(WIN_MAP);
 #endif
     clear_nhwindow(WIN_MESSAGE);
-    You("return to level %d in %s%s.", depth(&u.uz),
-        svd.dungeons[u.uz.dnum].dname,
-        flags.debug ? " while in debug mode"
-                    : flags.explore ? " while in explore mode" : "");
+    You(flags.debug ? "return to level %d in %s while in debug mode."
+        : flags.explore ? "return to level %d in %s while in explore mode."
+          : "return to level %d in %s.",
+        depth(&u.uz), dungeon_name(u.uz.dnum));
     curs(WIN_MAP, 1, 1);
     dotcnt = 0;
     dotrow = 2;

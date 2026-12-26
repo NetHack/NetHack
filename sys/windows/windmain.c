@@ -449,7 +449,7 @@ attempt_restore:
         }
 #endif
         if (ge.early_raw_messages)
-            raw_print("Restoring save file...");
+            raw_print(i18n_gettext("Restoring save file..."));
         else
             pline("Restoring save file...");
         mark_synch(); /* flush output */
