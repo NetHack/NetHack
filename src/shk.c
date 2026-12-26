@@ -458,45 +458,50 @@ record_price_quote(int otyp, unsigned long price, boolean buyprice) {
     }
 }
 
+/* Puts what shopkeepers have quoted for a particular type of object in the
+   given buffer: "buy 20-30 sell 10", or "" if there was no quote. */
+char *
+price_quote_words(int otyp, char *buf, size_t siz)
+{
+    struct objclass *oc = &objects[otyp];
+    size_t len;
+
+    *buf = '\0';
+    if (oc->oc_buy_minseen < oc->oc_buy_maxseen)
+        (void) i18n_snprintf_fit(buf, siz, "buy %lu-%lu",
+                                 oc->oc_buy_minseen, oc->oc_buy_maxseen);
+    else if (oc->oc_buy_minseen == oc->oc_buy_maxseen)
+        (void) i18n_snprintf_fit(buf, siz, "buy %lu", oc->oc_buy_minseen);
+
+    len = strlen(buf);
+    if (len && len + 1 < siz && oc->oc_sell_minseen <= oc->oc_sell_maxseen) {
+        buf[len++] = ' ';
+        buf[len] = '\0';
+    }
+
+    if (oc->oc_sell_minseen < oc->oc_sell_maxseen)
+        (void) i18n_snprintf_fit(buf + len, siz - len, "sell %lu-%lu",
+                                 oc->oc_sell_minseen, oc->oc_sell_maxseen);
+    else if (oc->oc_sell_minseen == oc->oc_sell_maxseen)
+        (void) i18n_snprintf_fit(buf + len, siz - len, "sell %lu",
+                                 oc->oc_sell_minseen);
+    return buf;
+}
+
 /* Appends price-quote information to the given buffer, updating the
    given end of string position. *eos mut be buf + strlen(buf). If the
    update would make bug longer than BUFSZ, instead does nothing. */
 void
 append_price_quote(char *buf, char **eos, int otyp) {
-    char buf2[BUFSZ];
-    char *eos2 = buf2;
-    const char *sep = "";
+    char words[QBUFSZ], buf2[QBUFSZ + sizeof " {}"];
     size_t len = *eos - buf;
     size_t len2;
 
-    if (objects[otyp].oc_sell_minseen > objects[otyp].oc_sell_maxseen &&
-        objects[otyp].oc_buy_minseen > objects[otyp].oc_buy_maxseen)
+    if (!*price_quote_words(otyp, words, sizeof words))
         return;
 
-    eos2 += sprintf(eos2, " {");
-
-    if (objects[otyp].oc_buy_minseen < objects[otyp].oc_buy_maxseen) {
-        eos2 += sprintf(eos2, "buy %lu-%lu",
-                        objects[otyp].oc_buy_minseen,
-                        objects[otyp].oc_buy_maxseen);
-        sep = " ";
-    } else if (objects[otyp].oc_buy_minseen == objects[otyp].oc_buy_maxseen) {
-        eos2 += sprintf(eos2, "buy %lu",
-                        objects[otyp].oc_buy_minseen);
-        sep = " ";
-    }
-
-    if (objects[otyp].oc_sell_minseen < objects[otyp].oc_sell_maxseen) {
-        eos2 += sprintf(eos2, "%ssell %lu-%lu", sep,
-                        objects[otyp].oc_sell_minseen,
-                        objects[otyp].oc_sell_maxseen);
-    } else if (objects[otyp].oc_sell_minseen == objects[otyp].oc_sell_maxseen) {
-        eos2 += sprintf(eos2, "%ssell %lu", sep,
-                        objects[otyp].oc_sell_minseen);
-    }
-
-    eos2 += sprintf(eos2, "}");
-    len2 = eos2 - buf2;
+    Sprintf(buf2, " {%s}", words);
+    len2 = strlen(buf2);
     if (len2 < BUFSZ - len - 1) {
         Strcpy(*eos, buf2);
         *eos += len2;

@@ -2998,6 +2998,7 @@ extern void bclose(int);
    function, where arg1 is tested for NULL, preventing NONNULLARG1 */
 extern void setpaid(struct monst *) NO_NNARGS;
 extern void record_price_quote(int, unsigned long, boolean);
+extern char *price_quote_words(int, char *, size_t) NONNULL NONNULLARG2;
 extern void append_price_quote(char *, char **, int) NONNULLARG12;
 extern long money2mon(struct monst *, long) NONNULLARG1;
 extern void money2u(struct monst *, long) NONNULLARG1;

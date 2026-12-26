@@ -75,7 +75,7 @@ staticfn boolean endtext(struct obj *, char *, size_t,
 staticfn boolean erosion(struct obj *, char *, size_t,
                          const struct i18n_noun *);
 staticfn boolean candle_used(struct obj *);
-staticfn boolean price_quoted(int, boolean);
+staticfn void add_price_quote(int, boolean, char *, size_t);
 staticfn boolean dn_unsupported(struct obj *);
 staticfn boolean dn_glows(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
@@ -525,19 +525,22 @@ candle_used(struct obj *obj)
     return (left < full);
 }
 
-/* states doname_base() shows that this copy does not render yet */
-/* whether doname() would add append_price_quote()'s words, from the
-   prices the hero has seen, for an object of type otyp */
-staticfn boolean
-price_quoted(int otyp, boolean seen)
+/* append_price_quote(), with doname()'s conditions, for a name in the
+   language: the prices that the hero has been quoted for an object of type
+   otyp, left out as a whole if they don't fit in siz */
+staticfn void
+add_price_quote(int otyp, boolean seen, char *np, size_t siz)
 {
-    struct objclass *oc = &objects[otyp];
+    char words[QBUFSZ];
+    size_t len = strlen(np);
 
-    return (iflags.pricequotes && seen && !oc->oc_name_known
-            && (oc->oc_sell_minseen <= oc->oc_sell_maxseen
-                || oc->oc_buy_minseen <= oc->oc_buy_maxseen));
+    if (iflags.pricequotes && seen && !objects[otyp].oc_name_known
+        && *price_quote_words(otyp, words, sizeof words)
+        && len + strlen(words) + sizeof " {}" <= siz)
+        Sprintf(np + len, " {%s}", words);
 }
 
+/* states doname_base() shows that this copy does not render yet */
 staticfn boolean
 dn_unsupported(struct obj *obj)
 {
@@ -1024,6 +1027,9 @@ i18n_doname(
     }
     /* the shopkeeper's price, as doname_base() adds it */
     if (!iflags.suppress_price && !program_state.restoring) {
+        /* np[] will be copied to out[], whose size is siz */
+        size_t npsiz = min(siz, sizeof np);
+
         if (is_unpaid(obj)) {
             long quoted = unpaid_cost(obj, COST_CONTENTS);
 
@@ -1049,15 +1055,14 @@ i18n_doname(
                 if (i18n_xformat(tmp, sizeof tmp, "objnam", "%s (no charge)",
                                  &m, np) < 0)
                     return FALSE;
-            } else if (price_quoted(obj->otyp, obj->dknown)) {
-                return FALSE; /* the quote stays English, and the name */
             } else {
+                add_price_quote(obj->otyp, obj->dknown, np, npsiz);
                 tmp[0] = '\0';
             }
             if (tmp[0])
                 Snprintf(np, sizeof np, "%s", tmp);
-        } else if (price_quoted(obj->otyp, dknown)) {
-            return FALSE;
+        } else {
+            add_price_quote(obj->otyp, dknown, np, npsiz);
         }
     }
     i18n_note_ex(np, &m, x.key, (const char *) 0);
