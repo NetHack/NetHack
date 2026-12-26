@@ -48,6 +48,9 @@ make WANT_DEFAULT=X11         Make X11 the default interface if multiple window
 make WANT_DEFAULT=Qt          Make Qt the default interface if multiple window
                               interfaces were specified.
 
+make NO_I18N=1                Leave out the translations of the game's text,
+                              their data files and the code that shows
+                              them; see doc/i18n.txt.
 make musl=1                   Build with settings appropriate for linking with
                               musl libc, instead of glibc. This causes
                               NOCRASHREPORT to be defined, and avoids the use
