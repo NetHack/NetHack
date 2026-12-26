@@ -414,7 +414,7 @@ Example:
 
 === i18n_format
 
-Format a string through the language catalog, as messages are: if the catalog translates the format, the arguments go into the translation, otherwise into the format. Takes the format and at most three arguments, strings or integers. For tests.
+Format a string through the language catalog, as messages are: if the catalog translates the format, the arguments go into the translation, otherwise into the format. Takes the format and at most three arguments, strings or integers. In a game built without I18N it fails, whatever the format, and so do the next two. For tests.
 
 Example:
 
@@ -526,11 +526,11 @@ Example:
 
 === language
 
-Returns the current language code, an empty string for none, and the number of catalog entries that could not be used. With an argument, loads that language first; an empty string goes back to English.
+Returns the current language code, an empty string for none, the number of catalog entries that could not be used, and the start of the English text of the first of them. With an argument, loads that language first; an empty string goes back to English.
 
 Example:
 
- local lang, skipped = nh.language("it");
+ local lang, skipped, first = nh.language("it");
 
 
 === level_difficulty

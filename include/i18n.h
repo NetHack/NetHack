@@ -19,7 +19,8 @@ extern boolean i18n_choose_language(const char *);   /* record only */
 extern void i18n_load_chosen(void);   /* read the catalog of that language */
 extern const char *i18n_chosen(void); /* "" when none */
 extern const char *i18n_language(void);    /* "" when none */
-extern int i18n_skipped(void);    /* entries dropped by the last load */
+/* entries dropped by the last load, and the msgid of the first */
+extern int i18n_skipped(const char **);
 
 /* the character sets text can be shown in.  Catalogs and translated data
    files are UTF-8; a port that shows each byte as one character of another

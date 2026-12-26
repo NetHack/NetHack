@@ -21,6 +21,18 @@ msgstr "PLAIN"
 msgid "signs"
 msgstr "„A“ “B” ‹c› −— Șț"
 
+# a translation nobody has looked at: the English is used, and it is no error
+#, c-format, fuzzy
+msgid "fuzzy %s"
+msgstr "FUZZY %d"
+
+#, fuzzy
+#~ msgid "gone"
+#~ msgstr "GONE"
+
+msgid "after fuzzy"
+msgstr "AFTER FUZZY"
+
 # context: same msgid with and without it
 msgctxt "menu"
 msgid "Open"
@@ -307,6 +319,12 @@ msgstr "PC3 %s"
 # a format with a conversion: gettext hands back the msgstr as it is
 msgid "pc4 %s"
 msgstr "PC4 %s!"
+
+# BAD: a msgid with no msgstr; the flag right after it is the next entry's
+msgid "unfinished"
+#, fuzzy
+msgid "after unfinished"
+msgstr "AFTER UNFINISHED"
 
 # BAD: a format with a conversion and an incompatible msgstr is dropped,
 # gettext included, whatever the msgstr looks like
