@@ -642,8 +642,8 @@ pick_lock(
                                          ? "Unlock it with %s?"
                                          : "Lock it with %s?");
             } else {
-                Sprintf(qbuf, "%s it?",
-                        (door->doormask & D_LOCKED) ? "Unlock" : "Lock");
+                Strcpy(qbuf, (door->doormask & D_LOCKED) ? "Unlock it?"
+                                                         : "Lock it?");
             }
             c = ynq(qbuf);
             if (c != 'y')

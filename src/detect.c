@@ -387,17 +387,19 @@ gold_detect(struct obj *sobj)
         char buf[BUFSZ];
 
         if (gy.youmonst.data == &mons[PM_GOLD_GOLEM])
-            Sprintf(buf, "You feel like a million %s!", currency(2L));
+            i18n_snprintf_fit(buf, sizeof buf,
+                              "You feel like a million %s!", currency(2L));
         else if (money_cnt(gi.invent) || hidden_gold(TRUE))
             Strcpy(buf,
                "You feel worried about your future financial situation.");
         else if (steedgold)
-            Sprintf(buf, "You feel interested in %s financial situation.",
-                    s_suffix(x_monnam(u.usteed,
-                                      u.usteed->mtame ? ARTICLE_YOUR
-                                                      : ARTICLE_THE,
-                                      (char *) 0,
-                                      SUPPRESS_SADDLE, FALSE)));
+            i18n_snprintf_fit(buf, sizeof buf,
+                             "You feel interested in %s financial situation.",
+                              s_suffix(x_monnam(u.usteed,
+                                                u.usteed->mtame ? ARTICLE_YOUR
+                                                                : ARTICLE_THE,
+                                                (char *) 0,
+                                                SUPPRESS_SADDLE, FALSE)));
         else
             Strcpy(buf, "You feel materially poor.");
 
@@ -522,10 +524,11 @@ food_detect(struct obj *sobj)
         } else if (sobj) {
             char buf[BUFSZ];
 
-            Sprintf(buf, "Your %s twitches%s.", body_part(NOSE),
-                    (sobj->blessed && !u.uedibility)
-                        ? " then starts to tingle"
-                        : "");
+            i18n_snprintf_fit(buf, sizeof buf,
+                              (sobj->blessed && !u.uedibility)
+                                  ? "Your %s twitches then starts to tingle."
+                                  : "Your %s twitches.",
+                              body_part(NOSE));
             if (sobj->blessed && !u.uedibility) {
                 boolean savebeginner = flags.beginner;
 
@@ -1099,7 +1102,8 @@ trap_detect(
     if (!found) {
         char buf[BUFSZ];
 
-        Sprintf(buf, "Your %s stop itching.", makeplural(body_part(TOE)));
+        i18n_snprintf_fit(buf, sizeof buf, "Your %s stop itching.",
+                          makeplural(body_part(TOE)));
         strange_feeling(sobj, buf);
         return 1;
     }
@@ -1375,8 +1379,8 @@ use_crystal_ball(struct obj **optr)
             ret = trap_detect((struct obj *) 0);
         } else {
             i = rn2(SIZE(level_detects));
-            You_see("%s, %s.", level_detects[i].what,
-                    level_distance(level_detects[i].where));
+            You_see("%s, %s.", i18n_gettext(level_detects[i].what),
+                    i18n_gettext(level_distance(level_detects[i].where)));
             ret = 0;
         }
 
