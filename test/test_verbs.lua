@@ -656,6 +656,7 @@ for i, l in ipairs(lines) do
    check("case " .. i, l, want[i]);
 end
 
+if nh.language() == nil then return; end -- built without I18N
 -- with a language: test/lang_zv.po, a frozen copy of the Italian batch,
 -- gives each sentence in its own words and agreement.  The expected text
 -- is a female hero's: the test makes the hero female and puts it back.

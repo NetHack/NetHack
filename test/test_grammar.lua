@@ -10,6 +10,7 @@
 -- noun phrases below are registered by hand with nh.i18n_note(), the rest
 -- are the real output of xname() and doname().
 
+if nh.language() == nil then return; end -- built without I18N
 if u.role ~= "Valkyrie" then
    error("test_grammar.lua: the names and the hero's forms below are a"
          .. " Valkyrie's; this game has a " .. u.role, 0);

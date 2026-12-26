@@ -285,16 +285,23 @@ local OPTS = {};
 for _, o in ipairs({ "implicit_uncursed", "wizweight", "wizmgender" }) do
    OPTS[o] = nh.get_config(o);
 end
+local function restore_options()
+   for o, v in pairs(OPTS) do
+      nh.parse_config("OPTIONS=" .. (v == "true" and "" or "!") .. o);
+   end
+end
 nh.parse_config("OPTIONS=implicit_uncursed,!wizweight,!wizmgender");
 run("no language", english);
 run_types("no language", english_types);
+if nh.language() == nil then -- built without I18N
+   restore_options();
+   return;
+end
 local lang, nbad = nh.language("zo");
 check("language(zo)", lang, "zo");
 check("entries dropped at load", nbad, 0);
 run("zo", italian);
 run_types("zo", italian_types);
 nh.language(orig_lang);
-for o, v in pairs(OPTS) do
-   nh.parse_config("OPTIONS=" .. (v == "true" and "" or "!") .. o);
-end
+restore_options();
 

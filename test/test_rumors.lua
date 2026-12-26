@@ -10,6 +10,7 @@
 --   "oracle", special (true: the cheapskate text, made by makedefs)
 --   "engrave", "epitaph", "bogusmon"
 
+if nh.language() == nil then return; end -- built without I18N
 local orig_lang = nh.language();
 
 local function check(what, got, want)

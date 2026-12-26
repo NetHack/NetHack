@@ -57,6 +57,10 @@ end
 
 nh.language("");
 english_types("no language");
+if nh.language() == nil then -- built without I18N
+   nh.debug_flags({ prevent_pline = false });
+   return;
+end
 check("language(zz)", nh.language("zz"), "zz");
 english_types("zz");
 

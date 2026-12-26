@@ -16,6 +16,7 @@
 -- English is not tested here: with no language the changed sites compose
 -- the same text as before, which the other suites check.
 
+if nh.language() == nil then return; end -- built without I18N
 local orig_lang = nh.language();
 local orig_set = nh.i18n_charset();
 nh.i18n_charset("utf8"); -- also where the port has another set

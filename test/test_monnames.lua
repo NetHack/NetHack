@@ -99,6 +99,7 @@ end
 
 nh.language("");
 english("no language");
+if nh.language() == nil then return; end -- built without I18N
 -- a catalog with no grammar section changes nothing either
 local lang = nh.language("zz");
 check("language(zz)", lang, "zz");

@@ -8,6 +8,7 @@
 -- Italian data files installed (make install puts them in the playground)
 -- and test/lang_zz.po copied in, as test/README.md says.
 
+if nh.language() == nil then return; end -- built without I18N
 local orig_lang = nh.language();
 
 local function check(what, got, want)

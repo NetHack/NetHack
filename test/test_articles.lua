@@ -44,6 +44,7 @@ check("English volley, an()", nh.an(second), "the 2nd dagger");
 check("English makeplural", nh.makeplural("dagger"), "daggers");
 check("English makesingular", nh.makesingular("daggers"), "dagger");
 
+if nh.language() == nil then return; end -- built without I18N
 local lang, nbad = nh.language("zi");
 check("language(zi)", lang, "zi");
 
