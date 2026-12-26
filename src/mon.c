@@ -20,6 +20,8 @@ staticfn void m_detach(struct monst *, struct permonst *, boolean);
 staticfn void set_mon_min_mhpmax(struct monst *, int);
 staticfn void lifesaved_monster(struct monst *);
 staticfn boolean vamprises(struct monst *);
+staticfn char *livelog_mon_nam(struct monst *) NONNULLARG1;
+staticfn void livelog_mon_died(struct monst *, long, int) NONNULLARG1;
 staticfn void logdeadmon(struct monst *, int);
 staticfn void anger_quest_guardians(struct monst *);
 staticfn boolean ok_to_obliterate(struct monst *);
@@ -38,8 +40,6 @@ staticfn int wiz_force_cham_form(struct monst *);
 staticfn struct permonst *accept_newcham_form(struct monst *, int);
 staticfn void kill_eggs(struct obj *) NO_NNARGS;
 staticfn void pacify_guard(struct monst *);
-
-extern const struct shclass shtypes[]; /* defined in shknam.c */
 
 #define LEVEL_SPECIFIC_NOCORPSE(mdat) \
     (Is_rogue_level(&u.uz)            \
@@ -3013,8 +3013,47 @@ vamprises(struct monst *mtmp)
 
 /* specific combination of x_monnam flags for livelogging; show what was
    actually killed even when unseen or hallucinated to be something else */
-#define livelog_mon_nam(mtmp) \
-    x_monnam(mtmp, ARTICLE_THE, (char *) 0, EXACT_NAME, FALSE)
+staticfn char *
+livelog_mon_nam(struct monst *mtmp)
+{
+    return x_monnam(mtmp, ARTICLE_THE, (char *) 0, EXACT_NAME, FALSE);
+}
+
+/* log the death of a shopkeeper or of a unique monster: "killed <monst>" if
+   the hero is responsible, "<monst> has been killed" if it was a trap, a pet
+   or conflict; 'howmany' is more than 1 if it isn't the first time */
+staticfn void
+livelog_mon_died(struct monst *mtmp, long llevent_type, int howmany)
+{
+    const char *who = i18n_logmon(livelog_mon_nam, mtmp);
+    boolean herodidit = !svc.context.mon_moving,
+            destroyed = nonliving(mtmp->data);
+
+    if (mtmp->isshk) {
+        livelog_printf(llevent_type,
+                       herodidit ? (destroyed ? "destroyed %s, the %s %s"
+                                              : "killed %s, the %s %s")
+                       : (destroyed ? "%s, the %s %s, has been destroyed"
+                                    : "%s, the %s %s, has been killed"),
+                       who, shtypename(ESHK(mtmp)->shoptype - SHOPBASE),
+                       /* in case shk name doesn't include Mr or Ms
+                          honorific */
+                       mtmp->female ? "proprietrix" : "proprietor");
+    } else if (howmany > 1) { /* "(2nd time)" or "(50th time)" */
+        livelog_printf(llevent_type,
+                       herodidit ? (destroyed ? "destroyed %s (%d%s time)"
+                                              : "killed %s (%d%s time)")
+                       : (destroyed ? "%s has been destroyed (%d%s time)"
+                                    : "%s has been killed (%d%s time)"),
+                       who, howmany, ordin(howmany));
+    } else {
+        livelog_printf(llevent_type,
+                       herodidit ? (destroyed ? "destroyed %s" : "killed %s")
+                       : (destroyed ? "%s has been destroyed"
+                                    : "%s has been killed"),
+                       who);
+    }
+}
 
 /* when a mon has died, maybe record an achievement or issue livelog message;
    moved into separate routine to unclutter mondead() */
@@ -3028,10 +3067,6 @@ logdeadmon(struct monst *mtmp, int mndx)
     } else if ((unique_corpstat(mtmp->data)
                 && (mndx != PM_HIGH_CLERIC || !mtmp->mrevived))
                || (mtmp->isshk && !mtmp->mrevived)) {
-        char shkdetail[QBUFSZ];
-        const char *mkilled;
-        boolean herodidit = !svc.context.mon_moving;
-
         /*
          * livelog event; unique_corpstat() includes the Wizard and
          * any High Priest even though they aren't actually unique.
@@ -3041,17 +3076,8 @@ logdeadmon(struct monst *mtmp, int mndx)
          * for this purpose (and it wouldn't account for polymorphed
          * shopkeepers either).
          */
-        shkdetail[0] = '\0';
         if (mtmp->isshk) {
             howmany = 1;
-            /* ", the <shoptype> proprietor" needs a trailing comma for
-               the alternate phrasing "<shk>, shkdetails, has been killed"
-               when hero isn't directly responsible */
-            Snprintf(shkdetail, sizeof shkdetail, ", the %s %s%s",
-                     shtypes[ESHK(mtmp)->shoptype - SHOPBASE].name,
-                     /* in case shk name doesn't include Mr or Ms honorific */
-                     mtmp->female ? "proprietrix" : "proprietor",
-                     herodidit ? "" : ",");
         } else if (mndx == PM_HIGH_CLERIC) {
             /* the high priest[ess] monster is not unique; we know that
                this is the first death for this particular high priest
@@ -3066,7 +3092,6 @@ logdeadmon(struct monst *mtmp, int mndx)
            stone-to-flesh to create and revive a statue */
         if (howmany <= 3 || howmany == 5 || howmany == 10 || howmany == 25
             || (howmany % 50) == 0) { /* 50, 100, 150, 200, 250 */
-            char xtra[40]; /* space for " (Nth time)" when N > 1 */
             long llevent_type = LL_UMONST;
 
             /* the first kill of any unique monster is a major event;
@@ -3074,20 +3099,7 @@ logdeadmon(struct monst *mtmp, int mndx)
                they're logged but they still don't get logged every time */
             if (howmany == 1 || mtmp->iswiz || is_rider(mtmp->data))
                 llevent_type |= LL_ACHIEVE;
-            xtra[0] = '\0';
-            if (howmany > 1) /* "(2nd time)" or "(50th time)" */
-                Sprintf(xtra, " (%d%s time)", howmany, ordin(howmany));
-
-            mkilled = nonliving(mtmp->data) ? "destroyed" : "killed";
-            /* hero is responsible: "killed <monst>" */
-            if (herodidit)
-                livelog_printf(llevent_type, "%s %s%s%s",
-                               mkilled,
-                               livelog_mon_nam(mtmp), shkdetail, xtra);
-            else /* trap, pet, conflict:  "<monst> has been killed" */
-                livelog_printf(llevent_type, "%s%s has been %s%s",
-                               livelog_mon_nam(mtmp), shkdetail,
-                               mkilled, xtra);
+            livelog_mon_died(mtmp, llevent_type, howmany);
         }
     }
 }
@@ -3759,12 +3771,14 @@ xkilled(
             You_hear("the studio audience applaud!");
         }
         if (!unique_corpstat(mdat)) {
-            boolean mname = has_mgivenname(mtmp);
-
-            livelog_printf(LL_KILLEDPET, "murdered %s%s%s faithful %s",
-                           mname ? MGIVENNAME(mtmp) : "",
-                           mname ? ", " : "",
-                           uhis(), pmname(mdat, Mgender(mtmp)));
+            if (has_mgivenname(mtmp))
+                livelog_printf(LL_KILLEDPET, "murdered %s, %s faithful %s",
+                               i18n_logname(MGIVENNAME(mtmp),
+                                            MGIVENNAME(mtmp)),
+                               uhis(), pmname_shown(mdat, Mgender(mtmp)));
+            else
+                livelog_printf(LL_KILLEDPET, "murdered %s faithful %s",
+                               uhis(), pmname_shown(mdat, Mgender(mtmp)));
         }
     } else if (mtmp->mpeaceful)
         adjalign(-5);
@@ -3788,7 +3802,6 @@ xkilled(
 }
 
 #undef LEVEL_SPECIFIC_NOCORPSE
-#undef livelog_mon_nam
 
 /* changes the monster into a stone monster of the same type
    this should only be called when poly_when_stoned() is true */
@@ -6227,7 +6240,6 @@ flash_mon(struct monst *mtmp)
 #undef LEVEL_SPECIFIC_NOCORPSE
 #undef KEEPTRAITS
 #undef mstoning
-#undef livelog_mon_nam
 #undef BREEDER_EGG
 
 /*mon.c*/

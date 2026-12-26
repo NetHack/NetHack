@@ -82,7 +82,8 @@ initedog(struct monst *mtmp, boolean everything)
          * using an() is safe unless it somehow becomes possible to tame a
          * unique monster */
         livelog_printf(LL_CONDUCT, "obtained %s first pet (%s)",
-                       uhis(), an(mon_pmname(mtmp)));
+                       uhis(),
+                       an(pmname_shown(mtmp->data, Mgender(mtmp))));
     }
     u.uconduct.pets++;
 }

@@ -344,7 +344,7 @@ chat_with_leader(struct monst *mtmp)
                    other livelog classifications fit */
                 livelog_printf(LL_ACHIEVE,
                                "%s has expelled you from the quest",
-                               noit_mon_nam(mtmp));
+                               i18n_logmon(noit_mon_nam, mtmp));
             }
         } else if (purity == 0) {
             qt_pager("badalign");
@@ -362,7 +362,7 @@ chat_with_leader(struct monst *mtmp)
                easily found */
             livelog_printf(LL_ACHIEVE,
                      "%s has granted access to proceed deeper into the quest",
-                           noit_mon_nam(mtmp));
+                           i18n_logmon(noit_mon_nam, mtmp));
         }
     }
 }

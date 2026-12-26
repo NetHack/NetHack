@@ -57,8 +57,6 @@ staticfn void kops_gone(boolean);
 
 #define muteshk(shkp) (helpless(shkp) || (shkp)->data->msound <= MS_ANIMAL)
 
-extern const struct shclass shtypes[]; /* defined in shknam.c */
-
 staticfn void append_honorific(char *);
 staticfn long addupbill(struct monst *);
 staticfn void pacify_shk(struct monst *, boolean);
@@ -726,7 +724,7 @@ rob_shop(struct monst *shkp)
     You("stole %ld %s worth of merchandise.", total, currency(total));
     livelog_printf(LL_ACHIEVE, "stole %ld %s worth of merchandise from %s %s",
                    total, currency(total), s_suffix(shkname(shkp)),
-                   shtypes[eshkp->shoptype - SHOPBASE].name);
+                   shtypename(eshkp->shoptype - SHOPBASE));
 
     if (!Role_if(PM_ROGUE)) /* stealing is unlawful */
         adjalign(-sgn(u.ualign.type));

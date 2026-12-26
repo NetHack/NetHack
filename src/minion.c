@@ -5,6 +5,8 @@
 
 #include "hack.h"
 
+staticfn char *bribed_mon_nam(struct monst *) NONNULLARG1;
+
 /* used to pick among the four basic elementals without worrying whether
    they've been reordered (difficulty reassessment?) or any new ones have
    been introduced (hybrid types added to 'E'-class?) */
@@ -273,6 +275,13 @@ summon_minion(aligntyp alignment, boolean talk)
 
 #define Athome (Inhell && (mtmp->cham == NON_PM))
 
+/* the demon for livelog_printf(), itself also for a hallucinating hero */
+staticfn char *
+bribed_mon_nam(struct monst *mtmp)
+{
+    return x_monnam(mtmp, ARTICLE_A, (char *) 0, EXACT_NAME, FALSE);
+}
+
 /* returns 1 if it won't attack. */
 int
 demon_talk(struct monst *mtmp)
@@ -368,9 +377,11 @@ demon_talk(struct monst *mtmp)
     /* if 'mtmp' is unrecognizable due to hero's hallucination,
        #chronicle will reveal its true identity -- just live with that;
        also, avoid random hallucinatory currency() units */
-    livelog_printf(LL_UMONST, "bribed %s with %ld %s for safe passage",
-                   x_monnam(mtmp, ARTICLE_A, (char *) 0, EXACT_NAME, FALSE),
-                   offer, (offer == 1L) ? "zorkmid" : "zorkmids");
+    livelog_printf(LL_UMONST,
+                   (offer == 1L)
+                       ? "bribed %s with %ld zorkmid for safe passage"
+                       : "bribed %s with %ld zorkmids for safe passage",
+                   i18n_logmon(bribed_mon_nam, mtmp), offer);
     mongone(mtmp);
     return 1;
 }
