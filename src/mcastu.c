@@ -219,15 +219,18 @@ castmu(
         return M_ATTK_MISS;
     }
     if (canspotmon(mtmp) || !is_undirected_spell(spellnum)) {
-        pline_mon(mtmp, "%s casts a spell%s!",
-                 canspotmon(mtmp) ? Monnam(mtmp) : "Something",
-                 is_undirected_spell(spellnum) ? ""
-                 : (Invis && !perceives(mtmp->data)
-                    && !u_at(mtmp->mux, mtmp->muy))
-                   ? " at a spot near you"
-                   : (Displaced && !u_at(mtmp->mux, mtmp->muy))
-                     ? " at your displaced image"
-                     : " at you");
+        const char *caster = canspotmon(mtmp) ? Monnam(mtmp) : Something;
+
+        if (is_undirected_spell(spellnum))
+            pline_mon(mtmp, "%s casts a spell!", caster);
+        else if (Invis && !perceives(mtmp->data)
+                 && !u_at(mtmp->mux, mtmp->muy))
+            pline_mon(mtmp, "%s casts a spell at a spot near you!", caster);
+        else if (Displaced && !u_at(mtmp->mux, mtmp->muy))
+            pline_mon(mtmp, "%s casts a spell at your displaced image!",
+                      caster);
+        else
+            pline_mon(mtmp, "%s casts a spell at you!", caster);
     }
 
     /*
@@ -667,7 +670,8 @@ mcast_insects(struct monst *mtmp)
     boolean success = FALSE, seecaster;
     int i, quan, oldseen, newseen;
     coord bypos;
-    const char *fmt, *what;
+    const char *what,
+               *kind = (let == S_SNAKE) ? "snake" : "insect";
 
     oldseen = monster_census(TRUE);
     quan = (mtmp->m_lev < 4) ? 1 : rnd((int) mtmp->m_lev / 4);
@@ -688,11 +692,9 @@ mcast_insects(struct monst *mtmp)
 
     /* not canspotmon() which includes unseen things sensed via warning */
     seecaster = canseemon(mtmp) || tp_sensemon(mtmp) || Detect_monsters;
-    what = (let == S_SNAKE) ? "snakes" : "insects";
-    if (Hallucination)
-        what = makeplural(bogusmon(whatbuf, (char *) 0));
+    what = Hallucination ? makeplural(bogusmon(whatbuf, (char *) 0))
+                         : i18n_species(kind, TRUE);
 
-    fmt = 0;
     if (!seecaster) {
         if (newseen <= oldseen || Unaware) {
             /* unseen caster fails or summons unseen critters,
@@ -700,18 +702,23 @@ mcast_insects(struct monst *mtmp)
             You_hear("someone summoning %s.", what);
         } else {
             char *arg;
+            boolean one;
 
-            if (what != whatbuf)
-                what = strcpy(whatbuf, what);
             /* unseen caster summoned seen critter(s) */
-            arg = (newseen == oldseen + 1) ? an(makesingular(what))
-                                           : whatbuf;
+            if (newseen == oldseen + 1)
+                arg = an(Hallucination ? makesingular(what)
+                                       : i18n_species(kind, FALSE));
+            else
+                arg = strcpy(whatbuf, what);
+            /* "appears" for one critter, "appear" for several */
+            one = !strcmp(vtense(arg, "appear"), "appears");
             if (!Deaf) {
                 Soundeffect(se_someone_summoning, 100);
-                You_hear("someone summoning something, and %s %s.", arg,
-                         vtense(arg, "appear"));
+                You_hear(one ? "someone summoning something, and %s appears."
+                             : "someone summoning something, and %s appear.",
+                         arg);
             } else {
-                pline("%s %s.", upstart(arg), vtense(arg, "appear"));
+                pline(one ? "%s appears." : "%s appear.", upstart(arg));
             }
         }
 
@@ -721,22 +728,21 @@ mcast_insects(struct monst *mtmp)
            words, no need to fuss with visibility or singularization;
            player is told what's happening even if hero is unconscious) */
     } else if (!success) {
-        fmt = "%s casts at a clump of sticks, but nothing happens.%s";
-        what = "";
+        pline_mon(mtmp,
+                  "%s casts at a clump of sticks, but nothing happens.",
+                  Monnam(mtmp));
     } else if (let == S_SNAKE) {
-        fmt = "%s transforms a clump of sticks into %s!";
+        pline_mon(mtmp, "%s transforms a clump of sticks into %s!",
+                  Monnam(mtmp), what);
     } else if (Invis && !perceives(mtmp->data)
                && (mtmp->mux != u.ux || mtmp->muy != u.uy)) {
-        fmt = "%s summons %s around a spot near you!";
+        pline_mon(mtmp, "%s summons %s around a spot near you!",
+                  Monnam(mtmp), what);
     } else if (Displaced && (mtmp->mux != u.ux || mtmp->muy != u.uy)) {
-        fmt = "%s summons %s around your displaced image!";
+        pline_mon(mtmp, "%s summons %s around your displaced image!",
+                  Monnam(mtmp), what);
     } else {
-        fmt = "%s summons %s!";
-    }
-    if (fmt) {
-        DISABLE_WARNING_FORMAT_NONLITERAL;
-        pline_mon(mtmp, fmt, Monnam(mtmp), what);
-        RESTORE_WARNING_FORMAT_NONLITERAL;
+        pline_mon(mtmp, "%s summons %s!", Monnam(mtmp), what);
     }
 }
 
@@ -1016,7 +1022,9 @@ buzzmu(struct monst *mtmp, struct attack *mattk)
         nomul(0);
         if (canseemon(mtmp))
             pline_mon(mtmp, "%s zaps you with a %s!", Monnam(mtmp),
-                  flash_str(BZ_OFS_AD(mattk->adtyp), FALSE));
+                      i18n_term("zap",
+                                flash_str(BZ_OFS_AD(mattk->adtyp), FALSE),
+                                1L));
         gb.buzzer = mtmp;
         buzz(BZ_M_SPELL(BZ_OFS_AD(mattk->adtyp)), (int) mattk->damn,
              mtmp->mx, mtmp->my, sgn(gt.tbx), sgn(gt.tby));
