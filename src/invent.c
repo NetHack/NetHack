@@ -4134,9 +4134,10 @@ dfeature_at(coordxy x, coordxy y, char *buf)
             dfeature = "open drawbridge portcullis", cmap = -1;
     } else if (IS_FOUNTAIN(ltyp))
         cmap = S_fountain; /* "fountain" */
-    else if (IS_THRONE(ltyp))
-        cmap = S_throne; /* "opulent throne" */
-    else if (is_lava(x, y))
+    else if (IS_THRONE(ltyp)) {
+        Sprintf(altbuf, "%s throne", throne_type());
+        dfeature = altbuf; /* "opulent throne" or "macabre throne" */
+    } else if (is_lava(x, y))
         cmap = S_lava; /* "molten lava" */
     else if (is_ice(x, y))
         dfeature = ice_descr(x, y, altbuf), cmap = -1; /* "ice" */

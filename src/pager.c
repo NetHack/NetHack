@@ -753,6 +753,9 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
                         : align_str(algn),
                     (amsk & AM_SANCTUM) ? "high " : "");
             break;
+        case S_throne:
+            Sprintf(buf, "%s throne", throne_type());
+            break;
         case S_ndoor:
             if (is_drawbridge_wall(x, y) >= 0)
                 Strcpy(buf, "open drawbridge portcullis");
@@ -1497,7 +1500,7 @@ do_screen_description(
                 need_to_look = TRUE;
             }
 
-            if (alt_i == S_altar || is_cmap_trap(alt_i)
+            if (alt_i == S_altar || alt_i == S_throne || is_cmap_trap(alt_i)
                 || (hallucinate && (alt_i == S_water /* S_pool already done */
                                     || alt_i == S_lava
                                     || alt_i == S_lavawall

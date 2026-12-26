@@ -1709,6 +1709,7 @@ const glyph_info nul_glyphinfo = {
 
 #ifdef TILES_IN_GLYPHMAP
 extern glyph_map glyphmap[MAX_GLYPH]; /* from tile.c */
+extern int Tile_throne, Tile_macabre_throne; /* ditto */
 #else
 glyph_map glyphmap[MAX_GLYPH] = {
     { 0U, { NO_COLOR, 0 },
@@ -2937,6 +2938,15 @@ reset_glyphmap(enum glyphmap_change_triggers trigger)
 
             gmap->sym.symidx = cmap + SYM_OFF_P;
             cmap_color(cmap);
+            if (cmap == S_throne) {
+                /* throne in Vlad's Tower is special; see throne_type() */
+                boolean macabre = In_V_tower(&u.uz);
+                if (macabre)
+                    color = CLR_ORANGE;
+#ifdef TILES_IN_GLYPHMAP
+                gmap->tileidx = macabre ? Tile_macabre_throne : Tile_throne;
+#endif
+            }
             if (!iflags.use_color) {
                 unsigned spec_cmap = 0;
 

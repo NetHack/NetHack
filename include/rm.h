@@ -240,6 +240,11 @@ struct rm {
 #define D_SECRET  0x20 /* only used by sp_lev.c, NOT in rm-struct */
 
 /*
+ * Type of throne; all thrones in Vlad's Tower are special.
+ */
+#define throne_type() (In_V_tower(&u.uz) ? "macabre" : "opulent")
+
+/*
  * Thrones should only be looted once.
  */
 #define T_LOOTED 1

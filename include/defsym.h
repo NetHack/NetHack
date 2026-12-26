@@ -129,7 +129,7 @@
     PCHAR( 33, '_',  S_altar,  "altar", CLR_GRAY)
     /* start cmap B */
     PCHAR( 34, '|',  S_grave,  "grave", CLR_WHITE)
-    PCHAR2(35, '\\', S_throne, "throne", "opulent throne", HI_GOLD)
+    PCHAR( 35, '\\', S_throne, "throne", HI_GOLD)
     PCHAR( 36, '{',  S_sink,   "sink", CLR_WHITE)
     PCHAR( 37, '{',  S_fountain, "fountain", CLR_BRIGHT_BLUE)
     /* the S_pool symbol is used for both POOL terrain and MOAT terrain */
