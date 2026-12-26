@@ -2390,8 +2390,8 @@ i18n_pronoun(const char *english, char *out, size_t siz)
 
 /* put the article of kind 'kind' (the, a, your...) on noun phrase 'np'
    (described by m; its own article, if any, is replaced) into out, and
-   remember the result; with 'strict', FALSE if the catalog has no such
-   kind of article */
+   remember the result; with 'strict', FALSE if the catalog has articles but
+   not of this kind.  A language can have none, or a definite one only */
 staticfn boolean
 i18n_put_article(
     char *out,
@@ -2410,7 +2410,8 @@ i18n_put_article(
     if (!i18n_hasgram)
         return FALSE;
     Snprintf(key, sizeof key, "article %s", kind);
-    if (strict && !i18n_gram(key))
+    if (strict && !i18n_gram(key) && strcmp(kind, "the") && strcmp(kind, "a")
+        && (i18n_gram("article the") || i18n_gram("article a")))
         return FALSE;
     /* the English name carries over to the phrase with the article */
     eng[0] = '\0';
