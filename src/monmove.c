@@ -38,12 +38,12 @@ msg_mon_movement(struct monst *mtmp, coordxy omx, coordxy omy)
             close = !n2u && (distu(nix, niy) <= (BOLT_LIM * BOLT_LIM)),
             closer = !n2u && (distu(nix, niy) <= distu(omx, omy));
 
-        pline_xy(nix, niy, "%s %s%s.", Monnam(mtmp),
-                 vtense((char *) 0, locomotion(mtmp->data, "move")),
-                 n2u ? " next to you"
-                 : (close && closer) ? " closer"
-                 : (close && !closer) ? " further away"
-                 : " in the distance");
+        pline_xy(nix, niy, n2u ? "%s %s next to you."
+                           : (close && closer) ? "%s %s closer."
+                             : (close && !closer) ? "%s %s further away."
+                               : "%s %s in the distance.",
+                 Monnam(mtmp),
+                 vtense((char *) 0, locomotion(mtmp->data, "move")));
     }
 }
 
@@ -1639,19 +1639,10 @@ postmov(
                 dissolve_bars(mtmp->mx, mtmp->my);
                 return MMOVE_DONE;
             } else if (flags.verbose && canseemon(mtmp)) {
-                const char *loco = locomotion(ptr, "pass");
-
-                /* other words than "pass" keep the composed sentence */
-                if (!strcmp(loco, "pass"))
-                    Norep(passes_walls(ptr)
-                              ? "%s passes through the iron bars."
-                              : "%s passes between the iron bars.",
-                          Monnam(mtmp));
-                else
-                    Norep("%s %s %s the iron bars.", Monnam(mtmp),
-                          /* pluralization fakes verb conjugation */
-                          makeplural(loco),
-                          passes_walls(ptr) ? "through" : "between");
+                /* pluralization fakes verb conjugation */
+                Norep(passes_walls(ptr) ? "%s %s through the iron bars."
+                                        : "%s %s between the iron bars.",
+                      Monnam(mtmp), makeplural(locomotion(ptr, "pass")));
             }
         } /* doors and bars */
 
