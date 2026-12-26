@@ -114,17 +114,30 @@ getpos_getvalids_selection(
                 selection_setpoint(x, y, sel, 1);
 }
 
+/* what there may be none of, one of them, and the lines of help for the pair
+   of keys that goes through them, without and with a menu */
 static const char *const gloc_descr[NUM_GLOCS][4] = {
-    { "any monsters", "monster", "next/previous monster", "monsters" },
-    { "any items", "item", "next/previous object", "objects" },
-    { "any doors", "door", "next/previous door or doorway",
-      "doors or doorways" },
-    { "any unexplored areas", "unexplored area", "unexplored location",
-      "locations next to unexplored locations" },
-    { "anything interesting", "interesting thing", "anything interesting",
-      "anything interesting" },
-    { "any valid locations", "valid location", "valid location",
-      "valid locations" }
+    { "any monsters", "a monster",
+      "Use '%s'/'%s' to move the cursor to next/previous monster%s.",
+      "Use '%s'/'%s' to get a menu of monsters%s." },
+    { "any items", "an item",
+      "Use '%s'/'%s' to move the cursor to next/previous object%s.",
+      "Use '%s'/'%s' to get a menu of objects%s." },
+    { "any doors", "a door",
+      "Use '%s'/'%s' to move the cursor to next/previous door or doorway%s.",
+      "Use '%s'/'%s' to get a menu of doors or doorways%s." },
+    /* "move the cursor to unexplored location" would be inaccurate
+       because the position will be one spot short of that */
+    { "any unexplored areas", "an unexplored area",
+      "Use '%s'/'%s' to move the cursor next to an unexplored location%s.",
+      "Use '%s'/'%s' to get a menu of locations"
+      " next to unexplored locations%s." },
+    { "anything interesting", "an interesting thing",
+      "Use '%s'/'%s' to move the cursor to anything interesting%s.",
+      "Use '%s'/'%s' to get a menu of anything interesting%s." },
+    { "any valid locations", "a valid location",
+      "Use '%s'/'%s' to move the cursor to valid location%s.",
+      "Use '%s'/'%s' to get a menu of valid locations%s." }
 };
 
 static const char *const gloc_filtertxt[NUM_GFILTER] = {
@@ -133,67 +146,65 @@ static const char *const gloc_filtertxt[NUM_GFILTER] = {
     " in this area"
 };
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 staticfn void
 getpos_help_keyxhelp(
     winid tmpwin,
     const char *k1, const char *k2,
     int gloc)
 {
-    char sbuf[BUFSZ], fbuf[QBUFSZ];
-    const char *move_cursor_to = "move the cursor to ",
-               *filtertxt = gloc_filtertxt[iflags.getloc_filter];
+    char sbuf[BUFSZ];
+    const char *filtertxt = gloc_filtertxt[iflags.getloc_filter];
 
-    if (gloc == GLOC_EXPLORE) {
-        /* default of "move to unexplored location" is inaccurate
-           because the position will be one spot short of that */
-        move_cursor_to = "move the cursor next to an ";
-        if (iflags.getloc_usemenu)
-            /* default is too wide for basic 80-column tty so shorten it
-               to avoid wrapping */
-            filtertxt = strsubst(strcpy(fbuf, filtertxt),
-                                 "this area", "area");
-    }
-    Sprintf(sbuf, "Use '%s'/'%s' to %s%s%s.",
-            k1, k2,
-            iflags.getloc_usemenu ? "get a menu of " : move_cursor_to,
-            gloc_descr[gloc][2 + iflags.getloc_usemenu], filtertxt);
+    /* default is too wide for basic 80-column tty so shorten it
+       to avoid wrapping */
+    if (gloc == GLOC_EXPLORE && iflags.getloc_usemenu
+        && iflags.getloc_filter == GFILTER_AREA)
+        filtertxt = " in area";
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                      gloc_descr[gloc][2 + iflags.getloc_usemenu], k1, k2,
+                      *filtertxt ? i18n_gettext(filtertxt) : "");
     putstr(tmpwin, 0, sbuf);
 }
-
-DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* the response for '?' help request in getpos() */
 staticfn void
 getpos_help(boolean force, const char *goal)
 {
-    static const char *const fastmovemode[2] = { "8 units at a time",
-                                                 "skipping same glyphs" };
     char sbuf[BUFSZ];
     boolean doing_what_is;
     winid tmpwin = create_nhwindow(NHW_MENU);
 
-    Sprintf(sbuf,
-            "Use '%s', '%s', '%s', '%s' to move the cursor to %s.", /* hjkl */
-            visctrl(cmd_from_func(do_move_west)),
-            visctrl(cmd_from_func(do_move_south)),
-            visctrl(cmd_from_func(do_move_north)),
-            visctrl(cmd_from_func(do_move_east)), goal);
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                      /* hjkl */
+                      "Use '%s', '%s', '%s', '%s' to move the cursor to %s.",
+                      visctrl(cmd_from_func(do_move_west)),
+                      visctrl(cmd_from_func(do_move_south)),
+                      visctrl(cmd_from_func(do_move_north)),
+                      visctrl(cmd_from_func(do_move_east)),
+                      goal ? i18n_term("goal", goal, 1L) : "");
     putstr(tmpwin, 0, sbuf);
-    Sprintf(sbuf,
-            "Use '%s', '%s', '%s', '%s' to fast-move the cursor, %s.",
-            visctrl(cmd_from_func(do_run_west)),
-            visctrl(cmd_from_func(do_run_south)),
-            visctrl(cmd_from_func(do_run_north)),
-            visctrl(cmd_from_func(do_run_east)),
-            fastmovemode[iflags.getloc_moveskip]);
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                      iflags.getloc_moveskip
+                      ? "Use '%s', '%s', '%s', '%s' to fast-move the cursor,"
+                        " skipping same glyphs."
+                      : "Use '%s', '%s', '%s', '%s' to fast-move the cursor,"
+                        " 8 units at a time.",
+                      visctrl(cmd_from_func(do_run_west)),
+                      visctrl(cmd_from_func(do_run_south)),
+                      visctrl(cmd_from_func(do_run_north)),
+                      visctrl(cmd_from_func(do_run_east)));
     putstr(tmpwin, 0, sbuf);
-    Sprintf(sbuf, "(or prefix normal move with '%s' or '%s' to fast-move)",
-            visctrl(cmd_from_func(do_run)),
-            visctrl(cmd_from_func(do_rush)));
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                 "(or prefix normal move with '%s' or '%s' to fast-move)",
+                      visctrl(cmd_from_func(do_run)),
+                      visctrl(cmd_from_func(do_rush)));
     putstr(tmpwin, 0, sbuf);
     putstr(tmpwin, 0, "Or enter a background symbol (ex. '<').");
-    Sprintf(sbuf, "Use '%s' to move the cursor on yourself.",
-            visctrl(gc.Cmd.spkeys[NHKF_GETPOS_SELF]));
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                      "Use '%s' to move the cursor on yourself.",
+                      visctrl(gc.Cmd.spkeys[NHKF_GETPOS_SELF]));
     putstr(tmpwin, 0, sbuf);
     if (!iflags.terrainmode || (iflags.terrainmode & TER_MON) != 0) {
         getpos_help_keyxhelp(tmpwin,
@@ -225,35 +236,39 @@ getpos_help(boolean force, const char *goal)
                           visctrl(gc.Cmd.spkeys[NHKF_GETPOS_INTERESTING_PREV]),
                              GLOC_INTERESTING);
     }
-    Sprintf(sbuf, "Use '%s' to change fast-move mode to %s.",
-            visctrl(gc.Cmd.spkeys[NHKF_GETPOS_MOVESKIP]),
-            fastmovemode[!iflags.getloc_moveskip]);
+    i18n_snprintf_fit(sbuf, sizeof sbuf,
+                      iflags.getloc_moveskip
+               ? "Use '%s' to change fast-move mode to 8 units at a time."
+               : "Use '%s' to change fast-move mode to skipping same glyphs.",
+                      visctrl(gc.Cmd.spkeys[NHKF_GETPOS_MOVESKIP]));
     putstr(tmpwin, 0, sbuf);
     if (!iflags.terrainmode || (iflags.terrainmode & TER_DETECT) == 0) {
-        Sprintf(sbuf, "Use '%s' to toggle menu listing for possible targets.",
-                visctrl(gc.Cmd.spkeys[NHKF_GETPOS_MENU]));
+        i18n_snprintf_fit(sbuf, sizeof sbuf,
+                  "Use '%s' to toggle menu listing for possible targets.",
+                          visctrl(gc.Cmd.spkeys[NHKF_GETPOS_MENU]));
         putstr(tmpwin, 0, sbuf);
-        Sprintf(sbuf,
-                "Use '%s' to change the mode of limiting possible targets.",
-                visctrl(gc.Cmd.spkeys[NHKF_GETPOS_LIMITVIEW]));
+        i18n_snprintf_fit(sbuf, sizeof sbuf,
+                  "Use '%s' to change the mode of limiting possible targets.",
+                          visctrl(gc.Cmd.spkeys[NHKF_GETPOS_LIMITVIEW]));
         putstr(tmpwin, 0, sbuf);
     }
     if (!iflags.terrainmode) {
-        char kbuf[BUFSZ];
-
         if (getpos_getvalid) {
-            Sprintf(sbuf, "Use '%s' or '%s' to move to valid locations.",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_VALID_NEXT]),
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_VALID_PREV]));
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
+                          "Use '%s' or '%s' to move to valid locations.",
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_VALID_NEXT]),
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_VALID_PREV]));
             putstr(tmpwin, 0, sbuf);
         }
         if (getpos_hilitefunc) {
-            Sprintf(sbuf, "Use '%s' to toggle marking of valid locations.",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_SHOWVALID]));
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
+                          "Use '%s' to toggle marking of valid locations.",
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_SHOWVALID]));
             putstr(tmpwin, 0, sbuf);
         }
-        Sprintf(sbuf, "Use '%s' to toggle automatic description.",
-                visctrl(gc.Cmd.spkeys[NHKF_GETPOS_AUTODESC]));
+        i18n_snprintf_fit(sbuf, sizeof sbuf,
+                          "Use '%s' to toggle automatic description.",
+                          visctrl(gc.Cmd.spkeys[NHKF_GETPOS_AUTODESC]));
         putstr(tmpwin, 0, sbuf);
         if (iflags.cmdassist) { /* assisting the '/' command, I suppose... */
             Sprintf(sbuf,
@@ -268,34 +283,40 @@ getpos_help(boolean force, const char *goal)
            also for dotherecmdmenu's simulated mouse) */
         doing_what_is = (goal == what_is_a_location);
         if (doing_what_is) {
-            Sprintf(kbuf, "'%s' or '%s' or '%s' or '%s'",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]),
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_Q]),
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_O]),
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_V]));
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
+                              "Type a '%s' or '%s' or '%s' or '%s'"
+                              " when you are at the right place.",
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]),
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_Q]),
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_O]),
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_V]));
         } else {
-            Sprintf(kbuf, "'%s'", visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]));
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
+                              "Type a '%s' when you are at the right place.",
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]));
         }
-        Snprintf(sbuf, sizeof(sbuf),
-                 "Type a %s when you are at the right place.", kbuf);
         putstr(tmpwin, 0, sbuf);
         if (doing_what_is) {
-            Sprintf(sbuf,
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
       "  '%s' describe current spot, show 'more info', move to another spot.",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_V]));
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_V]));
             putstr(tmpwin, 0, sbuf);
-            Sprintf(sbuf,
-                    "  '%s' describe current spot,%s move to another spot;",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]),
-                    flags.help && !force ? " prompt if 'more info'," : "");
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
+                              (flags.help && !force)
+                              ? "  '%s' describe current spot,"
+                                " prompt if 'more info',"
+                                " move to another spot;"
+                              : "  '%s' describe current spot,"
+                                " move to another spot;",
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]));
             putstr(tmpwin, 0, sbuf);
-            Sprintf(sbuf,
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
                     "  '%s' describe current spot, move to another spot;",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_Q]));
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_Q]));
             putstr(tmpwin, 0, sbuf);
-            Sprintf(sbuf,
+            i18n_snprintf_fit(sbuf, sizeof sbuf,
                     "  '%s' describe current spot, stop looking at things;",
-                    visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_O]));
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK_O]));
             putstr(tmpwin, 0, sbuf);
         }
     }
@@ -553,42 +574,45 @@ gather_locs(coord **arr_p, int *cnt_p, int gloc)
     gloc_filter_done();
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
 char *
 dxdy_to_dist_descr(coordxy dx, coordxy dy, boolean fulldir)
 {
-    static char buf[30];
+    static char buf[QBUFSZ - 2]; /* coord_desc() adds two parentheses */
     int dst;
 
     if (!dx && !dy) {
-        Sprintf(buf, "here");
+        i18n_snprintf_fit(buf, sizeof buf, "here");
     } else if ((dst = xytodir(dx, dy)) != -1) {
         /* explicit direction; 'one step' is implicit */
-        Sprintf(buf, "%s", directionname(dst));
+        i18n_snprintf_fit(buf, sizeof buf, "%s",
+                          i18n_pgettext("direction", directionname(dst)));
     } else {
         static const char *const dirnames[4][2] = {
-            { "n", "north" },
-            { "s", "south" },
-            { "w", "west" },
-            { "e", "east" } };
+            { "%dn", "%dnorth" },
+            { "%ds", "%dsouth" },
+            { "%dw", "%dwest" },
+            { "%de", "%deast" } };
         buf[0] = '\0';
         /* 9999: protect buf[] against overflow caused by invalid values */
         if (dy) {
             if (abs(dy) > 9999)
                 dy = sgn(dy) * 9999;
-            Sprintf(eos(buf), "%d%s%s", abs(dy), dirnames[(dy > 0)][fulldir],
-                    dx ? "," : "");
+            i18n_snprintf_fit(buf, sizeof buf / 2 - 1,
+                              dirnames[(dy > 0)][fulldir], abs(dy));
+            if (dx)
+                Strcat(buf, ",");
         }
         if (dx) {
             if (abs(dx) > 9999)
                 dx = sgn(dx) * 9999;
-            Sprintf(eos(buf), "%d%s", abs(dx),
-                    dirnames[2 + (dx > 0)][fulldir]);
+            i18n_snprintf_fit(eos(buf), sizeof buf / 2,
+                              dirnames[2 + (dx > 0)][fulldir], abs(dx));
         }
     }
     return buf;
 }
-
-DISABLE_WARNING_FORMAT_NONLITERAL
 
 /* coordinate formatting for 'whatis_coord' option */
 char *
@@ -671,15 +695,16 @@ getpos_menu(coord *ccp, int gloc)
     int i, pick_cnt;
     menu_item *picks = (menu_item *) 0;
     char tmpbuf[BUFSZ];
+    const char *filtertxt = gloc_filtertxt[iflags.getloc_filter];
     int clr = NO_COLOR;
 
     gather_locs(&garr, &gcount, gloc);
 
     if (gcount < 2) { /* gcount always includes the hero */
         free((genericptr_t) garr);
-        You("cannot %s %s.",
-            (iflags.getloc_filter == GFILTER_VIEW) ? "see" : "detect",
-            gloc_descr[gloc][0]);
+        You((iflags.getloc_filter == GFILTER_VIEW) ? "cannot see %s."
+                                                   : "cannot detect %s.",
+            i18n_gettext(gloc_descr[gloc][0]));
         return FALSE;
     }
 
@@ -708,10 +733,11 @@ getpos_menu(coord *ccp, int gloc)
         }
     }
 
-    Sprintf(tmpbuf, "Pick %s%s%s",
-            an(gloc_descr[gloc][1]),
-            gloc_filtertxt[iflags.getloc_filter],
-            iflags.getloc_travelmode ? " for travel destination" : "");
+    i18n_snprintf_fit(tmpbuf, sizeof tmpbuf,
+                      iflags.getloc_travelmode
+                      ? "Pick %s%s for travel destination" : "Pick %s%s",
+                      i18n_gettext(gloc_descr[gloc][1]),
+                      *filtertxt ? i18n_gettext(filtertxt) : "");
     end_menu(tmpwin, tmpbuf);
     pick_cnt = select_menu(tmpwin, PICK_ONE, &picks);
     destroy_nhwindow(tmpwin);
@@ -1126,19 +1152,22 @@ getpos(coord *ccp, boolean force, const char *goal)
                     msg_given = TRUE;
                     goto nxtc;
                 } else {
-                    char note[QBUFSZ];
+                    if (!force) {
+                        pline("Unknown direction: '%s' (aborted).",
+                              visctrl((char) c));
+                    } else { /* hjkl */
+                        char note[QBUFSZ];
 
-                    if (!force)
-                        Strcpy(note, "aborted");
-                    else /* hjkl */
-                        Sprintf(note, "use '%s', '%s', '%s', '%s' or '%s'",
-                                visctrl(cmd_from_func(do_move_west)),
-                                visctrl(cmd_from_func(do_move_south)),
-                                visctrl(cmd_from_func(do_move_north)),
-                                visctrl(cmd_from_func(do_move_east)),
-                                visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]));
-                    pline("Unknown direction: '%s' (%s).", visctrl((char) c),
-                          note);
+                        i18n_snprintf_fit(note, sizeof note,
+                                      "use '%s', '%s', '%s', '%s' or '%s'",
+                              visctrl(cmd_from_func(do_move_west)),
+                              visctrl(cmd_from_func(do_move_south)),
+                              visctrl(cmd_from_func(do_move_north)),
+                              visctrl(cmd_from_func(do_move_east)),
+                              visctrl(gc.Cmd.spkeys[NHKF_GETPOS_PICK]));
+                        pline("Unknown direction: '%s' (%s).",
+                              visctrl((char) c), note);
+                    }
                     msg_given = TRUE;
                 } /* k => matching */
             }     /* !quitchars */

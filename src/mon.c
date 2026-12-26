@@ -5140,10 +5140,10 @@ wiz_force_cham_form(struct monst *mon)
 
     /* construct prompt in pieces */
     Sprintf(pprompt, "Change %s", noit_mon_nam(mon));
-    Sprintf(parttwo, " @ %s into what?",
-            coord_desc((int) mon->mx, (int) mon->my, buf,
-                       (iflags.getpos_coords != GPCOORDS_NONE)
-                       ? iflags.getpos_coords : GPCOORDS_MAP));
+    Snprintf(parttwo, sizeof parttwo, " @ %s into what?",
+             coord_desc((int) mon->mx, (int) mon->my, buf,
+                        (iflags.getpos_coords != GPCOORDS_NONE)
+                        ? iflags.getpos_coords : GPCOORDS_MAP));
     /* combine the two parts, not exceeding QBUFSZ-1 in overall length;
        if combined length is too long it has to be due to monster's
        name so we'll chop enough of that off to fit the second part */
