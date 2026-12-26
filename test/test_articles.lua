@@ -99,6 +99,12 @@ nh.i18n_note("il gattino", 0, 0, 3);
 check("owner, monster in the language",
       nh.i18n_owned("il gattino's ", true, "pugnale glows"),
       "il pugnale del gattino glows");
+-- the article that depends on the next letters is found again too
+nh.i18n_note("scudo", 0, 0, 0);
+local shield = nh.i18n_owned("Izchak's ", false, "scudo");
+check("owner, an article by the next letters", shield, "lo scudo di Izchak");
+check("that phrase behind a preposition", nh.i18n_format("zg2 %s", shield),
+      "dello scudo di Izchak");
 local _, r = nh.i18n_owned("your kitten's ", true, "pugnale");
 check("owner, monster in English: all English", r, -1);
 local _, r2 = nh.i18n_owned("your ", false, "gizmo");

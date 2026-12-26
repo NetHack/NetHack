@@ -2467,10 +2467,10 @@ int
 i18n_artlen(const char *np, const struct i18n_noun *m)
 {
     static const char *const kinds[] = { "the", "a", "your", "this", 0 };
-    char key[64], g[16], form[64], cls[24];
-    const char *tab, *w;
+    char key[64], g[16], form[64];
+    const char *tab, *phon;
     size_t n, best = 0;
-    int k, v;
+    int k;
 
     if (m->fixed || !i18n_hasgram
         || !i18n_word(i18n_gram("genders"), (m->gender >= 0) ? m->gender : 0,
@@ -2480,25 +2480,20 @@ i18n_artlen(const char *np, const struct i18n_noun *m)
         Snprintf(key, sizeof key, "article %s", kinds[k]);
         if (!(tab = i18n_gram(key)))
             continue;
-        /* the article for this gender and number, plain or by class */
-        for (v = 0; v < 8; ++v) {
-            if (v == 0) {
-                Snprintf(key, sizeof key, "%s%c", g, m->number ? 'p' : 's');
-            } else {
-                if (!i18n_word(i18n_gram("phonology"), v - 1, cls,
-                               sizeof cls))
-                    break;
-                if ((w = strchr(cls, '=')) != 0)
-                    cls[w - cls] = '\0';
-                Snprintf(key, sizeof key, "%s%c.%s", g,
-                         m->number ? 'p' : 's', cls);
+        /* the article for this gender and number: the plain one, then the
+           one of each class of "phonology", name=prefix,prefix,... */
+        Snprintf(key, sizeof key, "%s%c", g, m->number ? 'p' : 's');
+        for (phon = i18n_gram("phonology"); ; phon += strcspn(phon, " ")) {
+            if (i18n_value(tab, key, form, sizeof form) && *form) {
+                n = strlen(form);
+                if (n > best && !strncmp(np, form, n)
+                    && (np[n] == ' ' || form[n - 1] == '\''))
+                    best = n;
             }
-            if (!i18n_value(tab, key, form, sizeof form) || !*form)
-                continue;
-            n = strlen(form);
-            if (n > best && !strncmp(np, form, n)
-                && (np[n] == ' ' || form[n - 1] == '\''))
-                best = n;
+            if (!phon || !*(phon += strspn(phon, " ")))
+                break;
+            Snprintf(key, sizeof key, "%s%c.%.*s", g, m->number ? 'p' : 's',
+                     (int) strcspn(phon, "= "), phon);
         }
     }
     if (best && np[best] == ' ')
