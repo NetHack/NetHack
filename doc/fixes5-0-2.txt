@@ -33,6 +33,7 @@ accept 'q' response for #quit's "Really quit without saving?"
 #rub using a stack of lumps of royal jelly splits one off, then if the target
 	of #rub was ineligible or cancelled, attempting to merge it back into
 	the original stack failed and the lump became lost
+it was possible to panic in wizard mode by wishing for a wall at the map edge
 
 
 Platform- and/or Interface-Specific Fixes
