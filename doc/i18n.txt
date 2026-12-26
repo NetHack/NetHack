@@ -54,8 +54,8 @@ If there is no catalog for the language, the game says "Cannot load language
   - what the player types: names of options and of extended commands, wishes,
     the monsters named for genocide, the words looked up with '/';
   - what is meant for a bug report or for another program: impossible(),
-    panic(), errors in the configuration file, logfile, xlogfile, the causes
-    of death in the list of high scores.
+    panic(), errors in the configuration file, logfile, xlogfile, livelog,
+    the causes of death in the list of high scores.
 
 
 II.  Building with the Translations, or without Them
@@ -388,6 +388,9 @@ Advice from the first translation:
   - Avoid what has to agree with the hero, where another way to say it is as
     good; use %{u:...} elsewhere.
   - Translate a joke by a joke.
+  - The events of #chronicle, livelog_printf() in the source, say what the
+    hero did and do not say who: "killed a newt".  Find one form that can do
+    the same, and keep to it.
   - The texts that are typed stay English, so a message that asks for one
     should give the English word.
 
@@ -432,6 +435,15 @@ other languages.
   - The functions that give names do more than that: xname() makes the object
     known, some draw a random number.  A sentence rewritten for the sake of
     translations has to call them as often as before, and in the same order.
+
+  - livelog_printf() makes two lines of its arguments, one in the language
+    for #chronicle and one in English for the file livelog.  It finds the
+    English of a word or of a kind of monster by itself; the name of one
+    monster or object has to come from i18n_logmon(mon_nam, mtmp) or
+    i18n_logobj(doname, obj), with the function that makes the name.  They
+    call it twice, so it must not draw random numbers.  A text that the
+    player typed goes through i18n_logname(text, text), or the part of it
+    that reads like a name of the game would come out in English.
 
   - Changing an English message changes its key.  Change the msgid in the
     catalogs too, or tell the translators: until then it is in English.
