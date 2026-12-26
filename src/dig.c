@@ -544,7 +544,7 @@ dig(void)
         }
         if (IS_DOOR(lev->typ) && (lev->doormask & D_TRAPPED)) {
             lev->doormask = D_NODOOR;
-            b_trapped("door", NO_PART);
+            b_trapped(featname("door"), NO_PART);
             recalc_block_point(dpx, dpy);
             newsym(dpx, dpy);
         }

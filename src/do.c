@@ -1313,8 +1313,8 @@ dodown(void)
             You(is_pool(u.ux, u.uy) ? "are floating in the water."
                                     : "are floating in a bubble of air.");
         else
-            floating_above(stairs_down ? "stairs"
-                           : ladder_down ? "ladder"
+            floating_above(stairs_down ? featname("stairs")
+                           : ladder_down ? featname("ladder")
                              : surface(u.ux, u.uy));
         return ECMD_OK; /* didn't move */
     }

@@ -213,11 +213,11 @@ bhitm(struct monst *mtmp, struct obj *otmp)
                 dmg *= 2;
             if (otyp == SPE_FORCE_BOLT)
                 dmg = spell_damage_bonus(dmg);
-            hit(zap_type_text, mtmp, exclam(dmg));
+            hit(i18n_term("zap", zap_type_text, 1L), mtmp, exclam(dmg));
             (void) resist(mtmp, otmp->oclass, dmg, TELL);
         } else {
             if (!disguised_mimic)
-                miss(zap_type_text, mtmp);
+                miss(i18n_term("zap", zap_type_text, 1L), mtmp);
             learn_it = FALSE;
         }
         break;

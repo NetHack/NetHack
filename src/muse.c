@@ -1704,11 +1704,11 @@ mbhitm(struct monst *mtmp, struct obj *otmp)
             learnit = TRUE;
         } else if (rnd(20) < 10 + find_mac(mtmp)) {
             tmp = d(2, 12);
-            hit("wand", mtmp, exclam(tmp));
+            hit(i18n_term("zap", "wand", 1L), mtmp, exclam(tmp));
             (void) resist(mtmp, otmp->oclass, tmp, TELL);
             learnit = TRUE;
         } else {
-            miss("wand", mtmp);
+            miss(i18n_term("zap", "wand", 1L), mtmp);
         }
         /* need to see the wand being zapped and also the spot where the
            target is hit; don't have to see the target itself though */
@@ -3370,7 +3370,7 @@ muse_unslime(
                               : "%s is killed by the fire!", Monnam(mon));
                 xkilled(mon, XKILL_NOMSG | XKILL_NOCONDUCT);
             } else
-                monkilled(mon, "fire", AD_FIRE);
+                monkilled(mon, i18n_term("zap", "fire", 1L), AD_FIRE);
         } else {
             /* non-fatal damage occurred */
             if (vis)

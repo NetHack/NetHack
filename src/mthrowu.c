@@ -97,6 +97,8 @@ thitu(
         if (!strncmpi(name, "the ", 4) || !strncmpi(name, "an ", 3)
             || !strncmpi(name, "a ", 2))
             kprefix = KILLED_BY;
+        /* the cause of death keeps the English name, in 'knm' */
+        name = i18n_term("object", name, 1L);
     }
     onm = (obj && obj_is_pname(obj)) ? the(name)
           : (obj && obj->quan > 1L) ? name

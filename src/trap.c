@@ -6644,7 +6644,7 @@ untrap(
             if (!force && (confused || Fumbling
                            || rnd(75 + level_difficulty() / 2) > ch)) {
                 You("set it off!");
-                b_trapped("door", FINGER);
+                b_trapped(featname("door"), FINGER);
                 levl[x][y].doormask = D_NODOOR;
                 unblock_point(x, y);
                 newsym(x, y);
