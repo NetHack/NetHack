@@ -891,16 +891,12 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
             pline("%s has no extremities the leash would fit.",
                   Monnam(mtmp));
         } else if (!leashable(mtmp)) {
-            char lmonbuf[BUFSZ];
             char *lmonnam = l_monnam(mtmp);
 
-            if (cc->x != mtmp->mx || cc->y != mtmp->my) {
-                Sprintf(lmonbuf, "%s tail", s_suffix(lmonnam));
-                lmonnam = lmonbuf;
-            }
-            if (lmonnam == lmonbuf) /* a long worm's tail */
-                pline("The leash won't fit onto %s%s.",
-                      spotmon ? "your " : "", lmonnam);
+            if (cc->x != mtmp->mx || cc->y != mtmp->my) /* long worm */
+                pline(spotmon ? "The leash won't fit onto your %s tail."
+                              : "The leash won't fit onto %s tail.",
+                      s_suffix(lmonnam));
             else if (spotmon)
                 pline("The leash won't fit onto your %s.", lmonnam);
             else
@@ -1068,14 +1064,14 @@ beautiful(void)
                      : (cha >= 6) ? "homely"
                        : (cha >= 4) ? "ugly"
                          : "hideous"); /* 3 is the minimum possible */
-    return res;
+    return i18n_term("looks", res, 1L);
 }
 
 
 staticfn int
 use_mirror(struct obj *obj)
 {
-    const char *mirror, *uvisage;
+    const char *mirror;
     struct monst *mtmp;
     unsigned how_seen;
     char mlet;
@@ -1085,7 +1081,6 @@ use_mirror(struct obj *obj)
         return ECMD_CANCEL;
     invis_mirror = Invis;
     useeit = !Blind && (!invis_mirror || See_invisible);
-    uvisage = beautiful();
     mirror = simpleonames(obj); /* "mirror" or "looking glass" */
     if (obj->cursed && !rn2(2)) {
         if (!Blind)
@@ -1096,7 +1091,7 @@ use_mirror(struct obj *obj)
     }
     if (!u.dx && !u.dy && !u.dz) {
         if (!useeit) {
-            You_cant("see your %s %s.", uvisage, body_part(FACE));
+            You_cant("see your %s %s.", beautiful(), body_part(FACE));
         } else {
             if (u.umonnum == PM_FLOATING_EYE) {
                 if (Free_action) {
@@ -1125,9 +1120,10 @@ use_mirror(struct obj *obj)
             } else if (u.uhs >= WEAK) {
                 You("look undernourished.");
             } else if (Upolyd) {
-                You("look like %s.", an(pmname(&mons[u.umonnum], Ugender)));
+                You("look like %s.",
+                    an(pmname_shown(&mons[u.umonnum], Ugender)));
             } else {
-                You("look as %s as ever.", uvisage);
+                You("look as %s as ever.", beautiful());
             }
         }
         return ECMD_TIME;
@@ -1569,8 +1565,6 @@ snuff_candle(struct obj *otmp)
 
         (void) get_obj_location(otmp, &x, &y, 0);
         if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind) {
-            /* the hero's candles and those that nobody holds have whole
-               sentences; a monster's or a shop's keep the composed one */
             (void) Shk_Your(buf, otmp);
             if (candle && !strcmp(buf, "Your "))
                 pline(many ? "Your candles' flames are extinguished."
@@ -1588,10 +1582,17 @@ snuff_candle(struct obj *otmp)
                              " extinguished."
                            : "The candelabrum's candle's flame is"
                              " extinguished.");
-            else
-                pline("%s%scandle%s flame%s extinguished.", buf,
-                      (candle ? "" : "candelabrum's "), (many ? "s'" : "'s"),
-                      (many ? "s are" : " is"));
+            else { /* "Izchak's" or "The goblin's", without the blank */
+                *strrchr(buf, ' ') = '\0';
+                if (candle)
+                    pline(many ? "%s candles' flames are extinguished."
+                               : "%s candle's flame is extinguished.", buf);
+                else
+                    pline(many ? "%s candelabrum's candles' flames are"
+                                 " extinguished."
+                               : "%s candelabrum's candle's flame is"
+                                 " extinguished.", buf);
+            }
         }
         end_burn(otmp, TRUE);
         return TRUE;
@@ -2551,7 +2552,7 @@ fig_transform(anything *arg, long timeout)
     boolean cansee_spot, silent, okay_spot;
     boolean redraw = FALSE;
     boolean suppress_see = FALSE;
-    char monnambuf[BUFSZ], carriedby[BUFSZ];
+    char monnambuf[BUFSZ];
     const char *loco, *mcarry = "";
     boolean dropping, plain;
     int where = 0; /* carried by a monster, in water, in the air */
@@ -2579,7 +2580,7 @@ fig_transform(anything *arg, long timeout)
 
         /* [m_monnam() yields accurate mon type, overriding hallucination] */
         Sprintf(monnambuf, "%s", an(m_monnam(mtmp)));
-        and_vanish[0] = '\0';
+        and_vanish[0] = '\0'; /* looked up by itself, blank included */
         if ((mtmp->minvis && !See_invisible)
             || (mtmp->data->mlet == S_MIMIC
                 && M_AP_TYPE(mtmp) != M_AP_NOTHING))
@@ -2587,13 +2588,16 @@ fig_transform(anything *arg, long timeout)
 
         if (mtmp->mundetected) {
             if (hides_under(mtmp->data) && mshelter) {
-                Sprintf(and_vanish, " and %s under %s",
-                        locomotion(mtmp->data, "crawl"), doname(mshelter));
+                i18n_snprintf_fit(and_vanish, sizeof and_vanish,
+                                  " and %s under %s",
+                                  locomotion(mtmp->data, "crawl"),
+                                  doname(mshelter));
             } else if (mtmp->data->mlet == S_MIMIC
                        || mtmp->data->mlet == S_EEL) {
                 suppress_see = TRUE;
             } else
-                Strcpy(and_vanish, " and vanish");
+                Strcpy(and_vanish,
+                       i18n_gettext_fit(" and vanish", sizeof and_vanish));
         }
 
         /* a monster that does not simply drop keeps the composed
@@ -2640,19 +2644,21 @@ fig_transform(anything *arg, long timeout)
                 if (canseemon(figurine->ocarry)
                     && (!mon->wormno || cansee(mon->mx, mon->my))) {
                     mcarry = s_suffix(a_monnam(mon));
-                    Sprintf(carriedby, "%s pack", mcarry);
                     where = 0;
                 } else if (is_pool(mon->mx, mon->my)) {
-                    Strcpy(carriedby, "empty water");
                     where = 1;
                 } else {
-                    Strcpy(carriedby, "thin air");
                     where = 2;
                 }
-                if (!dropping || !plain)
-                    You_see("%s %s out of %s%s!", monnambuf, loco, carriedby,
-                            and_vanish);
-                else if (where == 0)
+                if (!dropping || !plain) {
+                    if (where == 0)
+                        You_see("%s %s out of %s pack%s!", monnambuf, loco,
+                                mcarry, and_vanish);
+                    else
+                        You_see((where == 1) ? "%s %s out of empty water%s!"
+                                             : "%s %s out of thin air%s!",
+                                monnambuf, loco, and_vanish);
+                } else if (where == 0)
                     You_see("%s drop out of %s pack!", monnambuf, mcarry);
                 else if (where == 1)
                     You_see("%s drop out of empty water!", monnambuf);
@@ -2867,19 +2873,18 @@ use_stone(struct obj *tstone)
     struct obj *obj;
     boolean do_scratch;
     const char *streak_color;
-    char stonebuf[QBUFSZ];
     int oclass;
-    boolean known;
+    boolean known, stones = (tstone->quan != 1L);
 
     /* in case it was acquired while blinded */
     if (!Blind)
         observe_object(tstone);
     known = (tstone->otyp == TOUCHSTONE && tstone->dknown
               && objects[TOUCHSTONE].oc_name_known);
-    Sprintf(stonebuf, "rub on the stone%s", plur(tstone->quan));
     /* when the touchstone is fully known, don't bother listing extra
        junk as likely candidates for rubbing */
-    if ((obj = getobj(stonebuf, known ? touchstone_ok : any_obj_ok,
+    if ((obj = getobj(stones ? "rub on the stones" : "rub on the stone",
+                      known ? touchstone_ok : any_obj_ok,
                       GETOBJ_PROMPT)) == 0)
         return ECMD_CANCEL;
 
@@ -2982,13 +2987,17 @@ use_stone(struct obj *tstone)
         break; /* default oclass */
     }
 
-    Sprintf(stonebuf, "stone%s", plur(tstone->quan));
-    if (do_scratch)
-        You("make %s%sscratch marks on the %s.",
-            streak_color ? streak_color : (const char *) "",
-            streak_color ? " " : "", stonebuf);
+    if (streak_color)
+        streak_color = i18n_term("color", streak_color, 1L);
+    if (do_scratch && !streak_color)
+        You(stones ? "make scratch marks on the stones."
+                   : "make scratch marks on the stone.");
+    else if (do_scratch)
+        You(stones ? "make %s scratch marks on the stones."
+                   : "make %s scratch marks on the stone.", streak_color);
     else if (streak_color)
-        You_see("%s streaks on the %s.", streak_color, stonebuf);
+        You_see(stones ? "%s streaks on the stones."
+                       : "%s streaks on the stone.", streak_color);
     else
         pline(scritch);
     return ECMD_TIME;
@@ -3758,7 +3767,7 @@ use_pole(struct obj *obj, boolean autohit)
                 ? featname("stone")
                 : glyph_is_cmap(glyph)
                   ? the(cmap_name(glyph_to_cmap(glyph)))
-                  : (const char *) "an unknown obstacle");
+                  : an(featname("unknown obstacle")));
         } else {
             You("miss; there is no one there to hit.");
         }
@@ -3992,14 +4001,15 @@ use_grapple(struct obj *obj)
         any.a_int = 1; /* use index+1 (can't use 0) as identifier */
         start_menu(tmpwin, MENU_BEHAVE_STANDARD);
         any.a_int++;
-        Sprintf(buf, "an object on the %s", surface(cc.x, cc.y));
+        i18n_snprintf_fit(buf, sizeof buf, "an object on the %s",
+                          surface(cc.x, cc.y));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, buf, MENU_ITEMFLAGS_NONE);
         any.a_int++;
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, "a monster", MENU_ITEMFLAGS_NONE);
         any.a_int++;
-        Sprintf(buf, "the %s", surface(cc.x, cc.y));
+        Strcpy(buf, the(surface(cc.x, cc.y)));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE, clr,
                  buf, MENU_ITEMFLAGS_NONE);
         end_menu(tmpwin, "Aim for what?");
