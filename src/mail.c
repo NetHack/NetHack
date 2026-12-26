@@ -372,7 +372,7 @@ md_rush(struct monst *md,
             SetVoice(md, 0, 80, 0);
             verbalize("This place's too crowded.  I'm outta here.");
         } else {
-            pline("%s.", Never_mind);
+            pline("%s", Never_mind);
         }
         remove_monster(fx, fy);
 
@@ -415,9 +415,10 @@ newmail(struct mail_info *info)
     message_seen = TRUE;
     if (!Deaf) {
         SetVoice(md, 0, 80, 0);
-        verbalize("%s, %s!  %s.", Hello(md), svp.plname, info->display_txt);
+        verbalize("%s, %s!  %s.", Hello(md), svp.plname,
+                  i18n_gettext(info->display_txt));
     } else {
-        pline("Message:  %s.", info->display_txt);
+        pline("Message:  %s.", i18n_gettext(info->display_txt));
     }
 
     if (info->message_typ) {
@@ -452,7 +453,7 @@ newmail(struct mail_info *info)
  give_up:
     /* deliver some classes of messages even if no daemon ever shows up */
     if (!message_seen && info->message_typ == MSG_OTHER)
-        pline("Hark!  \"%s.\"", info->display_txt);
+        pline("Hark!  \"%s.\"", i18n_gettext(info->display_txt));
 }
 
 #if !defined(UNIX) && !defined(VMS)
@@ -489,33 +490,34 @@ readmail(struct obj *otmp UNUSED)
     int i;
     enum delivery_types delivery = normal_delivery;
     const char *recipient = 0;
+    /* whole lines, so that a translation has each of them as one message */
     static const char *const junk_templates[] = {
-        "%sReport bugs to <%s>.%s", /*** must be first entry ***/
-        "Please disregard previous letter.",
-        "Welcome to NetHack.",
+        /*** must be first entry ***/
+        "It reads:  \"Report bugs to <%s>.\"",
+        "It reads:  \"Please disregard previous letter.\"",
+        "It reads:  \"Welcome to NetHack.\"",
 #ifdef AMIGA
-        "Only Amiga makes it possible.",
-        "CATS have all the answers.",
+        "It reads:  \"Only Amiga makes it possible.\"",
+        "It reads:  \"CATS have all the answers.\"",
 #endif
-        "This mail complies with the Yendorian Anti-Spam Act (YASA)",
-        "Please find enclosed a small token to represent your Owlbear",
-        "**FR33 P0T10N 0F FULL H34L1NG**",
-        "Please return to sender (Asmodeus)",
-        /* when enclosed by "It reads:  \"...\"", this is too long
-           for an ordinary 80-column display so wraps to a second line
-           (suboptimal but works correctly);
+        ("It reads:  \"This mail complies with the Yendorian Anti-Spam Act"
+         " (YASA)\""),
+        ("It reads:  \"Please find enclosed a small token to represent your"
+         " Owlbear\""),
+        "It reads:  \"**FR33 P0T10N 0F FULL H34L1NG**\"",
+        "It reads:  \"Please return to sender (Asmodeus)\"",
+        /* this is too long for an ordinary 80-column display so wraps to
+           a second line (suboptimal but works correctly);
            dollar sign and fractional zorkmids are inappropriate within
            nethack but are suitable for typical dysfunctional spam mail */
-        ("Buy a potion of gain level for only $19.99! "
-         " Guaranteed to be blessed!"),
-        /* DEVTEAM_URL will be substituted for 2nd "%s";
+        ("It reads:  \"Buy a potion of gain level for only $19.99! "
+         " Guaranteed to be blessed!\""),
+        /* DEVTEAM_URL will be substituted for "%s";
            terminating punctuation (formerly "!") has deliberately been
            omitted so that it can't be mistaken for part of the URL
-           (unfortunately that is still followed by a closing quote--in
-           the pline below, not the data here) */
-        "%sInvitation: Visit the NetHack web site at %s%s"
+           (unfortunately that is still followed by a closing quote) */
+        "It reads:  \"Invitation: Visit the NetHack web site at %s\""
     };
-    const char *const it_reads = "It reads:  \"";
 
     i = rn2(SIZE(junk_templates));
     if (strchr(junk_templates[i], '%')) {
@@ -534,9 +536,9 @@ readmail(struct obj *otmp UNUSED)
         pline("Unfortunately you cannot see what it says.");
     } else {
         if (delivery == subst_delivery)
-            pline(junk_templates[i], it_reads, recipient, "\"");
+            pline(junk_templates[i], recipient);
         else if (delivery == normal_delivery)
-            pline("%s%s\"", it_reads, junk_templates[i]);
+            pline1(junk_templates[i]);
     }
 }
 
@@ -786,7 +788,7 @@ readmail(struct obj *otmp)
     if (!cmd || !*cmd)
         cmd = "SPAWN";
 
-    Sprintf(qbuf, "System command (%s)", cmd);
+    (void) i18n_snprintf_fit(qbuf, sizeof qbuf, "System command (%s)", cmd);
     getlin(qbuf, buf);
     if (*buf != '\033') {
         for (p = eos(buf); p > buf; *p = '\0')

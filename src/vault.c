@@ -430,7 +430,6 @@ invault(void)
            otherwise the hero wouldn't be able to push one to follow the
            guard out of the vault because that guard would be in its way */
         if ((otmp = sobj_at(BOULDER, guard->mx, guard->my)) != 0) {
-            void (*func)(const char *, ...) PRINTF_F_PTR(1, 2);
             const char *bname = simpleonames(otmp);
             int bcnt = 0;
 
@@ -439,10 +438,12 @@ invault(void)
                 fracture_rock(otmp);
                 otmp = sobj_at(BOULDER, guard->mx, guard->my);
             } while (otmp);
+            bname = (bcnt == 1) ? an(bname) : makeplural(bname);
             /* You_hear() will handle Deaf/!Deaf */
-            func = !Blind ? You_see : You_hear;
-            (*func)("%s shatter.",
-                    (bcnt == 1) ? an(bname) : makeplural(bname));
+            if (!Blind)
+                You_see("%s shatter.", bname);
+            else
+                You_hear("%s shatter.", bname);
         }
         spotted = canspotmon(guard);
         if (spotted) {
@@ -879,10 +880,9 @@ staticfn void
 gd_letknow(struct monst *grd)
 {
     if (!cansee(grd->mx, grd->my) || !mon_visible(grd))
-        You_hear("%s.",
-                    m_carrying(grd, TIN_WHISTLE)
-                        ? "the shrill sound of a guard's whistle"
-                        : "angry shouting");
+        You_hear(m_carrying(grd, TIN_WHISTLE)
+                    ? "the shrill sound of a guard's whistle."
+                    : "angry shouting.");
     else
         You(um_dist(grd->mx, grd->my, 2)
                 ? "see %s approaching."
@@ -1239,9 +1239,11 @@ paygd(boolean silently)
             pline("%s remits your gold to the vault.", Monnam(grd));
         gdx = svr.rooms[EGD(grd)->vroom].lx + rn2(2);
         gdy = svr.rooms[EGD(grd)->vroom].ly + rn2(2);
-        Sprintf(buf, "To Croesus: here's the gold recovered from %s the %s.",
-                svp.plname,
-                pmname(&mons[u.umonster], flags.female ? FEMALE : MALE));
+        (void) i18n_snprintf_fit(buf, sizeof buf,
+                  "To Croesus: here's the gold recovered from %s the %s.",
+                  svp.plname,
+                  pmname_shown(&mons[u.umonster],
+                               flags.female ? FEMALE : MALE));
         make_grave(gdx, gdy, buf);
     }
     for (coins = gi.invent; coins; coins = nextcoins) {
