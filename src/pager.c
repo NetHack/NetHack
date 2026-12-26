@@ -149,7 +149,8 @@ self_lookat(char *outbuf)
                           ", chained to %s",
                           uball ? ansimpleoname(uball) : "nothing?");
     if (u.utrap) /* bear trap, pit, web, in-floor, in-lava, tethered */
-        Sprintf(eos(outbuf), ", %s", trap_predicament(trapbuf, 0, FALSE));
+        Strcat(outbuf, trap_predicament(trapbuf, sizeof trapbuf, -1,
+                                        (const char *) 0));
     return outbuf;
 }
 

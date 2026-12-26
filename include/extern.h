@@ -1315,7 +1315,7 @@ extern void enlightenment(int, int);
 extern const char *enl_line_i18n(const char *, const char *, const char *,
                                  char *, size_t) NONNULLARG14;
 extern void youhiding(boolean, int);
-extern char *trap_predicament(char *, int, boolean) NONNULLARG1;
+extern char *trap_predicament(char *, size_t, int, const char *) NONNULLARG1;
 extern int doconduct(void);
 extern void show_conduct(int);
 extern void record_achievement(schar);
@@ -2314,6 +2314,7 @@ extern char *Yname2(struct obj *) NONNULL NONNULLARG1;
 extern char *ysimple_name(struct obj *) NONNULL NONNULLARG1;
 extern char *Ysimple_name2(struct obj *) NONNULL NONNULLARG1;
 extern char *owned_name(struct obj *, const char *) NONNULL NONNULLARG12;
+extern char *whose_name(const char *, const char *) NONNULL NONNULLARG12;
 extern char *my_your_name(struct obj *obj) NONNULL NONNULLARG1;
 extern char *simpleonames(struct obj *) NONNULL NONNULLARG1;
 extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;

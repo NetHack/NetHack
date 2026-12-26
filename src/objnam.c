@@ -2689,6 +2689,29 @@ owned_name(struct obj *obj, const char *name)
 
     return strncat(outbuf, name, BUFSZ - 1 - Strlen(outbuf));
 }
+
+/* "the pony's saddle" from "the pony" and "saddle", for a caller that has
+   the owner's name; in the language when both are phrases of it */
+char *
+whose_name(const char *owner, const char *name)
+{
+    char *outbuf = nextobuf(), pre[BUFSZ], engbuf[BUFSZ];
+
+    Sprintf(pre, "%s ", s_suffix(owner));
+    if (!i18n_names() || i18n_owned(pre, TRUE, name, outbuf, BUFSZ) < 1) {
+        /* English, or an owner whose name is no phrase of the language, or
+           one whose saddle has no name in it: then both in English */
+        if (i18n_english(owner, engbuf, sizeof engbuf)) {
+            i18n_names_suspend(1);
+            Sprintf(pre, "%s ", s_suffix(the(engbuf)));
+            i18n_names_suspend(-1);
+        }
+        if (i18n_english(name, engbuf, sizeof engbuf))
+            name = engbuf;
+        Snprintf(outbuf, BUFSZ, "%s%s", pre, name);
+    }
+    return outbuf;
+}
 /* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
 char *
 my_your_name(struct obj *obj)
