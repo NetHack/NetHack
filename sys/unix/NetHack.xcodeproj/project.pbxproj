@@ -1411,19 +1411,21 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"\"$(BUILT_PRODUCTS_DIR)/recover\"",
 			);
 			name = "Copy recover";
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(NH_UTIL_DIR}/recover",
+				"\"$(NH_UTIL_DIR}/recover\"",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cp \"${BUILT_PRODUCTS_DIR}\"/recover \"${NH_UTIL_DIR}\"/recover\n";
+			shellScript = "cp \"${BUILT_PRODUCTS_DIR}/recover\" \"${NH_UTIL_DIR}/recover\"\n";
 		};
 		059660C52C80B1A000398EDE /* Codesign recover */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
