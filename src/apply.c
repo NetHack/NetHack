@@ -567,9 +567,11 @@ magic_whistled(struct obj *obj)
          shiftbuf[BUFSZ + sizeof "shifts location"],
          appearbuf[BUFSZ + sizeof "appears"],
          disappearbuf[BUFSZ + sizeof "disappears"];
+    const char *part[3]; /* the clauses of the cumulative message */
     boolean oseen, nseen,
             already_discovered = objects[obj->otyp].oc_name_known != 0;
-    int omx, omy, shift = 0, appear = 0, disappear = 0, trapped = 0;
+    int omx, omy, shift = 0, appear = 0, disappear = 0, trapped = 0,
+        parts = 0;
 
     /* stasis prevents magic-whistling */
     if (svl.level.flags.stasis_until >= svm.moves)
@@ -640,14 +642,17 @@ magic_whistled(struct obj *obj)
                 mnam = y_monnam(mtmp);
                 if (oseen) {
                     if (++shift == 1)
-                        Sprintf(shiftbuf, "%s shifts location", mnam);
+                        i18n_snprintf_fit(shiftbuf, sizeof shiftbuf,
+                                          "%s shifts location", mnam);
                 } else {
                     if (++appear == 1)
-                        Sprintf(appearbuf, "%s appears", mnam);
+                        i18n_snprintf_fit(appearbuf, sizeof appearbuf,
+                                          "%s appears", mnam);
                 }
             } else if (oseen) {
                 if (++disappear == 1)
-                    Sprintf(disappearbuf, "%s disappears", mnam);
+                    i18n_snprintf_fit(disappearbuf, sizeof disappearbuf,
+                                      "%s disappears", mnam);
             }
         }
     }
@@ -670,7 +675,6 @@ magic_whistled(struct obj *obj)
      * and greatly reduce verbosity for multiple pets regardless of
      * each one's case.
      */
-    buf[0] = '\0';
     if (!already_discovered) {
         /* message(s) were handled by rloc(); if only noticeable change was
            pet(s) disappearing, the magic whistle won't become discovered */
@@ -687,15 +691,19 @@ magic_whistled(struct obj *obj)
                             : "many")
         /* magic whistle is already discovered so rloc() message(s)
            were suppressed above; if any discernible relocation occurred,
-           construct a message now and issue it below */
+           construct a message now and issue it below; a clause with a
+           number is looked up whole ("three others appear"), as there
+           are few of them */
         if (shift > 0) {
-            if (shift > 1)
+            if (shift > 1) {
                 Sprintf(shiftbuf, "%s creatures shift locations",
                         HowMany(shift));
-            copynchars(buf, upstart(shiftbuf), (int) sizeof buf - 1);
+                part[parts++] = i18n_gettext(shiftbuf);
+            } else
+                part[parts++] = shiftbuf;
         }
         if (appear > 0) {
-            if (appear > 1)
+            if (appear > 1) {
                 /* shift==0: N creatures appear;
                    shift==1: Foo shifts location and N other creatures appear;
                    shift >1: M creatures shift locations and N others appear */
@@ -703,31 +711,25 @@ magic_whistled(struct obj *obj)
                         (shift == 0) ? "creatures"
                         : (shift == 1) ? "other creatures"
                           : "others");
-            if (shift == 0)
-                copynchars(buf, upstart(appearbuf), (int) sizeof buf - 1);
-            else
-                Snprintf(eos(buf), sizeof buf - strlen(buf), "%s %s",
-                         /* to get here:  appear > 0 and shift != 0,
-                            so "shifters, appearers" if disappear != 0
-                            with ", and disappearers" yet to be appended,
-                            or "shifters and appearers" otherwise */
-                         disappear ? "," : " and", appearbuf);
+                part[parts++] = i18n_gettext(appearbuf);
+            } else
+                part[parts++] = appearbuf;
         }
         if (disappear > 0) {
-            if (disappear > 1)
+            if (disappear > 1) {
                 Sprintf(disappearbuf, "%s %s disappear", HowMany(disappear),
                         (shift == 0 && appear == 0) ? "creatures"
                         : (shift < 2 && appear < 2) ? "other creatures"
                           : "others");
-            if (shift + appear == 0)
-                copynchars(buf, upstart(disappearbuf), (int) sizeof buf - 1);
-            else
-                Snprintf(eos(buf), sizeof buf - strlen(buf), "%s and %s",
-                         (shift && appear) ? "," : "", disappearbuf);
+                part[parts++] = i18n_gettext(disappearbuf);
+            } else
+                part[parts++] = disappearbuf;
+        }
+        if (parts) {
+            i18n_list(buf, sizeof buf, part, parts);
+            pline("%s.", upstart(buf));
         }
     }
-    if (*buf)
-        pline("%s.", buf);
     return;
 }
 

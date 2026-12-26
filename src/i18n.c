@@ -1311,6 +1311,29 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
+/* put the num phrases of part[], at most four, in one, with the commas and
+   the "and" of the language; buf must have room for the English */
+void
+i18n_list(char *buf, size_t siz, const char *const *part, int num)
+{
+    switch (num) {
+    case 4:
+        i18n_snprintf_fit(buf, siz, "%s, %s, %s, and %s",
+                          part[0], part[1], part[2], part[3]);
+        break;
+    case 3:
+        i18n_snprintf_fit(buf, siz, "%s, %s, and %s",
+                          part[0], part[1], part[2]);
+        break;
+    case 2:
+        i18n_snprintf_fit(buf, siz, "%s and %s", part[0], part[1]);
+        break;
+    default:
+        copynchars(buf, (num == 1) ? part[0] : "", (int) siz - 1);
+        break;
+    }
+}
+
 /* ---- grammar ---- */
 
 /* the catalog's grammar entry 'name' (msgctxt "grammar"), or Null */

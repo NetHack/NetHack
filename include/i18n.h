@@ -70,6 +70,8 @@ extern int i18n_vsnprintf_at(char *, size_t, const char *, int, const char *,
 extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
 extern int i18n_snprintf_fit(char *, size_t, const char *,
                              ...) PRINTF_F(3, 4);
+/* up to four phrases in one: "A", "A and B", "A, B, and C"... */
+extern void i18n_list(char *, size_t, const char *const *, int);
 
 /* grammar: what is known about a noun phrase the game produced */
 struct i18n_noun {
