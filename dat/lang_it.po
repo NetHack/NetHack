@@ -1,6 +1,73 @@
 # NetHack 5.0	lang_it.po
 # Copyright (c) Gabriele Brosulo, 2026.
 # NetHack may be freely redistributed.  See license for details.
+#
+# Italian messages for NetHack, used with OPTIONS=language:it.  How to write
+# an entry, and how to start another language from this file: doc/i18n.txt.
+msgid ""
+msgstr ""
+"Project-Id-Version: NetHack 5.0\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ---- Grammar: read by the game (src/i18n.c), not shown to the player ----
+#. The gender tags, space separated, in the order used everywhere else: a noun's translation starts with one of them as {tag}, and a selector with as many forms as there are genders chooses by gender. 'm' and 'f' are also taken for the hero's and the monsters' sexes.
+msgctxt "grammar"
+msgid "genders"
+msgstr "m f"
+
+#. The order of the forms in a selector %{1:a|b|c|d}: one class for each gender and number, a gender tag followed by s or p (ms fs mp fp). A selector with exactly as many forms as genders chooses by gender only.
+msgctxt "grammar"
+msgid "agreement"
+msgstr "ms fs mp fp"
+
+#. Classes of word beginnings that choose the form of an article, tried in order: name=prefix,prefix,... separated by spaces.
+msgctxt "grammar"
+msgid "phonology"
+msgstr ""
+"impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn,ts "
+"vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
+
+#. The definite article by gender, number and class of the word that follows: ms=il ms.impure=lo ... Keys are a class of 'agreement', optionally followed by .phonology-class; '_' stands for a space.
+msgctxt "grammar"
+msgid "article the"
+msgstr ""
+"ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli "
+"mp.vowel=gli fp=le"
+
+#. The indefinite article, same format as 'article the'.
+msgctxt "grammar"
+msgid "article a"
+msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
+
+#. Possessive article for %{your}s, same format; a translation may ask for any other kind (lower-case letters) the catalog defines. An article of two words is written with '_': ms=il_tuo fs=la_tua.
+msgctxt "grammar"
+msgid "article your"
+msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
+
+#. Demonstrative article for %{this}s, same format.
+msgctxt "grammar"
+msgid "article this"
+msgstr "ms=questo fs=questa mp=questi fp=queste"
+
+#. Preposition plus article, contracted: prep+article=result, separated by spaces (di+il=del). Used by %{the:di}s and %{:di}s. An article of two words is written with '_' on both sides: di+la_tua=della_tua.
+msgctxt "grammar"
+msgid "contractions"
+msgstr ""
+"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
+"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
+"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
+"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
+"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
+"su+la=sulla su+i=sui su+gli=sugli su+le=sulle di+il_tuo=del_tuo "
+"di+la_tua=della_tua di+i_tuoi=dei_tuoi di+le_tue=delle_tue a+il_tuo=al_tuo "
+"a+la_tua=alla_tua a+i_tuoi=ai_tuoi a+le_tue=alle_tue da+il_tuo=dal_tuo "
+"da+la_tua=dalla_tua da+i_tuoi=dai_tuoi da+le_tue=dalle_tue in+il_tuo=nel_tuo "
+"in+la_tua=nella_tua in+i_tuoi=nei_tuoi in+le_tue=nelle_tue su+il_tuo=sul_tuo "
+"su+la_tua=sulla_tua su+i_tuoi=sui_tuoi su+le_tue=sulle_tue"
 
 #: src/dokick.c:241
 msgid "There is something hidden here."
@@ -950,29 +1017,6 @@ msgstr "un castello"
 msgid "the Wizard of Yendor's tower"
 msgstr "la torre del Mago di Yendor"
 
-# Italian messages for NetHack.
-#
-# Usage: OPTIONS=language:it in the config file or NETHACKOPTIONS.
-#
-# Format: a subset of GNU gettext PO, UTF-8.  The msgid is the English
-# message exactly as it reaches the message window, prefix included:
-# You("hit %s.") is looked up as "You hit %s.".  A translation may drop an
-# argument or reorder them with %1$s, %2$s; it may not use a conversion
-# of a different type than the English one (see src/i18n.c).  Anything
-# untranslated stays English.
-#
-# This file is a starting set, not a complete translation.
-
-msgid ""
-msgstr ""
-"Project-Id-Version: NetHack 5.0\n"
-"Language: it\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-
-# --- dungeon names: batch-01.po
 #. a dungeon of dat/dungeon.lua
 #. dungeon name: dat/dungeon.lua, dungeons[].dname; also the quest's %Z
 #: dat/dungeon.lua:8
@@ -11927,7 +11971,6 @@ msgstr "Smetti di mangiare %s."
 msgid "You stop wiping off your %s."
 msgstr "Smetti di pulirti %{the}1$s."
 
-# allmain.c, lock.c
 #. %1$s = i18n_term("occupation", go.occtxt, 1L)
 #. %1$s = i18n_term("occupation", lock_action(), 1L)
 #: src/allmain.c:708 src/lock.c:133
@@ -11935,7 +11978,6 @@ msgstr "Smetti di pulirti %{the}1$s."
 msgid "You stop %s."
 msgstr "Smetti di %s."
 
-# ===== second pass: menu, prompt and putstr strings not used by pline =====
 #. prompt
 #: src/allmain.c:856
 msgid "Continue rerolling?"
@@ -11946,9 +11988,6 @@ msgstr "Vuoi continuare a ripetere il sorteggio?"
 msgid "NetHack is filmed in front of an undead studio audience."
 msgstr "NetHack è girato davanti a un pubblico di non morti in studio."
 
-# Arguments are the greeting, the hero's name and the role description in
-# English; until the grammar interface exists the last one is left out
-# rather than shown half-translated.
 #. buffer
 #. %1$s = Hello((struct monst *) 0), %2$s = svp.plname, %3$s = buf
 #: src/allmain.c:959
@@ -12627,8 +12666,6 @@ msgstr "Il guinzaglio %{:di}1$s si spezza!"
 msgid "The %s fogs up and doesn't reflect!"
 msgstr "%{^the}1$s si appanna e non riflette!"
 
-# --- second frequency sweep: batch-05.po
-# plain messages that the catalog lacked
 #. whole message given as the argument of "%s"
 #. whole message given to pline1()
 #: src/apply.c:1043 src/apply.c:1674 src/apply.c:1689 src/apply.c:2311
@@ -15084,7 +15121,6 @@ msgstr "Sogni di sentirti senza peso per un momento."
 msgid "Suddenly %s out."
 msgstr "All'improvviso %{}1$s cad%{1:e|e|ono|ono} fuori."
 
-# --- plain strings of the engine
 #. whole message given as the argument of "%s"
 #. whole message given to pline1()
 #: src/artifact.c:2034 src/artifact.c:2083 src/cmd.c:3950 src/detect.c:1304
@@ -18001,7 +18037,6 @@ msgstr "Sfondi la porta con %{the}1$s."
 msgid "The debris from your digging comes to life!"
 msgstr "I detriti del tuo scavo prendono vita!"
 
-# dig.c
 #. whole message given to pline1()
 #: src/dig.c:534
 msgid "You cut down the tree."
@@ -19171,7 +19206,6 @@ msgstr "Sogni di sentire l'anello rimbalzare lungo il tubo di scarico."
 msgid "The sink backs up, leaving %s."
 msgstr "Il lavello trabocca, lasciando %s."
 
-# do.c canletgo
 #: src/do.c:669
 msgid "You cannot drop something you are wearing."
 msgstr "Non puoi lasciare cadere qualcosa che indossi."
@@ -19757,7 +19791,6 @@ msgstr "Senti calare la pressione."
 msgid "You dream that you feel less hassled."
 msgstr "Sogni di sentire calare la pressione."
 
-# do.c dowipe
 #. %1$s = body_part(FACE) [body part: noun]
 #: src/do.c:2432
 #, c-format
@@ -19772,7 +19805,6 @@ msgstr "Aspettare non sembra una buona idea in questo momento."
 msgid "Searching doesn't feel like a good idea right now."
 msgstr "Cercare non sembra una buona idea in questo momento."
 
-# do.c heal_legs
 #. FRAGMENT?
 #. %1$s = legs, %2$s = vtense(legs, "feel")
 #: src/do.c:2498
@@ -20752,7 +20784,6 @@ msgstr "Non indossi più %s."
 msgid "You are now wearing %s around your %s."
 msgstr "Ora indossi %1$s attorno %{the:a}2$s."
 
-# do_wear.c
 #. %1$s = named
 #: src/do_wear.c:98
 #, c-format
@@ -21601,7 +21632,6 @@ msgstr ""
 msgid "You are no longer wielding either weapon."
 msgstr "Non impugni più nessuna delle due armi."
 
-# wield.c, hack.c
 #. %1$s = i18n_gettext(empty_handed())
 #. %1$s = i18n_gettext(predicament)
 #. %1$s = an(pmname(&mons[u.umonnum], Ugender))
@@ -22209,7 +22239,6 @@ msgstr "Sogni di sentire un attutito scricchiolio."
 msgid "You caused %ld %s worth of damage!"
 msgstr "Hai causato danni per un valore di %ld %s!"
 
-# --- damage (dokick.c, zap.c)
 #. %1$s = shkname(shkp), %2$d = loss, %3$s = currency(loss) [currency: noun]
 #. %1$s = shkname(shkp), %2$ld = debt, %3$s = currency(debt)
 #: src/dokick.c:495
@@ -23216,7 +23245,6 @@ msgstr "L'oro colpisce %{the}1$s."
 msgid "      The castle (play 5-note tune to open or close drawbridge)."
 msgstr "      Il castello (suona una melodia di 5 note per aprire o chiudere il ponte levatoio)."
 
-# --- second frequency sweep: batch-03.po
 # dungeon.c print_mapseen(): the lines start with the six blanks of PREFIX
 #. FRAGMENT?
 #. overview line that starts with PREFIX
@@ -23505,7 +23533,6 @@ msgstr "      Santuario di Moloch."
 msgid "%s: levels %d to %d"
 msgstr "%1$s: livelli da %2$d a %3$d"
 
-# dungeon.c print_mapseen
 #. buffer
 #: src/dungeon.c:3624
 #, c-format
@@ -23913,7 +23940,6 @@ msgstr "Ti strozzi, ma riprendi il controllo."
 msgid "You stuff yourself and then vomit voluminously."
 msgstr "Ti ingozzi e poi vomiti copiosamente."
 
-# eat.c
 #: src/eat.c:275
 msgid "You choke over your food."
 msgstr "Ti strozzi con il cibo."
@@ -25702,7 +25728,6 @@ msgstr "Tu e %s"
 msgid " and %s"
 msgstr " e %s"
 
-# end.c disclose
 #. prompt
 #: src/end.c:636
 msgid "Do you want your possessions identified?"
@@ -27044,7 +27069,6 @@ msgstr "Senti la tua esperienza crescere."
 msgid "You dream that you feel more experienced."
 msgstr "Sogni di sentire la tua esperienza crescere."
 
-# exper.c
 #: src/exper.c:350
 #, c-format
 msgid "Welcome to experience level %d."
@@ -27919,7 +27943,6 @@ msgstr "Non vedi %s."
 msgid "You cannot detect %s."
 msgstr "Non rilevi %s."
 
-# getpos.c
 #. %1$s = visctrl(gc.Cmd.spkeys[NHKF_GETPOS_HELP])
 #: src/getpos.c:844
 #, c-format
@@ -28860,7 +28883,6 @@ msgstr "una bolla d'aria"
 msgid "nothing"
 msgstr "il vuoto"
 
-# hack.c domove_fight_empty
 #. %1$s = buf
 #: src/hack.c:2321
 #, c-format
@@ -29402,7 +29424,6 @@ msgstr "Elfo, la tua forza vitale si sta esaurendo."
 msgid "You can't do that while carrying so much stuff."
 msgstr "Non puoi farlo mentre porti così tanta roba."
 
-# --- second frequency sweep: batch-04.po
 # the High Priest(ess)
 #. a template i18n_mon.c applies
 #: src/i18n_mon.c:70
@@ -32005,7 +32026,6 @@ msgstr " Eri %{u:cieco|cieca} di tua volontà."
 msgid " You had not wished for any artifacts."
 msgstr " Non hai desiderato nessun artefatto."
 
-# --- plain texts (menus, prompts, sentences with real English formats)
 #. buffer
 #. %1$s = tmpbuf, %2$s = urole_shown(Upolyd ? u.mfemale : flags.female)
 #. %1$s = name, %2$s = role
@@ -32679,7 +32699,6 @@ msgstr " La raccolta automatica era attiva, ma temporaneamente sospesa dentro il
 msgid " You were nominally aligned."
 msgstr " Eri allineat%{u:o|a} solo di nome."
 
-# --- second frequency sweep: batch-02.po
 #. FRAGMENT?
 #. ^X or #conduct line
 #. enlightenment line no Flow follows
@@ -38365,7 +38384,6 @@ msgstr "Cosa vuoi riporre %{the:in}1$s?"
 msgid "You don't have anything else to %s."
 msgstr "Non hai nient'altro da %s."
 
-# --- item questions
 #. buffer
 #. %1$s = word
 #: src/invent.c:1935 src/invent.c:1992
@@ -38562,7 +38580,6 @@ msgid "Persistent inventory display is not supported by '%s'."
 msgstr ""
 "La visualizzazione permanente dell'inventario non è supportata da '%s'."
 
-# invent.c prinv()
 #. FRAGMENT?
 #. buffer
 #: src/invent.c:2951
@@ -38872,7 +38889,6 @@ msgstr "Tasti per capire cosa c'è sopra."
 msgid "But you can't reach it!"
 msgstr "Ma non ci arrivi!"
 
-# invent.c look_here
 #: src/invent.c:4294
 msgid "You try to feel what is floating here."
 msgstr "Cerchi di sentire al tatto cosa fluttua qui."
@@ -38945,7 +38961,6 @@ msgstr "Qui ci sono una nube di gas velenoso e %1$s."
 msgid "There is a vapor cloud and %s here."
 msgstr "Qui ci sono una nube di vapore e %1$s."
 
-# ---- Messages with a noun argument (M3 slice) ----
 #. %1$s = doname_with_price(otmp)
 #: src/invent.c:4333
 #, c-format
@@ -39043,7 +39058,6 @@ msgstr "Non indossi alcuna armatura."
 msgid "You are not wearing armor but have %s embedded in your skin."
 msgstr "Non indossi armature, ma hai %1$s incastonat%{1:o|a|i|e} nella pelle."
 
-# invent.c doprgold
 #: src/invent.c:4636
 msgid "Your wallet is empty."
 msgstr "Il tuo portafoglio è vuoto."
@@ -39734,7 +39748,6 @@ msgstr "Sul ponte levatoio non vedi nessuna serratura."
 msgid "You feel no lock on the drawbridge."
 msgstr "Sul ponte levatoio non senti nessuna serratura."
 
-# lock.c
 #: src/lock.c:591 src/lock.c:859 src/lock.c:1021 src/trap.c:6414
 msgid "You see no door there."
 msgstr "Lì non vedi nessuna porta."
@@ -39864,7 +39877,6 @@ msgstr "Laggiù senti qualcosa da frugare."
 msgid "Seems like something lootable over there."
 msgstr "Laggiù sembra esserci qualcosa da frugare."
 
-# lock.c doopen (the broken and doorway ones exist)
 #: src/lock.c:875
 msgid "This door is already open."
 msgstr "Questa porta è già aperta."
@@ -47796,7 +47808,6 @@ msgstr "Non ho mai sentito parlare di cose simili."
 msgid "Please move the cursor to %s."
 msgstr "Sposta il cursore su %s."
 
-# pager.c farlook
 #. text
 #: src/pager.c:2067 src/pager.c:2069
 msgid "a monster, object or location"
@@ -48299,7 +48310,6 @@ msgstr "Oggetti noti come non maledetti"
 msgid "Items of unknown Bless/Curse status"
 msgstr "Oggetti di stato benedetto/maledetto sconosciuto"
 
-# pickup.c
 #. buffer
 #. %1$s = doname(find_justpicked(olist))
 #: src/pickup.c:1457
@@ -48307,7 +48317,6 @@ msgstr "Oggetti di stato benedetto/maledetto sconosciuto"
 msgid "Just picked up: %s"
 msgstr "Appena raccolto: %s"
 
-# pickup.c
 #. menu
 #: src/pickup.c:1464
 msgid "Items you just picked up"
@@ -48741,8 +48750,6 @@ msgstr "Qui non trovi nient'altro da frugare."
 msgid "You don't find anything else there to loot."
 msgstr "Lì non trovi nient'altro da frugare."
 
-# --- sweep part 2
-# pickup.c loot
 #: src/pickup.c:2363 src/pickup.c:2369
 msgid "You don't find anything here to loot."
 msgstr "Qui non trovi nulla da frugare."
@@ -49041,7 +49048,6 @@ msgstr "Non puoi rovesciarne uno mentre porti così tanta roba."
 msgid "You can't tip it while carrying so much."
 msgstr "Non puoi rovesciare il contenitore mentre porti così tanta roba."
 
-# pickup.c menu_loot()
 #. buffer
 #. %1$s = thesimpleoname(obj)
 #: src/pickup.c:3458
@@ -52757,7 +52763,6 @@ msgstr "Al tuo sacrificio spuntano ali e un'elica e se ne va rombando!"
 msgid "Your sacrifice puffs up, swelling bigger and bigger, and pops!"
 msgstr "Il tuo sacrificio si gonfia sempre di più e scoppia!"
 
-# --- second frequency sweep: batch-01.po
 # pray.c godvoice(): one format for each verb
 #. %1$s = align_gname(g_align), %2$s = words
 #: src/pray.c:1454
@@ -53100,7 +53105,6 @@ msgstr "\"Usa con saggezza il mio dono!\""
 msgid "You are too impaired to perform the rite."
 msgstr "Le tue condizioni ti impediscono di compiere il rito."
 
-# pray.c
 #: src/pray.c:1874
 msgid "You are not on an altar."
 msgstr "Non sei su un altare."
@@ -55326,14 +55330,12 @@ msgstr "Inizia un nuovo personaggio"
 msgid "Never mind (quit)"
 msgstr "Lascia perdere (esci)"
 
-# --- roles: context "role", key = roles[].name.m or .f; one form for each sex
 #. roles[].name.m
 #: src/role.c:31
 msgctxt "role"
 msgid "Archeologist"
 msgstr "{m}Archeologo|{f}Archeologa"
 
-# --- rank titles: context "rank", key = roles[].rank[].m or .f
 #. roles[].rank[].m
 #: src/role.c:32
 msgctxt "rank"
@@ -56480,7 +56482,6 @@ msgstr "l'Occhio dell'Aethiopica"
 msgid "human"
 msgstr "umano"
 
-# --- races
 #. races[].noun
 #: src/role.c:583
 msgctxt "race"
@@ -56608,7 +56609,6 @@ msgstr "{f}stirpe orchesca"
 msgid "male"
 msgstr "maschile"
 
-# --- genders and alignments
 #. genders[].adj
 #: src/role.c:689
 msgctxt "gender"
@@ -56670,7 +56670,6 @@ msgctxt "role"
 msgid "character"
 msgstr "{m}personaggio"
 
-# --- whole formats that only a translation uses (context "rolefmt")
 #. a whole sentence made with i18n_pformat()
 #. %1$s = tr, %2$s = (plsel_who.gend >= 0) ? gender_shown(plsel_who.gend) : "", %3$s = (plsel_who.role < 0) ? "" : adj, %4$s = noun
 #. %1$s = alignment adjective, %2$s = gender adjective, %3$s = race adjective (the race noun in the noun's place if no role), %4$s = role noun or race noun or "character"; the English code builds this phrase another way
@@ -56856,7 +56855,6 @@ msgctxt "greeting"
 msgid "Salutations"
 msgstr "Salve"
 
-# --- greetings (Hello() and Goodbye() of role.c)
 #. looked up directly
 #: src/role.c:2366
 msgctxt "greeting"
@@ -56962,7 +56960,6 @@ msgstr "Seleziona tutto ciò che vale"
 msgid "Pick all that apply and/or unpick any that no longer apply"
 msgstr "Seleziona tutto ciò che vale e/o deseleziona ciò che non vale più"
 
-# --- words of the selection prompt and of the attributes screen
 #. a text of the role selection
 #: src/role.c:3045
 msgctxt "plsel"
@@ -57259,7 +57256,6 @@ msgstr "%s sta passando in rassegna l'elenco dell'inventario."
 msgid "The atmosphere at %s %s seems unwelcoming."
 msgstr "L'atmosfera %{the:in}2$s di %{-}1$s sembra ostile."
 
-# --- entering a shop (src/shk.c, u_entered_shop)
 #. FRAGMENT?
 #. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = shtypename(rt - SHOPBASE)
 #. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = s_suffix(shkname(shkp)), %4$s = the shop type
@@ -57562,7 +57558,6 @@ msgstr "%s non è interessat%{1:o|a|i|e} al tuo pagamento."
 msgid "%s is too far to receive your payment."
 msgstr "Sei troppo lontan%{u:o|a} da %s per pagare."
 
-# --- paying (dopay and the functions it calls)
 #: src/shk.c:1872
 msgid "You can't see anyone there."
 msgstr "Non vedi nessuno lì."
@@ -57602,7 +57597,6 @@ msgstr "Sembra che tu non abbia oro."
 msgid "You give %s the %ld %s %s asked for."
 msgstr "Dai a %1$s %2$ld %3$s, come richiesto."
 
-# --- the coin of the buy and sell messages
 #. a coin a shop message names (coinword(), shk_names_obj())
 #: src/shk.c:1920 src/shk.c:2347 src/shk.c:2460 src/shk.c:3502 src/shk.c:3504
 #: src/shk.c:4282
@@ -57736,7 +57730,6 @@ msgstr "Quel debito è compensato in parte dal tuo credito."
 msgid "You pay the remainder."
 msgstr "Paghi il resto."
 
-# --- thanks and credit
 #. %1$s = s_suffix(shkname(shkp)), %2$s = shtypename(eshkp->shoptype - SHOPBASE)
 #. %1$s = s_suffix(shkname(shkp)), %2$s = the shop type
 #: src/shk.c:2055
@@ -58190,10 +58183,6 @@ msgid "%s; you relinquish %s and receive %ld %s in compensation."
 msgstr ""
 "%1$s; %{1:lo cedi|la cedi|li cedi|le cedi} e ricevi %3$ld %4$s di compenso."
 
-# --- buying and selling: shk_names_obj() builds each of these twice.
-# The plain sentence is You + the format; when the shopkeeper also names
-# the object the sentence is '%s; you ' + the format, with 'it' or 'them'
-# as the second argument.  The extractor does not know this function yet.
 #. %1$s = obj_name, %2$d = amt, %3$s = coinword(coin, amt)
 #. %1$s = paydoname(obj), %2$ld = amt, %3$s = coinword(coin, amt)
 #: src/shk.c:3504
@@ -58269,7 +58258,6 @@ msgstr "%1$s non ha alcun interesse per %2$s."
 msgid "%s does not notice."
 msgstr "%s non se ne accorge."
 
-# --- price quotes (pickup, kicked, dropped...), src/shk.c, addtobill
 #. %1$s = The(xname(obj)), %2$d = ltmp, %3$s = currency(ltmp) [currency: noun]
 #. %1$s = The(xname(obj)), %2$ld = price, %3$s = currency(price)
 #: src/shk.c:3637
@@ -58864,7 +58852,6 @@ msgstr "%1$s tende %{the}3$s con il palmo rivolto verso l'alto."
 msgid "%s doesn't like customers who don't pay."
 msgstr "A %s non piacciono i clienti che non pagano."
 
-# --- the greetings of Hello() (shk.c, hack.c); the word is already translated
 #. %1$s = Hello(shkp), %2$s = svp.plname, %3$s = eshkp->customer
 #: src/shk.c:5010
 #, c-format
@@ -59214,8 +59201,6 @@ msgstr "%ld %s"
 msgid "%s asks whether you've seen any untended shops recently."
 msgstr "%s ti chiede se hai visto negozi incustoditi di recente."
 
-# --- the shopkeeper's price list on #chat; shk_embellish() returns the fragments
-# (they are translated as they are returned, i18n_gettext())
 #. FRAGMENT?
 #. %1$s = upstart(buf), %2$d = cost, %3$s = currency(cost) [currency: noun], %4$s = contentsonly ? "." : shk_embellish(first_obj, cost)
 #. %1$s = the object, %2$ld = price, %3$s = currency(price), %4$s = shk_embellish() or a dot
@@ -59350,7 +59335,6 @@ msgstr "Il Kop (deluso) svanisce nel nulla."
 msgid "The Kops (disappointed) vanish into thin air."
 msgstr "I Kop (delusi) svaniscono nel nulla."
 
-# --- the shopkeeper's chat (shk_chat); the pronoun argument is left out
 #. %1$s = Shknam(shkp), %2$s = noit_mhe(shkp)
 #: src/shk.c:5648
 #, c-format
@@ -59701,7 +59685,6 @@ msgid "\"You owe me %ld %s for my %s that you just mixed with yours.\""
 msgstr ""
 "\"Mi devi %1$ld %2$s per %{the}3$s che hai appena mescolato con il tuo.\""
 
-# --- shop types: context "shop", key = shtypes[].name
 #. shtypes[].name
 #: src/shknam.c:210
 msgctxt "shop"
@@ -61798,7 +61781,6 @@ msgstr "Là fuori non ti sentiranno."
 msgid "Your speech is unintelligible underwater."
 msgstr "Sott'acqua le tue parole sono incomprensibili."
 
-# sounds.c
 #. prompt
 #: src/sounds.c:1294
 msgid "Talk to whom? (in what direction)"
@@ -62116,7 +62098,6 @@ msgstr "%{}1$s si chiud%{1:e|e|ono|ono} di colpo!"
 msgid "This spellbook is too faint to be read any more."
 msgstr "Questo libro di incantesimi è troppo sbiadito per essere letto ancora."
 
-# spell.c learn()
 #. %1$s = splname
 #: src/spell.c:411
 #, c-format
@@ -62207,7 +62188,6 @@ msgstr "Conosci già molto bene \"%s\"."
 msgid "The spellbook crumbles to dust!"
 msgstr "Il libro di incantesimi si sbriciola in polvere!"
 
-# spell.c
 #: src/spell.c:632
 msgid "You begin to recite the runes."
 msgstr "Inizi a recitare le rune."
@@ -62685,7 +62665,6 @@ msgstr "%s verso i Piani Elementali"
 msgid "%s to the end game"
 msgstr "%s verso la fase finale"
 
-# stairs.c stairs_description(); replaces the entry that gave the name as a plain string
 #. FRAGMENT?
 #. buffer
 #. %1$s = key, %2$s = dname
@@ -68295,7 +68274,6 @@ msgstr "Eviti ogni danno."
 msgid "%s avoids harm."
 msgstr "%s evita il danno."
 
-# uhitm.c
 #. %1$s = something
 #: src/uhitm.c:233
 #, c-format
@@ -68389,7 +68367,6 @@ msgstr "Inizi a colpire i mostri a mani nude."
 msgid "You begin striking monsters with your gloved %s."
 msgstr "Inizi a colpire i mostri con le mani guantate."
 
-# uhitm.c
 #. %1$s = makeplural(body_part(HAND)) [body part: noun]
 #: src/uhitm.c:555
 #, c-format
@@ -71370,7 +71347,6 @@ msgctxt "skill"
 msgid "restricted"
 msgstr "precluso"
 
-# weapon.c
 #. %1$s = P_NAME(skill)
 #: src/weapon.c:1206
 #, c-format
@@ -74588,7 +74564,6 @@ msgstr "(%d di %d)"
 msgid "(%d of %d) "
 msgstr "(%d di %d) "
 
-# --- window port
 #. FRAGMENT?
 #. text
 #: win/tty/wintty.c:2827
@@ -87629,28 +87604,11 @@ msgctxt "objnam"
 msgid "the contents of %s"
 msgstr "il contenuto %{:di}1$s"
 
-# ---- Grammar: read by the game (src/i18n.c), not shown to the player ----
-#
-# genders: the tags a noun's translation starts with, {m} or {f}; m and f
-# are also the hero's and the monsters' sexes.
-#. The gender tags, space separated, in the order used everywhere else: a noun's translation starts with one of them as {tag}, and a selector with as many forms as there are genders chooses by gender. 'm' and 'f' are also taken for the hero's and the monsters' sexes.
-msgctxt "grammar"
-msgid "genders"
-msgstr "m f"
-
 #. erosion of metal, wood or glass
 #, c-format
 msgctxt "objnam"
 msgid "cracked %s"
 msgstr "%s crepat%{1:o|a|i|e}"
-
-# The order of the forms in a selector, %{1:o|a|i|e}: masculine singular,
-# feminine singular, masculine plural, feminine plural.  A selector with
-# two forms chooses by gender only.
-#. The order of the forms in a selector %{1:a|b|c|d}: one class for each gender and number, a gender tag followed by s or p (ms fs mp fp). A selector with exactly as many forms as genders chooses by gender only.
-msgctxt "grammar"
-msgid "agreement"
-msgstr "ms fs mp fp"
 
 #. second erosion
 #, c-format
@@ -87658,27 +87616,11 @@ msgctxt "objnam"
 msgid "rotted %s"
 msgstr "%s marcit%{1:o|a|i|e}"
 
-# Classes of word beginnings that choose the article, tried in order.
-#. Classes of word beginnings that choose the form of an article, tried in order: name=prefix,prefix,... separated by spaces.
-msgctxt "grammar"
-msgid "phonology"
-msgstr ""
-"impure=sb,sc,sd,sf,sg,sh,sk,sl,sm,sn,sp,sq,sr,st,sv,sz,z,x,y,gn,ps,pn,ts "
-"vowel=a,e,i,o,u,h,à,è,é,ì,ò,ù,À,È,É,Ì,Ò,Ù"
-
 #. erosion of metal, wood or glass
 #, c-format
 msgctxt "objnam"
 msgid "very cracked %s"
 msgstr "%s molto crepat%{1:o|a|i|e}"
-
-# Articles by gender, number and class of the word that follows.
-#. The definite article by gender, number and class of the word that follows: ms=il ms.impure=lo ... Keys are a class of 'agreement', optionally followed by .phonology-class; '_' stands for a space.
-msgctxt "grammar"
-msgid "article the"
-msgstr ""
-"ms=il ms.impure=lo ms.vowel=l' fs=la fs.vowel=l' mp=i mp.impure=gli "
-"mp.vowel=gli fp=le"
 
 #. erosion of metal, wood or glass
 #, c-format
@@ -87686,24 +87628,11 @@ msgctxt "objnam"
 msgid "very burnt %s"
 msgstr "%s molto bruciacchiat%{1:o|a|i|e}"
 
-#. The indefinite article, same format as 'article the'.
-msgctxt "grammar"
-msgid "article a"
-msgstr "ms=un ms.impure=uno fs=una fs.vowel=un'"
-
 #. second erosion
 #, c-format
 msgctxt "objnam"
 msgid "very rotted %s"
 msgstr "%s molto marcit%{1:o|a|i|e}"
-
-# Other article kinds a translation can ask for, %{your}s, %{this}s;
-# '_' stands for a space.
-#. Possessive article for %{your}s, same format; a translation may ask for any other kind (lower-case letters) the catalog defines. An article of two words is written with '_': ms=il_tuo fs=la_tua.
-#. Possessive article for %{your}s, same format; a translation may ask for any other kind (lower-case letters) the catalog defines.
-msgctxt "grammar"
-msgid "article your"
-msgstr "ms=il_tuo fs=la_tua mp=i_tuoi fp=le_tue"
 
 #. erosion of metal, wood or glass
 #, c-format
@@ -87711,34 +87640,11 @@ msgctxt "objnam"
 msgid "thoroughly cracked %s"
 msgstr "%s completamente crepat%{1:o|a|i|e}"
 
-#. Demonstrative article for %{this}s, same format.
-msgctxt "grammar"
-msgid "article this"
-msgstr "ms=questo fs=questa mp=questi fp=queste"
-
 #. erosion of metal, wood or glass
 #, c-format
 msgctxt "objnam"
 msgid "thoroughly burnt %s"
 msgstr "%s completamente bruciacchiat%{1:o|a|i|e}"
-
-# Preposition + article, for %{the:di}s and %{:di}s.
-#. Preposition plus article, contracted: prep+article=result, separated by spaces (di+il=del). Used by %{the:di}s and %{:di}s. An article of two words is written with '_' on both sides: di+la_tua=della_tua.
-#. Preposition plus article, contracted: prep+article=result, separated by spaces (di+il=del). Used by %{the:di}s and %{:di}s.
-msgctxt "grammar"
-msgid "contractions"
-msgstr ""
-"di+il=del di+lo=dello di+l'=dell' di+la=della di+i=dei di+gli=degli "
-"di+le=delle a+il=al a+lo=allo a+l'=all' a+la=alla a+i=ai a+gli=agli "
-"a+le=alle da+il=dal da+lo=dallo da+l'=dall' da+la=dalla da+i=dai "
-"da+gli=dagli da+le=dalle in+il=nel in+lo=nello in+l'=nell' in+la=nella "
-"in+i=nei in+gli=negli in+le=nelle su+il=sul su+lo=sullo su+l'=sull' "
-"su+la=sulla su+i=sui su+gli=sugli su+le=sulle di+il_tuo=del_tuo "
-"di+la_tua=della_tua di+i_tuoi=dei_tuoi di+le_tue=delle_tue a+il_tuo=al_tuo "
-"a+la_tua=alla_tua a+i_tuoi=ai_tuoi a+le_tue=alle_tue da+il_tuo=dal_tuo "
-"da+la_tua=dalla_tua da+i_tuoi=dai_tuoi da+le_tue=dalle_tue in+il_tuo=nel_tuo "
-"in+la_tua=nella_tua in+i_tuoi=nei_tuoi in+le_tue=nelle_tue su+il_tuo=sul_tuo "
-"su+la_tua=sulla_tua su+i_tuoi=sui_tuoi su+le_tue=sulle_tue"
 
 #. second erosion
 #, c-format
