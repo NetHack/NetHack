@@ -1396,7 +1396,8 @@ extern int ddoinv(void);
 extern char display_inventory(const char *, boolean);
 extern int display_binventory(coordxy, coordxy, boolean);
 extern struct obj *display_cinventory(struct obj *) NONNULLARG1;
-extern struct obj *display_minventory(struct monst *, int, char *) NONNULLARG1;
+extern struct obj *display_minventory(struct monst *, int,
+                                      const char *) NONNULLARG1;
 extern int dotypeinv(void);
 extern const char *dfeature_at(coordxy, coordxy, char *) NONNULLARG3;
 extern const char *dfeature_name(coordxy, coordxy, char *) NONNULLARG3;
