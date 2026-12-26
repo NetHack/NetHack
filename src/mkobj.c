@@ -747,7 +747,8 @@ bill_dummy_object(struct obj *otmp)
     return;
 }
 
-/* alteration types; must match COST_xxx macros in hack.h */
+/* alteration types; must match COST_xxx macros in hack.h;
+   a translation has them in context "alteration" */
 static const char *const alteration_verbs[] = {
     "cancel", "drain", "uncharge", "unbless", "uncurse", "disenchant",
     "degrade", "dilute", "erase", "burn", "neutralize", "destroy", "splatter",
@@ -761,7 +762,7 @@ costly_alteration(struct obj *obj, int alter_type)
     coordxy ox, oy;
     char objroom;
     boolean learn_bknown;
-    const char *those, *them;
+    const char *those, *them, *verb;
     struct monst *shkp = 0;
 
     if (alter_type < 0 || alter_type >= SIZE(alteration_verbs)) {
@@ -801,6 +802,7 @@ costly_alteration(struct obj *obj, int alter_type)
        hero will know that it is now uncursed; will also make the feedback
        from `I x' after bill_dummy_object() be more specific for this item */
     learn_bknown = (alter_type == COST_UNCURS || alter_type == COST_UNBLSS);
+    verb = i18n_pgettext("alteration", alteration_verbs[alter_type]);
 
     switch (obj->where) {
     case OBJ_FREE: /* obj_no_longer_held() */
@@ -811,8 +813,7 @@ costly_alteration(struct obj *obj, int alter_type)
             SetVoice(shkp, 0, 80, 0);
         }
         verbalize("You %s %s %s, you pay for %s!",
-                  alteration_verbs[alter_type], those, simpleonames(obj),
-                  them);
+                  verb, those, simpleonames(obj), them);
         bill_dummy_object(obj);
         break;
     case OBJ_FLOOR:
@@ -822,8 +823,7 @@ costly_alteration(struct obj *obj, int alter_type)
             if (shkp) {
                 SetVoice(shkp, 0, 80, 0);
             }
-            verbalize("You %s %s, you pay for %s!",
-                      alteration_verbs[alter_type], those, them);
+            verbalize("You %s %s, you pay for %s!", verb, those, them);
             bill_dummy_object(obj);
         } else {
             (void) stolen_value(obj, ox, oy, FALSE, FALSE);
@@ -1757,13 +1757,16 @@ maybe_adjust_light(struct obj *obj, int old_range)
                 /* we just saw "The <obj> glows <color>." from dipping */
                 pline((delta > 0) ? "It shines brighter."
                                   : "It shines less brightly.");
-            else if (glowed || carried(obj) || cansee(ox, oy))
+            else if (glowed)
+                pline((delta > 0) ? "It shines much brighter."
+                                  : "It shines much less brightly.");
+            else if (carried(obj) || cansee(ox, oy))
                 pline((abs(delta) > 1)
                       ? ((delta > 0) ? "%s shines much brighter."
                                      : "%s shines much less brightly.")
                       : ((delta > 0) ? "%s shines brighter."
                                      : "%s shines less brightly."),
-                      glowed ? "It" : Yname2(obj));
+                      Yname2(obj));
         }
     }
 }
@@ -3875,14 +3878,15 @@ pudding_merge_message(struct obj *otmp, struct obj *otmp2)
             /* even though we can see where they should be,
              * they'll be out of our view (minvent or container)
              * so don't actually show anything */
-        } else if (onfloor || inpack) {
+        } else if (onfloor) {
             boolean adj = ((otmp->ox != u.ux || otmp->oy != u.uy)
                            && (otmp2->ox != u.ux || otmp2->oy != u.uy));
 
-            pline("The %s%s coalesce%s.",
-                  (onfloor && adj) ? "adjacent " : "",
-                  makeplural(obj_typename(otmp->otyp)),
-                  inpack ? " inside your pack" : "");
+            pline_The(adj ? "adjacent %s coalesce." : "%s coalesce.",
+                      makeplural(obj_typename(otmp->otyp)));
+        } else if (inpack) {
+            pline_The("%s coalesce inside your pack.",
+                      makeplural(obj_typename(otmp->otyp)));
         }
     } else {
         Soundeffect(se_faint_sloshing, 25);
