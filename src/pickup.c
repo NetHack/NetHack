@@ -701,10 +701,12 @@ pickup(int what) /* should be a long */
 {
     int i, n, res, count, n_tried = 0, n_picked = 0;
     menu_item *pick_list = (menu_item *) 0;
-    boolean autopickup = what > 0,
-            menu_used = FALSE;
+    boolean autopickup = what > 0;
     struct obj **objchain_p;
     int traverse_how;
+#ifdef TTY_PERM_INVENT
+    boolean menu_used = FALSE;
+#endif
 
     /* we might have arrived here while fainted or sleeping, via
        random teleport or levitation timeout; if so, skip check_here
@@ -817,7 +819,9 @@ pickup(int what) /* should be a long */
             n_picked += res;
         }
         if (pick_list) {
+#ifdef TTY_PERM_INVENT
             menu_used = TRUE;
+#endif
             free((genericptr_t) pick_list);
         }
 
