@@ -30,6 +30,9 @@ in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 if slippery fingers was enabled as a status condition, it wasn't toggled on
 	and off properly when the actual condition changed
 accept 'q' response for #quit's "Really quit without saving?"
+#rub using a stack of lumps of royal jelly splits one off, then if the target
+	of #rub was ineligible or cancelled, attempting to merge it back into
+	the original stack failed and the lump became lost
 
 
 Platform- and/or Interface-Specific Fixes
