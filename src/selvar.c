@@ -700,12 +700,23 @@ selection_do_randline(
         mx = ((x1 + x2) / 2);
         my = ((y1 + y2) / 2);
     } else {
+        /* dx and dy are each in the range -(rough / 2) to
+           rough - 1 - (rough / 2); if no such offset puts the midpoint
+           on the map (an end is far off it), use the first one picked;
+           as with selection_do_line(), points off the map aren't set */
+        int lo = -(rough / 2), hi = rough - 1 - (rough / 2);
+        boolean can_be_on_map = ((x1 + x2) / 2 + lo <= COLNO - 1
+                                 && (x1 + x2) / 2 + hi >= 0
+                                 && (y1 + y2) / 2 + lo <= ROWNO - 1
+                                 && (y1 + y2) / 2 + hi >= 0);
+
         do {
             dx = rn2(rough) - (rough / 2);
             dy = rn2(rough) - (rough / 2);
             mx = ((x1 + x2) / 2) + dx;
             my = ((y1 + y2) / 2) + dy;
-        } while ((mx > COLNO - 1 || mx < 0 || my < 0 || my > ROWNO - 1));
+        } while (can_be_on_map
+                 && (mx > COLNO - 1 || mx < 0 || my < 0 || my > ROWNO - 1));
     }
 
     if (!selection_getpoint(mx, my, ov)) {
