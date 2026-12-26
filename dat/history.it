@@ -347,6 +347,13 @@ Con tristezza, il devteam desidera riconoscere e ricordare i contributi del
 defunto Ron Van Iwaarden, che è stato l'unico responsabile di NetHack per OS/2
 per diverse release passate di NetHack.  Ron ci mancherà.
 
+NetHack 5.0.1 fu rilasciato il 23 dicembre 2026 con oltre 200
+correzioni di bug e di sicurezza.  NetHack 5.0.1 ha riportato il supporto per
+i vecchi Mac con m68k, per Atari e per i Mac con PowerPC grazie a Ingo
+Paschke.  Ray Chason ha dato alla gestione dei font di X11 un ammodernamento
+di cui c'era bisogno.  Joris Goosen ha aggiunto un port per Nintendo 3DS.
+
+
 Il sito web ufficiale di NetHack è mantenuto da Ken Lorber all'indirizzo
 https://www.nethack.org/.
 
