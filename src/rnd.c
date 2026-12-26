@@ -128,16 +128,11 @@ rn2_on_display_rng(int x)
 int
 rn2(int x)
 {
-#if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
     if (x <= 0) {
         impossible("rn2(%d) attempted", x);
         return 0;
     }
-    x = RND(x);
-    return x;
-#else
     return RND(x);
-#endif
 }
 
 /* 0 <= rnl(x) < x; sometimes subtracting Luck;
@@ -147,12 +142,10 @@ rnl(int x)
 {
     int i, adjustment;
 
-#if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
     if (x <= 0) {
         impossible("rnl(%d) attempted", x);
         return 0;
     }
-#endif
 
     adjustment = Luck;
     if (x <= 15) {
@@ -188,12 +181,10 @@ rnl(int x)
 int
 rnd(int x)
 {
-#if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
     if (x <= 0) {
         impossible("rnd(%d) attempted", x);
         return 1;
     }
-#endif
     x = RND(x) + 1;
     return x;
 }
@@ -210,12 +201,10 @@ d(int n, int x)
 {
     int tmp = n;
 
-#if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
     if (x < 0 || n < 0 || (x == 0 && n != 0)) {
         impossible("d(%d,%d) attempted", n, x);
         return 1;
     }
-#endif
     while (n--)
         tmp += RND(x);
     return tmp; /* Alea iacta est. -- J.C. */
