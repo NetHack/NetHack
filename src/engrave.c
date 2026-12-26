@@ -33,7 +33,6 @@ struct _doengrave_ctx {
     char qbuf[QBUFSZ];        /* Buffer for query text */
     char post_engr_text[BUFSZ]; /* Text displayed after engraving prompt */
     char *writer;      /* text of item used for writing */
-    const char *everb; /* Present tense of engraving type */
     const char *eloc;  /* Where the engraving is (ie dust/floor/...) */
 
     size_t len;          /* # of nonspace chars of new engraving text */
@@ -45,8 +44,8 @@ staticfn void doengrave_ctx_init(struct _doengrave_ctx *);
 staticfn void doengrave_sfx_item_WAN(struct _doengrave_ctx *);
 staticfn boolean doengrave_sfx_item(struct _doengrave_ctx *);
 staticfn void doengrave_towel_gets(struct _doengrave_ctx *);
-staticfn void doengrave_ctx_verb(struct _doengrave_ctx *);
 staticfn void doengrave_ctx_say(struct _doengrave_ctx *);
+staticfn void doengrave_ctx_ask(struct _doengrave_ctx *);
 staticfn int engrave(void);
 staticfn const char *blengr(void);
 
@@ -650,14 +649,16 @@ doengrave_sfx_item_WAN(struct _doengrave_ctx *de)
         break;
     case WAN_SLOW_MONSTER:
         if (!Blind) {
-            Sprintf(de->post_engr_text, "The bugs on the %s slow down!",
-                    surface(u.ux, u.uy));
+            i18n_snprintf_fit(de->post_engr_text, sizeof de->post_engr_text,
+                              "The bugs on the %s slow down!",
+                              surface(u.ux, u.uy));
         }
         break;
     case WAN_SPEED_MONSTER:
         if (!Blind) {
-            Sprintf(de->post_engr_text, "The bugs on the %s speed up!",
-                    surface(u.ux, u.uy));
+            i18n_snprintf_fit(de->post_engr_text, sizeof de->post_engr_text,
+                              "The bugs on the %s speed up!",
+                              surface(u.ux, u.uy));
         }
         break;
     case WAN_POLYMORPH:
@@ -687,17 +688,18 @@ doengrave_sfx_item_WAN(struct _doengrave_ctx *de)
     case WAN_MAGIC_MISSILE:
         de->ptext = TRUE;
         if (!Blind) {
-            Sprintf(de->post_engr_text,
-                    "The %s is riddled by bullet holes!",
-                    surface(u.ux, u.uy));
+            i18n_snprintf_fit(de->post_engr_text, sizeof de->post_engr_text,
+                              "The %s is riddled by bullet holes!",
+                              surface(u.ux, u.uy));
         }
         break;
         /* can't tell sleep from death - Eric Backus */
     case WAN_SLEEP:
     case WAN_DEATH:
         if (!Blind) {
-            Sprintf(de->post_engr_text, "The bugs on the %s stop moving!",
-                    surface(u.ux, u.uy));
+            i18n_snprintf_fit(de->post_engr_text, sizeof de->post_engr_text,
+                              "The bugs on the %s stop moving!",
+                              surface(u.ux, u.uy));
         }
         break;
     case WAN_COLD:
@@ -938,42 +940,9 @@ doengrave_sfx_item(struct _doengrave_ctx *de)
     return TRUE;
 }
 
-/* which verb phrasing to use for engraving */
-staticfn void
-doengrave_ctx_verb(struct _doengrave_ctx *de)
-{
-    switch (de->type) {
-    default:
-        de->everb = de->adding ? "add to the weird writing on"
-                               : "write strangely on";
-        break;
-    case DUST:
-        de->everb = de->adding ? "add to the writing in" : "write in";
-        de->eloc = de->frosted ? "frost" : "dust";
-        break;
-    case HEADSTONE:
-        de->everb = de->adding ? "add to the epitaph on" : "engrave on";
-        break;
-    case ENGRAVE:
-        de->everb = de->adding ? "add to the engraving in" : "engrave in";
-        break;
-    case BURN:
-        de->everb = de->adding ? (de->frosted ? "add to the text melted into"
-                                  : "add to the text burned into")
-                       : (de->frosted ? "melt into" : "burn into");
-        break;
-    case MARK:
-        de->everb = de->adding ? "add to the graffiti on" : "scribble on";
-        break;
-    case ENGR_BLOOD:
-        de->everb = de->adding ? "add to the scrawl on" : "scrawl on";
-        break;
-    }
-}
-
 /* "You <verb> the <where> with <object>." or "with your <fingertip>.", where
-   the verb of doengrave_ctx_verb() depends on the kind of engraving and on
-   adding to a text; one whole format for each of them */
+   the verb depends on the kind of engraving and on adding to a text; one
+   whole format for each of them */
 staticfn void
 doengrave_ctx_say(struct _doengrave_ctx *de)
 {
@@ -992,7 +961,7 @@ doengrave_ctx_say(struct _doengrave_ctx *de)
                 de->eloc, doname(de->otmp));
         break;
     case DUST:
-        /* the dust or the frost is in the format; de->eloc is that word */
+        /* the dust or the frost is in the format */
         if (hands) {
             if (de->frosted)
                 You(de->adding
@@ -1085,6 +1054,69 @@ doengrave_ctx_say(struct _doengrave_ctx *de)
         break;
     }
 }
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* the question that asks for the text, with the same verbs */
+staticfn void
+doengrave_ctx_ask(struct _doengrave_ctx *de)
+{
+    const char *fmt;
+
+    switch (de->type) {
+    default:
+        fmt = de->adding
+              ? "What do you want to add to the weird writing on the %s here?"
+              : "What do you want to write strangely on the %s here?";
+        break;
+    case DUST:
+        /* the dust or the frost is in the format */
+        if (de->frosted)
+            fmt = de->adding
+                ? "What do you want to add to the writing in the frost here?"
+                : "What do you want to write in the frost here?";
+        else
+            fmt = de->adding
+                ? "What do you want to add to the writing in the dust here?"
+                : "What do you want to write in the dust here?";
+        break;
+    case HEADSTONE:
+        fmt = de->adding
+              ? "What do you want to add to the epitaph on the %s here?"
+              : "What do you want to engrave on the %s here?";
+        break;
+    case ENGRAVE:
+        fmt = de->adding
+              ? "What do you want to add to the engraving in the %s here?"
+              : "What do you want to engrave in the %s here?";
+        break;
+    case BURN:
+        if (de->adding)
+            fmt = de->frosted
+                  ? "What do you want to add to the text melted into the %s"
+                    " here?"
+                  : "What do you want to add to the text burned into the %s"
+                    " here?";
+        else
+            fmt = de->frosted
+                  ? "What do you want to melt into the %s here?"
+                  : "What do you want to burn into the %s here?";
+        break;
+    case MARK:
+        fmt = de->adding
+              ? "What do you want to add to the graffiti on the %s here?"
+              : "What do you want to scribble on the %s here?";
+        break;
+    case ENGR_BLOOD:
+        fmt = de->adding
+              ? "What do you want to add to the scrawl on the %s here?"
+              : "What do you want to scrawl on the %s here?";
+        break;
+    }
+    i18n_snprintf_fit(de->qbuf, sizeof de->qbuf, fmt, de->eloc);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 /* Mohs' Hardness Scale:
  *  1 - Talc             6 - Orthoclase
@@ -1367,14 +1399,12 @@ doengrave(void)
 
     de->eloc = surface(u.ux, u.uy);
     de->adding = (de->oep && !de->eow);
-    doengrave_ctx_verb(de);
 
     /* Tell adventurer what is going on */
     doengrave_ctx_say(de);
 
     /* Prompt for engraving! */
-    Sprintf(de->qbuf, "What do you want to %s the %s here?",
-            de->everb, de->eloc);
+    doengrave_ctx_ask(de);
     getlin(de->qbuf, de->ebuf);
     /* convert tabs to spaces and condense consecutive spaces to one */
     mungspaces(de->ebuf);
@@ -1458,7 +1488,7 @@ engrave(void)
     struct engr *oep;
     char buf[BUFSZ]; /* holds the post-this-action engr text, including
                       * anything already there */
-    const char *finishverb; /* "You finish [foo]." */
+    const char *finishmsg; /* "You finish [foo]." */
     struct obj * stylus; /* shorthand for svc.context.engraving.stylus */
     boolean firsttime = (svc.context.engraving.actionct == 0);
     int rate = 10; /* # characters that can be engraved in this action */
@@ -1600,25 +1630,27 @@ engrave(void)
 
     switch (svc.context.engraving.type) {
     default:
-        finishverb = "your weird engraving";
+        finishmsg = "finish your weird engraving.";
         break;
     case DUST:
-        finishverb = is_ice(u.ux, u.uy) ? "writing in the frost"
-                     : "writing in the dust";
+        finishmsg = is_ice(u.ux, u.uy) ? "finish writing in the frost."
+                                       : "finish writing in the dust.";
         break;
     case HEADSTONE:
     case ENGRAVE:
-        finishverb = "engraving";
+        finishmsg = "finish engraving.";
         break;
     case BURN:
-        finishverb = is_ice(u.ux, u.uy) ? "melting your message into the ice"
-                     : "burning your message into the floor";
+        finishmsg = is_ice(u.ux, u.uy)
+                    ? "finish melting your message into the ice."
+                    : "finish burning your message into the floor.";
         break;
     case MARK:
-        finishverb = "defacing the dungeon";
+        finishmsg = "finish defacing the dungeon.";
         break;
     case ENGR_BLOOD:
-        finishverb = "scrawling";
+        finishmsg = "finish scrawling.";
+        break;
     }
 
     /* actions that happen at the end of every engraving action go here */
@@ -1671,7 +1703,7 @@ engrave(void)
             You("cannot write any more.");
         } else if (!firsttime) {
             /* only print this if engraving took multiple actions */
-            You("finish %s.", finishverb);
+            You1(finishmsg);
         }
         svc.context.engraving.text[0] = '\0';
         svc.context.engraving.nextc = (char *) 0;
