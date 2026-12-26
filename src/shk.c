@@ -3255,16 +3255,14 @@ gem_learned(int oindx)
      */
     for (shkp = next_shkp(fmon, TRUE); shkp;
          shkp = next_shkp(shkp->nmon, TRUE)) {
-        ct = ESHK(shkp)->billct;
-        bp = ESHK(shkp)->bill_p;
-        while (--ct >= 0) {
+        for (ct = ESHK(shkp)->billct, bp = ESHK(shkp)->bill_p;
+             ct > 0; --ct, ++bp) {
             obj = find_oid(bp->bo_id);
-            if (!obj) /* shouldn't happen */
+            if (!obj) /* used up; keeps the price it was billed at */
                 continue;
             if ((oindx != STRANGE_OBJECT) ? (obj->otyp == oindx)
                                           : (obj->oclass == GEM_CLASS))
                 bp->price = get_cost(obj, shkp);
-            ++bp;
         }
     }
 }
