@@ -27,6 +27,10 @@ indent_size = 2
 trim_trailing_whitespace = false
 max_line_length = off
 
+# one line for each text of a message catalog, however long
+[*.po]
+max_line_length = off
+
 # Visual Studio files
 [*.vcxproj]
 charset = unset
