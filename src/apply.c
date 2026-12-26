@@ -1738,12 +1738,13 @@ catch_lit(struct obj *obj)
 staticfn void
 use_lamp(struct obj *obj)
 {
-    char buf[BUFSZ];
     const char *lamp = (obj->otyp == OIL_LAMP
                         || obj->otyp == MAGIC_LAMP) ? "lamp"
                        : (obj->otyp == BRASS_LANTERN) ? "lantern"
                          : NULL;
 
+    if (lamp)
+        lamp = i18n_term("object", lamp, 1L);
     /*
      * When blind, lamps' and candles' on/off state can be distinguished
      * by heat.  For brass lantern assume that there is an on/off switch
@@ -1751,11 +1752,8 @@ use_lamp(struct obj *obj)
      */
 
     if (obj->lamplit) {
-        if (lamp && !strcmp(Shk_Your(buf, obj), "Your "))
-            pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now off."
-                                             : "Your lamp is now off.");
-        else if (lamp) /* lamp or lantern, somebody else's */
-            pline("%s%s is now off.", buf, lamp);
+        if (lamp) /* lamp or lantern */
+            pline("%s is now off.", upstart(owned_name(obj, lamp)));
         else
             You("snuff out %s.", yname(obj));
         end_burn(obj, TRUE);
@@ -1793,11 +1791,7 @@ use_lamp(struct obj *obj)
     } else {
         if (lamp) { /* lamp or lantern */
             check_unpaid(obj);
-            if (!strcmp(Shk_Your(buf, obj), "Your "))
-                pline(obj->otyp == BRASS_LANTERN ? "Your lantern is now on."
-                                                 : "Your lamp is now on.");
-            else
-                pline("%s%s is now on.", buf, lamp);
+            pline("%s is now on.", upstart(owned_name(obj, lamp)));
         } else { /* candle(s) */
             const char *nm = Yname2(obj);
             /* as s_suffix(): just "'" after a final 's', which a plural
@@ -1835,7 +1829,6 @@ staticfn void
 light_cocktail(struct obj **optr)
 {
     struct obj *obj = *optr; /* obj is a potion of oil */
-    char buf[BUFSZ];
     boolean split1off;
 
     if (u.uswallow) {
@@ -1878,13 +1871,8 @@ light_cocktail(struct obj **optr)
     if (split1off)
         obj = splitobj(obj, 1L);
 
-    if (strcmp(shk_your(buf, obj), "your "))
-        You("light %spotion.%s", buf,
-            Blind ? "" : "  It gives off a dim light.");
-    else if (Blind)
-        You("light your potion.");
-    else
-        You("light your potion.  It gives off a dim light.");
+    You(Blind ? "light %s." : "light %s.  It gives off a dim light.",
+        owned_name(obj, i18n_term("object", "potion", 1L)));
 
     if (obj->unpaid && costly_spot(u.ux, u.uy)) {
         struct monst *shkp VOICEONLY = shop_keeper(*in_rooms(u.ux, u.uy,
@@ -3055,10 +3043,7 @@ use_trap(struct obj *otmp)
     }
     ttyp = (otmp->otyp == LAND_MINE) ? LANDMINE : BEAR_TRAP;
     if (otmp == gt.trapinfo.tobj && u_at(gt.trapinfo.tx, gt.trapinfo.ty)) {
-        if (strcmp(shk_your(buf, otmp), "your "))
-            You("resume setting %s%s.", buf, trapname(ttyp, FALSE));
-        else
-            You("resume setting your %s.", trapname(ttyp, FALSE));
+        You("resume setting %s.", owned_name(otmp, trapname(ttyp, FALSE)));
         set_occupation(set_trap, occutext, 0);
         return;
     }
@@ -3082,8 +3067,9 @@ use_trap(struct obj *otmp)
         else
             chance = (rnl(10) > 5);
         You("aren't very skilled at reaching from %s.", mon_nam(u.usteed));
-        Sprintf(buf, "Continue your attempt to set %s?",
-                the(trapname(ttyp, FALSE)));
+        i18n_snprintf_fit(buf, sizeof buf,
+                          "Continue your attempt to set %s?",
+                          the(trapname(ttyp, FALSE)));
         if (y_n(buf) == 'y') {
             if (chance) {
                 switch (ttyp) {
@@ -3103,10 +3089,7 @@ use_trap(struct obj *otmp)
             return;
         }
     }
-    if (strcmp(shk_your(buf, otmp), "your "))
-        You("begin setting %s%s.", buf, trapname(ttyp, FALSE));
-    else
-        You("begin setting your %s.", trapname(ttyp, FALSE));
+    You("begin setting %s.", owned_name(otmp, trapname(ttyp, FALSE)));
     use_unpaid_trapobj(otmp, u.ux, u.uy);
     set_occupation(set_trap, occutext, 0);
     return;

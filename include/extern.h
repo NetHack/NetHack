@@ -2312,6 +2312,7 @@ extern char *yname(struct obj *) NONNULL NONNULLARG1;
 extern char *Yname2(struct obj *) NONNULL NONNULLARG1;
 extern char *ysimple_name(struct obj *) NONNULL NONNULLARG1;
 extern char *Ysimple_name2(struct obj *) NONNULL NONNULLARG1;
+extern char *owned_name(struct obj *, const char *) NONNULL NONNULLARG12;
 extern char *my_your_name(struct obj *obj) NONNULL NONNULLARG1;
 extern char *simpleonames(struct obj *) NONNULL NONNULLARG1;
 extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;

@@ -478,16 +478,9 @@ dowield(void)
         }
         /* require confirmation to wield the quivered weapon */
         if (ynq(qbuf) != 'y') {
-            if (uquiver->unpaid || uquiver->otyp == CORPSE) {
-                /* the owner is not "Your", keep the composed sentence */
-                (void) Shk_Your(qbuf, uquiver); /* replace qbuf[] */
-                pline("%s%s %s readied.", qbuf,
-                      simpleonames(uquiver), otense(uquiver, "remain"));
-            } else {
-                pline(is_plural(uquiver) ? "Your %s remain readied."
-                                         : "Your %s remains readied.",
-                      simpleonames(uquiver));
-            }
+            pline(is_plural(uquiver) ? "%s remain readied."
+                                     : "%s remains readied.",
+                  upstart(owned_name(uquiver, simpleonames(uquiver))));
             return ECMD_OK;
         }
         /* wielding whole readied stack, so no longer quivered */

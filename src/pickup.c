@@ -4266,21 +4266,13 @@ tipcontainer_checks(
         return TIPCHECK_CANNOT; /* actually means 'already done' */
 
     } else if (SchroedingersBox(box)) {
-        char yourbuf[BUFSZ];
         boolean empty_it = FALSE;
 
         observe_quantum_cat(box, TRUE, TRUE);
         if (!Has_contents(box)) { /* evidently a live cat came out */
-            const char *whose = Shk_Your(yourbuf, box);
-
-            /* container type of "large box" is inferred;
-               somebody else's box keeps the composed sentence */
-            if (!strcmp(whose, "Your "))
-                pline("Your box is now empty.");
-            else if (!strcmp(whose, "The "))
-                pline("The box is now empty.");
-            else
-                pline("%sbox is now empty.", whose);
+            /* container type of "large box" is inferred */
+            pline("%s is now empty.",
+                  upstart(owned_name(box, i18n_term("object", "box", 1L))));
         } else { /* holds cat corpse */
             empty_it = TRUE;
         }

@@ -2665,6 +2665,34 @@ Ysimple_name2(struct obj *obj)
     *s = highc(*s);
     return s;
 }
+
+/* like ysimple_name(), for a caller that has its own simple name or word
+   for obj: "your lamp", "the lamp", "Izchak's lamp" */
+char *
+owned_name(struct obj *obj, const char *name)
+{
+    char *outbuf = nextobuf(), engbuf[BUFSZ];
+    boolean english = FALSE;
+
+    if (i18n_names()) {
+        /* the owner in the language, else both in English */
+        int r = i18n_possessive(obj, name, outbuf, BUFSZ);
+
+        if (r > 0)
+            return outbuf;
+        if (r < 0) {
+            if (i18n_english(name, engbuf, sizeof engbuf))
+                name = engbuf;
+            i18n_names_suspend(1);
+            english = TRUE;
+        }
+    }
+    (void) shk_your(outbuf, obj);
+    if (english)
+        i18n_names_suspend(-1);
+
+    return strncat(outbuf, name, BUFSZ - 1 - Strlen(outbuf));
+}
 /* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
 char *
 my_your_name(struct obj *obj)
