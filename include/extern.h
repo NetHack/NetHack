@@ -2978,6 +2978,7 @@ extern void selection_iterate(struct selectionvar *, select_iter_func,
                               genericptr_t);
 extern boolean selection_is_irregular(struct selectionvar *);
 extern char *selection_size_description(struct selectionvar *, char *);
+extern char *selection_size_phrase(struct selectionvar *, char *, size_t);
 extern struct selectionvar *selection_from_mkroom(struct mkroom *) NO_NNARGS;
 extern void selection_force_newsyms(struct selectionvar *) NONNULLARG1;
 

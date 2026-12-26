@@ -1297,24 +1297,24 @@ lookaround_known_room(coordxy x, coordxy y)
 
         if (u_at(x, y) && u_in && u_can_see_whole_selection(sel))
             You(rmno >= 0 ? "are in %s room." : "are in %s area.",
-                an(selection_size_description(sel, qbuf)));
+                selection_size_phrase(sel, qbuf, sizeof qbuf));
         else if (u_at(x, y))
             You(rmno >= 0 ? "remember this as %s room."
                           : "remember this as %s area.",
-                an(selection_size_description(sel, qbuf)));
+                selection_size_phrase(sel, qbuf, sizeof qbuf));
         else
             You(rmno >= 0 ? "remember that as %s room."
                           : "remember that as %s area.",
-                an(selection_size_description(sel, qbuf)));
+                selection_size_phrase(sel, qbuf, sizeof qbuf));
     } else if (u_have_seen_bounds_selection(sel)) {
         if (u_at(x, y))
             You(rmno >= 0 ? "guess this to be %s room."
                           : "guess this to be %s area.",
-                an(selection_size_description(sel, qbuf)));
+                selection_size_phrase(sel, qbuf, sizeof qbuf));
         else
             You(rmno >= 0 ? "guess that to be %s room."
                           : "guess that to be %s area.",
-                an(selection_size_description(sel, qbuf)));
+                selection_size_phrase(sel, qbuf, sizeof qbuf));
     } else {
         You(u_at(x, y) ? "can't guess the size of this area."
                        : "can't guess the size of that area.");
