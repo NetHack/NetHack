@@ -6641,7 +6641,8 @@ tally_wish(char *bufcpy, struct obj *otmp,
      * oldwishconduct[2] = u.uconduct.failed_wishes before wish
      */
     long maybe_LL_arti;
-    char wish[BUFSZ];
+    char wbuf[BUFSZ];
+    const char *wish = wbuf;
 
     if (!gt.tallied_wish) {
         /* wisharti conduct handled in readobjnam() */
@@ -6649,10 +6650,19 @@ tally_wish(char *bufcpy, struct obj *otmp,
             ((oldwishconduct[1] < u.uconduct.wisharti) ? LL_ARTIFACT : 0L);
 
         if (!Is_pseudoobj(otmp)) {
-            Snprintf(wish, sizeof wish, "\"%s\", got \"%s\"", bufcpy,
-                     doname(otmp));
+            i18n_snprintf(wbuf, sizeof wbuf, "\"%s\", got \"%s\"", bufcpy,
+                          doname(otmp));
+            if (i18n_active()) { /* and once more for the log file */
+                char eng[BUFSZ];
+
+                i18n_names_suspend(1);
+                Snprintf(eng, sizeof eng, "\"%s\", got \"%s\"", bufcpy,
+                         doname(otmp));
+                i18n_names_suspend(-1);
+                wish = i18n_logname(wbuf, eng);
+            }
         } else {
-            Snprintf(wish, sizeof wish, "\"%s\"", bufcpy);
+            Snprintf(wbuf, sizeof wbuf, "\"%s\"", bufcpy);
         }
 
         if (!caller_says_ignore) {
@@ -6660,11 +6670,13 @@ tally_wish(char *bufcpy, struct obj *otmp,
                 livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
                                "made %s first wish - %s", uhis(), wish);
             } else if (oldwishconduct[1] < u.uconduct.wisharti) {
-                livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
-                               "made %s%s artifact wish - %s",
-                               !oldwishconduct[1] ? uhis() : "an",
-                               !oldwishconduct[1] ? " first" : "",
-                               wish);
+                if (!oldwishconduct[1])
+                    livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
+                                   "made %s first artifact wish - %s",
+                                   uhis(), wish);
+                else
+                    livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
+                                   "made an artifact wish - %s", wish);
             } else if (oldwishconduct[0] < u.uconduct.wishes) {
                 livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
                                "made a wish - %s", wish);

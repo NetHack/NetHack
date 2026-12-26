@@ -2035,20 +2035,19 @@ mhurtle_to_doom(
 staticfn void
 first_weapon_hit(struct obj *weapon)
 {
-    char buf[BUFSZ];
+    const char *what, *arti = (const char *) 0;
+    /* include "cursed" (normally supplied by doname()) if known but don't
+       bother with blessed */
+    boolean cursed = (weapon->cursed && weapon->bknown);
 
     /* avoid xname() since that includes "named <foo>" and we don't want
        player-supplied <foo> in livelog */
-    buf[0] = '\0';
-    /* include "cursed" if known but don't bother with blessed */
-    if (weapon->cursed && weapon->bknown)
-        Strcat(buf, "cursed "); /* normally supplied by doname() */
     if (obj_is_pname(weapon)) {
-        Strcat(buf, ONAME(weapon)); /* fully IDed artifact */
+        what = i18n_artiname(weapon->oartifact); /* fully IDed artifact */
     } else {
-        Strcat(buf, simpleonames(weapon));
+        what = i18n_logobj(simpleonames, weapon);
         if (weapon->oartifact && weapon->dknown)
-            Sprintf(eos(buf), " named %s", bare_artifactname(weapon));
+            arti = i18n_logobj(bare_artifactname, weapon);
     }
 
     /* when a hit breaks the never-hit-with-wielded-weapon conduct
@@ -2057,8 +2056,16 @@ first_weapon_hit(struct obj *weapon)
          N : killed for the first time
          N : hit with a wielded weapon for the first time
        reported on the same turn (N) looks "suboptimal" */
-    livelog_printf(LL_CONDUCT,
-                   "hit with a wielded weapon (%s) for the first time", buf);
+    if (arti)
+        livelog_printf(LL_CONDUCT, cursed
+          ? "hit with a wielded weapon (cursed %s named %s) for the first time"
+          : "hit with a wielded weapon (%s named %s) for the first time",
+                       what, arti);
+    else
+        livelog_printf(LL_CONDUCT, cursed
+                  ? "hit with a wielded weapon (cursed %s) for the first time"
+                  : "hit with a wielded weapon (%s) for the first time",
+                       what);
 }
 
 staticfn boolean

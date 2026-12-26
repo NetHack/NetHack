@@ -29,6 +29,7 @@ staticfn void offer_different_alignment_altar(struct obj *, aligntyp);
 staticfn void sacrifice_your_race(struct obj *, boolean, aligntyp);
 staticfn int bestow_artifact(uchar);
 staticfn int sacrifice_value(struct obj *);
+staticfn char *a_corpse_xname(struct obj *) NONNULLARG1;
 staticfn int eval_offering(struct obj *, aligntyp);
 staticfn void offer_corpse(struct obj *, boolean, aligntyp);
 staticfn boolean pray_revive(void);
@@ -841,7 +842,6 @@ staticfn void
 gcrownu(void)
 {
     struct obj *obj;
-    const char *what;
     boolean already_exists, in_hand;
     short class_gift;
 #define ok_wep(o) ((o) && ((o)->oclass == WEAPON_CLASS || is_weptool(o)))
@@ -894,28 +894,33 @@ gcrownu(void)
         in_hand = u_wield_art(ART_STORMBRINGER);
         already_exists = exist_artifact(RUNESWORD,
                                         artiname(ART_STORMBRINGER));
-        what = (((already_exists && !in_hand) || class_gift != STRANGE_OBJECT)
-                ? "take lives"
-                : "steal souls");
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
-        if (!strcmp(what, "take lives"))
+        if ((already_exists && !in_hand) || class_gift != STRANGE_OBJECT) {
             verbalize("Thou art chosen to take lives for My Glory!");
-        else
+            livelog_printf(LL_DIVINEGIFT,
+                           "was chosen to take lives for the Glory of %s",
+                           u_gname());
+        } else {
             verbalize("Thou art chosen to steal souls for My Glory!");
-        livelog_printf(LL_DIVINEGIFT, "was chosen to %s for the Glory of %s",
-                       what, u_gname());
+            livelog_printf(LL_DIVINEGIFT,
+                           "was chosen to steal souls for the Glory of %s",
+                           u_gname());
+        }
         break;
     }
 
     if (objects[class_gift].oc_class == SPBOOK_CLASS) {
-        char bbuf[BUFSZ];
+        char bbuf[BUFSZ], beng[BUFSZ];
 
         obj = mksobj(class_gift, TRUE, FALSE);
         /* get book type before dropping (don't think that could destroy
            the book because we need to be on an altar in order to become
            crowned, but be paranoid about it) */
-        Strcpy(bbuf, actualoname(obj)); /* for livelog; "spellbook of <foo>"
-                                         * even if hero doesn't know book */
+        /* for livelog; "spellbook of <foo>" even if hero doesn't know book */
+        Strcpy(bbuf, actualoname(obj));
+        i18n_names_suspend(1); /* the log file has it in English */
+        Strcpy(beng, actualoname(obj));
+        i18n_names_suspend(-1);
         bless(obj);
         obj->bknown = 1; /* ok to skip set_bknown() */
         observe_object(obj);
@@ -925,7 +930,7 @@ gcrownu(void)
         /* not an artifact, but treat like one for this situation;
            classify as a spoiler in case player hasn't IDed the book yet */
         livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT | LL_SPOILER,
-                       "was bestowed with %s", bbuf);
+                       "was bestowed with %s", i18n_logname(bbuf, beng));
 
         /* when getting a new book for known spell, enhance
            currently wielded weapon rather than the book */
@@ -938,9 +943,13 @@ gcrownu(void)
         if (class_gift != STRANGE_OBJECT) {
             ; /* already got bonus above */
         } else if (obj && obj->otyp == LONG_SWORD && !obj->oartifact) {
-            char lbuf[BUFSZ];
+            char lbuf[BUFSZ], leng[BUFSZ];
 
-            Strcpy(lbuf, simpleonames(obj)); /* before transformation */
+            /* before transformation */
+            Strcpy(lbuf, simpleonames(obj));
+            i18n_names_suspend(1); /* the log file has it in English */
+            Strcpy(leng, simpleonames(obj));
+            i18n_names_suspend(-1);
             if (!Blind)
                 Your("sword shines brightly for a moment.");
             obj = oname(obj, artiname(ART_EXCALIBUR),
@@ -949,7 +958,8 @@ gcrownu(void)
                 u.ugifts++;
                 livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
                                "had %s wielded %s transformed into %s",
-                               uhis(), lbuf, artiname(ART_EXCALIBUR));
+                               uhis(), i18n_logname(lbuf, leng),
+                               i18n_artiname(ART_EXCALIBUR));
             }
         }
         /* acquire Excalibur's skill regardless of weapon or gift */
@@ -973,7 +983,7 @@ gcrownu(void)
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
                            "was bestowed with %s",
-                           artiname(ART_VORPAL_BLADE));
+                           i18n_artiname(ART_VORPAL_BLADE));
         }
         /* acquire Vorpal Blade's skill regardless of weapon or gift */
         unrestrict_weapon_skill(P_LONG_SWORD);
@@ -1004,7 +1014,7 @@ gcrownu(void)
             u.ugifts++;
             livelog_printf(LL_DIVINEGIFT | LL_ARTIFACT,
                            "was bestowed with %s",
-                           artiname(ART_STORMBRINGER));
+                           i18n_artiname(ART_STORMBRINGER));
         }
         /* acquire Stormbringer's skill regardless of weapon or gift */
         unrestrict_weapon_skill(P_BROAD_SWORD);
@@ -1894,7 +1904,7 @@ bestow_artifact(uchar max_giftvalue)
             exercise(A_WIS, TRUE);
             livelog_printf (LL_DIVINEGIFT | LL_ARTIFACT,
                             "was bestowed with %s by %s",
-                            artiname(otmp->oartifact),
+                            i18n_artiname(otmp->oartifact),
                             align_gname(u.ualign.type));
             /* make sure we can use this weapon */
             unrestrict_weapon_skill(weapon_type(otmp));
@@ -2034,6 +2044,13 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
     return value;
 }
 
+/* the name of an offered corpse for livelog_printf() */
+staticfn char *
+a_corpse_xname(struct obj *otmp)
+{
+    return corpse_xname(otmp, (const char *) 0, CXN_ARTICLE);
+}
+
 staticfn void
 offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
 {
@@ -2056,8 +2073,7 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
     if (!u.uconduct.gnostic++)
         livelog_printf(LL_CONDUCT, "rejected atheism"
                                    " by offering %s on an altar of %s",
-                       corpse_xname(otmp, (const char *) 0, CXN_ARTICLE),
-                       a_gname());
+                       i18n_logobj(a_corpse_xname, otmp), a_gname());
 
     /* you're handling this corpse, even if it was killed upon the altar
      */

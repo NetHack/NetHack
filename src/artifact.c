@@ -425,8 +425,6 @@ find_artifact(struct obj *otmp)
     int a = otmp->oartifact;
 
     if (a && !artiexist[a].found) {
-        const char *where;
-
         found_artifact(a); /* artiexist[a].found = 1 */
         /*
          * Unlike costly_spot(), inside_shop() includes the "free spot"
@@ -441,21 +439,25 @@ find_artifact(struct obj *otmp)
          * That's handled by caller:  dog_invent(), mpickstuff(), or
          * mdrop_obj() so that we get called before obj->where changes.
          */
-        where = ((otmp->where == OBJ_FLOOR)
-                 ?  ((inside_shop(otmp->ox, otmp->oy) != NO_ROOM)
-                     ? " in a shop"
-                     : " on the floor")
-                 /* artifacts aren't created in containers but could be
-                    inside one if it comes from a bones level */
-                 : (otmp->where == OBJ_CONTAINED) ? " in a container"
-                   /* perhaps probing, or seeing monster wield artifact */
-                   : (otmp->where == OBJ_MINVENT) ? " carried by a monster"
-                     /* catchall: probably in inventory, picked up while
-                        blind but now seen; there's no previous_where to
-                        figure out how it got here */
-                     : "");
-        livelog_printf(LL_ARTIFACT, "found %s%s",
-                       bare_artifactname(otmp), where);
+        livelog_printf(LL_ARTIFACT,
+                       (otmp->where == OBJ_FLOOR)
+                       ? ((inside_shop(otmp->ox, otmp->oy) != NO_ROOM)
+                          ? "found %s in a shop"
+                          : "found %s on the floor")
+                       /* artifacts aren't created in containers but could
+                          be inside one if it comes from a bones level */
+                       : (otmp->where == OBJ_CONTAINED)
+                         ? "found %s in a container"
+                         /* perhaps probing, or seeing monster wield
+                            artifact */
+                         : (otmp->where == OBJ_MINVENT)
+                           ? "found %s carried by a monster"
+                           /* catchall: probably in inventory, picked up
+                              while blind but now seen; there's no
+                              previous_where to figure out how it got
+                              here */
+                           : "found %s",
+                       i18n_logobj(bare_artifactname, otmp));
     }
 }
 

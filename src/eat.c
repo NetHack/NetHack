@@ -12,6 +12,8 @@ staticfn int opentin(void);
 staticfn int unfaint(void);
 
 staticfn const char *food_xname(struct obj *, boolean);
+staticfn char *bare_food_xname(struct obj *);
+staticfn char *a_food_xname(struct obj *);
 staticfn void choke(struct obj *);
 staticfn void recalc_wt(void);
 staticfn int adj_victual_nutrition(void);
@@ -232,6 +234,19 @@ food_xname(struct obj *food, boolean the_pfx)
     if (the_pfx)
         result = the(result);
     return result;
+}
+
+/* the food for livelog_printf(), without and with an article */
+staticfn char *
+bare_food_xname(struct obj *food)
+{
+    return (char *) food_xname(food, FALSE);
+}
+
+staticfn char *
+a_food_xname(struct obj *food)
+{
+    return an(food_xname(food, FALSE));
 }
 
 /* Created by GAN 01/28/87
@@ -586,21 +601,21 @@ eating_conducts(struct permonst *pd)
 
     if (!u.uconduct.food++) {
         livelog_printf(LL_CONDUCT, "ate for the first time - %s",
-                       pd->pmnames[NEUTRAL]);
+                       i18n_species(pd->pmnames[NEUTRAL], FALSE));
         ll_conduct++;
     }
     if (!vegan(pd)) {
         if (!u.uconduct.unvegan++ && !ll_conduct) {
             livelog_printf(LL_CONDUCT,
                            "consumed animal products (%s) for the first time",
-                           pd->pmnames[NEUTRAL]);
+                           i18n_species(pd->pmnames[NEUTRAL], FALSE));
             ll_conduct++;
         }
     }
     if (!vegetarian(pd)) {
         if (!u.uconduct.unvegetarian && !ll_conduct)
             livelog_printf(LL_CONDUCT, "tasted meat (%s) for the first time",
-                           pd->pmnames[NEUTRAL]);
+                           i18n_species(pd->pmnames[NEUTRAL], FALSE));
         violated_vegetarian();
     }
 }
@@ -1204,13 +1219,13 @@ cpostfx(int pm)
         tmp += 20;
         if (gy.youmonst.data->mlet != S_MIMIC && !Unchanging) {
             char buf[BUFSZ];
-            const char *tempshape = !Hallucination ? "a pile of gold"
-                                                   : "an orange";
 
             if (!u.uconduct.polyselfs++) /* you're changing form */
-                livelog_printf(LL_CONDUCT,
-                            "changed form for the first time by mimicking %s",
-                               tempshape);
+                livelog_printf(LL_CONDUCT, !Hallucination
+                               ? "changed form for the first time by"
+                                 " mimicking a pile of gold"
+                               : "changed form for the first time by"
+                                 " mimicking an orange");
             You_cant(!Hallucination
                      ? "resist the temptation to mimic a pile of gold."
                      : "resist the temptation to mimic an orange.");
@@ -1963,14 +1978,14 @@ eatcorpse(struct obj *otmp)
         if (!u.uconduct.unvegan++) {
             livelog_printf(LL_CONDUCT,
                   "consumed animal products for the first time, by eating %s",
-                           an(food_xname(otmp, FALSE)));
+                           i18n_logobj(a_food_xname, otmp));
             ll_conduct++;
         }
     if (!vegetarian(&mons[mnum])) {
         if (!u.uconduct.unvegetarian && !ll_conduct)
             livelog_printf(LL_CONDUCT,
                            "tasted meat for the first time, by eating %s",
-                           an(food_xname(otmp, FALSE)));
+                           i18n_logobj(a_food_xname, otmp));
         violated_vegetarian();
     }
     if (!nonrotting_corpse(mnum)) {
@@ -2890,7 +2905,7 @@ doeat_nonfood(struct obj *otmp)
     if (!u.uconduct.food++) {
         ll_conduct++;
         livelog_printf(LL_CONDUCT, "ate for the first time (%s)",
-                       food_xname(otmp, FALSE));
+                       i18n_logobj(bare_food_xname, otmp));
     }
     material = objects[otmp->otyp].oc_material;
     if (material == LEATHER || material == BONE
@@ -2898,14 +2913,14 @@ doeat_nonfood(struct obj *otmp)
         if (!u.uconduct.unvegan++ && !ll_conduct) {
             livelog_printf(LL_CONDUCT,
                   "consumed animal products for the first time, by eating %s",
-                           an(food_xname(otmp, FALSE)));
+                           i18n_logobj(a_food_xname, otmp));
             ll_conduct++;
         }
         if (material != WAX) {
             if (!u.uconduct.unvegetarian && !ll_conduct)
                 livelog_printf(LL_CONDUCT,
                    "tasted meat by-products for the first time, by eating %s",
-                               an(food_xname(otmp, FALSE)));
+                               i18n_logobj(a_food_xname, otmp));
             violated_vegetarian();
         }
     }
@@ -3084,7 +3099,7 @@ doeat(void)
     /* KMH, conduct */
     if (!u.uconduct.food++) {
         livelog_printf(LL_CONDUCT, "ate for the first time - %s",
-                       food_xname(otmp, FALSE));
+                       i18n_logobj(bare_food_xname, otmp));
         ll_conduct++;
     }
 
@@ -3123,14 +3138,14 @@ doeat(void)
             if (!u.uconduct.unvegan++ && !ll_conduct) {
                 livelog_printf(LL_CONDUCT,
                   "consumed animal products for the first time, by eating %s",
-                               an(food_xname(otmp, FALSE)));
+                               i18n_logobj(a_food_xname, otmp));
                 ll_conduct++;
             }
             if (otmp->otyp != EGG) {
                 if (!u.uconduct.unvegetarian && !ll_conduct)
                     livelog_printf(LL_CONDUCT,
                                "tasted meat for the first time, by eating %s",
-                                   an(food_xname(otmp, FALSE)));
+                                   i18n_logobj(a_food_xname, otmp));
 
                 violated_vegetarian();
             }
@@ -3142,7 +3157,7 @@ doeat(void)
                 if (!u.uconduct.unvegan++ && !ll_conduct)
                     livelog_printf(LL_CONDUCT,
                            "consumed animal products (%s) for the first time",
-                                   food_xname(otmp, FALSE));
+                                   i18n_logobj(bare_food_xname, otmp));
             break;
         }
 
