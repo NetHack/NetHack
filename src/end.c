@@ -89,14 +89,19 @@ done1(int sig_unused UNUSED)
 int
 done2(void)
 {
+    int c = 'n';
     boolean abandon_tutorial = FALSE;
 
     if (In_tutorial(&u.uz)
-        && y_n("Switch from the tutorial back to regular play?") == 'y')
+        && y_n("Switch from the tutorial back to regular play?") == 'y') {
         abandon_tutorial = TRUE;
+    } else {
+        c = paranoid_ynq(ParanoidQuit, "Really quit without saving?", TRUE);
+        if (c == 'q')
+            done_stopprint++;
+    }
 
-    if (abandon_tutorial || !paranoid_query(
-            ParanoidQuit, "Really quit without saving?")) {
+    if (abandon_tutorial || c == 'n') {
 #ifndef NO_SIGNAL
         (void) signal(SIGINT, (SIG_RET_TYPE) done1);
 #endif
@@ -120,8 +125,7 @@ done2(void)
     }
 
 #if (defined(UNIX) || defined(VMS) || defined(LATTICE))
-    if (wizard) {
-        int c;
+    if (wizard && c != 'q') {
 #ifdef VMS
         extern int debuggable; /* sys/vms/vmsmisc.c, vmsunix.c */
 
