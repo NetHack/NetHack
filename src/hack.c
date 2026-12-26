@@ -731,12 +731,15 @@ still_chewing(coordxy x, coordxy y)
     /* Okay, you've chewed through something */
     if (!u.uconduct.food++)
         livelog_printf(LL_CONDUCT,
-                       "ate for the first time, by chewing through %s",
-                       boulder ? "a boulder"
-                       : IS_TREE(lev->typ) ? "a tree"
-                         : IS_OBSTRUCTED(lev->typ) ? "rock"
-                           : (lev->typ == IRONBARS) ? "iron bars"
-                             : "a door");
+               boulder
+               ? "ate for the first time, by chewing through a boulder"
+               : IS_TREE(lev->typ)
+                 ? "ate for the first time, by chewing through a tree"
+                 : IS_OBSTRUCTED(lev->typ)
+                   ? "ate for the first time, by chewing through rock"
+                   : (lev->typ == IRONBARS)
+                     ? "ate for the first time, by chewing through iron bars"
+                     : "ate for the first time, by chewing through a door");
     u.uhunger += rnd(20);
 
     if (boulder) {

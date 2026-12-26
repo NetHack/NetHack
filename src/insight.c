@@ -83,10 +83,11 @@ static struct ll_achieve_msg achieve_msg [] = {
     { LL_ACHIEVE, "ascended" },
     /* if the type of item isn't discovered yet, disclosing the event
        via #chronicle would be a spoiler (particularly for gray stone);
-       the ID'd name for the type of item will be appended to the next
-       two messages, for display via livelog and/or dumplog */
-    { LL_ACHIEVE | LL_SPOILER, "acquired the Mines' End" }, /* " luckstone" */
-    { LL_ACHIEVE | LL_SPOILER, "acquired the Sokoban" }, /* " <item>" */
+       the messages for the next two have the ID'd name for the type of
+       item, for display via livelog and/or dumplog, and are in
+       record_achievement() */
+    { LL_ACHIEVE | LL_SPOILER, "" }, /* "acquired the Mines' End <item>" */
+    { LL_ACHIEVE | LL_SPOILER, "" }, /* "acquired the Sokoban <item>" */
     { LL_ACHIEVE | LL_UMONST, "killed Medusa" },
      /* these two are not logged */
     { 0, "hero was always blond, no, blind" },
@@ -3013,8 +3014,10 @@ record_achievement(schar achidx)
     if (absidx >= ACH_RNK1 && absidx <= ACH_RNK8) {
         livelog_printf(achieve_msg[absidx].llflag,
                        "attained the rank of %s (level %d)",
-                       rank_of(rank_to_xlev(absidx - (ACH_RNK1 - 1)),
-                               Role_switch, (achidx < 0) ? TRUE : FALSE),
+                       rank_shown(rank_of(rank_to_xlev(absidx
+                                                       - (ACH_RNK1 - 1)),
+                                          Role_switch, (achidx < 0)),
+                                  (achidx < 0)),
                        u.ulevel);
     } else if (achidx == ACH_SOKO_PRIZE
                || achidx == ACH_MINE_PRIZE) {
@@ -3026,8 +3029,11 @@ record_achievement(schar achidx)
         /* note: OBJ_NAME() works here because both "bag of holding" and
            "amulet of reflection" are fully named in their objects[] entry
            but that's not true in the general case */
-        livelog_printf(achieve_msg[achidx].llflag, "%s %s",
-                       achieve_msg[achidx].msg, OBJ_NAME(objects[otyp]));
+        livelog_printf(achieve_msg[achidx].llflag,
+                       (achidx == ACH_MINE_PRIZE)
+                           ? "acquired the Mines' End %s"
+                           : "acquired the Sokoban %s",
+                       i18n_term("object", OBJ_NAME(objects[otyp]), 1L));
     } else {
         livelog_printf(achieve_msg[absidx].llflag, "%s",
                        achieve_msg[absidx].msg);

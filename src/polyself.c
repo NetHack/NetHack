@@ -359,8 +359,8 @@ change_sex(void)
 void
 livelog_newform(boolean viapoly, int oldgend, int newgend)
 {
-    char buf[BUFSZ];
     const char *oldrole, *oldrank, *newrole, *newrank;
+    boolean female = (newgend != 0);
 
     /*
      * TODO?
@@ -375,12 +375,19 @@ livelog_newform(boolean viapoly, int oldgend, int newgend)
                                                   : gu.urole.name.m;
             oldrank = rank_of(u.ulevel, Role_switch, oldgend);
             newrank = rank_of(u.ulevel, Role_switch, newgend);
-            Sprintf(buf, "%.10s %.30s", genders[flags.female].adj, newrank);
-            livelog_printf(LL_MINORAC, "%s into %s",
-                           viapoly ? "polymorphed" : "transformed",
-                           an(strcmp(newrole, oldrole) ? newrole
-                              : strcmp(newrank, oldrank) ? newrank
-                                : buf));
+            if (strcmp(newrole, oldrole) || strcmp(newrank, oldrank))
+                livelog_printf(LL_MINORAC,
+                               viapoly ? "polymorphed into %s"
+                                       : "transformed into %s",
+                               an(strcmp(newrole, oldrole)
+                                      ? urole_shown(female)
+                                      : rank_shown(newrank, female)));
+            else
+                livelog_printf(LL_MINORAC,
+                               viapoly ? "polymorphed into a %s %s"
+                                       : "transformed into a %s %s",
+                               gender_shown(flags.female),
+                               rank_shown(newrank, female));
         }
     }
 }
@@ -794,7 +801,8 @@ polymon(int mntmp)
     if (!u.uconduct.polyselfs++)
         livelog_printf(LL_CONDUCT,
                        "changed form for the first time, becoming %s",
-                       an(pmname(&mons[mntmp], flags.female ? FEMALE : MALE)));
+                       an(pmname_shown(&mons[mntmp],
+                                       flags.female ? FEMALE : MALE)));
 
     /* exercise used to be at the very end but only Wis was affected
        there since the polymorph was always in effect by then */

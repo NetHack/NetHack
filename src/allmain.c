@@ -23,6 +23,7 @@ staticfn void regen_hp(int);
 staticfn void interrupt_multi(const char *);
 staticfn char *welcome_desc(char *, boolean);
 staticfn boolean welcome_i18n(char *, size_t, boolean);
+staticfn const char *entered_dungeon(char *, size_t, const char *);
 
 /*ARGSUSED*/
 void
@@ -1015,6 +1016,25 @@ welcome_text(char *out, size_t siz, boolean new_game)
     return out;
 }
 
+/* the first line of #chronicle, in the language if the catalog has it as a
+   whole; 'desc' is what welcome_desc() says about the hero */
+staticfn const char *
+entered_dungeon(char *out, size_t siz, const char *desc)
+{
+    char eng[BUFSZ];
+    boolean currentgend = Upolyd ? u.mfemale : flags.female;
+
+    Snprintf(eng, sizeof eng, "%s the%s entered the dungeon", svp.plname,
+             desc);
+    if (i18n_pformat(out, siz, "rolefmt",
+                     "%s the %s %s %s entered the dungeon", svp.plname,
+                     align_shown(u.ualignbase[A_CURRENT]),
+                     urace_shown(RW_ADJ, currentgend),
+                     urole_shown(currentgend)) < 0)
+        Snprintf(out, siz, "%s", eng);
+    return i18n_logname(out, eng);
+}
+
 /* show "welcome [back] to NetHack" message at program startup */
 void
 welcome(boolean new_game) /* false => restoring an old game */
@@ -1051,8 +1071,8 @@ welcome(boolean new_game) /* false => restoring an old game */
 
     if (new_game) {
         /* guarantee that 'major' event category is never empty */
-        livelog_printf(LL_ACHIEVE, "%s the%s entered the dungeon",
-                       svp.plname, buf);
+        livelog_printf(LL_ACHIEVE, "%s",
+                       entered_dungeon(msg, sizeof msg, buf));
     } else {
         /* if restoring in Gehennom, give same hot/smoky message as when
            first entering it */

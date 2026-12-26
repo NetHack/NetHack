@@ -81,7 +81,6 @@ dowrite(struct obj *pen)
     int curseval;
     int first, last, i, deferred, deferralchance, real;
     boolean by_descr = FALSE;
-    const char *typeword;
     int spell_knowledge;
 
     if (nohands(gy.youmonst.data)) {
@@ -100,9 +99,6 @@ dowrite(struct obj *pen)
         return ECMD_CANCEL;
     /* can't write on a novel (unless/until it's been converted into a blank
        spellbook), but we want messages saying so to avoid "spellbook" */
-    typeword = (paper->otyp == SPE_NOVEL) ? "book"
-               : (paper->oclass == SPBOOK_CLASS) ? "spellbook"
-                 : "scroll";
     if (Blind) {
         if (!paper->dknown) {
             You((paper->otyp == SPE_NOVEL)
@@ -268,7 +264,9 @@ dowrite(struct obj *pen)
     /* KMH, conduct */
     if (!u.uconduct.literate++)
         livelog_printf(LL_CONDUCT,
-                       "became literate by writing %s", an(typeword));
+                       (paper->oclass == SPBOOK_CLASS)
+                           ? "became literate by writing a spellbook"
+                           : "became literate by writing a scroll");
 
     new_obj = mksobj(i, FALSE, FALSE);
     new_obj->bknown = (paper->bknown && pen->bknown);

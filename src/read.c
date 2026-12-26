@@ -407,9 +407,10 @@ doread(void)
             return ECMD_TIME;
         }
         if (!u.uconduct.literate++)
-            livelog_printf(LL_CONDUCT, "became literate by reading %s",
-                           (scroll->otyp == T_SHIRT) ? "a T-shirt"
-                           : "an apron");
+            livelog_printf(LL_CONDUCT,
+                           (scroll->otyp == T_SHIRT)
+                               ? "became literate by reading a T-shirt"
+                               : "became literate by reading an apron");
 
         /* populate 'buf[]' */
         mesg = (otyp == T_SHIRT) ? tshirt_text(scroll, buf)
@@ -451,9 +452,10 @@ doread(void)
                      : "You feel lettering on the %s.  It reads:  %s.",
               simpleonames(scroll), cap_text);
         if (!u.uconduct.literate++)
-            livelog_printf(LL_CONDUCT, "became literate by reading %s",
-                           (otyp == DUNCE_CAP) ? "a dunce cap"
-                                               : "a cornuthaum");
+            livelog_printf(LL_CONDUCT,
+                           (otyp == DUNCE_CAP)
+                               ? "became literate by reading a dunce cap"
+                               : "became literate by reading a cornuthaum");
 
         /* yet another note: despite the fact that player will recognize
            the object type, don't make it become a discovery for hero */
@@ -620,10 +622,12 @@ doread(void)
     if (otyp != SPE_BOOK_OF_THE_DEAD && otyp != SPE_NOVEL
         && otyp != SPE_BLANK_PAPER && otyp != SCR_BLANK_PAPER)
         if (!u.uconduct.literate++)
-            livelog_printf(LL_CONDUCT, "became literate by reading %s",
-                           (scroll->oclass == SPBOOK_CLASS) ? "a book"
-                           : (scroll->oclass == SCROLL_CLASS) ? "a scroll"
-                             : something);
+            livelog_printf(LL_CONDUCT,
+                           (scroll->oclass == SPBOOK_CLASS)
+                           ? "became literate by reading a book"
+                           : (scroll->oclass == SCROLL_CLASS)
+                             ? "became literate by reading a scroll"
+                             : "became literate by reading something");
 
     if (scroll->oclass == SPBOOK_CLASS) {
         return study_book(scroll) ? ECMD_TIME : ECMD_OK;
@@ -3062,9 +3066,10 @@ do_genocide(
         if (!num_genocides())
             livelog_printf(LL_CONDUCT | LL_GENOCIDE,
                            "performed %s first genocide (%s)",
-                           uhis(), makeplural(realbuf));
+                           uhis(), i18n_species(realbuf, TRUE));
         else
-            livelog_printf(LL_GENOCIDE, "genocided %s", makeplural(realbuf));
+            livelog_printf(LL_GENOCIDE, "genocided %s",
+                           i18n_species(realbuf, TRUE));
 
         /* setting no-corpse affects wishing and random tin generation */
         svm.mvitals[mndx].mvflags |= (G_GENOD | G_NOCORPSE);

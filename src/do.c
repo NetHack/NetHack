@@ -19,6 +19,7 @@ staticfn boolean u_stuck_cannot_go(const char *);
 staticfn void climbed_up_msg(boolean);
 staticfn NHFILE *currentlevel_rewrite(void);
 staticfn void familiar_level_msg(void);
+staticfn const char *level_shown(char *, size_t, const char *);
 staticfn void final_level(void);
 staticfn void temperature_change_msg(schar);
 staticfn boolean better_not_try_to_drop_that(struct obj *);
@@ -417,7 +418,7 @@ doaltarobj(struct obj *obj)
         if (!svc.context.mon_moving && !u.uconduct.gnostic++)
             livelog_printf(LL_CONDUCT,
                            "eschewed atheism, by dropping %s on an altar",
-                           doname(obj));
+                           i18n_logobj(doname, obj));
     } else {
         /* coins don't have bless/curse status */
         obj->blessed = obj->cursed = 0;
@@ -1623,6 +1624,30 @@ familiar_level_msg(void)
         pline1(mesg);
 }
 
+/* describe_level(english, 2) in the language, for livelog_printf(): Fort
+   Ludios or a plane by its name, any other level by its number and its
+   dungeon; 'english' itself if the catalog doesn't have it */
+staticfn const char *
+level_shown(char *buf, size_t siz, const char *english)
+{
+    const char *res = english;
+    boolean quest = In_quest(&u.uz);
+
+    if (Is_knox(&u.uz) || In_endgame(&u.uz)) {
+        if (Is_knox(&u.uz)) /* describe_level() has it in the language */
+            english = svd.dungeons[u.uz.dnum].dname;
+        res = i18n_term("dungeon", english, 1L);
+        if (i18n_the(buf, siz, res, TRUE))
+            res = buf;
+    } else if (i18n_pformat(buf, siz, "rolefmt",
+                            quest ? "Home %d, %s" : "level %d, %s",
+                            quest ? dunlev(&u.uz) : depth(&u.uz),
+                            dungeon_name(u.uz.dnum)) >= 0) {
+        res = buf;
+    }
+    return i18n_logname(res, english);
+}
+
 void
 goto_level(
     d_level *newlevel, /* destination */
@@ -2085,7 +2110,7 @@ goto_level(
        gets added, that should come after this rather than take place
        where the message is delivered above] */
     if (new) {
-        char dloc[QBUFSZ];
+        char dloc[QBUFSZ], buf[BUFSZ];
         /* Astral is excluded as a major event here because entry to it
            is already one such due to that being an achievement;
            for the quest, listing the start, locate, and goal levels would
@@ -2101,7 +2126,8 @@ goto_level(
                          || In_quest(&u.uz));
 
         (void) describe_level(dloc, 2);
-        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG, "entered %s", dloc);
+        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG, "entered %s",
+                       level_shown(buf, sizeof buf, dloc));
 
         if (Role_if(PM_TOURIST)) {
             more_experienced(level_difficulty(), 0);

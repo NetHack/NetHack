@@ -1541,7 +1541,7 @@ uchangealign(
     if (reason == A_CG_CONVERT) {
         /* conversion via altar */
         livelog_printf(LL_ALIGNMENT, "permanently converted to %s",
-                       aligns[1 - newalign].adj);
+                       align_shown((aligntyp) newalign));
         u.ualignbase[A_CURRENT] = (aligntyp) newalign;
         /* worn helm of opposite alignment might block change */
         if (!uarmh || uarmh->otyp != HELM_OF_OPPOSITE_ALIGNMENT)
@@ -1561,7 +1561,7 @@ uchangealign(
                 summon_furies(Is_astralevel(&u.uz) ? 0 : 1);
             /* don't livelog taking it back off */
             livelog_printf(LL_ALIGNMENT, "used a helm to turn %s",
-                           aligns[1 - newalign].adj);
+                           align_shown((aligntyp) newalign));
         } else if (reason == A_CG_HELM_OFF) {
             Your(Hallucination ? "mind is much of a muchness."
                                : "mind is back in sync with your body.");
