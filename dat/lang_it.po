@@ -805,6 +805,10 @@ msgstr "Digita la lettera (o il segno di punteggiatura) o il nome di una classe 
 msgid "No class of monsters specified."
 msgstr "Nessuna classe di mostri indicata."
 
+#: src/read.c:2771
+msgid "declined to perform class genocide"
+msgstr "hai rinunciato a sterminare un'intera classe"
+
 #: src/read.c:2972
 msgid "Type the name of a type of monster or 'none'."
 msgstr "Digita il nome di un tipo di mostro, oppure 'none'."
@@ -812,6 +816,10 @@ msgstr "Digita il nome di un tipo di mostro, oppure 'none'."
 #: src/read.c:2972
 msgid "No type of monster specified."
 msgstr "Nessun tipo di mostro indicato."
+
+#: src/read.c:2989
+msgid "declined to perform genocide"
+msgstr "hai rinunciato a compiere un genocidio"
 
 #. %1$s = Some_Monnam(mon), %2$s = objbuf
 #: src/steal.c:341
@@ -15772,6 +15780,14 @@ msgid "%s %s, the %s %s %s, welcome back to NetHack!"
 msgstr "%1$s %2$s, %{the}5$s %{=5}4$s %{=5}3$s, bentornat%{u:o|a} in NetHack!"
 
 #. a whole sentence made with i18n_pformat()
+#. %1$s = svp.plname, %2$s = align_shown(u.ualignbase[A_CURRENT]), %3$s = urace_shown(RW_ADJ, currentgend), %4$s = urole_shown(currentgend)
+#: src/allmain.c:1029
+#, c-format
+msgctxt "rolefmt"
+msgid "%s the %s %s %s entered the dungeon"
+msgstr "%1$s, %4$s %{=4}3$s %{=4}2$s, ha varcato la soglia del dungeon"
+
+#. a whole sentence made with i18n_pformat()
 #. %1$s = hello, %2$s = svp.plname, %3$s = algn, %4$s = race, %5$s = role
 #. alignment changed by a helm; same arguments
 #: src/allmain.c:971
@@ -18345,6 +18361,36 @@ msgstr "Esce testa."
 msgid "It comes up tails."
 msgstr "Esce croce."
 
+#. %1$s = i18n_logobj(bare_artifactname, otmp)
+#: src/artifact.c:443
+#, c-format
+msgid "found %s in a shop"
+msgstr "hai trovato %s in un negozio"
+
+#. %1$s = i18n_logobj(bare_artifactname, otmp)
+#: src/artifact.c:443
+#, c-format
+msgid "found %s on the floor"
+msgstr "hai trovato %s per terra"
+
+#. %1$s = i18n_logobj(bare_artifactname, otmp)
+#: src/artifact.c:443
+#, c-format
+msgid "found %s in a container"
+msgstr "hai trovato %s in un contenitore"
+
+#. %1$s = i18n_logobj(bare_artifactname, otmp)
+#: src/artifact.c:443
+#, c-format
+msgid "found %s carried by a monster"
+msgstr "hai trovato %s addosso a un mostro"
+
+#. %1$s = i18n_logobj(bare_artifactname, otmp)
+#: src/artifact.c:443
+#, c-format
+msgid "found %s"
+msgstr "hai trovato %s"
+
 #. %1$s = s_suffix(the(xname(obj)))
 #: src/artifact.c:951
 #, c-format
@@ -19520,6 +19566,12 @@ msgstr "Devi aver condotto una vita sana."
 msgid "You haven't been watching your health."
 msgstr "Non hai badato alla tua salute."
 
+#. %1$s = align_shown((aligntyp) newalign)
+#: src/attrib.c:1543
+#, c-format
+msgid "permanently converted to %s"
+msgstr "hai cambiato allineamento per sempre: ora sei %{=u}1$s"
+
 #: src/attrib.c:1466
 msgid "You have a sudden sense of a new direction."
 msgstr "Hai l'improvvisa sensazione di una nuova direzione."
@@ -19535,6 +19587,12 @@ msgstr "La tua mente oscilla selvaggiamente."
 #: src/attrib.c:1474
 msgid "Your mind oscillates briefly."
 msgstr "La tua mente oscilla per un attimo."
+
+#. %1$s = align_shown((aligntyp) newalign)
+#: src/attrib.c:1563
+#, c-format
+msgid "used a helm to turn %s"
+msgstr "hai cambiato allineamento con un elmo: ora sei %{=u}1$s"
 
 #: src/attrib.c:1483
 msgid "Your mind is much of a muchness."
@@ -22688,6 +22746,12 @@ msgstr "Senti a malapena un rumore di frantumi."
 msgid "You dream that you hear a shattering noise."
 msgstr "Sogni di sentire un rumore di frantumi."
 
+#. %1$s = i18n_logobj(doname, obj)
+#: src/do.c:420
+#, c-format
+msgid "eschewed atheism, by dropping %s on an altar"
+msgstr "hai rinunciato all'ateismo, lasciando %s su un altare"
+
 #. %1$s = Tobjnam(obj, (char *) 0)
 #: src/do.c:364
 #, c-format
@@ -23351,6 +23415,12 @@ msgstr "Suona un allarme!"
 msgid "You enter what seems to be an older, more primitive world."
 msgstr "Entri in quello che sembra un mondo più antico e primitivo."
 
+#. %1$s = level_shown(buf, sizeof buf, dloc)
+#: src/do.c:2124
+#, c-format
+msgid "entered %s"
+msgstr "hai raggiunto %s"
+
 #: src/do.c:2025
 msgid "It is hot here."
 msgstr "Qui fa caldo."
@@ -23766,6 +23836,18 @@ msgstr "Mentre incidi, %{the}1$s ti scivola."
 #, c-format
 msgid "You engrave: \"%s\"."
 msgstr "Incidi: \"%s\"."
+
+#. %1$s = i18n_logobj(bare_artifactname, obj)
+#: src/do_name.c:425
+#, c-format
+msgid "became literate by naming %s"
+msgstr "hai smesso di essere analfabeta dando il nome %{:a}1$s"
+
+#. %1$s = i18n_logobj(ansimpleoname, obj), %2$s = i18n_logobj(bare_artifactname, obj)
+#: src/do_name.c:429
+#, c-format
+msgid "chose %s to be named \"%s\""
+msgstr "hai dato %{:a}1$s il nome \"%{-}2$s\""
 
 #. menu
 #: src/do_name.c:531
@@ -25539,6 +25621,12 @@ msgid "Your %s turns to dust and falls to the %s!"
 msgstr ""
 "%{^your}1$s %{1:si riduce|si riduce|si riducono|si riducono} in polvere e "
 "%{1:cade|cade|cadono|cadono} %{the:su}2$s!"
+
+#. %1$s = uhis(), %2$s = an(pmname_shown(mtmp->data, Mgender(mtmp)))
+#: src/dog.c:84
+#, c-format
+msgid "obtained %s first pet (%s)"
+msgstr "hai avuto il tuo primo animale domestico (%2$s)"
 
 #: src/dog.c:121
 msgid "... into a pile of dust."
@@ -27718,6 +27806,26 @@ msgstr "Finisci di consumare %s."
 msgid "You finish eating %s."
 msgstr "Finisci di mangiare %s."
 
+#. %1$s = i18n_species(pd->pmnames[NEUTRAL], FALSE)
+#. %1$s = i18n_logobj(bare_food_xname, otmp)
+#: src/eat.c:603 src/eat.c:3101
+#, c-format
+msgid "ate for the first time - %s"
+msgstr "hai mangiato per la prima volta - %s"
+
+#. %1$s = i18n_species(pd->pmnames[NEUTRAL], FALSE)
+#. %1$s = i18n_logobj(bare_food_xname, otmp)
+#: src/eat.c:610 src/eat.c:3159
+#, c-format
+msgid "consumed animal products (%s) for the first time"
+msgstr "hai consumato per la prima volta prodotti animali (%s)"
+
+#. %1$s = i18n_species(pd->pmnames[NEUTRAL], FALSE)
+#: src/eat.c:617
+#, c-format
+msgid "tasted meat (%s) for the first time"
+msgstr "hai assaggiato per la prima volta la carne (%s)"
+
 #. %1$s = s_suffix(Monnam(mdef))
 #: src/eat.c:625
 #, c-format
@@ -27986,6 +28094,14 @@ msgstr "Ti senti al riparo da occhi indiscreti!"
 #: src/eat.c:1174
 msgid "You dream that you feel hidden!"
 msgstr "Sogni di sentirti al riparo da occhi indiscreti!"
+
+#: src/eat.c:1224
+msgid "changed form for the first time by mimicking a pile of gold"
+msgstr "hai cambiato forma per la prima volta, imitando un mucchio d'oro"
+
+#: src/eat.c:1224
+msgid "changed form for the first time by mimicking an orange"
+msgstr "hai cambiato forma per la prima volta, imitando un'arancia"
 
 #: src/eat.c:1210
 msgid "You can't resist the temptation to mimic a pile of gold."
@@ -28616,6 +28732,10 @@ msgstr "Consumi %{the:di}1$s %{1:candito|candita|canditi|candite}."
 msgid "It contains spinach."
 msgstr "Contiene spinaci."
 
+#: src/eat.c:1774
+msgid "ate for the first time (spinach)"
+msgstr "hai mangiato per la prima volta (spinaci)"
+
 #. %1$s = mname
 #: src/eat.c:1658
 #, c-format
@@ -28785,6 +28905,18 @@ msgstr "All'improvviso tutto diventa buio."
 #: src/eat.c:1850
 msgid "You are conscious again."
 msgstr "Riprendi conoscenza."
+
+#. %1$s = i18n_logobj(a_food_xname, otmp)
+#: src/eat.c:1980 src/eat.c:2915 src/eat.c:3140
+#, c-format
+msgid "consumed animal products for the first time, by eating %s"
+msgstr "hai consumato per la prima volta prodotti animali, mangiando %s"
+
+#. %1$s = i18n_logobj(a_food_xname, otmp)
+#: src/eat.c:1987 src/eat.c:3147
+#, c-format
+msgid "tasted meat for the first time, by eating %s"
+msgstr "hai assaggiato per la prima volta la carne, mangiando %s"
 
 #: src/eat.c:1913
 msgid "It doesn't seem at all sickening, though..."
@@ -29042,6 +29174,10 @@ msgstr "Che pura soddisfazione masticare!"
 msgid "Yabba-dabba delicious!"
 msgstr "Yabba-dabba squisito!"
 
+#: src/eat.c:2658
+msgid "became literate by reading the fortune inside a cookie"
+msgstr "hai smesso di essere analfabeta leggendo il messaggio dentro un biscotto"
+
 # JOKE: Snow White dwarfs song
 #: src/eat.c:2596
 msgid "\"Heigh-ho, ho-hum, I think I'll skip work today.\""
@@ -29064,6 +29200,18 @@ msgstr "Senti a malapena una risata sinistra mentre ti addormenti..."
 #: src/eat.c:2601
 msgid "You dream that you hear sinister laughter as you fall asleep..."
 msgstr "Sogni di sentire una risata sinistra mentre ti addormenti..."
+
+#. %1$s = i18n_logobj(bare_food_xname, otmp)
+#: src/eat.c:2907
+#, c-format
+msgid "ate for the first time (%s)"
+msgstr "hai mangiato per la prima volta (%s)"
+
+#. %1$s = i18n_logobj(a_food_xname, otmp)
+#: src/eat.c:2922
+#, c-format
+msgid "tasted meat by-products for the first time, by eating %s"
+msgstr "hai assaggiato per la prima volta derivati della carne, mangiando %s"
 
 #: src/eat.c:2834
 msgid "If you can't breathe air, how can you consume solids?"
@@ -29823,6 +29971,12 @@ msgstr "Il medaglione si riduce in polvere!"
 msgid "Unfortunately you are still genocided..."
 msgstr "Purtroppo sei ancora vittima del genocidio..."
 
+#. %1$s = killbuf
+#: src/end.c:1240
+#, c-format
+msgid "averted death (%s)"
+msgstr "hai scampato la morte (%s)"
+
 #. prompt
 #: src/end.c:1115
 msgid "Die?"
@@ -29864,6 +30018,87 @@ msgstr "Il tuo medaglione diventa caldo!"
 #, c-format
 msgid "Do not pass Go.  Do not collect 200 %s."
 msgstr "Non passare dal Via!  Non ritirare 200 %s."
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "died"
+msgstr "morte"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "choked"
+msgstr "soffocamento"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "poisoned"
+msgstr "avvelenamento"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "starvation"
+msgstr "fame"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "drowning"
+msgstr "annegamento"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "burning"
+msgstr "ustioni"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "dissolving under the heat and pressure"
+msgstr "dissoluzione per calore e pressione"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "crushed"
+msgstr "schiacciamento"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "turned to stone"
+msgstr "pietrificazione"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "turned into slime"
+msgstr "trasformazione in melma"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "genocided"
+msgstr "genocidio"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "panic"
+msgstr "panico"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "trickery"
+msgstr "imbroglio"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "quit"
+msgstr "abbandono della partita"
+
+#. whole message given as the argument of "%s"
+#: src/end.c:1447
+msgid "escaped"
+msgstr "fuga dal dungeon"
+
+#. whole message given as the argument of "%s"
+#. text
+#: src/end.c:1447 src/insight.c:83
+msgid "ascended"
+msgstr "ascensione"
 
 #: src/end.c:1210
 msgid "OK, so you don't choke."
@@ -30562,6 +30797,12 @@ msgstr "Non puoi cancellare il messaggio inciso %{the:in}1$s qui."
 msgid "%s, then %s."
 msgstr "%{}1$s brill%{1:a|a|ano|ano}, poi svanisc%{1:e|e|ono|ono}."
 
+#. %1$s = de->ebuf
+#: src/engrave.c:1434
+#, c-format
+msgid "became literate by engraving \"%s\""
+msgstr "hai smesso di essere analfabeta incidendo \"%s\""
+
 #: src/engrave.c:1271 src/zap.c:3077
 msgid "You are blinded by the flash!"
 msgstr "Il lampo ti acceca!"
@@ -30808,6 +31049,15 @@ msgstr "Cosa vuoi scrivere in modo strano %{the:su}1$s?"
 msgid "%s level %d."
 msgstr "%s livello %d."
 
+#: src/exper.c:230
+#, c-format
+msgid "lost experience level %d"
+msgstr "hai perso il livello di esperienza %d"
+
+#: src/exper.c:245
+msgid "lost all experience"
+msgstr "hai perso tutta l'esperienza"
+
 #: src/exper.c:315
 msgid "You feel more experienced."
 msgstr "Senti la tua esperienza crescere."
@@ -30826,6 +31076,16 @@ msgstr "Hai raggiunto il livello di esperienza %d."
 #, c-format
 msgid "Welcome back to experience level %d."
 msgstr "Hai riguadagnato il livello di esperienza %d."
+
+#: src/exper.c:367
+#, c-format
+msgid "regained experience level %d"
+msgstr "hai riconquistato il livello di esperienza %d"
+
+#: src/exper.c:367
+#, c-format
+msgid "gained experience level %d"
+msgstr "hai raggiunto il livello di esperienza %d"
 
 #: src/explode.c:462
 msgid "You hear a blast."
@@ -31185,6 +31445,12 @@ msgstr "Una nebbia gelida si alza %{the:da}1$s e avvolge la spada."
 msgid "The fountain disappears!"
 msgstr "La fontana scompare!"
 
+#. %1$s = i18n_artiname(ART_EXCALIBUR), %2$s = uhim()
+#: src/fountain.c:424
+#, c-format
+msgid "was denied %s!  The Lady of the Lake has deemed %s unworthy"
+msgstr "non hai avuto %{the}1$s!  La Dama del Lago ha deciso che non ne sei degn%{u:o|a}"
+
 #: src/fountain.c:429
 msgid "From the murky depths, a hand reaches up to bless the sword."
 msgstr "Dalle profondità torbide, una mano si leva per benedire la spada."
@@ -31192,6 +31458,12 @@ msgstr "Dalle profondità torbide, una mano si leva per benedire la spada."
 #: src/fountain.c:430
 msgid "As the hand retreats, the fountain disappears!"
 msgstr "Mentre la mano si ritira, la fontana scompare!"
+
+#. %1$s = i18n_artiname(ART_EXCALIBUR)
+#: src/fountain.c:441
+#, c-format
+msgid "was given %s by the Lady of the Lake"
+msgstr "hai ricevuto %{the}1$s dalla Dama del Lago"
 
 #. %1$s = hliquid("water") [liquid: noun]
 #: src/fountain.c:470
@@ -32213,6 +32485,26 @@ msgid "You continue chewing on the door."
 msgstr "Continui a rosicchiare la porta."
 
 #: src/hack.c:734
+msgid "ate for the first time, by chewing through a boulder"
+msgstr "hai mangiato per la prima volta, rosicchiando un masso"
+
+#: src/hack.c:734
+msgid "ate for the first time, by chewing through a tree"
+msgstr "hai mangiato per la prima volta, rosicchiando un albero"
+
+#: src/hack.c:734
+msgid "ate for the first time, by chewing through rock"
+msgstr "hai mangiato per la prima volta, rosicchiando la roccia"
+
+#: src/hack.c:734
+msgid "ate for the first time, by chewing through iron bars"
+msgstr "hai mangiato per la prima volta, rosicchiando delle sbarre di ferro"
+
+#: src/hack.c:734
+msgid "ate for the first time, by chewing through a door"
+msgstr "hai mangiato per la prima volta, rosicchiando una porta"
+
+#: src/hack.c:734
 msgid "You eat the boulder."
 msgstr "Mangi il masso."
 
@@ -32575,6 +32867,10 @@ msgstr "Scambi di posto con %s."
 #, c-format
 msgid "You frighten %s."
 msgstr "Spaventi %s."
+
+#: src/hack.c:2230 src/mon.c:3561
+msgid "killed for the first time"
+msgstr "hai ucciso per la prima volta"
 
 #. %1$s = YMonnam(mtmp), %2$s = what
 #: src/hack.c:2171
@@ -41265,6 +41561,24 @@ msgstr " Hai raggiunto %{the}1$s."
 msgid " You reached the Astral Plane."
 msgstr " Hai raggiunto il Piano Astrale."
 
+#. %1$s = rank_shown(rank_of(rank_to_xlev(absidx - (ACH_RNK1 - 1)),..., %2$d = u.ulevel
+#: src/insight.c:3016
+#, c-format
+msgid "attained the rank of %s (level %d)"
+msgstr "hai raggiunto il grado %{:di}1$s (livello %2$d)"
+
+#. %1$s = i18n_term("object", OBJ_NAME(objects[otyp]), 1L)
+#: src/insight.c:3033
+#, c-format
+msgid "acquired the Mines' End %s"
+msgstr "hai ottenuto %{the}1$s in fondo alle Miniere degli Gnomi"
+
+#. %1$s = i18n_term("object", OBJ_NAME(objects[otyp]), 1L)
+#: src/insight.c:3033
+#, c-format
+msgid "acquired the Sokoban %s"
+msgstr "hai ottenuto %{the}1$s di Sokoban"
+
 #. prompt
 #: src/insight.c:2843
 msgid "Do you want an account of creatures vanquished?"
@@ -41673,6 +41987,96 @@ msgstr "Stato %{:di}1$s (%{=1}2$s, taglia %{=fs}3$s):  Livello %4$d  PF %5$d(%6$
 msgid "Status of %s (%s):  Level %d  HP %d(%d)  AC %d%s."
 msgstr "Stato di %1$s (%2$s):  Livello %3$d  PF %4$d(%5$d)  CA %6$d%7$s."
 
+#. text
+#: src/insight.c:75
+msgid "acquired the Bell of Opening"
+msgstr "hai ottenuto la Campana dell'Apertura"
+
+#. text
+#: src/insight.c:76
+msgid "entered Gehennom"
+msgstr "hai raggiunto Gehennom"
+
+#. text
+#: src/insight.c:77
+msgid "acquired the Candelabrum of Invocation"
+msgstr "hai ottenuto il Candelabro dell'Invocazione"
+
+#. text
+#: src/insight.c:78
+msgid "acquired the Book of the Dead"
+msgstr "hai ottenuto il Libro dei Morti"
+
+#. text
+#: src/insight.c:79
+msgid "performed the invocation"
+msgstr "hai compiuto l'invocazione"
+
+#. text
+#: src/insight.c:80
+msgid "acquired The Amulet of Yendor"
+msgstr "hai ottenuto l'Amuleto di Yendor"
+
+#. text
+#: src/insight.c:81
+msgid "entered the Elemental Planes"
+msgstr "hai raggiunto i Piani Elementali"
+
+#. text
+#: src/insight.c:82
+msgid "entered the Astral Plane"
+msgstr "hai raggiunto il Piano Astrale"
+
+#. text
+#: src/insight.c:91
+msgid "killed Medusa"
+msgstr "hai ucciso Medusa"
+
+#. text
+#: src/insight.c:96
+msgid "entered the Gnomish Mines"
+msgstr "hai raggiunto le Miniere degli Gnomi"
+
+#. text
+#: src/insight.c:97
+msgid "reached Mine Town"
+msgstr "hai raggiunto Minetown"
+
+#. text
+#: src/insight.c:98
+msgid "entered a shop"
+msgstr "hai visitato un negozio"
+
+#. text
+#: src/insight.c:99
+msgid "entered a temple"
+msgstr "hai visitato un tempio"
+
+#. text
+#: src/insight.c:100
+msgid "consulted the Oracle"
+msgstr "hai consultato l'Oracolo"
+
+#. text
+#: src/insight.c:101
+msgid "read a Discworld novel"
+msgstr "hai letto un romanzo del Mondo Disco"
+
+#. text
+#: src/insight.c:102
+msgid "entered Sokoban"
+msgstr "hai raggiunto Sokoban"
+
+#. text
+#: src/insight.c:104
+msgid "entered the Bigroom"
+msgstr "hai raggiunto la Sala Grande"
+
+#. text
+#: src/insight.c:116
+msgid "learned castle drawbridge's tune"
+msgstr "hai imparato la melodia del ponte levatoio del castello"
+
 #. buffer
 #. %1$s = modif, %2$s = amtbuf, %3$s = why
 #: src/insight.c:368
@@ -41957,6 +42361,10 @@ msgstr "Impari di più sui tuoi oggetti confrontandoli."
 #, c-format
 msgid "You decipher the label on %s."
 msgstr "Decifri l'etichetta %{:su}1$s."
+
+#: src/invent.c:1062
+msgid "became literate by deciphering a scroll label"
+msgstr "hai smesso di essere analfabeta decifrando l'etichetta di una pergamena"
 
 #. %1$s = i18n_pgettext("getobj", word)
 #: src/invent.c:1770
@@ -46348,6 +46756,18 @@ msgstr "%s ti fulmina con sguardo minaccioso, poi svanisce."
 msgid "%s gets angry..."
 msgstr "%s si arrabbia..."
 
+#. %1$s = x_monnam(mtmp, ARTICLE_A, (char *) 0, EXACT_NAME, FALSE), %2$d = offer
+#: src/minion.c:372
+#, c-format
+msgid "bribed %s with %ld zorkmid for safe passage"
+msgstr "hai corrotto %1$s con %2$ld zorkmid per passare senza danni"
+
+#. %1$s = x_monnam(mtmp, ARTICLE_A, (char *) 0, EXACT_NAME, FALSE), %2$d = offer
+#: src/minion.c:372
+#, c-format
+msgid "bribed %s with %ld zorkmids for safe passage"
+msgstr "hai corrotto %1$s con %2$ld zorkmid per passare senza danni"
+
 #. %1$s = mon_nam(mtmp)
 #: src/minion.c:373
 #, c-format
@@ -46812,6 +47232,78 @@ msgstr "La porta viene sfondata ed esplode!"
 msgid "The door is smashed."
 msgstr "La porta viene sfondata."
 
+#. %1$s = who, %2$s = shtypename(ESHK(mtmp)->shoptype - SHOPBASE), %3$s = mtmp->female ? "proprietrix" : "proprietor"
+#: src/mon.c:3035
+#, c-format
+msgid "destroyed %s, the %s %s"
+msgstr "hai distrutto %1$s, proprietari%{1:o|a} %{the:di}2$s"
+
+#. %1$s = who, %2$s = shtypename(ESHK(mtmp)->shoptype - SHOPBASE), %3$s = mtmp->female ? "proprietrix" : "proprietor"
+#: src/mon.c:3035
+#, c-format
+msgid "killed %s, the %s %s"
+msgstr "hai ucciso %1$s, proprietari%{1:o|a} %{the:di}2$s"
+
+#. %1$s = who, %2$s = shtypename(ESHK(mtmp)->shoptype - SHOPBASE), %3$s = mtmp->female ? "proprietrix" : "proprietor"
+#: src/mon.c:3035
+#, c-format
+msgid "%s, the %s %s, has been destroyed"
+msgstr "%1$s, proprietari%{1:o|a} %{the:di}2$s, è stat%{1:o|a} distrutt%{1:o|a}"
+
+#. %1$s = who, %2$s = shtypename(ESHK(mtmp)->shoptype - SHOPBASE), %3$s = mtmp->female ? "proprietrix" : "proprietor"
+#: src/mon.c:3035
+#, c-format
+msgid "%s, the %s %s, has been killed"
+msgstr "%1$s, proprietari%{1:o|a} %{the:di}2$s, è stat%{1:o|a} uccis%{1:o|a}"
+
+#. %1$s = who, %2$d = howmany, %3$s = ordin(howmany)
+#: src/mon.c:3045
+#, c-format
+msgid "destroyed %s (%d%s time)"
+msgstr "hai distrutto %1$s (%2$da volta)"
+
+#. %1$s = who, %2$d = howmany, %3$s = ordin(howmany)
+#: src/mon.c:3045
+#, c-format
+msgid "killed %s (%d%s time)"
+msgstr "hai ucciso %1$s (%2$da volta)"
+
+#. %1$s = who, %2$d = howmany, %3$s = ordin(howmany)
+#: src/mon.c:3045
+#, c-format
+msgid "%s has been destroyed (%d%s time)"
+msgstr "%1$s è stat%{1:o|a|i|e} distrutt%{1:o|a|i|e} (%2$da volta)"
+
+#. %1$s = who, %2$d = howmany, %3$s = ordin(howmany)
+#: src/mon.c:3045
+#, c-format
+msgid "%s has been killed (%d%s time)"
+msgstr "%1$s è stat%{1:o|a|i|e} uccis%{1:o|a|i|e} (%2$da volta)"
+
+#. %1$s = who
+#: src/mon.c:3052
+#, c-format
+msgid "destroyed %s"
+msgstr "hai distrutto %s"
+
+#. %1$s = who
+#: src/mon.c:3052
+#, c-format
+msgid "killed %s"
+msgstr "hai ucciso %s"
+
+#. %1$s = who
+#: src/mon.c:3052
+#, c-format
+msgid "%s has been destroyed"
+msgstr "%1$s è stat%{1:o|a|i|e} distrutt%{1:o|a|i|e}"
+
+#. %1$s = who
+#: src/mon.c:3052
+#, c-format
+msgid "%s has been killed"
+msgstr "%1$s è stat%{1:o|a|i|e} uccis%{1:o|a|i|e}"
+
 #. %1$s = Monnam(mtmp)
 #. %1$s = An(thing)
 #. %1$s = Monnam(mdef)
@@ -47013,6 +47505,18 @@ msgstr "Senti a malapena applaudire il pubblico in studio!"
 #: src/mon.c:3718
 msgid "You dream that you hear the studio audience applaud!"
 msgstr "Sogni di sentire applaudire il pubblico in studio!"
+
+#. %1$s = i18n_logname(MGIVENNAME(mtmp), MGIVENNAME(mtmp)), %2$s = uhis(), %3$s = pmname_shown(mdat, Mgender(mtmp))
+#: src/mon.c:3776
+#, c-format
+msgid "murdered %s, %s faithful %s"
+msgstr "hai assassinato %1$s, %{your}3$s fedele"
+
+#. %1$s = uhis(), %2$s = pmname_shown(mdat, Mgender(mtmp))
+#: src/mon.c:3781
+#, c-format
+msgid "murdered %s faithful %s"
+msgstr "hai assassinato %{your}2$s fedele"
 
 #. %1$s = Monnam(mtmp)
 #: src/mon.c:3760
@@ -52685,6 +53189,12 @@ msgstr "Le pietre non vogliono lasciare la tua persona."
 msgid "You cannot fit %s into %s."
 msgstr "Non puoi far entrare %1$s %{the:in}2$s."
 
+#. %1$s = uhis()
+#: src/pickup.c:2791
+#, c-format
+msgid "just blew up %s bag of holding"
+msgstr "hai appena fatto esplodere la tua borsa conservante"
+
 #. %1$s = doname(obj), %2$s = buf
 #: src/pickup.c:2793
 #, c-format
@@ -52993,6 +53503,12 @@ msgstr "Un oggetto si rovescia fuori:"
 msgid "An object spills out."
 msgstr "Un oggetto si rovescia fuori."
 
+#. %1$s = uhis()
+#: src/pickup.c:3990
+#, c-format
+msgid "just blew up %s bag of holding via tipping"
+msgstr "hai appena fatto esplodere la tua borsa conservante rovesciandoci dentro degli oggetti"
+
 #. %1$s = surface(u.ux, u.uy) [terrain: noun]
 #: src/pickup.c:3789
 #, c-format
@@ -53151,6 +53667,30 @@ msgstr "%{^your}1$s inizia a stringerti %{the}2$s!"
 msgid "You are no longer being strangled."
 msgstr "Lo strangolamento cessa."
 
+#. %1$s = an(strcmp(newrole, oldrole) ? urole_shown(female) : rank_...
+#: src/polyself.c:380
+#, c-format
+msgid "polymorphed into %s"
+msgstr "ti sei trasformat%{u:o|a} %{:in}1$s"
+
+#. %1$s = an(strcmp(newrole, oldrole) ? urole_shown(female) : rank_...
+#: src/polyself.c:380
+#, c-format
+msgid "transformed into %s"
+msgstr "hai cambiato sesso: ora sei %s"
+
+#. %1$s = gender_shown(flags.female), %2$s = rank_shown(newrank, female)
+#: src/polyself.c:387
+#, c-format
+msgid "polymorphed into a %s %s"
+msgstr "ti sei trasformat%{u:o|a} %{a:in}2$s di sesso %{=ms}1$s"
+
+#. %1$s = gender_shown(flags.female), %2$s = rank_shown(newrank, female)
+#: src/polyself.c:387
+#, c-format
+msgid "transformed into a %s %s"
+msgstr "hai cambiato sesso: ora sei %{a}2$s di sesso %{=ms}1$s"
+
 #: src/polyself.c:474
 msgid "Your new form doesn't seem healthy enough to survive."
 msgstr "La tua nuova forma non sembra abbastanza sana per sopravvivere."
@@ -53225,6 +53765,12 @@ msgstr "Ti senti piuttosto simile a %{a}1$s."
 msgid "You dream that you feel rather %s-ish."
 msgstr "Sogni di sentirti piuttosto simile a %{a}1$s."
 
+#. %1$s = an(pmname_shown(&mons[mntmp], flags.female ? FEMALE : MALE))
+#: src/polyself.c:803
+#, c-format
+msgid "changed form for the first time, becoming %s"
+msgstr "hai cambiato forma per la prima volta, diventando %s"
+
 #. %1$s = an(buf)
 #: src/polyself.c:848
 #, c-format
@@ -53249,6 +53795,12 @@ msgstr "Ti trasformi in %{a}1$s maschio!"
 #, c-format
 msgid "You feel like a new %s!"
 msgstr "Ti senti rinat%{u:o|a} come %{a}1$s!"
+
+#. %1$d = newlvl, %2$s = newform
+#: src/polyself.c:509
+#, c-format
+msgid "became experience level %d as a new %s"
+msgstr "hai raggiunto il livello di esperienza %1$d, rinat%{u:o|a} come %{a}2$s"
 
 #. %1$s = buf
 #: src/polyself.c:856
@@ -55638,6 +56190,12 @@ msgstr "Questa è una bottiglia di pozione, non una bottiglia di Klein!"
 msgid "You can't fit your %s into the mouth of the bottle!"
 msgstr "Non riesci a infilare %{your}1$s nell'imboccatura della bottiglia!"
 
+#. %1$s = uhis()
+#: src/potion.c:2544
+#, c-format
+msgid "polymorphed %s first item"
+msgstr "hai trasformato il tuo primo oggetto"
+
 #. %1$d = obj->quan, %2$s = simpleonames(obj), %3$s = thesimpleoname(potion)
 #: src/potion.c:2599
 #, c-format
@@ -56256,21 +56814,59 @@ msgstr "%1$s chiamat%{1:o|a|i|e} %2$s"
 msgid "\"I crown thee...  The Hand of Elbereth!\""
 msgstr "\"Io ti incorono...  Mano di Elbereth!\""
 
+#. %1$s = u_gname()
+#: src/pray.c:879
+#, c-format
+msgid "was crowned \"The Hand of Elbereth\" by %s"
+msgstr "hai ricevuto %{:da}1$s il titolo di \"Mano di Elbereth\""
+
 #: src/pray.c:852
 msgid "\"Thou shalt be my Envoy of Balance!\""
 msgstr "\"Sarai %{u:il mio Inviato|la mia Inviata} dell'Equilibrio!\""
+
+#. %1$s = s_suffix(u_gname())
+#: src/pray.c:889
+#, c-format
+msgid "became %s Envoy of Balance"
+msgstr "hai ricevuto %{:da}1$s il titolo di Inviat%{u:o|a} dell'Equilibrio"
 
 #: src/pray.c:887
 msgid "\"Thou art chosen to take lives for My Glory!\""
 msgstr "\"Sei scelt%{u:o|a} per mietere vite a Mia gloria!\""
 
+#. %1$s = u_gname()
+#: src/pray.c:901
+#, c-format
+msgid "was chosen to take lives for the Glory of %s"
+msgstr "hai ricevuto %{:da}1$s l'incarico di mietere vite a Sua gloria"
+
 #: src/pray.c:889
 msgid "\"Thou art chosen to steal souls for My Glory!\""
 msgstr "\"Sei scelt%{u:o|a} per rubare anime a Mia gloria!\""
 
+#. %1$s = u_gname()
+#: src/pray.c:906
+#, c-format
+msgid "was chosen to steal souls for the Glory of %s"
+msgstr "hai ricevuto %{:da}1$s l'incarico di rubare anime a Sua gloria"
+
+#. %1$s = bbuf
+#. %1$s = i18n_artiname(ART_VORPAL_BLADE)
+#. %1$s = i18n_artiname(ART_STORMBRINGER)
+#: src/pray.c:930 src/pray.c:978 src/pray.c:1009
+#, c-format
+msgid "was bestowed with %s"
+msgstr "hai ricevuto in dono %s"
+
 #: src/pray.c:906
 msgid "Your sword shines brightly for a moment."
 msgstr "La tua spada brilla intensamente per un momento."
+
+#. %1$s = uhis(), %2$s = lbuf, %3$s = i18n_artiname(ART_EXCALIBUR)
+#: src/pray.c:954
+#, c-format
+msgid "had %s wielded %s transformed into %s"
+msgstr "hai visto %{your}2$s trasformarsi %{:in}3$s nelle tue mani"
 
 # JOKE
 #. %1$s = xname(obj)
@@ -56867,6 +57463,12 @@ msgstr "Il sangue coagula."
 msgid "The cloud dissipates."
 msgstr "La nube si dissolve."
 
+#. %1$s = i18n_artiname(otmp->oartifact), %2$s = align_gname(u.ualign.type)
+#: src/pray.c:1899
+#, c-format
+msgid "was bestowed with %s by %s"
+msgstr "hai ricevuto %{the}1$s in dono %{:da}2$s"
+
 #. prompt
 #: src/pray.c:1790
 msgid "Gift an artifact?"
@@ -56907,6 +57509,12 @@ msgstr "Senti di essere del tutto sulla retta via."
 #: src/pray.c:1938
 msgid "You dream that you feel you are thoroughly on the right path."
 msgstr "Sogni di sentire di essere del tutto sulla retta via."
+
+#. %1$s = i18n_logobj(a_corpse_xname, otmp), %2$s = a_gname()
+#: src/pray.c:2067
+#, c-format
+msgid "rejected atheism by offering %s on an altar of %s"
+msgstr "hai rinunciato all'ateismo offrendo %1$s su un altare %{:di}2$s"
 
 #: src/pray.c:1982
 msgid "Such an action is an insult to chaos!"
@@ -57026,6 +57634,10 @@ msgstr "Scorgi un quadrifoglio %{your:a}1$s."
 msgid "You begin praying to %s."
 msgstr "Inizi a pregare %s."
 
+#: src/pray.c:2317
+msgid "rejected atheism with a prayer"
+msgstr "hai rinunciato all'ateismo con una preghiera"
+
 #: src/pray.c:2194
 msgid "The very idea of praying to a lawful god is repugnant to you."
 msgstr "L'idea stessa di pregare un dio legale ti ripugna."
@@ -57098,6 +57710,10 @@ msgstr "Purtroppo la voce ti vacilla."
 #: src/pray.c:2423
 msgid "You don't know how to turn undead!"
 msgstr "Non sai come scacciare i non morti!"
+
+#: src/pray.c:2518
+msgid "rejected atheism by turning undead"
+msgstr "hai rinunciato all'ateismo scacciando i non morti"
 
 #. %1$s = Gname
 #: src/pray.c:2531
@@ -57194,6 +57810,12 @@ msgstr "Un fantasma appare accanto a te."
 #: src/priest.c:528
 msgid "You sense a presence close by!"
 msgstr "Percepisci una presenza vicina!"
+
+#. %1$s = i18n_logmon(mon_nam, priest)
+#: src/priest.c:579
+#, c-format
+msgid "rejected atheism by consulting with %s"
+msgstr "hai rinunciato all'ateismo consultando %s"
 
 #. %1$s = Monnam(priest)
 #: src/priest.c:578
@@ -57335,6 +57957,18 @@ msgstr ""
 msgid "\"Ah, I see you've found %s.\""
 msgstr "\"Ah, vedo che hai trovato %s.\""
 
+#. %1$s = i18n_logmon(noit_mon_nam, mtmp)
+#: src/quest.c:346
+#, c-format
+msgid "%s has expelled you from the quest"
+msgstr "%1$s ti ha esclus%{u:o|a} dalla missione"
+
+#. %1$s = i18n_logmon(noit_mon_nam, mtmp)
+#: src/quest.c:364
+#, c-format
+msgid "%s has granted access to proceed deeper into the quest"
+msgstr "%1$s ti ha permesso di proseguire nella missione"
+
 #. %1$s = Monnam(mtmp)
 #: src/quest.c:457
 #, c-format
@@ -57403,6 +58037,10 @@ msgstr "leggere"
 msgid "You break up the cookie and throw away the pieces."
 msgstr "Spezzi il biscotto e getti via i pezzi."
 
+#: src/read.c:383
+msgid "became literate by reading a fortune cookie"
+msgstr "hai smesso di essere analfabeta leggendo un biscotto della fortuna"
+
 #: src/read.c:382 src/read.c:506 src/read.c:545
 msgid "You can't feel any Braille writing."
 msgstr "Non senti nessuna scrittura Braille."
@@ -57431,6 +58069,14 @@ msgstr "Il disegno raffigura %1$s."
 msgid "It features %s."
 msgstr "Raffigura %1$s."
 
+#: src/read.c:411
+msgid "became literate by reading a T-shirt"
+msgstr "hai smesso di essere analfabeta leggendo una maglietta"
+
+#: src/read.c:411
+msgid "became literate by reading an apron"
+msgstr "hai smesso di essere analfabeta leggendo un grembiule"
+
 #. %1$s = simpleonames(scroll)
 #: src/read.c:434
 #, c-format
@@ -57449,9 +58095,21 @@ msgstr "C'è una scritta %{the:su}1$s.  Dice:  %2$s."
 msgid "You feel lettering on the %s.  It reads:  %s."
 msgstr "Senti una scritta in rilievo %{the:su}1$s.  Dice:  %2$s."
 
+#: src/read.c:456
+msgid "became literate by reading a dunce cap"
+msgstr "hai smesso di essere analfabeta leggendo un cappello da somaro"
+
+#: src/read.c:456
+msgid "became literate by reading a cornuthaum"
+msgstr "hai smesso di essere analfabeta leggendo un cornuthaum"
+
 #: src/read.c:469
 msgid "You feel the embossed numbers:"
 msgstr "Senti i numeri in rilievo:"
+
+#: src/read.c:504
+msgid "became literate by reading a credit card"
+msgstr "hai smesso di essere analfabeta leggendo una carta di credito"
 
 #. %1$s = singular(scroll, xname)
 #: src/read.c:493
@@ -57465,6 +58123,10 @@ msgstr "%{^this}1$s non ha etichetta."
 msgid "\"Magic Marker(TM) %s Red Ink Marker Pen.  Water Soluble.\""
 msgstr "\"Magic Marker(TM) Pennarello a inchiostro rosso %{=ms}1$s.  Solubile in acqua.\""
 
+#: src/read.c:531
+msgid "became literate by reading a magic marker"
+msgstr "hai smesso di essere analfabeta leggendo un pennarello magico"
+
 #: src/read.c:521
 msgid "You feel the embossed words:"
 msgstr "Senti le parole in rilievo:"
@@ -57477,6 +58139,10 @@ msgstr "Leggi:"
 msgid "\"1 Zorkmid.  857 GUE.  In Frobs We Trust.\""
 msgstr "\"1 Zorkmid.  857 GUE.  Confidiamo nei Frob.\""
 
+#: src/read.c:542
+msgid "became literate by reading a coin's engravings"
+msgstr "hai smesso di essere analfabeta leggendo le incisioni di una moneta"
+
 #: src/read.c:532
 msgid "You feel the engraved signature:"
 msgstr "Senti la firma incisa:"
@@ -57484,6 +58150,10 @@ msgstr "Senti la firma incisa:"
 #: src/read.c:534
 msgid "It is signed:"
 msgstr "Porta la firma:"
+
+#: src/read.c:553
+msgid "became literate by reading the divine signature of Odin"
+msgstr "hai smesso di essere analfabeta leggendo la firma divina di Odin"
 
 #: src/read.c:549
 msgid "The candy bar's wrapper is blank."
@@ -57494,6 +58164,10 @@ msgstr "L'involucro della barretta è bianco."
 #, c-format
 msgid "The wrapper reads: \"%s\"."
 msgstr "L'incarto dice: \"%s\"."
+
+#: src/read.c:570
+msgid "became literate by reading a candy bar wrapper"
+msgstr "hai smesso di essere analfabeta leggendo l'incarto di una barretta di cioccolato"
 
 #: src/read.c:576
 msgid "Being blind, you cannot read the words."
@@ -57506,6 +58180,18 @@ msgstr "Non puoi leggere le rune mistiche: non ci vedi."
 #: src/read.c:580
 msgid "Being blind, you cannot read the formula on the scroll."
 msgstr "Non puoi leggere la formula sulla pergamena: non ci vedi."
+
+#: src/read.c:626
+msgid "became literate by reading a book"
+msgstr "hai smesso di essere analfabeta leggendo un libro"
+
+#: src/read.c:626
+msgid "became literate by reading a scroll"
+msgstr "hai smesso di essere analfabeta leggendo una pergamena"
+
+#: src/read.c:626
+msgid "became literate by reading something"
+msgstr "hai smesso di essere analfabeta leggendo qualcosa"
 
 #. prompt
 #: src/read.c:592
@@ -58302,6 +58988,17 @@ msgstr "Quel simbolo non rappresenta alcun mostro."
 msgid "That response does not represent any monster."
 msgstr "Quella risposta non rappresenta alcun mostro."
 
+#. %1$s = uhis(), %2$c = def_monsyms[class].sym
+#: src/read.c:2841
+#, c-format
+msgid "performed %s first genocide (class %c)"
+msgstr "hai compiuto il tuo primo genocidio (classe %2$c)"
+
+#: src/read.c:2844
+#, c-format
+msgid "genocided class %c"
+msgstr "hai sterminato la classe %c"
+
 #. %1$s = nam
 #. %1$s = i18n_species(buf, TRUE)
 #: src/read.c:2800 src/read.c:3023
@@ -58359,6 +59056,18 @@ msgstr "Una voce tonante rimbomba tra le caverne:"
 #: src/read.c:2925
 msgid "\"No, mortal!  That will not be done.\""
 msgstr "\"No, mortale!  Questo non sarà fatto.\""
+
+#. %1$s = uhis(), %2$s = i18n_species(realbuf, TRUE)
+#: src/read.c:3068
+#, c-format
+msgid "performed %s first genocide (%s)"
+msgstr "hai compiuto il tuo primo genocidio (%2$s)"
+
+#. %1$s = i18n_species(realbuf, TRUE)
+#: src/read.c:3071
+#, c-format
+msgid "genocided %s"
+msgstr "hai sterminato %{the}1$s"
 
 #: src/read.c:2939
 msgid "Such creatures do not exist in this world."
@@ -60779,6 +61488,22 @@ msgctxt "rolefmt"
 msgid "%s the %s %s %s %s"
 msgstr "%1$s, %5$s %{=5}4$s %{=5}2$s"
 
+#. a whole sentence made with i18n_pformat()
+#. %1$d = quest ? dunlev(&u.uz) : depth(&u.uz), %2$s = dungeon_name(u.uz.dnum)
+#: src/do.c:1638
+#, c-format
+msgctxt "rolefmt"
+msgid "Home %d, %s"
+msgstr "Casa %1$d %{the:di}2$s"
+
+#. a whole sentence made with i18n_pformat()
+#. %1$d = quest ? dunlev(&u.uz) : depth(&u.uz), %2$s = dungeon_name(u.uz.dnum)
+#: src/do.c:1638
+#, c-format
+msgctxt "rolefmt"
+msgid "level %d, %s"
+msgstr "il livello %1$d %{the:di}2$s"
+
 #: src/rumors.c:281
 msgid "rumors not accessible."
 msgstr "Voci non accessibili."
@@ -60946,6 +61671,12 @@ msgstr "Hai lasciato il negozio senza pagare!"
 #, c-format
 msgid "You stole %ld %s worth of merchandise."
 msgstr "Hai rubato merce per un valore di %ld %s."
+
+#. %1$d = total, %2$s = currency(total) [currency: noun], %3$s = s_suffix(shkname(shkp)), %4$s = shtypename(eshkp->shoptype - SHOPBASE)
+#: src/shk.c:726
+#, c-format
+msgid "stole %ld %s worth of merchandise from %s %s"
+msgstr "hai rubato merce per %1$ld %2$s %{the:da}4$s %{:di}3$s"
 
 #: src/shk.c:746
 #, c-format
@@ -65950,6 +66681,12 @@ msgstr ""
 #: src/spell.c:507
 msgid "This spellbook is all blank."
 msgstr "Questo libro di incantesimi è tutto bianco."
+
+#. %1$s = tribtitle
+#: src/spell.c:550
+#, c-format
+msgid "became literate by reading %s"
+msgstr "hai smesso di essere analfabeta leggendo %s"
 
 #: src/spell.c:518
 msgid "You continue your efforts to read the novel."
@@ -71624,6 +72361,12 @@ msgstr "Sprofondi sotto la superficie e muori."
 msgid "You sink deeper into the lava."
 msgstr "Sprofondi più a fondo nella lava."
 
+#. %1$d = sokonum, %2$s = ordin(sokonum)
+#: src/trap.c:7735
+#, c-format
+msgid "completed %d%s Sokoban level"
+msgstr "hai completato il livello %1$d di Sokoban"
+
 #. %1$s = The(item)
 #: src/trap.c:7061
 #, c-format
@@ -72446,6 +73189,30 @@ msgstr "%s sembra confus%{1:o|a|i|e}."
 #, c-format
 msgid "Your %s %s no longer poisoned."
 msgstr "%{^your}1$s non %{1:è|è|sono|sono} più avvelenat%{1:o|a|i|e}."
+
+#. %1$s = what, %2$s = arti
+#: src/uhitm.c:2059
+#, c-format
+msgid "hit with a wielded weapon (cursed %s named %s) for the first time"
+msgstr "hai colpito per la prima volta con un'arma impugnata (%1$s maledett%{1:o|a|i|e} di nome %{-}2$s)"
+
+#. %1$s = what, %2$s = arti
+#: src/uhitm.c:2059
+#, c-format
+msgid "hit with a wielded weapon (%s named %s) for the first time"
+msgstr "hai colpito per la prima volta con un'arma impugnata (%1$s di nome %{-}2$s)"
+
+#. %1$s = what
+#: src/uhitm.c:2064
+#, c-format
+msgid "hit with a wielded weapon (cursed %s) for the first time"
+msgstr "hai colpito per la prima volta con un'arma impugnata (%1$s maledett%{1:o|a|i|e})"
+
+#. %1$s = what
+#: src/uhitm.c:2064
+#, c-format
+msgid "hit with a wielded weapon (%s) for the first time"
+msgstr "hai colpito per la prima volta con un'arma impugnata (%s)"
 
 #. %1$s = target
 #: src/uhitm.c:2112
@@ -76713,6 +77480,14 @@ msgstr "Nessun semplice avventuriero del dungeon potrebbe scrivere questo."
 msgid "Unfortunately you don't have enough information to go on."
 msgstr "Purtroppo non hai abbastanza informazioni per procedere."
 
+#: src/write.c:267
+msgid "became literate by writing a spellbook"
+msgstr "hai smesso di essere analfabeta scrivendo un libro di incantesimi"
+
+#: src/write.c:267
+msgid "became literate by writing a scroll"
+msgstr "hai smesso di essere analfabeta scrivendo una pergamena"
+
 #: src/write.c:243
 msgid "You start to produce really lame fan-fiction."
 msgstr "Inizi a produrre una fan-fiction davvero scadente."
@@ -77086,6 +77861,12 @@ msgstr "Senti odore di carne."
 #: src/zap.c:2122
 msgid "You smell a delicious smell."
 msgstr "Senti un profumo delizioso."
+
+#. %1$s = uhis()
+#: src/zap.c:2243
+#, c-format
+msgid "polymorphed %s first object"
+msgstr "hai trasformato il tuo primo oggetto"
 
 #. %1$s = Tobjnam(obj, "are")
 #: src/zap.c:2247
@@ -78918,16 +79699,57 @@ msgstr "Puoi desiderare un oggetto."
 msgid "Nothing fitting that description exists in the game."
 msgstr "Nel gioco non esiste nulla che corrisponda a quella descrizione."
 
+#: src/zap.c:6587
+msgid "declined to make a wish"
+msgstr "hai rinunciato a esprimere un desiderio"
+
 #. %1$s = The(aobjnam(otmp, verb))
 #: src/zap.c:6624
 #, c-format
 msgid "Careful! %s on the floor!"
 msgstr "Attenzione!  %{}1$s si materializz%{1:a|a|ano|ano} a terra!"
 
+#. %1$s = uhis(), %2$s = wish
+#: src/zap.c:6664
+#, c-format
+msgid "made %s first wish - %s"
+msgstr "hai espresso il tuo primo desiderio - %2$s"
+
+#. %1$s = uhis(), %2$s = wish
+#: src/zap.c:6668
+#, c-format
+msgid "made %s first artifact wish - %s"
+msgstr "hai desiderato il tuo primo artefatto - %2$s"
+
+#. %1$s = wish
+#: src/zap.c:6672
+#, c-format
+msgid "made an artifact wish - %s"
+msgstr "hai desiderato un artefatto - %s"
+
+#. %1$s = wish
+#: src/zap.c:6675
+#, c-format
+msgid "made a wish - %s"
+msgstr "hai espresso un desiderio - %s"
+
+#. %1$s = wish
+#: src/zap.c:6679
+#, c-format
+msgid "wish failed for %s"
+msgstr "il desiderio non si è avverato: %s"
+
 #. prompt
 #: src/zap.c:6454
 msgid "For what do you wish (enter 'help' for assistance)?"
 msgstr "Cosa desideri (digita 'help' per assistenza)?"
+
+#. buffer
+#. %1$s = bufcpy, %2$s = doname(otmp)
+#: src/zap.c:6655
+#, c-format
+msgid "\"%s\", got \"%s\""
+msgstr "\"%s\", e hai avuto \"%s\""
 
 #. prompt
 #: src/zap.c:6454
