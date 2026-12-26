@@ -6030,7 +6030,7 @@ untrap(
                 if (otmp->tknown && !otmp->otrapped)
                     continue;
                 if (otmp->tknown && otmp->otrapped && otmp->dknown)
-                    (void) safe_qbuf(qbuf, "Disarm this ", NULL,
+                    (void) safe_qbuf(qbuf, "Disarm this ", "?",
                                      otmp, xname, ansimpleoname, "a box");
                 else
                     (void) safe_qbuf(qbuf, "There is ",

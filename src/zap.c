@@ -41,7 +41,7 @@ staticfn boolean destroyable(struct obj *, int);
 
 staticfn void wishcmdassist(int);
 staticfn void wish_history_menu(char *);
-staticfn void tally_wish(char *, struct obj *,
+staticfn void tally_wish(char *, struct obj *, boolean,
                          long oldwishconduct[3]) NONNULLARG1;
 
 #define ZT_MAGIC_MISSILE (AD_MAGM - 1)
@@ -6369,6 +6369,7 @@ makewish(void)
     int tries = 0;
     long oldwishconduct[3] = { u.uconduct.wishes, u.uconduct.wisharti,
                                u.uconduct.failed_wishes };
+    boolean ignorable_wizwish = FALSE;
 
     svc.context.resume_wish = 0;
     gt.tallied_wish = FALSE;
@@ -6428,10 +6429,12 @@ makewish(void)
         livelog_printf(LL_WISH, "declined to make a wish");
         return;
     } else if (otmp == &pseudoobj[pseudo_terrain]) {
+        ignorable_wizwish = TRUE;
         /* don't return; drop down to tally_wish() */
     } else if (otmp == &pseudoobj[pseudo_failedwish]) {
         /* don't return; drop down to tally_wish() */
     } else if (otmp == &pseudoobj[pseudo_failedterrain]) {
+        ignorable_wizwish = TRUE;
         /* don't return; drop down to tally_wish() */
     }
 
@@ -6442,7 +6445,7 @@ makewish(void)
         artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI);
     }
 
-    tally_wish(bufcpy, otmp, oldwishconduct);
+    tally_wish(bufcpy, otmp, ignorable_wizwish, oldwishconduct);
     if (Is_pseudoobj(otmp))
         return;
 
@@ -6470,7 +6473,8 @@ makewish(void)
  }
 
 staticfn void
-tally_wish(char *bufcpy, struct obj *otmp, long oldwishconduct[3])
+tally_wish(char *bufcpy, struct obj *otmp,
+           boolean caller_says_ignore, long oldwishconduct[3])
 {
     /*
      * oldwishconduct[0] = u.uconduct.wishes before wish
@@ -6492,24 +6496,26 @@ tally_wish(char *bufcpy, struct obj *otmp, long oldwishconduct[3])
             Snprintf(wish, sizeof wish, "\"%s\"", bufcpy);
         }
 
-        if (!u.uconduct.wishes++) {
-            livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
-                           "made %s first wish - %s", uhis(), wish);
-        } else if (oldwishconduct[1] < u.uconduct.wisharti) {
-            livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
-                           "made %s%s artifact wish - %s",
-                           !oldwishconduct[1] ? uhis() : "an",
-                           !oldwishconduct[1] ? " first" : "",
-                           wish);
-        } else if (oldwishconduct[0] < u.uconduct.wishes) {
-            livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
-                           "made a wish - %s", wish);
-        }
+        if (!caller_says_ignore) {
+            if (!u.uconduct.wishes++) {
+                livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
+                               "made %s first wish - %s", uhis(), wish);
+            } else if (oldwishconduct[1] < u.uconduct.wisharti) {
+                livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
+                               "made %s%s artifact wish - %s",
+                               !oldwishconduct[1] ? uhis() : "an",
+                               !oldwishconduct[1] ? " first" : "",
+                               wish);
+            } else if (oldwishconduct[0] < u.uconduct.wishes) {
+                livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
+                               "made a wish - %s", wish);
+            }
 
-        if (oldwishconduct[2] < u.uconduct.failed_wishes) {
-            livelog_printf((LL_WISH | maybe_LL_arti), "wish failed for %s", wish);
+            if (oldwishconduct[2] < u.uconduct.failed_wishes) {
+                livelog_printf((LL_WISH | maybe_LL_arti),
+                               "wish failed for %s", wish);
+            }
         }
-
         /* TODO? maybe generate a second event describing what was received
          * since these just echo player's request rather than show actual
          * result

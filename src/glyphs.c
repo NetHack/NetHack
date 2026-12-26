@@ -286,7 +286,7 @@ compose_glyph_name(int glyph, char *buf, size_t bufsz)
         else if ((i >= SCR_ENCHANT_ARMOR) && (i <= SCR_STINKING_CLOUD))
             buf2 = "scroll of ";
         else if ((i >= POT_GAIN_ABILITY) && (i <= POT_WATER))
-            buf2 = (i == POT_WATER) ? "flask of n" : "potion of ";
+            buf2 = (i == POT_WATER) ? "flask of " : "potion of ";
         else if ((i >= RIN_ADORNMENT) && (i <= RIN_PROTECTION_FROM_SHAPE_CHAN))
             buf2 = "ring of ";
         else if (i == LAND_MINE)

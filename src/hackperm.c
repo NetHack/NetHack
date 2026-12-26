@@ -3,12 +3,17 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h" /* for config.h+extern.h */
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #endif
 
+#ifndef O_NOFOLLOW
+#define NH_O_NOFOLLOW 0
+#else
+#define NH_O_NOFOLLOW O_NOFOLLOW
+#endif
 
 /* fopen() a file that belongs to the player rather than to NetHack, using
    the player's permissions */
@@ -40,7 +45,7 @@ FILE *
 fopen_userfile(const char *filename, const char *mode)
 {
     FILE *rv;
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     uid_t game_uid = geteuid();
     uid_t player_uid = getuid();
     gid_t game_gid = getegid();
@@ -63,7 +68,7 @@ fopen_userfile(const char *filename, const char *mode)
 
     rv = fopen(filename, mode);
 
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     if (game_uid != player_uid) {
         if (seteuid(game_uid) != 0) {
             panic("Could not regain UID permissions after opening user file");
@@ -90,7 +95,7 @@ fopen_userfile(const char *filename, const char *mode)
 FILE *
 fcreate_userfile(const char *filename)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     struct nh_privs privs;
     struct stat st;
     FILE *fp = (FILE *) 0;
@@ -103,7 +108,7 @@ fcreate_userfile(const char *filename)
     if (fd < 0 && errno == EEXIST) {
         /* not O_TRUNC; the contents need to be left alone until after the
            file has been checked */
-        fd = open(filename, O_WRONLY | O_NOFOLLOW | O_NONBLOCK, 0);
+        fd = open(filename, O_WRONLY | NH_O_NOFOLLOW | O_NONBLOCK, 0);
         if (fd >= 0)
             usable = (fstat(fd, &st) == 0 && S_ISREG(st.st_mode)
                       && st.st_uid == getuid() && st.st_nlink == 1
@@ -149,7 +154,7 @@ boolean
 nh_drop_privs(struct nh_privs *privs)
 {
     privs->dropped = FALSE;
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     privs->uid = geteuid();
     privs->gid = getegid();
     /* skip redundant calls; some systems don't allow them */
@@ -174,7 +179,7 @@ nh_drop_privs(struct nh_privs *privs)
 void
 nh_regain_privs(struct nh_privs *privs)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     int save_errno = errno;
 
     if (privs->dropped) {
@@ -196,7 +201,7 @@ nh_regain_privs(struct nh_privs *privs)
 boolean
 nh_surrender_privs(void)
 {
-#ifdef UNIX
+#if defined(UNIX) && !defined(OS_HAS_NO_CREDENTIALS)
     uid_t uid = getuid(), old_euid = geteuid();
     gid_t gid = getgid(), old_egid = getegid();
 
@@ -218,6 +223,8 @@ nh_surrender_privs(void)
 #endif
     return TRUE;
 }
+
+#undef NH_O_NOFOLOW
 
 /*hackperm.c*/
 

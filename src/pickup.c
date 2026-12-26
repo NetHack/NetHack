@@ -688,6 +688,9 @@ pickup(int what) /* should be a long */
     boolean autopickup = what > 0;
     struct obj **objchain_p;
     int traverse_how;
+#ifdef TTY_PERM_INVENT
+    boolean menu_used = FALSE;
+#endif
 
     /* we might have arrived here while fainted or sleeping, via
        random teleport or levitation timeout; if so, skip check_here
@@ -799,8 +802,12 @@ pickup(int what) /* should be a long */
                 break; /* can't continue */
             n_picked += res;
         }
-        if (pick_list)
+        if (pick_list) {
+#ifdef TTY_PERM_INVENT
+            menu_used = TRUE;
+#endif
             free((genericptr_t) pick_list);
+        }
 
     } else {
         /* old style interface */
@@ -919,8 +926,10 @@ pickup(int what) /* should be a long */
     gp.pickup_encumbrance = 0;
     add_valid_menu_class(0); /* reset */
 #ifdef TTY_PERM_INVENT
-    if (WINDOWPORT(tty))
-        docrt();
+    if (menu_used && !autopickup) {
+        if (WINDOWPORT(tty) && iflags.perm_invent)
+            docrt();
+    }
 #endif
     return (n_tried > 0);
 }

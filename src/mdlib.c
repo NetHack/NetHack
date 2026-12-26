@@ -507,6 +507,11 @@ static const char *const build_opts[] = {
 #endif
 #endif
 #endif
+#ifdef SAVECONFIG
+    "#saveoptions",
+#else
+    "no #saveoptions",
+#endif
 #ifdef UNIX
 #if defined(DEF_PAGER) && !defined(DLB)
     "external pager used for viewing help files",
