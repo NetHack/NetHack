@@ -267,4 +267,24 @@ extern const char *i18n_species(const char *, boolean);
 
 #endif /* I18N */
 
+/* The log file of livelog_printf() is English in every language.  Words and
+   the names of species are put back into English by themselves; for the
+   whole name of a monster or an object give it i18n_logmon(mon_nam, mtmp)
+   or i18n_logobj(doname, obj), for any other text that is made of parts, or
+   that the player typed, i18n_logname(text, english); what these return, not
+   a copy of it */
+#if defined(I18N) && defined(LIVELOG)
+extern const char *i18n_logname(const char *, const char *) NONNULLARG12;
+extern const char *i18n_logmon(char *(*)(struct monst *),
+                               struct monst *) NONNULLARG12;
+extern const char *i18n_logobj(char *(*)(struct obj *),
+                               struct obj *) NONNULLARG12;
+extern int i18n_vsnprintf_eng(char *, size_t, const char *, va_list);
+#else
+#define i18n_logname(text, english) (nhUse(english), (text))
+#define i18n_logmon(func, mtmp) func(mtmp)
+#define i18n_logobj(func, obj) func(obj)
+#define i18n_vsnprintf_eng vsnprintf
+#endif
+
 #endif /* I18N_H */

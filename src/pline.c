@@ -555,6 +555,10 @@ gamelog_add(long glflags, long gltime, const char *str)
         lst->next = tmp;
 }
 
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* log an event.  #chronicle has it in the player's language, the log file,
+   which is there for other programs, in English */
 void
 livelog_printf(long ll_type, const char *line, ...)
 {
@@ -562,13 +566,22 @@ livelog_printf(long ll_type, const char *line, ...)
     va_list the_args;
 
     va_start(the_args, line);
-    (void) vsnprintf(gamelogbuf, sizeof gamelogbuf, line, the_args);
+    (void) i18n_vsnprintf(gamelogbuf, sizeof gamelogbuf,
+                          whole_line(line, the_args), the_args);
     va_end(the_args);
-
     gamelog_add(ll_type, svm.moves, gamelogbuf);
+
+    if (i18n_active()) {
+        va_start(the_args, line);
+        (void) i18n_vsnprintf_eng(gamelogbuf, sizeof gamelogbuf, line,
+                                  the_args);
+        va_end(the_args);
+    }
     strNsubst(gamelogbuf, "\t", "_", 0);
     livelog_add(ll_type, gamelogbuf);
 }
+
+RESTORE_WARNING_FORMAT_NONLITERAL
 
 #else
 

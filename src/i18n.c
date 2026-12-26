@@ -292,6 +292,11 @@ static int i18n_regnext;
 static int i18n_cset = I18N_CHARSET;    /* the port's character set */
 
 staticfn struct i18n_reg *i18n_reg_find(const char *, size_t *);
+staticfn const char *i18n_artkind(const char *, const struct i18n_noun *,
+                                  size_t *);
+#ifdef LIVELOG
+staticfn boolean i18n_logback(const char *, char *, size_t);
+#endif
 staticfn boolean i18n_put_article(char *, size_t, const char *,
                                   const struct i18n_noun *, const char *,
                                   boolean);
@@ -2442,22 +2447,26 @@ i18n_kind(
     return i18n_put_article(out, siz, np, m, kind, TRUE);
 }
 
-/* bytes of the article (and the space after it, if any) that phrase
-   'np' of gender and number 'm' starts with, whichever kind it is, 0 if it
-   has none; for a phrase a template composed */
-int
-i18n_artlen(const char *np, const struct i18n_noun *m)
+/* the kind of the article that phrase 'np' of gender and number 'm' starts
+   with ("the", "a", "your", "this"), and in *len, if the caller wants it,
+   the bytes of the article and of the space after it, if any; Null and 0 if
+   the phrase has none */
+staticfn const char *
+i18n_artkind(const char *np, const struct i18n_noun *m, size_t *len)
 {
     static const char *const kinds[] = { "the", "a", "your", "this", 0 };
+    const char *kind = (const char *) 0;
     char key[64], g[16], form[64];
     const char *tab, *phon;
     size_t n, best = 0;
     int k;
 
+    if (len)
+        *len = 0;
     if (m->fixed || !i18n_hasgram
         || !i18n_word(i18n_gram("genders"), (m->gender >= 0) ? m->gender : 0,
                       g, sizeof g))
-        return 0;
+        return kind;
     for (k = 0; kinds[k]; ++k) {
         Snprintf(key, sizeof key, "article %s", kinds[k]);
         if (!(tab = i18n_gram(key)))
@@ -2470,7 +2479,7 @@ i18n_artlen(const char *np, const struct i18n_noun *m)
                 n = strlen(form);
                 if (n > best && !strncmp(np, form, n)
                     && (np[n] == ' ' || form[n - 1] == '\''))
-                    best = n;
+                    best = n, kind = kinds[k];
             }
             if (!phon || !*(phon += strspn(phon, " ")))
                 break;
@@ -2480,8 +2489,161 @@ i18n_artlen(const char *np, const struct i18n_noun *m)
     }
     if (best && np[best] == ' ')
         ++best;
-    return (int) best;
+    if (len)
+        *len = best;
+    return kind;
 }
+
+/* the bytes of a phrase's article, whichever kind it is, 0 if it has none;
+   for a phrase a template composed */
+int
+i18n_artlen(const char *np, const struct i18n_noun *m)
+{
+    size_t len;
+
+    (void) i18n_artkind(np, m, &len);
+    return (int) len;
+}
+
+#ifdef LIVELOG
+
+/* The log file of livelog_printf() is there for other programs and stays
+   English, whatever the player reads.  i18n_vsnprintf_eng() gets the same
+   arguments as the line in the language, so it puts the names among them
+   back into English: a word or a species from what is remembered of it, a
+   whole name, "una spada lunga +1 benedetta", from the last few pairs that
+   i18n_logname() was told.  A pair is known by its address and not by how
+   it reads: a kitten that the hero calls "gattino" is a "gattino" too. */
+static struct i18n_logpair {
+    char shown[BUFSZ], english[BUFSZ];
+} i18n_logpairs[4];
+static int i18n_lognext;
+
+/* 'shown' is meant for livelog_printf(), and the log file has 'english' in
+   its place; returns the text to give to livelog_printf(), which lasts until
+   four more have been told */
+const char *
+i18n_logname(const char *shown, const char *english)
+{
+    struct i18n_logpair *p = &i18n_logpairs[i18n_lognext];
+
+    if (!i18n_lang[0])
+        return shown;
+    i18n_lognext = (i18n_lognext + 1) % SIZE(i18n_logpairs);
+    Snprintf(p->shown, sizeof p->shown, "%s", shown);
+    Snprintf(p->english, sizeof p->english, "%s", english);
+    return p->shown;
+}
+
+/* what 'func' calls a monster, for livelog_printf() */
+const char *
+i18n_logmon(char *(*func)(struct monst *), struct monst *mtmp)
+{
+    char eng[BUFSZ];
+    const char *nam;
+    long save_prop = EHalluc_resistance;
+
+    if (!i18n_names())
+        return (*func)(mtmp);
+    i18n_names_suspend(1);
+    Snprintf(eng, sizeof eng, "%s", (*func)(mtmp));
+    i18n_names_suspend(-1);
+    /* shkname() draws random numbers for a hero who hallucinates, and the
+       game must not draw more of them than it does in English: the second
+       time ask for the true name */
+    if (mtmp->isshk)
+        EHalluc_resistance = 1L;
+    nam = i18n_logname((*func)(mtmp), eng);
+    EHalluc_resistance = save_prop;
+    return nam;
+}
+
+/* what 'func' calls an object, for livelog_printf() */
+const char *
+i18n_logobj(char *(*func)(struct obj *), struct obj *obj)
+{
+    char eng[BUFSZ];
+    const char *nam;
+    long save_prop = EHalluc_resistance;
+
+    if (!i18n_names())
+        return (*func)(obj);
+    i18n_names_suspend(1);
+    Snprintf(eng, sizeof eng, "%s", (*func)(obj));
+    i18n_names_suspend(-1);
+    /* here it is currency(), for the price of an unpaid object */
+    EHalluc_resistance = 1L;
+    nam = i18n_logname((*func)(obj), eng);
+    EHalluc_resistance = save_prop;
+    return nam;
+}
+
+/* the English of an argument of livelog_printf(); FALSE if it is no phrase
+   of the language */
+staticfn boolean
+i18n_logback(const char *s, char *out, size_t siz)
+{
+    struct i18n_reg *r;
+    const char *kind, *eng;
+    size_t len;
+    int k;
+
+    if (!s)
+        return FALSE;
+    for (k = 0; k < SIZE(i18n_logpairs); ++k)
+        if (s == i18n_logpairs[k].shown) {
+            Snprintf(out, siz, "%s", i18n_logpairs[k].english);
+            return TRUE;
+        }
+    if ((r = i18n_reg_find(s, &len)) == 0 || !r->eng[0])
+        return FALSE;
+    kind = i18n_artkind(s, &r->m, (size_t *) 0);
+    i18n_names_suspend(1); /* the words below are English */
+    /* a word that i18n_term() gave in the plural is remembered in the
+       singular */
+    eng = (r->m.number && !strcmp(r->ctx, "currency")) ? makeplural(r->eng)
+                                                       : r->eng;
+    if (kind && !strcmp(kind, "the"))
+        eng = the(eng);
+    else if (kind && !strcmp(kind, "a") && !r->m.number)
+        eng = an(eng);
+    Snprintf(out, siz, "%s%s", eng, s + len); /* with what is glued to it */
+    i18n_names_suspend(-1);
+    return TRUE;
+}
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* vsnprintf() of a line for the log file */
+int
+i18n_vsnprintf_eng(char *buf, size_t siz, const char *fmt, va_list ap)
+{
+    struct i18n_conv cvs[I18N_MAXARGS];
+    enum i18n_atype slots[I18N_MAXARGS];
+    struct i18n_arg args[I18N_MAXARGS];
+    char names[5][BUFSZ];
+    int i, n = 0, ncv, nslots;
+    boolean positional;
+
+    if (!i18n_lang[0]
+        || !i18n_scan(fmt, cvs, &ncv, &positional, FALSE,
+                      (const enum i18n_atype *) 0, 0) || positional
+        || (nslots = i18n_slots(cvs, ncv, slots)) < 0)
+        return vsnprintf(buf, siz, fmt, ap);
+    i18n_names_suspend(1); /* 'something' stays English too */
+    i18n_fetch(args, slots, nslots, -1, (const char *) 0, ap);
+    i18n_names_suspend(-1);
+    for (i = 0; i < nslots && n < SIZE(names); ++i)
+        if (args[i].type == AT_STR
+            && i18n_logback(args[i].v.s, names[n], sizeof names[n]))
+            args[i].v.s = names[n++];
+    return i18n_render(buf, siz, fmt, args, nslots,
+                       (const struct i18n_noun *const *) 0);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
+#endif /* LIVELOG */
 
 /* the same, starting from the text of a remembered phrase: the phrase
    with the article of kind 'kind' instead of its own, glued words kept;
