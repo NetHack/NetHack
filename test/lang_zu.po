@@ -181,3 +181,9 @@ msgstr "Ti colpiro' al 100%%."
 msgctxt "quest"
 msgid "\"Thou shalt pay for thine insolence!\""
 msgstr "Pagherai, %{u:o %p|a}!"
+
+# right, but the names make it longer than a line may get: the cut falls
+# inside a letter of two bytes
+msgctxt "quest"
+msgid "\"Come here often?\""
+msgstr "x%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè%pè"

@@ -462,7 +462,9 @@ convert_line(char *in_line, char *out_line)
     for (c = in_line; *c; c++) {
         *cc = 0;
         if (lang && cc - out_line >= BUFSZ - 8) {
-            qt_cut(out_line, (size_t) (cc - out_line));
+            /* take back the bytes of a letter that isn't complete */
+            for (; cc > out_line && utf8_is_cont(*c); --c)
+                *--cc = '\0';
             return;
         }
         switch (*c) {
