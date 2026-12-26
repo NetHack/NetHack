@@ -1079,7 +1079,7 @@ use_mirror(struct obj *obj)
     struct monst *mtmp;
     unsigned how_seen;
     char mlet;
-    boolean vis, invis_mirror, useeit, monable;
+    boolean vis, invis_mirror, useeit, monable, plural;
 
     if (!getdir((char *) 0))
         return ECMD_CANCEL;
@@ -1179,10 +1179,13 @@ use_mirror(struct obj *obj)
             pline("%s fails to notice your %s.", Monnam(mtmp), mirror);
         /* infravision doesn't produce an image in the mirror */
     } else if ((how_seen & SEENMON) == MONSEEN_INFRAVIS) {
-        if (vis) /* (redundant) */
-            pline("%s in the dark.",
-                  monverbself(mtmp, Monnam(mtmp), "are",
-                              "too far away to see"));
+        if (vis) { /* (redundant) */
+            char *who = Monnam(mtmp), *self = mon_self(mtmp, who, &plural);
+
+            pline(plural ? "%s are too far away to see %s in the dark."
+                         : "%s is too far away to see %s in the dark.",
+                  who, self);
+        }
         /* some monsters do special things */
     } else if (mlet == S_VAMPIRE || mlet == S_GHOST || is_vampshifter(mtmp)) {
         if (vis)
@@ -1211,10 +1214,10 @@ use_mirror(struct obj *obj)
                            || mtmp->data == &mons[PM_AMOROUS_DEMON])) {
         if (vis) {
             char buf[BUFSZ]; /* "She" or "He" */
+            char *who = Monnam(mtmp), *self = mon_self(mtmp, who, &plural);
 
-            pline("%s in your %s.", /* "<mon> admires self in your mirror " */
-                  monverbself(mtmp, Monnam(mtmp), "admire", (char *) 0),
-                  mirror);
+            pline(plural ? "%s admire %s in your %s."
+                         : "%s admires %s in your %s.", who, self, mirror);
             pline("%s takes it!", upstart(strcpy(buf, mhe(mtmp))));
         } else
             pline("It steals your %s!", mirror);

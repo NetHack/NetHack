@@ -1265,37 +1265,22 @@ mon_nam_too(struct monst *mon, struct monst *other_mon)
     return outbuf;
 }
 
-/* construct "<monnamtext> <verb> <othertext> {him|her|it}self" which might
-   be distorted by Hallu; if that's plural, adjust monnamtext and verb */
+/* "{him|her|it}self", for a sentence about what mon does to itself, which
+   might be distorted by Hallu; if that makes it plural ("themselves"),
+   adjust monnamtext, the subject, and tell the caller, who needs the
+   sentence with a plural verb */
 char *
-monverbself(
+mon_self(
     struct monst *mon,
     char *monnamtext, /* modifiable 'mbuf' with adequate room at end */
-    const char *verb,
-    const char *othertext)
+    boolean *plural)
 {
-    char *verbs, selfbuf[40]; /* sizeof "themselves" suffices */
+    char *self = mon_nam_too(mon, mon);
 
-    /* "himself"/"herself"/"itself", maybe "themselves" if hallucinating */
-    Strcpy(selfbuf, mon_nam_too(mon, mon));
-    /* verb starts plural; this will yield singular except for "themselves" */
-    verbs = vtense(selfbuf, verb);
-    if (!strcmp(verb, verbs)) { /* a match indicates that it stayed plural */
-        monnamtext = makeplural(monnamtext);
-        /* for "it", makeplural() produces "them" but we want "they" */
-        if (!strcmpi(monnamtext, genders[3].he)) {
-            boolean capitaliz = (monnamtext[0] == highc(monnamtext[0]));
-
-            Strcpy(monnamtext, genders[3].him);
-            if (capitaliz)
-                monnamtext[0] = highc(monnamtext[0]);
-        }
-    }
-    Strcat(strcat(monnamtext, " "), verbs);
-    if (othertext && *othertext)
-        Strcat(strcat(monnamtext, " "), othertext);
-    Strcat(strcat(monnamtext, " "), selfbuf);
-    return monnamtext;
+    *plural = !strcmp(self, "themselves");
+    if (*plural && strcmpi(monnamtext, genders[3].he)) /* not yet "they" */
+        Strcpy(monnamtext, makeplural(monnamtext));
+    return self;
 }
 
 /* for debugging messages, where data might be suspect and we aren't

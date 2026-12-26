@@ -185,9 +185,11 @@ mzapwand(
                                                  : "a distant zap.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
-        pline("%s with %s!",
-              monverbself(mtmp, Monnam(mtmp), "zap", (char *) 0),
-              doname(otmp));
+        boolean plural;
+        char *who = Monnam(mtmp), *himself = mon_self(mtmp, who, &plural);
+
+        pline(plural ? "%s zap %s with %s!" : "%s zaps %s with %s!",
+              who, himself, doname(otmp));
     } else {
         pline_mon(mtmp, "%s zaps %s!", Monnam(mtmp), an(xname(otmp)));
         stop_occupation();
@@ -202,7 +204,7 @@ mplayhorn(
     struct obj *otmp,
     boolean self)
 {
-    char *objnamp, objbuf[BUFSZ];
+    char *objnamp;
 
     if (!canseemon(mtmp)) {
         int range = couldsee(mtmp->mx, mtmp->my) /* 9 or 5 */
@@ -214,21 +216,26 @@ mplayhorn(
                  : "a horn being played in the distance.");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
+        boolean plural;
+        char *who, *himself;
+
         observe_object(otmp);
         objnamp = xname(otmp);
         if (strlen(objnamp) >= QBUFSZ)
             objnamp = simpleonames(otmp);
-        Sprintf(objbuf, "a %s directed at", objnamp);
-        /* "<mon> plays a <horn> directed at himself!" */
-        pline("%s!", monverbself(mtmp, Monnam(mtmp), "play", objbuf));
+        who = Monnam(mtmp);
+        himself = mon_self(mtmp, who, &plural);
+        pline(plural ? "%s play a %s directed at %s!"
+                     : "%s plays a %s directed at %s!",
+              who, objnamp, himself);
         makeknown(otmp->otyp); /* (wands handle this slightly differently) */
     } else {
         observe_object(otmp);
         objnamp = xname(otmp);
         if (strlen(objnamp) >= QBUFSZ)
             objnamp = simpleonames(otmp);
-        /* monverbself() would adjust the verb if hallucination made
-           subject plural; stick with singular here, at least for now */
+        /* mon_self() would tell if hallucination made the subject
+           plural; stick with singular here, at least for now */
         pline("%s plays %s directed at you!", Monnam(mtmp), an(objnamp));
         makeknown(otmp->otyp);
         stop_occupation();
@@ -3249,9 +3256,14 @@ muse_unslime(
         (void) mintrap(mon, FORCETRAP);
     } else if (otyp == STRANGE_OBJECT) { /* Is_pseudoobj */
         /* monster is using fire breath on self */
-        if (vis)
-            pline_mon(mon, "%s.",
-                      monverbself(mon, Monnam(mon), "breath", "fire on"));
+        if (vis) {
+            boolean plural;
+            char *who = Monnam(mon), *himself = mon_self(mon, who, &plural);
+
+            pline_mon(mon, plural ? "%s breathe fire on %s."
+                                  : "%s breathes fire on %s.",
+                      who, himself);
+        }
         if (!rn2(3))
             mon->mspec_used = rn1(10, 5);
         /* -21 => monster's fire breath; 1 => # of damage dice */
