@@ -327,7 +327,9 @@ safe_typename(int otyp)
         /* force it to be treated as fully discovered */
         save_nameknown = objects[otyp].oc_name_known;
         objects[otyp].oc_name_known = 1;
+        i18n_names_suspend(1); /* such feedback is in English */
         res = simple_typename(otyp);
+        i18n_names_suspend(-1);
         objects[otyp].oc_name_known = save_nameknown;
     }
     return res;
@@ -2712,6 +2714,7 @@ whose_name(const char *owner, const char *name)
     }
     return outbuf;
 }
+
 /* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
 char *
 my_your_name(struct obj *obj)
@@ -6019,11 +6022,11 @@ mimic_obj_name(struct monst *mtmp)
 {
     if (M_AP_TYPE(mtmp) == M_AP_OBJECT) {
         if (mtmp->mappearance == GOLD_PIECE)
-            return "gold";
+            return i18n_term("object", "gold", 1L);
         if (mtmp->mappearance != STRANGE_OBJECT)
             return simple_typename(mtmp->mappearance);
     }
-    return "whatcha-may-callit";
+    return i18n_term("object", "whatcha-may-callit", 1L);
 }
 
 /*

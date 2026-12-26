@@ -731,7 +731,7 @@ explode(
                     || iflags.last_msg == PLNMSG_TOWER_OF_FLAME) /*seffects()*/
                     pline("It is fatal.");
                 else
-                    pline_The("%s is fatal.", str);
+                    pline_The("%s is fatal.", i18n_gettext(str));
                 /* Known BUG: BURNING suppresses corpse in bones data,
                    but done does not handle killer reason correctly */
                 done((adtyp == AD_FIRE) ? BURNING : DIED);
@@ -855,7 +855,7 @@ scatter(
                 if ((trap = t_at(sx, sy)) && trap->ttyp == STATUE_TRAP)
                     deltrap(trap);
                 if (cansee(sx, sy)) {
-                    pline("%s.", Tobjnam(otmp, "crumble"));
+                    pline("%s crumbles.", Tobjnam(otmp, (char *) 0));
                 } else {
                     Soundeffect(se_stone_crumbling, 100);
                     You_hear("stone crumbling.");

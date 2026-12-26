@@ -5692,7 +5692,8 @@ paranoid_ynq(
     if (be_paranoid) {
         char pbuf[BUFSZ], qbuf[QBUFSZ], ans[BUFSZ];
         const char *promptprefix = "", /* empty for first iteration */
-            *yesorno = "\"Yes\" or \"No\": ", /* prefix for the others */
+            /* prefix for the others; the two words are what to type */
+            *yesorno = i18n_gettext_fit("\"Yes\" or \"No\": ", 24),
             *responsetype = ParanoidConfirm ? (accept_q ? "[yes|no|quit]"
                                                : "[yes|no]")
                                             /* default of 'n' is shown for

@@ -325,9 +325,10 @@ do_oname(struct obj *obj)
         /* this used to give "The artifact seems to resist the attempt."
            but resisting is definite, no "seems to" about it */
         pline("%s resists the attempt.",
+              i18n_names() ? bare_artifactname(obj)
               /* any artifact should always pass the has_oname() test
                  but be careful just in case */
-              has_oname(obj) ? ONAME(obj) : "The artifact");
+              : has_oname(obj) ? ONAME(obj) : "The artifact");
         if (undiscovered_artifact(obj->oartifact)) {
             fully_identify_obj(obj);
             update_inventory();
@@ -656,8 +657,9 @@ docall(struct obj *obj)
 
     if (obj->oclass == POTION_CLASS && obj->fromsink)
         /* fromsink: kludge, meaning it's sink water */
-        Sprintf(qbuf, "Call a stream of %s fluid:",
-                OBJ_DESCR(objects[obj->otyp]));
+        i18n_snprintf_fit(qbuf, sizeof qbuf, "Call a stream of %s fluid:",
+                          i18n_term("color", OBJ_DESCR(objects[obj->otyp]),
+                                    1L));
     else
         (void) safe_qbuf_fmt(qbuf, obj, docall_xname, simpleonames, "thing",
                              "Call %s:");
@@ -699,10 +701,11 @@ namefloorobj(void)
     /* "dot for under/over you" only makes sense when the cursor hasn't
        been moved off the hero's '@' yet, but there's no way to adjust
        the help text once getpos() has started */
-    Sprintf(buf, "object on map (or '.' for one %s you)",
-            (u.uundetected && hides_under(gy.youmonst.data))
-              ? "over" : "under");
-    if (getpos(&cc, FALSE, buf) < 0 || cc.x <= 0)
+    if (getpos(&cc, FALSE,
+               (u.uundetected && hides_under(gy.youmonst.data))
+                   ? "object on map (or '.' for one over you)"
+                   : "object on map (or '.' for one under you)") < 0
+        || cc.x <= 0)
         return;
     if (u_at(cc.x, cc.y)) {
         obj = vobj_at(u.ux, u.uy);
