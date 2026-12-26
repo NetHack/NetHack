@@ -2812,6 +2812,20 @@ check_for_puzzling_nonmerge(struct obj *objchn)
     return puzzling_cnt;
 }
 
+/* is obj a corpse that check_for_puzzling_nonmerge() has marked? */
+boolean
+puzzling_corpse(struct obj *obj)
+{
+    int puzzidx = (obj->invlet >= 'A' && obj->invlet <= 'Z')
+                  ? obj->invlet - 'A'
+                  : (obj->invlet >= 'a' && obj->invlet <= 'z')
+                    ? obj->invlet - 'a' + 26
+                    : invlet_basic; /* valid index, but always holds zero */
+
+    return (obj->otyp == CORPSE && puzzidx < invlet_basic
+            && gp.puzzling_criteria == 411 && gp.puzzling_ilets[puzzidx]);
+}
+
 /* dialog with user to identify a given number of items; 0 means all */
 void
 identify_pack(

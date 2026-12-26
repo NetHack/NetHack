@@ -1332,8 +1332,8 @@ doname_base(
            like xname(), leave room in front for callers' strprepend() */
         char *dnp = nextobuf();
 
-        if (i18n_doname(obj, with_price, vague_quan, dnp + PREFIX,
-                        BUFSZ - PREFIX)) {
+        if (i18n_doname(obj, with_price, vague_quan, with_corpse_genders,
+                        dnp + PREFIX, BUFSZ - PREFIX)) {
             gx.xnamep = dnp;
             return dnp + PREFIX;
         }
@@ -1614,14 +1614,8 @@ doname_base(
             unsigned cxarg = (((obj->quan != 1L) ? 0 : CXN_ARTICLE)
                               | CXN_NOCORPSE);
             char *cxstr, *save_xnamep;
-            int puzzidx = (obj->invlet >= 'A' && obj->invlet <= 'Z')
-                          ? obj->invlet - 'A'
-                      : (obj->invlet >= 'a' && obj->invlet <= 'z')
-                          ? obj->invlet - 'a' + 26
-                          : invlet_basic;  /* valid index, but always holds zero */
 
-            if (with_corpse_genders && puzzidx < invlet_basic
-                && gp.puzzling_criteria == 411 && gp.puzzling_ilets[puzzidx])
+            if (with_corpse_genders && puzzling_corpse(obj))
                 cxarg |= CXN_ADDGNDR;
             /* corpse_xname() sets xnamep; callers other than doname_base()
                itself shouldn't care about xnamep (pointer to start of

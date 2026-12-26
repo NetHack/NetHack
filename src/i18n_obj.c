@@ -77,6 +77,7 @@ staticfn boolean erosion(struct obj *, char *, size_t,
 staticfn boolean candle_used(struct obj *);
 staticfn boolean price_quoted(int, boolean);
 staticfn boolean dn_unsupported(struct obj *);
+staticfn boolean dn_glows(struct obj *);
 staticfn void dn_state(struct obj *, char *, size_t);
 staticfn boolean typenoun(int, boolean, boolean, char *, size_t,
                           struct i18n_noun *, struct onoun *);
@@ -541,15 +542,20 @@ staticfn boolean
 dn_unsupported(struct obj *obj)
 {
     if ((wizard && iflags.wizweight)
-        || obj->otyp == BAG_OF_TRICKS || obj->otyp == HORN_OF_PLENTY
         || ((obj->otyp == STATUE || obj->otyp == CORPSE
-             || obj->otyp == FIGURINE) && wizard && iflags.wizmgender)
-        || (obj->otyp == CORPSE && gp.puzzling_criteria == 411)
-        || (obj->lamplit && artifact_light(obj))
-        || ((obj->owornmask & W_WEP) && gw.warn_obj_cnt && obj == uwep
-            && (EWarn_of_mon & W_WEP) != 0L))
+             || obj->otyp == FIGURINE) && wizard && iflags.wizmgender))
         return TRUE;
     return FALSE;
+}
+
+/* does doname_base() say that the wielded obj glows, because monsters that
+   it warns of are near? */
+staticfn boolean
+dn_glows(struct obj *obj)
+{
+    return (!Blind && (obj->owornmask & W_WEP) && !gm.mrg_to_wielded
+            && gw.warn_obj_cnt && obj == uwep
+            && (EWarn_of_mon & W_WEP) != 0L);
 }
 
 /* the English text of the parenthesized states doname_base() appends,
@@ -582,6 +588,9 @@ dn_state(struct obj *obj, char *st, size_t siz)
                          (int) strlen(w) - 1, w);
             else
                 Snprintf(eos(st), siz - strlen(st), "\t%s", w);
+            if (!Blind && obj->lamplit && artifact_light(obj))
+                Snprintf(eos(st), siz - strlen(st), "\t (%s lit)",
+                         arti_light_description(obj));
         }
         break;
     case TOOL_CLASS:
@@ -640,6 +649,10 @@ dn_state(struct obj *obj, char *st, size_t siz)
                      tethered ? "tethered to"
                      : twoweap_primary ? "wielded in" : "weapon in",
                      hands);
+            if (!Blind && !dn_glows(obj)
+                && obj->lamplit && artifact_light(obj))
+                Snprintf(eos(st), siz - strlen(st), "\t (%s lit)",
+                         arti_light_description(obj));
         }
     }
     if (obj->owornmask & W_SWAPWEP) {
@@ -817,6 +830,7 @@ i18n_doname(
     struct obj *obj,
     boolean with_price,
     boolean vague_quan,
+    boolean with_cgender,
     char *out,
     size_t siz)
 {
@@ -851,6 +865,11 @@ i18n_doname(
     if (obj->oclass == POTION_CLASS && dknown && obj->odiluted
         && !wrap(np, sizeof np, "diluted %s", &m))
         return FALSE;
+    if (with_cgender && puzzling_corpse(obj)
+        && (obj->spe & (CORPSTAT_MALE | CORPSTAT_FEMALE)) != 0
+        && !wrap(np, sizeof np, (obj->spe & CORPSTAT_MALE) ? "male %s"
+                                                           : "female %s", &m))
+        return FALSE;
     if (obj->oclass == FOOD_CLASS && obj->oeaten
         && !wrap(np, sizeof np, "partly eaten %s", &m))
         return FALSE;
@@ -867,8 +886,13 @@ i18n_doname(
     if (Is_box(obj) && obj->otrapped && obj->tknown && obj->dknown
         && !wrap(np, sizeof np, "trapped %s", &m))
         return FALSE;
-    if (cknown && (Is_container(obj) || obj->otyp == STATUE)
-        && !Has_contents(obj) && !x.emptied
+    /* a bag of tricks or a horn of plenty has no contents; when the number
+       of its charges is known, " (0:0)" says that it is empty */
+    if (cknown
+        && ((obj->otyp == BAG_OF_TRICKS || obj->otyp == HORN_OF_PLENTY)
+            ? (obj->spe == 0 && !known)
+            : ((Is_container(obj) || obj->otyp == STATUE)
+               && !Has_contents(obj) && !x.emptied))
         && !wrap(np, sizeof np, "empty %s", &m))
         return FALSE;
     if (bknown && obj->oclass != COIN_CLASS
@@ -988,6 +1012,15 @@ i18n_doname(
         Snprintf(msgid, sizeof msgid, "%%s%.*s", (int) (q - p), p);
         if (!wrap(np, sizeof np, msgid, &m))
             return FALSE;
+    }
+    /* only the wielded weapon glows, so nothing comes after this one */
+    if (dn_glows(obj)) {
+        Snprintf(msgid, sizeof msgid, "%%s (%s %%s)",
+                 glow_verb(gw.warn_obj_cnt, TRUE));
+        if (i18n_xformat(tmp, sizeof tmp, "objnam", msgid, &m, np,
+                         glow_color(obj->oartifact)) < 0)
+            return FALSE;
+        Snprintf(np, sizeof np, "%s", tmp);
     }
     /* the shopkeeper's price, as doname_base() adds it */
     if (!iflags.suppress_price && !program_state.restoring) {
