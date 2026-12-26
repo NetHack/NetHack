@@ -4,6 +4,8 @@
 
 #include "hack.h"
 
+#ifdef I18N
+
 /*
  * Object names in the language chosen with the "language" option.
  *
@@ -1375,5 +1377,7 @@ i18n_possessive(struct obj *obj, const char *name, char *out, size_t siz)
     (void) shk_your(pre, obj);
     return i18n_owned(pre, (obj->where == OBJ_MINVENT), name, out, siz);
 }
+
+#endif /* I18N */
 
 /*i18n_obj.c*/

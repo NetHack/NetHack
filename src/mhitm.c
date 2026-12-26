@@ -1225,6 +1225,7 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
                                                  ? eng : Before),
                         verbosely = flags.verbose || !was_seen;
 
+                nhUse(eng); /* without I18N */
                 if (canspotmon(mdef))
                     pline(verbosely
                           ? "%s undergoes a freakish metamorphosis"

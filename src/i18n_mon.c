@@ -4,6 +4,8 @@
 
 #include "hack.h"
 
+#ifdef I18N
+
 /*
  * Monster names in the language chosen with the "language" option.
  *
@@ -318,5 +320,7 @@ i18n_reflexive(char *buf, size_t siz)
     Strcpy(buf, tmp);
     return TRUE;
 }
+
+#endif /* I18N */
 
 /*i18n_mon.c*/

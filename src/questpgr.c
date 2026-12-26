@@ -342,7 +342,7 @@ quest_translated(char *str)
 {
     char *tr;
 
-    if (!str || !*i18n_language() || !(tr = i18n_quest(str)))
+    if (!str || !i18n_active() || !(tr = i18n_quest(str)))
         return str;
     free((genericptr_t) str);
     return tr;
@@ -353,7 +353,7 @@ convert_arg(char c)
 {
     const char *str;
 
-    if (*i18n_language() && (str = quest_word(c)) != 0) {
+    if (i18n_active() && (str = quest_word(c)) != 0) {
         Strcpy(gc.cvt_buf, str);
         return;
     }
@@ -465,7 +465,7 @@ convert_line(char *in_line, char *out_line)
     /* a translated line is only checked for its length when it is read, not
        against what the codes expand to: cut it before the buffer is full
        rather than panic */
-    boolean lang = (*i18n_language() != '\0');
+    boolean lang = i18n_active();
 
     cc = out_line;
     for (c = in_line; *c; c++) {

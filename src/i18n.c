@@ -5,6 +5,8 @@
 #include "hack.h"
 #include "dlb.h"
 
+#ifdef I18N
+
 /*
  * Translation catalogs.
  *
@@ -293,15 +295,6 @@ staticfn struct i18n_reg *i18n_reg_find(const char *, size_t *);
 staticfn boolean i18n_put_article(char *, size_t, const char *,
                                   const struct i18n_noun *, const char *,
                                   boolean);
-
-/* Without a catalog text is taken for UTF-8, but not where the port has
-   another character set, nor on Windows: there it is in the code page of
-   the console, one byte for a letter. */
-#if defined(WIN32) || I18N_CHARSET != I18N_UTF8
-#define ENGLISH_UTF8 FALSE
-#else
-#define ENGLISH_UTF8 TRUE
-#endif
 
 void
 i18n_init(void)
@@ -1321,29 +1314,6 @@ i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
-
-/* put the num phrases of part[], at most four, in one, with the commas and
-   the "and" of the language; buf must have room for the English */
-void
-i18n_list(char *buf, size_t siz, const char *const *part, int num)
-{
-    switch (num) {
-    case 4:
-        i18n_snprintf_fit(buf, siz, "%s, %s, %s, and %s",
-                          part[0], part[1], part[2], part[3]);
-        break;
-    case 3:
-        i18n_snprintf_fit(buf, siz, "%s, %s, and %s",
-                          part[0], part[1], part[2]);
-        break;
-    case 2:
-        i18n_snprintf_fit(buf, siz, "%s and %s", part[0], part[1]);
-        break;
-    default:
-        copynchars(buf, (num == 1) ? part[0] : "", (int) siz - 1);
-        break;
-    }
-}
 
 /* ---- grammar ---- */
 
@@ -3327,6 +3297,123 @@ i18n_qword(const char *ctx, const char *key, boolean female)
     (void) memcpy((genericptr_t) out, (genericptr_t) s, len);
     out[len] = '\0';
     return out;
+}
+
+#else /* !I18N */
+
+/* what a build without I18N needs and is more than a macro, see i18n.h */
+
+/* a function, as with I18N, and not snprintf() itself: the callers count on
+   text that does not fit being cut off, which compilers warn about */
+int
+i18n_snprintf(char *buf, size_t siz, const char *fmt, ...)
+{
+    va_list ap;
+    int len;
+
+    va_start(ap, fmt);
+    len = vsnprintf(buf, siz, fmt, ap);
+    va_end(ap);
+    return len;
+}
+
+/* nothing is ever found */
+int
+i18n_pformat(
+    char *buf UNUSED,
+    size_t siz UNUSED,
+    const char *ctx UNUSED,
+    const char *msgid UNUSED,
+    ...)
+{
+    return -1;
+}
+
+DISABLE_WARNING_FORMAT_NONLITERAL
+
+/* format 'fmt' with 'first' for its argument number 'at' (1 for the first;
+   a '*' counts as one), which is a %s and is not in the va_list: put it
+   into the format, so that the others are in order */
+int
+i18n_vsnprintf_at(
+    char *buf,
+    size_t siz,
+    const char *fmt,
+    int at,
+    const char *first,
+    va_list ap)
+{
+    char tmp[BUFSZ * 2];
+    const char *p = fmt, *q;
+    size_t n = 0;
+    int arg = 0;
+
+    if (siz)
+        buf[0] = '\0';
+    if (!first)
+        first = "(null)";
+    while (*p) {
+        if (n >= sizeof tmp - 2)
+            return 0; /* no format is that long */
+        if (*p == '%' && p[1] != '%') {
+            /* one conversion, from its '%' to its letter */
+            for (q = p + 1; *q && !strchr("diuxXocsp", *q); ++q)
+                if (*q == '*')
+                    ++arg;
+            ++arg;
+            if (arg == at && *q == 's') {
+                for (; *first && n < sizeof tmp - 2; ++first) {
+                    if (*first == '%')
+                        tmp[n++] = '%';
+                    tmp[n++] = *first;
+                }
+                p = *q ? q + 1 : q;
+                break;
+            }
+        } else {
+            q = p + (*p == '%'); /* "%%" */
+        }
+        for (; p <= q && *p && n < sizeof tmp - 2; ++p)
+            tmp[n++] = *p;
+    }
+    Snprintf(tmp + n, sizeof tmp - n, "%s", p);
+    return vsnprintf(buf, siz, tmp, ap);
+}
+
+RESTORE_WARNING_FORMAT_NONLITERAL
+
+/* the name of a species for one or for several */
+const char *
+i18n_species(const char *english, boolean plural)
+{
+    return (plural && english && *english) ? makeplural(english) : english;
+}
+
+#endif /* I18N */
+
+/* ---- with and without I18N ---- */
+
+/* put the num phrases of part[], at most four, in one, with the commas and
+   the "and" of the language; buf must have room for the English */
+void
+i18n_list(char *buf, size_t siz, const char *const *part, int num)
+{
+    switch (num) {
+    case 4:
+        i18n_snprintf_fit(buf, siz, "%s, %s, %s, and %s",
+                          part[0], part[1], part[2], part[3]);
+        break;
+    case 3:
+        i18n_snprintf_fit(buf, siz, "%s, %s, and %s",
+                          part[0], part[1], part[2]);
+        break;
+    case 2:
+        i18n_snprintf_fit(buf, siz, "%s and %s", part[0], part[1]);
+        break;
+    default:
+        copynchars(buf, (num == 1) ? part[0] : "", (int) siz - 1);
+        break;
+    }
 }
 
 /*i18n.c*/

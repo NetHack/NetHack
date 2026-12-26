@@ -526,7 +526,7 @@ Example:
 
 === language
 
-Returns the current language code, an empty string for none, the number of catalog entries that could not be used, and the start of the English text of the first of them. With an argument, loads that language first; an empty string goes back to English.
+Returns the current language code, an empty string for none, the number of catalog entries that could not be used, and the start of the English text of the first of them. With an argument, loads that language first; an empty string goes back to English. In a game built without the translations the only result is nil.
 
 Example:
 

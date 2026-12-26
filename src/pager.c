@@ -828,7 +828,8 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
         int amsk;
         aligntyp algn;
         short symidx = glyph_to_cmap(glyph);
-        const char *aligned, *word;
+        const char *aligned;
+        char english[BUFSZ];
 
         switch (symidx) {
         case S_altar:
@@ -863,13 +864,11 @@ lookat(coordxy x, coordxy y, char *buf, char *monbuf)
         case S_ice: /* for hallucination; otherwise defsyms[] would be fine */
             /* the phrase is English until it is looked up */
             i18n_names_suspend(1);
-            Strcpy(buf, waterbody_name(x, y));
+            Strcpy(english, waterbody_name(x, y));
             i18n_names_suspend(-1);
-            if (!strcmp(buf, "ice")) /* say how thick it is */
-                (void) ice_descr(x, y, buf);
-            word = featname(buf);
-            if (word != buf)
-                Strcpy(buf, word);
+            if (!strcmp(english, "ice")) /* say how thick it is */
+                (void) ice_descr(x, y, english);
+            Strcpy(buf, featname(english));
             break;
         case S_engroom:
         case S_engrcorr:

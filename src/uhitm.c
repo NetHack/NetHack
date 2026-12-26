@@ -1747,6 +1747,7 @@ hmon_hitmon_msg_silver(
                                    ? engname : oname, "silver"),
                 plural = !strcmp(vtense(oname, "sear"), "sear");
 
+        nhUse(engname); /* without I18N */
         if (silver)
             Your(plural ? (flesh ? "%s sear %s flesh!" : "%s sear %s!")
                         : (flesh ? "%s sears %s flesh!" : "%s sears %s!"),

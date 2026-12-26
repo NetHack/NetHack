@@ -9,18 +9,23 @@
    src/i18n.c.  Lookup keys are the English strings themselves, so with no
    language set every function here returns its argument unchanged. */
 
-/* init and free */
-extern void i18n_init(void);
-extern void i18n_free(void);
+/* grammar: what is known about a noun phrase the game produced */
+struct i18n_noun {
+    int gender;      /* index into the catalog's "genders", -1 unknown */
+    int number;      /* 0 singular, 1 plural */
+    int artlen;      /* bytes of the phrase's own article, space included */
+    int fixed;       /* 1: takes no article ("Fido", "qualcosa") */
+};
 
-/* the "language" option; code is "" or "en" for none, else letters and '_' */
-extern boolean i18n_set_language(const char *);
-extern boolean i18n_choose_language(const char *);   /* record only */
-extern void i18n_load_chosen(void);   /* read the catalog of that language */
-extern const char *i18n_chosen(void); /* "" when none */
-extern const char *i18n_language(void);    /* "" when none */
-/* entries dropped by the last load, and the msgid of the first */
-extern int i18n_skipped(const char **);
+/* flags of i18n_monnam(): what x_monnam() worked out */
+#define I18N_MN_HALLU 0x01
+#define I18N_MN_INVIS 0x02
+#define I18N_MN_IT 0x04
+#define I18N_MN_SADDLE 0x08
+#define I18N_MN_MAPPEAR 0x10
+#define I18N_MN_NAME 0x20
+#define I18N_MN_AUGMENT 0x40
+#define I18N_MN_EXACT 0x80
 
 /* the character sets text can be shown in.  Catalogs and translated data
    files are UTF-8; a port that shows each byte as one character of another
@@ -35,6 +40,36 @@ extern int i18n_skipped(const char **);
 #ifndef I18N_CHARSET
 #define I18N_CHARSET I18N_UTF8
 #endif
+
+/* Without a catalog text is taken for UTF-8, but not where the port has
+   another character set, nor on Windows: there it is in the code page of
+   the console, one byte for a letter.  i18n_init() tells utf8_text() so,
+   with I18N and without. */
+#if defined(WIN32) || I18N_CHARSET != I18N_UTF8
+#define ENGLISH_UTF8 FALSE
+#else
+#define ENGLISH_UTF8 TRUE
+#endif
+
+/* up to four phrases in one: "A", "A and B", "A, B, and C"... */
+extern void i18n_list(char *, size_t, const char *const *, int);
+
+#ifdef I18N
+
+/* init and free */
+extern void i18n_init(void);
+extern void i18n_free(void);
+
+/* the "language" option; code is "" or "en" for none, else letters and '_' */
+extern boolean i18n_set_language(const char *);
+extern boolean i18n_choose_language(const char *);   /* record only */
+extern void i18n_load_chosen(void);   /* read the catalog of that language */
+extern const char *i18n_chosen(void); /* "" when none */
+extern const char *i18n_language(void);    /* "" when none */
+#define i18n_active() (*i18n_language() != '\0')
+/* entries dropped by the last load, and the msgid of the first */
+extern int i18n_skipped(const char **);
+
 extern int i18n_port_charset(void);
 extern void i18n_set_charset(int);  /* for what is read from now on */
 extern char *i18n_recode(char *);  /* convert text just read, in place */
@@ -71,16 +106,6 @@ extern int i18n_vsnprintf_at(char *, size_t, const char *, int, const char *,
 extern int i18n_vsnprintf_fit(char *, size_t, const char *, va_list);
 extern int i18n_snprintf_fit(char *, size_t, const char *,
                              ...) PRINTF_F(3, 4);
-/* up to four phrases in one: "A", "A and B", "A, B, and C"... */
-extern void i18n_list(char *, size_t, const char *const *, int);
-
-/* grammar: what is known about a noun phrase the game produced */
-struct i18n_noun {
-    int gender;      /* index into the catalog's "genders", -1 unknown */
-    int number;      /* 0 singular, 1 plural */
-    int artlen;      /* bytes of the phrase's own article, space included */
-    int fixed;       /* 1: takes no article ("Fido", "qualcosa") */
-};
 
 /* names in the language: true when a language with a grammar section is
    set and no English fallback is in progress */
@@ -166,20 +191,75 @@ extern boolean i18n_count(const char *, long, char *, size_t);
 extern int i18n_owned(const char *, boolean, const char *, char *, size_t);
 extern int i18n_possessive(struct obj *, const char *, char *, size_t);
 
-/* i18n_mon.c: monster names in the language; FALSE means use English.
-   The flags are what x_monnam() worked out */
-#define I18N_MN_HALLU 0x01
-#define I18N_MN_INVIS 0x02
-#define I18N_MN_IT 0x04
-#define I18N_MN_SADDLE 0x08
-#define I18N_MN_MAPPEAR 0x10
-#define I18N_MN_NAME 0x20
-#define I18N_MN_AUGMENT 0x40
-#define I18N_MN_EXACT 0x80
+/* i18n_mon.c: monster names in the language; FALSE means use English */
 extern boolean i18n_monnam(struct monst *, int, const char *, boolean,
                            unsigned, char *, size_t);
 extern boolean i18n_reflexive(char *, size_t);
 extern void i18n_shkname(struct monst *, const char *);
 extern void i18n_godname(const char *, boolean);
+
+#else /* !I18N */
+
+/* Without I18N the calls stay where they are and cost nothing: each gives
+   what it gives when no language is set.  An argument that a caller has
+   only for the call is used here, so that it is not reported as unused.
+   What is never true is a plain 0 and not FALSE: clang takes it for a
+   choice of the build, and doesn't report the code behind it as dead. */
+#define i18n_init() ((void) utf8_text(ENGLISH_UTF8))
+#define i18n_free() ((void) 0)
+#define i18n_choose_language(code) (!*(code) || !strcmp(code, "en"))
+#define i18n_load_chosen() ((void) 0)
+#define i18n_chosen() ""
+#define i18n_language() ""
+#define i18n_active() 0
+#define i18n_datafile(name, buf, siz) (nhUse(buf), (name))
+#define i18n_port_charset() I18N_CHARSET
+#define i18n_set_charset(charset) nhUse(charset)
+#define i18n_recode(text) (text)
+
+#define i18n_gettext(msgid) (msgid)
+#define i18n_gettext_fit(msgid, siz) (msgid)
+#define i18n_pgettext(ctx, msgid) (nhUse(ctx), (msgid))
+#define i18n_ngettext(sing, plur, n) (((n) == 1L) ? (sing) : (plur))
+#define i18n_fmt_types(fmt, types, maxn) (nhUse(fmt), -1)
+#define i18n_vsnprintf vsnprintf
+#define i18n_vsnprintf_fit vsnprintf
+#define i18n_snprintf_fit i18n_snprintf
+extern int i18n_snprintf(char *, size_t, const char *, ...) PRINTF_F(3, 4);
+extern int i18n_vsnprintf_at(char *, size_t, const char *, int, const char *,
+                             va_list);
+extern int i18n_pformat(char *, size_t, const char *, const char *, ...);
+
+#define i18n_names() 0
+#define i18n_names_suspend(n) ((void) 0)
+#define i18n_known(ctx, msgid) 0
+#define i18n_note(phrase, noun) nhUse(noun)
+#define i18n_recall(phrase, noun, len) (nhUse(noun), nhUse(len), 0)
+#define i18n_english(phrase, out, siz) 0
+#define i18n_number(phrase, plural, out, siz) 0
+#define i18n_the(out, siz, phrase, definite) 0
+#define i18n_rekind(out, siz, phrase, kind) 0
+#define i18n_term(ctx, key, n) (nhUse(ctx), nhUse(n), (key))
+#define i18n_sexterm(ctx, key, female) (nhUse(female), (key))
+#define i18n_quest(msg) ((char *) 0)
+#define i18n_qword(ctx, key, female) (nhUse(female), (const char *) 0)
+extern const char *i18n_species(const char *, boolean);
+
+#define i18n_artiname(artinum) artiname(artinum)
+#define i18n_xname(obj, cxn_flags, out, siz) 0
+#define i18n_doname(obj, with_price, vague, cgender, out, siz) 0
+#define i18n_typename(otyp, name, out, siz) 0
+#define i18n_corpse_xname(obj, adjective, cxn_flags, out, siz) 0
+#define i18n_template(msgid, name, out, siz) 0
+#define i18n_count(name, quan, out, siz) 0
+#define i18n_owned(pre, proper, name, out, siz) 0
+#define i18n_possessive(obj, name, out, siz) 0
+#define i18n_monnam(mtmp, article, adjective, called, flags, out, siz) \
+    (nhUse(flags), 0)
+#define i18n_reflexive(out, siz) 0
+#define i18n_shkname(shkp, name) ((void) 0)
+#define i18n_godname(name, the) ((void) 0)
+
+#endif /* I18N */
 
 #endif /* I18N_H */

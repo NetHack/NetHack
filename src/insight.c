@@ -223,7 +223,8 @@ enl_i18n(const char *line, char *out, size_t siz)
     *k = '\0';
     if (!n)
         return line; /* a plain line: the window's own lookup finds it */
-    if (np && i18n_gettext(key) == key)
+    p = i18n_gettext(key);
+    if (np && p == key)
         return line; /* not the language's name in an English line */
     switch (n) {
     case 1:

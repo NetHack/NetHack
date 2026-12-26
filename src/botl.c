@@ -791,7 +791,7 @@ status_fmt(int i)
     char key[24];
     size_t sp, n;
 
-    if (!*i18n_language())
+    if (!i18n_active())
         return fmt;
     sp = strspn(fmt, " ");
     lbl = fmt + sp;
@@ -881,9 +881,9 @@ status_shown(int fld, const char *val, char *buf, size_t siz)
     size_t n, ntrail, limit = siz;
     int i, pad = 0;
 
-    if (fld == BL_TITLE && *i18n_language() && *val)
+    if (fld == BL_TITLE && i18n_active() && *val)
         return title_shown(val, buf, siz);
-    if (!*i18n_language() || !*val
+    if (!i18n_active() || !*val
         || (fld != BL_LEVELDESC && fld != BL_HUNGER && fld != BL_CAP
             && fld != BL_ALIGN))
         return val;
