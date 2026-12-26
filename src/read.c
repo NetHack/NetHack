@@ -395,17 +395,9 @@ doread(void)
         /* can't read shirt worn under suit (under cloak is ok though) */
         if ((otyp == T_SHIRT || otyp == HAWAIIAN_SHIRT) && uarm
             && scroll == uarmu) {
-            (void) shk_your(buf, uarm);
-            /* an owner other than "your " keeps the composed sentence */
-            if (!strcmp(buf, "your "))
-                pline(scroll->unpaid
-                          ? "That shirt is obscured by your %s."
-                          : "Your shirt is obscured by your %s.",
-                      suit_simple_name(uarm));
-            else
-                pline("%s shirt is obscured by %s%s.",
-                      scroll->unpaid ? "That" : "Your", buf,
-                      suit_simple_name(uarm));
+            pline(scroll->unpaid ? "That shirt is obscured by %s."
+                                 : "Your shirt is obscured by %s.",
+                  owned_name(uarm, suit_simple_name(uarm)));
             return ECMD_OK;
         }
         if (otyp == HAWAIIAN_SHIRT) {
@@ -529,9 +521,9 @@ doread(void)
         }
         if (flags.verbose)
             pline("It reads:");
-        Sprintf(buf, "%s", pmname(pm, NEUTRAL));
+        Strcpy(buf, pmname_shown(pm, NEUTRAL));
         pline("\"Magic Marker(TM) %s Red Ink Marker Pen.  Water Soluble.\"",
-              upwords(buf));
+              i18n_names() ? buf : upwords(buf));
         if (!u.uconduct.literate++)
             livelog_printf(LL_CONDUCT,
                            "became literate by reading a magic marker");
@@ -1237,18 +1229,15 @@ seffect_enchant_armor(struct obj **sobjp)
     s = scursed ? -otmp->spe : otmp->spe;
     if (s > (special_armor ? 5 : 3) && rn2(s)) {
         otmp->in_use = TRUE;
-        /* a blind hero, a color that is not named and a plural (no armor
-           is one now) keep the composed sentence */
-        if (!Blind && !same_color && !is_plural(otmp))
+        /* there is no stack of armor that is worn, hence no plural */
+        if (Blind || same_color)
+            pline(Blind
+                  ? "%s violently vibrates for a while, then evaporates."
+                  : "%s violently glows for a while, then evaporates.",
+                  Yname2(otmp));
+        else
             pline("%s violently glows %s for a while, then evaporates.",
                   Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
-        else
-            pline("%s violently %s%s%s for a while, then %s.", Yname2(otmp),
-                  otense(otmp, Blind ? "vibrate" : "glow"),
-                  (!Blind && !same_color) ? " " : "",
-                  (Blind || same_color) ? "" : hcolor(scursed ? NH_BLACK
-                                                      : NH_SILVER),
-                  otense(otmp, "evaporate"));
         remove_worn_item(otmp, FALSE);
         useup(otmp);
         return;
@@ -1315,21 +1304,21 @@ seffect_enchant_armor(struct obj **sobjp)
             maybe_adjust_light(otmp, old_light);
         return;
     }
-    /* a blind hero, a color that is not named and a plural (no armor is
-       one now) keep the composed sentence */
-    if (!Blind && !same_color && !is_plural(otmp))
+    if (Blind)
+        pline((s == 0) ? "%s violently vibrates for a moment."
+              : (s * s > 1) ? "%s vibrates for a while."
+                : "%s vibrates for a moment.",
+              Yname2(otmp));
+    else if (same_color)
+        pline((s == 0) ? "%s violently glows for a moment."
+              : (s * s > 1) ? "%s glows for a while."
+                : "%s glows for a moment.",
+              Yname2(otmp));
+    else
         pline((s == 0) ? "%s violently glows %s for a moment."
               : (s * s > 1) ? "%s glows %s for a while."
                 : "%s glows %s for a moment.",
               Yname2(otmp), hcolor(scursed ? NH_BLACK : NH_SILVER));
-    else
-        pline("%s %s%s%s%s for a %s.", Yname2(otmp),
-              (s == 0) ? "violently " : "",
-              otense(otmp, Blind ? "vibrate" : "glow"),
-              (!Blind && !same_color) ? " " : "",
-              (Blind || same_color)
-              ? "" : hcolor(scursed ? NH_BLACK : NH_SILVER),
-              (s * s > 1) ? "while" : "moment");
     /* [this cost handling will need updating if shop pricing is
        ever changed to care about curse/bless status of armor] */
     if (s < 0)
@@ -1430,7 +1419,7 @@ seffect_destroy_armor(struct obj **sobjp)
     if (scursed) {
         if (otmp && otmp->cursed) {
             /* armor and scroll both cursed */
-            pline("%s.", Yobjnam2(otmp, "vibrate"));
+            pline("%s vibrates.", Yobjnam2(otmp, (char *) 0));
             if (otmp->spe >= -6) {
                 otmp->spe += -1;
                 adj_abon(otmp, -1);
@@ -2743,7 +2732,7 @@ do_class_genocide(void)
 {
     int i, j, immunecnt, gonecnt, goodcnt, class, feel_dead = 0;
     int ll_done = 0;
-    char buf[BUFSZ], promptbuf[QBUFSZ];
+    char buf[BUFSZ];
     boolean gameover = FALSE; /* true iff killed self */
 
     buf[0] = '\0'; /* for EDIT_GETLIN */
@@ -2752,14 +2741,14 @@ do_class_genocide(void)
             pline1(thats_enough_tries);
             return;
         }
-        Strcpy(promptbuf, "What class of monsters do you want to genocide?");
-        if (j > 0)
-            Snprintf(eos(promptbuf), sizeof promptbuf - strlen(promptbuf),
-                     " [enter %s]",
-                     iflags.cmdassist
-                       ? "the symbol or name representing a class, or '?'"
-                       : "'?' to see previous genocides");
-        getlin(promptbuf, buf);
+        getlin((j == 0)
+               ? "What class of monsters do you want to genocide?"
+               : iflags.cmdassist
+                 ? "What class of monsters do you want to genocide?"
+                   " [enter the symbol or name representing a class, or '?']"
+                 : "What class of monsters do you want to genocide?"
+                   " [enter '?' to see previous genocides]",
+               buf);
         (void) mungspaces(buf);
         /* avoid 'that does not represent any monster' for empty input */
         if (!*buf) {
@@ -2946,7 +2935,7 @@ do_genocide(
               * 3 = forced genocide of player
               * 5 (4 | 1) = normal genocide from throne */
 {
-    char buf[BUFSZ], realbuf[BUFSZ], promptbuf[QBUFSZ];
+    char buf[BUFSZ], realbuf[BUFSZ];
     int i, killplayer = 0;
     int mndx;
     struct permonst *ptr;
@@ -2968,15 +2957,14 @@ do_genocide(
                 pline1(thats_enough_tries);
                 return;
             }
-            Strcpy(promptbuf,
-                   "What type of monster do you want to genocide?");
-            if (i > 0)
-                Snprintf(eos(promptbuf), sizeof promptbuf - strlen(promptbuf),
-                         " [enter %s]",
-                         iflags.cmdassist
-                           ? "the name of a type of monster, or '?'"
-                           : "'?' to see previous genocides");
-            getlin(promptbuf, buf);
+            getlin((i == 0)
+                   ? "What type of monster do you want to genocide?"
+                   : iflags.cmdassist
+                     ? "What type of monster do you want to genocide?"
+                       " [enter the name of a type of monster, or '?']"
+                     : "What type of monster do you want to genocide?"
+                       " [enter '?' to see previous genocides]",
+                   buf);
             (void) mungspaces(buf);
             /* avoid 'such creatures do not exist' for empty input */
             if (!*buf) {
