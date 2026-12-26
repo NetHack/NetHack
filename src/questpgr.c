@@ -325,6 +325,15 @@ quest_word(char c)
     return (const char *) 0;
 }
 
+/* ldrname() for the dungeon overview: in the language if there is one */
+const char *
+ldrname_shown(void)
+{
+    const char *word = i18n_names() ? quest_word('l') : (const char *) 0;
+
+    return word ? word : ldrname();
+}
+
 /* the quest message 'str' (allocated) in the language, allocated, with its
    selectors resolved; 'str' is freed; if the language has no translation
    it is returned as it is */

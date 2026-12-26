@@ -2702,6 +2702,7 @@ extern void load_qtlist(void);
 extern void unload_qtlist(void);
 extern short quest_info(int);
 extern const char *ldrname(void);
+extern const char *ldrname_shown(void);
 extern boolean is_quest_artifact(struct obj *) NONNULLARG1;
 extern struct obj *find_quest_artifact(unsigned);
 extern int stinky_nemesis(struct monst *);
