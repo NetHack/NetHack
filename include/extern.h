@@ -3107,6 +3107,7 @@ extern int attrcurse(void);
 
 extern void dosounds(void);
 extern const char *growl_sound(struct monst *) NONNULLARG1;
+extern void verb_msg(const char *, const char *, char) NONNULLARG12;
 extern void growl(struct monst *) NONNULLARG1;
 extern void yelp(struct monst *) NONNULLARG1;
 extern void whimper(struct monst *) NONNULLARG1;
