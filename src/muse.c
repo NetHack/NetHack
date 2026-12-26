@@ -263,7 +263,8 @@ mreadmsg(struct monst *mtmp, struct obj *otmp)
         /* directly see the monster reading the scroll */
         pline_mon(mtmp, "%s reads %s!", Monnam(mtmp), onambuf);
     } else { /* !Deaf, otherwise we wouldn't reach here */
-        char blindbuf[BUFSZ];
+        static const char labeled[] = "a scroll labeled ";
+        char engname[BUFSZ];
         boolean similar = same_race(gy.youmonst.data, mtmp->data),
                 uniqmon = ((mtmp->data->geno & G_UNIQ) != 0
                            /* shopkeepers aren't unique monsters but since
@@ -287,12 +288,20 @@ mreadmsg(struct monst *mtmp, struct obj *otmp)
             map_invisible(mtmp->mx, mtmp->my);
         }
 
-        Snprintf(blindbuf, sizeof blindbuf, "reading %s", onambuf);
-        strsubst(blindbuf, "reading a scroll labeled",
-                 mtmp->mconf ? "attempting to incant" : "incant");
-        You_hear("%s %s.",
-                 x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
-                 blindbuf);
+        /* a label is what the monster is heard to say; it is the same in
+           every language, so take it from the scroll's English name */
+        i18n_names_suspend(1);
+        Strcpy(engname, singular(otmp, ansimpleoname));
+        i18n_names_suspend(-1);
+        if (!strncmp(engname, labeled, sizeof labeled - 1))
+            You_hear(mtmp->mconf ? "%s attempting to incant %s."
+                                 : "%s incant %s.",
+                     x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
+                     engname + (sizeof labeled - 1));
+        else
+            You_hear("%s reading %s.",
+                     x_monnam(mtmp, ARTICLE_A, (char *) 0, mflags, FALSE),
+                     onambuf);
         if (tpindicator)
             flash_mon(mtmp);
     }
@@ -2604,12 +2613,17 @@ use_misc(struct monst *mtmp)
                               "%s deliberately jumps onto a hidden trap!",
                               Some_Monnam(mtmp));
             } else {
-                pline_mon(mtmp, "%s deliberately %s onto a %s!",
-                          Some_Monnam(mtmp),
-                          vtense(fakename[0],
-                                 locomotion(mtmp->data, "jump")),
-                          t->tseen ? trapname(t->ttyp, FALSE)
-                                   : "hidden trap");
+                const char *loco = vtense(fakename[0],
+                                          locomotion(mtmp->data, "jump"));
+
+                if (t->tseen)
+                    pline_mon(mtmp, "%s deliberately %s onto a %s!",
+                              Some_Monnam(mtmp), loco,
+                              trapname(t->ttyp, FALSE));
+                else
+                    pline_mon(mtmp,
+                              "%s deliberately %s onto a hidden trap!",
+                              Some_Monnam(mtmp), loco);
             }
             /* note: if mtmp is unseen because it is invisible, its new
                shape will also be invisible and could produce "Its armor
@@ -3272,10 +3286,17 @@ muse_unslime(
                     pline(trap->tseen ? "%s moves onto the fire trap!"
                                       : "%s moves onto a fire trap!", Mnam);
                 } else {
-                    pline("%s %s %s %s fire trap!", Mnam,
-                          vtense(fakename[0], locomotion(mon->data, "move")),
-                          is_floater(mon->data) ? "over" : "onto",
-                          trap->tseen ? "the" : "a");
+                    const char *loco = vtense(fakename[0],
+                                              locomotion(mon->data, "move"));
+
+                    if (is_floater(mon->data))
+                        pline(trap->tseen ? "%s %s over the fire trap!"
+                                          : "%s %s over a fire trap!",
+                              Mnam, loco);
+                    else
+                        pline(trap->tseen ? "%s %s onto the fire trap!"
+                                          : "%s %s onto a fire trap!",
+                              Mnam, loco);
                 }
             }
         }
@@ -3338,8 +3359,10 @@ muse_unslime(
         if (vis) {
             if (!Unaware)
                 observe_object(obj); /* hero is watching mon drink obj */
+            /* the pronoun is an English word */
             pline("%s quaffs a burning %s.",
-                  saw_lit ? upstart(strcpy(Pronoun, mhe(mon))) : Monnam(mon),
+                  (saw_lit && !i18n_names())
+                      ? upstart(strcpy(Pronoun, mhe(mon))) : Monnam(mon),
                   simpleonames(obj));
             makeknown(POT_OIL);
         }
