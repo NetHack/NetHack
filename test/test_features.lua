@@ -87,6 +87,7 @@ end
 
 nh.language("");
 english("no language");
+if nh.language() == nil then return; end -- built without I18N
 check("language(zz)", nh.language("zz"), "zz");
 english("zz");
 

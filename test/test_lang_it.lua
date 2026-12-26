@@ -7,6 +7,7 @@
 -- the names it has must come out in Italian.  The words are the
 -- translators' to change: when they do, change the two names below.
 
+if nh.language() == nil then return; end -- built without I18N
 if u.role ~= "Valkyrie" then
    error("test_lang_it.lua: the names below are a Valkyrie's; this game"
          .. " has a " .. u.role, 0);

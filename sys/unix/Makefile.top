@@ -97,6 +97,8 @@ SPEC_LEVS = asmodeus.lua baalz.lua bigrm-*.lua castle.lua fakewiz?.lua \
 	tower?.lua valley.lua wizard?.lua nhcore.lua nhlib.lua themerms.lua \
 	astral.lua air.lua earth.lua fire.lua water.lua hellfill.lua tut-?.lua
 QUEST_LEVS = ???-goal.lua ???-fil?.lua ???-loca.lua ???-strt.lua
+# translations; make NO_I18N=1 leaves them out
+ifneq "$(NO_I18N)" "1"
 LANG_PO = lang_*.po
 # translated data files, <file>.<language>, like help.it: they go where the
 # file they translate goes, and the game uses them when a language is set
@@ -114,6 +116,7 @@ LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
 	$(patsubst dat/oracles.txt.%,oracles.%,$(wildcard dat/oracles.txt.*)) \
 	$(patsubst dat/engrave.txt.%,engrave.%,$(wildcard dat/engrave.txt.*)) \
 	$(patsubst dat/epitaph.txt.%,epitaph.%,$(wildcard dat/epitaph.txt.*)))
+endif
 
 DATNODLB = $(VARDATND) license symbols
 DATDLB = $(DATHELP) dungeon.lua tribute $(SPEC_LEVS) $(QUEST_LEVS) \

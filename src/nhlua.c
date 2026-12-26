@@ -1217,13 +1217,16 @@ nhl_i18n_check_args(lua_State *L, int fmtidx, const char *fmt)
     return (kinds == 2);
 }
 
-/* language() returns the current language code, "" for none;
-   language("it") loads that language first; the second result is the
-   number of catalog entries that could not be used */
+/* language() returns the current language code, "" for none, nil if the
+   game was built without languages; language("it") loads that language
+   first; the second result is the number of catalog entries that could not
+   be used, the third the start of the msgid of the first of them */
 staticfn int
 nhl_language(lua_State *L)
 {
+#ifdef I18N
     int argc = lua_gettop(L);
+    const char *bad;
 
     if (argc > 1)
         nhl_error(L, "Wrong args");
@@ -1232,9 +1235,14 @@ nhl_language(lua_State *L)
         (void) i18n_set_language(luaL_checkstring(L, 1));
     }
     lua_pushstring(L, i18n_language());
-    lua_pushinteger(L, i18n_skipped());
+    lua_pushinteger(L, i18n_skipped(&bad));
+    lua_pushstring(L, bad);
 
-    return 2;
+    return 3;
+#else
+    lua_pushnil(L);
+    return 1;
+#endif
 }
 
 /* i18n_charset() returns the name of the character set translations are

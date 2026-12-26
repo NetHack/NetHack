@@ -13,12 +13,15 @@ NHSROOT=..
 # rumors.fal.it, oracles.it from oracles.txt.it, data.it from data.base.it
 # and so on; there may be a language with some of them and not others.
 # bogusmon stays English.  Editor and patch leftovers are not data.
+# make NO_I18N=1 leaves the translations out
+ifneq "$(NO_I18N)" "1"
 LANG_VARDAT = $(filter-out %~ %.orig %.rej, \
 	$(patsubst data.base.%,data.%,$(wildcard data.base.*)) \
 	$(patsubst rumors.tru.%,rumors.%,$(wildcard rumors.tru.*)) \
 	$(patsubst oracles.txt.%,oracles.%,$(wildcard oracles.txt.*)) \
 	$(patsubst engrave.txt.%,engrave.%,$(wildcard engrave.txt.*)) \
 	$(patsubst epitaph.txt.%,epitaph.%,$(wildcard epitaph.txt.*)))
+endif
 
 VARDAT = bogusmon data engrave epitaph rumors oracles $(LANG_VARDAT)
 

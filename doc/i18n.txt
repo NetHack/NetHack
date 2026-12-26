@@ -1,0 +1,476 @@
+NetHack 5.0 i18n.txt
+Copyright (c) Gabriele Brosulo, 2026.
+NetHack may be freely redistributed.  See license for details.
+
+Introduction
+
+This file is about playing NetHack in a language other than English ("i18n"
+is short for "internationalization"): how to choose the language, how to
+build the game with the translations or without them, how to add a language,
+and what to watch for in code whose messages are to be translated.
+
+The game is written in English and stays so.  A translation is data: a
+catalog, which gives the text to show in place of an English one, and
+translated copies of some data files (help, rumors, the encyclopedia...).
+Whatever has no translation is shown in English.  When no language is
+chosen, nothing changes: the messages, the random numbers drawn and the
+files written are those of a game without any of this.
+
+Contents:
+    I.    Playing in another language
+    II.   Building with the translations, or without them
+    III.  How a text is translated
+    IV.   The catalog
+    V.    Grammar
+    VI.   Words and names
+    VII.  The other data files
+    VIII. Adding a language, step by step
+    IX.   Writing code that can be translated
+    X.    Character sets
+    XI.   Tests
+
+
+I.  Playing in Another Language
+
+Put the code of the language in the run-time configuration file
+
+    OPTIONS=language:it
+
+or, for one game, in the environment
+
+    NETHACKOPTIONS=language:it nethack
+
+The codes are those of the files dat/lang_<code>.po; "en", or no such
+option, is English.  The language is read when the game starts and can not
+be changed while playing.  It is not kept in the saved game: a game saved in
+one language can be continued in another.
+
+On Unix the terminal has to show UTF-8; what the other systems do is in
+section X.
+
+If there is no catalog for the language, the game says "Cannot load language
+'xx'." and goes on in English.  Some things stay English in any language:
+
+  - what the player types: names of options and of extended commands, wishes,
+    the monsters named for genocide, the words looked up with '/';
+  - what is meant for a bug report or for another program: impossible(),
+    panic(), errors in the configuration file, logfile, xlogfile, the causes
+    of death in the list of high scores.
+
+
+II.  Building with the Translations, or without Them
+
+They are part of the standard build, there is nothing to turn on.  'make
+install' puts the catalogs and the translated data files in the playground,
+or in the data library if the game uses one (DLB).  Nothing has to be
+installed for them, neither gettext nor a locale.
+
+To leave them out:
+
+    make NO_I18N=1 all
+    make NO_I18N=1 install
+
+on Unix, and also with CROSS_TO_MSDOS=1 and the like.  NO_I18N=1 has to be
+given to every 'make' of that source tree, and after a build with the other
+choice comes a 'make clean'.  On any other system take the line
+'#define I18N' out of include/config.h.
+
+The program is then about 100 KB smaller and the files that come with it
+about 3 MB.  It plays as the other one does in English.  It still knows the
+option "language", but has none to offer besides English.
+
+A port with makefiles of its own compiles src/i18n.c, src/i18n_mon.c and
+src/i18n_obj.c, with the translations or without them; it installs
+dat/lang_*.po, and the translated data files of section VII, where the game
+finds its other data files; it names its character set, if that is not UTF-8
+(section X).  A window port that aligns or cuts text by the byte has to count
+columns instead: see utf8_width() and its neighbors in src/hacklib.c.
+
+
+III.  How a Text Is Translated
+
+The key is the English text itself.  It is looked up in the place that shows
+it, not in the thousands of places that write it, so most of the code knows
+nothing of translations:
+
+    pline("You hit %s.", mon_nam(mtmp));     looks for "You hit %s."
+    You("hit %s.", mon_nam(mtmp));           the same entry
+    verbalize("Catch!");                     "\"Catch!\""
+
+pline() and its family look for the format, not for the finished line, and
+put the arguments into the translation themselves.  The C library never gets
+a translated format: a catalog can leave out an argument or change the order
+("%2$s ... %1$s") on every system, and a translation that asks for something
+the English format does not have is refused when the catalog is read, so that
+a mistake in it does not crash the game.
+
+add_menu(), end_menu(), putstr(), getlin(), yn_function() and the functions
+built on them, and pline("%s", text), look for the text they are given.  One
+that was put together before, with a name or a number in it, is not found
+there.
+
+Such a text is translated where it is built, with one of the functions of
+include/i18n.h:
+
+    i18n_gettext(text)                 the translation of a text, or text
+    i18n_gettext_fit(text, size)       the same if it is shorter than size
+    i18n_pgettext(context, text)       a word that needs a context
+    i18n_snprintf_fit(buf, size, format, ...)
+                                       snprintf() with a translated format;
+                                       the English one if that is too long
+    i18n_names()                       are names in another language now?
+
+src/i18n.c reads the catalogs and puts the sentences together.
+
+
+IV.  The Catalog
+
+dat/lang_<code>.po is a file in the PO format of GNU gettext, in UTF-8, that
+the game reads as it is.  PO editors and the tools of gettext can be used on
+it.  An entry is
+
+    #. a comment for the translator
+    #: src/file.c:123
+    msgid "%s hits %s with %s."
+    msgstr "%1$s colpisce %2$s con %3$s."
+
+preceded by
+
+    msgctxt "color"
+
+if the text has a context (section VI).  Texts are written as in C, with \n,
+\t, \\ and \", and can be continued on the next line in another pair of
+quotes.  The English text is used if the msgstr is empty, and if the entry
+has the flag "fuzzy" ("#, fuzzy", a translation still to be looked at).
+
+An entry is bad, and left out, when
+
+  - the msgid is a format and the msgstr has a conversion that does not fit
+    the argument, or one argument more;
+  - some conversions have a number ("%2$s") and others have none;
+  - a directive (section V) is not well formed, has the wrong number of texts,
+    or names an article that the catalog does not define;
+  - it is not written as said above: there is no msgstr, a quotation mark is
+    missing, a \ is followed by some other letter, a line has more than 2500
+    bytes.
+
+The game counts such entries when it starts:
+
+    Language 'xx': 3 bad catalog entries skipped.
+    The first starts with "%s hits %s with %s.".
+
+Trust the game here, not 'msgfmt -c' or an editor: they know the conversions
+of C but not the directives, and complain about these.
+
+Some nouns have two msgids, and a msgstr for each number:
+
+    msgctxt "body"
+    msgid "hand"
+    msgid_plural "hands"
+    msgstr[0] "{f}mano"
+    msgstr[1] "mani"
+
+Form 0 is used for one and form 1 for any other number.  Languages with more
+forms can write them, but the game does not choose among them yet.  A
+sentence has one form only: where the number matters the game mostly has two
+sentences, "Eliminated %d monster." and "Eliminated %d monsters."  A few
+have the English ending as an argument, "%d gear%s", and need a translation
+that suits any number.
+
+
+V.  Grammar
+
+Most formats have a name in them, "%s", and in many languages the rest of
+the sentence depends on it.  The translation of a noun therefore starts with
+its gender, in braces,
+
+    msgctxt "object"
+    msgid "dagger"
+    msgid_plural "daggers"
+    msgstr[0] "{m}pugnale"
+    msgstr[1] "pugnali"
+
+and the rules of the language are in a few entries of context "grammar".  A
+language without them can still translate every sentence, but names stay
+English in it.  One that has neither genders nor articles needs a single
+entry: it declares one gender, "n" for "genders", and starts each noun with
+{n}.
+
+    genders           the tags of the nouns:  m f
+    agreement         the order of the forms in a selector: gender and number,
+                      s or p:  ms fs mp fp
+    phonology         names for the beginnings of words that change the
+                      article:  vowel=a,e,i,o,u impure=z,gn,ps,sb,sc...
+    article the       the definite article for each class, and before each
+                      beginning:  ms=il ms.impure=lo ms.vowel=l' fs=la ...
+    article a         the indefinite one:  ms=un ms.impure=uno fs=una ...
+    article NAME      any other the translation wants, with a name in small
+                      letters, such as "your" or "this"
+    contractions      preposition and article in one word:  di+il=del ...
+
+A blank in an article is written '_':  ms=il_tuo.
+
+A word that is one thing for the game but a plural in the language, or in
+English too ("gloves" in context "garment", "The Dungeons of Doom"), has a
+plus in its tag, "{m+}guanti".  Without it the word gets the articles and
+endings of the singular.  The nouns of "object", "monster", "role", "race"
+and "rank" cannot have one: their number is the one that the game has.
+
+With them a translation can use, besides %s and %2$s,
+
+    %{the}1$s         argument 1 with its definite article
+    %{a}1$s           with the indefinite one; so for each article NAME
+    %{-}1$s           with none
+    %{the:di}1$s      with a preposition and the article, contracted
+    %{:di}1$s         with a preposition and the article that it has
+    %{-:di}1$s        with a preposition and no article
+    %{}1$s            as it is, with the article that it has
+    %{^}1$s           with a capital letter; also %{^the}1$s
+    %{1:o|a|i|e}      the text for the gender and number of argument 1, in
+                      the order of "agreement"; with as many texts as there
+                      are genders, by gender alone
+    %{u:o|a}          the text for the hero's sex; allowed in any text, also
+                      without arguments
+    %{=1}2$s          argument 2, a word with a form for each class (an
+                      adjective), in the form that agrees with argument 1;
+                      %{=u}2$s with the hero, %{=fs}2$s in the class named
+
+Where one of these shows a name it leaves out what English has joined to it,
+the verb of "Your daggers glow" or the 's of "Izchak's"; a plain %1$s keeps
+that.
+
+    msgid "%s opens %s."
+    msgstr "%{^}1$s apre %{the}2$s."
+
+    msgid "%s is destroyed!"
+    msgstr "%{^}1$s viene distrutt%{1:o|a|i|e}!"
+
+An article is put only on a name the game knows to be one: "Fido", or the
+word for something not seen, come out as they are.
+
+Nouns have two forms, one for each number.  Cases can be written as far as
+the article shows them, with a kind of article for each.  In German, with
+
+    genders           m f n
+    agreement         ms fs ns mp fp np
+    article a         ms=ein fs=eine ns=ein
+    article einen     ms=einen fs=eine ns=ein
+
+    msgid "You see here %s."
+    msgstr "Du siehst hier %{einen}1$s."
+
+gives "Du siehst hier einen Dolch." and "Du siehst hier ein Langschwert."
+
+
+VI.  Words and Names
+
+A word that is put into sentences has a context, that says what it is.  The
+Italian catalog has them all, with a comment in most entries; these are the
+larger ones:
+
+    object, monster         nouns, with their gender; a monster can have a
+                            form for each sex: {m}gattino|{f}gattina
+    artifact                the names of artifacts
+    objnam                  the parts of an object's name: "blessed %s",
+                            "%s named %s", "very rusty %s"
+    monnam                  the same for monsters: "invisible %s"
+    body, trap, feature, terrain, liquid, garment, currency, shop, symbol,
+    zap, dungeon            nouns; zap has the rays and blasts that hit
+                            something
+    color, looks, size, raceadj, align, gender
+                            adjectives, "rosso|rossa|rossi|rosse", in the
+                            order of "agreement"
+    role, race, rank        {m}Archeologo|{f}Archeologa
+    pronoun                 it, someone, something, himself...
+    skill, spell, status, status1, status2
+                            as they are shown in menus and on the status
+                            lines; status1 and status2 need short words
+    occupation              what the hero is doing, for "You stop %s."
+    goal                    where to move the cursor: "the spot to hit"
+    alteration              what the hero does to the goods of a shop:
+                            "cancel", "drain"
+    getobj                  what follows "What do you want to"
+    rolefmt                 sentences that name the hero's race and role
+    quest, questword        the messages of dat/quest.lua, and the words that
+                            stand for their %-codes.  These are no printf
+                            formats: they use the codes of the pager, without
+                            the letters that English puts after them for an
+                            article, a pronoun, a plural or 's (%Ra, %nh,
+                            %gp, %ns), and %{u:o|a} for the hero's sex,
+                            %{d:lo|la} for the god's; no line can be over 160
+                            bytes
+
+The names of objects and monsters are put together by src/i18n_obj.c and
+src/i18n_mon.c from these.  If a part of a name has no translation the whole
+name is in English.
+
+
+VII.  The Other Data Files
+
+A translated data file has the name of the English one and the code, and is
+used instead of it if it is there.  These are read as they are:
+
+    help hh history keyhelp opthelp optmenu usagehlp wizhelp
+
+and these are the sources of files that makedefs compiles, as it does the
+English ones:
+
+    rumors.tru.it rumors.fal.it     makedefs -r it      rumors.it
+    oracles.txt.it                  makedefs -h it      oracles.it
+    epitaph.txt.it                  makedefs -1 it      epitaph.it
+    engrave.txt.it                  makedefs -2 it      engrave.it
+    data.base.it                    makedefs -d it      data.it
+
+In data.base.it the lines with the keys are those of data.base, in English;
+only the texts are translated.
+
+The makefiles of Unix and Windows find the files of any language in dat by
+their names, there is no list to extend.  Those of MS-DOS, VMS and Xcode
+pack the catalogs only.
+
+
+VIII.  Adding a Language, Step by Step
+
+1.  Make a catalog with every text and no translation out of the Italian one.
+    With the tools of GNU gettext, in dat:
+
+        msgfilter --keep-header -i lang_it.po -o lang_xx.po sed d
+
+    Put the code of the language, and your name, in the lines at the top.  A
+    code has up to eight letters and '_' ("pt_BR").
+
+2.  Translate the entries of context "grammar", which come first in the file
+    (section V).  If your language has neither genders nor articles,
+    translate "genders" only.
+
+3.  Translate the nouns: "object", "monster" and the parts of names,
+    "objnam".  In wizard mode a wish or #wizgenesis shows how one comes out.
+
+4.  Translate the sentences, in any order.  An empty msgstr is no error, so
+    the file can be used from the first day on.
+
+5.  Install and play:
+
+        make install
+        NETHACKOPTIONS=language:xx nethack
+
+    ('make install' starts with an empty playground, 'make update' keeps the
+    saved games.)  If the game says that entries are bad, look for the text
+    it shows.  For the next try it is enough to copy the catalog, if the game
+    has no data library (DLB).
+
+6.  Then the data files, one at a time.
+
+When the English texts have changed, the catalog of another language is
+brought up to date from the Italian one, or from any that is complete:
+
+    msgfilter --keep-header -i lang_it.po -o texts.po sed d
+    msgmerge -o new.po lang_xx.po texts.po
+
+(without the first command, new.po would have Italian texts in it).  New
+texts have an empty msgstr, or the translation of a similar text and the flag
+"fuzzy", which is taken away when the translation is right.  A text that is
+new in the source and not yet in lang_it.po is added by hand: a msgid, with
+its context if it has one, and a msgstr.
+
+How to send your work is said in Contributing.md.
+
+Advice from the first translation:
+
+  - A message is one line of 80 columns on many screens.  Do not make it
+    much longer than the English.
+  - Choose one word for each thing of the game, and write the choices down.
+    The nouns are the same in names and in sentences.
+  - Avoid what has to agree with the hero, where another way to say it is as
+    good; use %{u:...} elsewhere.
+  - Translate a joke by a joke.
+  - The texts that are typed stay English, so a message that asks for one
+    should give the English word.
+
+
+IX.  Writing Code That Can Be Translated
+
+Nothing here is needed for the game in English.  A message that does not
+follow it works; it will be shown in English, or half in English, in the
+other languages.
+
+  - Write whole sentences.  The order of words differs, and a translator can
+    do nothing with " and " or "is".
+
+        pline("%s %s!", Monnam(mtmp), awake ? "wakes up" : "falls asleep");
+
+    has no text that can be translated;
+
+        if (awake)
+            pline("%s wakes up!", Monnam(mtmp));
+        else
+            pline("%s falls asleep!", Monnam(mtmp));
+
+    has two.  The same for a word chosen by number ("is", "are"), and for
+    something added to the end of a line that was finished before.
+
+  - What goes into %s should be the name of an object or of a monster, from
+    the functions that make them, or a word that has a context: body_part(),
+    hcolor(), surface(), also with an() or the() around it.  A literal, "it"
+    or "the lock", stays English in the other languages.
+
+  - A line put together in a buffer is no key when it reaches pline("%s",
+    buf).  If it can not be avoided, build it with i18n_snprintf_fit().
+
+  - The size of a buffer has to do for a longer text: Snprintf() and
+    i18n_snprintf_fit(), not Sprintf(), around anything translated.
+
+  - Do not look for a word in a text that was made to be shown, such as "cut"
+    in a name from xname(): with another language it is not there.  Where it
+    must be done, as for the causes of death, which stay English, make the
+    text between i18n_names_suspend(1) and i18n_names_suspend(-1).
+
+  - The functions that give names do more than that: xname() makes the object
+    known, some draw a random number.  A sentence rewritten for the sake of
+    translations has to call them as often as before, and in the same order.
+
+  - Changing an English message changes its key.  Change the msgid in the
+    catalogs too, or tell the translators: until then it is in English.
+
+
+X.  Character Sets
+
+Catalogs and data files are UTF-8 everywhere.  A system whose screen shows
+each byte as a character of some other set says so in its configuration
+header,
+
+    #define I18N_CHARSET I18N_CP437
+
+and all that is read from those files is converted at once; the rest of the
+game then has one byte for a letter, like the text that is typed.  A letter
+the set lacks loses its accent, or becomes '?'.
+
+    MS-DOS                  I18N_CP437
+    Amiga                   I18N_LATIN1
+    Atari                   I18N_ATARIST
+    Mac OS before X         I18N_MACROMAN
+
+On Windows text is UTF-8 in the game when a language is in use, and is
+converted by the window port as it is drawn; in English it is in the code
+page of the console.
+
+utf8_text() in src/hacklib.c tells the functions that measure and cut text
+which of the two it is; it is called when the game starts and when a catalog
+is read.
+
+
+XI.  Tests
+
+test/test_i18n.lua and the other tests of the translations are run as
+test/README.md says, with the small catalogs test/lang_z?.po.  Many begin by
+checking that the English is what it was before there were translations; in a
+game built without them that is all they do.  Some of the Lua functions they
+use (doc/lua.adoc) are useful to a translator too:
+
+    nh.language("xx")       read a catalog; gives the language, the number
+                            of bad entries and the text of the first
+    nh.gettext(text)        look up a text
+    nh.i18n_format(format, ...)
+                            show what a format gives with these arguments
+
+test/test_lang_it.lua reads the Italian catalog, and says if an entry is bad.

@@ -90,6 +90,7 @@ if nh.welcome_text(true) ~= HERO then
 end
 english("no language");
 
+if nh.language() == nil then return; end -- built without I18N
 local lang, nbad = nh.language("zr");
 check("language", lang, "zr");
 -- every BAD entry is a valid catalog entry that the game refuses when used

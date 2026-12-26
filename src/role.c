@@ -1688,6 +1688,7 @@ plsel_who_i18n(char *out, size_t siz, int gendnum)
     struct i18n_noun nm;
     size_t nlen;
 
+    nhUse(&nlen); /* without I18N */
     if (plsel_who.role >= 0) {
         noun = role_shown(plsel_who.role, female);
         if (plsel_who.race >= 0)
@@ -1717,7 +1718,7 @@ plsel_who_i18n(char *out, size_t siz, int gendnum)
         return FALSE;
     Strcpy(out, tmp);
     /* the phrase has the noun's gender, so an article can go on it whole */
-    if (i18n_recall(noun, &nm, &nlen)) {
+    if (i18n_names() && i18n_recall(noun, &nm, &nlen)) {
         nm.artlen = 0;
         i18n_note(out, &nm);
     }

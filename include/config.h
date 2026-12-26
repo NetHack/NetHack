@@ -664,6 +664,13 @@ typedef unsigned char uchar;
    whole thing, then type a new end for the text. */
 /* #define EDIT_GETLIN */
 
+#ifndef NO_I18N
+/* I18N - translations of the text of the game, one of which the player can
+   choose with the 'language' option.  The catalogs are dat/lang_*.po;
+   doc/i18n.txt describes them, and what a port has to do. */
+#define I18N
+#endif /* NO_I18N */
+
 #ifndef NO_CHRONICLE
 /* CHRONICLE - enable #chronicle command, a log of major game events.
    The logged messages will also appear in DUMPLOG. */

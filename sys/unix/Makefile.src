@@ -221,6 +221,12 @@ TARGET_LIBS ?= $(LIBS)
 TARGET_AR ?= $(AR)
 TARGET_ARFLAGS ?= $(ARFLAGS)
 
+# make NO_I18N=1 leaves out the translations, see doc/i18n.txt
+ifeq "$(NO_I18N)" "1"
+override TARGET_CFLAGS += -DNO_I18N
+override TARGET_CXXFLAGS += -DNO_I18N
+endif
+
 # we specify C preprocessor flags via CFLAGS; files built with default rules
 # might include $(CPPFLAGS) which could get a value from user's environment;
 # we avoid that by forcing it empty rather than by overriding default rules

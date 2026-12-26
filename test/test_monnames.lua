@@ -99,18 +99,14 @@ end
 
 nh.language("");
 english("no language");
+if nh.language() == nil then return; end -- built without I18N
 -- a catalog with no grammar section changes nothing either
 local lang = nh.language("zz");
 check("language(zz)", lang, "zz");
 english("zz");
 
--- a catalog with a grammar section and a few monsters: what it translates
--- is Italian, with the article of the request, and what it does not is
--- English as a whole (test/lang_zi.po, which has no human zombie, no
--- "angry %s" and a few broken entries)
-lang = nh.language("zi");
-check("language(zi)", lang, "zi");
-
+-- a language with neither genders nor articles (test/lang_za.po) gives its
+-- own names too, just without an article
 local function says(what, sp, opts, want)
    local t = nh.monnames(sp, opts);
    for k, v in pairs(want) do
@@ -118,6 +114,23 @@ local function says(what, sp, opts, want)
    end
    return t;
 end
+
+lang = nh.language("za");
+check("language(za)", lang, "za");
+says("no articles", "newt", nil, {
+   mon_nam = "triton", Monnam = "Triton", a_monnam = "triton",
+   Amonnam = "Triton", y_monnam = "triton", m_monnam = "triton",
+   noname_the = "triton", noname_a = "triton" });
+says("no articles, tame", "kitten", { tame = true }, {
+   y_monnam = "kotek", YMonnam = "Kotek", mon_nam = "kotek",
+   noit_mon_nam = "kotek" });
+
+-- a catalog with a grammar section and a few monsters: what it translates
+-- is Italian, with the article of the request, and what it does not is
+-- English as a whole (test/lang_zi.po, which has no human zombie, no
+-- "angry %s" and a few broken entries)
+lang = nh.language("zi");
+check("language(zi)", lang, "zi");
 
 local t = says("newt", "newt", nil, {
    mon_nam = "il tritone", Monnam = "Il tritone", a_monnam = "un tritone",

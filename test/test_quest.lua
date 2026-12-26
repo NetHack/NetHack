@@ -1022,6 +1022,10 @@ for n, w in pairs(want) do
 end
 english();
 
+if nh.language() == nil then -- built without I18N
+   nh.i18n_female(orig_female);
+   return;
+end
 -- a language without entries for the messages: English, but the codes
 -- are words of the language where it has them
 local _, skipped = nh.language("zu");

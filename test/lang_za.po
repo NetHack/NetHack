@@ -1,0 +1,31 @@
+# NetHack 5.0	lang_za.po
+# Copyright (c) Gabriele Brosulo, 2026.
+# NetHack may be freely redistributed.  See license for details.
+
+# Test catalog for test/test_monnames.lua: an invented language that has
+# neither genders nor articles, so "genders" is its only entry of context
+# "grammar".  Copied into the playground with the tests (see
+# test/README.md), never installed.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: nethack-i18n-test\n"
+"Language: za\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "grammar"
+msgid "genders"
+msgstr "n"
+
+msgctxt "monster"
+msgid "newt"
+msgid_plural "newts"
+msgstr[0] "{n}triton"
+msgstr[1] "tritona"
+
+msgctxt "monster"
+msgid "kitten"
+msgid_plural "kittens"
+msgstr[0] "{n}kotek"
+msgstr[1] "kotki"

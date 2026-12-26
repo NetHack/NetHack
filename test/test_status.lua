@@ -45,6 +45,7 @@ check("English condition 0", nh.status_cond("Blind", 0), "Blind");
 check("English condition 1", nh.status_cond("Blind", 1), "Blnd");
 check("English condition 2", nh.status_cond("Blind", 2), "Bl");
 
+if nh.language() == nil then return; end -- built without I18N
 local lang, nbad = nh.language("zs");
 check("language", lang, "zs");
 -- BAD entries (a conversion in a label, a long word) are valid catalog

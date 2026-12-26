@@ -2777,6 +2777,7 @@ ansimpleoname(struct obj *obj)
     int otyp = obj->otyp;
     char engbuf[BUFSZ];
 
+    nhUse(engbuf); /* without I18N */
     /* prefix with "the" if a unique item, or a fake one imitating same,
        has been formatted with its actual name (we let minimal_xname() handle
        any `known' and `dknown' checking necessary) */
@@ -2905,6 +2906,7 @@ vtense(const char *subj, const char *verb)
     struct i18n_noun noun;
     size_t nounlen;
 
+    nhUse(&nounlen); /* without I18N */
     /*
      * verb is given in plural (without trailing s).  Return as input
      * if subj appears to be plural.  Add special cases as necessary.

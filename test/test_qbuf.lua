@@ -682,6 +682,11 @@ end
 check("a shortened name came up", seen_short, true);
 check("a last resort came up", seen_last, true);
 
+if nh.language() == nil then -- built without I18N
+   restore_options();
+   return;
+end
+
 -- the same questions in a language: whole formats let it put the name
 -- anywhere, agree with it, and fit it in what is left (test/lang_zq.po is
 -- the Italian batch of the questions and the nouns the test names)

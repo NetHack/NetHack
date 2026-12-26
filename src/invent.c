@@ -1707,7 +1707,7 @@ getobj_text(char *buf, size_t siz, const char *fmt, const char *word)
         "dip into one of %s", "dip into %s", "dip %s into"
     };
     char whole[QBUFSZ], name[BUFSZ];
-    const char *mark;
+    const char *mark, *text;
     size_t len, pfxlen, sfxlen;
     int i;
 
@@ -1725,7 +1725,8 @@ getobj_text(char *buf, size_t siz, const char *fmt, const char *word)
             || strcmp(word + len - sfxlen, mark))
             continue;
         Snprintf(whole, sizeof whole, fmt, dips[i]);
-        if (i18n_gettext(whole) == whole)
+        text = i18n_gettext(whole);
+        if (text == whole)
             break;
         Snprintf(name, sizeof name, "%.*s", (int) (len - pfxlen - sfxlen),
                  word + pfxlen);
