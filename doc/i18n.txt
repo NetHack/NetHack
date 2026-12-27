@@ -51,8 +51,10 @@ section X.
 If there is no catalog for the language, the game says "Cannot load language
 'xx'." and goes on in English.  Some things stay English in any language:
 
-  - what the player types: names of options and of extended commands, wishes,
-    the monsters named for genocide, the words looked up with '/';
+  - what the player types: names and values of options, names of extended
+    commands, wishes, the monsters named for genocide, the words looked up
+    with '/';
+  - what only debug mode has: its commands and most of what they show;
   - what is meant for a bug report or for another program: impossible(),
     panic(), errors in the configuration file, logfile, xlogfile, livelog,
     the causes of death in the list of high scores.
@@ -382,7 +384,8 @@ How to send your work is said in Contributing.md.
 Advice from the first translation:
 
   - A message is one line of 80 columns on many screens.  Do not make it
-    much longer than the English.
+    much longer than the English.  A menu cuts a line that does not fit, and
+    what a command does is shown in English if it takes 100 bytes or more.
   - Choose one word for each thing of the game, and write the choices down.
     The nouns are the same in names and in sentences.
   - Avoid what has to agree with the hero, where another way to say it is as
