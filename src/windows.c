@@ -1701,7 +1701,7 @@ choose_classes_menu(const char *prompt,
                       *class_list);
                 /*NOTREACHED*/
             }
-            text = def_monsyms[idx].explain;
+            text = i18n_term("symbol", def_monsyms[idx].explain, 1L);
             accelerator = *class_list;
             Sprintf(buf, "%s", text);
             break;
@@ -1712,7 +1712,7 @@ choose_classes_menu(const char *prompt,
                       *class_list);
                 /*NOTREACHED*/
             }
-            text = def_oc_syms[idx].explain;
+            text = i18n_term("symbol", def_oc_syms[idx].explain, 1L);
             accelerator = next_accelerator;
             Sprintf(buf, "%c  %s", *class_list, text);
             break;
@@ -1744,7 +1744,8 @@ choose_classes_menu(const char *prompt,
         add_menu_str(win, "");
         any = cg.zeroany;
         any.a_int = (int) ' ';
-        Sprintf(buf, "%c  %s", (char) any.a_int, "All classes of objects");
+        Sprintf(buf, "%c  %s", (char) any.a_int,
+                i18n_gettext_fit("All classes of objects", QBUFSZ));
         /* we won't preselect this even if the incoming list is empty;
            having it selected means that it would have to be explicitly
            de-selected in order to select anything else */

@@ -1096,6 +1096,9 @@ do_symset(boolean rogueflag)
                 continue;
 #endif
             if (sl->name) {
+                const char *desc = !sl->desc ? ""
+                                   : i18n_gettext_fit(sl->desc, QBUFSZ);
+
                 /* +2: sl->idx runs from 0 to N-1 for N symsets;
                    +1 because Defaults are implicitly in slot [0];
                    +1 again so that valid data is never 0 */
@@ -1103,9 +1106,9 @@ do_symset(boolean rogueflag)
                 if (symset_name && !strcmpi(sl->name, symset_name))
                     defindx = any.a_int;
                 if (iflags.menu_tab_sep) {
-                    Sprintf(buf, "%s\t%s", sl->name, sl->desc ? sl->desc : "");
+                    Sprintf(buf, "%s\t%s", sl->name, desc);
                 } else {
-                    Sprintf(buf, "%-*s %s", biggest + 2, sl->name, sl->desc ? sl->desc : "");
+                    Sprintf(buf, "%-*s %s", biggest + 2, sl->name, desc);
                 }
                 add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0,
                          ATR_NONE, clr, buf,
@@ -1113,9 +1116,8 @@ do_symset(boolean rogueflag)
                                                 : MENU_ITEMFLAGS_NONE);
             }
         }
-        Sprintf(buf, "Select %ssymbol set:",
-                rogueflag ? "rogue level " : "");
-        end_menu(tmpwin, buf);
+        end_menu(tmpwin, rogueflag ? "Select rogue level symbol set:"
+                                   : "Select symbol set:");
         n = select_menu(tmpwin, PICK_ONE, &symset_pick);
         if (n > 0) {
             chosen = symset_pick[0].item.a_int;

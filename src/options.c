@@ -450,9 +450,13 @@ ask_do_tutorial(void)
 
         rc = nh_basename(get_configfile(), TRUE);
         norc = !strcmp(get_configfile(), "/dev/null");
-        Snprintf(buf, sizeof buf,
-                 "Put \"OPTIONS=!tutorial\" in %s to skip this query.",
-                 (rc && *rc && !norc) ? rc : "your configuration file");
+        if (rc && *rc && !norc)
+            i18n_snprintf(buf, sizeof buf,
+                        "Put \"OPTIONS=!tutorial\" in %s to skip this query.",
+                          rc);
+        else
+            Strcpy(buf, "Put \"OPTIONS=!tutorial\" in your configuration"
+                        " file to skip this query.");
         do {
             win = create_nhwindow(NHW_MENU);
             start_menu(win, MENU_BEHAVE_STANDARD);
@@ -3162,19 +3166,24 @@ optfn_perminv_mode(
     } else if (req == get_val) {
         /* value shown when examining current option settings; enclosed
            within square brackets for 'O', shown as-is when setting value */
-        Sprintf(opts, "%s", perminv_modes[iflags.perminv_mode][2]);
+        Sprintf(opts, "%s",
+                i18n_gettext_fit(perminv_modes[iflags.perminv_mode][2],
+                                 QBUFSZ));
         if (iflags.perminv_mode != InvOptNone && !iflags.perm_invent
             /* 'op' is Null when called by handler_perminv_mode() while
                setting, non-Null when 'm O' shows current option values */
             && op) {
             /* perminv_mode is set but isn't useful because perm_invent is
-               Off; say so after squeezing out enough for it to barely fit */
+               Off; say so after squeezing out enough for it to barely fit
+               (in English; a translation has to be short enough by itself:
+               48 columns for the mode and what is added here) */
             if (iflags.perminv_mode == InvOptInUse)
                 (void) strsubst(opts, " currently", "");
             else
                 (void) strsubst(opts, " inventory", " invent");
-            Strcat(opts, (((iflags.perminv_mode & InvSparse) != 0) ? " (Off)"
-                          : " ('perm_invent' is Off)"));
+            Strcat(opts, ((iflags.perminv_mode & InvSparse) != 0)
+                         ? i18n_gettext_fit(" (Off)", 40)
+                         : i18n_gettext_fit(" ('perm_invent' is Off)", 80));
         }
     } else if (req == get_cnf_val) {
         Sprintf(opts, "%s", perminv_modes[iflags.perminv_mode][0]);
@@ -3387,8 +3396,9 @@ optfn_pickup_types(
                 boolean wasspace;
 
                 use_menu = FALSE;
-                Sprintf(qbuf, "New %s: [%s am] (%s)", allopt[optidx].name,
-                        ocl, *tbuf ? tbuf : "all");
+                i18n_snprintf(qbuf, sizeof qbuf, "New %s: [%s am] (%s)",
+                              allopt[optidx].name, ocl,
+                              *tbuf ? tbuf : "all");
                 abuf[0] = '\0';
                 getlin(qbuf, abuf);
                 wasspace = (abuf[0] == ' '); /* before mungspaces */
@@ -4008,7 +4018,7 @@ optfn_sortvanquished(
                  : "'%s' changed to \"%s: %s\".",
               optname,
               vanqorders[flags.vanq_sortmode][0],
-              vanqorders[flags.vanq_sortmode][1]);
+              i18n_gettext(vanqorders[flags.vanq_sortmode][1]));
     }
     return optn_ok;
 }
@@ -5593,6 +5603,8 @@ name_and_desc(char *buf, size_t bufsiz, int indent, const char *name,
 {
     char fld[BUFSZ];
 
+    /* the name is what the configuration file has; the rest is text */
+    desc = i18n_gettext_fit(desc, sizeof fld);
     (void) utf8_padcols(fld, sizeof fld, name, namecols);
     Snprintf(buf, bufsiz, "%*s%s%c%.*s", indent, "", fld, sep,
              (int) utf8_cut_cols(desc, desccols), desc);
@@ -5649,7 +5661,6 @@ handler_align_misc(int optidx)
     winid tmpwin;
     anything any;
     menu_item *window_pick = (menu_item *) 0;
-    char abuf[BUFSZ];
     int clr = NO_COLOR;
 
     tmpwin = create_nhwindow(NHW_MENU);
@@ -5667,9 +5678,9 @@ handler_align_misc(int optidx)
     any.a_int = ALIGN_RIGHT;
     add_menu(tmpwin, &nul_glyphinfo, &any, 'r', 0, ATR_NONE, clr, "right",
              MENU_ITEMFLAGS_NONE);
-    Sprintf(abuf, "Select %s window placement relative to the map:",
-            (optidx == opt_align_message) ? "message" : "status");
-    end_menu(tmpwin, abuf);
+    end_menu(tmpwin, (optidx == opt_align_message)
+                 ? "Select message window placement relative to the map:"
+                 : "Select status window placement relative to the map:");
     if (select_menu(tmpwin, PICK_ONE, &window_pick) > 0) {
         if (optidx == opt_align_message)
             iflags.wc_align_message = window_pick->item.a_int;
@@ -5706,7 +5717,7 @@ handler_autounlock(int optidx)
                  ATR_NONE, clr, buf,
                  (presel ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE));
     }
-    Sprintf(buf, "Select '%.20s' actions:", optname);
+    i18n_snprintf(buf, sizeof buf, "Select '%.20s' actions:", optname);
     end_menu(tmpwin, buf);
     n = select_menu(tmpwin, PICK_ANY, &window_pick);
     if (n > 0) {
@@ -5738,7 +5749,8 @@ handler_disclose(void)
     winid tmpwin;
     anything any;
     int i, n;
-    char buf[BUFSZ];
+    char buf[BUFSZ], fld[QBUFSZ];
+    const char *category;
     /* order of disclose_names[] must correspond to
        disclosure_options in decl.c */
     static const char *const disclosure_names[] = {
@@ -5755,11 +5767,14 @@ handler_disclose(void)
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
     for (i = 0; i < NUM_DISCLOSURE_OPTIONS; i++) {
+        category = i18n_gettext_fit(disclosure_names[i], sizeof fld);
         if (iflags.menu_tab_sep) {
-            Sprintf(buf, "%s\t[%c%c]", disclosure_names[i],
+            Sprintf(buf, "%s\t[%c%c]", category,
                     flags.end_disclose[i], disclosure_options[i]);
         } else {
-            Sprintf(buf, "%-12s[%c%c]", disclosure_names[i],
+            Sprintf(buf, "%s[%c%c]",
+                    utf8_padcols(fld, sizeof fld, category,
+                                 max(12, utf8_width(category))),
                     flags.end_disclose[i], disclosure_options[i]);
         }
         any.a_int = i + 1;
@@ -5782,8 +5797,8 @@ handler_disclose(void)
     for (i = 0; i < NUM_DISCLOSURE_OPTIONS; i++) {
         if (disc_cat[i]) {
             c = flags.end_disclose[i];
-            Sprintf(buf, "Disclosure options for %s:",
-                    disclosure_names[i]);
+            i18n_snprintf(buf, sizeof buf, "Disclosure options for %s:",
+                          i18n_gettext(disclosure_names[i]));
             tmpwin = create_nhwindow(NHW_MENU);
             start_menu(tmpwin, MENU_BEHAVE_STANDARD);
             any = cg.zeroany;
@@ -6036,7 +6051,8 @@ handler_paranoid_confirmation(void)
         /* the 'swim' choice mentions the 'm' movement prefix in its
            explanation; if that's been bound to something else or been
            unbound altogether, substitute the replacement in the text */
-        explain = paranoia[i].explain;
+        explain = i18n_gettext_fit(paranoia[i].explain,
+                                   sizeof ebuf - sizeof mbuf);
         if (strstri(explain, "'m'")
             && (mkey = cmd_from_func(do_reqmenu)) != 'm') {
             if (mkey) { /* key for 'm' prefix */
@@ -6104,7 +6120,8 @@ handler_perminv_mode(void)
         } else {
             Strcpy(sepbuf, "\t");
         }
-        Sprintf(buf, "%s%s%s", pi0, sepbuf, perminv_modes[i][2]);
+        Sprintf(buf, "%s%s%s", pi0, sepbuf,
+                i18n_gettext_fit(perminv_modes[i][2], QBUFSZ));
         let = ((i & (int) InvSparse) != 0) ? highc(pi1[0]) : pi0[0];
         any.a_int = i + 1;
         add_menu(tmpwin, &nul_glyphinfo, &any, let, '0' + i,
@@ -6311,20 +6328,23 @@ handler_whatis_coord(void)
              (gpc == GPCOORDS_NONE)
                 ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
     add_menu_str(tmpwin, "");
-    Sprintf(buf, "map: upper-left: <%d,%d>, lower-right: <%d,%d>%s",
-            1, 0, COLNO - 1, ROWNO - 1,
-            flags.verbose ? "; column 0 unused, off left edge" : "");
+    i18n_snprintf(buf, sizeof buf,
+                  "map: upper-left: <%d,%d>, lower-right: <%d,%d>%s",
+                  1, 0, COLNO - 1, ROWNO - 1, !flags.verbose ? ""
+                    : i18n_gettext("; column 0 unused, off left edge"));
     add_menu_str(tmpwin, buf);
     if (strcmp(windowprocs.name, "tty")) /* only show for non-tty */
         add_menu_str(tmpwin,
       "screen: row is offset to accommodate tty interface's use of top line");
 #if COLNO == 80
-#define COL80ARG flags.verbose ? "; column 80 is not used" : ""
+#define COL80ARG \
+    (!flags.verbose ? "" : i18n_gettext("; column 80 is not used"))
 #else
 #define COL80ARG ""
 #endif
-    Sprintf(buf, "screen: upper-left: [%02d,%02d], lower-right: [%d,%d]%s",
-            0 + 2, 1, ROWNO - 1 + 2, COLNO - 1, COL80ARG);
+    i18n_snprintf(buf, sizeof buf,
+              "screen: upper-left: [%02d,%02d], lower-right: [%d,%d]%s",
+                  0 + 2, 1, ROWNO - 1 + 2, COLNO - 1, COL80ARG);
 #undef COL80ARG
     add_menu_str(tmpwin, buf);
     add_menu_str(tmpwin, "");
@@ -6450,9 +6470,9 @@ handler_autopickup_exception(void)
                 ape = ape->next;
             }
         }
-        Sprintf(apebuf, "%s autopickup exceptions",
-                (opt_idx == 1) ? "List of" : "Remove which");
-        end_menu(tmpwin, apebuf);
+        end_menu(tmpwin, (opt_idx == 1)
+                             ? "List of autopickup exceptions"
+                             : "Remove which autopickup exceptions");
         pick_cnt = select_menu(tmpwin,
                                (opt_idx == 1) ? PICK_NONE : PICK_ANY,
                                &pick_list);
@@ -6546,9 +6566,8 @@ handler_menu_colors(void)
                      ATR_NONE, clr, mcbuf, MENU_ITEMFLAGS_NONE);
             tmp = tmp->next;
         }
-        Sprintf(mcbuf, "%s menu colors",
-                (opt_idx == 1) ? "List of" : "Remove which");
-        end_menu(tmpwin, mcbuf);
+        end_menu(tmpwin, (opt_idx == 1) ? "List of menu colors"
+                                        : "Remove which menu colors");
         pick_cnt = select_menu(tmpwin,
                                (opt_idx == 1) ? PICK_NONE : PICK_ANY,
                                &pick_list);
@@ -6617,9 +6636,8 @@ handler_msgtype(void)
                      ATR_NONE, clr, mtbuf, MENU_ITEMFLAGS_NONE);
             tmp = tmp->next;
         }
-        Sprintf(mtbuf, "%s message types",
-                (opt_idx == 1) ? "List of" : "Remove which");
-        end_menu(tmpwin, mtbuf);
+        end_menu(tmpwin, (opt_idx == 1) ? "List of message types"
+                                        : "Remove which message types");
         pick_cnt = select_menu(tmpwin,
                                (opt_idx == 1) ? PICK_NONE : PICK_ANY,
                                &pick_list);
@@ -8440,7 +8458,7 @@ optfn_o_autopickup_exceptions(
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, count_apes());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_apes());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8462,7 +8480,7 @@ optfn_o_bind_keys(
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, count_bind_keys());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_bind_keys());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8484,7 +8502,7 @@ optfn_o_autocomplete(
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, count_autocompletions());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_autocompletions());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8505,7 +8523,7 @@ optfn_o_menu_colors(int optidx UNUSED, int req, boolean negated UNUSED,
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, count_menucolors());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_menucolors());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8530,7 +8548,7 @@ optfn_o_message_types(
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, msgtype_count());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, msgtype_count());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8556,7 +8574,7 @@ optfn_o_status_cond(
     if (req == get_val) {
         if (!opts) /* opts[] is used as an output argument */
             return optn_err;
-        Sprintf(opts, n_currently_set, count_cond());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_cond());
         return optn_ok;
     }
     if (req == get_cnf_val) {
@@ -8587,7 +8605,7 @@ optfn_o_status_hilites(
     if (req == get_val || req == get_cnf_val) {
         if (!opts)
             return optn_err;
-        Sprintf(opts, n_currently_set, count_status_hilites());
+        i18n_snprintf(opts, BUFSZ, n_currently_set, count_status_hilites());
         return optn_ok;
     }
     if (req == do_handler) {
@@ -8670,7 +8688,7 @@ doset_simple_menu(void)
     menu_item *pick_list;
     boolean *bool_p;
     const char *name, *fmtstr;
-    char buf[BUFSZ], buf2[BUFSZ], abuf[BUFSZ];
+    char buf[BUFSZ], buf2[BUFSZ], abuf[BUFSZ], fld[QBUFSZ];
     winid tmpwin;
     anything any;
     enum OptSection section;
@@ -8708,9 +8726,12 @@ doset_simple_menu(void)
              MENU_ITEMFLAGS_NONE);
 
     for (section = OptS_General; section < OptS_Advanced; section++) {
+        const char *title = i18n_gettext_fit(OptS_type[section], sizeof fld);
+
         any = cg.zeroany;
         add_menu_str(tmpwin, "");
-        Sprintf(buf, " %-30s ", OptS_type[section]);
+        Sprintf(buf, " %s ", utf8_padcols(fld, sizeof fld, title,
+                                          max(30, utf8_width(title))));
         add_menu_heading(tmpwin, buf);
         for (i = 0; (name = allopt[i].name) != 0; i++) {
             if (allopt[i].section != section)
@@ -8758,11 +8779,12 @@ doset_simple_menu(void)
                 || allopt[i].idx == opt_pickup_thrown
                 || allopt[i].idx == opt_pickup_stolen
                 || allopt[i].idx == opt_dropped_nopick)
-                Strcat(buf, "  (for autopickup)");
+                Strcat(buf, i18n_gettext_fit("  (for autopickup)", 40));
             add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0,
                      ATR_NONE, NO_COLOR, buf, MENU_ITEMFLAGS_NONE);
             if (gs.simple_options_help && allopt[i].descr) {
-                Sprintf(buf, "    %s", allopt[i].descr);
+                Sprintf(buf, "    %s",
+                        i18n_gettext_fit(allopt[i].descr, sizeof buf - 4));
                 add_menu_str(tmpwin, buf);
                 add_menu_str(tmpwin, "");
             }
@@ -8798,7 +8820,8 @@ doset_simple_menu(void)
                 if (reslt == optn_ok && allopt[k].idx != pfx_cond_)
                     opt_set_in_config[k] = TRUE;
             } else {
-                Sprintf(buf, "Set %s to what?", allopt[k].name);
+                i18n_snprintf(buf, sizeof buf, "Set %s to what?",
+                              allopt[k].name);
                 getlin(buf, abuf);
                 if (abuf[0] != '\033') { /* ESC */
                     Sprintf(buf, "%s:", allopt[k].name);
@@ -8927,7 +8950,8 @@ doset(void) /* changing options via menu by Per Liboriussen */
         any = cg.zeroany;
         for (i = 0; i < SIZE(helptext); ++i) {
             if (helptext[i]) {
-                Sprintf(buf, "%4s%.75s", "", helptext[i]);
+                Sprintf(buf, "%4s%s", "",
+                        i18n_gettext_fit(helptext[i], sizeof buf - 4));
                 add_menu_str(tmpwin, buf);
             } else {
                 any.a_int = HELP_IDX + 1; /* handling pick_list subtracts 1 */
@@ -9070,7 +9094,8 @@ doset(void) /* changing options via menu by Per Liboriussen */
                 } else {
                     char abuf[BUFSZ];
 
-                    Sprintf(buf, "Set %s to what?", allopt[opt_indx].name);
+                    i18n_snprintf(buf, sizeof buf, "Set %s to what?",
+                                  allopt[opt_indx].name);
                     abuf[0] = '\0';
                     getlin(buf, abuf);
                     if (abuf[0] == '\033')
@@ -9210,10 +9235,8 @@ show_menu_controls(winid win, boolean dolist)
         { "Escape", "Cancel menu without making any choice(s)" },
         { (char *) 0, (char *) 0}
     };
-    static const char mc_fmt[] = "%8s     %-6s %s",
-                      mc_altfmt[] = "%9s  %-6s %s";
-    char buf[BUFSZ];
-    const char *fmt, *arg;
+    char buf[BUFSZ], key[QBUFSZ];
+    const char *arg;
     const struct xtra_cntrls *xcp;
     boolean has_menu_shift = wc2_supported("menu_shift");
 
@@ -9227,79 +9250,76 @@ show_menu_controls(winid win, boolean dolist)
         int i;
         int cmd;
 
-        fmt = "%-7s %s";
         for (i = MENUCMD_NONE+1; i < NUM_MENUCMDS; i++) {
             cmd = default_menu_cmd_info[i].cmd;
             if ((cmd == MENUCMD_SHIFT_RIGHT
                  || cmd == MENUCMD_SHIFT_LEFT) && !has_menu_shift)
                 continue;
-            Sprintf(buf, fmt,
-                    visctrl(get_menu_cmd_key(cmd)),
-                    default_menu_cmd_info[i].desc);
+            Sprintf(buf, "%-7s %s", visctrl(get_menu_cmd_key(cmd)),
+                    i18n_gettext_fit(default_menu_cmd_info[i].desc, QBUFSZ));
             putstr(win, 0, buf);
         }
         /* no separator before hardcoded */
-        fmt = "%s%-7s %s"; /* extra specifier to absorb 'arg' */
         arg = ""; /* no extra prefix for 'dolist' */
     } else { /* menu controls help: '?k' */
         putstr(win, 0, "");
-        Sprintf(buf, mc_altfmt, "", "Whole", "Current");
+        putstr(win, 0, "           Whole  Current");
+        putstr(win, 0, "            Menu   Page");
+        i18n_snprintf(buf, sizeof buf, "  Select     %-6s %s",
+                      visctrl(get_menu_cmd_key(MENUCMD_SELECT_ALL)),
+                      visctrl(get_menu_cmd_key(MENUCMD_SELECT_PAGE)));
         putstr(win, 0, buf);
-        Sprintf(buf, mc_altfmt, "", " Menu", " Page");
+        i18n_snprintf(buf, sizeof buf, "  Invert     %-6s %s",
+                      visctrl(get_menu_cmd_key(MENUCMD_INVERT_ALL)),
+                      visctrl(get_menu_cmd_key(MENUCMD_INVERT_PAGE)));
         putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "Select",
-                visctrl(get_menu_cmd_key(MENUCMD_SELECT_ALL)),
-                visctrl(get_menu_cmd_key(MENUCMD_SELECT_PAGE)));
-        putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "Invert",
-                visctrl(get_menu_cmd_key(MENUCMD_INVERT_ALL)),
-                visctrl(get_menu_cmd_key(MENUCMD_INVERT_PAGE)));
-        putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "Deselect",
-                visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_ALL)),
-                visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_PAGE)));
+        i18n_snprintf(buf, sizeof buf, "Deselect     %-6s %s",
+                      visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_ALL)),
+                      visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_PAGE)));
         putstr(win, 0, buf);
         putstr(win, 0, "");
-        Sprintf(buf, mc_fmt, "Go to",
-                visctrl(get_menu_cmd_key(MENUCMD_NEXT_PAGE)),
-                "Next page");
+        i18n_snprintf(buf, sizeof buf, "   Go to     %-6s Next page",
+                      visctrl(get_menu_cmd_key(MENUCMD_NEXT_PAGE)));
         putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "",
-                visctrl(get_menu_cmd_key(MENUCMD_PREVIOUS_PAGE)),
-                "Previous page");
+        i18n_snprintf(buf, sizeof buf, "             %-6s Previous page",
+                      visctrl(get_menu_cmd_key(MENUCMD_PREVIOUS_PAGE)));
         putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "",
-                visctrl(get_menu_cmd_key(MENUCMD_FIRST_PAGE)),
-                "First page");
+        i18n_snprintf(buf, sizeof buf, "             %-6s First page",
+                      visctrl(get_menu_cmd_key(MENUCMD_FIRST_PAGE)));
         putstr(win, 0, buf);
-        Sprintf(buf, mc_fmt, "",
-                visctrl(get_menu_cmd_key(MENUCMD_LAST_PAGE)),
-                "Last page");
+        i18n_snprintf(buf, sizeof buf, "             %-6s Last page",
+                      visctrl(get_menu_cmd_key(MENUCMD_LAST_PAGE)));
         putstr(win, 0, buf);
         if (has_menu_shift) {
-            Sprintf(buf, mc_fmt, "Pan view",
-                    visctrl(get_menu_cmd_key(MENUCMD_SHIFT_RIGHT)),
-                    "Right (perm_invent only)");
+            i18n_snprintf(buf, sizeof buf,
+                          "Pan view     %-6s Right (perm_invent only)",
+                          visctrl(get_menu_cmd_key(MENUCMD_SHIFT_RIGHT)));
             putstr(win, 0, buf);
-            Sprintf(buf, mc_fmt, "",
-                    visctrl(get_menu_cmd_key(MENUCMD_SHIFT_LEFT)),
-                    "Left");
+            i18n_snprintf(buf, sizeof buf, "             %-6s Left",
+                          visctrl(get_menu_cmd_key(MENUCMD_SHIFT_LEFT)));
             putstr(win, 0, buf);
         }
         putstr(win, 0, "");
-        Sprintf(buf, mc_fmt, "Search",
-                visctrl(get_menu_cmd_key(MENUCMD_SEARCH)),
-                "Enter a target string and invert all matching entries");
+        i18n_snprintf(buf, sizeof buf,
+                      "  Search     %-6s Enter a target string"
+                      " and invert all matching entries",
+                      visctrl(get_menu_cmd_key(MENUCMD_SEARCH)));
         putstr(win, 0, buf);
         /* separator before hardcoded */
         putstr(win, 0, "");
-        fmt = "%9s  %-8s %s";
-        arg = "Other "; /* prefix for first hardcoded[] entry, then reset */
+        /* prefix for first hardcoded[] entry, then blanks */
+        arg = i18n_gettext_fit("   Other   ", 40);
     }
     for (xcp = hardcoded; xcp->key; ++xcp) {
-        Sprintf(buf, fmt, arg, xcp->key, xcp->desc);
+        const char *name = i18n_gettext_fit(xcp->key, sizeof key);
+
+        Snprintf(buf, sizeof buf, "%s%s %s", arg,
+                 utf8_padcols(key, sizeof key, name,
+                              max(dolist ? 7 : 8, utf8_width(name))),
+                 i18n_gettext(xcp->desc));
         putstr(win, 0, buf);
-        arg = "";
+        if (!dolist)
+            arg = "           ";
     }
 }
 
@@ -9362,6 +9382,7 @@ handle_add_list_remove(const char *optname, int numtotal)
         /* omit list and remove if there aren't any yet */
         if (!numtotal && (i == 1 || i == 2))
             continue;
+        /* in another language add_menu() looks the whole line up */
         Sprintf(tmpbuf, action_titles[i].desc,
                 (i == 1) ? makeplural(optname) : optname);
         add_menu(tmpwin, &nul_glyphinfo,&any, action_titles[i].letr,
@@ -9610,8 +9631,8 @@ option_help(void)
     winid datawin;
 
     datawin = create_nhwindow(NHW_TEXT);
-    Snprintf(buf, sizeof buf,
-             "Set options as OPTIONS=<options> in %s", get_configfile());
+    i18n_snprintf(buf, sizeof buf,
+                  "Set options as OPTIONS=<options> in %s", get_configfile());
     opt_intro[CONFIG_SLOT] = (const char *) buf;
     for (i = 0; opt_intro[i]; i++)
         putstr(datawin, 0, opt_intro[i]);
@@ -9646,7 +9667,8 @@ option_help(void)
             || (is_wc2_option(optname) && !wc2_supported(optname)))
             continue;
         Sprintf(buf2, "`%s'", optname);
-        Snprintf(buf, sizeof(buf), "%-20s - %s%c", buf2, allopt[i].descr,
+        Snprintf(buf, sizeof(buf), "%-20s - %s%c", buf2,
+                 i18n_gettext_fit(allopt[i].descr, sizeof buf - 40),
                  allopt[i + 1].name ? ',' : '.');
         putstr(datawin, 0, buf);
     }
