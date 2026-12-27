@@ -148,6 +148,7 @@ staticfn int keylist_putcmds(winid, boolean, int, int, boolean *);
 staticfn const char *spkey_name(int);
 
 staticfn int (*timed_occ_fn)(void);
+staticfn const char *cmd_desc_shown(const struct ext_func_tab *) NONNULLARG1;
 staticfn char *doc_extcmd_flagstr(winid, const struct ext_func_tab *);
 staticfn int dummyfunction(void);
 
@@ -520,6 +521,15 @@ doextcmd(void)
     return retval;
 }
 
+/* what a command does, in the player's language (if it isn't too long for
+   the prompt of extcmd_via_menu(), which has QBUFSZ bytes); the name of a
+   command is what the player types, so it stays as it is */
+staticfn const char *
+cmd_desc_shown(const struct ext_func_tab *efp)
+{
+    return i18n_gettext_fit(efp->ef_desc, 100);
+}
+
 /* format extended command flags for display */
 staticfn char *
 doc_extcmd_flagstr(
@@ -534,8 +544,8 @@ doc_extcmd_flagstr(
         char qbuf[QBUFSZ];
 
         add_menu_str(menuwin, "[A] Command autocompletes");
-        Sprintf(qbuf, "[m] Command accepts '%s' prefix",
-                visctrl(cmd_from_func(do_reqmenu)));
+        i18n_snprintf(qbuf, sizeof qbuf, "[m] Command accepts '%s' prefix",
+                      visctrl(cmd_from_func(do_reqmenu)));
         add_menu_str(menuwin, qbuf);
         return (char *) 0;
     } else {
@@ -563,7 +573,7 @@ int
 doextlist(void)
 {
     const struct ext_func_tab *efp = (struct ext_func_tab *) 0;
-    char buf[BUFSZ], searchbuf[BUFSZ], descbuf[BUFSZ], promptbuf[QBUFSZ];
+    char buf[BUFSZ], searchbuf[BUFSZ], promptbuf[QBUFSZ];
     const char *cmd_desc;
     winid menuwin;
     anything any;
@@ -585,10 +595,11 @@ doextlist(void)
         add_menu_str(menuwin, "Extended Commands List");
         add_menu_str(menuwin, "");
 
-        Sprintf(buf, "Switch to %s commands that don't autocomplete",
-                menumode ? "including" : "excluding");
         any.a_int = 1;
-        add_menu(menuwin, &nul_glyphinfo, &any, 'a', 0, ATR_NONE, clr, buf,
+        add_menu(menuwin, &nul_glyphinfo, &any, 'a', 0, ATR_NONE, clr,
+                 menumode
+                     ? "Switch to including commands that don't autocomplete"
+                     : "Switch to excluding commands that don't autocomplete",
                  MENU_ITEMFLAGS_NONE);
 
         if (!*searchbuf) {
@@ -602,7 +613,7 @@ doextlist(void)
                      clr, "Search extended commands",
                      MENU_ITEMFLAGS_NONE);
         } else {
-            Strcpy(buf, "Switch back from search");
+            Strcpy(buf, i18n_gettext_fit("Switch back from search", QBUFSZ));
             if (strlen(buf) + strlen(searchbuf) + strlen(" (\"\")") < QBUFSZ)
                 Sprintf(eos(buf), " (\"%s\")", searchbuf);
             any.a_int = 3;
@@ -645,16 +656,13 @@ doextlist(void)
                     continue;
                 if (!onelist && pass != wizc)
                     continue;
-                /* command description might get modified on the fly */
-                cmd_desc = efp->ef_desc;
                 /* suppress part of the description for #genocided if it
                    doesn't apply during the current game */
-                if (!wizard && !discover
-                    && (efp->flags & GENERALCMD) != 0 /* minor optimization */
-                    && strstri(cmd_desc, "extinct"))
-                    cmd_desc = strsubst(strcpy(descbuf, cmd_desc),
-                                        " been genocided or become extinct",
-                                        " been genocided");
+                if (!wizard && !discover && efp->ef_funct == dogenocided)
+                    cmd_desc = i18n_gettext_fit(
+                               "list monsters that have been genocided", 100);
+                else
+                    cmd_desc = cmd_desc_shown(efp);
                 /* if searching, skip this command if it doesn't match */
                 if (*searchbuf
                     /* first try case-insensitive substring match */
@@ -771,6 +779,9 @@ extcmd_via_menu(void)
     int matchlevel = 0;
     boolean wastoolong, one_per_line;
     int clr = NO_COLOR;
+    /* before the first command of a line, and between two of them */
+    const char *or_first = i18n_gettext_fit("or ", 8),
+               *or_next = i18n_gettext_fit(" or ", 9);
 
     ret = 0;
     cbuf[0] = '\0';
@@ -786,7 +797,7 @@ extcmd_via_menu(void)
                 continue;
             if (!matchlevel || !strncmp(efp->ef_txt, cbuf, matchlevel)) {
                 choices[i] = efp;
-                if ((len = (int) strlen(efp->ef_desc)) > biggest)
+                if ((len = (int) strlen(cmd_desc_shown(efp))) > biggest)
                     biggest = len;
                 if (++i > MAX_EXT_CMD) {
 #if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
@@ -824,8 +835,8 @@ extcmd_via_menu(void)
                 wastoolong = FALSE;
             if (accelerator != prevaccelerator || one_per_line
                 || (acount >= 2
-                    /* +4: + sizeof " or " - sizeof "" */
-                    && (strlen(prompt) + 4 + strlen(choices[i]->ef_txt)
+                    && (strlen(prompt) + strlen(or_next)
+                        + strlen(choices[i]->ef_txt)
                         /* -6: enough room for 1 space left margin
                          *   + "%c - " menu selector + 1 space right margin */
                         >= min(sizeof prompt, COLNO - 6)))) {
@@ -842,13 +853,13 @@ extcmd_via_menu(void)
             }
             prevaccelerator = accelerator;
             if (!acount || one_per_line) {
-                Sprintf(prompt, "%s%s [%s]", wastoolong ? "or " : "",
-                        choices[i]->ef_txt, choices[i]->ef_desc);
+                Sprintf(prompt, "%s%s [%s]", wastoolong ? or_first : "",
+                        choices[i]->ef_txt, cmd_desc_shown(choices[i]));
             } else if (acount == 1) {
-                Sprintf(prompt, "%s%s or %s", wastoolong ? "or " : "",
-                        choices[i - 1]->ef_txt, choices[i]->ef_txt);
+                Sprintf(prompt, "%s%s%s%s", wastoolong ? or_first : "",
+                        choices[i - 1]->ef_txt, or_next, choices[i]->ef_txt);
             } else {
-                Strcat(prompt, " or ");
+                Strcat(prompt, or_next);
                 Strcat(prompt, choices[i]->ef_txt);
             }
             ++acount;
@@ -860,7 +871,7 @@ extcmd_via_menu(void)
             add_menu(win, &nul_glyphinfo, &any, any.a_char, 0,
                      ATR_NONE, clr, buf, MENU_ITEMFLAGS_NONE);
         }
-        Snprintf(prompt, sizeof(prompt), "Extended Command: %s", cbuf);
+        i18n_snprintf(prompt, sizeof prompt, "Extended Command: %s", cbuf);
         end_menu(win, prompt);
         n = select_menu(win, PICK_ONE, &pick_list);
         destroy_nhwindow(win);
@@ -1840,9 +1851,8 @@ struct ext_func_tab extcmdlist[] = {
               do_repeat, IFBURIED | GENERALCMD, NULL },
     /* "modify command" is a vague description for use as no-autopickup,
        no-attack movement as well as miscellaneous non-movement things;
-       key2extcmddesc() constructs a more explicit two line description
-       for display by the '&' command and expects to find "prefix:" as
-       the start of the text here */
+       key2extcmddesc() has a more explicit two line description for
+       display by the '&' command */
     { 'm',    "reqmenu", "prefix: request menu or modify command",
               do_reqmenu, PREFIXCMD, NULL },
     { C('_'), "retravel", "travel to previously selected travel location",
@@ -2339,11 +2349,13 @@ handler_rebind_keys_add(boolean keyfirst)
         struct Cmd_bind *bind = cmdbind_get(key);
 
         if (bind && bind->cmd) {
-            Sprintf(buf, "Key '%s' is currently bound to \"%s\".",
-                    key2txt(key, buf2), bind->cmd->ef_txt);
+            i18n_snprintf(buf, sizeof buf,
+                          "Key '%s' is currently bound to \"%s\".",
+                          key2txt(key, buf2), bind->cmd->ef_txt);
         } else {
-            Sprintf(buf, "Key '%s' is not bound to anything.",
-                    key2txt(key, buf2));
+            i18n_snprintf(buf, sizeof buf,
+                          "Key '%s' is not bound to anything.",
+                          key2txt(key, buf2));
         }
         add_menu_str(win, buf);
         add_menu_str(win, "");
@@ -2363,14 +2375,15 @@ handler_rebind_keys_add(boolean keyfirst)
             continue;
 
         any.a_int = (i + 1);
-        Sprintf(buf, "%s: %s", ec->ef_txt, ec->ef_desc);
+        Sprintf(buf, "%s: %s", ec->ef_txt, cmd_desc_shown(ec));
         add_menu(win, &nul_glyphinfo, &any, '\0', 0, ATR_NONE, clr, buf,
              MENU_ITEMFLAGS_NONE);
     }
     if (key)
-        Sprintf(buf, "Bind '%s' to what command?", key2txt(key, buf2));
+        i18n_snprintf(buf, sizeof buf, "Bind '%s' to what command?",
+                      key2txt(key, buf2));
     else
-        Sprintf(buf, "Bind what command?");
+        Strcpy(buf, i18n_gettext_fit("Bind what command?", sizeof buf));
     end_menu(win, buf);
     npick = select_menu(win, PICK_ONE, &picks);
     destroy_nhwindow(win);
@@ -2393,7 +2406,9 @@ handler_rebind_keys_add(boolean keyfirst)
                 char querybuf[BUFSZ];
 
                 parambuf[0] = '\0';
-                Sprintf(querybuf, "Command %s requires a parameter:", ec->ef_txt);
+                i18n_snprintf(querybuf, sizeof querybuf,
+                              "Command %s requires a parameter:",
+                              ec->ef_txt);
                 getlin(querybuf, parambuf);
                 (void) mungspaces(parambuf);
                 Snprintf(cmdstr, BUFSZ-1, "%s(%s)", ec->ef_txt, parambuf);
@@ -2496,7 +2511,7 @@ handler_change_autocompletions(void)
         any.a_int = (i + 1);
         Sprintf(buf, "%c %s: %s",
                 (ec->flags & AUTOCOMP_ADJ) ? '*' : ' ',
-                ec->ef_txt, ec->ef_desc);
+                ec->ef_txt, cmd_desc_shown(ec));
         add_menu(win, &nul_glyphinfo, &any, '\0', 0, ATR_NONE, clr, buf,
                  (ec->flags & AUTOCOMPLETE)
                  ? MENU_ITEMFLAGS_SELECTED :
@@ -2586,7 +2601,7 @@ extcmds_match(const char *findstr, int ecmflags, int **matchlist)
 const char *
 key2extcmddesc(uchar key)
 {
-    static char key2cmdbuf[QBUFSZ];
+    static char key2cmdbuf[BUFSZ - 10]; /* dowhatdoes_core() adds the key */
     const char *txt;
     int k, i, j;
     uchar M_5 = (uchar) M('5'), M_0 = (uchar) M('0');
@@ -2603,16 +2618,15 @@ key2extcmddesc(uchar key)
     else if (movecmd(k = key, MV_RUN))
         Strcpy(key2cmdbuf, "run");
     if (digit(key) || (gc.Cmd.num_pad && digit(unmeta(key)))) {
-        key2cmdbuf[0] = '\0';
         if (!gc.Cmd.num_pad)
-            Strcpy(key2cmdbuf, "start of, or continuation of, a count");
+            return i18n_gettext_fit("start of, or continuation of, a count",
+                                    QBUFSZ);
         else if (key == '5' || key == M_5)
-            Sprintf(key2cmdbuf, "%s prefix",
-                    (!!gc.Cmd.pcHack_compat ^ (key == M_5)) ? "run" : "rush");
+            return (!!gc.Cmd.pcHack_compat ^ (key == M_5))
+                       ? i18n_gettext_fit("run prefix", QBUFSZ)
+                       : i18n_gettext_fit("rush prefix", QBUFSZ);
         else if (key == '0' || (gc.Cmd.pcHack_compat && key == M_0))
-            Strcpy(key2cmdbuf, "synonym for 'i'");
-        if (*key2cmdbuf)
-            return key2cmdbuf;
+            return i18n_gettext_fit("synonym for 'i'", QBUFSZ);
     }
     /* check prefixes before regular commands; includes ^A pseudo-command */
     for (i = 0; misc_keys[i].desc; ++i) {
@@ -2620,24 +2634,26 @@ key2extcmddesc(uchar key)
             continue;
         j = misc_keys[i].nhkf;
         if (key == (uchar) gc.Cmd.spkeys[j])
-            return misc_keys[i].desc;
+            return i18n_gettext_fit(misc_keys[i].desc, QBUFSZ);
     }
     /* finally, check whether 'key' is a command */
     if ((cmdbind = cmdbind_get(key)) != 0
         && cmdbind->cmd
         && (txt = cmdbind->cmd->ef_txt) != 0) {
-        Sprintf(key2cmdbuf, "%s (#%s)", cmdbind->cmd->ef_desc, txt);
-
         /* special case: for reqmenu prefix (normally 'm'), replace
            "prefix: request menu or modify command (#reqmenu)"
            with two-line "movement prefix:...\nnon-movement prefix:..." */
-        if (!strncmpi(key2cmdbuf, "prefix:", 7) && !strcmpi(txt, "reqmenu"))
-            (void) strsubst(key2cmdbuf, "prefix:",
-                     /* relies on implicit concatenation of literal strings */
-                            "movement prefix:"
-                            " move without autopickup and without attacking"
-                            "\n"
-                            "non-movement prefix:"); /* and rest of buf */
+        if (cmdbind->cmd->ef_funct == do_reqmenu)
+            Snprintf(key2cmdbuf, sizeof key2cmdbuf, "%s\n%s (#%s)",
+                     i18n_gettext_fit("movement prefix: move without"
+                                      " autopickup and without attacking",
+                                      QBUFSZ),
+                     i18n_gettext_fit("non-movement prefix:"
+                                      " request menu or modify command", 100),
+                     txt);
+        else
+            Sprintf(key2cmdbuf, "%s (#%s)", cmd_desc_shown(cmdbind->cmd),
+                    txt);
 
         /* another special case: 'txt' for '#' is "#" and showing that as
            "perform an extended command (##)" looks silly; strip "(##)" off */
@@ -2855,11 +2871,11 @@ keylist_putcmds(winid datawin, boolean docount,
             }
             if ((bind->cmd->flags & CMD_PARAM) != 0)
                 Sprintf(buf, "%-7s %-13s %s \"%s\"", key2txt(key, buf2),
-                        bind->cmd->ef_txt, bind->cmd->ef_desc,
+                        bind->cmd->ef_txt, cmd_desc_shown(bind->cmd),
                         bind->param);
             else
                 Sprintf(buf, "%-7s %-13s %s", key2txt(key, buf2),
-                        bind->cmd->ef_txt, bind->cmd->ef_desc);
+                        bind->cmd->ef_txt, cmd_desc_shown(bind->cmd));
             putstr(datawin, 0, buf);
             keys_used[i] = TRUE;
         }
@@ -2882,7 +2898,7 @@ keylist_putcmds(winid datawin, boolean docount,
             continue;
         }
         /* '#'+20 for one column here == 7+' '+13 for two columns above */
-        Sprintf(buf, "#%-20s %s", extcmd->ef_txt, extcmd->ef_desc);
+        Sprintf(buf, "#%-20s %s", extcmd->ef_txt, cmd_desc_shown(extcmd));
         putstr(datawin, 0, buf);
     }
     return count;
@@ -2929,13 +2945,11 @@ dokeylist(void)
 
     datawin = create_nhwindow(NHW_TEXT);
     putstr(datawin, 0, "");
-    Sprintf(buf, "%7s %s", "", "    Full Current Key Bindings List");
-    putstr(datawin, 0, buf);
+    putstr(datawin, 0, "            Full Current Key Bindings List");
     for (extcmd = extcmdlist; extcmd->ef_txt; ++extcmd)
         if (spkey_gap || !keylist_func_has_key(extcmd, keys_used)) {
-            Sprintf(buf, "%7s %s", "",
-                               "(also commands with no key assignment)");
-            putstr(datawin, 0, buf);
+            putstr(datawin, 0,
+                   "        (also commands with no key assignment)");
             break;
         }
 
@@ -2948,19 +2962,16 @@ dokeylist(void)
         putstr(datawin, 0, "");
         putstr(datawin, 0,
      "Ctrl+<direction> will run in specified direction until something very");
-        Sprintf(buf, "%7s %s", "", "interesting is seen.");
-        putstr(datawin, 0, buf);
-        Strcpy(buf, "Shift"); /* append the rest below */
+        putstr(datawin, 0, "        interesting is seen.");
+        putstr(datawin, 0,
+     "Shift+<direction> will run in specified direction until you encounter");
     } else {
         /* num_pad */
         putstr(datawin, 0, "");
-        Strcpy(buf, "Meta"); /* append the rest next */
+        putstr(datawin, 0,
+      "Meta+<direction> will run in specified direction until you encounter");
     }
-    Strcat(buf,
-          "+<direction> will run in specified direction until you encounter");
-    putstr(datawin, 0, buf);
-    Sprintf(buf, "%7s %s", "", "an obstacle.");
-    putstr(datawin, 0, buf);
+    putstr(datawin, 0, "        an obstacle.");
 
     putstr(datawin, 0, "");
     putstr(datawin, 0, "Miscellaneous keys:");
@@ -2971,7 +2982,8 @@ dokeylist(void)
         key = (uchar) gc.Cmd.spkeys[j];
         if (key && !mov_seen[key]
             && (pfx_seen[key] == j)) {
-            Sprintf(buf, "%-7s %s", key2txt(key, buf2), misc_keys[i].desc);
+            Sprintf(buf, "%-7s %s", key2txt(key, buf2),
+                    i18n_gettext_fit(misc_keys[i].desc, QBUFSZ));
             putstr(datawin, 0, buf);
         }
     }
@@ -2985,7 +2997,8 @@ dokeylist(void)
     Snprintf(buf2, sizeof buf2, "[%s]", key2txt(key, buf));
     Sprintf(buf, "%-21s", buf2);
 #endif
-    Strcat(buf, " interrupt: break out of NetHack (SIGINT)");
+    Strcat(buf, i18n_gettext_fit(" interrupt: break out of NetHack (SIGINT)",
+                                 QBUFSZ));
     putstr(datawin, 0, buf);
     /* keyless special key commands, if any */
     if (spkey_gap) {
@@ -2999,7 +3012,7 @@ dokeylist(void)
                 /* lines up with the other unassigned commands which use
                    "#%-20s ", but not with the other special keys */
                 Snprintf(buf, sizeof(buf), "%-21s %s", buf2,
-                         misc_keys[i].desc);
+                         i18n_gettext(misc_keys[i].desc));
                 putstr(datawin, 0, buf);
             }
         }
@@ -4206,24 +4219,25 @@ help_dir(
     char ctrl;
     winid win;
     char buf[BUFSZ], buf2[BUFSZ], *explain;
-    const char *dothat /*, *how */;
     boolean prefixhandling /*, viawindow */;
 
     /* NHKF_ESC indicates that player asked for help at getdir prompt */
     /* viawindow = (spkey == gc.Cmd.spkeys[NHKF_ESC] || iflags.cmdassist); */
     prefixhandling = (spkey != gc.Cmd.spkeys[NHKF_ESC]);
-    /*
-     * Handling for prefix keys that don't want special directions.
-     * Delivered via pline if 'cmdassist' is off, or instead of the
-     * general message if it's on.
-     */
-    dothat = "do that";
-    /* how = " at"; */ /* for "<action> at yourself"; not used for up/down */
 
     buf[0] = '\0';
 #if 0   /* Since prefix keys got 'promoted' to commands, feedback for
          * invalid prefix is done in rhack() these days.
          */
+    /*
+     * Handling for prefix keys that don't want special directions.
+     * Delivered via pline if 'cmdassist' is off, or instead of the
+     * general message if it's on.
+     */
+    const char *dothat = "do that",
+               *how = " at"; /* for "<action> at yourself";
+                              * not used for up/down */
+
     /* for movement prefix followed by '.' or (numpad && 's') to mean 'self';
        note: '-' for hands (inventory form of 'self') is not handled here */
     if (prefixhandling
@@ -4264,7 +4278,7 @@ help_dir(
         putstr(win, 0, buf);
         putstr(win, 0, "");
     } else if (msg) {
-        Sprintf(buf, "cmdassist: %s", msg);
+        Sprintf(buf, "cmdassist: %s", i18n_gettext_fit(msg, QBUFSZ));
         putstr(win, 0, buf);
         putstr(win, 0, "");
     }
@@ -4275,25 +4289,29 @@ help_dir(
         ctrl = (sym - 'A') + 1; /* 0-27 (note: 28-31 aren't applicable) */
         if ((explain = dowhatdoes_core(ctrl, buf2)) != 0
             && (!strchr(wiz_only_list, sym) || wizard)) {
-            Sprintf(buf, "Are you trying to use ^%c%s?", sym,
-                    strchr(wiz_only_list, sym) ? ""
-                        : " as specified in the Guidebook");
+            i18n_snprintf(buf, sizeof buf, strchr(wiz_only_list, sym)
+                ? "Are you trying to use ^%c?"
+                : "Are you trying to use ^%c as specified in the Guidebook?",
+                          sym);
             putstr(win, 0, buf);
             putstr(win, 0, "");
             putstr(win, 0, explain);
             putstr(win, 0, "");
             putstr(win, 0,
                   "To use that command, hold down the <Ctrl> key as a shift");
-            Sprintf(buf, "and press the <%c> key.", sym);
+            i18n_snprintf(buf, sizeof buf, "and press the <%c> key.", sym);
             putstr(win, 0, buf);
             putstr(win, 0, "");
         }
     }
 
-    Sprintf(buf, "Valid direction keys%s%s%s are:",
-            prefixhandling ? " to " : "", prefixhandling ? dothat : "",
-            NODIAG(u.umonnum) ? " in your current form" : "");
-    putstr(win, 0, buf);
+    if (NODIAG(u.umonnum))
+        putstr(win, 0, prefixhandling
+               ? "Valid direction keys to do that in your current form are:"
+               : "Valid direction keys in your current form are:");
+    else
+        putstr(win, 0, prefixhandling ? "Valid direction keys to do that are:"
+                                      : "Valid direction keys are:");
     show_direction_keys(win, !prefixhandling ? '.' : ' ', NODIAG(u.umonnum));
 
     if (!prefixhandling) {
@@ -4307,8 +4325,8 @@ help_dir(
         if (!prefixhandling) {
             int selfi = gc.Cmd.num_pad ? NHKF_GETDIR_SELF2 : NHKF_GETDIR_SELF;
 
-            Sprintf(buf,   "       %4s  direct at yourself",
-                    visctrl(gc.Cmd.spkeys[selfi]));
+            i18n_snprintf(buf, sizeof buf, "       %4s  direct at yourself",
+                          visctrl(gc.Cmd.spkeys[selfi]));
             putstr(win, 0, buf);
         }
     }
