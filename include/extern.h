@@ -873,7 +873,7 @@ extern int breakobj(struct obj *, coordxy, coordxy, boolean, boolean) NONNULLARG
 extern boolean breaktest(struct obj *) NONNULLARG1;
 extern boolean walk_path(coord *, coord *,
                          boolean(*)(void *, coordxy, coordxy), genericptr_t) NONNULLARG12;
-extern void calc_othrow_ranges(struct obj *, enum toss_types,
+extern int calc_othrow_ranges(struct obj *, enum toss_types,
                                        const struct throw_and_return_weapon *,
                                        boolean, int *, int *);
 

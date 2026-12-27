@@ -1509,7 +1509,8 @@ throwit_mon_hit(struct obj *obj, struct monst *mon)
     return FALSE;
 }
 
-void
+/* sets *range and *urange; returns the throw units they were derived from */
+int
 calc_othrow_ranges(struct obj *obj, enum toss_types toss_type,
                   const struct throw_and_return_weapon *arw,
                   boolean tethered_weapon,
@@ -1587,6 +1588,7 @@ calc_othrow_ranges(struct obj *obj, enum toss_types toss_type,
         *range = 1;
     if (*urange < 1)
         *urange = 1;
+    return throw_units;
 }
 
 /* throw an object, NB: obj may be consumed in the process */
@@ -1706,9 +1708,9 @@ throwit(
                       body_part(HAND));
             }
         }
-        calc_othrow_ranges(obj, toss_type,
-                          arw, tethered_weapon,
-                          &range, &urange);
+        (void) calc_othrow_ranges(obj, toss_type,
+                                  arw, tethered_weapon,
+                                  &range, &urange);
 
         mon = bhit(u.dx, u.dy, range,
                    tethered_weapon ? THROWN_TETHERED_WEAPON : THROWN_WEAPON,
