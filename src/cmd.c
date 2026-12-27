@@ -5647,7 +5647,8 @@ yn_function(
 }
 
 /* for paranoid_confirm:quit,die,attack,&c prompting; allows yes, n|no,
-   or q|quit; result is one of 'y' or 'n' or 'q'; ESC yields 'q' */
+   or q|quit; result is one of 'y' or 'n' or 'q'; when accept_q is set,
+   ESC yields ESC if be_paranoid is set too, otherwise usually 'q' */
 char
 paranoid_ynq(
     boolean be_paranoid,
@@ -5694,7 +5695,7 @@ paranoid_ynq(
                 break;
             }
             if (!strcmpi(ans, "quit") || *ans == '\033') {
-                c = 'q';
+                c = (*ans == '\033') ? *ans : 'q';
                 break;
             }
             /* we don't bother adding "or \"Quit\"" for the accept_q case */
@@ -5708,7 +5709,7 @@ paranoid_ynq(
         /* 'y' or 'n' */
         c = yn_function(prompt, ynchars, 'n', FALSE);
     }
-    if (c != 'y' && (c != 'q' || !accept_q))
+    if (c != 'y' && ((c != 'q' && c != '\033') || !accept_q))
         c = 'n';
     return c;
 }

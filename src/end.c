@@ -95,13 +95,20 @@ done2(void)
     if (In_tutorial(&u.uz)
         && y_n("Switch from the tutorial back to regular play?") == 'y') {
         abandon_tutorial = TRUE;
-    } else {
+    } else if (ParanoidQuit || iflags.query_menu || WINDOWPORT(shim)) {
         c = paranoid_ynq(ParanoidQuit, "Really quit without saving?", TRUE);
-        if (c == 'q')
-            done_stopprint++;
+    } else {
+        /* most interfaces return 'q' for ESC if that's one of the choices
+           but ESC shouldn't quit, so don't pass any choices; not needed
+           for a query_menu menu, and shim might make buttons from them;
+           any other key, including <space> and <return>, means "no" */
+        c = lowc(yn_function("Really quit without saving? [ynq] (n)",
+                             (char *) 0, '\0', FALSE));
     }
+    if (c == 'q')
+        done_stopprint++;
 
-    if (abandon_tutorial || c == 'n') {
+    if (abandon_tutorial || (c != 'y' && c != 'q')) {
 #ifndef NO_SIGNAL
         (void) signal(SIGINT, (SIG_RET_TYPE) done1);
 #endif
