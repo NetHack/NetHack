@@ -19893,6 +19893,13 @@ msgstr "Il prefisso '%s' non ha effetto sul comando %s."
 msgid "[A] Command autocompletes"
 msgstr "[A] Il comando si completa automaticamente"
 
+#. buffer
+#. %1$s = visctrl(cmd_from_func(do_reqmenu))
+#: src/cmd.c:547
+#, c-format
+msgid "[m] Command accepts '%s' prefix"
+msgstr "[m] Il comando accetta il prefisso '%s'"
+
 #. menu
 #: src/cmd.c:574
 msgid "Extended commands"
@@ -19907,6 +19914,16 @@ msgstr "Comandi estesi di debug"
 #: src/cmd.c:585
 msgid "Extended Commands List"
 msgstr "Elenco dei comandi estesi"
+
+#. menu
+#: src/cmd.c:600
+msgid "Switch to including commands that don't autocomplete"
+msgstr "Includi i comandi che non si completano da soli"
+
+#. menu
+#: src/cmd.c:600
+msgid "Switch to excluding commands that don't autocomplete"
+msgstr "Escludi i comandi che non si completano da soli"
 
 #. menu
 #: src/cmd.c:602
@@ -19928,6 +19945,11 @@ msgstr "Mostra i comandi di debug in una sezione separata"
 msgid "Switch to showing all alphabetically, including debugging commands"
 msgstr "Mostra tutto in ordine alfabetico, inclusi i comandi di debug"
 
+#. text
+#: src/cmd.c:663
+msgid "list monsters that have been genocided"
+msgstr "elenca i mostri sterminati"
+
 #. menu
 #: src/cmd.c:694
 msgid "no matches"
@@ -19937,6 +19959,11 @@ msgstr "nessuna corrispondenza"
 #: src/cmd.c:729
 msgid "Extended command list search phrase?"
 msgstr "Frase da cercare nell'elenco dei comandi estesi?"
+
+#. text
+#: src/cmd.c:783
+msgid "or "
+msgstr "o "
 
 #. prompt
 #: src/cmd.c:904
@@ -20020,6 +20047,675 @@ msgstr "legenda dei codici levl[][].typ in base 36"
 msgid "View which?"
 msgstr "Cosa vuoi vedere?"
 
+#. text
+#: src/cmd.c:1696
+msgid "enter and perform an extended command"
+msgstr "scrivi ed esegui un comando esteso"
+
+#. text
+#: src/cmd.c:1698
+msgid "list all extended commands"
+msgstr "elenca tutti i comandi estesi"
+
+#. text
+#: src/cmd.c:1701
+msgid "adjust inventory letters"
+msgstr "riassegna le lettere dell'inventario"
+
+#. text
+#: src/cmd.c:1703
+msgid "name current level"
+msgstr "dai un nome al livello attuale"
+
+#. text
+#: src/cmd.c:1705
+msgid "apply (use) a tool (pick-axe, key, lamp...)"
+msgstr "applica o usa un attrezzo (piccone, chiave, lampada...)"
+
+#. text
+#: src/cmd.c:1707
+msgid "show your attributes"
+msgstr "mostra i tuoi attributi"
+
+#. text
+#: src/cmd.c:1709
+msgid "toggle the 'autopickup' option on/off"
+msgstr "attiva o disattiva l'opzione 'autopickup'"
+
+#. text
+#: src/cmd.c:1712
+msgid "file a bug report"
+msgstr "segnala un difetto del gioco"
+
+#. text
+#: src/cmd.c:1715
+msgid "name a monster, specific object, or type of object"
+msgstr "dai un nome a un mostro, un oggetto o un tipo di oggetto"
+
+#. text
+#: src/cmd.c:1717
+msgid "zap (cast) a spell"
+msgstr "lancia un incantesimo"
+
+#. text
+#: src/cmd.c:1719
+msgid "talk to someone"
+msgstr "parla con qualcuno"
+
+#. text
+#: src/cmd.c:1721
+msgid "show journal of major events"
+msgstr "mostra la cronaca degli eventi importanti"
+
+#. text
+#: src/cmd.c:1723
+msgid "close a door"
+msgstr "chiudi una porta"
+
+#. text
+#: src/cmd.c:1725
+msgid "list voluntary challenges you have maintained"
+msgstr "elenca le sfide volontarie che hai mantenuto"
+
+#. text
+#: src/cmd.c:1729
+msgid "dip an object into something"
+msgstr "immergi un oggetto in qualcosa"
+
+#. text
+#: src/cmd.c:1731
+msgid "go down a staircase"
+msgstr "scendi le scale"
+
+#. text
+#: src/cmd.c:1736
+msgid "drop an item"
+msgstr "lascia cadere un oggetto"
+
+#. text
+#: src/cmd.c:1738
+msgid "drop specific item types"
+msgstr "lascia cadere oggetti di tipi scelti"
+
+#. text
+#: src/cmd.c:1740
+msgid "eat something"
+msgstr "mangia qualcosa"
+
+#. text
+#: src/cmd.c:1742
+msgid "engrave writing on the floor"
+msgstr "scrivi un messaggio sul pavimento"
+
+#. text
+#: src/cmd.c:1744
+msgid "advance or check weapon and spell skills"
+msgstr "migliora o controlla le abilità in armi e incantesimi"
+
+#. text
+#: src/cmd.c:1748
+msgid "enter explore (discovery) mode"
+msgstr "passa alla modalità esplorazione"
+
+#. text
+#: src/cmd.c:1750
+msgid "prefix: force fight even if you don't see a monster"
+msgstr "prefisso: combatti anche se non vedi un mostro"
+
+#. text
+#: src/cmd.c:1752
+msgid "fire ammunition from quiver"
+msgstr "scaglia le munizioni della faretra"
+
+#. text
+#: src/cmd.c:1754
+msgid "force a lock"
+msgstr "forza una serratura"
+
+#. text
+#: src/cmd.c:1757
+msgid "list monsters that have been genocided or become extinct"
+msgstr "elenca i mostri sterminati o estinti"
+
+#. text
+#: src/cmd.c:1760
+msgid "show what type of thing a map symbol corresponds to"
+msgstr "mostra che cosa rappresenta un simbolo sulla mappa"
+
+#. text
+#: src/cmd.c:1762
+msgid "give a help message"
+msgstr "mostra la guida"
+
+#. text
+#: src/cmd.c:1764
+msgid "show menu of commands you can do here"
+msgstr "mostra un menu dei comandi possibili qui"
+
+#. text
+#: src/cmd.c:1766
+msgid "show a summary of the game's development"
+msgstr "mostra una breve storia dello sviluppo del gioco"
+
+#. text
+#: src/cmd.c:1768
+msgid "show your inventory"
+msgstr "mostra il tuo inventario"
+
+#. text
+#: src/cmd.c:1770
+msgid "show inventory of one specific item class"
+msgstr "mostra una sola classe di oggetti dell'inventario"
+
+#. text
+#: src/cmd.c:1772
+msgid "invoke an object's special powers"
+msgstr "invoca i poteri speciali di un oggetto"
+
+#. text
+#: src/cmd.c:1774
+msgid "jump to another location"
+msgstr "salta in un altro punto"
+
+#. text
+#: src/cmd.c:1776
+msgid "kick something"
+msgstr "calcia qualcosa"
+
+#. text
+#: src/cmd.c:1778
+msgid "show what object types have been discovered"
+msgstr "mostra i tipi di oggetti scoperti"
+
+#. text
+#: src/cmd.c:1780
+msgid "show discovered types for one class of objects"
+msgstr "mostra i tipi scoperti di una sola classe di oggetti"
+
+#. text
+#: src/cmd.c:1786
+msgid "look at what is here"
+msgstr "guarda che cosa c'è qui"
+
+#. text
+#: src/cmd.c:1788
+msgid "describe what you can see"
+msgstr "elenca ciò che puoi vedere"
+
+#. text
+#: src/cmd.c:1790
+msgid "loot a box on the floor"
+msgstr "fruga in un contenitore sul pavimento"
+
+#. text
+#: src/cmd.c:1799
+msgid "use monster's special ability"
+msgstr "usa l'abilità speciale della tua forma di mostro"
+
+#. text
+#: src/cmd.c:1801
+msgid "same as call; name a monster or object or object type"
+msgstr "come call: dai un nome a un mostro, un oggetto o un tipo"
+
+#. text
+#: src/cmd.c:1803
+msgid "offer a sacrifice to the gods"
+msgstr "offri un sacrificio agli dèi"
+
+#. text
+#: src/cmd.c:1805
+msgid "open a door"
+msgstr "apri una porta"
+
+#. text
+#: src/cmd.c:1808
+msgid "show option settings"
+msgstr "mostra le opzioni principali"
+
+#. text
+#: src/cmd.c:1811
+msgid "show all option settings, possibly change them"
+msgstr "mostra tutte le opzioni e, se vuoi, cambiale"
+
+#. text
+#: src/cmd.c:1817
+msgid "show a summary of the explored dungeon"
+msgstr "mostra una panoramica del dungeon esplorato"
+
+#. text
+#: src/cmd.c:1823
+msgid "pay your shopping bill"
+msgstr "paga il tuo conto in un negozio"
+
+#. text
+#: src/cmd.c:1825
+msgid "scroll persistent inventory display"
+msgstr "scorri la finestra fissa dell'inventario"
+
+#. text
+#: src/cmd.c:1827
+msgid "pick up things at the current location"
+msgstr "raccogli gli oggetti che sono qui"
+
+#. text
+#: src/cmd.c:1831
+msgid "pray to the gods for help"
+msgstr "prega gli dèi per chiedere aiuto"
+
+#. text
+#: src/cmd.c:1833
+msgid "view recent game messages"
+msgstr "mostra gli ultimi messaggi del gioco"
+
+#. text
+#: src/cmd.c:1835
+msgid "put on an accessory (ring, amulet, etc)"
+msgstr "indossa un accessorio (anello, amuleto, ecc.)"
+
+#. text
+#: src/cmd.c:1837
+msgid "quaff (drink) something"
+msgstr "bevi qualcosa"
+
+#. text
+#: src/cmd.c:1839
+msgid "exit without saving current game"
+msgstr "termina la partita senza salvare"
+
+#. text
+#: src/cmd.c:1842
+msgid "select ammunition for quiver"
+msgstr "scegli le munizioni per la faretra"
+
+#. text
+#: src/cmd.c:1844
+msgid "read a scroll or spellbook"
+msgstr "leggi una pergamena o un libro di incantesimi"
+
+#. text
+#: src/cmd.c:1846
+msgid "redraw screen"
+msgstr "ridisegna lo schermo"
+
+#. text
+#: src/cmd.c:1848
+msgid "remove an accessory (ring, amulet, etc)"
+msgstr "togli un accessorio (anello, amuleto, ecc.)"
+
+#. text
+#: src/cmd.c:1850
+msgid "repeat a previous command"
+msgstr "ripeti un comando precedente"
+
+#. text
+#: src/cmd.c:1856
+msgid "prefix: request menu or modify command"
+msgstr "prefisso: chiedi un menu o modifica il comando"
+
+#. text
+#: src/cmd.c:1858
+msgid "travel to previously selected travel location"
+msgstr "riprendi il viaggio verso la destinazione di prima"
+
+#. text
+#: src/cmd.c:1860
+msgid "mount or dismount a saddled steed"
+msgstr "monta in sella a una cavalcatura o scendi"
+
+#. text
+#: src/cmd.c:1862
+msgid "rub a lamp or a stone"
+msgstr "strofina una lampada o una pietra"
+
+#. text
+#: src/cmd.c:1864
+msgid "prefix: run until something interesting is seen"
+msgstr "prefisso: corri finché non vedi qualcosa di interessante"
+
+#. text
+#: src/cmd.c:1866
+msgid "prefix: rush until something interesting is seen"
+msgstr "prefisso: scatta fino a qualcosa di interessante"
+
+#. text
+#: src/cmd.c:1868
+msgid "save the game and exit"
+msgstr "salva la partita ed esci"
+
+#. text
+#: src/cmd.c:1871
+msgid "save the game configuration"
+msgstr "salva la configurazione del gioco"
+
+#. text
+#: src/cmd.c:1875
+msgid "search for traps and secret doors"
+msgstr "cerca trappole e porte segrete"
+
+#. text
+#: src/cmd.c:1877
+msgid "show all equipment in use"
+msgstr "mostra tutti gli oggetti in uso"
+
+#. text
+#: src/cmd.c:1879
+msgid "show the amulet currently worn"
+msgstr "mostra l'amuleto che indossi"
+
+#. text
+#: src/cmd.c:1881
+msgid "show the armor currently worn"
+msgstr "mostra l'armatura che indossi"
+
+#. text
+#: src/cmd.c:1883
+msgid "show the ring(s) currently worn"
+msgstr "mostra gli anelli che indossi"
+
+#. text
+#: src/cmd.c:1885
+msgid "show the tools currently in use"
+msgstr "mostra gli attrezzi in uso"
+
+#. text
+#: src/cmd.c:1887
+msgid "show the weapon currently wielded"
+msgstr "mostra l'arma che impugni"
+
+#. text
+#: src/cmd.c:1890
+msgid "leave game to enter a sub-shell ('exit' to come back)"
+msgstr "passa a una shell ('exit' per riprendere)"
+
+#. text
+#: src/cmd.c:1897
+msgid "show gold, possibly shop credit or debt"
+msgstr "mostra l'oro e il credito o debito nei negozi"
+
+#. text
+#: src/cmd.c:1899
+msgid "list and reorder known spells"
+msgstr "elenca e riordina gli incantesimi che conosci"
+
+#. text
+#: src/cmd.c:1901
+msgid "describe an adjacent, discovered trap"
+msgstr "mostra il tipo di una trappola vicina già scoperta"
+
+#. text
+#: src/cmd.c:1903
+msgid "sit down"
+msgstr "siediti"
+
+#. text
+#: src/cmd.c:1907
+msgid "push game to background ('fg' to come back)"
+msgstr "sospendi il gioco ('fg' per riprendere)"
+
+#. text
+#: src/cmd.c:1913
+msgid "swap wielded and secondary weapons"
+msgstr "scambia l'arma impugnata e quella secondaria"
+
+#. text
+#: src/cmd.c:1915
+msgid "take off one piece of armor"
+msgstr "togli un pezzo di armatura"
+
+#. text
+#: src/cmd.c:1917
+msgid "remove all armor"
+msgstr "togli tutta l'armatura"
+
+#. text
+#: src/cmd.c:1919
+msgid "teleport around the level"
+msgstr "teletrasportati nel livello"
+
+#. text
+#: src/cmd.c:1925
+msgid "view map without monsters or objects obstructing it"
+msgstr "mostra la mappa senza mostri né oggetti a coprirla"
+
+#. text
+#: src/cmd.c:1928
+msgid "menu of commands you can do from here to adjacent spot"
+msgstr "menu dei comandi possibili da qui verso un punto vicino"
+
+#. text
+#: src/cmd.c:1930
+msgid "throw something"
+msgstr "lancia qualcosa"
+
+#. text
+#: src/cmd.c:1934
+msgid "empty a container"
+msgstr "svuota un contenitore"
+
+#. text
+#: src/cmd.c:1936
+msgid "toggle boolean option"
+msgstr "attiva o disattiva un'opzione booleana"
+
+#. text
+#: src/cmd.c:1938
+msgid "travel to a specific location on the map"
+msgstr "viaggia verso un punto della mappa"
+
+#. text
+#: src/cmd.c:1940
+msgid "turn undead away"
+msgstr "scaccia i non morti"
+
+#. text
+#: src/cmd.c:1942
+msgid "toggle two-weapon combat"
+msgstr "attiva o disattiva il combattimento con due armi"
+
+#. text
+#: src/cmd.c:1944
+msgid "untrap something"
+msgstr "disinnesca qualcosa"
+
+#. text
+#: src/cmd.c:1946
+msgid "go up a staircase"
+msgstr "sali le scale"
+
+#. text
+#: src/cmd.c:1949
+msgid "list vanquished monsters"
+msgstr "elenca i mostri sconfitti"
+
+#. text
+#: src/cmd.c:1953
+msgid "list compile time options for this version of NetHack"
+msgstr "elenca le opzioni di compilazione di questo NetHack"
+
+#. text
+#: src/cmd.c:1955
+msgid "show version and date+time program was built"
+msgstr "mostra la versione e quando è stata compilata"
+
+#. text
+#: src/cmd.c:1959
+msgid "rest one move while doing nothing"
+msgstr "riposa per una mossa senza fare nulla"
+
+#. text
+#: src/cmd.c:1961
+msgid "wear a piece of armor"
+msgstr "indossa un pezzo di armatura"
+
+#. text
+#: src/cmd.c:1963
+msgid "tell what a command does"
+msgstr "mostra che cosa fa un comando"
+
+#. text
+#: src/cmd.c:1965
+msgid "show what type of thing a symbol corresponds to"
+msgstr "mostra che cosa rappresenta un simbolo"
+
+#. text
+#: src/cmd.c:1967
+msgid "wield (put in use) a weapon"
+msgstr "impugna un'arma"
+
+#. text
+#: src/cmd.c:1969
+msgid "wipe off your face"
+msgstr "pulisciti la faccia"
+
+#. text
+#: src/cmd.c:2035
+msgid "zap a wand"
+msgstr "usa una bacchetta"
+
+#. text
+#: src/cmd.c:2039
+msgid "move west (screen left)"
+msgstr "vai a ovest (a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2041
+msgid "move northwest (screen upper left)"
+msgstr "vai a nord-ovest (in alto a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2043
+msgid "move north (screen up)"
+msgstr "vai a nord (in alto sullo schermo)"
+
+#. text
+#: src/cmd.c:2045
+msgid "move northeast (screen upper right)"
+msgstr "vai a nord-est (in alto a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2047
+msgid "move east (screen right)"
+msgstr "vai a est (a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2049
+msgid "move southeast (screen lower right)"
+msgstr "vai a sud-est (in basso a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2051
+msgid "move south (screen down)"
+msgstr "vai a sud (in basso sullo schermo)"
+
+#. text
+#: src/cmd.c:2053
+msgid "move southwest (screen lower left)"
+msgstr "vai a sud-ovest (in basso a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2056
+msgid "rush west (screen left)"
+msgstr "scatta a ovest (a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2058
+msgid "rush northwest (screen upper left)"
+msgstr "scatta a nord-ovest (in alto a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2060
+msgid "rush north (screen up)"
+msgstr "scatta a nord (in alto sullo schermo)"
+
+#. text
+#: src/cmd.c:2062
+msgid "rush northeast (screen upper right)"
+msgstr "scatta a nord-est (in alto a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2064
+msgid "rush east (screen right)"
+msgstr "scatta a est (a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2066
+msgid "rush southeast (screen lower right)"
+msgstr "scatta a sud-est (in basso a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2068
+msgid "rush south (screen down)"
+msgstr "scatta a sud (in basso sullo schermo)"
+
+#. text
+#: src/cmd.c:2070
+msgid "rush southwest (screen lower left)"
+msgstr "scatta a sud-ovest (in basso a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2073
+msgid "run west (screen left)"
+msgstr "corri a ovest (a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2075
+msgid "run northwest (screen upper left)"
+msgstr "corri a nord-ovest (in alto a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2077
+msgid "run north (screen up)"
+msgstr "corri a nord (in alto sullo schermo)"
+
+#. text
+#: src/cmd.c:2079
+msgid "run northeast (screen upper right)"
+msgstr "corri a nord-est (in alto a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2081
+msgid "run east (screen right)"
+msgstr "corri a est (a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2083
+msgid "run southeast (screen lower right)"
+msgstr "corri a sud-est (in basso a destra sullo schermo)"
+
+#. text
+#: src/cmd.c:2085
+msgid "run south (screen down)"
+msgstr "corri a sud (in basso sullo schermo)"
+
+#. text
+#: src/cmd.c:2087
+msgid "run southwest (screen lower left)"
+msgstr "corri a sud-ovest (in basso a sinistra sullo schermo)"
+
+#. text
+#: src/cmd.c:2122
+msgid "cancel current prompt or pending prefix"
+msgstr "annulla la domanda in corso o il prefisso in attesa"
+
+#. text
+#: src/cmd.c:2124
+msgid "Prefix: for digits when preceding a command with a count"
+msgstr "Prefisso: per le cifre del numero prima di un comando"
+
+#. buffer
+#. %1$s = key2txt(key, buf2), %2$s = bind->cmd->ef_txt
+#: src/cmd.c:2353
+#, c-format
+msgid "Key '%s' is currently bound to \"%s\"."
+msgstr "Il tasto '%s' è associato a \"%s\"."
+
+#. buffer
+#. %1$s = key2txt(key, buf2)
+#: src/cmd.c:2357
+#, c-format
+msgid "Key '%s' is not bound to anything."
+msgstr "Il tasto '%s' non è associato a nulla."
+
 #: src/cmd.c:1388
 msgid "Use #optionsfull to set any option instead."
 msgstr "Usa invece #optionsfull per impostare qualsiasi opzione."
@@ -20069,6 +20765,25 @@ msgstr "Quale tasto vuoi associare? "
 msgid "nothing: unbind the key"
 msgstr "niente: dissocia il tasto"
 
+#. buffer
+#. %1$s = key2txt(key, buf2)
+#: src/cmd.c:2383
+#, c-format
+msgid "Bind '%s' to what command?"
+msgstr "A quale comando vuoi associare '%s'?"
+
+#. text
+#: src/cmd.c:2386
+msgid "Bind what command?"
+msgstr "Quale comando vuoi associare?"
+
+#. buffer
+#. %1$s = ec->ef_txt
+#: src/cmd.c:2410
+#, c-format
+msgid "Command %s requires a parameter:"
+msgstr "Il comando %s richiede un parametro:"
+
 #. %1$s = key2txt(key, buf2), %2$s = prevcmd->cmd->ef_txt, %3$s = cmdstr
 #: src/cmd.c:2405
 #, c-format
@@ -20110,15 +20825,85 @@ msgstr "Cosa vuoi fare?"
 msgid "Which commands autocomplete?"
 msgstr "Quali comandi si completano automaticamente?"
 
+#. text
+#: src/cmd.c:2623
+msgid "start of, or continuation of, a count"
+msgstr "inizio, o seguito, di un numero di volte"
+
+#. text
+#: src/cmd.c:2626
+msgid "run prefix"
+msgstr "prefisso per correre"
+
+#. text
+#: src/cmd.c:2627
+msgid "rush prefix"
+msgstr "prefisso per scattare"
+
+#. text
+#: src/cmd.c:2629
+msgid "synonym for 'i'"
+msgstr "sinonimo di 'i'"
+
+#. text
+#: src/cmd.c:2648
+msgid "movement prefix: move without autopickup and without attacking"
+msgstr "prefisso di movimento: vai senza raccogliere e senza attaccare"
+
+#. text
+#: src/cmd.c:2651
+msgid "non-movement prefix: request menu or modify command"
+msgstr "altro prefisso: chiedi un menu o modifica il comando"
+
+#. putstr
+#: src/cmd.c:2948
+msgid "            Full Current Key Bindings List"
+msgstr "            Elenco completo dei tasti attuali"
+
+#. putstr
+#: src/cmd.c:2952
+msgid "        (also commands with no key assignment)"
+msgstr "        (anche i comandi a cui non corrisponde un tasto)"
+
 #. putstr
 #: src/cmd.c:2929
 msgid "Directional keys:"
 msgstr "Tasti direzionali:"
 
 #. putstr
+#: src/cmd.c:2964
+msgid "Ctrl+<direction> will run in specified direction until something very"
+msgstr "Ctrl+<direzione> corre nella direzione indicata finché non vedi"
+
+#. putstr
+#: src/cmd.c:2965
+msgid "        interesting is seen."
+msgstr "        qualcosa di molto interessante."
+
+#. putstr
+#: src/cmd.c:2967
+msgid "Shift+<direction> will run in specified direction until you encounter"
+msgstr "Maiusc+<direzione> corre nella direzione indicata finché non incontri"
+
+#. putstr
+#: src/cmd.c:2972
+msgid "Meta+<direction> will run in specified direction until you encounter"
+msgstr "Meta+<direzione> corre nella direzione indicata finché non incontri"
+
+#. putstr
+#: src/cmd.c:2974
+msgid "        an obstacle."
+msgstr "        un ostacolo."
+
+#. putstr
 #: src/cmd.c:2951
 msgid "Miscellaneous keys:"
 msgstr "Tasti vari:"
+
+#. text
+#: src/cmd.c:3000
+msgid " interrupt: break out of NetHack (SIGINT)"
+msgstr " interrupt: interrompi NetHack (SIGINT)"
 
 #. putstr
 #: src/cmd.c:3000
@@ -20156,6 +20941,54 @@ msgstr "Comando '%s' sconosciuto."
 msgid "In what direction?"
 msgstr "In che direzione?"
 
+#. text
+#: src/cmd.c:4145
+msgid "Invalid direction key!"
+msgstr "Questo tasto non indica una direzione!"
+
+#. buffer
+#: src/cmd.c:4292
+#, c-format
+msgid "Are you trying to use ^%c?"
+msgstr "Vuoi usare ^%c?"
+
+#. buffer
+#: src/cmd.c:4292
+#, c-format
+msgid "Are you trying to use ^%c as specified in the Guidebook?"
+msgstr "Vuoi usare ^%c come dice il Guidebook?"
+
+#. putstr
+#: src/cmd.c:4301
+msgid "To use that command, hold down the <Ctrl> key as a shift"
+msgstr "Per usare quel comando tieni premuto il tasto <Ctrl> come Maiusc"
+
+#. buffer
+#: src/cmd.c:4302
+#, c-format
+msgid "and press the <%c> key."
+msgstr "e premi il tasto <%c>."
+
+#. putstr
+#: src/cmd.c:4309
+msgid "Valid direction keys to do that in your current form are:"
+msgstr "I tasti di direzione validi per farlo nella tua forma attuale sono:"
+
+#. putstr
+#: src/cmd.c:4309
+msgid "Valid direction keys in your current form are:"
+msgstr "I tasti di direzione validi nella tua forma attuale sono:"
+
+#. putstr
+#: src/cmd.c:4313
+msgid "Valid direction keys to do that are:"
+msgstr "I tasti di direzione validi per farlo sono:"
+
+#. putstr
+#: src/cmd.c:4313
+msgid "Valid direction keys are:"
+msgstr "I tasti di direzione validi sono:"
+
 #: src/cmd.c:4121
 msgid "What a strange direction!"
 msgstr "Che strana direzione!"
@@ -20175,6 +21008,13 @@ msgstr "          <  su"
 #: src/cmd.c:4289
 msgid "          >  down"
 msgstr "          >  giù"
+
+#. buffer
+#. %1$s = visctrl(gc.Cmd.spkeys[selfi])
+#: src/cmd.c:4328
+#, c-format
+msgid "       %4s  direct at yourself"
+msgstr "       %4s  verso di te"
 
 #. putstr
 #: src/cmd.c:4303
@@ -41257,6 +42097,11 @@ msgstr " Hai completato %{the}1$s."
 msgid " none"
 msgstr " nessuno"
 
+#. menu
+#: src/insight.c:3170
+msgid "traditional: by monster level"
+msgstr "tradizionale: per livello del mostro"
+
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:2588
@@ -41300,6 +42145,11 @@ msgstr " Hai esplorato senza poter vedere."
 msgid "traditional: by monster level, by internal monster index"
 msgstr "tradizionale: per livello del mostro, poi per indice interno"
 
+#. menu
+#: src/insight.c:3172
+msgid "by monster difficulty rating"
+msgstr "per difficoltà del mostro"
+
 #. FRAGMENT?
 #. ^X or #conduct line
 #: src/insight.c:2605
@@ -41312,9 +42162,19 @@ msgid "by monster difficulty rating, by internal monster index"
 msgstr "per difficoltà del mostro, poi per indice interno"
 
 #. menu
+#: src/insight.c:3174
+msgid "alphabetically, unique monsters separate"
+msgstr "in ordine alfabetico, mostri unici a parte"
+
+#. menu
 #: src/insight.c:2608
 msgid "alphabetically, first unique monsters, then others"
 msgstr "in ordine alfabetico, prima i mostri unici, poi gli altri"
+
+#. menu
+#: src/insight.c:3176
+msgid "alphabetically, unique monsters intermixed"
+msgstr "in ordine alfabetico, mostri unici tra gli altri"
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -41341,9 +42201,19 @@ msgid "alphabetically, unique monsters and others intermixed"
 msgstr "in ordine alfabetico, mostri unici e altri mescolati"
 
 #. menu
+#: src/insight.c:3178
+msgid "by monster class, high to low level in class"
+msgstr "per classe di mostro, livello decrescente nella classe"
+
+#. menu
 #: src/insight.c:2612
 msgid "by monster class, high to low level within class"
 msgstr "per classe di mostro, livello decrescente entro la classe"
+
+#. menu
+#: src/insight.c:3180
+msgid "by monster class, low to high level in class"
+msgstr "per classe di mostro, livello crescente nella classe"
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -41355,6 +42225,11 @@ msgstr " Sei entrat%{u:o|a} a Minetown."
 #: src/insight.c:2614
 msgid "by monster class, low to high level within class"
 msgstr "per classe di mostro, livello crescente entro la classe"
+
+#. menu
+#: src/insight.c:3182
+msgid "by count, high to low"
+msgstr "per numero, dal più alto al più basso"
 
 #. FRAGMENT?
 #. ^X or #conduct line
@@ -41378,6 +42253,11 @@ msgstr " Hai maneggiato il Libro dei Morti."
 #: src/insight.c:2616
 msgid "by count, high to low, by internal index within tied count"
 msgstr "per numero, dal più alto al più basso, a parità per indice interno"
+
+#. menu
+#: src/insight.c:3184
+msgid "by count, low to high"
+msgstr "per numero, dal più basso al più alto"
 
 #. menu
 #: src/insight.c:2618
@@ -50449,9 +51329,7 @@ msgstr "\"yes\" anziché \"y\" per spezzare una bacchetta con (a)pply"
 #. menu
 #: src/options.c:162
 msgid "yes vs y to continue eating after first bite when satiated"
-msgstr ""
-"\"yes\" anziché \"y\" per continuare a mangiare dopo il primo boccone a "
-"stomaco pieno"
+msgstr "\"yes\" anziché \"y\" per continuare a mangiare quando sei sazi%{u:o|a}"
 
 #. menu
 #: src/options.c:164
@@ -50477,9 +51355,94 @@ msgid "y required to pick filter choice 'A' for menustyle:Full"
 msgstr "\"y\" richiesto per scegliere il filtro 'A' con menustyle:Full"
 
 #. menu
+#: src/options.c:175
+msgid "'m' prefix necessary to deliberately walk into lava or water"
+msgstr "serve il prefisso 'm' per entrare apposta in acqua o lava"
+
+#. menu
 #: src/options.c:178
 msgid "always pick from inventory for Remove and Takeoff"
 msgstr "scegli sempre dall'inventario per Remove e Takeoff"
+
+#. menu
+#: src/options.c:185 src/options.c:187
+msgid "[prompt for object class(es), then"
+msgstr "[chiede le classi di oggetti, poi"
+
+#. menu
+#: src/options.c:186
+msgid " ask y/n for each item in those classes]"
+msgstr " chiede y/n per ogni oggetto di quelle classi]"
+
+#. menu
+#: src/options.c:188
+msgid " use menu for items in those classes]"
+msgstr " un menu per gli oggetti di quelle classi]"
+
+#. menu
+#: src/options.c:189
+msgid "[use menu to choose class(es), then"
+msgstr "[un menu per scegliere le classi, poi"
+
+#. menu
+#: src/options.c:190
+msgid " use another menu for items in those]"
+msgstr " un altro menu per gli oggetti di quelle]"
+
+#. menu
+#: src/options.c:191
+msgid "[skip class filtering; always"
+msgstr "[salta il filtro per classe; sempre"
+
+#. menu
+#: src/options.c:192
+msgid " use menu of all available items]"
+msgstr " un menu di tutti gli oggetti disponibili]"
+
+#. menu
+#: src/options.c:196
+msgid "[show one old message at a time,"
+msgstr "[mostra un messaggio vecchio alla volta,"
+
+#. menu
+#: src/options.c:197 src/options.c:203
+msgid " most recent first]"
+msgstr " a partire dal più recente]"
+
+#. menu
+#: src/options.c:198
+msgid "[for consecutive ^P requests, use"
+msgstr "[se premi più volte ^P,"
+
+#. menu
+#: src/options.c:199
+msgid " 'single' for first two, then 'full']"
+msgstr " 'single' per le prime due, poi 'full']"
+
+#. menu
+#: src/options.c:200 src/options.c:202
+msgid "[show all available messages,"
+msgstr "[mostra tutti i messaggi disponibili,"
+
+#. menu
+#: src/options.c:201
+msgid " oldest first and most recent last]"
+msgstr " dal più vecchio al più recente]"
+
+#. menu
+#: src/options.c:208
+msgid "(might fail)"
+msgstr "(può fallire)"
+
+#. menu
+#: src/options.c:210
+msgid "(doors only)"
+msgstr "(solo porte)"
+
+#. menu
+#: src/options.c:211
+msgid "(chests/boxes only)"
+msgstr "(solo bauli e casse)"
 
 #. menu
 #: src/options.c:214
@@ -50541,6 +51504,144 @@ msgstr "solo bottino"
 msgid "full"
 msgstr "completo"
 
+#. text
+#. menu
+#: src/options.c:226 src/options.c:3170 src/options.c:6120
+msgid "no permanent inventory window"
+msgstr "nessuna finestra fissa dell'inventario"
+
+#. text
+#. menu
+#: src/options.c:227 src/options.c:3170 src/options.c:6120
+msgid "all inventory except for gold"
+msgstr "tutto l'inventario tranne l'oro"
+
+#. text
+#. menu
+#: src/options.c:228 src/options.c:3170 src/options.c:6120
+msgid "full inventory including gold"
+msgstr "tutto l'inventario, oro compreso"
+
+#. text
+#. menu
+#: src/options.c:232 src/options.c:3170 src/options.c:6120
+msgid "all except gold, plus unused letters"
+msgstr "tutto tranne l'oro, più le lettere libere"
+
+#. text
+#. menu
+#: src/options.c:233 src/options.c:3170 src/options.c:6120
+msgid "full inventory, plus unused letters"
+msgstr "tutto l'inventario, più le lettere libere"
+
+#. text
+#. menu
+#: src/options.c:239 src/options.c:3170 src/options.c:6120
+msgid "subset: items currently in use"
+msgstr "solo gli oggetti in uso"
+
+#. menu
+#: src/options.c:274
+msgid "don't show object symbols in menus"
+msgstr "nessun simbolo degli oggetti nei menu"
+
+#. menu
+#: src/options.c:275
+msgid "show object symbols in menu header lines"
+msgstr "simboli degli oggetti nelle intestazioni dei menu"
+
+#. menu
+#: src/options.c:276
+msgid "show object symbols in individual menu entries"
+msgstr "simboli degli oggetti nelle singole righe dei menu"
+
+#. menu
+#: src/options.c:277
+msgid "show object symbols in headers and menu entries"
+msgstr "simboli degli oggetti nelle intestazioni e nelle righe"
+
+#. menu
+#: src/options.c:278
+msgid "show objsyms in entries if no headers are shown"
+msgstr "simboli nelle righe se non ci sono intestazioni"
+
+#. menu
+#: src/options.c:279
+msgid "show objsyms in header, in entries if no header"
+msgstr "simboli nelle intestazioni o, se mancano, nelle righe"
+
+#. text
+#: src/options.c:318
+msgid "Go to next page"
+msgstr "Vai alla pagina successiva"
+
+#. text
+#: src/options.c:320
+msgid "Go to previous page"
+msgstr "Vai alla pagina precedente"
+
+#. text
+#: src/options.c:322
+msgid "Go to first page"
+msgstr "Vai alla prima pagina"
+
+#. text
+#: src/options.c:324
+msgid "Go to last page"
+msgstr "Vai all'ultima pagina"
+
+#. text
+#: src/options.c:326
+msgid "Select all items in entire menu"
+msgstr "Seleziona tutte le voci del menu"
+
+#. text
+#: src/options.c:328
+msgid "Invert selection for all items"
+msgstr "Inverti la selezione di tutte le voci"
+
+#. text
+#: src/options.c:330
+msgid "Unselect all items in entire menu"
+msgstr "Deseleziona tutte le voci del menu"
+
+#. text
+#: src/options.c:332
+msgid "Select all items on current page"
+msgstr "Seleziona tutte le voci di questa pagina"
+
+#. text
+#: src/options.c:334
+msgid "Invert current page's selections"
+msgstr "Inverti la selezione di questa pagina"
+
+#. text
+#: src/options.c:336
+msgid "Unselect all items on current page"
+msgstr "Deseleziona tutte le voci di questa pagina"
+
+#. text
+#: src/options.c:338
+msgid "Search and invert matching items"
+msgstr "Cerca un testo e inverti le voci che lo contengono"
+
+#. text
+#: src/options.c:340
+msgid "Pan current page to right (perm_invent only)"
+msgstr "Sposta la pagina a destra (solo perm_invent)"
+
+#. text
+#: src/options.c:342
+msgid "Pan current page to left (perm_invent only)"
+msgstr "Sposta la pagina a sinistra (solo perm_invent)"
+
+#. buffer
+#. %1$s = rc
+#: src/options.c:455
+#, c-format
+msgid "Put \"OPTIONS=!tutorial\" in %s to skip this query."
+msgstr "\"OPTIONS=!tutorial\" in %s salta questa domanda."
+
 #. menu
 #: src/options.c:455
 msgid "Yes, do a tutorial"
@@ -50552,6 +51653,12 @@ msgid "No, just start play"
 msgstr "No, inizia subito a giocare"
 
 #. menu
+#: src/options.c:474
+msgid ""
+"Put \"OPTIONS=!tutorial\" in your configuration file to skip this query."
+msgstr "\"OPTIONS=!tutorial\" nel file di configurazione salta questa domanda."
+
+#. menu
 #: src/options.c:464
 msgid "(Please choose 'y' or 'n'.)"
 msgstr "(Scegli 'y' o 'n'.)"
@@ -50560,6 +51667,23 @@ msgstr "(Scegli 'y' o 'n'.)"
 #: src/options.c:466
 msgid "Do you want a tutorial?"
 msgstr "Vuoi fare il tutorial?"
+
+#. text
+#: src/options.c:3183
+msgid " (Off)"
+msgstr " (off)"
+
+#. text
+#: src/options.c:3184
+msgid " ('perm_invent' is Off)"
+msgstr " (non attivo)"
+
+#. buffer
+#. %1$s = allopt[optidx].name, %2$s = ocl, %3$s = *tbuf ? tbuf : "all"
+#: src/options.c:3397
+#, c-format
+msgid "New %s: [%s am] (%s)"
+msgstr "Nuovo valore di %s: [%s am] (%s)"
 
 #. %1$s = svp.pl_fruit
 #: src/options.c:1763
@@ -50602,24 +51726,78 @@ msgid "right"
 msgstr "destra"
 
 #. menu
-#: src/options.c:5759
+#: src/options.c:5678
+msgid "Select message window placement relative to the map:"
+msgstr "Scegli dove mettere la finestra dei messaggi rispetto alla mappa:"
+
+#. menu
+#: src/options.c:5678
+msgid "Select status window placement relative to the map:"
+msgstr "Scegli dove mettere la finestra di stato rispetto alla mappa:"
+
+#. buffer
+#. %1$s = optname
+#: src/options.c:5717
+#, c-format
+msgid "Select '%.20s' actions:"
+msgstr "Scegli le azioni di '%.20s':"
+
+#. text
+#: src/options.c:5754 src/options.c:5767 src/options.c:5797
+msgid "inventory"
+msgstr "inventario"
+
+#. text
+#: src/options.c:5754 src/options.c:5767 src/options.c:5797
+msgid "attributes"
+msgstr "attributi"
+
+#. text
+#: src/options.c:5754 src/options.c:5767 src/options.c:5797
+msgid "vanquished"
+msgstr "sconfitti"
+
+#. text
+#: src/options.c:5755 src/options.c:5767 src/options.c:5797
+msgid "genocides"
+msgstr "sterminati"
+
+#. text
+#: src/options.c:5755 src/options.c:5767 src/options.c:5797
+msgid "conduct"
+msgstr "sfide"
+
+#. text
+#: src/options.c:5755 src/options.c:5767 src/options.c:5797
+msgid "overview"
+msgstr "panoramica"
+
+#. menu
+#: src/options.c:5782
 msgid "Change which disclosure options categories:"
-msgstr "Quali categorie di rivelazione vuoi modificare:"
+msgstr "Quali informazioni di fine partita vuoi cambiare:"
+
+#. buffer
+#. %1$s = i18n_gettext(disclosure_names[i])
+#: src/options.c:5797
+#, c-format
+msgid "Disclosure options for %s:"
+msgstr "Quando mostrare '%s' a fine partita:"
 
 #. menu
-#: src/options.c:5783
+#: src/options.c:5806
 msgid "Never disclose, without prompting"
-msgstr "Non rivelare mai, senza chiedere"
+msgstr "Non mostrare mai, senza chiedere"
 
 #. menu
-#: src/options.c:5789
+#: src/options.c:5812
 msgid "Always disclose, without prompting"
-msgstr "Rivela sempre, senza chiedere"
+msgstr "Mostra sempre, senza chiedere"
 
 #. menu
-#: src/options.c:5796
+#: src/options.c:5819
 msgid "Always disclose, pick sort order from menu"
-msgstr "Rivela sempre, scegli l'ordinamento dal menu"
+msgstr "Mostra sempre, scegli l'ordinamento dal menu"
 
 #. menu
 #: src/options.c:5803
@@ -50637,6 +51815,11 @@ msgid "Prompt, with default answer of \"Ask\" to request sort menu"
 msgstr ""
 "Chiedi, con risposta predefinita \"Chiedi\" per ottenere il menu di "
 "ordinamento"
+
+#. menu
+#: src/options.c:5860
+msgid "How to highlight menu headings:"
+msgstr "Come evidenziare le intestazioni dei menu:"
 
 #. menu
 #: src/options.c:5872
@@ -50685,11 +51868,9 @@ msgid " 4 (on, phone-style layout, MSDOS compatible)"
 msgstr " 4 (attivato, stile telefono, compatibile MSDOS)"
 
 #. menu
-#: src/options.c:5968
+#: src/options.c:5992
 msgid "-1 (off, 'z' to move upper-left, 'y' to zap wands)"
-msgstr ""
-"-1 (disattivato, 'z' per muoversi in alto a sinistra, 'y' per usare le "
-"bacchette)"
+msgstr "-1 (disattivato, 'z' = in alto a sinistra, 'y' = usa una bacchetta)"
 
 #. menu
 #: src/options.c:5970
@@ -50715,6 +51896,11 @@ msgstr "Scegli il livello di ingombro:"
 #: src/options.c:6197
 msgid "Select run/travel display mode:"
 msgstr "Scegli come mostrare corsa e viaggio:"
+
+#. menu
+#: src/options.c:6235
+msgid "Select pet highlight attribute"
+msgstr "Scegli l'attributo per evidenziare gli animali domestici"
 
 #. menu
 #: src/options.c:6243
@@ -50748,12 +51934,36 @@ msgstr "schermo [riga,colonna]"
 msgid "none (no coordinates displayed)"
 msgstr "nessuna (nessuna coordinata mostrata)"
 
+#. buffer
+#. %1$d = 1, %2$d = 0, %3$d = COLNO - 1, %4$d = ROWNO - 1, %5$s = !flags.verbose ? "" : i18n_gettext("; column 0 unused, of...
+#: src/options.c:6328
+#, c-format
+msgid "map: upper-left: <%d,%d>, lower-right: <%d,%d>%s"
+msgstr "mappa: angoli opposti <%d,%d> e <%d,%d>%s"
+
+#. text
+#: src/options.c:6330
+msgid "; column 0 unused, off left edge"
+msgstr "; la colonna 0, a sinistra, non si usa"
+
 #. menu
 #: src/options.c:6308
 msgid "screen: row is offset to accommodate tty interface's use of top line"
 msgstr ""
 "schermo: la riga è sfalsata per tenere conto dell'uso della riga superiore "
 "da parte dell'interfaccia tty"
+
+#. text
+#: src/options.c:6337
+msgid "; column 80 is not used"
+msgstr "; la colonna 80 non si usa"
+
+#. buffer
+#. %1$d = 0 + 2, %2$d = 1, %3$d = ROWNO - 1 + 2, %4$d = COLNO - 1, %5$s = COL80ARG
+#: src/options.c:6342
+#, c-format
+msgid "screen: upper-left: [%02d,%02d], lower-right: [%d,%d]%s"
+msgstr "schermo: angoli opposti [%02d,%02d] e [%d,%d]%s"
 
 #. menu
 #: src/options.c:6320
@@ -50780,6 +51990,26 @@ msgstr "nella stessa area"
 msgid "Select location filtering when going for next/previous map position:"
 msgstr "Scegli il filtro per la posizione mappa successiva o precedente:"
 
+#. menu
+#: src/options.c:6426
+msgid "add new autopickup exception"
+msgstr "aggiungi una nuova eccezione per la raccolta automatica"
+
+#. menu
+#: src/options.c:6426
+msgid "list autopickup exceptions"
+msgstr "elenca le eccezioni per la raccolta automatica"
+
+#. menu
+#: src/options.c:6426
+msgid "remove existing autopickup exception"
+msgstr "togli un'eccezione per la raccolta automatica"
+
+#. menu
+#: src/options.c:6426 src/options.c:6501 src/options.c:6593
+msgid "exit this menu"
+msgstr "esci da questo menu"
+
 #. prompt
 #: src/options.c:6405
 msgid "What new autopickup exception pattern?"
@@ -50790,10 +52020,60 @@ msgstr "Quale nuovo schema di eccezione per la raccolta automatica?"
 msgid "Always pickup '<'; never pickup '>'"
 msgstr "Raccogli sempre '<'; non raccogliere mai '>'"
 
+#. menu
+#: src/options.c:6469
+msgid "List of autopickup exceptions"
+msgstr "Elenco delle eccezioni per la raccolta automatica"
+
+#. menu
+#: src/options.c:6469
+msgid "Remove which autopickup exceptions"
+msgstr "Quali eccezioni per la raccolta automatica vuoi togliere?"
+
+#. menu
+#: src/options.c:6501
+msgid "add new menucolor"
+msgstr "aggiungi un nuovo menucolor"
+
+#. menu
+#: src/options.c:6501
+msgid "list menucolors"
+msgstr "elenca i menucolor"
+
+#. menu
+#: src/options.c:6501
+msgid "remove existing menucolor"
+msgstr "togli un menucolor"
+
 #. prompt
 #: src/options.c:6489
 msgid "What new menucolor pattern?"
 msgstr "Quale nuovo schema per menucolor?"
+
+#. menu
+#: src/options.c:6565
+msgid "List of menu colors"
+msgstr "Elenco dei colori dei menu"
+
+#. menu
+#: src/options.c:6565
+msgid "Remove which menu colors"
+msgstr "Quali colori dei menu vuoi togliere?"
+
+#. menu
+#: src/options.c:6593
+msgid "add new message type"
+msgstr "aggiungi un nuovo tipo di messaggio"
+
+#. menu
+#: src/options.c:6593
+msgid "list message types"
+msgstr "elenca i tipi di messaggio"
+
+#. menu
+#: src/options.c:6593
+msgid "remove existing message type"
+msgstr "togli un tipo di messaggio"
 
 #: src/options.c:6497
 msgid "Error adding the menu color."
@@ -50803,6 +52083,16 @@ msgstr "Errore nell'aggiunta del colore del menu."
 #: src/options.c:6571
 msgid "What new message pattern?"
 msgstr "Quale nuovo schema per i messaggi?"
+
+#. menu
+#: src/options.c:6635
+msgid "List of message types"
+msgstr "Elenco dei tipi di messaggio"
+
+#. menu
+#: src/options.c:6635
+msgid "Remove which message types"
+msgstr "Quali tipi di messaggio vuoi togliere?"
 
 #: src/options.c:6578
 msgid "Error adding the message type."
@@ -50908,6 +52198,13 @@ msgstr "Non ripetere il messaggio"
 msgid "How to show the message"
 msgstr "Come mostrare il messaggio"
 
+#. buffer
+#: src/options.c:8457 src/options.c:8479 src/options.c:8501 src/options.c:8522
+#: src/options.c:8547 src/options.c:8573 src/options.c:8604
+#, c-format
+msgid "(%d currently set)"
+msgstr "(%d in uso)"
+
 #. menu
 #: src/options.c:8658
 msgid "hide help"
@@ -50917,6 +52214,11 @@ msgstr "nascondi la guida"
 #: src/options.c:8658
 msgid "show help"
 msgstr "mostra la guida"
+
+#. text
+#: src/options.c:8778
+msgid "  (for autopickup)"
+msgstr "  (per autopickup)"
 
 #. menu
 #: src/options.c:8676
@@ -50928,6 +52230,29 @@ msgstr ""
 #: src/options.c:8722
 msgid "Options"
 msgstr "Opzioni"
+
+#. buffer
+#. %1$s = allopt[k].name
+#. %1$s = allopt[opt_indx].name
+#: src/options.c:8819 src/options.c:9093
+#, c-format
+msgid "Set %s to what?"
+msgstr "Quale valore vuoi dare a %s?"
+
+#. text
+#: src/options.c:8939 src/options.c:8950
+msgid "For a brief explanation of how this works, type '?' to select"
+msgstr "Per una breve spiegazione di come funziona, premi '?' per scegliere"
+
+#. text
+#: src/options.c:8940 src/options.c:8950
+msgid "the next menu choice, then press <enter> or <return>."
+msgstr "la prossima voce del menu, poi <Invio>."
+
+#. text
+#: src/options.c:8942
+msgid "[To suppress this menu help, toggle off the 'cmdassist' option.]"
+msgstr "[Per non vedere questo aiuto disattiva l'opzione 'cmdassist'.]"
 
 #. menu
 #: src/options.c:8886
@@ -50960,10 +52285,147 @@ msgstr "Posizioni variabili del playground:"
 msgid "Set what options?"
 msgstr "Quali opzioni vuoi impostare?"
 
+#. text
+#: src/options.c:9227
+msgid "Return"
+msgstr "Invio"
+
+#. text
+#: src/options.c:9227
+msgid "Accept current choice(s) and dismiss menu"
+msgstr "Accetta le scelte fatte e chiudi il menu"
+
+#. text
+#: src/options.c:9228
+msgid "Enter"
+msgstr "Enter"
+
+#. text
+#: src/options.c:9228
+msgid "Same as Return"
+msgstr "Come Invio"
+
+#. text
+#: src/options.c:9229
+msgid "Space"
+msgstr "Spazio"
+
+#. text
+#: src/options.c:9229
+msgid "If not on last page, advance one page;"
+msgstr "Se questa non è l'ultima pagina, vai alla prossima;"
+
+#. text
+#: src/options.c:9230
+msgid "when on last page, treat like Return"
+msgstr "se è l'ultima, vale come Invio"
+
+#. text
+#: src/options.c:9231
+msgid "Escape"
+msgstr "Esc"
+
+#. text
+#: src/options.c:9231
+msgid "Cancel menu without making any choice(s)"
+msgstr "Chiudi il menu senza scegliere nulla"
+
 #. putstr
 #: src/options.c:9176
 msgid "Menu control keys:"
 msgstr "Tasti di controllo dei menu:"
+
+#. putstr
+#: src/options.c:9262
+msgid "           Whole  Current"
+msgstr "           Tutto   Pagina"
+
+#. putstr
+#: src/options.c:9263
+msgid "            Menu   Page"
+msgstr "           il menu attuale"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_SELECT_ALL)), %2$s = visctrl(get_menu_cmd_key(MENUCMD_SELECT_PAGE))
+#: src/options.c:9264
+#, c-format
+msgid "  Select     %-6s %s"
+msgstr "Seleziona    %-6s %s"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_INVERT_ALL)), %2$s = visctrl(get_menu_cmd_key(MENUCMD_INVERT_PAGE))
+#: src/options.c:9268
+#, c-format
+msgid "  Invert     %-6s %s"
+msgstr "Inverti      %-6s %s"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_ALL)), %2$s = visctrl(get_menu_cmd_key(MENUCMD_UNSELECT_PAGE))
+#: src/options.c:9272
+#, c-format
+msgid "Deselect     %-6s %s"
+msgstr "Deseleziona  %-6s %s"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_NEXT_PAGE))
+#: src/options.c:9277
+#, c-format
+msgid "   Go to     %-6s Next page"
+msgstr "Vai a        %-6s Pagina successiva"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_PREVIOUS_PAGE))
+#: src/options.c:9280
+#, c-format
+msgid "             %-6s Previous page"
+msgstr "             %-6s Pagina precedente"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_FIRST_PAGE))
+#: src/options.c:9283
+#, c-format
+msgid "             %-6s First page"
+msgstr "             %-6s Prima pagina"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_LAST_PAGE))
+#: src/options.c:9286
+#, c-format
+msgid "             %-6s Last page"
+msgstr "             %-6s Ultima pagina"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_SHIFT_RIGHT))
+#: src/options.c:9291
+#, c-format
+msgid "Pan view     %-6s Right (perm_invent only)"
+msgstr "Sposta       %-6s A destra (solo perm_invent)"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_SHIFT_LEFT))
+#: src/options.c:9294
+#, c-format
+msgid "             %-6s Left"
+msgstr "             %-6s A sinistra"
+
+#. buffer
+#. %1$s = visctrl(get_menu_cmd_key(MENUCMD_SEARCH))
+#: src/options.c:9300
+#, c-format
+msgid "  Search     %-6s Enter a target string and invert all matching entries"
+msgstr "Cerca        %-6s Scrivi un testo e inverti le voci che lo contengono"
+
+#. text
+#: src/options.c:9307
+msgid "   Other   "
+msgstr "Altro      "
+
+#. buffer
+#. %1$s = get_configfile()
+#: src/options.c:9628
+#, c-format
+msgid "Set options as OPTIONS=<options> in %s"
+msgstr "Imposta le opzioni con OPTIONS=<options> in %s"
 
 #. FRAGMENT?
 #. putstr
@@ -50990,6 +52452,12 @@ msgstr "-- per esempio, $ DEFINE NETHACKOPTIONS \"noautopickup,fruit:kumquat\""
 #: src/options.c:9555
 msgid "or press \"O\" while playing and use the menu."
 msgstr "oppure premi \"O\" durante il gioco e usa il menu."
+
+#. putstr
+#: src/options.c:9631
+msgid ""
+"Boolean options (which can be negated by prefixing them with '!' or \"no\"):"
+msgstr "Opzioni booleane (si negano scrivendo '!' oppure \"no\" davanti al nome):"
 
 #. putstr
 #: src/options.c:9574
@@ -51043,6 +52511,13 @@ msgstr "Per i dettagli, vedi la \"Guidebook\" di NetHack."
 #: src/pager.c:102
 msgid " or "
 msgstr " o "
+
+#. buffer
+#. %1$s = cbuf
+#: src/cmd.c:874
+#, c-format
+msgid "Extended Command: %s"
+msgstr "Comando esteso: %s"
 
 #. FRAGMENT?
 #. buffer
@@ -67609,6 +69084,16 @@ msgstr "%s sta ancora mangiando."
 msgid "Default Symbols"
 msgstr "Simboli predefiniti"
 
+#. menu
+#: src/symbols.c:1119
+msgid "Select rogue level symbol set:"
+msgstr "Scegli il set di simboli del livello Rogue:"
+
+#. menu
+#: src/symbols.c:1119
+msgid "Select symbol set:"
+msgstr "Scegli il set di simboli:"
+
 #. %1$s = SYMBOLS
 #: src/symbols.c:1140
 #, c-format
@@ -76636,6 +78121,11 @@ msgstr "%1$s è saldat%{1:o|a|i|e} %{your:a}2$s!"
 #, c-format
 msgid "%s are welded to your %s!"
 msgstr "%1$s sono saldat%{1:o|a|i|e} %{your:a}2$s!"
+
+#. text
+#: src/windows.c:1748
+msgid "All classes of objects"
+msgstr "Tutte le classi di oggetti"
 
 #. menu
 #: src/windows.c:1734
@@ -94224,6 +95714,31 @@ msgstr ""
 msgid "Autopickup: OFF."
 msgstr "Raccolta automatica: DISATTIVATA."
 
+#. text
+#: src/options.c:115 src/options.c:8729
+msgid "General"
+msgstr "Generali"
+
+#. text
+#: src/options.c:115 src/options.c:8729
+msgid "Behavior"
+msgstr "Comportamento"
+
+#. text
+#: src/options.c:115 src/options.c:8729
+msgid "Map"
+msgstr "Mappa"
+
+#. text
+#: src/options.c:115 src/options.c:8729
+msgid "Status"
+msgstr "Stato"
+
+#. text
+#: src/options.c:115 src/options.c:8729
+msgid "Advanced"
+msgstr "Avanzate"
+
 #. %1$s = Yname2(otmp), %2$s = color
 #: src/read.c:1233
 #, c-format
@@ -95416,7 +96931,7 @@ msgstr "\"Ops...\""
 
 #: src/symbols.c:1052
 msgid "There are no appropriate rogue level symbol sets available."
-msgstr "Non ci sono set di simboli adatti al livello rogue."
+msgstr "Non ci sono set di simboli adatti al livello Rogue."
 
 #: src/symbols.c:1055
 msgid "There are no appropriate primary symbol sets available."
@@ -96401,6 +97916,737 @@ msgid ""
 "Are you sure you wish to destroy the old game, rather than try to recover "
 "it? [yn] "
 msgstr "Vuoi davvero distruggere la vecchia partita invece di provare a recuperarla? [yn] "
+
+#. text
+#: include/optlist.h:120
+msgid "windowing system to use (should be specified first)"
+msgstr "sistema di finestre da usare (da indicare per primo)"
+
+#. text
+#: include/optlist.h:123
+msgid "normal play, non-scoring explore mode, or debug mode"
+msgstr "gioco normale, esplorazione senza punteggio o debug"
+
+#. text
+#: include/optlist.h:126
+msgid "your character's name (e.g., name:Merlin-W)"
+msgstr "il nome del tuo personaggio (es. name:Merlin-W)"
+
+#. text
+#: include/optlist.h:129
+msgid "your starting role (e.g., Barbarian, Valkyrie)"
+msgstr "il tuo ruolo iniziale (es. Barbarian, Valkyrie)"
+
+#. text
+#: include/optlist.h:132
+msgid "your starting race (e.g., Human, Elf)"
+msgstr "la tua razza iniziale (es. Human, Elf)"
+
+#. text
+#: include/optlist.h:135
+msgid "your starting gender (male or female)"
+msgstr "il tuo genere iniziale (male o female)"
+
+#. text
+#: include/optlist.h:138
+msgid "your starting alignment (lawful, neutral, or chaotic)"
+msgstr "l'allineamento iniziale (lawful, neutral o chaotic)"
+
+#. text
+#: include/optlist.h:149
+msgid "message window alignment"
+msgstr "posizione della finestra dei messaggi"
+
+#. text
+#: include/optlist.h:151
+msgid "status window alignment"
+msgstr "posizione della finestra di stato"
+
+#. text
+#: include/optlist.h:154
+msgid "alternative key handling"
+msgstr "gestione alternativa dei tasti"
+
+#. text
+#: include/optlist.h:157 include/optlist.h:528
+msgid "(not applicable)"
+msgstr "(non applicabile)"
+
+#. text
+#: include/optlist.h:187
+msgid "dig if moving and wielding a digging tool"
+msgstr "scava se ti muovi impugnando un attrezzo da scavo"
+
+#. text
+#: include/optlist.h:190
+msgid "walking into a door attempts to open it"
+msgstr "camminando contro una porta si tenta di aprirla"
+
+#. text
+#: include/optlist.h:193
+msgid "automatically pick up objects"
+msgstr "raccoglie da solo gli oggetti su cui passi"
+
+#. text
+#: include/optlist.h:196
+msgid "edit autopickup exceptions"
+msgstr "cambia le eccezioni per la raccolta automatica"
+
+#. text
+#: include/optlist.h:199
+msgid "fill empty quiver automatically when firing"
+msgstr "scagliando con la faretra vuota, la riempie da solo"
+
+#. text
+#: include/optlist.h:202
+msgid "action to take when encountering locked door or chest"
+msgstr "che cosa fare con una porta o cassa chiusa a chiave"
+
+#. text
+#: include/optlist.h:205
+msgid "use background color for some map hilighting"
+msgstr "usa il colore di sfondo per evidenziare la mappa"
+
+#. text
+#: include/optlist.h:226
+msgid "deprecated (use S_boulder in sym file instead)"
+msgstr "obsoleta (usa S_boulder nel file dei simboli)"
+
+#. text
+#: include/optlist.h:230
+msgid "name of your starting pet if it is a kitten"
+msgstr "il nome del tuo animale iniziale, se è un gattino"
+
+#. text
+#: include/optlist.h:242
+msgid "give help for errors on direction input"
+msgstr "aiuta con gli errori nelle direzioni"
+
+#. text
+#: include/optlist.h:245
+msgid "use color in map"
+msgstr "usa i colori nella mappa"
+
+#. text
+#: include/optlist.h:252
+msgid "email address for reporting"
+msgstr "indirizzo email per i rapporti di crash"
+
+#. text
+#: include/optlist.h:255
+msgid "your name for reporting"
+msgstr "il tuo nome per i rapporti di crash"
+
+#. text
+#: include/optlist.h:258
+msgid "length of longest url we can generate"
+msgstr "lunghezza massima degli url per i rapporti di crash"
+
+#. text
+#: include/optlist.h:263
+msgid "load curses display symbols into symset"
+msgstr "carica in symset i simboli di curses"
+
+#. text
+#: include/optlist.h:267
+msgid "use custom colors in map"
+msgstr "usa colori personalizzati nella mappa"
+
+#. text
+#: include/optlist.h:270
+msgid "use custom utf8 symbols in map"
+msgstr "usa simboli utf8 personalizzati nella mappa"
+
+#. text
+#: include/optlist.h:280
+msgid "load DECGraphics display symbols into symset"
+msgstr "carica in symset i simboli DECGraphics"
+
+#. text
+#: include/optlist.h:294
+msgid "the kinds of information to disclose at end of game"
+msgstr "le informazioni da mostrare alla fine della partita"
+
+#. text
+#: include/optlist.h:297
+msgid "name of your starting pet if it is a little dog"
+msgstr "il nome del tuo animale iniziale, se è un cagnolino"
+
+#. text
+#: include/optlist.h:300
+msgid "don't autopickup dropped items"
+msgstr "non raccoglie da solo gli oggetti lasciati da te"
+
+#. text
+#: include/optlist.h:303
+msgid "list of symbols to use in drawing the dungeon map"
+msgstr "elenco dei simboli per disegnare la mappa"
+
+#. text
+#: include/optlist.h:306
+msgid "list of symbols to use in drawing special effects"
+msgstr "elenco dei simboli per gli effetti speciali"
+
+#. text
+#: include/optlist.h:318
+msgid "fire-command tries to be helpful"
+msgstr "il comando fire cerca di aiutarti"
+
+#. text
+#: include/optlist.h:323
+msgid "font to use in the map window"
+msgstr "carattere della finestra della mappa"
+
+#. text
+#: include/optlist.h:325
+msgid "font to use in menus"
+msgstr "carattere dei menu"
+
+#. text
+#: include/optlist.h:328
+msgid "font to use in the message window"
+msgstr "carattere della finestra dei messaggi"
+
+#. text
+#: include/optlist.h:330
+msgid "size of the map font"
+msgstr "dimensione del carattere della mappa"
+
+#. text
+#: include/optlist.h:332
+msgid "size of the menu font"
+msgstr "dimensione del carattere dei menu"
+
+#. text
+#: include/optlist.h:334
+msgid "size of the message font"
+msgstr "dimensione del carattere dei messaggi"
+
+#. text
+#: include/optlist.h:336
+msgid "size of the status font"
+msgstr "dimensione del carattere dello stato"
+
+#. text
+#: include/optlist.h:338
+msgid "size of the text font"
+msgstr "dimensione del carattere dei testi"
+
+#. text
+#: include/optlist.h:340
+msgid "font to use in status window"
+msgstr "carattere della finestra di stato"
+
+#. text
+#: include/optlist.h:342
+msgid "font to use in text windows"
+msgstr "carattere delle finestre di testo"
+
+#. text
+#: include/optlist.h:347
+msgid "name of a fruit you enjoy eating"
+msgstr "il nome di un frutto che ti piace mangiare"
+
+#. text
+#: include/optlist.h:354
+msgid "set representation of a glyph to a unicode value and color"
+msgstr "dà a un glifo un carattere unicode e un colore"
+
+#. text
+#: include/optlist.h:378
+msgid "use highlight for pets"
+msgstr "evidenzia gli animali domestici"
+
+#. text
+#: include/optlist.h:381
+msgid "highlight piles of items"
+msgstr "evidenzia i mucchi di oggetti"
+
+#. text
+#: include/optlist.h:385
+msgid "a status highlighting rule (can occur multiple times)"
+msgstr "regola per evidenziare lo stato (anche più di una)"
+
+#. text
+#: include/optlist.h:388
+msgid "(not available)"
+msgstr "(non disponibile)"
+
+#. text
+#: include/optlist.h:392
+msgid "show colored bar for hit points"
+msgstr "mostra una barra colorata per i punti ferita"
+
+#. text
+#: include/optlist.h:395
+msgid "name of your starting pet if it is a pony"
+msgstr "il nome del tuo animale iniziale, se è un pony"
+
+#. text
+#: include/optlist.h:399
+msgid "load IBMGraphics display symbols into symset"
+msgstr "carica in symset i simboli IBMGraphics"
+
+#. text
+#: include/optlist.h:418
+msgid "language of the messages (needs lang_<code>.po)"
+msgstr "lingua dei messaggi (serve lang_<codice>.po)"
+
+#. text
+#: include/optlist.h:437
+msgid "map display mode under Windows"
+msgstr "modo di mostrare la mappa sotto Windows"
+
+#. text
+#: include/optlist.h:448
+msgid "deselect all items in a menu"
+msgstr "deseleziona tutte le voci di un menu"
+
+#. text
+#: include/optlist.h:451
+msgid "deselect all items on this page of a menu"
+msgstr "deseleziona tutte le voci di una pagina di un menu"
+
+#. text
+#: include/optlist.h:453
+msgid "jump to the first page in a menu"
+msgstr "va alla prima pagina di un menu"
+
+#. text
+#: include/optlist.h:455
+msgid "display style for menu headings"
+msgstr "stile delle intestazioni dei menu"
+
+#. text
+#: include/optlist.h:457
+msgid "invert all items in a menu"
+msgstr "inverte tutte le voci di un menu"
+
+#. text
+#: include/optlist.h:460
+msgid "invert all items on this page of a menu"
+msgstr "inverte tutte le voci di una pagina di un menu"
+
+#. text
+#: include/optlist.h:462
+msgid "jump to the last page in a menu"
+msgstr "va all'ultima pagina di un menu"
+
+#. text
+#: include/optlist.h:464
+msgid "go to the next menu page"
+msgstr "va alla pagina successiva di un menu"
+
+#. text
+#: include/optlist.h:467
+msgid "show object symbols in menus"
+msgstr "mostra i simboli degli oggetti nei menu"
+
+#. text
+#: include/optlist.h:478
+msgid "go to the previous menu page"
+msgstr "va alla pagina precedente di un menu"
+
+#. text
+#: include/optlist.h:480
+msgid "search for a menu item"
+msgstr "cerca una voce in un menu"
+
+#. text
+#: include/optlist.h:482
+msgid "select all items in a menu"
+msgstr "seleziona tutte le voci di un menu"
+
+#. text
+#: include/optlist.h:485
+msgid "select all items on this page of a menu"
+msgstr "seleziona tutte le voci di una pagina di un menu"
+
+#. text
+#: include/optlist.h:487
+msgid "pan current menu page left"
+msgstr "sposta a sinistra la pagina di un menu"
+
+#. text
+#: include/optlist.h:489
+msgid "pan current menu page right"
+msgstr "sposta a destra la pagina di un menu"
+
+#. text
+#: include/optlist.h:497
+msgid "change colors used in menus"
+msgstr "cambia i colori usati nei menu"
+
+#. text
+#: include/optlist.h:500
+msgid "experimental behavior of menu inverts"
+msgstr "comportamento sperimentale dell'inversione nei menu"
+
+#. text
+#: include/optlist.h:503
+msgid "user interface for object selection"
+msgstr "interfaccia per scegliere gli oggetti"
+
+#. text
+#: include/optlist.h:518
+msgid "list of symbols to use for monsters"
+msgstr "elenco dei simboli dei mostri"
+
+#. text
+#: include/optlist.h:521
+msgid "game receives click info from mouse"
+msgstr "il gioco riceve i clic del mouse"
+
+#. text
+#: include/optlist.h:525
+msgid "control of \"view previous message(s)\" (^P) behavior"
+msgstr "come ^P mostra i messaggi precedenti"
+
+#. text
+#: include/optlist.h:532
+msgid "number of top line messages to save"
+msgstr "quanti messaggi della prima riga conservare"
+
+#. text
+#: include/optlist.h:551
+msgid "use the number pad for movement"
+msgstr "usa il tastierino numerico per i movimenti"
+
+#. text
+#: include/optlist.h:554
+msgid "list of symbols to use for objects"
+msgstr "elenco dei simboli degli oggetti"
+
+#. text
+#: include/optlist.h:557
+msgid "the inventory order of the items in your pack"
+msgstr "l'ordine degli oggetti nel tuo inventario"
+
+#. text
+#: include/optlist.h:562
+msgid "palette (adjust an RGB color in palette (color/R-G-B)"
+msgstr "tavolozza (cambia un colore RGB: colore/R-G-B)"
+
+#. text
+#: include/optlist.h:566
+msgid "palette (00c/880/-fff is blue/yellow/reverse white)"
+msgstr "tavolozza (00c/880/-fff è blu/giallo/bianco inverso)"
+
+#. text
+#: include/optlist.h:572
+msgid "extra prompting in certain situations"
+msgstr "chiede una conferma in più in certe situazioni"
+
+#. text
+#: include/optlist.h:581
+msgid "what to show in persistent inventory window"
+msgstr "che cosa mostrare nella finestra fissa d'inventario"
+
+#. text
+#: include/optlist.h:583
+msgid "attributes for highlighting pets"
+msgstr "come evidenziare gli animali domestici"
+
+#. text
+#: include/optlist.h:586
+msgid "your preferred initial pet type"
+msgstr "il tipo di animale iniziale che preferisci"
+
+#. text
+#: include/optlist.h:589
+msgid "maximum burden picked up before prompt"
+msgstr "carico massimo da raccogliere senza chiedere"
+
+#. text
+#: include/optlist.h:592
+msgid "autopickup stolen items"
+msgstr "raccoglie da solo gli oggetti che ti hanno rubato"
+
+#. text
+#: include/optlist.h:595
+msgid "autopickup thrown items"
+msgstr "raccoglie da solo gli oggetti che hai lanciato"
+
+#. text
+#: include/optlist.h:598
+msgid "types of objects to pick up automatically"
+msgstr "tipi di oggetti da raccogliere da solo"
+
+#. text
+#: include/optlist.h:601
+msgid "threshold for \"there are many objects here\""
+msgstr "soglia per \"Ci sono molti oggetti qui\""
+
+#. text
+#: include/optlist.h:604
+msgid "choose character via dialog or prompts"
+msgstr "scegli il personaggio da una finestra o con domande"
+
+#. text
+#: include/optlist.h:614
+msgid "display prices you have seen for unidentified objects"
+msgstr "mostra i prezzi che hai visto per gli oggetti non identificati"
+
+#. text
+#: include/optlist.h:617
+msgid "previous weapon goes to secondary slot"
+msgstr "l'arma impugnata prima diventa quella secondaria"
+
+#. text
+#: include/optlist.h:642
+msgid "load a set of rogue display symbols from symbols file"
+msgstr "carica dal file dei simboli quelli del livello Rogue"
+
+#. text
+#: include/optlist.h:646
+msgid "display frequency when `running' or `travelling'"
+msgstr "ogni quanto mostrare la mappa se corri o viaggi"
+
+#. text
+#: include/optlist.h:658
+msgid "the parts of the score list you wish to see"
+msgstr "le parti della classifica che vuoi vedere"
+
+#. text
+#: include/optlist.h:661
+msgid "amount to scroll map when scroll_margin is reached"
+msgstr "di quanto scorre la mappa, raggiunto scroll_margin"
+
+#. text
+#: include/optlist.h:664
+msgid "scroll map when this far from the edge"
+msgstr "la mappa scorre a questa distanza dal bordo"
+
+#. text
+#: include/optlist.h:673
+msgid "show experience points in status line"
+msgstr "mostra i punti esperienza nella riga di stato"
+
+#. text
+#: include/optlist.h:676
+msgid "show your character by race rather than role"
+msgstr "mostra il tuo personaggio con la razza invece che con il ruolo"
+
+#. text
+#: include/optlist.h:680
+msgid "show current score in status line"
+msgstr "mostra il punteggio attuale nella riga di stato"
+
+#. text
+#: include/optlist.h:697
+msgid "preferred order when displaying discovered objects"
+msgstr "l'ordine in cui mostrare gli oggetti scoperti"
+
+#. text
+#: include/optlist.h:700
+msgid "sort object selection lists by description"
+msgstr "ordina per descrizione gli elenchi di oggetti"
+
+#. text
+#: include/optlist.h:706
+msgid "preferred order when displaying vanquished monsters"
+msgstr "l'ordine in cui mostrare i mostri sconfitti"
+
+#. text
+#: include/optlist.h:709
+msgid "soundlib interface to use (if any)"
+msgstr "interfaccia soundlib da usare (se c'è)"
+
+#. text
+#: include/optlist.h:721
+msgid "display sparkly effect when resisting magic"
+msgstr "mostra scintille quando qualcuno resiste alla magia"
+
+#. text
+#: include/optlist.h:736
+msgid "change status condition highlighting"
+msgstr "cambia come si evidenziano le condizioni di stato"
+
+#. text
+#: include/optlist.h:740
+msgid "0=no status highlighting, N=show highlights for N turns"
+msgstr "0=non evidenzia lo stato, N=lo evidenzia per N turni"
+
+#. text
+#: include/optlist.h:743
+msgid "change status line highlighting"
+msgstr "cambia come si evidenzia la riga di stato"
+
+#. text
+#: include/optlist.h:746
+msgid "highlight control"
+msgstr "controllo dell'evidenziazione"
+
+#. text
+#: include/optlist.h:749
+msgid "2 or 3 lines for status display"
+msgstr "2 o 3 righe per lo stato"
+
+#. text
+#: include/optlist.h:752
+msgid "override keystroke value"
+msgstr "cambia il valore di un tasto"
+
+#. text
+#: include/optlist.h:756
+msgid "suppress alerts about version-specific features"
+msgstr "non avvisa delle novità di questa versione"
+
+#. text
+#: include/optlist.h:759
+msgid "load a set of display symbols from symbols file"
+msgstr "carica un set di simboli dal file dei simboli"
+
+#. text
+#: include/optlist.h:761
+msgid "number of columns"
+msgstr "numero di colonne"
+
+#. text
+#: include/optlist.h:763
+msgid "number of rows"
+msgstr "numero di righe"
+
+#. text
+#: include/optlist.h:768
+msgid "name of tile file"
+msgstr "nome del file delle tile"
+
+#. text
+#: include/optlist.h:770
+msgid "height of tiles"
+msgstr "altezza delle tile"
+
+#. text
+#: include/optlist.h:772
+msgid "width of tiles"
+msgstr "larghezza delle tile"
+
+#. text
+#: include/optlist.h:778
+msgid "display game turns in status line"
+msgstr "mostra i turni di gioco nella riga di stato"
+
+#. text
+#: include/optlist.h:782
+msgid "use delay when pausing for display effects"
+msgstr "fa una pausa per gli effetti sullo schermo"
+
+#. text
+#: include/optlist.h:799
+msgid "list of symbols to use in drawing traps"
+msgstr "elenco dei simboli delle trappole"
+
+#. text
+#: include/optlist.h:826
+msgid "show more old messages at a time"
+msgstr "mostra più messaggi vecchi alla volta"
+
+#. text
+#: include/optlist.h:831
+msgid "extra information for 'showvers'"
+msgstr "altre informazioni per 'showvers'"
+
+#. text
+#: include/optlist.h:834
+msgid "method of video updating"
+msgstr "metodo di aggiornamento del video"
+
+#. text
+#: include/optlist.h:839
+msgid "color mappings for internal screen routines"
+msgstr "colori per le funzioni interne dello schermo"
+
+#. text
+#: include/optlist.h:842
+msgid "gray shades to map to black/gray/white"
+msgstr "toni di grigio da usare per nero/grigio/bianco"
+
+#. text
+#: include/optlist.h:846
+msgid "video width"
+msgstr "larghezza del video"
+
+#. text
+#: include/optlist.h:848
+msgid "video height"
+msgstr "altezza del video"
+
+#. text
+#: include/optlist.h:878
+msgid "display characters for warnings"
+msgstr "caratteri per i segnali di pericolo"
+
+#. text
+#: include/optlist.h:884
+msgid "show coordinates when auto-describing cursor position"
+msgstr "aggiunge le coordinate alla descrizione del cursore"
+
+#. text
+#: include/optlist.h:887
+msgid "filter coordinate locations when targeting next or previous"
+msgstr "filtra i punti quando passi al prossimo o precedente"
+
+#. text
+#: include/optlist.h:895
+msgid "0 (off), 1 (on), 2 (auto)"
+msgstr "0 (no), 1 (sì), 2 (automatico)"
+
+#. text
+#: include/optlist.h:898
+msgid "window processor to use"
+msgstr "interfaccia a finestre da usare"
+
+#. text
+#: include/optlist.h:902
+msgid "the foreground/background colors of windows"
+msgstr "i colori di testo e sfondo delle finestre"
+
+#. text
+#: dat/symbols:44
+msgid "same as default symbols, except '+' for corner walls"
+msgstr "come i predefiniti, ma con '+' agli angoli dei muri"
+
+#. text
+#: dat/symbols:58
+msgid "completely blank symbols"
+msgstr "simboli tutti vuoti"
+
+#. text
+#: dat/symbols:243 dat/symbols:690
+msgid "special line-drawing characters used for walls"
+msgstr "caratteri speciali per disegnare i muri"
+
+#. text
+#: dat/symbols:502
+msgid "rogue level color symbol set like Epyx Rogue"
+msgstr "simboli a colori del livello Rogue, come Epyx Rogue"
+
+#. text
+#: dat/symbols:612
+msgid "approximation of IBMgraphics using DECgraphics"
+msgstr "quasi come IBMgraphics, ma fatto con DECgraphics"
+
+#. text
+#: dat/symbols:827
+msgid "Enhanced with Unicode glyphs and 24-bit color"
+msgstr "arricchito con glifi Unicode e colori a 24 bit"
+
+#. text
+#: dat/symbols:924
+msgid "Enhanced with more Unicode glyphs and 24-bit color"
+msgstr "arricchito con altri glifi Unicode e colori a 24 bit"
+
+#. text
+#: dat/symbols:1025
+msgid "Amiga hack.font line-drawing and effect characters"
+msgstr "caratteri per linee ed effetti del font Amiga hack.font"
+
+#. text
+#: win/X11/winmenu.c:494 win/curses/cursdial.c:1616 win/tty/wintty.c:1788
+#: win/win32/mhmenu.c:1450
+msgid "Search for:"
+msgstr "Cerca:"
 
 #. a template i18n_obj.c applies
 #: src/i18n_obj.c:685
