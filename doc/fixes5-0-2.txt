@@ -29,6 +29,11 @@ in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 	state got re-enabled and that re-enabled status highlighting
 if slippery fingers was enabled as a status condition, it wasn't toggled on
 	and off properly when the actual condition changed
+accept 'q' response for #quit's "Really quit without saving?"
+#rub using a stack of lumps of royal jelly splits one off, then if the target
+	of #rub was ineligible or cancelled, attempting to merge it back into
+	the original stack failed and the lump became lost
+it was possible to panic in wizard mode by wishing for a wall at the map edge
 
 
 Platform- and/or Interface-Specific Fixes
@@ -54,6 +59,8 @@ Platform- and/or Interface-Specific New Features
 
 NetHack Community Patches (or Variation) Included
 -------------------------------------------------
+keep the check for divide-by-zero in rn2(), rnl(0, rnd() and d()
+	active on release builds (pr #1863 by K21971)
 
 
 Code Cleanup and Reorganization
