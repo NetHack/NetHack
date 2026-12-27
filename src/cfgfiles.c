@@ -1637,7 +1637,7 @@ config_error_done(void)
         char sysconf_name_always[BUFSZ];
 
         sysconf_name_always[0] = '\0';
-        if (config_error_data->source && *config_error_data->source
+        if (*config_error_data->source
             && !strcmp(config_error_data->source, "sysconf")) {
             Snprintf(sysconf_name_always, sizeof sysconf_name_always,
                      " (\"%s\")", configfile);
