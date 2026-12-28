@@ -1784,6 +1784,7 @@ getobj(
     boolean cntgiven = FALSE;
     boolean msggiven = FALSE;
     boolean oneloop = FALSE;
+    boolean prompt_fixup = (gc.current_container && !strcmp(word, "stash"));
     Loot *sortedinvent, *srtinv;
     struct _cmd_queue cq, *cmdq;
     boolean need_more_cq = FALSE;
@@ -1928,10 +1929,17 @@ getobj(
     }
     /* when stashing into a container, name it in the prompt */
     contbuf[0] = '\0';
-    if (gc.current_container && !strcmp(word, "stash"))
-        (void) safe_qbuf(contbuf, "What do you want to stash in ", "?",
-                         gc.current_container, doname, ansimpleoname,
-                         "it");
+    if (prompt_fixup) {
+        char stash_sfx[QBUFSZ];
+
+        if (flags.menu_style != MENU_TRADITIONAL)
+            Strcpy(stash_sfx, "? ");
+        else
+            Sprintf(stash_sfx, "? [%s or ?*]", buf);
+
+        (void) safe_qbuf(contbuf, "What do you want to stash in ", stash_sfx,
+                         gc.current_container, doname, ansimpleoname, "it");
+    }
     for (;;) {
         cnt = 0L;
         cntgiven = FALSE;
@@ -1952,8 +1960,10 @@ getobj(
         } else {
             if (!buf[0])
                 Strcat(qbuf, " [*]");
-            else
-                Sprintf(eos(qbuf), " [%s or ?*]", buf);
+            else if (!prompt_fixup)
+                /* "stash" has already appended choices with safe_qbuf() */
+                Snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
+                         " [%s or ?*]", buf);
             ilet = yn_function(qbuf, (char *) 0, '\0', FALSE);
         }
         if (digit(ilet)) {

@@ -34,6 +34,9 @@ accept 'q' response for #quit's "Really quit without saving?"
 	of #rub was ineligible or cancelled, attempting to merge it back into
 	the original stack failed and the lump became lost
 it was possible to panic in wizard mode by wishing for a wall at the map edge
+using the stash choice to store one item in a container which has been given
+	a very long name will overflow a prompt string buffer and cause an
+	arbitrary problem, likely a crash
 
 
 Platform- and/or Interface-Specific Fixes
