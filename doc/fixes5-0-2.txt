@@ -44,9 +44,9 @@ Platform- and/or Interface-Specific Fixes
 Qt: fix the 'about' dialog in qt_main.cpp when Qt is using wayland
 tty: due to an incorrect test, a build with TTY_PERM_INVENT was
 	calling docrt() everytime a pickup was done, even autopickup,
-	and that causing a lot of extra --more-- pauses, with no
-	beneficial results; now tests whether a pickup menu was
-	actually displayed first.
+	and that was causing a lot of extra --more-- pauses, with no
+	beneficial results; it now tests whether a pickup menu was
+	actually displayed first
 
 
 General New Features
