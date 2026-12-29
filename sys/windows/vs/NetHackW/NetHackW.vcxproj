@@ -279,6 +279,7 @@
     <ClCompile Include="$(WinWin32Dir)mhsplash.c" />
     <ClCompile Include="$(WinWin32Dir)mhstatus.c" />
     <ClCompile Include="$(WinWin32Dir)mhtext.c" />
+    <ClCompile Include="$(WinWin32Dir)mhtopbar.c" />
     <ClCompile Include="$(WinWin32Dir)mswproc.c" />
     <ClCompile Include="$(WinWin32Dir)NetHackW.c" />
     <ClCompile Include="$(SrcDir)sfbase.c" />
@@ -303,6 +304,7 @@
     <ClInclude Include="$(WinWin32Dir)mhstatus.h" />
     <ClInclude Include="$(WinWin32Dir)mhtext.h" />
     <ClInclude Include="$(WinWin32Dir)mhtheme.h" />
+    <ClInclude Include="$(WinWin32Dir)mhtopbar.h" />
     <ClInclude Include="$(WinWin32Dir)winMS.h" />
     <ClInclude Include="$(WinShareDir)uiview.h" />
     <ClInclude Include="$(IncDir)align.h" />

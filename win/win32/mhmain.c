@@ -16,6 +16,7 @@
 #include "mhstatus.h"
 #include "mhmsgwnd.h"
 #include "mhmap.h"
+#include "mhtopbar.h"
 
 typedef struct mswin_nethack_main_window {
     int mapAcsiiModeSave;
@@ -620,6 +621,10 @@ mswin_layout_main_window(HWND changed_child)
         /* set window positions */
         SetRect(&wnd_rect, client_rt.left, client_rt.top, client_rt.right,
                 client_rt.bottom);
+        if (mswin_topbar_height() > 0) {
+            mswin_topbar_place(client_rt.right);
+            wnd_rect.top += mswin_topbar_height();
+        }
         switch (iflags.wc_align_status) {
         case ALIGN_LEFT:
             status_size.cx = (wnd_rect.right - wnd_rect.left) / 4;
@@ -728,8 +733,9 @@ mswin_layout_main_window(HWND changed_child)
         GetNHApp()->rtInvenWindow.right = GetNHApp()->rtMenuWindow.right;
         GetNHApp()->rtInvenWindow.bottom = GetNHApp()->rtMenuWindow.bottom;
 
-        /* adjust map window size only if perm_invent is set */
-        if (iflags.perm_invent)
+        /* adjust map window size only if perm_invent is set (and the
+           panel isn't hidden) */
+        if (iflags.perm_invent && !iflags.hide_inventory)
             GetNHApp()->rtMapWindow.right = GetNHApp()->rtMenuWindow.left;
     }
 
@@ -750,6 +756,9 @@ mswin_layout_main_window(HWND changed_child)
 
             MoveWindow(GetNHApp()->windowlist[i].win, rt.left, rt.top,
                        rt.right - rt.left, rt.bottom - rt.top, TRUE);
+            if (iflags.perm_invent && i == WIN_INVEN)
+                ShowWindow(GetNHApp()->windowlist[i].win,
+                           iflags.hide_inventory ? SW_HIDE : SW_SHOW);
         }
     }
     if (IsWindow(changed_child))
@@ -1429,3 +1438,10 @@ nh_compose_unicode_screenshot(void)
     return retval;
 }
 #endif
+
+/* the menu entry for the map mode in use */
+int
+mswin_map_mode_menuid(void)
+{
+    return mapmode2menuid(iflags.wc_map_mode);
+}

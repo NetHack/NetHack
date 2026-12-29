@@ -38,9 +38,11 @@ void uiv_equip_slots(struct obj *slot[12]);
 uiv_color uiv_equip_edge(struct obj *);
 /* the context actions (uiv_actions(); 'moves' adds stairs) */
 struct uiv_action {
-    const char *label, *hint;
+    const char *label;
+    char hint[16]; /* the key, as shown */
     int key;
 };
+int uiv_cmd_key(const char *); /* key bound to an extended command */
 int uiv_actions(struct uiv_action *, int max, boolean moves);
 
 /* messages on the map (msg_overlay): newest at the bottom of the

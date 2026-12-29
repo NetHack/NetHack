@@ -9,6 +9,7 @@
  */
 
 #include "hack.h"
+#include "func_tab.h"
 #include "uiview.h"
 
 #include <math.h>
@@ -101,6 +102,36 @@ uiv_equip_edge(struct obj *o)
     return UIV_RGB(52, 58, 70);
 }
 
+/* the key bound to an extended command, or 0 */
+int
+uiv_cmd_key(const char *ecname)
+{
+    const struct ext_func_tab *ec;
+
+    for (ec = extcmdlist; ec->ef_txt; ++ec)
+        if (!strcmp(ec->ef_txt, ecname))
+            return (uchar) cmd_from_func(ec->ef_funct);
+    return 0;
+}
+
+/* add a button for a command, if a key is bound to it */
+static int
+uiv_add_action(struct uiv_action *act, int n, int max, const char *label,
+               const char *ecname)
+{
+    char buf[BUFSZ];
+    int key = uiv_cmd_key(ecname);
+
+    if (key && n < max) {
+        act[n].label = label;
+        act[n].key = key;
+        Snprintf(act[n].hint, sizeof act[n].hint, "%s",
+                 key2txt((uchar) key, buf));
+        n++;
+    }
+    return n;
+}
+
 /* what makes sense to do right where the hero stands and next to them
    (each a key to type); 'moves' includes going up or down stairs, which
    moves the hero. Search and Rest are always there. */
@@ -113,20 +144,15 @@ uiv_actions(struct uiv_action *act, int max, boolean moves)
     boolean food = FALSE, box = FALSE, door_closed = FALSE,
             door_open = FALSE, trap = FALSE;
 
-#define ADD(l, h, k) \
-    if (n < max) {                                                \
-        act[n].label = (l), act[n].hint = (h), act[n].key = (k);  \
-        n++;                                                      \
-    }
+#define ADD(l, cmd) n = uiv_add_action(act, n, max, (l), (cmd));
     if (!isok(u.ux, u.uy) || u.uswallow)
         goto always;
     typ = levl[u.ux][u.uy].typ;
     if (moves && (st = stairway_at(u.ux, u.uy)) != 0) {
-        ADD(st->up ? "Go up" : "Go down", st->up ? "<" : ">",
-            st->up ? '<' : '>')
+        ADD(st->up ? "Go up" : "Go down", st->up ? "up" : "down")
     }
     if (OBJ_AT(u.ux, u.uy) && !Levitation) {
-        ADD("Pick up", ",", ',')
+        ADD("Pick up", "pickup")
         for (o = svl.level.objects[u.ux][u.uy]; o; o = o->nexthere) {
             if (o->oclass == FOOD_CLASS)
                 food = TRUE;
@@ -134,16 +160,16 @@ uiv_actions(struct uiv_action *act, int max, boolean moves)
                 box = TRUE;
         }
         if (food)
-            ADD("Eat", "e", 'e')
+            ADD("Eat", "eat")
         if (box)
-            ADD("Loot", "M-l", M('l'))
+            ADD("Loot", "loot")
     }
     if (IS_FOUNTAIN(typ) || IS_SINK(typ))
-        ADD("Quaff", "q", 'q')
+        ADD("Quaff", "quaff")
     if (IS_ALTAR(typ))
-        ADD("Offer", "M-o", M('o'))
+        ADD("Offer", "offer")
     if (IS_THRONE(typ))
-        ADD("Sit", "M-s", M('s'))
+        ADD("Sit", "sit")
     for (dx = -1; dx <= 1; dx++)
         for (dy = -1; dy <= 1; dy++) {
             int x = u.ux + dx, y = u.uy + dy;
@@ -163,14 +189,14 @@ uiv_actions(struct uiv_action *act, int max, boolean moves)
                 trap = TRUE;
         }
     if (door_closed)
-        ADD("Open", "o", 'o')
+        ADD("Open", "open")
     if (door_open)
-        ADD("Close", "c", 'c')
+        ADD("Close", "close")
     if (trap)
-        ADD("Disarm", "M-u", M('u'))
+        ADD("Disarm", "untrap")
  always:
-    ADD("Search", "s", 's')
-    ADD("Rest", ".", '.')
+    ADD("Search", "search")
+    ADD("Rest", "wait")
 #undef ADD
     return n;
 }

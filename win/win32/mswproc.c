@@ -29,6 +29,7 @@
 #include "mhmain.h"
 #include "mhfont.h"
 #include "mhtheme.h"
+#include "mhtopbar.h"
 #include "../share/uiview.h"
 #include "resource.h"
 #undef MSWPROC_C
@@ -339,6 +340,9 @@ mswin_init_nhwindows(int *argc, char **argv)
                             &status_bg_brush, &status_bg_color);
     mswin_color_from_string(iflags.wcolors[wcolor_text].bg,
                             &text_bg_brush, &text_bg_color);
+
+    mswin_topbar_init(GetNHApp()->hMainWnd);
+    mswin_layout_main_window(NULL);
 
     if (iflags.wc_splash_screen)
         mswin_display_splash_window(FALSE);
@@ -1648,6 +1652,15 @@ mswin_nh_poskey(coordxy *x, coordxy *y, int *mod)
 
     logDebug("mswin_nh_poskey()\n");
 
+    {
+        /* the inventory panel may have been hidden in the options menu */
+        static boolean hidden;
+
+        if (hidden != iflags.hide_inventory) {
+            hidden = iflags.hide_inventory;
+            mswin_layout_main_window(NULL);
+        }
+    }
     if (iflags.action_buttons && WIN_STATUS != WIN_ERR) /* stairs, doors */
         InvalidateRect(mswin_hwnd_from_winid(WIN_STATUS), NULL, FALSE);
 
