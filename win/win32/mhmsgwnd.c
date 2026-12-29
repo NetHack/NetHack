@@ -6,10 +6,16 @@
 #include "mhmsgwnd.h"
 #include "mhmsg.h"
 #include "mhfont.h"
+#include "mhtheme.h"
+#include "../share/uiview.h"
 
 #define MSG_WRAP_TEXT
 
 #define MSG_VISIBLE_LINES max(iflags.wc_vary_msgcount, 1)
+
+/* set while a restored game's saved message history is replayed into
+   this window, so those lines count as old ones */
+boolean mswin_msg_restoring = FALSE;
 #define MSG_LINES (int) min(iflags.msg_history, MAX_MSG_HISTORY)
 #define MAXWINDOWTEXT TBUFSZ
 
@@ -21,7 +27,25 @@
 struct window_line {
     int attr;
     char text[MAXWINDOWTEXT + 1];
+    long turn;       /* the turn it arrived on */
+    COLORREF hl;     /* its highlight colour (valid if 'has_hl') */
+    boolean has_hl;
 };
+
+/* a message worth picking out gets a colour: a MSGTYPE "stop" message
+   gold, traps orange, anything matching a menucolor its colour, and
+   "You see here" teal */
+static boolean
+th_msg_highlight(const char *text, COLORREF *c)
+{
+    uiv_color uc;
+
+    /* uiview's colours are COLORREFs */
+    if (!uiv_msg_highlight(text, &uc))
+        return FALSE;
+    *c = (COLORREF) uc;
+    return TRUE;
+}
 
 typedef struct mswin_nethack_message_window {
     size_t max_text;
@@ -282,6 +306,9 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
             data->window_text[MSG_LINES - 1].text[newend] = '\0';
         } else {
             if (can_append_text(hWnd, msg_data->attr, msg_data->text)) {
+                if (!data->window_text[MSG_LINES - 1].has_hl)
+                    data->window_text[MSG_LINES - 1].has_hl = th_msg_highlight(
+                        msg_data->text, &data->window_text[MSG_LINES - 1].hl);
                 strncat(data->window_text[MSG_LINES - 1].text, "  ",
                         MAXWINDOWTEXT
                             - strlen(data->window_text[MSG_LINES - 1].text));
@@ -348,6 +375,10 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 
                 /* append new text to the end of the array */
                 data->window_text[MSG_LINES - 1].attr = msg_data->attr;
+                data->window_text[MSG_LINES - 1].turn =
+                    mswin_msg_restoring ? -1000000L : svm.moves;
+                data->window_text[MSG_LINES - 1].has_hl = th_msg_highlight(
+                    msg_data->text, &data->window_text[MSG_LINES - 1].hl);
                 strncpy(data->window_text[MSG_LINES - 1].text, msg_data->text,
                         MAXWINDOWTEXT);
 
@@ -358,6 +389,11 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 
         /* reset V-scroll position to display new text */
         data->yPos = data->yMax;
+
+        /* a restored game's old messages are only stored; they're shown
+           once, when they're all in */
+        if (mswin_msg_restoring)
+            break;
 
         ZeroMemory(&si, sizeof(si));
         si.cbSize = sizeof(si);
@@ -650,6 +686,8 @@ onPaint(HWND hWnd)
             wbuf[SIZE(wbuf) - 1] = '\0';
             wlen = _tcslen(wbuf);
             setMsgTextColor(hdc, i < (MSG_LINES - data->lines_last_turn));
+            if (data->window_text[i].has_hl)
+                SetTextColor(hdc, data->window_text[i].hl);
 #ifdef MSG_WRAP_TEXT
             /* Find out how large the bounding rectangle of the text is */
             DrawText(hdc, wbuf, wlen, &draw_rt,
@@ -707,6 +745,20 @@ onPaint(HWND hWnd)
 #endif
             SelectObject(hdc, oldFont);
             y -= draw_rt.bottom - draw_rt.top;
+            if (i > 0 && *data->window_text[i].text
+                && *data->window_text[i - 1].text
+                && data->window_text[i - 1].turn
+                       != data->window_text[i].turn) {
+                /* a new turn starts below this rule */
+                HBRUSH rule = CreateSolidBrush(
+                    th_mix(message_bg_color, message_fg_color, 18));
+                RECT r;
+
+                SetRect(&r, draw_rt.left, y, client_rt.right - data->xChar,
+                        y + 1);
+                FillRect(hdc, &r, rule);
+                DeleteObject(rule);
+            }
         }
     }
     SetTextColor(hdc, OldFg);
@@ -795,6 +847,16 @@ can_append_text(HWND hWnd, int attr, const char *text)
     /* cannot append if lines_not_seen is 0 (beginning of the new turn */
     if (data->lines_not_seen == 0)
         return FALSE;
+
+    /* a message isn't merged into a line coloured differently */
+    {
+        COLORREF c = 0;
+        boolean hl = th_msg_highlight(text, &c);
+
+        if (hl != data->window_text[MSG_LINES - 1].has_hl
+            || (hl && c != data->window_text[MSG_LINES - 1].hl))
+            return FALSE;
+    }
 
     /* cannot append text with different attributes */
     if (data->window_text[MSG_LINES - 1].attr != attr)

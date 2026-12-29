@@ -12,4 +12,6 @@
 HWND mswin_init_message_window(void);
 void mswin_message_window_size(HWND hWnd, LPSIZE sz);
 
+extern boolean mswin_msg_restoring;
+
 #endif /* MSWINMessageWindow_h */

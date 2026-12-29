@@ -302,6 +302,7 @@
     <ClInclude Include="$(WinWin32Dir)mhsplash.h" />
     <ClInclude Include="$(WinWin32Dir)mhstatus.h" />
     <ClInclude Include="$(WinWin32Dir)mhtext.h" />
+    <ClInclude Include="$(WinWin32Dir)mhtheme.h" />
     <ClInclude Include="$(WinWin32Dir)winMS.h" />
     <ClInclude Include="$(WinShareDir)uiview.h" />
     <ClInclude Include="$(IncDir)align.h" />

@@ -28,6 +28,8 @@
 #include "mhrip.h"
 #include "mhmain.h"
 #include "mhfont.h"
+#include "mhtheme.h"
+#include "../share/uiview.h"
 #include "resource.h"
 #undef MSWPROC_C
 
@@ -52,6 +54,8 @@ logDebug(const char *fmt, ...)
 #endif
 
 static void mswin_main_loop(void);
+static void mswin_apply_theme(void);
+static uiv_color mswin_uiv_color(int);
 static BOOL initMapTiles(void);
 static void mswin_color_from_string(char *colorstring, HBRUSH *brushptr,
                                     COLORREF *colorptr);
@@ -81,6 +85,75 @@ COLORREF message_fg_color = RGB(0xFF, 0xFF, 0xFF);
 
 strbuf_t raw_print_strbuf = { 0 };
 color_attr mswin_menu_promptstyle = { NO_COLOR, ATR_NONE };
+
+const COLORREF mswin_default_mapcolors[CLR_MAX] = {
+    RGB(0x55, 0x55, 0x55), /* CLR_BLACK */
+    RGB(0xFF, 0x00, 0x00), /* CLR_RED */
+    RGB(0x00, 0x80, 0x00), /* CLR_GREEN */
+    RGB(0xA5, 0x2A, 0x2A), /* CLR_BROWN */
+    RGB(0x00, 0x00, 0xFF), /* CLR_BLUE */
+    RGB(0xFF, 0x00, 0xFF), /* CLR_MAGENTA */
+    RGB(0x00, 0xFF, 0xFF), /* CLR_CYAN */
+    RGB(0xC0, 0xC0, 0xC0), /* CLR_GRAY */
+    RGB(0xFF, 0xFF, 0xFF), /* NO_COLOR */
+    RGB(0xFF, 0xA5, 0x00), /* CLR_ORANGE */
+    RGB(0x00, 0xFF, 0x00), /* CLR_BRIGHT_GREEN */
+    RGB(0xFF, 0xFF, 0x00), /* CLR_YELLOW */
+    RGB(0x00, 0xC0, 0xFF), /* CLR_BRIGHT_BLUE */
+    RGB(0xFF, 0x80, 0xFF), /* CLR_BRIGHT_MAGENTA */
+    RGB(0x80, 0xFF, 0xFF), /* CLR_BRIGHT_CYAN */
+    RGB(0xFF, 0xFF, 0xFF)  /* CLR_WHITE */
+};
+
+/* the game's colours retuned for dark panels */
+const COLORREF th_palette[CLR_MAX] = {
+    RGB(100, 106, 120), /* CLR_BLACK: a dim grey, still visible */
+    RGB(235, 84, 76),   /* CLR_RED */
+    RGB(104, 200, 98),  /* CLR_GREEN */
+    RGB(186, 128, 72),  /* CLR_BROWN */
+    RGB(96, 136, 245),  /* CLR_BLUE */
+    RGB(200, 104, 224), /* CLR_MAGENTA */
+    RGB(72, 200, 212),  /* CLR_CYAN */
+    RGB(196, 200, 210), /* CLR_GRAY */
+    RGB(222, 226, 233), /* NO_COLOR */
+    RGB(242, 152, 62),  /* CLR_ORANGE */
+    RGB(132, 236, 120), /* CLR_BRIGHT_GREEN */
+    RGB(242, 222, 96),  /* CLR_YELLOW */
+    RGB(116, 172, 255), /* CLR_BRIGHT_BLUE */
+    RGB(242, 134, 242), /* CLR_BRIGHT_MAGENTA */
+    RGB(134, 234, 246), /* CLR_BRIGHT_CYAN */
+    RGB(246, 247, 251)  /* CLR_WHITE */
+};
+
+static void
+mswin_theme_color(COLORREF c, HBRUSH *brushptr, COLORREF *colorptr)
+{
+    if (*brushptr)
+        DeleteObject(*brushptr);
+    *brushptr = CreateSolidBrush(c);
+    *colorptr = c;
+}
+
+static uiv_color
+mswin_uiv_color(int c)
+{
+    return (uiv_color) nhcolor_to_RGB(c);
+}
+
+/* the dark theme: every text window gets the same panel and ink, unless
+   windowcolors says otherwise */
+static void
+mswin_apply_theme(void)
+{
+    mswin_theme_color(TH_TEXT, &menu_fg_brush, &menu_fg_color);
+    mswin_theme_color(TH_TEXT, &message_fg_brush, &message_fg_color);
+    mswin_theme_color(TH_TEXT, &status_fg_brush, &status_fg_color);
+    mswin_theme_color(TH_TEXT, &text_fg_brush, &text_fg_color);
+    mswin_theme_color(TH_BG_PANEL, &menu_bg_brush, &menu_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &message_bg_brush, &message_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &status_bg_brush, &status_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &text_bg_brush, &text_bg_color);
+}
 
 /* Interface definition, for windows.c */
 struct window_procs mswin_procs = {
@@ -243,6 +316,13 @@ mswin_init_nhwindows(int *argc, char **argv)
             | WC_FONTSIZ_TEXT | WC_VARY_MSGCOUNT,
         set_in_game);
 
+    {
+        /* the menu colours and highlights use NetHackW's palette */
+        static const struct uiv_hooks hooks = { mswin_uiv_color };
+
+        uiv_init(&hooks);
+    }
+    mswin_apply_theme(); /* first, so windowcolors overrides it */
     mswin_color_from_string(iflags.wcolors[wcolor_menu].fg,
                             &menu_fg_brush, &menu_fg_color);
     mswin_color_from_string(iflags.wcolors[wcolor_message].fg,
@@ -2222,14 +2302,22 @@ mswin_putmsghistory(const char *msg, boolean restoring)
 
     UNREFERENCED_PARAMETER(restoring);
 
-    if (!msg)
-        return; /* end of message history restore */
+    if (!msg) { /* end of message history restore */
+        /* show it once, now it's all in */
+        HWND mw = mswin_hwnd_from_winid(WIN_MESSAGE);
+
+        if (mw && IsWindow(mw))
+            InvalidateRect(mw, NULL, TRUE);
+        return;
+    }
     save_sound_opt = GetNHApp()->bNoSounds;
     GetNHApp()->bNoSounds =
         TRUE; /* disable sounds while restoring message history */
+    mswin_msg_restoring = TRUE; /* these are old news */
     mswin_putstr_ex(WIN_MESSAGE, ATR_NONE, msg, 0);
     clear_nhwindow(WIN_MESSAGE); /* it is in fact end-of-turn indication so
                                     each message will print on the new line */
+    mswin_msg_restoring = FALSE;
     GetNHApp()->bNoSounds = save_sound_opt; /* restore sounds option */
 }
 
@@ -2499,24 +2587,6 @@ mswin_read_reg(void)
     DWORD safe_buf;
     char keystring[MAX_PATH];
     int i;
-    COLORREF default_mapcolors[CLR_MAX] = {
-        RGB(0x55, 0x55, 0x55), /* CLR_BLACK */
-        RGB(0xFF, 0x00, 0x00), /* CLR_RED */
-        RGB(0x00, 0x80, 0x00), /* CLR_GREEN */
-        RGB(0xA5, 0x2A, 0x2A), /* CLR_BROWN */
-        RGB(0x00, 0x00, 0xFF), /* CLR_BLUE */
-        RGB(0xFF, 0x00, 0xFF), /* CLR_MAGENTA */
-        RGB(0x00, 0xFF, 0xFF), /* CLR_CYAN */
-        RGB(0xC0, 0xC0, 0xC0), /* CLR_GRAY */
-        RGB(0xFF, 0xFF, 0xFF), /* NO_COLOR */
-        RGB(0xFF, 0xA5, 0x00), /* CLR_ORANGE */
-        RGB(0x00, 0xFF, 0x00), /* CLR_BRIGHT_GREEN */
-        RGB(0xFF, 0xFF, 0x00), /* CLR_YELLOW */
-        RGB(0x00, 0xC0, 0xFF), /* CLR_BRIGHT_BLUE */
-        RGB(0xFF, 0x80, 0xFF), /* CLR_BRIGHT_MAGENTA */
-        RGB(0x80, 0xFF, 0xFF), /* CLR_BRIGHT_CYAN */
-        RGB(0xFF, 0xFF, 0xFF)  /* CLR_WHITE */
-    };
 
     sprintf(keystring, "%s\\%s\\%s\\%s", CATEGORYKEY, COMPANYKEY, PRODUCTKEY,
             SETTINGSKEY);
@@ -2528,7 +2598,7 @@ mswin_read_reg(void)
     GetNHApp()->regNetHackMode = TRUE;
 
     for (i = 0; i < CLR_MAX; i++)
-        GetNHApp()->regMapColors[i] = default_mapcolors[i];
+        GetNHApp()->regMapColors[i] = mswin_default_mapcolors[i];
 
     if (RegOpenKeyEx(HKEY_CURRENT_USER, keystring, 0, KEY_READ, &key)
         != ERROR_SUCCESS)

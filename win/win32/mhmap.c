@@ -7,6 +7,7 @@
 #include "winos.h"
 
 #include "mhfont.h"
+#include "mhtheme.h"
 #include "mhinput.h"
 #include "mhmap.h"
 #include "mhmsg.h"
@@ -1325,7 +1326,11 @@ nhglyph2charcolor(short g, uchar *ch, int *color)
 COLORREF
 nhcolor_to_RGB(int c)
 {
-    if (c >= 0 && c < CLR_MAX)
-        return GetNHApp()->regMapColors[c];
+    if (c >= 0 && c < CLR_MAX) {
+        COLORREF cl = GetNHApp()->regMapColors[c];
+
+        /* the theme's colour, unless the player changed this one */
+        return (cl == mswin_default_mapcolors[c]) ? th_palette[c] : cl;
+    }
     return RGB(0x00, 0x00, 0x00);
 }

@@ -709,7 +709,8 @@ ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
 	$(MSWIN)mhinput.h $(MSWIN)mhmain.h $(MSWIN)mhmap.h $(MSWIN)mhmenu.h \
 	$(MSWIN)mhmsg.h $(MSWIN)mhmsgwnd.h $(MSWIN)mhrip.h \
 	$(MSWIN)mhsplash.h $(MSWIN)mhstatus.h \
-	$(MSWIN)mhtext.h $(MSWIN)resource.h $(MSWIN)winMS.h
+	$(MSWIN)mhtext.h $(MSWIN)mhtheme.h $(MSWIN)resource.h \
+	$(MSWIN)winMS.h $(WSHR)uiview.h
 
 #RANDOMGUI = $(OBJGUI)random.o
 MDLIBGUI  = $(OBJGUI)mdlib.o
@@ -2216,15 +2217,15 @@ $(OBJGUI)windmain.o: $(MSWSYS)windmain.c $(WINDHDR) $(HACK_H)
 
 $(OBJGUI)mhaskyn.o: $(MSWIN)mhaskyn.c $(MSWIN)$(@B).h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhdlg.o: $(MSWIN)mhdlg.c $(MSWIN)$(@B).h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
-$(OBJGUI)mhfont.o: $(MSWIN)mhfont.c $(MSWIN)$(@B).h $(WINDHDR) $(HACK_H)
+$(OBJGUI)mhfont.o: $(MSWIN)mhfont.c $(MSWIN)$(@B).h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhinput.o: $(MSWIN)mhinput.c $(MSWIN)$(@B).h $(MSWIN)winMS.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmain.o: $(MSWIN)mhmain.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmap.o: $(MSWIN)mhmap.c $(MSWIN)$(@B).h $(MSWIN)mhfont.h $(MSWIN)mhinput.h \
-		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhmenu.o: $(MSWIN)mhmenu.c $(MSWIN)$(@B).h $(MSWIN)mhmain.h $(MSWIN)mhmsg.h \
-		$(MSWIN)mhfont.h $(MSWIN)mhdlg.h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)mhfont.h $(MSWIN)mhdlg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhmsgwnd.o: $(MSWIN)mhmsgwnd.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
-		$(MSWIN)winMS.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)winMS.h $(WINDHDR) $(MSWIN)mhtheme.h $(WSHR)uiview.h $(HACK_H)
 $(OBJGUI)mhrip.o: $(MSWIN)mhrip.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(MSWIN)resource.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhsplash.o: $(MSWIN)mhsplash.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \

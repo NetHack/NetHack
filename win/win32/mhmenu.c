@@ -11,6 +11,13 @@
 #include "mhmsg.h"
 #include "mhfont.h"
 #include "mhdlg.h"
+#include "mhtheme.h"
+
+/* shades of the menu's own colours, and the accent unless windowcolors
+   chose the menu's text colour */
+#define MENU_SHADE(pct) th_mix(menu_bg_color, menu_fg_color, pct)
+#define MENU_ACCENT \
+    (iflags.wcolors[wcolor_menu].fg ? menu_fg_color : TH_ACCENT)
 
 #define MENU_MARGIN 0
 #define NHMENU_STR_SIZE BUFSZ
@@ -1009,6 +1016,8 @@ onMeasureItem(HWND hWnd, WPARAM wParam, LPARAM lParam)
         int map_y = 16;  /* leave it at the default size, unless
                            * we are actually showing the larger
                            * icons in the menu */
+
+        map_y = (int) (24 * win10_monitor_scale(hWnd)) + 4; /* airy rows */
         if (NHMENU_HAS_GLYPH(data->menui.menu.items[i])
             && !IS_MAP_ASCII(iflags.wc_map_mode)) {
             lpmis->itemHeight =
@@ -1047,8 +1056,9 @@ onDrawItem(HWND hWnd, WPARAM wParam, LPARAM lParam)
     int column;
     int spacing = 0;
     double monitorScale = win10_monitor_scale(hWnd);
-    int tileXScaled = (int) (TILE_X * monitorScale);
-    int tileYScaled = (int) (TILE_Y * monitorScale);
+    int tileXScaled = (int) (24 * monitorScale); /* item tiles at 1.5x */
+    int tileYScaled = (int) (24 * monitorScale);
+    boolean heading;
 
     UNREFERENCED_PARAMETER(wParam);
 
@@ -1076,47 +1086,95 @@ onDrawItem(HWND hWnd, WPARAM wParam, LPARAM lParam)
     if (item->color != NO_COLOR)
         (void) SetTextColor(lpdis->hDC, nhcolor_to_RGB(item->color));
 
+    heading = (!NHMENU_IS_SELECTABLE(*item) && item->attr != ATR_NONE
+               && item->color == NO_COLOR);
+
+    /* group headings get a band and the accent colour */
+    if (heading) {
+        HBRUSH band = CreateSolidBrush(MENU_SHADE(8)),
+               line = CreateSolidBrush(MENU_SHADE(18));
+        RECT r = lpdis->rcItem;
+
+        FillRect(lpdis->hDC, &r, band);
+        r.top = r.bottom - 1;
+        FillRect(lpdis->hDC, &r, line);
+        DeleteObject(band);
+        DeleteObject(line);
+        SetBkColor(lpdis->hDC, MENU_SHADE(8));
+        SetTextColor(lpdis->hDC, MENU_ACCENT);
+    }
+
     GetTextMetrics(lpdis->hDC, &tm);
     spacing = tm.tmAveCharWidth;
 
     /* set initial offset */
-    x = lpdis->rcItem.left + 1;
+    x = lpdis->rcItem.left + max(8, spacing);
 
     /* print check mark and letter */
     if (NHMENU_IS_SELECTABLE(*item)) {
         char buf[2];
         if (data->how != PICK_NONE) {
-            HBITMAP bmpCheck;
-            HBITMAP bmpSaved;
+            /* a flat check box (gold when picked, part
+               filled when a count is picked) */
+            int bs = max(10, tm.tmHeight * 3 / 5);
+            int by = (lpdis->rcItem.bottom + lpdis->rcItem.top - bs) / 2;
+            HBRUSH edge = CreateSolidBrush(MENU_SHADE(30));
+            RECT b;
 
-            switch (item->count) {
-            case -1:
-                bmpCheck = data->bmpChecked;
-                break;
-            case 0:
-                bmpCheck = data->bmpNotChecked;
-                break;
-            default:
-                bmpCheck = data->bmpCheckedCount;
-                break;
+            SetRect(&b, x, by, x + bs, by + bs);
+            FrameRect(lpdis->hDC, &b, edge);
+            if (item->count != 0) {
+                HBRUSH fill = CreateSolidBrush(MENU_ACCENT);
+
+                InflateRect(&b, -2, -2);
+                if (item->count > 0)
+                    b.top = b.bottom - (b.bottom - b.top) / 2;
+                FillRect(lpdis->hDC, &b, fill);
+                DeleteObject(fill);
             }
-
-            y = (lpdis->rcItem.bottom + lpdis->rcItem.top - tileYScaled) / 2;
-            bmpSaved = SelectBitmap(data->bmpDC, bmpCheck);
-            StretchBlt(lpdis->hDC, x, y, tileXScaled, tileYScaled,
-                data->bmpDC, 0, 0,  CHECK_WIDTH, CHECK_HEIGHT, SRCCOPY);
-            SelectObject(data->bmpDC, bmpSaved);
+            DeleteObject(edge);
+            x += bs + spacing;
         }
 
-        x += tileXScaled + spacing;
-
         if (item->accelerator != 0) {
+            COLORREF ink = GetTextColor(lpdis->hDC);
+
             buf[0] = item->accelerator;
             buf[1] = '\x0';
             SetRect(&drawRect, x, lpdis->rcItem.top, lpdis->rcItem.right,
                     lpdis->rcItem.bottom);
+            HGDIOBJ prevFont = NULL;
+
+            SetTextColor(lpdis->hDC, MENU_SHADE(62));
+            if (!(iflags.wc_font_menu && *iflags.wc_font_menu)) {
+                /* the letter in a font where l, I and 1 (and O and 0)
+                   can't be mistaken for each other the way they can in
+                   the interface font */
+                static HFONT accFont;
+                static int accHeight;
+
+                if (!accFont || accHeight != tm.tmHeight) {
+                    if (accFont)
+                        DeleteObject(accFont);
+                    accHeight = tm.tmHeight;
+                    accFont = CreateFontA(-(tm.tmAscent - tm.tmInternalLeading
+                                            + tm.tmDescent),
+                                          0, 0, 0, FW_NORMAL, FALSE, FALSE,
+                                          FALSE, DEFAULT_CHARSET,
+                                          OUT_DEFAULT_PRECIS,
+                                          CLIP_DEFAULT_PRECIS,
+                                          CLEARTYPE_QUALITY,
+                                          FIXED_PITCH | FF_MODERN,
+                                          TH_FONT_MONO);
+                }
+                if (accFont)
+                    prevFont = SelectObject(lpdis->hDC, accFont);
+            }
             DrawText(lpdis->hDC, NH_A2W(buf, wbuf, 2), 1, &drawRect,
                      DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+            if (prevFont)
+                SelectObject(lpdis->hDC, prevFont);
+            SetTextColor(lpdis->hDC, ink);
         }
         x += tm.tmAveCharWidth + tm.tmOverhang + spacing;
     } else {
@@ -1181,6 +1239,8 @@ onDrawItem(HWND hWnd, WPARAM wParam, LPARAM lParam)
     }
 
     x += spacing;
+    if (heading)
+        x = lpdis->rcItem.left + max(8, spacing); /* flush with the margin */
 
     /* draw item text */
     p1 = item->str;
@@ -1195,7 +1255,8 @@ onDrawItem(HWND hWnd, WPARAM wParam, LPARAM lParam)
         if (p != NULL)
             *p = '\0'; /* for time being, view tab field as zstring */
         DrawText(lpdis->hDC, NH_A2W(p1, wbuf2, BUFSZ), strlen(p1), &drawRect,
-                 DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS
+                     | DT_NOPREFIX);
         if (p != NULL)
             *p = '\t';
         else /* last string so, */
