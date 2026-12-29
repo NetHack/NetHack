@@ -123,8 +123,11 @@ OPTIONS=map_mode:tiles,scroll_margin:10
 #OPTIONS=font_text:Courier New
 #OPTIONS=font_status:Courier New
 #
-# font_size_* sets each window's size in points.  align_message says where
-# the message window goes.
+# font_size_* sets each window's size in points.  Messages float on the map
+# (msg_position says where); with !msg_overlay they have their own window,
+# and align_message says where that goes.  The View menu switches between
+# the two.
+#OPTIONS=msg_position:bottom-left,!msg_overlay
 OPTIONS=font_size_message:14,align_message:top
 OPTIONS=font_size_menu:14,font_size_text:14,font_size_status:14
 

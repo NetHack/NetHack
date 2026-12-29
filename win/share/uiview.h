@@ -46,15 +46,11 @@ int uiv_cmd_key(const char *); /* key bound to an extended command */
 int uiv_actions(struct uiv_action *, int max, boolean moves);
 
 /* messages on the map (msg_overlay): newest at the bottom of the
-   block, at most UIV_MSG_SHOW lines, older turns fading and dropping
-   away after UIV_MSG_KEEP turns */
+   block, at most UIV_MSG_SHOW lines, dropped after UIV_MSG_KEEP turns */
 #define UIV_MSG_SHOW 6
 #define UIV_MSG_KEEP 6
-#define UIV_MSG_SHADE UIV_RGB(4, 5, 8)  /* outline, and shade behind */
 boolean uiv_msg_highlight(const char *, uiv_color *);
-double uiv_msg_fade(long age, boolean recent);
 boolean uiv_msg_place(int *col);
-int uiv_msg_shade(int dx, int dy, int fade);
 
 /* the full-window screens (title, character, death, scores): their
    sizes scale with the window, 1.0 for one 720 pixels high */

@@ -16,6 +16,7 @@
 #include "mhfont.h"
 #include "mhinput.h"
 #include "mhmain.h"
+#include "mhmap.h"
 #include "mhtheme.h"
 #include "mhtopbar.h"
 #include "../share/uiview.h"
@@ -30,6 +31,9 @@ extern COLORREF menu_bg_color, menu_fg_color;
 #define TB_WIN 2   /* a main window menu command (IDM_*) */
 #define TB_INVEN 3 /* show or hide the inventory panel */
 #define TB_SEP 4
+#define TB_ZOOM 5   /* map zoom: id +1, -1, 0 */
+#define TB_MSGPOS 6 /* where messages sit on the map: msg_position */
+#define TB_FLOAT 7  /* messages on the map, or in their own window */
 
 struct tb_item {
     const char *label;
@@ -51,6 +55,18 @@ static const struct tb_item tb_game[] = {
     { "All options", TB_KEY, "options", "reqmenu", 0 },
 };
 static const struct tb_item tb_view[] = {
+    { "Zoom in", TB_ZOOM, NULL, NULL, 1 },
+    { "Zoom out", TB_ZOOM, NULL, NULL, -1 },
+    { "Zoom to whole level", TB_ZOOM, NULL, NULL, 0 },
+    TBSEP,
+    { "Floating messages", TB_FLOAT, NULL, NULL, 0 },
+    { "Messages: top left", TB_MSGPOS, NULL, NULL, 0 },
+    { "Messages: top centre", TB_MSGPOS, NULL, NULL, 1 },
+    { "Messages: top right", TB_MSGPOS, NULL, NULL, 2 },
+    { "Messages: bottom left", TB_MSGPOS, NULL, NULL, 3 },
+    { "Messages: bottom centre", TB_MSGPOS, NULL, NULL, 4 },
+    { "Messages: bottom right", TB_MSGPOS, NULL, NULL, 5 },
+    TBSEP,
     { "Show or hide inventory", TB_INVEN, NULL, NULL, 0 },
     TBK("Previous messages", "prevmsg"),
     TBK("Dungeon overview", "overview"),
@@ -216,6 +232,14 @@ tb_hint(const struct tb_item *it, char *buf, size_t bufsz)
     } else if (it->kind == TB_INVEN) {
         Snprintf(buf, bufsz, "%s",
                  iflags.hide_inventory ? "hidden" : "shown");
+    } else if (it->kind == TB_ZOOM) {
+        Snprintf(buf, bufsz, "%s",
+                 it->id > 0 ? "Ctrl+=" : it->id < 0 ? "Ctrl+-" : "Ctrl+0");
+    } else if (it->kind == TB_FLOAT) {
+        Snprintf(buf, bufsz, "%s", iflags.msg_overlay ? "on" : "off");
+    } else if (it->kind == TB_MSGPOS) {
+        if (iflags.msg_overlay && it->id == iflags.msg_position)
+            Snprintf(buf, bufsz, "in use");
     } else if (it->kind == TB_WIN) {
         boolean on = (it->id == IDM_NHMODE)
                          ? GetNHApp()->regNetHackMode != 0
@@ -258,6 +282,21 @@ tb_run(const struct tb_item *it)
     case TB_WIN:
         SendMessage(GetNHApp()->hMainWnd, WM_COMMAND,
                     MAKEWPARAM(it->id, 0), 0);
+        break;
+    case TB_ZOOM:
+        mswin_map_zoom(it->id);
+        break;
+    case TB_FLOAT:
+    case TB_MSGPOS:
+        if (it->kind == TB_FLOAT) {
+            iflags.msg_overlay = !iflags.msg_overlay;
+        } else { /* picking a place floats them */
+            iflags.msg_position = it->id;
+            iflags.msg_overlay = TRUE;
+        }
+        mswin_layout_main_window(NULL);
+        InvalidateRect(mswin_hwnd_from_winid(WIN_MESSAGE), NULL, TRUE);
+        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
         break;
     case TB_INVEN:
         iflags.hide_inventory = !iflags.hide_inventory;

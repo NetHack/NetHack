@@ -10,6 +10,7 @@
 #include "global.h"
 
 COLORREF nhcolor_to_RGB(int c);
+void mswin_map_zoom(int dir); /* +1 in, -1 out, 0 automatic */
 HWND mswin_init_map_window(void);
 void mswin_map_layout(HWND hWnd, LPSIZE lpsz);
 int mswin_map_mode(HWND hWnd, int mode);

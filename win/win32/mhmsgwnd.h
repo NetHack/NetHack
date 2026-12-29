@@ -13,5 +13,8 @@ HWND mswin_init_message_window(void);
 void mswin_message_window_size(HWND hWnd, LPSIZE sz);
 
 extern boolean mswin_msg_restoring;
+boolean mswin_msg_overlay_line(int, char *, size_t, COLORREF *, long *,
+                               boolean *, boolean *);
+void mswin_msg_seen(void);
 
 #endif /* MSWINMessageWindow_h */

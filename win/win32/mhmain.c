@@ -235,6 +235,18 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_KEYDOWN: {
 
+        /* Ctrl+= and Ctrl+- zoom the map, Ctrl+0 resets */
+        if (GetKeyState(VK_CONTROL) < 0) {
+            int dir = (wParam == VK_OEM_PLUS || wParam == VK_ADD) ? 1
+                      : (wParam == VK_OEM_MINUS || wParam == VK_SUBTRACT) ? -1
+                      : (wParam == '0' || wParam == VK_NUMPAD0) ? 0 : 2;
+
+            if (dir != 2) {
+                mswin_map_zoom(dir);
+                return 0;
+            }
+        }
+
         /* translate arrow keys into nethack commands */
         switch (wParam) {
         case VK_LEFT:
@@ -399,6 +411,13 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
         } /* end switch */
     } break;
+
+    case WM_MOUSEWHEEL: /* Ctrl+wheel zooms the map */
+        if (GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL) {
+            mswin_map_zoom(GET_WHEEL_DELTA_WPARAM(wParam) > 0 ? 1 : -1);
+            return 0;
+        }
+        return DefWindowProc(hWnd, message, wParam, lParam);
 
     case WM_SYSCHAR: /* Alt-char pressed */
     {
@@ -598,7 +617,7 @@ mswin_layout_main_window(HWND changed_child)
         }
 
         wnd_msg = mswin_hwnd_from_winid(WIN_MESSAGE);
-        if (IsWindow(wnd_msg)) {
+        if (IsWindow(wnd_msg) && !iflags.msg_overlay) {
             mswin_message_window_size(wnd_msg, &msg_size);
         } else {
             msg_size.cx = msg_size.cy = 0;
@@ -756,6 +775,9 @@ mswin_layout_main_window(HWND changed_child)
 
             MoveWindow(GetNHApp()->windowlist[i].win, rt.left, rt.top,
                        rt.right - rt.left, rt.bottom - rt.top, TRUE);
+            if (i == WIN_MESSAGE) /* or its messages lie on the map */
+                ShowWindow(GetNHApp()->windowlist[i].win,
+                           iflags.msg_overlay ? SW_HIDE : SW_SHOW);
             if (iflags.perm_invent && i == WIN_INVEN)
                 ShowWindow(GetNHApp()->windowlist[i].win,
                            iflags.hide_inventory ? SW_HIDE : SW_SHOW);

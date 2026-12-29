@@ -2221,7 +2221,7 @@ $(OBJGUI)mhfont.o: $(MSWIN)mhfont.c $(MSWIN)$(@B).h $(WINDHDR) $(MSWIN)mhtheme.h
 $(OBJGUI)mhinput.o: $(MSWIN)mhinput.c $(MSWIN)$(@B).h $(MSWIN)winMS.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmain.o: $(MSWIN)mhmain.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmap.o: $(MSWIN)mhmap.c $(MSWIN)$(@B).h $(MSWIN)mhfont.h $(MSWIN)mhinput.h \
-		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
+		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(MSWIN)mhmsgwnd.h $(WSHR)uiview.h $(HACK_H)
 $(OBJGUI)mhmenu.o: $(MSWIN)mhmenu.c $(MSWIN)$(@B).h $(MSWIN)mhmain.h $(MSWIN)mhmsg.h \
 		$(MSWIN)mhfont.h $(MSWIN)mhdlg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhmsgwnd.o: $(MSWIN)mhmsgwnd.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \

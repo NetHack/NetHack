@@ -9,6 +9,9 @@
 #include "mhtheme.h"
 #include "../share/uiview.h"
 
+/* messages drawn on the map instead of in this window */
+#define MSG_OVERLAY (iflags.msg_overlay)
+
 #define MSG_WRAP_TEXT
 
 #define MSG_VISIBLE_LINES max(iflags.wc_vary_msgcount, 1)
@@ -335,6 +338,9 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
                         MAXWINDOWTEXT
                             - strlen(data->window_text[MSG_LINES - 1].text));
                     InvalidateRect(hWnd, NULL, TRUE);
+                    if (MSG_OVERLAY)
+                        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL,
+                                       FALSE);
 
                     /* get the input */
                     while (!okkey) {
@@ -358,6 +364,9 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 
                     /* restore original text */
                     strcpy(data->window_text[MSG_LINES - 1].text, tmptext);
+                    if (MSG_OVERLAY)
+                        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL,
+                                       FALSE);
 
                     data->lines_not_seen = 0;
                 }
@@ -403,6 +412,8 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
 
         /* update window content */
         InvalidateRect(hWnd, NULL, TRUE);
+        if (MSG_OVERLAY)
+            InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
 
 #ifdef USER_SOUNDS
         if (!GetNHApp()->bNoSounds)
@@ -533,6 +544,8 @@ onMSNH_VScroll(HWND hWnd, WPARAM wParam, LPARAM lParam)
         SetScrollInfo(hWnd, SB_VERT, &si, TRUE);
 
         UpdateWindow(hWnd);
+        if (MSG_OVERLAY) /* show the history on the map */
+            InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
     }
 }
 
@@ -848,6 +861,10 @@ can_append_text(HWND hWnd, int attr, const char *text)
     if (data->lines_not_seen == 0)
         return FALSE;
 
+    /* on the map every message gets its own line */
+    if (MSG_OVERLAY)
+        return FALSE;
+
     /* a message isn't merged into a line coloured differently */
     {
         COLORREF c = 0;
@@ -922,6 +939,8 @@ more_prompt_check(HWND hWnd)
         return FALSE; /* don't bother checking - nothig to "more" */
     if (data->lines_not_seen >= MSG_LINES)
         return TRUE; /* history size exceeded - always more */
+    if (MSG_OVERLAY) /* as many as the map shows */
+        return data->lines_not_seen >= UIV_MSG_SHOW;
 
     GetClientRect(hWnd, &client_rt);
     remaining_height = client_rt.bottom - client_rt.top;
@@ -956,4 +975,45 @@ more_prompt_check(HWND hWnd)
     ReleaseDC(hWnd, hdc);
     return (remaining_height
             <= 0); /* TRUE if lines_not_seen take more that window height */
+}
+
+/* the player has answered with a key or click, so what's up has been
+   read */
+void
+mswin_msg_seen(void)
+{
+    HWND hWnd = mswin_hwnd_from_winid(WIN_MESSAGE);
+    PNHMessageWindow data;
+
+    if (hWnd
+        && (data = (PNHMessageWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA)))
+        data->lines_not_seen = 0;
+}
+
+/* a message line for the map.  back = 0 is the bottom one shown (the
+   newest, unless Ctrl+P scrolled back); FALSE past the oldest */
+boolean
+mswin_msg_overlay_line(int back, char *buf, size_t n, COLORREF *c,
+                       long *turn, boolean *recent, boolean *scrolled)
+{
+    HWND hWnd = mswin_hwnd_from_winid(WIN_MESSAGE);
+    PNHMessageWindow data;
+    int i;
+
+    if (!hWnd
+        || !(data = (PNHMessageWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA)))
+        return FALSE;
+    i = min(data->yPos, MSG_LINES - 1) - back;
+    if (i < 0 || !*data->window_text[i].text)
+        return FALSE;
+    (void) strncpy(buf, data->window_text[i].text, n - 1);
+    buf[n - 1] = '\0';
+    strip_newline(buf);
+    *c = data->window_text[i].has_hl ? data->window_text[i].hl
+                                     : message_fg_color;
+    *turn = data->window_text[i].turn;
+    *recent = (i >= MSG_LINES - data->lines_last_turn
+               && data->window_text[i].turn != -1000000L);
+    *scrolled = (data->yPos < MSG_LINES - 1);
+    return TRUE;
 }

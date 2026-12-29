@@ -1653,19 +1653,28 @@ mswin_nh_poskey(coordxy *x, coordxy *y, int *mod)
     logDebug("mswin_nh_poskey()\n");
 
     {
-        /* the inventory panel may have been hidden in the options menu */
-        static boolean hidden;
+        /* the options menu may have hidden the inventory panel, or moved
+           the messages on or off the map */
+        static boolean hidden, overlay;
 
-        if (hidden != iflags.hide_inventory) {
+        if (hidden != iflags.hide_inventory
+            || overlay != iflags.msg_overlay) {
             hidden = iflags.hide_inventory;
+            overlay = iflags.msg_overlay;
             mswin_layout_main_window(NULL);
         }
     }
     if (iflags.action_buttons && WIN_STATUS != WIN_ERR) /* stairs, doors */
         InvalidateRect(mswin_hwnd_from_winid(WIN_STATUS), NULL, FALSE);
 
+    if (iflags.msg_overlay && WIN_MAP != WIN_ERR) /* old lines go away */
+        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
+
     while ((event = mswin_input_pop()) == NULL)
         mswin_main_loop();
+
+    if (iflags.msg_overlay)
+        mswin_msg_seen();
 
     if (event->type == NHEVENT_MOUSE) {
         if (iflags.wc_mouse_support) {

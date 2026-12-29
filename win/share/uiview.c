@@ -243,19 +243,6 @@ uiv_msg_highlight(const char *text, uiv_color *c)
     return FALSE;
 }
 
-/* how bright a line 'age' turns old is drawn (1 = full); 0 means it
-   and everything older has dropped away. 'recent' lines (since the
-   last key, or while looking back through history) stay full. */
-double
-uiv_msg_fade(long age, boolean recent)
-{
-    if (recent)
-        return 1.0;
-    if (age > UIV_MSG_KEEP)
-        return 0.0;
-    return (age <= 1) ? 0.82 : (age <= 3) ? 0.66 : 0.5;
-}
-
 /* where the block goes, from msg_position: returns TRUE for the top
    (the newest line is still the lowest), *col 0 left, 1 centre, 2
    right */
@@ -266,19 +253,6 @@ uiv_msg_place(int *col)
 
     *col = (pos < 0 || pos > 5) ? 0 : pos % 3;
     return (pos >= 0 && pos <= 2);
-}
-
-/* with no backdrop, a soft shade behind the lines where they lie over
-   the map: darkest under the text, fading out all round. dx, dy: how
-   far a point is outside the block; the alpha (0..232) to shade it */
-int
-uiv_msg_shade(int dx, int dy, int fade)
-{
-    double d = sqrt((double) dx * dx + (double) dy * dy),
-           a = 1.0 - min(1.0, d / max(1, fade));
-
-    a = a * a * (3 - 2 * a);
-    return (a <= 0.02) ? 0 : (int) (232 * a);
 }
 
 /* ---- the full-window screens (title, character, death, scores) ---- */

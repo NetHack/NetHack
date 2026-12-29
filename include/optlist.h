@@ -525,7 +525,7 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTB(msg_backdrop, Advanced, 0, opt_in, set_in_game,
            Off, Yes, No, No, NoAlias, &iflags.msg_backdrop, Term_False,
            "NetHackW: a panel behind the messages on the map")
-    NHOPTB(msg_overlay, Advanced, 0, opt_out, set_in_config,
+    NHOPTB(msg_overlay, Advanced, 0, opt_out, set_in_game,
            On, Yes, No, No, NoAlias, &iflags.msg_overlay, Term_False,
            "NetHackW: show messages on the map")
     NHOPTC(msg_position, Advanced, 20, opt_in, set_in_game,
