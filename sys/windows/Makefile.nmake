@@ -705,7 +705,7 @@ ALLOBJTTY  = $(SOBJTTY) $(DLBOBJTTY) $(OBJSTTY) $(VVOBJTTY) $(LUAOBJTTY)
 
 GUIDEF= -DTILES -DMSWIN_GRAPHICS -DNOTTYGRAPHICS $(CURSESGUIDEF1)
 
-ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
+ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhcharsel.h $(MSWIN)mhscreen.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
 	$(MSWIN)mhinput.h $(MSWIN)mhmain.h $(MSWIN)mhmap.h $(MSWIN)mhmenu.h \
 	$(MSWIN)mhmsg.h $(MSWIN)mhmsgwnd.h $(MSWIN)mhrip.h \
 	$(MSWIN)mhsplash.h $(MSWIN)mhstatus.h \
@@ -721,7 +721,7 @@ VVOBJGUI  = $(OBJGUI)version.o
 
 SOBJGUI   = $(OBJGUI)windmain.o $(OBJGUI)windsys.o $(OBJGUI)win10.o
 
-GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhdlg.o \
+GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhcharsel.o $(OBJGUI)mhscreen.o $(OBJGUI)mhdlg.o \
 	$(OBJGUI)mhfont.o $(OBJGUI)mhinput.o $(OBJGUI)mhmain.o $(OBJGUI)mhmap.o \
 	$(OBJGUI)mhmenu.o $(OBJGUI)mhmsgwnd.o $(OBJGUI)mhrip.o $(OBJGUI)mhsplash.o \
 	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o \
@@ -2235,6 +2235,10 @@ $(OBJGUI)mhstatus.o: $(MSWIN)mhstatus.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)
 $(OBJGUI)mhtext.o: $(MSWIN)mhtext.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(WINDHDR) $(HACK_H)
 $(OBJGUI)mswproc.o: $(MSWIN)mswproc.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+$(OBJGUI)mhcharsel.o: $(MSWIN)mhcharsel.c $(ALL_GUIHDR) $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhcharsel.c
+$(OBJGUI)mhscreen.o: $(MSWIN)mhscreen.c $(ALL_GUIHDR) $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhscreen.c
 $(OBJGUI)mhtitle.o: $(MSWIN)mhtitle.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhtitle.c
 $(OBJGUI)mhtopbar.o: $(MSWIN)mhtopbar.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)

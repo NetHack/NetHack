@@ -480,6 +480,9 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_CLOSE: {
         /* exit gracefully */
+        /* closing the window ends the program rather than going back to
+           the title screen */
+        mswin_play_again = FALSE;
         if (program_state.gameover) {
             /* assume the user really meant this, as the game is already
              * over... */
@@ -495,31 +498,19 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             /* Just get out. */
             bail((char *) 0);
         } else {
-            /* prompt user for action */
-            switch (NHMessageBox(hWnd, TEXT("Save?"),
-                                 MB_YESNOCANCEL | MB_ICONQUESTION)) {
-            case IDYES:
+            /* save without asking, and go */
 #ifdef SAFERHANGUP
-                /* destroy popup window - it has its own loop and we need to
-                return control to NetHack core at this point */
-                if (IsWindow(GetNHApp()->hPopupWnd))
-                    SendMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL,
-                                0);
+            /* destroy popup window - it has its own loop and we need to
+               return control to NetHack core at this point */
+            if (IsWindow(GetNHApp()->hPopupWnd))
+                SendMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL, 0);
 
-                /* tell NetHack core that "hangup" is requested */
-                hangup(1);
+            /* tell NetHack core that "hangup" is requested */
+            hangup(1);
 #else
-                NHEVENT_KBD('y');
-                dosave();
+            NHEVENT_KBD('y');
+            dosave();
 #endif
-                break;
-            case IDNO:
-                NHEVENT_KBD('q');
-                done(QUIT);
-                break;
-            case IDCANCEL:
-                break;
-            }
         }
     }
         return 0;

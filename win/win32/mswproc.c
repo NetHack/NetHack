@@ -31,6 +31,7 @@
 #include "mhtheme.h"
 #include "mhtopbar.h"
 #include "mhtitle.h"
+#include "mhcharsel.h"
 #include "../share/uiview.h"
 #include "resource.h"
 #undef MSWPROC_C
@@ -785,9 +786,22 @@ mswin_askname(void)
 {
     logDebug("mswin_askname()\n");
 
-    if (mswin_getlin_window("Who are you?", svp.plname, PL_NSIZ) == IDCANCEL) {
-        bail("bye-bye");
-        /* not reached */
+    /* if this player has saved games, offer them first; "new hero" goes
+       on to ask for a name, and Back from there comes back.  With none,
+       Back returns to the title screen */
+    for (;;) {
+        int saved = uiv_saves_load(),
+            r = (saved > 0) ? mswin_saves_screen() : 0;
+
+        if (r > 0)
+            return; /* svp.plname[] is the save's */
+        if (r == 0 && mswin_name_screen(svp.plname, PL_NSIZ))
+            return;
+        if (r < 0 || !saved) {
+            if (!iflags.wc_splash_screen)
+                bail("bye-bye"); /* not reached */
+            mswin_title_screen();
+        }
     }
 }
 

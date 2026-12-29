@@ -33,7 +33,10 @@ tt_font(int px, int weight)
     return CreateFontA(-px, 0, 0, 0, weight, FALSE, FALSE, FALSE,
                        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
                        CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                       VARIABLE_PITCH | FF_SWISS, TH_FONT_UI);
+                       VARIABLE_PITCH | FF_SWISS,
+                       (iflags.wc_font_menu && *iflags.wc_font_menu)
+                           ? iflags.wc_font_menu
+                           : TH_FONT_UI);
 }
 
 static void
@@ -319,6 +322,7 @@ mswin_title_screen(void)
     if (!hWnd)
         return; /* just play */
 
+    mswin_play_again = FALSE; /* Exit means exit */
     tt_result = -1;
     tt_focus = UIV_TITLE_PLAY, tt_hot = -1;
     GetNHApp()->hPopupWnd = hWnd; /* the main window sends focus here */
@@ -343,4 +347,5 @@ mswin_title_screen(void)
     SetFocus(main);
     if (tt_result != UIV_TITLE_PLAY)
         bail((char *) 0); /* nothing started, nothing to save */
+    mswin_play_again = TRUE; /* from now on, a finished game comes back */
 }

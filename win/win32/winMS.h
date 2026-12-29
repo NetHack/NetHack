@@ -223,6 +223,9 @@ void mswin_apply_window_style(HWND hwnd);
 
 int NHMessageBox(HWND hWnd, LPCTSTR text, UINT type);
 
+extern boolean mswin_play_again; /* NetHackW.c */
+extern void mswin_relaunch(void);
+
 extern HBRUSH menu_bg_brush;
 extern HBRUSH menu_fg_brush;
 extern HBRUSH text_bg_brush;
