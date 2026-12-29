@@ -683,6 +683,7 @@ bmptiles.c     decals.txt     gifread.c      giftiles.c     monsters.txt
 nhicns.uu      nhsplash.xpm   objects.txt    other.txt      pngtiles.c
 ppmwrite.c     renumtiles.pl  thintile.c     tile.doc       tile.h
 tile2bmp.c     tilemap.c      tileset.c      tiletext.c     tiletxt.c
+uiview.c       uiview.h
 
 win/shim:
 (file in top directory)

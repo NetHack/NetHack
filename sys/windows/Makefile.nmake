@@ -723,7 +723,8 @@ SOBJGUI   = $(OBJGUI)windmain.o $(OBJGUI)windsys.o $(OBJGUI)win10.o
 GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhdlg.o \
 	$(OBJGUI)mhfont.o $(OBJGUI)mhinput.o $(OBJGUI)mhmain.o $(OBJGUI)mhmap.o \
 	$(OBJGUI)mhmenu.o $(OBJGUI)mhmsgwnd.o $(OBJGUI)mhrip.o $(OBJGUI)mhsplash.o \
-	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o
+	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o \
+	$(OBJGUI)uiview.o
 
 COREOBJGUI = \
 	$(OBJGUI)allmain.o  $(OBJGUI)alloc.o    $(OBJGUI)apply.o    $(OBJGUI)artifact.o \
@@ -2234,6 +2235,8 @@ $(OBJGUI)mhtext.o: $(MSWIN)mhtext.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfo
 		$(WINDHDR) $(HACK_H)
 $(OBJGUI)mswproc.o: $(MSWIN)mswproc.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+$(OBJGUI)uiview.o: $(WSHR)uiview.c $(WSHR)uiview.h $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -I$(WSHR) -Fo$@ $(WSHR)uiview.c
 
 #===================================================================
 # sys/share dependencies

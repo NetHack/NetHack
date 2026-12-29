@@ -418,6 +418,13 @@ struct instance_flags {
     boolean cmdassist;       /* provide detailed assistance for some comnds */
     boolean fireassist;      /* autowield launcher when using fire-command */
     boolean wizweight;       /* display weight of everything in wizard mode */
+    /* the tiles interface (win/share/uiview.c) */
+    boolean action_buttons;   /* buttons for what can be done here */
+    boolean hide_inventory;   /* inventory panel hidden */
+    boolean msg_backdrop;     /* panel behind the messages on the map */
+    boolean msg_overlay;      /* messages on the map */
+    int msg_position;         /* ... where: 0..5, top left/centre/right,
+                               * then bottom left/centre/right */
     boolean wizmgender;      /* test gender info from core in window port */
     boolean customcolors;    /* support customcolors defined in glyphmap */
     boolean customsymbols;   /* support customsymbols defined in glyphmap */

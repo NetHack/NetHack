@@ -283,6 +283,7 @@
     <ClCompile Include="$(WinWin32Dir)NetHackW.c" />
     <ClCompile Include="$(SrcDir)sfbase.c" />
     <ClCompile Include="$(SrcDir)revision.c" />
+    <ClCompile Include="$(WinShareDir)uiview.c" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="$(WinWin32Dir)NetHackW.rc" />
@@ -302,6 +303,7 @@
     <ClInclude Include="$(WinWin32Dir)mhstatus.h" />
     <ClInclude Include="$(WinWin32Dir)mhtext.h" />
     <ClInclude Include="$(WinWin32Dir)winMS.h" />
+    <ClInclude Include="$(WinShareDir)uiview.h" />
     <ClInclude Include="$(IncDir)align.h" />
     <ClInclude Include="$(IncDir)artifact.h" />
     <ClInclude Include="$(IncDir)artilist.h" />
