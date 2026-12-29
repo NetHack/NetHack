@@ -30,6 +30,7 @@
 #include "mhfont.h"
 #include "mhtheme.h"
 #include "mhtopbar.h"
+#include "mhtitle.h"
 #include "../share/uiview.h"
 #include "resource.h"
 #undef MSWPROC_C
@@ -345,7 +346,7 @@ mswin_init_nhwindows(int *argc, char **argv)
     mswin_layout_main_window(NULL);
 
     if (iflags.wc_splash_screen)
-        mswin_display_splash_window(FALSE);
+        mswin_title_screen();
 
     iflags.window_inited = TRUE;
 }

@@ -709,7 +709,7 @@ ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
 	$(MSWIN)mhinput.h $(MSWIN)mhmain.h $(MSWIN)mhmap.h $(MSWIN)mhmenu.h \
 	$(MSWIN)mhmsg.h $(MSWIN)mhmsgwnd.h $(MSWIN)mhrip.h \
 	$(MSWIN)mhsplash.h $(MSWIN)mhstatus.h \
-	$(MSWIN)mhtext.h $(MSWIN)mhtheme.h $(MSWIN)mhtopbar.h $(MSWIN)resource.h \
+	$(MSWIN)mhtext.h $(MSWIN)mhtheme.h $(MSWIN)mhtitle.h $(MSWIN)mhtopbar.h $(MSWIN)resource.h \
 	$(MSWIN)winMS.h $(WSHR)uiview.h
 
 #RANDOMGUI = $(OBJGUI)random.o
@@ -725,7 +725,7 @@ GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhdlg.o \
 	$(OBJGUI)mhfont.o $(OBJGUI)mhinput.o $(OBJGUI)mhmain.o $(OBJGUI)mhmap.o \
 	$(OBJGUI)mhmenu.o $(OBJGUI)mhmsgwnd.o $(OBJGUI)mhrip.o $(OBJGUI)mhsplash.o \
 	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o \
-	$(OBJGUI)mhtopbar.o $(OBJGUI)uiview.o
+	$(OBJGUI)mhtitle.o $(OBJGUI)mhtopbar.o $(OBJGUI)uiview.o
 
 COREOBJGUI = \
 	$(OBJGUI)allmain.o  $(OBJGUI)alloc.o    $(OBJGUI)apply.o    $(OBJGUI)artifact.o \
@@ -2235,6 +2235,8 @@ $(OBJGUI)mhstatus.o: $(MSWIN)mhstatus.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)
 $(OBJGUI)mhtext.o: $(MSWIN)mhtext.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(WINDHDR) $(HACK_H)
 $(OBJGUI)mswproc.o: $(MSWIN)mswproc.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+$(OBJGUI)mhtitle.o: $(MSWIN)mhtitle.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhtitle.c
 $(OBJGUI)mhtopbar.o: $(MSWIN)mhtopbar.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)
 	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhtopbar.c
 $(OBJGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)

@@ -704,7 +704,7 @@ mhmenu.c               mhmenu.h               mhmsg.h
 mhmsgwnd.c             mhmsgwnd.h             mhrip.c
 mhrip.h                mhsplash.c             mhsplash.h
 mhstatus.c             mhstatus.h             mhtext.c
-mhtext.h      mhtheme.h     mhtopbar.c    mhtopbar.h    mnsel.uu               mnselcnt.uu
+mhtext.h      mhtheme.h     mhtitle.c     mhtitle.h     mhtopbar.c    mhtopbar.h    mnsel.uu               mnselcnt.uu
 mnunsel.uu             mswproc.c              nethack.rc
 nhresource.h           petmark.uu             pilemark.uu
 record.uu              resource.h             rip.uu
