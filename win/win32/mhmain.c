@@ -484,6 +484,9 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
            the title screen */
         mswin_play_again = FALSE;
         if (program_state.gameover) {
+            /* the death or score screen has its own loop */
+            if (IsWindow(GetNHApp()->hPopupWnd))
+                PostMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL, 0);
             /* assume the user really meant this, as the game is already
              * over... */
             /* to make sure we still save bones, just set stop printing flag

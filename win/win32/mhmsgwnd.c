@@ -6,6 +6,7 @@
 #include "mhmsgwnd.h"
 #include "mhmsg.h"
 #include "mhfont.h"
+#include "mhend.h"
 #include "mhtheme.h"
 #include "../share/uiview.h"
 
@@ -274,6 +275,10 @@ onMSNHCommand(HWND hWnd, WPARAM wParam, LPARAM lParam)
     data = (PNHMessageWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA);
     switch (wParam) {
     case MSNH_MSG_PUTSTR: {
+        /* the death screen shows what was said before the end of game
+           questions, so remember it before the first of them */
+        if (program_state.gameover)
+            mswin_end_snapshot();
         /* Add the passed in message to the existing text.  Support the
          * adding of text that ends in newline.  A newline in text
          * will force any subsequent text that is added to be added on

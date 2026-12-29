@@ -270,6 +270,7 @@
     <ClCompile Include="$(WinWin32Dir)mhaskyn.c" />
     <ClCompile Include="$(WinWin32Dir)mhcharsel.c" />
     <ClCompile Include="$(WinWin32Dir)mhdlg.c" />
+    <ClCompile Include="$(WinWin32Dir)mhend.c" />
     <ClCompile Include="$(WinWin32Dir)mhscreen.c" />
     <ClCompile Include="$(WinWin32Dir)mhfont.c" />
     <ClCompile Include="$(WinWin32Dir)mhinput.c" />
@@ -296,6 +297,7 @@
     <ClInclude Include="$(WinWin32Dir)mhaskyn.h" />
     <ClInclude Include="$(WinWin32Dir)mhcharsel.h" />
     <ClInclude Include="$(WinWin32Dir)mhdlg.h" />
+    <ClInclude Include="$(WinWin32Dir)mhend.h" />
     <ClInclude Include="$(WinWin32Dir)mhscreen.h" />
     <ClInclude Include="$(WinWin32Dir)mhfont.h" />
     <ClInclude Include="$(WinWin32Dir)mhinput.h" />
