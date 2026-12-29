@@ -1648,6 +1648,9 @@ mswin_nh_poskey(coordxy *x, coordxy *y, int *mod)
 
     logDebug("mswin_nh_poskey()\n");
 
+    if (iflags.action_buttons && WIN_STATUS != WIN_ERR) /* stairs, doors */
+        InvalidateRect(mswin_hwnd_from_winid(WIN_STATUS), NULL, FALSE);
+
     while ((event = mswin_input_pop()) == NULL)
         mswin_main_loop();
 

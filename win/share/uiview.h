@@ -30,12 +30,6 @@ void uiv_init(const struct uiv_hooks *);
 uiv_color uiv_nh_color(int);
 
 /* the status panel's game logic (the drawing is each front end's) */
-struct uiv_chip {
-    const char *name;
-    uiv_color c;
-};
-int uiv_status_chips(struct uiv_chip *, int max);
-void uiv_status_note(int idx, int color, unsigned long *condmasks);
 uiv_color uiv_hp_color(int pct);
 void uiv_stat_arrows(int dir[6]);
 /* the twelve equipment slots, and a slot's blessed/cursed edge */
