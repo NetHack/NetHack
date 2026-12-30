@@ -59,6 +59,7 @@ tty: due to an incorrect test, a build with TTY_PERM_INVENT was
 	and that was causing a lot of extra --more-- pauses, with no
 	beneficial results; it now tests whether a pickup menu was
 	actually displayed first
+X11: fix switching between tiled and ascii map
 
 
 General New Features
@@ -78,4 +79,3 @@ keep the check for divide-by-zero in rn2(), rnl(0, rnd() and d()
 Code Cleanup and Reorganization
 -------------------------------
 consolidate options processing for symset and roguesymset
-
