@@ -225,7 +225,7 @@ SoundAchievement(0, sa2_xpleveldown, level);
 /* Player's perspective, not the hero's; no Deaf suppression */
 #define SoundeffectEvenIfDeaf(seid, vol) \
     do {                                                                      \
-        if (iflags.sounds && !soundprocs.sound_soundeffect                    \
+        if (iflags.sounds && soundprocs.sound_soundeffect                     \
           && ((soundprocs.sound_triggers & SOUND_TRIGGER_SOUNDEFFECTS) != 0)) \
             (*soundprocs.sound_soundeffect)(emptystr, (seid), (vol));         \
     } while(0)

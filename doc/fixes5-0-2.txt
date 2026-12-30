@@ -23,7 +23,7 @@ potion of polymorph called rn2() inside min() which evaluated it twice
 corpses placed in iron-bar niches were always for female monsters
 monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
 	up as intended due to bad room check
-the '*' commaad shows the intended "items in use' header but omitted the
+the '*' command shows the intended "items in use' header but omitted the
 	object class header if there was only 1 eligible item to display
 in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 	state got re-enabled and that re-enabled status highlighting
@@ -34,6 +34,9 @@ accept 'q' response for #quit's "Really quit without saving?"
 	of #rub was ineligible or cancelled, attempting to merge it back into
 	the original stack failed and the lump became lost
 it was possible to panic in wizard mode by wishing for a wall at the map edge
+using the stash choice to store one item in a container which has been given
+	a very long name will overflow a prompt string buffer and cause an
+	arbitrary problem, likely a crash
 
 
 Platform- and/or Interface-Specific Fixes
@@ -44,9 +47,9 @@ Platform- and/or Interface-Specific Fixes
 Qt: fix the 'about' dialog in qt_main.cpp when Qt is using wayland
 tty: due to an incorrect test, a build with TTY_PERM_INVENT was
 	calling docrt() everytime a pickup was done, even autopickup,
-	and that causing a lot of extra --more-- pauses, with no
-	beneficial results; now tests whether a pickup menu was
-	actually displayed first.
+	and that was causing a lot of extra --more-- pauses, with no
+	beneficial results; it now tests whether a pickup menu was
+	actually displayed first
 
 
 General New Features

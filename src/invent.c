@@ -1856,6 +1856,7 @@ getobj(
     boolean msggiven = FALSE;
     boolean oneloop = FALSE;
     boolean translated; /* is the question in the language? */
+    boolean prompt_fixup = (gc.current_container && !strcmp(word, "stash"));
     Loot *sortedinvent, *srtinv;
     struct _cmd_queue cq, *cmdq;
     boolean need_more_cq = FALSE;
@@ -2004,10 +2005,18 @@ getobj(
     }
     /* when stashing into a container, name it in the prompt */
     contbuf[0] = '\0';
-    if (gc.current_container && !strcmp(word, "stash"))
-        (void) safe_qbuf_fmt(contbuf, gc.current_container, doname,
-                             ansimpleoname, "it",
-                             "What do you want to stash in %s?");
+    if (prompt_fixup) {
+        /* the choices are part of the question, so that the name of the
+           container gets shortened to leave room for them */
+        if (flags.menu_style != MENU_TRADITIONAL)
+            (void) safe_qbuf_fmt(contbuf, gc.current_container, doname,
+                                 ansimpleoname, "it",
+                                 "What do you want to stash in %s? ");
+        else
+            (void) safe_qbuf_fmt(contbuf, gc.current_container, doname,
+                                 ansimpleoname, "it",
+                         "What do you want to stash in %s? [%s or ?*]", buf);
+    }
     for (;;) {
         cnt = 0L;
         cntgiven = FALSE;
@@ -2031,13 +2040,16 @@ getobj(
         } else {
             if (!buf[0])
                 Strcat(qbuf, " [*]");
-            else if (translated)
-                /* in the language of the question before it */
-                i18n_snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
-                              " [%s or ?*]", buf);
-            else
-                Snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
-                         " [%s or ?*]", buf);
+            else if (!prompt_fixup) {
+                /* "stash" has already included the choices above */
+                if (translated)
+                    /* in the language of the question before it */
+                    i18n_snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
+                                  " [%s or ?*]", buf);
+                else
+                    Snprintf(eos(qbuf), sizeof qbuf - strlen(qbuf),
+                             " [%s or ?*]", buf);
+            }
             ilet = yn_function(qbuf, (char *) 0, '\0', FALSE);
         }
         if (digit(ilet)) {
