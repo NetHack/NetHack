@@ -30,6 +30,9 @@ in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 if slippery fingers was enabled as a status condition, it wasn't toggled on
 	and off properly when the actual condition changed
 accept 'q' response for #quit's "Really quit without saving?"
+revise the #quit change so that it only applies during wizard mode and ESC
+	response in normal play with be treated as 'n' (resume play instead
+	of quitting) rather than as 'q' (do quit without saving)
 #rub using a stack of lumps of royal jelly splits one off, then if the target
 	of #rub was ineligible or cancelled, attempting to merge it back into
 	the original stack failed and the lump became lost
@@ -37,6 +40,12 @@ it was possible to panic in wizard mode by wishing for a wall at the map edge
 using the stash choice to store one item in a container which has been given
 	a very long name will overflow a prompt string buffer and cause an
 	arbitrary problem, likely a crash
+ensure program_state.in_self_recover gets set back to false in time for the
+        checkpoint that is expected to follow 'program_state.restoring = 0;'
+	(part 1 of pr #1934 by ptasz3k)
+the macro SoundeffectEvenIfDeaf() has the null check on sound_soundeffect()
+	the wrong way round; future-proofing as nothing uses this macro
+	yet (part2 of pr #1934 by ptasz3k)
 
 
 Platform- and/or Interface-Specific Fixes
@@ -50,6 +59,7 @@ tty: due to an incorrect test, a build with TTY_PERM_INVENT was
 	and that was causing a lot of extra --more-- pauses, with no
 	beneficial results; it now tests whether a pickup menu was
 	actually displayed first
+X11: fix switching between tiled and ascii map
 
 
 General New Features
@@ -69,4 +79,3 @@ keep the check for divide-by-zero in rn2(), rnl(0, rnd() and d()
 Code Cleanup and Reorganization
 -------------------------------
 consolidate options processing for symset and roguesymset
-
