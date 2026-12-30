@@ -2747,11 +2747,14 @@ check_for_puzzling_nonmerge(struct obj *objchn)
     boolean at_least_one = FALSE;
 
     gp.puzzling_criteria = 0;
-    for (i = 0; i < invlet_basic + 1; ++i)
-        gp.puzzling_ilets[i] = mnums[i] = gndr[i] = 0;
+    for (i = 0; i < invlet_basic + 1; ++i) {
+        gp.puzzling_ilets[i] = gndr[i] = 0;
+        mnums[i] = NON_PM; /* 0 would be a giant ant */
+    }
 
-
-    for (obj = objchn; obj; obj = obj->nobj) {
+    /* look_here() passes a pile on the floor */
+    for (obj = objchn; obj;
+         obj = (obj->where == OBJ_FLOOR) ? obj->nexthere : obj->nobj) {
         if (obj->otyp == CORPSE
             && obj->corpsenm >= 0 && obj->corpsenm < NUMMONS) {
             ilet = obj->invlet;
