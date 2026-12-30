@@ -46,6 +46,7 @@ ensure program_state.in_self_recover gets set back to false in time for the
 the macro SoundeffectEvenIfDeaf() has the null check on sound_soundeffect()
 	the wrong way round; future-proofing as nothing uses this macro
 	yet (part2 of pr #1934 by ptasz3k)
+fix gender shown for a lone giant ant corpse (pr #1938 by SujailXD)
 
 
 Platform- and/or Interface-Specific Fixes
