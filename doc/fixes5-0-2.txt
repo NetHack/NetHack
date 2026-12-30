@@ -37,7 +37,7 @@ it was possible to panic in wizard mode by wishing for a wall at the map edge
 using the stash choice to store one item in a container which has been given
 	a very long name will overflow a prompt string buffer and cause an
 	arbitrary problem, likely a crash
-ensure program_state.in_self_recover get set back to false in time for
+ensure program_state.in_self_recover gets set back to false in time for
 	the checkpoint that is expected to follow 'program_state.restoring = 0;'
 	(part 1 of pr #1934 by ptasz3k)
 the macro SoundeffectEvenIfDeaf() has the null check on sound_soundeffect()
