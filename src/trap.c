@@ -1338,7 +1338,7 @@ trapeffect_rocktrap(
         const char *what_is_above = ceiling(u.ux, u.uy);
 
         if (trap->once && trap->tseen && !rn2(15)) {
-            if (strncmp(what_is_above, "expanse", 7)) {
+            if (!strncmp(what_is_above, "expanse", 7)) {
                 pline("A geyser suddenly blasts upward, but you are not harmed!");
             } else {
                 pline("A trap door in %s opens, but nothing falls out!",
@@ -1354,7 +1354,7 @@ trapeffect_rocktrap(
             otmp = t_missile(ROCK, trap);
             place_object(otmp, u.ux, u.uy);
 
-            if (strncmp(what_is_above, "expanse", 7)) {
+            if (!strncmp(what_is_above, "expanse", 7)) {
                 pline("A geyser suddenly blasts %s upward"
                       " and it falls on your %s!",
                       an(xname(otmp)), body_part(HEAD));
