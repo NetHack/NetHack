@@ -119,7 +119,8 @@ done2(void)
 #ifndef NO_SIGNAL
         (void) signal(SIGINT, (SIG_RET_TYPE) done1);
 #endif
-        clear_nhwindow(WIN_MESSAGE);
+        if (abandon_tutorial)
+            clear_nhwindow(WIN_MESSAGE);
         curs_on_u();
         wait_synch();
         if (gm.multi > 0)
