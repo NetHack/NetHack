@@ -209,8 +209,10 @@ query_classes(
         oclasses[oclassct = 0] = '\0';
         *one_at_a_time = *everything = FALSE;
         not_everything = filtered = FALSE;
-        Sprintf(qbuf, "What kinds of thing do you want to %s? [%s]", action,
-                ilets);
+        /* 3 + len + 1: "? [" + len + "]" */
+        Snprintf(qbuf, sizeof qbuf - strlen(action) - (3 + strlen(ilets) + 1),
+                 "What kinds of thing do you want to %s? [%s]", action, ilets);
+
         getlin(qbuf, inbuf);
         if (*inbuf == '\033')
             return FALSE;
