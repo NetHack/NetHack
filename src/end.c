@@ -466,6 +466,7 @@ panic VA_DECL(const char *, str)
      * suppress "it may be possible to rebuild" based on dosave0()
      * or say it's NOT possible to rebuild. */
     if (program_state.something_worth_saving && !iflags.debug_fuzzer) {
+        set_savefile_name(TRUE); /* player name may have changed */
         set_error_savefile();
         if (dosave0()) {
             /* os/win port specific recover instructions */
