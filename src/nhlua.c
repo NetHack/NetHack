@@ -816,24 +816,27 @@ nhl_text(lua_State *L)
         while (lua_gettop(L) > 0) {
             char *ostr = dupstr(luaL_checkstring(L, 1));
             char *ptr, *str = ostr;
-            char *lstr = str + strlen(str) - 1;
+            boolean more;
 
-            do {
+            while (*str) {
                 char *nlp = strchr(str, '\n');
 
                 if (nlp && (nlp - str) <= 76) {
                     ptr = nlp;
+                } else if (strlen(str) <= 76) {
+                    ptr = eos(str); /* the rest fits on one line */
                 } else {
                     ptr = str + 76;
-                    if (ptr > lstr)
-                        ptr = lstr;
+                    while (ptr > str && *ptr != ' ')
+                        ptr--;
+                    if (ptr == str) /* word is too long; don't split it */
+                        ptr += 1 + strcspn(str + 1, " \n");
                 }
-                while ((ptr > str) && !(*ptr == ' ' || *ptr == '\n'))
-                    ptr--;
+                more = (*ptr != '\0');
                 *ptr = '\0';
                 add_menu_str(tmpwin, str);
-                str = ptr + 1;
-            } while (*str && str <= lstr);
+                str = more ? ptr + 1 : ptr;
+            }
             lua_pop(L, 1);
             free(ostr);
         }
