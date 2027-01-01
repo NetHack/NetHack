@@ -1790,6 +1790,8 @@ ceiling_english(coordxy x, coordxy y)
         what = "flames above";
     else if (In_quest(&u.uz))
         /* just in case; try to avoid in caller if you can */
+        /* Note: there is code in trap.c that checks for the
+         * word "expanse" at the start of this variation */
         what = "expanse above";
     else if (Underwater)
         what = "water's surface";

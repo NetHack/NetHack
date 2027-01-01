@@ -613,7 +613,7 @@ armor_status(char *armbuf)
     }
     /*
      * Add a hint about MC by appending a plus sign if that's augmented.
-     * Bug:  we should modfiy magical_negation() to return extra info and
+     * Bug:  we should modify magical_negation() to return extra info and
      * call it to scan whole inventory looking for sources of protection.
      * This is a hack for efficiency to avoid that during status updates.
      */
