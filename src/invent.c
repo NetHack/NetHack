@@ -1934,8 +1934,11 @@ getobj(
 
         if (flags.menu_style != MENU_TRADITIONAL)
             Strcpy(stash_sfx, "? ");
-        else
-            Sprintf(stash_sfx, "? [%s or ?*]", buf);
+        else /* pacify static analyzer about possibly overflowing stash_sfx */
+            Snprintf(stash_sfx, (sizeof stash_sfx
+                                 - (sizeof "? [%s or ?*]" - sizeof "")
+                                 - strlen(buf)),
+                     "? [%s or ?*]", buf);
 
         (void) safe_qbuf(contbuf, "What do you want to stash in ", stash_sfx,
                          gc.current_container, doname, ansimpleoname, "it");
