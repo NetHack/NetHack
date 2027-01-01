@@ -279,7 +279,7 @@ fopen_config_file(const char *filename, int src)
         if ((fp = fopen_userfile(configfile, "r")) != (FILE *) 0) {
             return  fp;
 #if defined(UNIX) || defined(VMS)
-        } else {
+        } else if (!ignore_statement_errors) { /* only complain once */
             raw_printf("Couldn't open requested config file %s (%d).",
                        configfile, errno);
             wait_synch();
@@ -2000,9 +2000,7 @@ rcfile(void)
         (void) parseoptions(xtraopts, TRUE, FALSE);
         config_error_done();
     }
-
-    if (gc.cmdline_rcfile)
-        free((genericptr_t) gc.cmdline_rcfile), gc.cmdline_rcfile = 0;
+    /* gc.cmdline_rcfile is kept: deferred options get read from it later */
     /*[end of nethackrc handling]*/
 }
 
