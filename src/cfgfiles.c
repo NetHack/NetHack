@@ -854,7 +854,7 @@ cnf_line_EXPLORERS(char *bufp)
 staticfn boolean
 cnf_line_DEBUGFILES(char *bufp)
 {
-    /* might already have a vaule from getenv("DEBUGFILES");
+    /* might already have a value from getenv("DEBUGFILES");
        if so, ignore this value from SYSCF */
     if (!sysopt.env_dbgfl) {
         if (sysopt.debugfiles)

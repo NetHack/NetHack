@@ -1276,7 +1276,7 @@ u_can_see_whole_selection(struct selectionvar *sel)
     return TRUE;
 }
 
-/* selection_floofill callback to get all locations in a room */
+/* selection_floodfill callback to get all locations in a room */
 staticfn int
 dolookaround_floodfill_findroom(coordxy x, coordxy y)
 {
@@ -1743,7 +1743,7 @@ struct ext_func_tab extcmdlist[] = {
               doengrave, 0, NULL },
     { M('e'), "enhance", "advance or check weapon and spell skills",
               enhance_weapon_skill, IFBURIED | AUTOCOMPLETE | GENERALCMD, NULL },
-    /* #exploremode should be flagged AUTOCOMPETE but that would negatively
+    /* #exploremode should be flagged AUTOCOMPLETE but that would negatively
        impact frequently used #enhance by making #e become ambiguous */
     { M('X'), "exploremode", "enter explore (discovery) mode",
               enter_explore_mode, IFBURIED | GENERALCMD | NOFUZZERCMD, NULL },
