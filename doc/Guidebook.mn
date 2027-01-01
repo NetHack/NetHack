@@ -3971,6 +3971,13 @@ with the \(oqQ\(cq command instead.
 If no weapon is found or the option is
 false, the \(oqt\(cq (throw) command is executed instead.
 Persistent.
+.lp autosave
+Automatically save and quit after the specified number of turns (default off).
+For example, \f(CRautosave:500\fP saves and quits after 500 turns.
+If a multi-turn action is in progress when the limit is reached, the save waits
+until that action finishes or is interrupted.
+The count applies to the current play session.
+Use \f(CRautosave:off\fP or \f(CR!autosave\fP to disable autosave.
 .lp autounlock
 Controls what action to take when attempting to walk into a locked door
 or to loot a locked container.

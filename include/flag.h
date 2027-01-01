@@ -280,6 +280,7 @@ struct instance_flags {
     xint8 debug_fuzzer;    /* fuzz testing */
     int at_midnight;       /* only valid during end of game disclosure */
     int at_night;          /* also only valid during end of game disclosure */
+    int autosave;          /* turns until save-and-quit; -1 = disabled */
     int failing_untrap;    /* move_into_trap() -> spoteffects() -> dotrap() */
     int getdir_click;      /* as input to getdir(): non-zero, accept simulated
                             * click that's not adjacent to or on hero;

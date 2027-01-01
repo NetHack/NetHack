@@ -37,6 +37,20 @@ local configtests = {
  { test = "OPTIONS=runmode:run,runmode:walk",
    result = { { line = 1, error = "compound option specified multiple times: runmode" } }
    },
+ { test = "OPTIONS=autosave:500",
+   result = { },
+   extra = function() return nh.get_config("autosave") == "500" end
+   },
+ { test = "OPTIONS=autosave:0",
+   result = { { line = 1, error = "Invalid autosave parameter '0'; expected positive turns or 'off'" } },
+   },
+ { test = "OPTIONS=autosave",
+   result = { { line = 1, error = "Value is mandatory for autosave" } },
+   },
+ { test = "OPTIONS=!autosave",
+   result = { },
+   extra = function() return nh.get_config("autosave") == "off" end
+   },
 };
 
 

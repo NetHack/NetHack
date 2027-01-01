@@ -38,22 +38,24 @@ staticfn void save_adjust_levelflags(long);
 #define HUP
 #endif
 
-/* the #save command */
-int
-dosave(void)
+staticfn int dosave_common(boolean);
+staticfn int dosave0_internal(boolean);
+
+staticfn int
+dosave_common(boolean automatic)
 {
     clear_nhwindow(WIN_MESSAGE);
-    if (y_n("Really save?") == 'n') {
+    if (!automatic && y_n("Really save?") == 'n') {
         clear_nhwindow(WIN_MESSAGE);
         if (gm.multi > 0)
             nomul(0);
     } else {
         clear_nhwindow(WIN_MESSAGE);
-        pline("Saving...");
+        pline("%s...", automatic ? "Autosaving" : "Saving");
 #if defined(HANGUPHANDLING)
         program_state.done_hup = 0;
 #endif
-        if (dosave0()) {
+        if (dosave0_internal(automatic)) {
             program_state.savefile_completed++;
             u.uhp = -1; /* universal game's over indicator */
             if (soundprocs.sound_exit_nhsound)
@@ -69,9 +71,28 @@ dosave(void)
     return ECMD_OK;
 }
 
+/* the #save command */
+int
+dosave(void)
+{
+    return dosave_common(FALSE);
+}
+
+void
+doautosave(void)
+{
+    (void) dosave_common(TRUE);
+}
+
 /* returns 1 if save successful */
 int
 dosave0(void)
+{
+    return dosave0_internal(FALSE);
+}
+
+staticfn int
+dosave0_internal(boolean automatic)
 {
     const char *fq_save;
     xint8 ltmp;
@@ -117,6 +138,12 @@ dosave0(void)
         if (nhfp) {
             close_nhfile(nhfp);
             clear_nhwindow(WIN_MESSAGE);
+            if (automatic) {
+                pline("Autosave failed; an old save file exists.");
+                nh_sfconvert(fq_save);
+                nh_compress(fq_save);
+                goto done;
+            }
             There("seems to be an old save file.");
             if (y_n("Overwrite the old file?") == 'n') {
                 nh_sfconvert(fq_save);

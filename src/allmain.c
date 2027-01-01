@@ -21,6 +21,7 @@ staticfn void do_positionbar(void);
 staticfn void regen_pw(int);
 staticfn void regen_hp(int);
 staticfn void interrupt_multi(const char *);
+staticfn void maybe_autosave(void);
 
 /*ARGSUSED*/
 void
@@ -292,6 +293,9 @@ moveloop_core(void)
                 if (u.ublesscnt)
                     u.ublesscnt--;
 
+                if (iflags.autosave > 0)
+                    iflags.autosave--;
+
                 /* One possible result of prayer is healing.  Whether or
                  * not you get healed depends on your current hit points.
                  * If you are allowed to regenerate during the prayer,
@@ -549,6 +553,7 @@ moveloop_core(void)
 #ifdef MAIL
         ckmailstatus();
 #endif
+        maybe_autosave();
         rhack(0);
     }
     if (u.utotype)       /* change dungeon level */
@@ -577,6 +582,16 @@ moveloop_core(void)
         nhl_pcall_handle(gl.luacore, 1, 0, "moveloop_core", NHLpa_panic);
         lua_settop(gl.luacore, 0);
     }
+}
+
+staticfn void
+maybe_autosave(void)
+{
+    if (iflags.autosave != 0 || iflags.debug_fuzzer
+        || gm.multi != 0 || go.occupation || ga.afternmv || u.utotype)
+        return;
+
+    doautosave();
 }
 
 staticfn void

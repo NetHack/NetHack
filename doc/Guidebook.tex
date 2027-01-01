@@ -4296,6 +4296,14 @@ with the `\texttt{Q}' command instead.
 If no weapon is found or the option is
 false, the `\texttt{t}' (throw) command is executed instead.  Persistent.
 %.lp
+\item[autosave]
+Automatically save and quit after the specified number of turns (default off).
+For example, \texttt{autosave:500} saves and quits after 500 turns.
+If a multi-turn action is in progress when the limit is reached, the save waits
+until that action finishes or is interrupted.
+The count applies to the current play session.
+Use \texttt{autosave:off} or \texttt{!autosave} to disable autosave.
+%.lp
 \item[autounlock]
 %\hyphenation{apply\-key}%this needs to be tested...
 Controls what action to take when attempting to walk into a locked door
