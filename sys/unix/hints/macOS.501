@@ -101,7 +101,10 @@ CCXXFLAGS +=-Wno-c++20-attribute-extensions
 endif
 endif
 
-MAKEFILE_COPYRIGHT_YEAR := $(shell date +%Y)
+ifdef MAKEFILE_SRC
+MAKEFILE_COPYRIGHT_YEAR := $(shell awk '/COPYRIGHT_YEAR/{gsub("\"","",$$3);print $$3;exit}' <$(NHSROOT)/include/patchlevel.h)
+#$(info MAKEFILE_COPYRIGHT_YEAR=$(MAKEFILE_COPYRIGHT_YEAR))
+endif
 
 # misc.501 must come after compiler.501
 # and after QTDIR is defined
