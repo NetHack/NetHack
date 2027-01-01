@@ -1959,7 +1959,11 @@ find_trap(struct trap *trap)
     }
 
     set_msg_xy(trap->tx, trap->ty);
-    You("find %s.", an(trapname(trap->ttyp, FALSE)));
+    if (trap->ttyp == VIBRATING_SQUARE) {
+      You("notice a strange vibration in the ground.");
+    } else {
+      You("find %s.", an(trapname(trap->ttyp, FALSE)));
+    }
 
     if (cleared) {
         display_nhwindow(WIN_MAP, TRUE); /* wait */
