@@ -55,6 +55,6 @@ IDI_ICON1               ICON                    "nethack.ico"
 
 #define NETHACK_INTERFACE "NetHack for Windows - TTY Interface"
 #define NETHACK_EXE "NetHack.exe"
-#include "rcver.h"
+#include "rcver.rc2"
 
 #endif

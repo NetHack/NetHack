@@ -4,11 +4,11 @@
 
 #include "windows.h"
 
-1 ICON DISCARDABLE "NetHack.ICO"
+8273 ICON DISCARDABLE "NetHack.ICO"
 
 #define NETHACK_INTERFACE "NetHack for Windows - Terminal Interface"
 #define NETHACK_EXE "NetHack.exe"
-#include "rcver.h"
+#include "rcver.rc2"
 
 #ifdef RCWAV
 se_squeak_A WAVE "se_squeak_A.wav"

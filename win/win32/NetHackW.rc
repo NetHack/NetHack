@@ -330,7 +330,7 @@ END
 
 #define NETHACK_INTERFACE "NetHack for Windows - Graphical Interface"
 #define NETHACK_EXE "NetHackW.exe"
-#include "rcver.h"
+#include "rcver.rc2"
 
 /////////////////////////////////////////////////////////////////////////////
 //
