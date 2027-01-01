@@ -47,6 +47,10 @@ the macro SoundeffectEvenIfDeaf() has the null check on sound_soundeffect()
 	the wrong way round; future-proofing as nothing uses this macro
 	yet (part2 of pr #1934 by ptasz3k)
 fix gender shown for a lone giant ant corpse (pr #1938 by SujailXD)
+panic save .e suffix was broken; dosave0() made the save file's name again
+	and dropped the .e that panic() had added. It now leaves the name alone
+	during a panic. panic() makes the name from the current player name
+	before adding .e, since that name may have changed (pr #1944 by SujailXD)
 
 
 Platform- and/or Interface-Specific Fixes
