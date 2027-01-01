@@ -677,7 +677,7 @@ $(BUNDLE_INFOPLIST):
 	@echo '<key>CFBundleShortVersionString</key>' >>$@
 	@echo '<string>NetHack 5.0.1</string>' >>$@
 	@echo '<key>NSHumanReadableCopyright</key>' >>$@
-	@echo '<string>©By Stichting Mathematisch Centrum and M. Stephenson 1985-2026</string>' >>$@
+	@echo '<string>©By Stichting Mathematisch Centrum and M. Stephenson 1985-2027</string>' >>$@
 	@echo '<key>LSApplicationCategoryType</key>' >>$@
 	@echo '<string>public.app-category.adventure-games</string>' >>$@
 	@echo '</dict>' >>$@

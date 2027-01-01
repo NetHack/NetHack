@@ -30,7 +30,7 @@
 resource 'vers' (1, purgeable) {
     VERSION_MAJOR, NHV_MINOR_BUGFIX, NHV_STAGE, 0x00, verUS,
     NHV_VERSION,
-    NHV_VERSION ", \0xA9 1995-2026" /* MacRoman copyright sign */
+    NHV_VERSION ", \0xA9 1995-2027" /* MacRoman copyright sign */
 };
 
 resource 'vers' (2, purgeable) {
