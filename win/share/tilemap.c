@@ -130,6 +130,7 @@ int TILE_stone = 0,       /* will get set to correct tile later */
     TILE_unexplored = 0,  /* will get set to correct tile later */
     TILE_nothing = 0,     /* will get set to correct tile later */
     TILE_corr = 0,        /* will get set to correct tile later; X11 uses it */
+    TILE_macabre_throne = 0, /* replaces throne tile in Vlad's Tower */
     TILE_delimiter = 0,   /* reference tile to indicate the two below exist */
     TILE_petmark = 0,     /* tile to overlay on another tile to mark pet */
     TILE_pilemark = 0,    /* tile to overlay on another tile to mark piletop */
@@ -542,6 +543,10 @@ tilename(int set, const int file_entry, int gend UNUSED)
                 tilenum++;
             }
         }
+
+        if (tilenum == file_entry)
+            return "macabre throne";
+        tilenum++;
     } /* OTH_GLYPH */
     if (decal_flag) {
         tilenum = 0; /* set-relative number */
@@ -1257,6 +1262,16 @@ init_tilemap(void)
         }
     }
 
+    /* not mapped to any glyph; reset_glyphmap() substitutes it for the
+       regular throne tile */
+    TILE_macabre_throne = tilenum;
+#if defined(OBTAIN_TILEMAP)
+    add_tileref(tilenum, NO_GLYPH, other_file, file_entry,
+                "macabre throne", "");
+#endif
+    tilenum++;
+    file_entry++;
+
 #ifdef STATUES_DONT_LOOK_LIKE_MONSTERS
     /* statue patch: statues still use the same glyph as in 3.4.x */
 
@@ -1434,6 +1449,9 @@ main(int argc, char *argv[])
     Fprintf(ofp, "    TILE_REDFRAME = %d,\n", TILE_redframe);
     Fprintf(ofp, "    TILE_BLUEFRAME = %d,\n", TILE_blueframe);
     Fprintf(ofp, "    TILE_GREENFRAME = %d,\n", TILE_greenframe);
+    Fprintf(ofp, "    TILE_THRONE = %d,\n",
+            tilemap[cmap_b_to_glyph(S_throne)].tilenum);
+    Fprintf(ofp, "    TILE_MACABRE_THRONE = %d,\n", TILE_macabre_throne);
     Fprintf(ofp, "};\n");
     Fprintf(ofp, "\nint total_tiles_used = %d,\n", TILE_very_last_tile);
     Fprintf(ofp, "%sTile_corr = TILE_CORR,\n", indent); /* X11 uses it */
@@ -1446,6 +1464,8 @@ main(int argc, char *argv[])
     Fprintf(ofp, "%sTile_redframe = TILE_REDFRAME,\n", indent);
     Fprintf(ofp, "%sTile_blueframe = TILE_BLUEFRAME,\n", indent);
     Fprintf(ofp, "%sTile_greenframe = TILE_GREENFRAME,\n", indent);
+    Fprintf(ofp, "%sTile_throne = TILE_THRONE,\n", indent);
+    Fprintf(ofp, "%sTile_macabre_throne = TILE_MACABRE_THRONE,\n", indent);
     Fprintf(ofp, "%smaxmontile = %d,\n", indent, lastmontile);
     Fprintf(ofp, "%smaxobjtile = %d,\n", indent, lastobjtile);
     Fprintf(ofp, "%smaxothtile = %d;\n\n", indent, lastothtile);
@@ -1525,7 +1545,6 @@ acceptable_tilename(
         { "altar", "chaotic altar" },
         { "altar", "neutral altar" },
         { "altar", "lawful altar" },
-        { "opulent throne", "throne" },
         { "water", "pool" },
         { "lowered drawbridge", "vertical open drawbridge" },
         { "lowered drawbridge", "horizontal open drawbridge" },

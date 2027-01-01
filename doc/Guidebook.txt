@@ -603,7 +603,7 @@
      }    A pool of water or moat or a wall of water or a pool of lava or a
           wall of lava.
 
-     \    An opulent throne.
+     \    A throne.
 
      a-z  and
 
@@ -6713,7 +6713,7 @@
         \  S_sw_tr                (swallow top right)
         -  S_tdwall               (wall)
         ^  S_teleportation_trap   (teleportation trap)
-        \  S_throne               (opulent throne)
+        \  S_throne               (throne)
         -  S_tlcorn               (top left corner)
         |  S_tlwall               (wall)
         (  S_tool                 (useful item (pick-axe, key, lamp...))
