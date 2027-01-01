@@ -2136,7 +2136,7 @@ dospellmenu(
                 100 - percent_success(splnum),
                 spellretention(splnum, retentionbuf));
         if (wizard)
-            Sprintf(eos(buf), "%c%6d", sep, spellknow(i));
+            Sprintf(eos(buf), "%c%6d", sep, spellknow(splnum));
 
         any.a_int = splnum + 1; /* must be non-zero */
         add_menu(tmpwin, &nul_glyphinfo, &any, spellet(splnum), 0,

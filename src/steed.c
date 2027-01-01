@@ -231,7 +231,7 @@ mount_steed(
 
         legs_in_no_shape("riding", FALSE);
         Sprintf(qbuf, "Heal your leg%s?",
-                ((HWounded_legs & BOTH_SIDES) == BOTH_SIDES) ? "s" : "");
+                ((EWounded_legs & BOTH_SIDES) == BOTH_SIDES) ? "s" : "");
         if (force && wizard && y_n(qbuf) == 'y')
             heal_legs(0);
         else
