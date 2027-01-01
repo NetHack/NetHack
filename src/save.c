@@ -214,16 +214,16 @@ dosave0(void)
         close_nhfile(onhfp);
         Sfo_xint8(nhfp, &ltmp, "gamestate-level_number");
         savelev(nhfp, ltmp);     /* actual level*/
-        delete_levelfile(ltmp);
     }
     close_nhfile(nhfp);
 
     u.uz = gu.uz_save;
     gu.uz_save.dnum = gu.uz_save.dlevel = 0;
 
-    /* get rid of current level --jgm */
-    delete_levelfile(ledger_no(&u.uz));
-    delete_levelfile(0);
+    /* the save file is complete, so the level files can go; #0 first,
+       or what is left would be taken for a game to recover */
+    for (ltmp = (xint8) 0; ltmp <= maxledgerno(); ltmp++)
+        delete_levelfile(ltmp);
     nh_sfconvert(fq_save);
     nh_compress(fq_save);
     /* this should probably come sooner... */
