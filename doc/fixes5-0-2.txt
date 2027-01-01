@@ -14,6 +14,7 @@ some non-Unix operating systems require UNIX to be defined for the majority
 	OS_HAS_NO_CREDENTIALS during the build
 #invoke of the Staff of Aesculapius was saying "You feel better." twice
 using #sit puts suit into water rather than intended boots
+the boots fix for #sit left the water damage description as affecting "armor"
 when slippery fingers transfers to worn gloves, they end up formatted
 	as "(being worn); slippery)" instead of getting inserted into
 	the existing parentheses
@@ -84,3 +85,4 @@ keep the check for divide-by-zero in rn2(), rnl(0, rnd() and d()
 Code Cleanup and Reorganization
 -------------------------------
 consolidate options processing for symset and roguesymset
+
