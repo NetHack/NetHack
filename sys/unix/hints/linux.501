@@ -194,6 +194,8 @@ endif    # g++ greater than or equal to 14
 endif   # WANT_WIN_QT6
 endif  # WANT_WIN_QT
 
+MAKEFILE_COPYRIGHT_YEAR := $(shell date +%Y)
+
 # misc.501 must come after compiler.501
 # and after QTDIR is defined.
 #
