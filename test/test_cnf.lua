@@ -37,6 +37,12 @@ local configtests = {
  { test = "OPTIONS=runmode:run,runmode:walk",
    result = { { line = 1, error = "compound option specified multiple times: runmode" } }
    },
+ { test = "OPTIONS=pickup_types:$x",
+   result = { { line = 1, error = "Unknown pickup_types parameter '$x'" } }
+   },
+ { test = "OPTIONS=pickup_types:$$",
+   result = { { line = 1, error = "Unknown pickup_types parameter '$$'" } }
+   },
 };
 
 

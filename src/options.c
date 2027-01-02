@@ -3384,6 +3384,8 @@ optfn_pickup_types(
         while (*op == ' ')
             op++;
         if (*op != 'a' && *op != 'A') {
+            const char *types = op;
+
             num = 0;
             while (*op) {
                 oc_sym = def_char_to_objclass(*op);
@@ -3398,7 +3400,7 @@ optfn_pickup_types(
             }
             if (badopt) {
                 config_error_add("Unknown %s parameter '%s'",
-                                 allopt[optidx].name, op);
+                                 allopt[optidx].name, types);
                 return optn_err;
             }
         }
