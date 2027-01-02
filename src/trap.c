@@ -143,12 +143,12 @@ burnarmor(struct monst *victim)
             break;
         case 3:
             item = hitting_u ? uarmg : which_armor(victim, W_ARMG);
-            if (!burn_dmg(item, "gloves"))
+            if (!burn_dmg(item, gloves_simple_name(uarmg)))
                 continue;
             break;
         case 4:
             item = hitting_u ? uarmf : which_armor(victim, W_ARMF);
-            if (!burn_dmg(item, "boots"))
+            if (!burn_dmg(item, boots_simple_name(item)))
                 continue;
             break;
         }
@@ -1535,7 +1535,8 @@ trapeffect_bear_trap(
                 pline("%s protects your leg.", Yname2(uarmf));
             else {
                 set_wounded_legs(rn2(2) ? RIGHT_SIDE : LEFT_SIDE, rn1(10, 10));
-                losehp(Maybe_Adjust_Phys(dmg, BEARTRAP), "bear trap", KILLED_BY_AN);
+                losehp(Maybe_Adjust_Phys(dmg, BEARTRAP), "bear trap",
+                       KILLED_BY_AN);
             }
         }
         exercise(A_DEX, FALSE);
@@ -1916,7 +1917,8 @@ trapeffect_pit(
             pline("How pitiful.  Isn't that the pits?");
         }
         if (!u.usteed && (relevant_spikes && wearing_iron_shoes(mtmp))) {
-            pline("%s protects you from the sharp iron spikes.", Yname2(uarmf));
+            pline("%s protects you from the sharp iron spikes.",
+                  Yname2(uarmf));
             relevant_spikes = FALSE;
         } else if (relevant_spikes) {
             const char *predicament = "on a set of sharp iron spikes";
@@ -2505,8 +2507,8 @@ trapeffect_poly_trap(
         if (wearing_iron_shoes(mtmp)) {
             deltrap(trap);
             pline("%s warps strangely.", Yname2(uarmf));
-            poly_obj(
-                uarmf, uarmf->otyp == IRON_SHOES ? KICKING_BOOTS : IRON_SHOES);
+            poly_obj(uarmf, (uarmf->otyp == IRON_SHOES) ? KICKING_BOOTS
+                                                        : IRON_SHOES);
             update_inventory();
             if (uarmf)
                 prinv(NULL, uarmf, 0);

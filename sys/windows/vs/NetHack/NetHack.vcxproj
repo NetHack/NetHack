@@ -84,7 +84,7 @@
       <AdditionalDependencies>hacklib.lib;lualib.lib;kernel32.lib;dbghelp.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;winmm.lib;Winmm.lib;UserEnv.lib;Rpcrt4.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
-      <AdditionalIncludeDirectories>$(SndWavDir);$(SysWindDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SndWavDir);$(SysWindDir);$(WinWin32Dir);$(IncDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -317,7 +317,10 @@
     <ClInclude Include="$(IncDir)revision.h" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="$(WinWin32Dir)NetHack.rc" />
+    <ResourceCompile Include="$(SysWindDir)console.rc">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">RCWAV</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">RCWAV</PreprocessorDefinitions>
+    </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <Image Include="$(WinWin32Dir)nethack.ico" />
@@ -335,17 +338,16 @@
   <Target Name="AfterRebuild">
     <MSBuild Projects="afternethack.proj" Targets="Build" Properties="Configuration=$(Configuration)" />
   </Target>
-	<Target Name="InjectGitHash" BeforeTargets="ClCompile" Condition="Exists('$(VSInstallDir)$(GitExeSub)git.exe') And Exists('$(RootDir).git')">
-		<!-- Run git rev-parse and capture output into a property -->
-		<Exec Command="&quot;$(VSInstallDir)$(GitExeSub)git.exe&quot; rev-parse --verify HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true">
-			<Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />
-		</Exec>
-
-		<!-- Pass it to the C++ compiler as a preprocessor definition -->
-		<ItemGroup>
-			<ClCompile>
-				<PreprocessorDefinitions>NETHACK_GIT_SHA="$(GitCommitHash)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
-			</ClCompile>
-		</ItemGroup>
-	</Target>
+  <Target Name="InjectGitHash" BeforeTargets="ClCompile" Condition="Exists('$(VSInstallDir)$(GitExeSub)git.exe') And Exists('$(RootDir).git')">
+    <!-- Run git rev-parse and capture output into a property -->
+    <Exec Command="&quot;$(VSInstallDir)$(GitExeSub)git.exe&quot; rev-parse --verify HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />
+    </Exec>
+    <!-- Pass it to the C++ compiler as a preprocessor definition -->
+    <ItemGroup>
+      <ClCompile>
+        <PreprocessorDefinitions>NETHACK_GIT_SHA="$(GitCommitHash)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
 </Project>

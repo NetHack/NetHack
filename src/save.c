@@ -99,7 +99,8 @@ dosave0(void)
 
     /* ensure SAVEF is set; pcmain sets it at startup but the player
        name may have changed since then (strstrplay, strstrstrplay) */
-    set_savefile_name(TRUE);
+    if (!program_state.panicking) /* panic() has set the name, with ".e" */
+        set_savefile_name(TRUE);
     if (!program_state.something_worth_saving || !gs.SAVEF[0])
         goto done;
 
@@ -1203,6 +1204,8 @@ freedynamicdata(void)
     free_autopickup_exceptions();
 
     /* miscellaneous */
+    if (gc.cmdline_rcfile)
+        free((genericptr_t) gc.cmdline_rcfile), gc.cmdline_rcfile = 0;
     /* free_pickinv_cache();  --  now done from really_done()... */
     free_symsets();
 #ifdef USER_SOUNDS
