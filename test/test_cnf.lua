@@ -17,6 +17,10 @@ local configtests = {
  { test = "OPTIONS=!color,color",
    result = { { line = 1, error = "boolean option specified multiple times: color" } }
    },
+ -- The next symbol's colon cannot supply the missing separator for S_pool.
+ { test = "SYMBOLS=S_pool,S_fountain:{",
+   result = { { line = 1, error = "Error in SYMBOLS definition 'S_pool'" } }
+   },
  { test = "OPTIONS=runmode:crawl",
    result = {  },
    extra = function() return nh.get_config("runmode") == "crawl" end
