@@ -802,13 +802,13 @@ parsesymbols(char *opts, int which_set)
                 continue;
             if (*prech == '\\')
                 continue;
+            first_unquoted_comma = ch;
+            break; /* a later colon belongs to another symbol */
         }
         if (*ch == ':') {
             if (*prech == '\'' && *postch == '\'')
                 continue;
         }
-        if (*ch == ',' && !first_unquoted_comma)
-            first_unquoted_comma = ch;
         if (*ch == ':' && !first_unquoted_colon)
             first_unquoted_colon = ch;
     }
