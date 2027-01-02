@@ -3007,13 +3007,13 @@ parse_status_hl2(char (*s)[QBUFSZ], boolean from_configfile)
                 return FALSE;
             } else if ((hilite.value.a_int < -1)
                        || (hilite.value.a_int == -1
-                           && hilite.value.a_int != GT_VALUE)
+                           && hilite.rel != GT_VALUE)
                        || (hilite.value.a_int == 0
                            && hilite.rel == LT_VALUE)
                        || (hilite.value.a_int == 100
                            && hilite.rel == GT_VALUE)
                        || (hilite.value.a_int == 101
-                           && hilite.value.a_int != LT_VALUE)
+                           && hilite.rel != LT_VALUE)
                        || (hilite.value.a_int > 101)) {
                 config_error_add(
                            "hilite_status: invalid percentage value '%s%d%%'",
