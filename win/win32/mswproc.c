@@ -28,6 +28,12 @@
 #include "mhrip.h"
 #include "mhmain.h"
 #include "mhfont.h"
+#include "mhtheme.h"
+#include "mhtopbar.h"
+#include "mhtitle.h"
+#include "mhcharsel.h"
+#include "mhend.h"
+#include "../share/uiview.h"
 #include "resource.h"
 #undef MSWPROC_C
 
@@ -52,6 +58,8 @@ logDebug(const char *fmt, ...)
 #endif
 
 static void mswin_main_loop(void);
+static void mswin_apply_theme(void);
+static uiv_color mswin_uiv_color(int);
 static BOOL initMapTiles(void);
 static void mswin_color_from_string(char *colorstring, HBRUSH *brushptr,
                                     COLORREF *colorptr);
@@ -81,6 +89,75 @@ COLORREF message_fg_color = RGB(0xFF, 0xFF, 0xFF);
 
 strbuf_t raw_print_strbuf = { 0 };
 color_attr mswin_menu_promptstyle = { NO_COLOR, ATR_NONE };
+
+const COLORREF mswin_default_mapcolors[CLR_MAX] = {
+    RGB(0x55, 0x55, 0x55), /* CLR_BLACK */
+    RGB(0xFF, 0x00, 0x00), /* CLR_RED */
+    RGB(0x00, 0x80, 0x00), /* CLR_GREEN */
+    RGB(0xA5, 0x2A, 0x2A), /* CLR_BROWN */
+    RGB(0x00, 0x00, 0xFF), /* CLR_BLUE */
+    RGB(0xFF, 0x00, 0xFF), /* CLR_MAGENTA */
+    RGB(0x00, 0xFF, 0xFF), /* CLR_CYAN */
+    RGB(0xC0, 0xC0, 0xC0), /* CLR_GRAY */
+    RGB(0xFF, 0xFF, 0xFF), /* NO_COLOR */
+    RGB(0xFF, 0xA5, 0x00), /* CLR_ORANGE */
+    RGB(0x00, 0xFF, 0x00), /* CLR_BRIGHT_GREEN */
+    RGB(0xFF, 0xFF, 0x00), /* CLR_YELLOW */
+    RGB(0x00, 0xC0, 0xFF), /* CLR_BRIGHT_BLUE */
+    RGB(0xFF, 0x80, 0xFF), /* CLR_BRIGHT_MAGENTA */
+    RGB(0x80, 0xFF, 0xFF), /* CLR_BRIGHT_CYAN */
+    RGB(0xFF, 0xFF, 0xFF)  /* CLR_WHITE */
+};
+
+/* the game's colours retuned for dark panels */
+const COLORREF th_palette[CLR_MAX] = {
+    RGB(100, 106, 120), /* CLR_BLACK: a dim grey, still visible */
+    RGB(235, 84, 76),   /* CLR_RED */
+    RGB(104, 200, 98),  /* CLR_GREEN */
+    RGB(186, 128, 72),  /* CLR_BROWN */
+    RGB(96, 136, 245),  /* CLR_BLUE */
+    RGB(200, 104, 224), /* CLR_MAGENTA */
+    RGB(72, 200, 212),  /* CLR_CYAN */
+    RGB(196, 200, 210), /* CLR_GRAY */
+    RGB(222, 226, 233), /* NO_COLOR */
+    RGB(242, 152, 62),  /* CLR_ORANGE */
+    RGB(132, 236, 120), /* CLR_BRIGHT_GREEN */
+    RGB(242, 222, 96),  /* CLR_YELLOW */
+    RGB(116, 172, 255), /* CLR_BRIGHT_BLUE */
+    RGB(242, 134, 242), /* CLR_BRIGHT_MAGENTA */
+    RGB(134, 234, 246), /* CLR_BRIGHT_CYAN */
+    RGB(246, 247, 251)  /* CLR_WHITE */
+};
+
+static void
+mswin_theme_color(COLORREF c, HBRUSH *brushptr, COLORREF *colorptr)
+{
+    if (*brushptr)
+        DeleteObject(*brushptr);
+    *brushptr = CreateSolidBrush(c);
+    *colorptr = c;
+}
+
+static uiv_color
+mswin_uiv_color(int c)
+{
+    return (uiv_color) nhcolor_to_RGB(c);
+}
+
+/* the dark theme: every text window gets the same panel and ink, unless
+   windowcolors says otherwise */
+static void
+mswin_apply_theme(void)
+{
+    mswin_theme_color(TH_TEXT, &menu_fg_brush, &menu_fg_color);
+    mswin_theme_color(TH_TEXT, &message_fg_brush, &message_fg_color);
+    mswin_theme_color(TH_TEXT, &status_fg_brush, &status_fg_color);
+    mswin_theme_color(TH_TEXT, &text_fg_brush, &text_fg_color);
+    mswin_theme_color(TH_BG_PANEL, &menu_bg_brush, &menu_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &message_bg_brush, &message_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &status_bg_brush, &status_bg_color);
+    mswin_theme_color(TH_BG_PANEL, &text_bg_brush, &text_bg_color);
+}
 
 /* Interface definition, for windows.c */
 struct window_procs mswin_procs = {
@@ -243,6 +320,13 @@ mswin_init_nhwindows(int *argc, char **argv)
             | WC_FONTSIZ_TEXT | WC_VARY_MSGCOUNT,
         set_in_game);
 
+    {
+        /* the menu colours and highlights use NetHackW's palette */
+        static const struct uiv_hooks hooks = { mswin_uiv_color };
+
+        uiv_init(&hooks);
+    }
+    mswin_apply_theme(); /* first, so windowcolors overrides it */
     mswin_color_from_string(iflags.wcolors[wcolor_menu].fg,
                             &menu_fg_brush, &menu_fg_color);
     mswin_color_from_string(iflags.wcolors[wcolor_message].fg,
@@ -260,8 +344,11 @@ mswin_init_nhwindows(int *argc, char **argv)
     mswin_color_from_string(iflags.wcolors[wcolor_text].bg,
                             &text_bg_brush, &text_bg_color);
 
+    mswin_topbar_init(GetNHApp()->hMainWnd);
+    mswin_layout_main_window(NULL);
+
     if (iflags.wc_splash_screen)
-        mswin_display_splash_window(FALSE);
+        mswin_title_screen();
 
     iflags.window_inited = TRUE;
 }
@@ -700,9 +787,22 @@ mswin_askname(void)
 {
     logDebug("mswin_askname()\n");
 
-    if (mswin_getlin_window("Who are you?", svp.plname, PL_NSIZ) == IDCANCEL) {
-        bail("bye-bye");
-        /* not reached */
+    /* if this player has saved games, offer them first; "new hero" goes
+       on to ask for a name, and Back from there comes back.  With none,
+       Back returns to the title screen */
+    for (;;) {
+        int saved = uiv_saves_load(),
+            r = (saved > 0) ? mswin_saves_screen() : 0;
+
+        if (r > 0)
+            return; /* svp.plname[] is the save's */
+        if (r == 0 && mswin_name_screen(svp.plname, PL_NSIZ))
+            return;
+        if (r < 0 || !saved) {
+            if (!iflags.wc_splash_screen)
+                bail("bye-bye"); /* not reached */
+            mswin_title_screen();
+        }
     }
 }
 
@@ -866,6 +966,9 @@ void
 mswin_display_nhwindow(winid wid, boolean block)
 {
     logDebug("mswin_display_nhwindow(%d, %d)\n", wid, block);
+    /* the score list as a table of its own */
+    if (wid != WIN_ERR && wid == gt.toptenwin && mswin_scores_screen())
+        return;
     if (GetNHApp()->windowlist[wid].win != NULL) {
         ShowWindow(GetNHApp()->windowlist[wid].win, SW_SHOW);
         mswin_layout_main_window(GetNHApp()->windowlist[wid].win);
@@ -942,6 +1045,8 @@ void
 mswin_destroy_nhwindow(winid wid)
 {
     logDebug("mswin_destroy_nhwindow(%d)\n", wid);
+    if (wid != WIN_ERR && wid == gt.toptenwin)
+        mswin_scores_clear();
 
     if ((GetNHApp()->windowlist[wid].type == NHW_MAP)
         || (GetNHApp()->windowlist[wid].type == NHW_MESSAGE)
@@ -1014,6 +1119,8 @@ mswin_putstr(winid wid, int attr, const char *text)
 void
 mswin_putstr_ex(winid wid, int attr, const char *text, int app)
 {
+    if (wid != WIN_ERR && wid == gt.toptenwin)
+        mswin_scores_add(attr, text); /* for the table */
     if ((wid >= 0) && (wid < MAXWINDOWS)) {
         if (GetNHApp()->windowlist[wid].win == NULL
             && GetNHApp()->windowlist[wid].type == NHW_MENU) {
@@ -1568,8 +1675,29 @@ mswin_nh_poskey(coordxy *x, coordxy *y, int *mod)
 
     logDebug("mswin_nh_poskey()\n");
 
+    {
+        /* the options menu may have hidden the inventory panel, or moved
+           the messages on or off the map */
+        static boolean hidden, overlay;
+
+        if (hidden != iflags.hide_inventory
+            || overlay != iflags.msg_overlay) {
+            hidden = iflags.hide_inventory;
+            overlay = iflags.msg_overlay;
+            mswin_layout_main_window(NULL);
+        }
+    }
+    if (iflags.action_buttons && WIN_STATUS != WIN_ERR) /* stairs, doors */
+        InvalidateRect(mswin_hwnd_from_winid(WIN_STATUS), NULL, FALSE);
+
+    if (iflags.msg_overlay && WIN_MAP != WIN_ERR) /* old lines go away */
+        InvalidateRect(mswin_hwnd_from_winid(WIN_MAP), NULL, FALSE);
+
     while ((event = mswin_input_pop()) == NULL)
         mswin_main_loop();
+
+    if (iflags.msg_overlay)
+        mswin_msg_seen();
 
     if (event->type == NHEVENT_MOUSE) {
         if (iflags.wc_mouse_support) {
@@ -2222,14 +2350,22 @@ mswin_putmsghistory(const char *msg, boolean restoring)
 
     UNREFERENCED_PARAMETER(restoring);
 
-    if (!msg)
-        return; /* end of message history restore */
+    if (!msg) { /* end of message history restore */
+        /* show it once, now it's all in */
+        HWND mw = mswin_hwnd_from_winid(WIN_MESSAGE);
+
+        if (mw && IsWindow(mw))
+            InvalidateRect(mw, NULL, TRUE);
+        return;
+    }
     save_sound_opt = GetNHApp()->bNoSounds;
     GetNHApp()->bNoSounds =
         TRUE; /* disable sounds while restoring message history */
+    mswin_msg_restoring = TRUE; /* these are old news */
     mswin_putstr_ex(WIN_MESSAGE, ATR_NONE, msg, 0);
     clear_nhwindow(WIN_MESSAGE); /* it is in fact end-of-turn indication so
                                     each message will print on the new line */
+    mswin_msg_restoring = FALSE;
     GetNHApp()->bNoSounds = save_sound_opt; /* restore sounds option */
 }
 
@@ -2499,24 +2635,6 @@ mswin_read_reg(void)
     DWORD safe_buf;
     char keystring[MAX_PATH];
     int i;
-    COLORREF default_mapcolors[CLR_MAX] = {
-        RGB(0x55, 0x55, 0x55), /* CLR_BLACK */
-        RGB(0xFF, 0x00, 0x00), /* CLR_RED */
-        RGB(0x00, 0x80, 0x00), /* CLR_GREEN */
-        RGB(0xA5, 0x2A, 0x2A), /* CLR_BROWN */
-        RGB(0x00, 0x00, 0xFF), /* CLR_BLUE */
-        RGB(0xFF, 0x00, 0xFF), /* CLR_MAGENTA */
-        RGB(0x00, 0xFF, 0xFF), /* CLR_CYAN */
-        RGB(0xC0, 0xC0, 0xC0), /* CLR_GRAY */
-        RGB(0xFF, 0xFF, 0xFF), /* NO_COLOR */
-        RGB(0xFF, 0xA5, 0x00), /* CLR_ORANGE */
-        RGB(0x00, 0xFF, 0x00), /* CLR_BRIGHT_GREEN */
-        RGB(0xFF, 0xFF, 0x00), /* CLR_YELLOW */
-        RGB(0x00, 0xC0, 0xFF), /* CLR_BRIGHT_BLUE */
-        RGB(0xFF, 0x80, 0xFF), /* CLR_BRIGHT_MAGENTA */
-        RGB(0x80, 0xFF, 0xFF), /* CLR_BRIGHT_CYAN */
-        RGB(0xFF, 0xFF, 0xFF)  /* CLR_WHITE */
-    };
 
     sprintf(keystring, "%s\\%s\\%s\\%s", CATEGORYKEY, COMPANYKEY, PRODUCTKEY,
             SETTINGSKEY);
@@ -2528,7 +2646,7 @@ mswin_read_reg(void)
     GetNHApp()->regNetHackMode = TRUE;
 
     for (i = 0; i < CLR_MAX; i++)
-        GetNHApp()->regMapColors[i] = default_mapcolors[i];
+        GetNHApp()->regMapColors[i] = mswin_default_mapcolors[i];
 
     if (RegOpenKeyEx(HKEY_CURRENT_USER, keystring, 0, KEY_READ, &key)
         != ERROR_SUCCESS)

@@ -5071,6 +5071,10 @@ option is supported by the window port that you are currently
 using by checking to see if it shows up in the Options list.
 Some options are dynamic and can be specified during the game
 with the \(oqO\(cq command.
+.lp action_buttons
+Show buttons for what can be done where you are, such as Open, Loot or
+Search, in the status window (default on).
+NetHackW only.
 .lp align_message
 Where to align or place the message window (top, bottom, left, or right)
 .lp align_status
@@ -5124,10 +5128,27 @@ in a window.
 Use color text and/or highlighting attributes when displaying some
 non-map data (such as menu selector letters).
 Curses interface only; default is on.
+.lp hide_inventory
+Keep the permanent inventory window hidden (default off).
+The menu bar also has a button to hide or show it.
+NetHackW only.
 .lp large_font
 If NetHack can, it should use a large font.
 .lp map_mode
 If NetHack can, it should display the map in the manner specified.
+.lp msg_backdrop
+Draw a panel behind the messages shown on the map (default off).
+NetHackW only.
+.lp msg_overlay
+Show messages on the map instead of in a message window (default on).
+When off, the message window is placed according to
+.op align_message .
+NetHackW only.
+.lp msg_position
+Where on the map messages are shown: \f(CRtop-left\fP,
+\f(CRtop-centre\fP, \f(CRtop-right\fP, \f(CRbottom-left\fP
+(the default), \f(CRbottom-centre\fP or \f(CRbottom-right\fP.
+NetHackW only.
 .lp player_selection
 If NetHack can, it should pop up dialog boxes, or use prompts for character
 selection.

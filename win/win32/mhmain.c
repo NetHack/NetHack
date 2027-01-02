@@ -16,6 +16,7 @@
 #include "mhstatus.h"
 #include "mhmsgwnd.h"
 #include "mhmap.h"
+#include "mhtopbar.h"
 
 typedef struct mswin_nethack_main_window {
     int mapAcsiiModeSave;
@@ -234,6 +235,18 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_KEYDOWN: {
 
+        /* Ctrl+= and Ctrl+- zoom the map, Ctrl+0 resets */
+        if (GetKeyState(VK_CONTROL) < 0) {
+            int dir = (wParam == VK_OEM_PLUS || wParam == VK_ADD) ? 1
+                      : (wParam == VK_OEM_MINUS || wParam == VK_SUBTRACT) ? -1
+                      : (wParam == '0' || wParam == VK_NUMPAD0) ? 0 : 2;
+
+            if (dir != 2) {
+                mswin_map_zoom(dir);
+                return 0;
+            }
+        }
+
         /* translate arrow keys into nethack commands */
         switch (wParam) {
         case VK_LEFT:
@@ -399,6 +412,13 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         } /* end switch */
     } break;
 
+    case WM_MOUSEWHEEL: /* Ctrl+wheel zooms the map */
+        if (GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL) {
+            mswin_map_zoom(GET_WHEEL_DELTA_WPARAM(wParam) > 0 ? 1 : -1);
+            return 0;
+        }
+        return DefWindowProc(hWnd, message, wParam, lParam);
+
     case WM_SYSCHAR: /* Alt-char pressed */
     {
         /*
@@ -460,7 +480,13 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
     case WM_CLOSE: {
         /* exit gracefully */
+        /* closing the window ends the program rather than going back to
+           the title screen */
+        mswin_play_again = FALSE;
         if (program_state.gameover) {
+            /* the death or score screen has its own loop */
+            if (IsWindow(GetNHApp()->hPopupWnd))
+                PostMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL, 0);
             /* assume the user really meant this, as the game is already
              * over... */
             /* to make sure we still save bones, just set stop printing flag
@@ -475,31 +501,19 @@ MainWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             /* Just get out. */
             bail((char *) 0);
         } else {
-            /* prompt user for action */
-            switch (NHMessageBox(hWnd, TEXT("Save?"),
-                                 MB_YESNOCANCEL | MB_ICONQUESTION)) {
-            case IDYES:
+            /* save without asking, and go */
 #ifdef SAFERHANGUP
-                /* destroy popup window - it has its own loop and we need to
-                return control to NetHack core at this point */
-                if (IsWindow(GetNHApp()->hPopupWnd))
-                    SendMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL,
-                                0);
+            /* destroy popup window - it has its own loop and we need to
+               return control to NetHack core at this point */
+            if (IsWindow(GetNHApp()->hPopupWnd))
+                SendMessage(GetNHApp()->hPopupWnd, WM_COMMAND, IDCANCEL, 0);
 
-                /* tell NetHack core that "hangup" is requested */
-                hangup(1);
+            /* tell NetHack core that "hangup" is requested */
+            hangup(1);
 #else
-                NHEVENT_KBD('y');
-                dosave();
+            NHEVENT_KBD('y');
+            dosave();
 #endif
-                break;
-            case IDNO:
-                NHEVENT_KBD('q');
-                done(QUIT);
-                break;
-            case IDCANCEL:
-                break;
-            }
         }
     }
         return 0;
@@ -597,7 +611,7 @@ mswin_layout_main_window(HWND changed_child)
         }
 
         wnd_msg = mswin_hwnd_from_winid(WIN_MESSAGE);
-        if (IsWindow(wnd_msg)) {
+        if (IsWindow(wnd_msg) && !iflags.msg_overlay) {
             mswin_message_window_size(wnd_msg, &msg_size);
         } else {
             msg_size.cx = msg_size.cy = 0;
@@ -620,6 +634,10 @@ mswin_layout_main_window(HWND changed_child)
         /* set window positions */
         SetRect(&wnd_rect, client_rt.left, client_rt.top, client_rt.right,
                 client_rt.bottom);
+        if (mswin_topbar_height() > 0) {
+            mswin_topbar_place(client_rt.right);
+            wnd_rect.top += mswin_topbar_height();
+        }
         switch (iflags.wc_align_status) {
         case ALIGN_LEFT:
             status_size.cx = (wnd_rect.right - wnd_rect.left) / 4;
@@ -728,8 +746,9 @@ mswin_layout_main_window(HWND changed_child)
         GetNHApp()->rtInvenWindow.right = GetNHApp()->rtMenuWindow.right;
         GetNHApp()->rtInvenWindow.bottom = GetNHApp()->rtMenuWindow.bottom;
 
-        /* adjust map window size only if perm_invent is set */
-        if (iflags.perm_invent)
+        /* adjust map window size only if perm_invent is set (and the
+           panel isn't hidden) */
+        if (iflags.perm_invent && !iflags.hide_inventory)
             GetNHApp()->rtMapWindow.right = GetNHApp()->rtMenuWindow.left;
     }
 
@@ -750,6 +769,12 @@ mswin_layout_main_window(HWND changed_child)
 
             MoveWindow(GetNHApp()->windowlist[i].win, rt.left, rt.top,
                        rt.right - rt.left, rt.bottom - rt.top, TRUE);
+            if (i == WIN_MESSAGE) /* or its messages lie on the map */
+                ShowWindow(GetNHApp()->windowlist[i].win,
+                           iflags.msg_overlay ? SW_HIDE : SW_SHOW);
+            if (iflags.perm_invent && i == WIN_INVEN)
+                ShowWindow(GetNHApp()->windowlist[i].win,
+                           iflags.hide_inventory ? SW_HIDE : SW_SHOW);
         }
     }
     if (IsWindow(changed_child))
@@ -1429,3 +1454,10 @@ nh_compose_unicode_screenshot(void)
     return retval;
 }
 #endif
+
+/* the menu entry for the map mode in use */
+int
+mswin_map_mode_menuid(void)
+{
+    return mapmode2menuid(iflags.wc_map_mode);
+}

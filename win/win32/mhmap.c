@@ -7,6 +7,11 @@
 #include "winos.h"
 
 #include "mhfont.h"
+#include "mhtheme.h"
+#include "mhmsgwnd.h"
+#include "../share/uiview.h"
+
+extern COLORREF message_bg_color;
 #include "mhinput.h"
 #include "mhmap.h"
 #include "mhmsg.h"
@@ -23,6 +28,10 @@
 
 #define CURSOR_BLINK_INTERVAL 1000 // milliseconds
 #define CURSOR_HEIGHT 2 // pixels
+
+/* zoom steps, times the normal tile size */
+static const double zooms[] = { 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0 };
+#define NZOOM ((int) SIZE(zooms))
 
 #define TILEBMP_X(ntile) \
     ((ntile % GetNHApp()->mapTilesPerLine) * GetNHApp()->mapTile_X)
@@ -71,6 +80,10 @@ typedef struct mswin_nethack_map_window {
 
     HDC tileDC;                /* tile drawing context */
 
+    boolean zoomSet;            /* the player chose zoomLevel (else auto) */
+    int zoomLevel;              /* index into zooms[] */
+    int zoomAuto;               /* what auto picked last layout */
+
 } NHMapWindow, *PNHMapWindow;
 
 static TCHAR szNHMapWindowClass[] = TEXT("MSNethackMapWndClass");
@@ -88,6 +101,16 @@ static void dirty(PNHMapWindow data, int i, int j);
 static void setGlyph(PNHMapWindow data, int i, int j,
                      const glyph_info *fg, const glyph_info *bg);
 static void clearAll(PNHMapWindow data);
+static void paint_messages(PNHMapWindow, HDC);
+
+/* the map follows the hero by itself (and Ctrl+arrows still scroll it),
+   so its scroll bars stay hidden */
+static void
+set_scroll(HWND hWnd, int bar, SCROLLINFO *si)
+{
+    SetScrollInfo(hWnd, bar, si, FALSE);
+    ShowScrollBar(hWnd, bar, FALSE);
+}
 
 #if (VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)
 static void nhglyph2charcolor(short glyph, uchar *ch, int *color);
@@ -310,6 +333,25 @@ mswin_map_layout(HWND hWnd, LPSIZE map_size)
         } else {
             data->frontScale = data->monitorScale;
         }
+        if (!bText && wnd_size.cy > 0) {
+            /* zoom.  The steps are sizes on screen, whatever size the
+               tiles are drawn at.  Automatic is the largest one that
+               shows the whole level */
+            double tref = (double) TILE_X / max(1, data->xBackTile);
+            int z;
+
+            data->zoomAuto = 0;
+            for (z = NZOOM - 1; z >= 0; z--)
+                if (data->yBackTile * data->monitorScale * zooms[z] * tref
+                        * ROWNO <= wnd_size.cy
+                    && data->xBackTile * data->monitorScale * zooms[z]
+                           * tref * COLNO <= wnd_size.cx) {
+                    data->zoomAuto = z;
+                    break;
+                }
+            z = data->zoomSet ? data->zoomLevel : data->zoomAuto;
+            data->frontScale = data->monitorScale * zooms[z] * tref;
+        }
 
     }
 
@@ -356,7 +398,7 @@ mswin_map_layout(HWND hWnd, LPSIZE map_size)
     si.nMax = data->xMax;
     si.nPage = 1;
     si.nPos = data->xPos;
-    SetScrollInfo(hWnd, SB_HORZ, &si, TRUE);
+    set_scroll(hWnd, SB_HORZ, &si);
 
     data->yPageSize = min(ROWNO, wnd_size.cy / data->yFrontTile);
 
@@ -372,7 +414,7 @@ mswin_map_layout(HWND hWnd, LPSIZE map_size)
     si.nMax = data->yMax;
     si.nPage = 1;
     si.nPos = data->yPos;
-    SetScrollInfo(hWnd, SB_VERT, &si, TRUE);
+    set_scroll(hWnd, SB_VERT, &si);
 
     mswin_cliparound(data->xCur, data->yCur);
 
@@ -560,6 +602,9 @@ MapWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_MSNH_COMMAND:
         onMSNHCommand(hWnd, wParam, lParam);
         break;
+
+    case WM_ERASEBKGND:
+        return 1; /* onPaint fills the whole window */
 
     case WM_PAINT:
         onPaint(hWnd);
@@ -1130,14 +1175,34 @@ onPaint(HWND hWnd)
     PAINTSTRUCT ps;
     HDC hFrontBufferDC = BeginPaint(hWnd, &ps);
 
+    RECT client;
+    HDC hdc;
+    HBITMAP bmp;
+    HGDIOBJ oldBmp;
+    HBRUSH bg = (HBRUSH) GetClassLongPtr(hWnd, GCLP_HBRBACKGROUND);
+
+    /* compose off screen, so the messages don't flicker over the map */
+    GetClientRect(hWnd, &client);
+    hdc = CreateCompatibleDC(hFrontBufferDC);
+    bmp = CreateCompatibleBitmap(hFrontBufferDC, client.right, client.bottom);
+    oldBmp = SelectObject(hdc, bmp);
+    FillRect(hdc, &client, bg ? bg : (HBRUSH) GetStockObject(BLACK_BRUSH));
+
     /* stretch back buffer onto front buffer window */
     int frontWidth = COLNO * data->xFrontTile;
     int frontHeight = ROWNO * data->yFrontTile;
 
-    StretchBlt(hFrontBufferDC,
+    StretchBlt(hdc,
         data->map_orig.x - (data->xPos * data->xFrontTile),
         data->map_orig.y - (data->yPos * data->yFrontTile), frontWidth, frontHeight,
                 data->backBufferDC, 0, 0, data->backWidth, data->backHeight, SRCCOPY);
+
+    paint_messages(data, hdc);
+    BitBlt(hFrontBufferDC, 0, 0, client.right, client.bottom, hdc, 0, 0,
+           SRCCOPY);
+    SelectObject(hdc, oldBmp);
+    DeleteObject(bmp);
+    DeleteDC(hdc);
 
     EndPaint(hWnd, &ps);
 }
@@ -1200,7 +1265,7 @@ onMSNH_VScroll(HWND hWnd, WPARAM wParam, LPARAM lParam)
     si.cbSize = sizeof(si);
     si.fMask = SIF_POS;
     si.nPos = data->yPos;
-    SetScrollInfo(hWnd, SB_VERT, &si, TRUE);
+    set_scroll(hWnd, SB_VERT, &si);
 }
 
 /* on WM_HSCROLL */
@@ -1261,7 +1326,7 @@ onMSNH_HScroll(HWND hWnd, WPARAM wParam, LPARAM lParam)
     si.cbSize = sizeof(si);
     si.fMask = SIF_POS;
     si.nPos = data->xPos;
-    SetScrollInfo(hWnd, SB_HORZ, &si, TRUE);
+    set_scroll(hWnd, SB_HORZ, &si);
 }
 
 /* map nethack map coordinates to the screen location */
@@ -1325,7 +1390,155 @@ nhglyph2charcolor(short g, uchar *ch, int *color)
 COLORREF
 nhcolor_to_RGB(int c)
 {
-    if (c >= 0 && c < CLR_MAX)
-        return GetNHApp()->regMapColors[c];
+    if (c >= 0 && c < CLR_MAX) {
+        COLORREF cl = GetNHApp()->regMapColors[c];
+
+        /* the theme's colour, unless the player changed this one */
+        return (cl == mswin_default_mapcolors[c]) ? th_palette[c] : cl;
+    }
     return RGB(0x00, 0x00, 0x00);
+}
+
+/* zoom the map: dir +1 in, -1 out, 0 back to automatic */
+void
+mswin_map_zoom(int dir)
+{
+    HWND hWnd = mswin_hwnd_from_winid(WIN_MAP);
+    PNHMapWindow data;
+    SIZE sz;
+    int z;
+
+    if (!hWnd)
+        return;
+    data = (PNHMapWindow) GetWindowLongPtr(hWnd, GWLP_USERDATA);
+    if (!data || data->bAsciiMode || data->bFitToScreenMode)
+        return;
+    if (dir == 0) {
+        data->zoomSet = FALSE;
+    } else {
+        z = (data->zoomSet ? data->zoomLevel : data->zoomAuto) + dir;
+        data->zoomLevel = max(0, min(NZOOM - 1, z));
+        data->zoomSet = TRUE;
+    }
+    sz.cx = data->tileWidth * COLNO;
+    sz.cy = data->tileHeight * ROWNO;
+    mswin_map_layout(hWnd, &sz);
+}
+
+/* with msg_overlay, the latest messages lie on the map, newest at the
+   bottom, outlined so that they read over any tiles; they're gone once
+   a few turns old */
+static void
+paint_messages(PNHMapWindow data, HDC hdc)
+{
+    struct {
+        WCHAR w[TBUFSZ];
+        int len;
+        COLORREF c;
+        RECT r;
+    } ln[UIV_MSG_SHOW];
+    char buf[TBUFSZ];
+    RECT client, block;
+    cached_font *fnt;
+    HGDIOBJ oldFont;
+    int n = 0, i, y, wmax, ol, margin, gap, tot = 0, col;
+    boolean top;
+    UINT align;
+
+    if (!iflags.msg_overlay)
+        return;
+    GetClientRect(data->hWnd, &client);
+    fnt = mswin_get_font(NHW_MESSAGE, ATR_BOLD, hdc, FALSE);
+    oldFont = SelectObject(hdc, fnt->hFont);
+    margin = max(10, fnt->height / 2);
+    wmax = min((client.right - client.left) * 3 / 5,
+               (client.right - client.left) - 2 * margin);
+    ol = max(2, fnt->height / 10); /* outline thickness */
+
+    /* newest first */
+    for (i = 0; n < UIV_MSG_SHOW; i++) {
+        COLORREF c;
+        long turn;
+        boolean recent, scrolled;
+
+        if (!mswin_msg_overlay_line(i, buf, sizeof buf, &c, &turn, &recent,
+                                    &scrolled))
+            break;
+        if (!recent && !scrolled && svm.moves - turn > UIV_MSG_KEEP)
+            break;
+        ln[n].c = c;
+        winos_ascii_to_wide_str((const unsigned char *) buf, ln[n].w,
+                                TBUFSZ);
+        ln[n].w[TBUFSZ - 1] = 0;
+        ln[n].len = (int) wcslen(ln[n].w);
+        SetRect(&ln[n].r, 0, 0, wmax, 0);
+        DrawTextW(hdc, ln[n].w, ln[n].len, &ln[n].r,
+                  DT_NOPREFIX | DT_WORDBREAK | DT_CALCRECT);
+        n++;
+    }
+    if (!n) {
+        SelectObject(hdc, oldFont);
+        return;
+    }
+
+    /* the corner (or edge middle) msg_position picks */
+    gap = max(2, fnt->height / 8);
+    top = uiv_msg_place(&col); /* col: left, centre, right */
+    for (i = 0; i < n; i++)
+        tot += (ln[i].r.bottom - ln[i].r.top) + (i ? gap : 0);
+    y = top ? client.top + margin + tot : client.bottom - margin;
+    for (i = 0; i < n; i++) {
+        int h = ln[i].r.bottom - ln[i].r.top,
+            w = ln[i].r.right - ln[i].r.left, x;
+
+        y -= h;
+        x = (col == 0) ? client.left + margin
+            : (col == 1) ? client.left + (client.right - client.left - w) / 2
+                         : client.right - margin - w;
+        OffsetRect(&ln[i].r, x - ln[i].r.left, y - ln[i].r.top);
+        y -= gap;
+    }
+    align = (col == 1) ? DT_CENTER : (col == 2) ? DT_RIGHT : DT_LEFT;
+
+    if (iflags.msg_backdrop) { /* a panel behind them */
+        HDC dotDC = CreateCompatibleDC(hdc);
+        HBITMAP dot = CreateCompatibleBitmap(hdc, 1, 1);
+        HGDIOBJ old = SelectObject(dotDC, dot);
+        BLENDFUNCTION bf = { AC_SRC_OVER, 0, 185, 0 };
+        int pad = max(6, fnt->height / 3);
+
+        SetPixel(dotDC, 0, 0, message_bg_color);
+        block = ln[0].r;
+        for (i = 1; i < n; i++)
+            UnionRect(&block, &block, &ln[i].r);
+        InflateRect(&block, pad, pad);
+        (void) GdiAlphaBlend(hdc, block.left, block.top,
+                             block.right - block.left,
+                             block.bottom - block.top, dotDC, 0, 0, 1, 1, bf);
+        SelectObject(dotDC, old);
+        DeleteObject(dot);
+        DeleteDC(dotDC);
+    }
+
+    /* outline first, all round, then the text */
+    SetBkMode(hdc, TRANSPARENT);
+    for (i = 0; i < n; i++) {
+        int dx, dy;
+
+        SetTextColor(hdc, message_bg_color);
+        for (dy = -ol; dy <= ol; dy++)
+            for (dx = -ol; dx <= ol; dx++) {
+                RECT r = ln[i].r;
+
+                if ((!dx && !dy) || dx * dx + dy * dy > ol * ol + 1)
+                    continue;
+                OffsetRect(&r, dx, dy);
+                DrawTextW(hdc, ln[i].w, ln[i].len, &r,
+                          DT_NOPREFIX | DT_WORDBREAK | align);
+            }
+        SetTextColor(hdc, ln[i].c);
+        DrawTextW(hdc, ln[i].w, ln[i].len, &ln[i].r,
+                  DT_NOPREFIX | DT_WORDBREAK | align);
+    }
+    SelectObject(hdc, oldFont);
 }

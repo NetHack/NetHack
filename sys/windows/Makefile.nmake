@@ -705,11 +705,12 @@ ALLOBJTTY  = $(SOBJTTY) $(DLBOBJTTY) $(OBJSTTY) $(VVOBJTTY) $(LUAOBJTTY)
 
 GUIDEF= -DTILES -DMSWIN_GRAPHICS -DNOTTYGRAPHICS $(CURSESGUIDEF1)
 
-ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
+ALL_GUIHDR = $(MSWIN)mhaskyn.h $(MSWIN)mhcharsel.h $(MSWIN)mhscreen.h $(MSWIN)mhend.h $(MSWIN)mhdlg.h $(MSWIN)mhfont.h \
 	$(MSWIN)mhinput.h $(MSWIN)mhmain.h $(MSWIN)mhmap.h $(MSWIN)mhmenu.h \
 	$(MSWIN)mhmsg.h $(MSWIN)mhmsgwnd.h $(MSWIN)mhrip.h \
 	$(MSWIN)mhsplash.h $(MSWIN)mhstatus.h \
-	$(MSWIN)mhtext.h $(MSWIN)resource.h $(MSWIN)winMS.h
+	$(MSWIN)mhtext.h $(MSWIN)mhtheme.h $(MSWIN)mhtitle.h $(MSWIN)mhtopbar.h $(MSWIN)resource.h \
+	$(MSWIN)winMS.h $(WSHR)uiview.h
 
 #RANDOMGUI = $(OBJGUI)random.o
 MDLIBGUI  = $(OBJGUI)mdlib.o
@@ -720,10 +721,11 @@ VVOBJGUI  = $(OBJGUI)version.o
 
 SOBJGUI   = $(OBJGUI)windmain.o $(OBJGUI)windsys.o $(OBJGUI)win10.o
 
-GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhdlg.o \
+GUIOBJ	= $(OBJGUI)mhaskyn.o $(OBJGUI)mhcharsel.o $(OBJGUI)mhscreen.o $(OBJGUI)mhend.o $(OBJGUI)mhdlg.o \
 	$(OBJGUI)mhfont.o $(OBJGUI)mhinput.o $(OBJGUI)mhmain.o $(OBJGUI)mhmap.o \
 	$(OBJGUI)mhmenu.o $(OBJGUI)mhmsgwnd.o $(OBJGUI)mhrip.o $(OBJGUI)mhsplash.o \
-	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o
+	$(OBJGUI)mhstatus.o $(OBJGUI)mhtext.o $(OBJGUI)mswproc.o $(OBJGUI)NetHackW.o \
+	$(OBJGUI)mhtitle.o $(OBJGUI)mhtopbar.o $(OBJGUI)uiview.o
 
 COREOBJGUI = \
 	$(OBJGUI)allmain.o  $(OBJGUI)alloc.o    $(OBJGUI)apply.o    $(OBJGUI)artifact.o \
@@ -2215,25 +2217,37 @@ $(OBJGUI)windmain.o: $(MSWSYS)windmain.c $(WINDHDR) $(HACK_H)
 
 $(OBJGUI)mhaskyn.o: $(MSWIN)mhaskyn.c $(MSWIN)$(@B).h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhdlg.o: $(MSWIN)mhdlg.c $(MSWIN)$(@B).h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
-$(OBJGUI)mhfont.o: $(MSWIN)mhfont.c $(MSWIN)$(@B).h $(WINDHDR) $(HACK_H)
+$(OBJGUI)mhfont.o: $(MSWIN)mhfont.c $(MSWIN)$(@B).h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhinput.o: $(MSWIN)mhinput.c $(MSWIN)$(@B).h $(MSWIN)winMS.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmain.o: $(MSWIN)mhmain.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhmap.o: $(MSWIN)mhmap.c $(MSWIN)$(@B).h $(MSWIN)mhfont.h $(MSWIN)mhinput.h \
-		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)mhmsg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(MSWIN)mhmsgwnd.h $(WSHR)uiview.h $(HACK_H)
 $(OBJGUI)mhmenu.o: $(MSWIN)mhmenu.c $(MSWIN)$(@B).h $(MSWIN)mhmain.h $(MSWIN)mhmsg.h \
-		$(MSWIN)mhfont.h $(MSWIN)mhdlg.h $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)mhfont.h $(MSWIN)mhdlg.h $(MSWIN)resource.h $(WINDHDR) $(MSWIN)mhtheme.h $(HACK_H)
 $(OBJGUI)mhmsgwnd.o: $(MSWIN)mhmsgwnd.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
-		$(MSWIN)winMS.h $(WINDHDR) $(HACK_H)
+		$(MSWIN)winMS.h $(WINDHDR) $(MSWIN)mhtheme.h $(WSHR)uiview.h $(HACK_H)
 $(OBJGUI)mhrip.o: $(MSWIN)mhrip.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(MSWIN)resource.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhsplash.o: $(MSWIN)mhsplash.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(MSWIN)resource.h $(WINDHDR) $(HACK_H)
 $(OBJGUI)mhstatus.o: $(MSWIN)mhstatus.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
-		$(WINDHDR) $(HACK_H)
+		$(WINDHDR) $(MSWIN)mhtheme.h $(WSHR)uiview.h $(HACK_H)
 $(OBJGUI)mhtext.o: $(MSWIN)mhtext.c $(MSWIN)$(@B).h $(MSWIN)mhmsg.h $(MSWIN)mhfont.h \
 		$(WINDHDR) $(HACK_H)
 $(OBJGUI)mswproc.o: $(MSWIN)mswproc.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+$(OBJGUI)mhcharsel.o: $(MSWIN)mhcharsel.c $(ALL_GUIHDR) $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhcharsel.c
+$(OBJGUI)mhscreen.o: $(MSWIN)mhscreen.c $(ALL_GUIHDR) $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhscreen.c
+$(OBJGUI)mhend.o: $(MSWIN)mhend.c $(ALL_GUIHDR) $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhend.c
+$(OBJGUI)mhtitle.o: $(MSWIN)mhtitle.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WSHR)uiview.h $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhtitle.c
+$(OBJGUI)mhtopbar.o: $(MSWIN)mhtopbar.c $(ALL_GUIHDR) $(WINDHDR) $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -Fo$@ $(MSWIN)mhtopbar.c
 $(OBJGUI)NetHackW.o: $(MSWIN)NetHackW.c $(ALL_GUIHDR) $(MSWIN)resource.h $(WINDHDR) $(HACK_H)
+$(OBJGUI)uiview.o: $(WSHR)uiview.c $(WSHR)uiview.h $(HACK_H)
+	$(Q)$(CC) $(CFLAGS) $(GUIDEF) $(CROSSCOMPILE) -I$(WSHR) -Fo$@ $(WSHR)uiview.c
 
 #===================================================================
 # sys/share dependencies

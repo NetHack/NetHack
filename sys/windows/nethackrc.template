@@ -112,17 +112,24 @@ OPTIONS=suppress_alert:3.3.1
 #                                    tiles_fit_to_screen
 OPTIONS=map_mode:tiles,scroll_margin:10
 
-# Message window settings
-OPTIONS=font_message:Arial,font_size_message:14,align_message:top
-
-# Menu settings
-OPTIONS=font_menu:Arial,font_size_menu:14
-
-# Text settings
-OPTIONS=font_text:Courier New,font_size_text:14
-
-# Status window settings
-OPTIONS=font_status:Courier New,font_size_status:14
+# Window fonts and sizes
+# font_message, font_menu, font_text and font_status name the font used by
+# the message, menu, text and status windows.  If you leave a font unset,
+# NetHackW uses its own: Consolas for text windows, Segoe UI for the rest.
+# To choose your own, uncomment a line and change the name.  Text and status
+# windows may line up better with a fixed-width font.
+#OPTIONS=font_message:Arial
+#OPTIONS=font_menu:Arial
+#OPTIONS=font_text:Courier New
+#OPTIONS=font_status:Courier New
+#
+# font_size_* sets each window's size in points.  Messages float on the map
+# (msg_position says where); with !msg_overlay they have their own window,
+# and align_message says where that goes.  The View menu switches between
+# the two.
+#OPTIONS=msg_position:bottom-left,!msg_overlay
+OPTIONS=font_size_message:14,align_message:top
+OPTIONS=font_size_menu:14,font_size_text:14,font_size_status:14
 
 # Other
 OPTIONS=hilite_pet,!toptenwin
@@ -137,6 +144,7 @@ OPTIONS=hilite_pet,!toptenwin
 # background, btnface, btnshadow, btntext, captiontext, graytext, highlight,
 # highlighttext, inactiveborder, inactivecaption, menu, menutext, scrollbar,
 # window, windowframe, windowtext.
+# Any color you leave unset uses NetHackW's own.
 #OPTIONS=windowcolors:status windowtext/window message windowtext/window
 
 # *** LOCATIONS ***

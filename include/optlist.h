@@ -144,6 +144,9 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTB(acoustics, Advanced, 0, opt_out, set_in_game,
            On, Yes, No, No, NoAlias, &flags.acoustics, Term_False,
            "can your character hear anything")
+    NHOPTB(action_buttons, Advanced, 0, opt_out, set_in_game,
+           On, Yes, No, No, NoAlias, &iflags.action_buttons, Term_False,
+           "NetHackW: buttons for what can be done here")
  /* NHOPTC(align) -- moved to top */
     NHOPTC(align_message, Advanced, 20, opt_in, set_gameview,
                 Yes, Yes, No, Yes, NoAlias, "message window alignment")
@@ -373,6 +376,9 @@ static int optfn_##a(int, int, boolean, char *, char *);
                 "same as palette, only order is reversed")
 #endif
 #endif /* 0 */
+    NHOPTB(hide_inventory, Advanced, 0, opt_in, set_in_game,
+           Off, Yes, No, No, NoAlias, &iflags.hide_inventory, Term_False,
+           "NetHackW: keep the inventory side panel hidden")
     NHOPTB(hilite_pet, Map, 0, opt_in, set_in_game,
            Off, Yes, No, No, NoAlias, &iflags.wc_hilite_pet, Term_False,
            "use highlight for pets")
@@ -516,6 +522,15 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTC(mouse_support, Advanced, 0, opt_in, set_in_game,
                 No, Yes, No, No, NoAlias,
                 "game receives click info from mouse")
+    NHOPTB(msg_backdrop, Advanced, 0, opt_in, set_in_game,
+           Off, Yes, No, No, NoAlias, &iflags.msg_backdrop, Term_False,
+           "NetHackW: a panel behind the messages on the map")
+    NHOPTB(msg_overlay, Advanced, 0, opt_out, set_in_game,
+           On, Yes, No, No, NoAlias, &iflags.msg_overlay, Term_False,
+           "NetHackW: show messages on the map")
+    NHOPTC(msg_position, Advanced, 20, opt_in, set_in_game,
+                No, Yes, No, No, NoAlias,
+                "NetHackW: where messages sit on the map")
 #if PREV_MSGS /* tty or curses */
     NHOPTC(msg_window, Advanced, 1, opt_in, set_in_game,
                 Yes, Yes, No, Yes, NoAlias,

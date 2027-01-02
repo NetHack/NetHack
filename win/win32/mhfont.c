@@ -7,6 +7,7 @@
 #include "win10.h"
 #include "winos.h"
 #include "mhfont.h"
+#include "mhtheme.h"
 
 /* font table - 64 fonts ought to be enough */
 #define MAXFONTS 64
@@ -55,6 +56,36 @@ mswin_font_supports_unicode(HFONT hFont)
     return FALSE;
 }
 
+/* the size option behind a window type's font */
+static int
+mswin_font_optsize(int win_type)
+{
+    switch (win_type) {
+    case NHW_STATUS:
+        return iflags.wc_fontsiz_status;
+    case NHW_MENU:
+        return iflags.wc_fontsiz_menu;
+    case NHW_MESSAGE:
+        return iflags.wc_fontsiz_message;
+    case NHW_TEXT:
+        return iflags.wc_fontsiz_text;
+    }
+    return 0;
+}
+
+/* has the player named a font for this type of window? */
+static boolean
+mswin_font_chosen(int win_type)
+{
+    const char *name = (win_type == NHW_STATUS) ? iflags.wc_font_status
+                       : (win_type == NHW_MENU) ? iflags.wc_font_menu
+                       : (win_type == NHW_MESSAGE) ? iflags.wc_font_message
+                       : (win_type == NHW_TEXT) ? iflags.wc_font_text
+                       : (const char *) 0;
+
+    return (name && *name);
+}
+
 /* create font based on window type, character attributes and
    window device context */
 cached_font *
@@ -77,6 +108,12 @@ mswin_get_font(int win_type, int attr, HDC hdc, BOOL replace)
     for (font_index = 0; font_index < font_table_size; font_index++)
         if (NHFONT_CODE(win_type, attr) == font_table[font_index].code)
             break;
+
+    /* a font made before the size options were settled (or since
+       changed) is made again at the current size */
+    if (!replace && font_index < font_table_size
+        && font_table[font_index].optsize != mswin_font_optsize(win_type))
+        replace = TRUE;
 
     if (!replace && font_index < font_table_size)
         return &font_table[font_index];
@@ -190,6 +227,19 @@ mswin_get_font(int win_type, int attr, HDC hdc, BOOL replace)
         break;
     }
 
+    /* unless the player named one: a clean interface font, with a
+       monospaced one for text windows so that columns still line up */
+    if (!mswin_font_chosen(win_type)) {
+        NH_A2W(win_type == NHW_TEXT ? TH_FONT_MONO : TH_FONT_UI,
+               lgfnt.lfFaceName, LF_FACESIZE);
+        lgfnt.lfPitchAndFamily = (win_type == NHW_TEXT)
+                                     ? (FIXED_PITCH | FF_MODERN)
+                                     : (VARIABLE_PITCH | FF_SWISS);
+        if (lgfnt.lfWeight >= FW_BOLD)
+            lgfnt.lfWeight = FW_SEMIBOLD;
+    }
+    lgfnt.lfQuality = CLEARTYPE_QUALITY;
+
     fnt = CreateFontIndirect(&lgfnt);
 
     /* add font to the table */
@@ -202,6 +252,7 @@ mswin_get_font(int win_type, int attr, HDC hdc, BOOL replace)
     }
 
     font_table[font_index].code = NHFONT_CODE(win_type, attr);
+    font_table[font_index].optsize = mswin_font_optsize(win_type);
     font_table[font_index].hFont = fnt;
     font_table[font_index].supportsUnicode = winos_font_support_cp437(fnt);
 

@@ -3,6 +3,7 @@ Boolean options not under specific compile flags (with default values in []):
 option setting, which is reached via the 'O' command.)
 
 acoustics      can your character hear anything                    [True]
+action_buttons NetHackW: buttons for what can be done here         [True]
 armorstatus    show extra status field summarizing worn armor     [False]
 autodescribe   describe the terrain under cursor                  [False]
 autodig        dig if moving and wielding digging tool            [False]
@@ -30,6 +31,7 @@ goldX          when filtering objects by bless/curse state,       [False]
 help           print all available info when using the / command   [True]
 herecmd_menu   show menu of some possible commands when clicking
                on yourself or next to you with mouse              [False]
+hide_inventory NetHackW: keep the inventory window hidden         [False]
 hilite_pet     display pets in a highlighted manner               [False]
 hilite_pile    display item piles in a highlighted manner         [False]
 ignintr        ignore interrupt signal, including breaks          [False]
@@ -45,6 +47,8 @@ menu_overlay   overlay menus on the screen and align to right      [True]
 menucolors     enable MENUCOLOR pattern matching to highlight     [False]
                lines in object menus like inventory; might highlight with
                bold, inverse, &c even when color is unavailable or toggled off
+msg_backdrop   NetHackW: a panel behind the messages on the map   [False]
+msg_overlay    NetHackW: show messages on the map                  [True]
 nudist         start your character without armor                 [False]
 null           allow nulls to be sent to your terminal             [True]
                try turning this option off (forcing NetHack to use its own
@@ -205,6 +209,9 @@ menu_objsyms  whether to include object class symbols in menus:         [4]
               5 - one-or-other -- 1 and 4 combined;
               choices 0 and 1 should work with any interface; 2 through 5
               are supported by tty and curses
+msg_position  NetHackW: where messages show on the map:       [bottom-left]
+              top-left, top-centre, top-right, bottom-left,
+              bottom-centre or bottom-right
 msg_window    behavior of ^P message recall for tty interface:          [s]
               single      -- one message at a time
               full        -- full window with all saved top line messages

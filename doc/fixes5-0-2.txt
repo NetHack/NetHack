@@ -74,6 +74,20 @@ General New Features
 
 Platform- and/or Interface-Specific New Features
 ------------------------------------------------
+NetHackW: dark theme which gives way to windowcolors, font and map color
+	settings; the sample config file no longer names fonts
+NetHackW: a menu bar which shows the key each command is bound to
+NetHackW: the status window shows HP and Pw bars, worn equipment and, with
+	the action_buttons option, buttons for what can be done here
+NetHackW: messages can be shown on the map (options msg_overlay,
+	msg_position and msg_backdrop), and the inventory window can be
+	hidden (option hide_inventory)
+NetHackW: the map zooms with Ctrl+=, Ctrl+- and Ctrl+wheel; Ctrl+0 shows
+	the whole level
+NetHackW: full-window title, saved games, name, character, death and high
+	score screens
+NetHackW: a game that ends returns to the title screen; closing the window
+	saves the game without asking
 
 
 NetHack Community Patches (or Variation) Included

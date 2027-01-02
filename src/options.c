@@ -2459,6 +2459,50 @@ optfn_mouse_support(
     return optn_ok;
 }
 
+static const char *const msg_positions[] = {
+    "top-left", "top-centre", "top-right",
+    "bottom-left", "bottom-centre", "bottom-right"
+};
+
+staticfn int
+optfn_msg_position(int optidx, int req, boolean negated, char *opts, char *op)
+{
+    int i;
+
+    if (req == do_init) {
+        iflags.msg_position = 3; /* bottom-left */
+        return optn_ok;
+    }
+    if (req == do_set) {
+        op = string_for_opt(opts, negated);
+        if (negated || op == empty_optstr)
+            return optn_err;
+        for (i = 0; i < SIZE(msg_positions); i++) {
+            const char *nm = msg_positions[i];
+
+            /* "center" (US spelling) for "centre", "top" for top-left */
+            if (!strcmpi(op, nm)
+                || (strstri(nm, "centre") && !strncmpi(op, nm, 4)
+                    && strstri(op, "cent"))
+                || (!strcmpi(op, "top") && i == 0)
+                || (!strcmpi(op, "bottom") && i == 3)) {
+                iflags.msg_position = i;
+                return optn_ok;
+            }
+        }
+        config_error_add("%s: top-left, top-centre, top-right, bottom-left,"
+                         " bottom-centre or bottom-right",
+                         allopt[optidx].name);
+        return optn_err;
+    }
+    if (req == get_val || req == get_cnf_val) {
+        Strcpy(opts, msg_positions[iflags.msg_position
+                                   % SIZE(msg_positions)]);
+        return optn_ok;
+    }
+    return optn_ok;
+}
+
 staticfn int
 optfn_msg_window(
     int optidx, int req, boolean negated,

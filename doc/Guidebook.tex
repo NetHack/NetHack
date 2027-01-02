@@ -5540,6 +5540,11 @@ with the `\texttt{O}' command.
 
 \begin{description}[font=\mdseries\itshape]
 %.lp
+\item[action\textunderscore buttons]
+Show buttons for what can be done where you are, such as Open, Loot or
+Search, in the status window (default on).
+NetHackW only.
+%.lp
 \item[align\textunderscore message]
  Where to align or place the message window (top, bottom, left, or right)
 %.lp
@@ -5606,11 +5611,32 @@ Use color text and/or highlighting attributes when displaying some
 non-map data (such as menu selector letters).
 Curses interface only; default is on.
 %.lp
+\item[hide\textunderscore inventory]
+Keep the permanent inventory window hidden (default off).
+The menu bar also has a button to hide or show it.
+NetHackW only.
+%.lp
 \item[large\textunderscore font]
 If \textit{NetHack} can, it should use a large font.
 %.lp
 \item[map\textunderscore mode]
 If \textit{NetHack} can, it should display the map in the manner specified.
+%.lp
+\item[msg\textunderscore backdrop]
+Draw a panel behind the messages shown on the map (default off).
+NetHackW only.
+%.lp
+\item[msg\textunderscore overlay]
+Show messages on the map instead of in a message window (default on).
+When off, the message window is placed according to
+\texttt{align\textunderscore message}.
+NetHackW only.
+%.lp
+\item[msg\textunderscore position]
+Where on the map messages are shown: \texttt{top-left},
+\texttt{top-centre}, \texttt{top-right}, \texttt{bottom-left}
+(the default), \texttt{bottom-centre} or \texttt{bottom-right}.
+NetHackW only.
 %.lp
 \item[player\textunderscore selection]
 If \textit{NetHack} can, it should pop up dialog boxes or use prompts for character selection.
